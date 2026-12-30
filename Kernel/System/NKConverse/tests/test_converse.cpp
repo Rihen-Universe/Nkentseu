@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Suite de NKConverse (13/12/2026). Avant elle, le module n'etait eprouve que par les bancs
-// des applications. Ici : rien de reseau, aucun service payant ; des fichiers locaux
-// (prefixe nkconverse_test_, effaces a la fin de chaque cas) et un processus local (copie
-// de fichier). Les chaines se comparent par strcmp / strstr (fonctions C, pas de std::).
-// -----------------------------------------------------------------------------
+/**
+ * @file test_converse.cpp
+ * @brief Suite de NKConverse (13/12/2026). Avant elle, le module n'etait eprouve que par les bancs
+ *        des applications. Ici : rien de reseau, aucun service payant ; des fichiers locaux
+ *        (prefixe nkconverse_test_, effaces a la fin de chaque cas) et un processus local (copie
+ *        de fichier). Les chaines se comparent par strcmp / strstr (fonctions C, pas de std::).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

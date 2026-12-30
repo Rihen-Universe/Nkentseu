@@ -438,7 +438,7 @@ namespace nkentseu {
 			// =====================================================================
 			//  « EN CONTIENT-IL AU MOINS UN ? » (2026-09-05)
 			// =====================================================================
-			// Rodolf : « il faut aussi distinguer dossier vide de dossier plein ». Un
+			// Demande : « il faut aussi distinguer dossier vide de dossier plein ». Un
 			// selecteur de fichiers pose cette question a CHAQUE dossier qu'il affiche --
 			// et deux fois : « a-t-il des sous-dossiers ? » pour le chevron du rail,
 			// « contient-il quelque chose ? » pour l'icone.

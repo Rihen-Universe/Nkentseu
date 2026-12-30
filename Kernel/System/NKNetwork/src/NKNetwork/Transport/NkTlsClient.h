@@ -2,7 +2,7 @@
  * @file NkTlsClient.h
  * @brief Le TLS d'un client, sur une socket TCP déjà connectée (Schannel sous Windows, mbed-TLS ailleurs).
  * @details Pour le RTMPS qu'exige Facebook (le Direct de NKCode), et pour tout client de NKNetwork qui en aura besoin.
- *          Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
+ *          Décision du 23/10/2026 : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
  *          (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
  *          Handshake() le dit (NK_NetResult_Platform_Unsupported) : rien n'est promis.
  *          (23/12/2026) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand

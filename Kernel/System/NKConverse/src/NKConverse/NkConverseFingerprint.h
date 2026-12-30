@@ -1,27 +1,24 @@
+/**
+ * @file NkConverseFingerprint.h
+ * @brief L'empreinte SHA-256 d'un texte ou d'un fichier, sans bibliothèque externe.
+ * @details L'EMPREINTE SHA-256 D'UN FICHIER DE MODÈLE (19/12/2026).
+ *
+ *          Le magasin de modèles (NkConverseStore.h) range les poids PAR LEUR EMPREINTE, comme Ollama
+ *          (`blobs/sha256-<hex>`) : deux modèles qui partagent les mêmes poids ne les ont qu'une fois sur le disque,
+ *          et un fichier déclaré ailleurs (un dossier de modèles sur un autre disque, les blobs d'Ollama) est reconnu sans être copié.
+ *          SHA-256 (FIPS 180-4), écrit ici sans bibliothèque standard ; le fichier se lit par morceaux de 1 Mio,
+ *          donc un GGUF de 6 Go ne passe jamais en mémoire. Banc : tests/test_store.cpp (vecteurs du NIST).
+ *          Contre-épreuve : NK_IA_MAGASIN_MUTATION=sha-faux fausse la dernière ronde ; les vecteurs doivent rougir.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEFINGERPRINT_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEFINGERPRINT_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseFingerprint.h — L'EMPREINTE SHA-256 D'UN FICHIER DE MODÈLE (19/12/2026).
-//
-// Le magasin de modèles (NkConverseStore.h) range les poids PAR LEUR EMPREINTE, comme Ollama
-// (`blobs/sha256-<hex>`) : deux modèles qui partagent les mêmes poids ne les ont qu'une fois sur le disque,
-// et un fichier déclaré ailleurs (F:\Rihen_Modeles, les blobs d'Ollama) est reconnu sans être copié.
-// SHA-256 (FIPS 180-4), écrit ici sans bibliothèque standard ; le fichier se lit par morceaux de 1 Mio,
-// donc un GGUF de 6 Go ne passe jamais en mémoire. Banc : tests/test_store.cpp (vecteurs du NIST).
-// Contre-épreuve : NK_IA_MAGASIN_MUTATION=sha-faux fausse la dernière ronde ; les vecteurs doivent rougir.
-// =============================================================================
 
-/**
- * @file NkConverseFingerprint.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'empreinte SHA-256 d'un texte ou d'un fichier, sans bibliothèque externe.
- * @ingroup ConverseModule
- */
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
 #include "NKFileSystem/NkFile.h"
@@ -31,18 +28,18 @@ namespace nkentseu::converse {
 
 	/**
 	 * @struct NkSha256Stream
-	 * @brief Le calcul en flux : Commencer, Ajouter autant de fois qu'il faut, Finir.
+	 * @brief Le calcul en flux : Start, Add autant de fois qu'il faut, Finish.
 	 * (Nommé NkSha256Stream et non NkSha256 : NKCode a déjà sa classe nkcode::NkSha256, et un code qui ouvre les deux
 	 * espaces de noms ne doit pas devenir ambigu.)
 	 * @ingroup ConverseModule
 	 * @note Exemple compilé : Docs/exemples/System/NKConverse/empreinte.cpp (le même texte par morceaux).
 	 */
 	struct NkSha256Stream {
-			uint32 h[8] = {};
-			uint8 block[64] = {};
-			uint32 filled = 0;
-			uint64 total = 0;
-			int32 rounds = 64; ///< 64 toujours ; 63 sous la contre-épreuve (lue UNE fois, dans Commencer)
+			uint32 h[8] = {};	  ///< l'état du hachage (huit mots de 32 bits)
+			uint8 block[64] = {}; ///< le bloc de 64 octets en cours de remplissage
+			uint32 filled = 0;	  ///< combien d'octets du bloc sont remplis
+			uint64 total = 0;	  ///< le nombre total d'octets ajoutés
+			int32 rounds = 64; ///< 64 toujours ; 63 sous la contre-épreuve (lue UNE fois, dans Start)
 
 			/**
 			 * @fn Start
@@ -160,7 +157,7 @@ namespace nkentseu::converse {
 			 * @fn Finish
 			 * @brief Termine le calcul (bourrage et longueur) et écrit l'empreinte.
 			 * @param output reçoit les 32 octets de l'empreinte.
-			 * @note Après Finir, appeler Commencer avant de calculer une autre empreinte.
+			 * @note Après Finish, appeler Start avant de calculer une autre empreinte.
 			 */
 			void Finish(uint8 output[32]) {
 				const uint64 bits = total * 8u;

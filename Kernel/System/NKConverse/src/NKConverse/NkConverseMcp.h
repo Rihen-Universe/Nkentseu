@@ -1,51 +1,45 @@
+/**
+ * @file NkConverseMcp.h
+ * @brief Le client MCP : brancher un serveur MCP (HTTP ou commande), lister et appeler ses outils, lire ses ressources.
+ * @details Demande (11/12) : « se connecter à n'importe quel fournisseur et n'importe quel logiciel qui peut être manipulé par
+ *          IA, de manière flexible ». Le Model Context Protocol est la prise commune de ces logiciels. Chez nous, avant ce
+ *          fichier : NKCode était un SERVEUR MCP (Shell/NkIdeBridge.h, pour Claude Code) ; aucun CLIENT. Le voici.
+ *
+ *          LA SPÉCIFICATION SUIVIE (lue le 11/12, modelcontextprotocol.io/specification/2026-07-28) :
+ *            - ère MODERNE (2026-07-28) : SANS poignée de main ; CHAQUE requête porte dans params._meta
+ *              « io.modelcontextprotocol/protocolVersion » et « io.modelcontextprotocol/clientCapabilities » (requis),
+ *              « io.modelcontextprotocol/clientInfo » (conseillé) ;
+ *            - ère ANCIENNE (≤ 2025-11-25) : « initialize », puis « notifications/initialized », puis les requêtes ; en HTTP,
+ *              la session « Mcp-Session-Id » rendue par le serveur ;
+ *            - la détection (spécification, « Backward Compatibility ») : stdio, sonder par « server/discover » et retomber
+ *              sur l'ancienne ère pour toute erreur qui n'est pas une erreur moderne reconnue ; HTTP, tenter une requête
+ *              moderne et lire le corps d'un 400 avant de retomber. Une erreur moderne (-32022 version non prise, -32020
+ *              en-têtes, -32021 capacité) dit « serveur moderne » : on NE retombe PAS ;
+ *            - HTTP : chaque message est un POST ; « Accept: application/json, text/event-stream » ; les en-têtes miroirs
+ *              « MCP-Protocol-Version », « Mcp-Method », « Mcp-Name » (tools/call, resources/read, prompts/get), en base64
+ *              « =?base64?...?= » si la valeur n'est pas de l'ASCII sûr ; « Mcp-Param-<Nom> » pour chaque paramètre d'outil
+ *              annoté « x-mcp-header » ; la réponse est un objet JSON OU un flux SSE dont le dernier message est la réponse ;
+ *            - stdio : JSON-RPC, un message par ligne, sur l'entrée et la sortie d'un processus que NOUS lançons.
+ *
+ *          CE QUE CE CLIENT FAIT : lister les outils (pagination « nextCursor »), en appeler un, lister et lire les
+ *          ressources. Ce qu'il ne fait PAS (dette déclarée) : les requêtes à plusieurs tours (« input_required » : il le
+ *          dit et s'arrête), les abonnements (« subscriptions/listen »), l'OAuth MCP (un jeton porteur se colle ; le coffre
+ *          le garde) ; en stdio, un processus PAR échange (l'ère moderne est sans état, c'est permis ; un processus gardé
+ *          ouvert viendra si un serveur lent à démarrer le demande).
+ *          LE LANCEUR stdio est posé par l'application (NkConverseAppLauncher, comme le coffre de NkAISetVault) : NKConverse
+ *          ne crée aucun processus fenêtré ; NKEditorKit pose NkProcessusAvecEntree (sans fenêtre, entrée par tuyau).
+ *          ⚠️ Le jeton porteur n'est JAMAIS journalisé. Contre-épreuve du banc : NK_CONVERSE_MUTATION=mcp-sans-meta (le
+ *          _meta oublié : un serveur moderne doit refuser, le banc doit rougir).
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEMCP_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEMCP_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseMcp.h — LE CLIENT MCP : BRANCHER N'IMPORTE QUEL SERVEUR MCP (OUTILS, RESSOURCES) (11/12/2026).
-//
-//
-// Rodolf (11/12) : « se connecter à n'importe quel fournisseur et n'importe quel logiciel qui peut être manipulé par
-// IA, de manière flexible ». Le Model Context Protocol est la prise commune de ces logiciels. Chez nous, avant ce
-// fichier : NKCode était un SERVEUR MCP (Shell/NkIdeBridge.h, pour Claude Code) ; aucun CLIENT. Le voici.
-//
-// LA SPÉCIFICATION SUIVIE (lue le 11/12, modelcontextprotocol.io/specification/2026-07-28) :
-//   - ère MODERNE (2026-07-28) : SANS poignée de main ; CHAQUE requête porte dans params._meta
-//     « io.modelcontextprotocol/protocolVersion » et « io.modelcontextprotocol/clientCapabilities » (requis),
-//     « io.modelcontextprotocol/clientInfo » (conseillé) ;
-//   - ère ANCIENNE (≤ 2025-11-25) : « initialize », puis « notifications/initialized », puis les requêtes ; en HTTP,
-//     la session « Mcp-Session-Id » rendue par le serveur ;
-//   - la détection (spécification, « Backward Compatibility ») : stdio, sonder par « server/discover » et retomber
-//     sur l'ancienne ère pour toute erreur qui n'est pas une erreur moderne reconnue ; HTTP, tenter une requête
-//     moderne et lire le corps d'un 400 avant de retomber. Une erreur moderne (-32022 version non prise, -32020
-//     en-têtes, -32021 capacité) dit « serveur moderne » : on NE retombe PAS ;
-//   - HTTP : chaque message est un POST ; « Accept: application/json, text/event-stream » ; les en-têtes miroirs
-//     « MCP-Protocol-Version », « Mcp-Method », « Mcp-Name » (tools/call, resources/read, prompts/get), en base64
-//     « =?base64?...?= » si la valeur n'est pas de l'ASCII sûr ; « Mcp-Param-<Nom> » pour chaque paramètre d'outil
-//     annoté « x-mcp-header » ; la réponse est un objet JSON OU un flux SSE dont le dernier message est la réponse ;
-//   - stdio : JSON-RPC, un message par ligne, sur l'entrée et la sortie d'un processus que NOUS lançons.
-//
-// CE QUE CE CLIENT FAIT : lister les outils (pagination « nextCursor »), en appeler un, lister et lire les
-// ressources. Ce qu'il ne fait PAS (dette déclarée) : les requêtes à plusieurs tours (« input_required » : il le
-// dit et s'arrête), les abonnements (« subscriptions/listen »), l'OAuth MCP (un jeton porteur se colle ; le coffre
-// le garde) ; en stdio, un processus PAR échange (l'ère moderne est sans état, c'est permis ; un processus gardé
-// ouvert viendra si un serveur lent à démarrer le demande).
-// LE LANCEUR stdio est posé par l'application (NkConverseAppLauncher, comme le coffre de NkAISetVault) : NKConverse
-// ne crée aucun processus fenêtré ; NKEditorKit pose NkProcessusAvecEntree (sans fenêtre, entrée par tuyau).
-// ⚠️ Le jeton porteur n'est JAMAIS journalisé. Contre-épreuve du banc : NK_CONVERSE_MUTATION=mcp-sans-meta (le
-// _meta oublié : un serveur moderne doit refuser, le banc doit rougir).
-// =============================================================================
 
-/**
- * @file NkConverseMcp.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le client MCP : brancher un serveur MCP (HTTP ou commande), lister et appeler ses outils, lire ses ressources.
- * @ingroup ConverseModule
- */
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKPlatform/NkEnv.h"
@@ -86,7 +80,7 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkMcpTool {
-			NkString name, description;
+			NkString name, description; ///< le nom de l'outil et ce qu'il fait, tels que le serveur les donne
 			NkString schema; ///< inputSchema, réécrit en JSON compact
 	};
 
@@ -96,11 +90,13 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkMcpResource {
-			NkString uri, name, type;
+			NkString uri, name, type; ///< l'adresse, le nom et le type MIME de la ressource
 	};
 
 	namespace mcpdetail {
+		/// @brief La version récente du protocole MCP (en-tête MCP-Protocol-Version et _meta).
 		inline constexpr const char *kModern = "2026-07-28";
+		/// @brief L'ancienne version du protocole, offerte à l'initialize d'un serveur d'avant.
 		inline constexpr const char *kOld = "2025-11-25";
 
 		/**
@@ -330,13 +326,13 @@ namespace nkentseu::converse {
 	 */
 	class NkMcpClient {
 		public:
-			NkString target;
+			NkString target;	///< l'adresse http(s) du serveur, ou sa ligne de commande (stdio)
 			NkString token;		///< facultatif : « Authorization: Bearer » (HTTP seulement) ; jamais journalisé
 			NkString error;		///< la dernière raison d'échec, lisible
 			NkString version;	///< la version parlée, une fois l'ère connue
 			bool modern = true; ///< l'ère, une fois connue
-			bool eraKnown = false;
-			uint32 timeoutMs = 30000u;
+			bool eraKnown = false;	   ///< vrai une fois l'ère (modern) établie par le premier échange
+			uint32 timeoutMs = 30000u; ///< le délai d'une requête HTTP, en millisecondes
 
 			/**
 			 * @fn IsHttp

@@ -1,20 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Banc des oreilles d'emprunt (26/12/2026) : NkConverseTranscription.h, le client qui envoie un WAV à un service LOCAL
-// de transcription et rend le texte brut. Chantier « parler à nos agents à la voix », lot 1 (VOIX_POUR_NOS_AGENTS.md).
-//
-// AUCUN MODÈLE ICI : le service est joué par un FAUX service local (127.0.0.1) qui parle le protocole du serveur de
-// whisper.cpp et RETIENT ce qu'il reçoit ; le banc lit ce qui est réellement parti (les octets du WAV, la langue).
-// Le lancement détaché est éprouvé sur CE banc relancé (NK_TRANSCRIPTION_FAKE_CHILD=<port>), qui joue le service.
-// La mesure sur un vrai modèle (taux d'erreur, latence, mémoire) passe par le cas MeasureSet, conduit de dehors.
-//
-// CONTRE-ÉPREUVES (NK_TRANSCRIPTION_MUTATION) : entete-wav, champ-fichier, cle-texte, sans-verification,
-// distant-ouvert : chacune doit faire rougir ce banc.
-// -----------------------------------------------------------------------------
-// Unitest AVANT tout en-tête qui tire windows.h (sa macro ERROR casse l'énumération SeverityLevel de Unitest) ; puis
-// l'en-tête du module en premier des nôtres : il doit tirer lui-même tout ce qu'il utilise.
+/**
+ * @file test_transcription.cpp
+ * @brief Banc des oreilles d'emprunt (26/12/2026) : NkConverseTranscription.h, le client qui envoie un WAV à un service LOCAL
+ *        de transcription et rend le texte brut. Chantier « parler à nos agents à la voix », lot 1 (VOIX_POUR_NOS_AGENTS.md).
+ * @details AUCUN MODÈLE ICI : le service est joué par un FAUX service local (127.0.0.1) qui parle le protocole du serveur de
+ *          whisper.cpp et RETIENT ce qu'il reçoit ; le banc lit ce qui est réellement parti (les octets du WAV, la langue).
+ *          Le lancement détaché est éprouvé sur CE banc relancé (NK_TRANSCRIPTION_FAKE_CHILD=<port>), qui joue le service.
+ *          La mesure sur un vrai modèle (taux d'erreur, latence, mémoire) passe par le cas MeasureSet, conduit de dehors.
+ *
+ *          CONTRE-ÉPREUVES (NK_TRANSCRIPTION_MUTATION) : entete-wav, champ-fichier, cle-texte, sans-verification,
+ *          distant-ouvert : chacune doit faire rougir ce banc.
+ *
+ *          Unitest AVANT tout en-tête qui tire windows.h (sa macro ERROR casse l'énumération SeverityLevel de Unitest) ; puis
+ *          l'en-tête du module en premier des nôtres : il doit tirer lui-même tout ce qu'il utilise.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 #include "NKConverse/NkConverseTranscription.h"
@@ -800,7 +801,7 @@ namespace {
 	}
 } // namespace
 
-// ── LA CARTE D'ABORD, LE PROCESSEUR EN REPLI (26/12/2026, décision du coordinateur) ─────────────────────────────
+// ── LA CARTE D'ABORD, LE PROCESSEUR EN REPLI (décision du 26/12/2026) ─────────────────────────────
 // La mémoire libre de la carte est SIMULÉE (NK_CARD_FREE_MB) ; les deux « services » sont ce banc relancé, son rôle
 // dans la ligne de commande (« --role=carte » répond « carte <pid> », « --role=meurt » meurt au chargement).
 TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {

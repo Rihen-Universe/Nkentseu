@@ -1,7 +1,7 @@
 /**
  * @file NkConverseCliToolChat.h
  * @brief Un tour d'agent par l'outil officiel déjà connecté, rendu sous la forme commune NkAIResponse (29/12/2026).
- * @details Rodolf (28/12) : « oui l'outil officiel connecté dans le terminal dans tout nos outils qui utilise le
+ * @details Demande (28/12) : « oui l'outil officiel connecté dans le terminal dans tout nos outils qui utilise le
  *          panneau IA. »
  *          CE QUE FAIT CE FICHIER : il donne à la boucle d'agent (NKAgency, et tout hote de NkAIChat) la même forme de
  *          réponse que les autres fournisseurs (NkAIResponse), en passant par NkConverseBackendCliTool. La requête est
@@ -36,7 +36,7 @@ namespace nkentseu::converse {
 	 * @brief Comment le tour a fini, sans rien déguiser.
 	 */
 	enum class NkCliToolChatEnd : nkentseu::uint8 {
-		NK_CliToolChatEnd_Ok = 0,
+		NK_CliToolChatEnd_Ok = 0,		 ///< le tour a fini normalement
 		NK_CliToolChatEnd_Refused,		 ///< pas d'accord (« Utiliser cet outil »), ou aucun lanceur : rien n'est parti
 		NK_CliToolChatEnd_Tool_Failed,	 ///< l'outil n'a pas pu partir, ou a rendu un code d'erreur
 		NK_CliToolChatEnd_Service_Error, ///< le service a refusé (« is_error » : connexion ou LIMITE)
@@ -50,12 +50,12 @@ namespace nkentseu::converse {
 	 * @brief Les jetons du tour et la façon dont il a fini.
 	 */
 	struct NkCliToolChatUsage {
-			nkentseu::int64 inputTokens = 0;
-			nkentseu::int64 outputTokens = 0;
+			nkentseu::int64 inputTokens = 0;  ///< les jetons d'entrée du tour
+			nkentseu::int64 outputTokens = 0; ///< les jetons de sortie du tour
 			bool measured = false; ///< vrai : comptés par l'outil ; faux : une estimation, à écrire « estimé »
-			NkCliToolChatEnd end = NkCliToolChatEnd::NK_CliToolChatEnd_Refused;
+			NkCliToolChatEnd end = NkCliToolChatEnd::NK_CliToolChatEnd_Refused; ///< comment le tour a fini
 
-			/// Vrai si l'hote peut suivre la conduite « limite » de l'agent (basculer sur son secours, attendre) :
+			/// @brief Vrai si l'hote peut suivre la conduite « limite » de l'agent (basculer sur son secours, attendre) :
 			/// seulement quand c'est le SERVICE qui a refusé. Un outil absent, non connecté ou arrêté n'est pas une
 			/// limite.
 			bool MayBeLimit() const {

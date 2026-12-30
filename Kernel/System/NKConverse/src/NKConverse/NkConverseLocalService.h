@@ -1,45 +1,43 @@
+/**
+ * @file NkConverseLocalService.h
+ * @brief UN SERVICE LOCAL LANCÉ À LA DEMANDE : l'adresse (locale seulement), /health, le lancement DÉTACHÉ, et le
+ *        choix CARTE ou PROCESSEUR. Partagé par les oreilles (NkConverseTranscription.h) et la voix
+ *        (NkConverseSpeech.h) : un seul chemin, deux clients.
+ * @details (26/12/2026) Extrait de NkConverseTranscription.h (lot 1 des oreilles) quand la voix (lot 2) en a eu besoin : deux
+ *          copies du lancement auraient fini par diverger.
+ *
+ *          LA CARTE, AVEC REPLI (décision du 26/12 : « les oreilles tournent sur la carte, À CÔTÉ des autres et non en exclusif
+ *          [...] Si la mémoire libre de la carte ne suffit pas, repli automatique sur le processeur, sans erreur pour
+ *          l'utilisateur »). Quand le service ne répond pas, EnsureRunning :
+ *            1. lit la mémoire libre et totale de la carte (nvidia-smi ; NK_CARD_FREE_MB et NK_CARD_TOTAL_MB la SIMULENT pour
+ *               les bancs ; inconnue = 0) ;
+ *            2. compte la PLACE (26/12, après l'incident de 13:45, où la mémoire de l'instant a fait partir le service sur une
+ *               carte qu'un autre travail déclarait entière) :
+ *                 - un dossier de partage réglé et présent (NK_CARD_SHARE_DIR | carte.partage : notre machine) : place = totale
+ *                   - réserve (NK_CARD_RESERVE_MB, 600) - pics DÉCLARÉS par les autres ; la déclaration de ce service s'écrit
+ *                   AVANT le lancement, reçoit son pid ensuite, part s'il ne tient pas, à StopLaunchedService(), ou quand un
+ *                   client suivant la trouve morte ;
+ *                 - sinon : il faut le besoin PLUS une marge (NK_CARD_MARGIN_MB | carte.marge.mo, 1000 Mo) ;
+ *               si une commande « carte » est réglée et que la place suffit, il la lance ;
+ *               si ce service meurt avant d'être prêt (la carte s'est remplie entre-temps), il passe à la commande processeur ;
+ *            3. sinon, la commande processeur. Aucune erreur pour l'utilisateur tant qu'une des deux voies répond.
+ *            `LaunchNote()` dit ce qui a été choisi et pourquoi (les bancs le lisent ; l'interface peut l'afficher).
+ *
+ *          AUCUNE VOIX NE QUITTE LA MACHINE : l'adresse doit être 127.0.0.1, localhost ou [::1], sauf autorisation explicite
+ *          (`remote`, réglée par chaque client).
+ *
+ *          Contre-épreuves (variable de mutation du client) : distant-ouvert (la garde de l'adresse laisse tout passer),
+ *          repli-ignore (la commande carte est lancée même quand la mémoire manque), repli-mort (le service de la carte mort
+ *          n'est pas remplacé par celui du processeur), partage-ignore (la mémoire de l'instant seule, sans déclarations ni
+ *          marge : le geste de 13:45) : chacune doit faire rougir tests/test_transcription.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVICE_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVICE_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseLocalService.h
-// @Brief   UN SERVICE LOCAL LANCÉ À LA DEMANDE : l'adresse (locale seulement), /health, le lancement DÉTACHÉ, et le
-//          choix CARTE ou PROCESSEUR. Partagé par les oreilles (NkConverseTranscription.h) et la voix
-//          (NkConverseSpeech.h) : un seul chemin, deux clients.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// (26/12/2026) Extrait de NkConverseTranscription.h (lot 1 des oreilles) quand la voix (lot 2) en a eu besoin : deux
-// copies du lancement auraient fini par diverger.
-//
-// LA CARTE, AVEC REPLI (décision du 26/12 : « les oreilles tournent sur la carte, À CÔTÉ des autres et non en exclusif
-// [...] Si la mémoire libre de la carte ne suffit pas, repli automatique sur le processeur, sans erreur pour
-// l'utilisateur »). Quand le service ne répond pas, EnsureRunning :
-//   1. lit la mémoire libre et totale de la carte (nvidia-smi ; NK_CARD_FREE_MB et NK_CARD_TOTAL_MB la SIMULENT pour
-//      les bancs ; inconnue = 0) ;
-//   2. compte la PLACE (26/12, après l'incident de 13:45, où la mémoire de l'instant a fait partir le service sur une
-//      carte qu'un autre travail déclarait entière) :
-//        - un dossier de partage réglé et présent (NK_CARD_SHARE_DIR | carte.partage : notre machine) : place = totale
-//          - réserve (NK_CARD_RESERVE_MB, 600) - pics DÉCLARÉS par les autres ; la déclaration de ce service s'écrit
-//          AVANT le lancement, reçoit son pid ensuite, part s'il ne tient pas, à StopLaunchedService(), ou quand un
-//          client suivant la trouve morte ;
-//        - sinon : il faut le besoin PLUS une marge (NK_CARD_MARGIN_MB | carte.marge.mo, 1000 Mo) ;
-//      si une commande « carte » est réglée et que la place suffit, il la lance ;
-//      si ce service meurt avant d'être prêt (la carte s'est remplie entre-temps), il passe à la commande processeur ;
-//   3. sinon, la commande processeur. Aucune erreur pour l'utilisateur tant qu'une des deux voies répond.
-//   `LaunchNote()` dit ce qui a été choisi et pourquoi (les bancs le lisent ; l'interface peut l'afficher).
-//
-// AUCUNE VOIX NE QUITTE LA MACHINE : l'adresse doit être 127.0.0.1, localhost ou [::1], sauf autorisation explicite
-// (`remote`, réglée par chaque client).
-//
-// Contre-épreuves (variable de mutation du client) : distant-ouvert (la garde de l'adresse laisse tout passer),
-// repli-ignore (la commande carte est lancée même quand la mémoire manque), repli-mort (le service de la carte mort
-// n'est pas remplacé par celui du processeur), partage-ignore (la mémoire de l'instant seule, sans déclarations ni
-// marge : le geste de 13:45) : chacune doit faire rougir tests/test_transcription.cpp.
-// -----------------------------------------------------------------------------
 
 // NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le
 // module.
@@ -57,16 +55,18 @@
 namespace nkentseu::converse {
 
 	namespace localservicedetail {
-		/// Le réglage : la variable d'environnement, sinon la clé de `<magasin>/reglages.txt`.
+		/// @brief Le réglage : la variable d'environnement, sinon la clé de `<magasin>/reglages.txt`.
 		inline NkString Setting(const char *envName, const char *key) {
 			const NkString e = storedetail::Env(envName);
 			return e.Empty() ? NkAIStoreSetting(key) : e;
 		}
 
+		/// @brief Vrai si le réglage dit oui (« 1 », « oui » ou « yes »).
 		inline bool Yes(const NkString &v) {
 			return v == "1" || v == "oui" || v == "yes";
 		}
 
+		/// @brief Le nombre écrit par les chiffres du début de `s` (0 sans chiffre).
 		inline uint32 Digits(const NkString &s) {
 			uint32 v = 0u;
 			for (NkString::SizeType i = 0; i < s.Length() && s[i] >= '0' && s[i] <= '9'; ++i)
@@ -74,7 +74,7 @@ namespace nkentseu::converse {
 			return v;
 		}
 
-		/// L'hôte de l'adresse (« http://127.0.0.1:11489/x » -> « 127.0.0.1 », « http://[::1]:5/ » -> « ::1 »).
+		/// @brief L'hôte de l'adresse (« http://127.0.0.1:11489/x » -> « 127.0.0.1 », « http://[::1]:5/ » -> « ::1 »).
 		inline NkString Host(const NkString &url) {
 			NkString::SizeType p = url.Find("://");
 			p = (p == NkString::npos) ? 0u : p + 3u;
@@ -90,13 +90,14 @@ namespace nkentseu::converse {
 			return h;
 		}
 
+		/// @brief Vrai si l'hôte de l'adresse est cette machine (127.0.0.1, localhost ou ::1).
 		inline bool IsLoopback(const NkString &url) {
 			const NkString h = Host(url);
 			return h == "127.0.0.1" || h == "localhost" || h == "::1";
 		}
 	} // namespace localservicedetail
 
-	/// La mémoire de la carte, en Mo : LIBRE et TOTALE (la carte qui a le plus de mémoire libre) ; 0 et 0 si on ne sait
+	/// @brief La mémoire de la carte, en Mo : LIBRE et TOTALE (la carte qui a le plus de mémoire libre) ; 0 et 0 si on ne sait
 	/// pas (pas de nvidia-smi). NK_CARD_FREE_MB et NK_CARD_TOTAL_MB les remplacent (bancs : carte simulée).
 	inline void NkCardMemory(uint32 &freeMb, uint32 &totalMb) {
 		freeMb = 0u;
@@ -147,14 +148,14 @@ namespace nkentseu::converse {
 		}
 	}
 
-	/// La mémoire LIBRE de la carte, en Mo ; 0 si on ne sait pas.
+	/// @brief La mémoire LIBRE de la carte, en Mo ; 0 si on ne sait pas.
 	inline uint32 NkCardFreeMb() {
 		uint32 f = 0u, t = 0u;
 		NkCardMemory(f, t);
 		return f;
 	}
 
-	/// Les noms qu'un client donne à son service (ils entrent dans les messages d'erreur, pour qu'ils disent quoi
+	/// @brief Les noms qu'un client donne à son service (ils entrent dans les messages d'erreur, pour qu'ils disent quoi
 	/// régler).
 	struct NkLocalServiceNames {
 			const char *what = "le service";				 ///< « le service de transcription »
@@ -166,11 +167,11 @@ namespace nkentseu::converse {
 			const char *declarationName = "service";		 ///< la déclaration sur la carte : `<partage>/<nom>.txt`
 	};
 
-	/// UN SERVICE LOCAL : son adresse, ses commandes (carte, processeur), son lancement. Il ne garde aucun état entre
+	/// @brief UN SERVICE LOCAL : son adresse, ses commandes (carte, processeur), son lancement. Il ne garde aucun état entre
 	/// deux demandes, sauf le pid du service qu'IL a lancé.
 	class NkLocalService {
 		public:
-			/// Lit le partage de la carte, commun à nos services : NK_CARD_SHARE_DIR | carte.partage (le dossier des
+			/// @brief Lit le partage de la carte, commun à nos services : NK_CARD_SHARE_DIR | carte.partage (le dossier des
 			/// pics déclarés), NK_CARD_RESERVE_MB | carte.reserve.mo (600), NK_CARD_MARGIN_MB | carte.marge.mo (1000,
 			/// sans partage).
 			explicit NkLocalService(const NkLocalServiceNames &names = NkLocalServiceNames()) : mNames(names) {
@@ -185,49 +186,56 @@ namespace nkentseu::converse {
 					mMarginMb = localservicedetail::Digits(m);
 			}
 
+			/// @brief Vrai si la variable de mutation du client vaut `name` (les contre-épreuves des bancs).
 			bool Mutation(const char *name) const {
 				const char *v = env::GetEnvVar(mNames.mutationEnv);
 				return v && NkString(v) == name;
 			}
 
+			/// @brief Change l'adresse du service ; les « / » de la fin sont retirés.
 			void SetAddress(const NkString &url) {
 				mAddress = url;
 				while (mAddress.Length() && mAddress[mAddress.Length() - 1] == '/')
 					mAddress.PopBack();
 			}
 
+			/// @brief L'adresse du service, sans « / » final.
 			const NkString &Address() const {
 				return mAddress;
 			}
 
-			/// La commande du PROCESSEUR (toujours la voie de repli).
+			/// @brief La commande du PROCESSEUR (toujours la voie de repli).
 			void SetLaunchCommand(const NkString &command) {
 				mCommand = command;
 			}
 
+			/// @brief La commande du processeur (vide : aucune).
 			const NkString &LaunchCommand() const {
 				return mCommand;
 			}
 
-			/// La commande de la CARTE et la mémoire libre qu'il lui faut (Mo). Vide : jamais la carte.
+			/// @brief La commande de la CARTE et la mémoire libre qu'il lui faut (Mo). Vide : jamais la carte.
 			void SetCardCommand(const NkString &command, uint32 needMb) {
 				mCardCommand = command;
 				mCardNeedMb = needMb;
 			}
 
+			/// @brief La commande de la carte (vide : jamais la carte).
 			const NkString &CardCommand() const {
 				return mCardCommand;
 			}
 
+			/// @brief La mémoire libre qu'il faut à la carte pour ce service, en Mo.
 			uint32 CardNeedMb() const {
 				return mCardNeedMb;
 			}
 
+			/// @brief Vrai : une adresse qui n'est pas cette machine est permise (voir AddressAllowed).
 			void AllowRemote(bool yes) {
 				mRemote = yes;
 			}
 
-			/// (26/12/2026) LE PARTAGE DE LA CARTE : `dir` = le dossier où chaque travail déclare son pic (vide :
+			/// @brief (26/12/2026) LE PARTAGE DE LA CARTE : `dir` = le dossier où chaque travail déclare son pic (vide :
 			/// aucun) ; `name` = le nom de la déclaration de CE service (`<dir>/<name>.txt`) ; `reserveMb` = ce que le
 			/// système garde.
 			void SetCardSharing(const NkString &dir, const NkString &name, uint32 reserveMb = 600u) {
@@ -236,19 +244,19 @@ namespace nkentseu::converse {
 				mReserveMb = reserveMb;
 			}
 
-			/// Sans dossier de partage : la marge exigée en plus du besoin (Mo).
+			/// @brief Sans dossier de partage : la marge exigée en plus du besoin (Mo).
 			void SetCardMargin(uint32 marginMb) {
 				mMarginMb = marginMb;
 			}
 
-			/// Le chemin de la déclaration de ce service (vide sans partage).
+			/// @brief Le chemin de la déclaration de ce service (vide sans partage).
 			NkString DeclarationPath() const {
 				if (mShareDir.Empty() || mDeclName.Empty())
 					return NkString();
 				return (NkPath(mShareDir.CStr()) / (mDeclName + ".txt").CStr()).ToString();
 			}
 
-			/// Arrête le service que CET objet a lancé (son pid, et lui seul) et retire sa déclaration de la carte.
+			/// @brief Arrête le service que CET objet a lancé (son pid, et lui seul) et retire sa déclaration de la carte.
 			bool StopLaunchedService(uint32 waitMs = 10000u) {
 				bool ok = mPid == 0u;
 #if defined(_WIN32)
@@ -273,23 +281,23 @@ namespace nkentseu::converse {
 				return ok;
 			}
 
-			/// Le pid du service que CET objet a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a
+			/// @brief Le pid du service que CET objet a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a
 			/// lancé.
 			uint32 LaunchedProcessId() const {
 				return mPid;
 			}
 
-			/// Vrai si le service lancé par cet objet tourne sur la carte.
+			/// @brief Vrai si le service lancé par cet objet tourne sur la carte.
 			bool LaunchedOnCard() const {
 				return mOnCard;
 			}
 
-			/// Ce qui a été lancé et pourquoi (« carte : 6200 Mo libres pour 1800 », « processeur : ... »).
+			/// @brief Ce qui a été lancé et pourquoi (« carte : 6200 Mo libres pour 1800 », « processeur : ... »).
 			const NkString &LaunchNote() const {
 				return mNote;
 			}
 
-			/// (26/12/2026 soir, la voix française sur la carte) LE JOURNAL : chaque lancement s'y écrit, une ligne
+			/// @brief (26/12/2026 soir, la voix française sur la carte) LE JOURNAL : chaque lancement s'y écrit, une ligne
 			/// datée (le service, la voie choisie et pourquoi, le résultat) ; un REPLI sur le processeur n'est donc
 			/// jamais silencieux. Chemin : SetServiceLog, sinon NK_SERVICES_JOURNAL | services.journal, sinon
 			/// ~/.nkentseu/journal_services.txt. Contre-épreuve : mutation « journal-muet » (rien n'est écrit).
@@ -298,6 +306,7 @@ namespace nkentseu::converse {
 				mServiceLogSet = true;
 			}
 
+			/// @brief Le chemin du journal : celui de SetServiceLog, sinon le réglage, sinon ~/.nkentseu/journal_services.txt.
 			NkString ServiceLogPath() const {
 				if (mServiceLogSet)
 					return mServiceLog;
@@ -307,6 +316,7 @@ namespace nkentseu::converse {
 				return (NkDirectory::GetHomeDirectory() / ".nkentseu" / "journal_services.txt").ToString();
 			}
 
+			/// @brief Vrai si l'adresse est cette machine ou si le distant est permis ; sinon `error` nomme le refus.
 			bool AddressAllowed(NkString &error) const {
 				if (mRemote || localservicedetail::IsLoopback(mAddress) || Mutation("distant-ouvert"))
 					return true;
@@ -315,7 +325,7 @@ namespace nkentseu::converse {
 				return false;
 			}
 
-			/// Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 :
+			/// @brief Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 :
 			/// personne).
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
 				NkString why;
@@ -344,7 +354,7 @@ namespace nkentseu::converse {
 				return false;
 			}
 
-			/// Le service répond, ou il est lancé (carte si elle a la place, sinon processeur) puis attendu `waitMs` au
+			/// @brief Le service répond, ou il est lancé (carte si elle a la place, sinon processeur) puis attendu `waitMs` au
 			/// plus. Rend false, NOMMÉ, s'il ne répond pas et qu'aucune commande ne le lance, ou si aucune des voies ne
 			/// répond.
 			bool EnsureRunning(NkString &error, uint32 waitMs = 120000u) {

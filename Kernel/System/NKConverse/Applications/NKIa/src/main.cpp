@@ -1,35 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKIa — LA COMMANDE DE NOS MODÈLES, comme `ollama` (19/12/2026).
-//
-//   NKIa liste                     les modèles trouvés, leur état et OÙ ils sont ; puis le défaut et pourquoi
-//   NKIa ou                        les dossiers du magasin, dans l'ordre de recherche
-//   NKIa montrer <nom>             le manifeste d'un modèle et ses fichiers résolus
-//   NKIa declarer <nom[:etiquette]> --fichier=<role>=<chemin> [--fichier=...] [--format=gguf|adaptateur|points]
-//        [--base=nom:etiquette] [--architecture=] [--licence=] [--capacites=] [--moteur=ollama|nkinfer]
-//        [--priorite=N] [--contexte=N] [--description=] [--magasin=<dossier>]
-//                                  écrit le manifeste ; LIT les fichiers pour leur empreinte, ne les copie JAMAIS
-//   NKIa defaut [<nom>]            dit le défaut ; avec un nom, l'écrit dans reglages.txt
-//   NKIa verifier [<nom>]          relit chaque fichier et compare son empreinte au manifeste
-//
-// (19/12/2026) LE SERVICE ET LE REPLI :
-//   NKIa servir [--port=N] [--moteur=essai] [--duree=S]
-//                                  le service sur 127.0.0.1:11488 (NK_AI_SERVICE_PORT), protocole d'Ollama ; écrit
-//                                  service.txt, l'efface à l'arrêt (Ctrl+C, NKIa arreter, --duree)
-//   NKIa arreter                   demande l'arrêt au service (service.stop) et attend qu'il ait effacé service.txt
-//   NKIa lancer                    lance `NKIa servir` détaché s'il ne tourne pas (ce que fait une application)
-//   NKIa executer --invite F --sortie F [--modele=X] [--tokens=N] [--contexte=N] [--moteur=essai] [--lancer]
-//   NKIa --invite F --sortie F --modele=X ...      (la même chose : le contrat NK_ProviderKind_Process de nos
-//   applications)
-//                                  la réponse dans F : par le service s'il tourne, sinon le magasin est lu ICI et le
-//                                  moteur appelé ici (le repli). --moteur=essai ou NK_IA_MOTEUR=essai : le moteur
-//                                  d'essai, aucun modèle chargé (les bancs).
-// Codes : 0 bien ; 1 commande mal formée ; 2 introuvable, incomplet ou empreinte fausse.
-// La logique vit dans NKConverse/NkConverseStore.h et NkConverseService.h (la même pour toutes nos applications) :
-// ici, seulement la commande.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NKIa — LA COMMANDE DE NOS MODÈLES, comme `ollama` (19/12/2026).
+ * @details NKIa liste                     les modèles trouvés, leur état et OÙ ils sont ; puis le défaut et pourquoi
+ *            NKIa ou                        les dossiers du magasin, dans l'ordre de recherche
+ *            NKIa montrer <nom>             le manifeste d'un modèle et ses fichiers résolus
+ *            NKIa declarer <nom[:etiquette]> --fichier=<role>=<chemin> [--fichier=...] [--format=gguf|adaptateur|points]
+ *                 [--base=nom:etiquette] [--architecture=] [--licence=] [--capacites=] [--moteur=ollama|nkinfer]
+ *                 [--priorite=N] [--contexte=N] [--description=] [--magasin=<dossier>]
+ *                                           écrit le manifeste ; LIT les fichiers pour leur empreinte, ne les copie JAMAIS
+ *            NKIa defaut [<nom>]            dit le défaut ; avec un nom, l'écrit dans reglages.txt
+ *            NKIa verifier [<nom>]          relit chaque fichier et compare son empreinte au manifeste
+ *
+ *          (19/12/2026) LE SERVICE ET LE REPLI :
+ *            NKIa servir [--port=N] [--moteur=essai] [--duree=S]
+ *                                           le service sur 127.0.0.1:11488 (NK_AI_SERVICE_PORT), protocole d'Ollama ; écrit
+ *                                           service.txt, l'efface à l'arrêt (Ctrl+C, NKIa arreter, --duree)
+ *            NKIa arreter                   demande l'arrêt au service (service.stop) et attend qu'il ait effacé service.txt
+ *            NKIa lancer                    lance `NKIa servir` détaché s'il ne tourne pas (ce que fait une application)
+ *            NKIa executer --invite F --sortie F [--modele=X] [--tokens=N] [--contexte=N] [--moteur=essai] [--lancer]
+ *            NKIa --invite F --sortie F --modele=X ...      (la même chose : le contrat NK_ProviderKind_Process de nos
+ *            applications)
+ *                                           la réponse dans F : par le service s'il tourne, sinon le magasin est lu ICI et le
+ *                                           moteur appelé ici (le repli). --moteur=essai ou NK_IA_MOTEUR=essai : le moteur
+ *                                           d'essai, aucun modèle chargé (les bancs).
+ *          Codes : 0 bien ; 1 commande mal formée ; 2 introuvable, incomplet ou empreinte fausse.
+ *          La logique vit dans NKConverse/NkConverseStore.h et NkConverseService.h (la même pour toutes nos applications) :
+ *          ici, seulement la commande.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKConverse/NkConverseStore.h"
 #include "NKConverse/NkConverseService.h"
 

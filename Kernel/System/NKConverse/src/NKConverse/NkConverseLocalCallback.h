@@ -1,34 +1,30 @@
+/**
+ * @file NkConverseLocalCallback.h
+ * @brief L'écoute locale du retour OAuth (127.0.0.1) qui reçoit le code d'autorisation du navigateur.
+ * @details L'ADRESSE DE RETOUR LOCALE D'UNE CONNEXION PAR LE NAVIGATEUR (11/12/2026).
+ *
+ *          Demande (11/12) : « on clique sur un lien, ça nous conduit sur la page web pour valider ». Quand le fournisseur
+ *          accepte une adresse de retour locale (RFC 8252 : http sur 127.0.0.1, tout port), la page renvoie le navigateur sur
+ *          `http://127.0.0.1:<port>/callback?code=...&state=...` : le code revient TOUT SEUL, sans copier-coller.
+ *          Qui l'accepte (vérifié le 11/12/2026) : OpenRouter (tout port),
+ *          Hugging Face (tout port, application inscrite), OpenAI « Sign in with ChatGPT » (127.0.0.1 seulement, jamais
+ *          « localhost »). D'où 127.0.0.1, jamais une autre interface : rien du réseau ne peut nous parler.
+ *
+ *          L'ORDRE IMPOSE (OpenAI le dit, c'est vrai pour tous) : l'écoute D'ABORD, le navigateur ENSUITE.
+ *          LA GARDE : le `state` revenu doit être celui qu'on a tiré ; sinon le code est REFUSÉ (une page tierce qui
+ *          forgerait un retour ne connecte rien). Contre-épreuve du banc : NK_CONVERSE_MUTATION=retour-sans-etat.
+ *          NON BLOQUANT : `Probe()` s'appelle à chaque image ; un navigateur qui pré-ouvre une connexion sans rien envoyer
+ *          (Chrome le fait) ne fige donc rien. Le code reçu n'est JAMAIS journalisé.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSELOCALCALLBACK_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSELOCALCALLBACK_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseLocalCallback.h — L'ADRESSE DE RETOUR LOCALE D'UNE CONNEXION PAR LE NAVIGATEUR (11/12/2026).
-//
-//
-// Rodolf (11/12) : « on clique sur un lien, ça nous conduit sur la page web pour valider ». Quand le fournisseur
-// accepte une adresse de retour locale (RFC 8252 : http sur 127.0.0.1, tout port), la page renvoie le navigateur sur
-// `http://127.0.0.1:<port>/callback?code=...&state=...` : le code revient TOUT SEUL, sans copier-coller.
-// Qui l'accepte (vérifié le 11/12, sources dans Tests/agents_14-10/ETAT_connexion-ia-3.md) : OpenRouter (tout port),
-// Hugging Face (tout port, application inscrite), OpenAI « Sign in with ChatGPT » (127.0.0.1 seulement, jamais
-// « localhost »). D'où 127.0.0.1, jamais une autre interface : rien du réseau ne peut nous parler.
-//
-// L'ORDRE IMPOSE (OpenAI le dit, c'est vrai pour tous) : l'écoute D'ABORD, le navigateur ENSUITE.
-// LA GARDE : le `state` revenu doit être celui qu'on a tiré ; sinon le code est REFUSÉ (une page tierce qui
-// forgerait un retour ne connecte rien). Contre-épreuve du banc : NK_CONVERSE_MUTATION=retour-sans-etat.
-// NON BLOQUANT : `Probe()` s'appelle à chaque image ; un navigateur qui pré-ouvre une connexion sans rien envoyer
-// (Chrome le fait) ne fige donc rien. Le code reçu n'est JAMAIS journalisé.
-// =============================================================================
 
-/**
- * @file NkConverseLocalCallback.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'écoute locale du retour OAuth (127.0.0.1) qui reçoit le code d'autorisation du navigateur.
- * @ingroup ConverseModule
- */
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKNetwork/Transport/NkSocket.h"
@@ -126,10 +122,14 @@ namespace nkentseu::converse {
 	 */
 	class NkOAuthLocalCallback {
 		public:
+			/// @brief Construit une écoute fermée ; Start() l'ouvre.
 			NkOAuthLocalCallback() = default;
+			/// @brief Copie supprimée : l'écoute possède son socket.
 			NkOAuthLocalCallback(const NkOAuthLocalCallback &) = delete;
+			/// @brief Affectation par copie supprimée, pour la même raison.
 			NkOAuthLocalCallback &operator=(const NkOAuthLocalCallback &) = delete;
 
+			/// @brief Ferme l'écoute (Stop()).
 			~NkOAuthLocalCallback() {
 				Stop();
 			}
@@ -338,7 +338,7 @@ namespace nkentseu::converse {
 
 	/**
 	 * @fn NkOAuthStartCallback
-	 * @brief Démarre l'écoute de l'application et donne l'adresse de retour (service NkAiConnexionServices du kit).
+	 * @brief Démarre l'écoute de l'application et donne l'adresse de retour (service NkAiConnectionServices du kit).
 	 * @param state le « state » tiré pour cette tentative.
 	 * @param address reçoit l'adresse de retour à donner au fournisseur.
 	 * @return false si aucun port n'est libre.

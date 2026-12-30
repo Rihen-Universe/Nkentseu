@@ -1,17 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Banc du moteur résident TUÉ entre deux demandes (25/12/2026) : NkConverseService.h,
-// NkIaMoteurCommande::GenererResident et NkAIResidentProcess::ExitedOnItsOwn.
-//
-// LA DEMANDE (le coordinateur, 25/12 vers 4 h 30, pour Ilyana v3 dans nos outils) : `NKIa servir` garde un moteur
-// résident (NKBoltTrain --servir) ; « le moteur tué entre les deux donne une erreur nommée, sans attente infinie ».
-// Le moteur est joué par CE banc relancé (NK_IA_FAUX_RESIDENT=1, le faux moteur de tests/test_service.cpp, même
-// exécutable) : aucun modèle, aucune carte graphique. Le banc tue SON enfant (pid lu dans sa réponse).
-//
-// CONTRE-ÉPREUVE : NK_IA_MAGASIN_MUTATION=resident-tue-relance (la relance silencieuse d'avant) doit le faire rougir.
-// -----------------------------------------------------------------------------
+/**
+ * @file test_resident_killed.cpp
+ * @brief Banc du moteur résident TUÉ entre deux demandes (25/12/2026) : NkConverseService.h,
+ *        NkAICommandEngine::GenerateResident et NkAIResidentProcess::ExitedOnItsOwn.
+ * @details LA DEMANDE (25/12 vers 4 h 30, pour Ilyana v3 dans nos outils) : `NKIa servir` garde un moteur
+ *          résident (NKBoltTrain --servir) ; « le moteur tué entre les deux donne une erreur nommée, sans attente infinie ».
+ *          Le moteur est joué par CE banc relancé (NK_IA_FAUX_RESIDENT=1, le faux moteur de tests/test_service.cpp, même
+ *          exécutable) : aucun modèle, aucune carte graphique. Le banc tue SON enfant (pid lu dans sa réponse).
+ *
+ *          CONTRE-ÉPREUVE : NK_IA_MAGASIN_MUTATION=resident-tue-relance (la relance silencieuse d'avant) doit le faire rougir.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 #include "NKConverse/NkConverseService.h"

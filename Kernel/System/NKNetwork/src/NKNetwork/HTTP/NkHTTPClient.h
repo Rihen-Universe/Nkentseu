@@ -1624,8 +1624,3 @@ namespace nkentseu {
 	- Cache HTTP intégré avec politique LRU et validation conditionnelle
 	- Proxy support pour environnements corporate avec filtrage réseau
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

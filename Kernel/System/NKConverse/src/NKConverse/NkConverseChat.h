@@ -1,26 +1,18 @@
+/**
+ * @file NkConverseChat.h
+ * @brief La conversation libre (tours, invite, transcription) et le document de spécification « nkuispec 1 ».
+ * @details LA CONVERSATION : des tours, un historique, et le dorsal qu'on interroge.
+ *          Extrait de `NKUIDesign/DesignChat.h`, ou la mesure a montre ZERO occurrence
+ *          du document : ce fichier etait deja neutre, il ne le savait pas.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECHAT_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSECHAT_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// LA CONVERSATION : des tours, un historique, et le dorsal qu'on interroge.
-// Extrait de `NKUIDesign/DesignChat.h`, ou la mesure a montre ZERO occurrence
-// du document : ce fichier etait deja neutre, il ne le savait pas.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseChat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La conversation libre (tours, invite, transcription) et le document de spécification « nkuispec 1 ».
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverse.h"
 
@@ -35,7 +27,7 @@ namespace nkentseu::converse {
 	enum class NkSpeaker : nkentseu::uint8 {
 		NK_Speaker_Me = 0, ///< l'humain
 		NK_Speaker_AI,	   ///< le dorsal, quel qu'il soit
-		NK_Speaker_Count
+		NK_Speaker_Count   ///< le nombre de valeurs (pas un interlocuteur)
 	};
 
 	/**
@@ -64,8 +56,8 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkConverseTurn {
-			NkSpeaker speaker = NkSpeaker::NK_Speaker_Me;
-			NkString text;
+			NkSpeaker speaker = NkSpeaker::NK_Speaker_Me; ///< qui parle
+			NkString text;								  ///< ce qu'il dit
 	};
 
 	// ── L'ECHAPPEMENT DES SAUTS DE LIGNE ────────────────────────────────────
@@ -293,7 +285,7 @@ namespace nkentseu::converse {
 	struct NkSpecification {
 			NkString name;	///< l'identite. VIDE = pas de specification.
 			NkString title; ///< lisible, pour l'affichage
-			nkentseu::NkVector<NkString> requirements;
+			nkentseu::NkVector<NkString> requirements; ///< les exigences, une par entrée
 			nkentseu::NkVector<NkConverseTurn> turns; ///< la tracabilite : d'ou viennent les exigences
 
 			/**

@@ -1,35 +1,29 @@
+/**
+ * @file NkConverseChatStream.h
+ * @brief La conversation en flux avec un fournisseur sur un fil de travail, et la sonde (lister, tester) sans geler.
+ * @details LA CONVERSATION QUI NE GELE PAS L'INTERFACE, LUE EN FLUX ; et la
+ *                   SONDE (lister les modeles, tester la connexion) qui ne la gele pas
+ *                   non plus.
+ *
+ *          MEME PATRON QUE NkConverseChatAsync.h (NkAITask / NkAsyncSend), ET C'EST
+ *          VOULU : un objet partage, DEUX proprietaires comptes, l'interface qui LACHE
+ *          sa part au lieu d'attendre (« LACHER, C'EST OUBLIER »), le travailleur qui
+ *          ecrit puis PUBLIE l'etat en RELEASE. Ce qui s'ajoute :
+ *            - le TEXTE EN COURS, ecrit morceau par morceau par le fil de travail et lu
+ *              a chaque image par l'interface -- sous un verrou, parce que c'est une
+ *              chaine qui grandit (une lecture pendant une reallocation lirait de la
+ *              memoire rendue) ;
+ *            - l'ANNULATION LUE PENDANT LE FLUX : la requete est coupee au paquet
+ *              suivant, pas a la fin d'une generation de deux minutes.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECHATSTREAM_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSECHATSTREAM_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseChatStream.h
-// @Brief   LA CONVERSATION QUI NE GELE PAS L'INTERFACE, LUE EN FLUX ; et la
-//          SONDE (lister les modeles, tester la connexion) qui ne la gele pas
-//          non plus.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// MEME PATRON QUE NkConverseChatAsync.h (NkAITask / NkAsyncSend), ET C'EST
-// VOULU : un objet partage, DEUX proprietaires comptes, l'interface qui LACHE
-// sa part au lieu d'attendre (« LACHER, C'EST OUBLIER »), le travailleur qui
-// ecrit puis PUBLIE l'etat en RELEASE. Ce qui s'ajoute :
-//   - le TEXTE EN COURS, ecrit morceau par morceau par le fil de travail et lu
-//     a chaque image par l'interface -- sous un verrou, parce que c'est une
-//     chaine qui grandit (une lecture pendant une reallocation lirait de la
-//     memoire rendue) ;
-//   - l'ANNULATION LUE PENDANT LE FLUX : la requete est coupee au paquet
-//     suivant, pas a la fin d'une generation de deux minutes.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseChatStream.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La conversation en flux avec un fournisseur sur un fil de travail, et la sonde (lister, tester) sans geler.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseProviders.h"
 #include "NKConverse/NkConverseCliToolChat.h" // (29/12/2026) un tour par l'outil officiel déjà connecté
@@ -47,9 +41,9 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkAIChatState : nkentseu::uint8 {
-		NK_AIChatState_In_Progress = 0,
-		NK_AIChatState_Finished,
-		NK_AIChatState_Cancelled
+		NK_AIChatState_In_Progress = 0, ///< le fil reçoit encore
+		NK_AIChatState_Finished,		///< le tour est fini : la réponse se lit
+		NK_AIChatState_Cancelled		///< l'interface a annulé le tour
 	};
 
 	/**
@@ -61,23 +55,23 @@ namespace nkentseu::converse {
 	 * @note La clé ne vit qu'en mémoire, le temps de la requête : le fil l'efface dès la fin.
 	 */
 	struct NkAIChatTask {
-			// ── poses par l'INTERFACE avant le lancement, jamais retouches ──
-			NkProviderSettings settings;
-			NkString key; ///< ⚠️ en memoire seulement, le temps de la requete
-			NkAIRequest request;
-			/// (29/12/2026) non vide : le tour passe par l'outil officiel `toolId` (NkAICliToolChat), sans clé
+			// ── posés par l'INTERFACE avant le lancement, jamais retouchés ──
+			NkProviderSettings settings; ///< le fournisseur et ses réglages
+			NkString key; ///< ⚠️ en mémoire seulement, le temps de la requête
+			NkAIRequest request; ///< les messages et les outils du tour
+			/// @brief (29/12/2026) non vide : le tour passe par l'outil officiel `toolId` (NkAICliToolChat), sans clé
 			NkString toolId;
-			// ── ecrits par le TRAVAILLEUR ──
-			threading::NkMutex lock;
-			NkString text;				  ///< le texte recu jusqu'ici (sous `lock`)
+			// ── écrits par le TRAVAILLEUR ──
+			threading::NkMutex lock;	  ///< garde text et chunks
+			NkString text;				  ///< le texte reçu jusqu'ici (sous `lock`)
 			nkentseu::uint32 chunks = 0u; ///< combien de morceaux (sous `lock`)
-			NkAIResponse response;		  ///< lu APRES l'etat publie
+			NkAIResponse response;		  ///< lu APRÈS l'état publié
 			NkCliToolChatUsage toolUsage; ///< (29/12/2026) le tour par l'outil : jetons mesurés ou estimés, sa fin
 			// ── les atomiques ──
 			nkentseu::NkAtomic<nkentseu::uint8> state{
-				static_cast<nkentseu::uint8>(NkAIChatState::NK_AIChatState_In_Progress)};
-			nkentseu::NkAtomicBool cancelled{false};
-			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
+				static_cast<nkentseu::uint8>(NkAIChatState::NK_AIChatState_In_Progress)}; ///< travailleur -> interface
+			nkentseu::NkAtomicBool cancelled{false};		///< interface -> travailleur
+			nkentseu::NkAtomic<nkentseu::uint32> parts{2u}; ///< les parts encore tenues (interface, fil)
 
 			/**
 			 * @fn State
@@ -135,6 +129,7 @@ namespace nkentseu::converse {
 	 */
 	class NkAIChatSend {
 		public:
+			/// @brief Annule le tour en cours sans l'attendre (voir Cancel).
 			~NkAIChatSend() {
 				Cancel(); // ⚠️ le destructeur annule, il n'attend pas
 			}
@@ -305,14 +300,14 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIProbeTask {
-			NkProviderSettings settings;
-			NkString key;
+			NkProviderSettings settings; ///< le fournisseur sondé
+			NkString key;				 ///< la clé, effacée dès la fin de la sonde
 			bool test = false; ///< faux : lister seulement
-			NkAIDiagnosis diag = NkAIDiagnosis::NK_AIDiagnosis_Error;
-			NkString message;
-			nkentseu::NkVector<NkConverseModelInfo> models;
-			nkentseu::NkAtomicBool finished{false};
-			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
+			NkAIDiagnosis diag = NkAIDiagnosis::NK_AIDiagnosis_Error; ///< le diagnostic du test ou de la liste
+			NkString message;									   ///< le message lisible qui l'accompagne
+			nkentseu::NkVector<NkConverseModelInfo> models;		   ///< les modèles trouvés
+			nkentseu::NkAtomicBool finished{false};				   ///< vrai quand le fil a publié le résultat
+			nkentseu::NkAtomic<nkentseu::uint32> parts{2u}; ///< les parts encore tenues (interface, fil)
 
 			/**
 			 * @fn Release
@@ -332,6 +327,7 @@ namespace nkentseu::converse {
 	 */
 	class NkAIProbe {
 		public:
+			/// @brief Abandonne la sonde en cours sans l'attendre (voir Forget).
 			~NkAIProbe() {
 				Forget();
 			}

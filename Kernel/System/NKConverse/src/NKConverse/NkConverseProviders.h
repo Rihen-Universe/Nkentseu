@@ -1,64 +1,58 @@
+/**
+ * @file NkConverseProviders.h
+ * @brief Les fournisseurs de modèles : réglages, clés et coffre, liste des modèles, test, conversation en flux avec
+ *        outils.
+ * @details LES FOURNISSEURS DE MODELES, UNE SEULE COUCHE : Ollama, tout serveur
+ *                   compatible OpenAI, l'API d'Anthropic, le CLI Claude, un modele local
+ *                   lance comme un processus. Reglages, cles, liste des modeles, test de
+ *                   connexion, conversation EN FLUX avec OUTILS.
+ *
+ *          LA DEMANDE (Rihen, 01/10/2026, R18 de la feuille de route d'Unkeny)
+ *            « Ne pas oublier le panneau IA dans Unkeny, et trouver comment brancher des
+ *              modeles comme Ollama, etc. ; sur mon autre PC je vais installer Qwen juste
+ *              pour les tests en local. »
+ *
+ *          POURQUOI ICI, ET PAS DANS UNE APPLICATION
+ *            Trois applications parlaient deja a des modeles, chacune a sa facon :
+ *            NKCode (curl + cle EN LIGNE DE COMMANDE, Ollama en dur sur `llama3.2`),
+ *            NKCraft (NKConverse, mais l'onglet Ollama « n'est pas cable au modeleur »),
+ *            NKUIDesign (NKConverse, sans outils). Une quatrieme ecriture pour Unkeny
+ *            aurait ete la divergence de trop. Tout ce qui sait PARLER a un fournisseur
+ *            vit donc ici ; ce qui sait ce qu'est une SCENE reste chez Unkeny (regle 3
+ *            du module : le contrat reste pauvre, le vocabulaire du metier n'entre pas).
+ *
+ *          CE QUE CE FICHIER DONNE
+ *            1. NkProviderSettings : adresse, modele, temperature, contexte, outils.
+ *               Ecrits dans le dossier de l'UTILISATEUR (hors de tout depot), partages
+ *               par toutes les applications : un Ollama declare dans Unkeny l'est aussi
+ *               pour NKCraft.
+ *            2. LES CLES : saisies par l'utilisateur, rangees dans
+ *               `<AppData>/Nkentseu/IA/cles/<id>.cle` -- JAMAIS dans un depot, jamais en
+ *               ligne de commande (NkConverseTransport.h), jamais dans un journal. Une
+ *               variable d'environnement passe AVANT le fichier (ANTHROPIC_API_KEY...).
+ *            3. NkAIListModels : ce que le SERVEUR dit avoir (/api/tags, /v1/models),
+ *               jamais une liste en dur -- un modele tire demain apparait sans une ligne.
+ *            4. NkAITestConnection : UN diagnostic qui dit LEQUEL des cas, avec le
+ *               geste qui repare EN TETE (une ligne d'etat tronque, et ce qui survit
+ *               doit etre ce qu'on peut FAIRE) : serveur absent, modele absent, cle
+ *               absente, cle refusee, HTTPS et curl absents.
+ *            5. NkAIChat : des messages (systeme, utilisateur, assistant, resultat
+ *               d'outil) et des OUTILS ; la reponse arrive EN FLUX ; les appels d'outils
+ *               sont rendus, NON executes -- c'est l'hote qui sait agir, annuler et
+ *               demander confirmation.
+ *            6. LE FORMAT TEXTE des outils, pour les modeles locaux sans appel d'outils
+ *               natif : un bloc `<outil nom="...">{...}</outil>` que l'hote analyse
+ *               (NkAIToolsFromText). Le format Hermes `<tool_call>{...}</tool_call>`,
+ *               qu'ecrit Qwen quand son gabarit d'outils n'est pas branche, est lu aussi.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseProviders.h
-// @Brief   LES FOURNISSEURS DE MODELES, UNE SEULE COUCHE : Ollama, tout serveur
-//          compatible OpenAI, l'API d'Anthropic, le CLI Claude, un modele local
-//          lance comme un processus. Reglages, cles, liste des modeles, test de
-//          connexion, conversation EN FLUX avec OUTILS.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// LA DEMANDE (Rihen, 01/10/2026, R18 de la feuille de route d'Unkeny)
-//   « Ne pas oublier le panneau IA dans Unkeny, et trouver comment brancher des
-//     modeles comme Ollama, etc. ; sur mon autre PC je vais installer Qwen juste
-//     pour les tests en local. »
-//
-// POURQUOI ICI, ET PAS DANS UNE APPLICATION
-//   Trois applications parlaient deja a des modeles, chacune a sa facon :
-//   NKCode (curl + cle EN LIGNE DE COMMANDE, Ollama en dur sur `llama3.2`),
-//   NKCraft (NKConverse, mais l'onglet Ollama « n'est pas cable au modeleur »),
-//   NKUIDesign (NKConverse, sans outils). Une quatrieme ecriture pour Unkeny
-//   aurait ete la divergence de trop. Tout ce qui sait PARLER a un fournisseur
-//   vit donc ici ; ce qui sait ce qu'est une SCENE reste chez Unkeny (regle 3
-//   du module : le contrat reste pauvre, le vocabulaire du metier n'entre pas).
-//
-// CE QUE CE FICHIER DONNE
-//   1. NkProviderSettings : adresse, modele, temperature, contexte, outils.
-//      Ecrits dans le dossier de l'UTILISATEUR (hors de tout depot), partages
-//      par toutes les applications : un Ollama declare dans Unkeny l'est aussi
-//      pour NKCraft.
-//   2. LES CLES : saisies par l'utilisateur, rangees dans
-//      `<AppData>/Nkentseu/IA/cles/<id>.cle` -- JAMAIS dans un depot, jamais en
-//      ligne de commande (NkConverseTransport.h), jamais dans un journal. Une
-//      variable d'environnement passe AVANT le fichier (ANTHROPIC_API_KEY...).
-//   3. NkAIListModels : ce que le SERVEUR dit avoir (/api/tags, /v1/models),
-//      jamais une liste en dur -- un modele tire demain apparait sans une ligne.
-//   4. NkAITestConnection : UN diagnostic qui dit LEQUEL des cas, avec le
-//      geste qui repare EN TETE (une ligne d'etat tronque, et ce qui survit
-//      doit etre ce qu'on peut FAIRE) : serveur absent, modele absent, cle
-//      absente, cle refusee, HTTPS et curl absents.
-//   5. NkAIChat : des messages (systeme, utilisateur, assistant, resultat
-//      d'outil) et des OUTILS ; la reponse arrive EN FLUX ; les appels d'outils
-//      sont rendus, NON executes -- c'est l'hote qui sait agir, annuler et
-//      demander confirmation.
-//   6. LE FORMAT TEXTE des outils, pour les modeles locaux sans appel d'outils
-//      natif : un bloc `<outil nom="...">{...}</outil>` que l'hote analyse
-//      (NkAIToolsFromText). Le format Hermes `<tool_call>{...}</tool_call>`,
-//      qu'ecrit Qwen quand son gabarit d'outils n'est pas branche, est lu aussi.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseProviders.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les fournisseurs de modèles : réglages, clés et coffre, liste des modèles, test, conversation en flux avec
- * outils.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseStore.h" // (19/12/2026) le magasin de modeles et son defaut
@@ -90,7 +84,7 @@ namespace nkentseu::converse {
 		NK_ProviderKind_Anthropic,	///< https://api.anthropic.com/v1/messages en SSE, cle x-api-key
 		NK_ProviderKind_Claude_Cli, ///< le CLI de Claude Code (NkConverseClaude.h), sans cle a saisir
 		NK_ProviderKind_Process,	///< un modele local lance comme un processus (NKDesignLLM, GGUF)
-		NK_ProviderKind_Count
+		NK_ProviderKind_Count		///< le nombre de genres (pas un genre)
 	};
 
 	/**
@@ -231,7 +225,7 @@ namespace nkentseu::converse {
 	 */
 	struct NkProviderSettings {
 			NkString id; ///< STABLE et sur pour un nom de fichier (« ollama-local ») : la cle s'y range
-			NkProviderKind kind = NkProviderKind::NK_ProviderKind_Ollama;
+			NkProviderKind kind = NkProviderKind::NK_ProviderKind_Ollama; ///< le genre de fournisseur (protocole)
 			NkString name;	  ///< ce qui s'affiche (« Ollama (autre PC) »)
 			NkString address; ///< l'URL du service ; NK_ProviderKind_Process : l'executable
 			NkString model;	  ///< vide = le premier que le serveur liste
@@ -244,7 +238,7 @@ namespace nkentseu::converse {
 			nkentseu::int32 context = 8192;
 			/** @brief Le budget de la RÉPONSE (num_predict, max_tokens). Anthropic l'exige. */
 			nkentseu::int32 maxOutput = 4096;
-			NkToolMode tools = NkToolMode::NK_ToolMode_Auto;
+			NkToolMode tools = NkToolMode::NK_ToolMode_Auto; ///< le mode d'outils : natifs, texte ou auto
 			NkString account; ///< NK_ProviderKind_Claude_Cli : le compte de NKCode (vide = celui du CLI)
 			/**
 			 * @brief Ollama : combien de couches du modèle vont sur la carte
@@ -389,8 +383,11 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIVault {
+			/// @brief Lit le secret `name` dans `value` ; vrai en cas de succès. Nul : pas de coffre.
 			bool (*read)(const char *name, NkString &value) = nullptr;
+			/// @brief Écrit `value` sous le nom `name` ; vrai en cas de succès.
 			bool (*write)(const char *name, const NkString &value) = nullptr;
+			/// @brief Efface le secret `name` ; vrai en cas de succès.
 			bool (*clear)(const char *name) = nullptr;
 	};
 
@@ -849,7 +846,7 @@ namespace nkentseu::converse {
 
 	/**
 	 * @fn NkAILocalDefault
-	 * @brief Le défaut local pour le panneau IA du kit (service defautLocal de NkAiConnexionServices).
+	 * @brief Le défaut local pour le panneau IA du kit (service localDefault de NkAiConnectionServices).
 	 * Protocole « ollama » (servi par Ollama, adresse vide), « service » (notre service tourne, son adresse)
 	 * ou « a-lancer » (NKIa trouvé, le port du service à lancer au premier envoi).
 	 * @param model reçoit le modèle par défaut.
@@ -869,7 +866,7 @@ namespace nkentseu::converse {
 		if (d.Empty())
 			return false;
 		// (25/12/2026) Une demande introuvable (index -1) va à NOTRE service, qui la refuse en la
-		// nommant (404, NK_MODELE_ABSENT). Avant : `ms[...NkAIFindModel(ms, d.CStr())].moteur`, indexé sans garde.
+		// nommant (404, NK_AIDiagnosis_No_Model). Avant : `ms[...NkAIFindModel(ms, d.CStr())].engine`, indexé sans garde.
 		int32 i = -1;
 		const bool missing = NkIaRequestedModelMissing(ms, d, i);
 		const bool introuvable = missing && i < 0;
@@ -915,7 +912,7 @@ namespace nkentseu::converse {
 		const NkString d = NkAIDefaultModel(ms);
 		if (d.Empty())
 			return;
-		// (25/12/2026) LA DEMANDE ABSENTE (NkConverseMagasin.h, point 4) : « nos-modeles » la porte sous
+		// (25/12/2026) LA DEMANDE ABSENTE (NkConverseStore.h, point 4) : « nos-modeles » la porte sous
 		// SON nom, et son libellé le dit (« ABSENT ») ; le service (ou NKIa en processus) la refusera en la nommant.
 		// Jamais le défaut suivant à sa place. Une demande introuvable (index -1) suit le chemin de notre moteur.
 		// Avant : `const NkAIModel &m = ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))];` (indexé sans garde).
@@ -1118,7 +1115,7 @@ namespace nkentseu::converse {
 	 */
 	struct NkToolCall {
 			NkString id; ///< celui du fournisseur (« call_1 », « toolu_... ») ; pose s'il manque
-			NkString name;
+			NkString name; ///< le nom de l'outil appelé
 			NkString arguments; ///< un OBJET JSON, en texte (« {} » s'il n'y en a pas)
 	};
 
@@ -1131,8 +1128,8 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIMessage {
-			NkAIRole role = NkAIRole::NK_AIRole_User;
-			NkString text;
+			NkAIRole role = NkAIRole::NK_AIRole_User; ///< qui parle : système, utilisateur, assistant ou outil
+			NkString text;							  ///< le texte du message
 			nkentseu::NkVector<NkToolCall> calls; ///< NK_AIRole_Assistant : les outils qu'il a appeles
 			NkString callId;					  ///< NK_AIRole_Tool : l'appel auquel ce resultat repond
 			NkString toolName;					  ///< NK_AIRole_Tool : son nom (Ollama le veut, le format texte aussi)
@@ -1151,9 +1148,9 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAITool {
-			NkString name;
-			NkString description;
-			NkString schema;
+			NkString name;		  ///< le nom par lequel le modèle l'appelle
+			NkString description; ///< ce que fait l'outil, dit au modèle
+			NkString schema;	  ///< le schéma JSON de ses paramètres
 			/**
 			 * @brief Outil irréversible : l'hôte demande confirmation avant de l'exécuter. La description envoyée au
 			 *        modèle le dit.
@@ -1168,8 +1165,8 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIRequest {
-			nkentseu::NkVector<NkAIMessage> messages;
-			nkentseu::NkVector<NkAITool> tools;
+			nkentseu::NkVector<NkAIMessage> messages; ///< la conversation, dans l'ordre
+			nkentseu::NkVector<NkAITool> tools;		  ///< les outils offerts au modèle
 			/**
 			 * @brief Vrai : les outils partent dans le champ `tools`. Faux : ils sont décrits dans le message système
 			 *        (format texte) et le champ `tools` n'est PAS envoyé.
@@ -1183,7 +1180,7 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkAIDiagnosis : nkentseu::uint8 {
-		NK_AIDiagnosis_OK = 0,
+		NK_AIDiagnosis_OK = 0,		  ///< le service a répondu
 		NK_AIDiagnosis_No_Server,	  ///< personne ne repond a l'adresse
 		NK_AIDiagnosis_No_Model,	  ///< le serveur repond, le modele n'y est pas
 		NK_AIDiagnosis_No_Key,		  ///< aucune cle pour un fournisseur qui en exige une
@@ -1238,16 +1235,17 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIResponse {
-			bool ok = false;
+			bool ok = false;					  ///< vrai si le fournisseur a répondu sans erreur
 			NkString text;						  ///< ce que le modele a ECRIT (blocs <outil> compris en mode texte)
 			nkentseu::NkVector<NkToolCall> calls; ///< ses appels NATIFS
-			NkAIDiagnosis diag = NkAIDiagnosis::NK_AIDiagnosis_Error;
+			NkAIDiagnosis diag = NkAIDiagnosis::NK_AIDiagnosis_Error; ///< lequel des cas, voir NkAIDiagnosis
 			NkString error; ///< le motif, le geste qui repare en tete
-			nkentseu::uint32 status = 0u;
+			nkentseu::uint32 status = 0u; ///< le code HTTP rendu (0 : aucune réponse)
 			NkString sentBody; ///< LES OCTETS envoyes (cle exclue : elle est en en-tete)
+			/// @brief Les jetons consommés : entrée (invite) et sortie (réponse), tels que le fournisseur les compte.
 			nkentseu::uint64 inputTokens = 0u, outputTokens = 0u;
-			NkString finishReason;
-			bool viaCurl = false;
+			NkString finishReason; ///< la raison de fin donnée par le fournisseur (« stop », « length »...)
+			bool viaCurl = false;  ///< vrai si la requête est passée par curl
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -1768,16 +1766,17 @@ namespace nkentseu::converse {
 		 * d'Anthropic) ; une ligne coupée entre deux paquets attend la suite.
 		 */
 		struct NkProtocolDecoder {
-				NkProviderKind kind = NkProviderKind::NK_ProviderKind_Ollama;
-				NkString remaining;
-				NkString text;
-				nkentseu::NkVector<NkToolCall> calls;
+				NkProviderKind kind = NkProviderKind::NK_ProviderKind_Ollama; ///< le protocole lu (NDJSON ou SSE)
+				NkString remaining; ///< la ligne commencée, qui attend la suite dans le paquet suivant
+				NkString text;		///< le texte lu jusqu'ici
+				nkentseu::NkVector<NkToolCall> calls; ///< les appels d'outils lus jusqu'ici
 				nkentseu::NkVector<nkentseu::int32> indices; ///< OpenAI/Anthropic : l'indice de chaque appel
-				NkString error;
-				NkString finishReason;
+				NkString error;		   ///< l'erreur annoncée par le flux, vide sinon
+				NkString finishReason; ///< la raison de fin annoncée par le flux
+				/// @brief Les jetons d'entrée et de sortie annoncés par le flux.
 				nkentseu::uint64 inputTokens = 0u, outputTokens = 0u;
-				bool finished = false;
-				nkentseu::uint32 lines = 0u;
+				bool finished = false;	///< vrai quand le flux a annoncé sa fin
+				nkentseu::uint32 lines = 0u; ///< le nombre de lignes non vides lues
 				/** @brief Appelé à chaque morceau de TEXTE lisible (ce que le flux montre). */
 				nkentseu::NkFunction<void(const NkString &)> onText;
 
@@ -2087,7 +2086,7 @@ namespace nkentseu::converse {
 		}
 		if (h.status == 404u && (msg.Find("model") != NkString::npos || msg.Find("modele") != NkString::npos)) {
 			// (25/12/2026) NOTRE service (« nos-modeles ») : « ollama pull » serait un faux conseil (Ollama
-			// refuse les adaptateurs d'Ilyana : ETAT_ilyana-v3-banc.md, 25/12) ; on nomme le magasin et NKIa.
+			// refuse les adaptateurs d'Ilyana, constaté le 25/12) ; on nomme le magasin et NKIa.
 			if (r.id == "nos-modeles")
 				pattern = NkString("« ") + r.model +
 						  " » est absent du magasin de nos modèles (NKIa liste ; un adaptateur se " +

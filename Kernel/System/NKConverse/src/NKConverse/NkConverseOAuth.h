@@ -1,27 +1,24 @@
+/**
+ * @file NkConverseOAuth.h
+ * @brief L'échange d'un code d'autorisation PKCE contre une clé, sans rien laisser du secret en mémoire.
+ * @details L'ECHANGE D'UN CODE OAUTH (PKCE) CONTRE UNE CLE (06/12/2026).
+ *
+ *          Le composant « Connexion IA » (NKEditorKit/NkAiConnection.h) ne touche pas au reseau : il rend `echanger` avec
+ *          l'adresse du jeton, le code colle par l'utilisateur et le verificateur PKCE. L'hote (NKCode, UnkenyEditor) appelle
+ *          ceci, puis rend le verdict au composant, qui range la cle au coffre.
+ *          Protocole (OpenRouter, verifie le 06/12 : https://openrouter.ai/docs/use-cases/oauth-pkce) :
+ *            POST <adresse> {"code": ..., "code_verifier": ..., "code_challenge_method": "S256"}  ->  {"key": "..."}
+ *          ⚠️ La cle recue et le verificateur ne sont JAMAIS journalises ; `why` ne porte que le statut et un motif.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTH_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseOAuth.h — L'ECHANGE D'UN CODE OAUTH (PKCE) CONTRE UNE CLE (06/12/2026).
-//
-// Le composant « Connexion IA » (NKEditorKit/NkAiConnection.h) ne touche pas au reseau : il rend `echanger` avec
-// l'adresse du jeton, le code colle par l'utilisateur et le verificateur PKCE. L'hote (NKCode, UnkenyEditor) appelle
-// ceci, puis rend le verdict au composant, qui range la cle au coffre.
-// Protocole (OpenRouter, verifie le 06/12 : https://openrouter.ai/docs/use-cases/oauth-pkce) :
-//   POST <adresse> {"code": ..., "code_verifier": ..., "code_challenge_method": "S256"}  ->  {"key": "..."}
-// ⚠️ La cle recue et le verificateur ne sont JAMAIS journalises ; `pourquoi` ne porte que le statut et un motif.
-// =============================================================================
 
-/**
- * @file NkConverseOAuth.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'échange d'un code d'autorisation PKCE contre une clé, sans rien laisser du secret en mémoire.
- * @ingroup ConverseModule
- */
 #include "NKConverse/NkConverseTransport.h"
 
 namespace nkentseu {

@@ -1,58 +1,57 @@
+/**
+ * @file NkConverse.h
+ * @brief La requête, la réponse, l'interface d'un dorsal de conversation, et trois dorsaux (fichier, processus,
+ *        conserve).
+ * @details NKConverse — PARLER A UN MODELE, ET RIEN D'AUTRE
+ *
+ *          Ce module ne sait pas ce qu'est un document, un maillage ni une scene. Il
+ *          transporte une INVITE vers un modele et en rapporte une REPONSE, ou un
+ *          REFUS NOMME. C'est tout son contrat, et sa pauvrete est le point : chaque
+ *          capacite propre a UN moteur (jetons, streaming, fenetre de contexte,
+ *          temperature, outils) deviendrait la porte par laquelle le remplacement
+ *          serait impossible.
+ *
+ *          POURQUOI IL EXISTE : le meme patron etait ecrit TROIS FOIS dans la maison
+ *          — PV3DE (`NkIConvBackend`, le patron d'origine), NKUIDesign
+ *          (`NkIDesignBackend`, dont ce module est extrait) et NKCode (`NkAiPanel`).
+ *          Deux listes ecrites separement finissent toujours par diverger, et
+ *          celles-ci avaient deja commence.
+ *
+ *          LES TROIS REGLES DE CE MODULE
+ *
+ *          1. IL NE DEPEND JAMAIS DE Kernel/AI NI DE Runtime. Le jour ou quelqu'un a
+ *             besoin de l'inverse, c'est le CONSOMMATEUR qui compose, pas le module
+ *             qui monte d'une couche. Mesure qui l'impose : `Kernel/AI/NKAgent`
+ *             declare NKTensor, NKRL et NKInfer — y loger la conversation aurait
+ *             fait tirer tout le moteur d'inference dans NKCraft, qui n'a
+ *             besoin que de lire un fichier.
+ *          2. NKThreading ET NKTime SONT DECLARES dans `NKConverse.jenga`, et un
+ *             en-tete inclut ce qu'il utilise. C'est la faute exacte qui a casse
+ *             NKPA avec 20 erreurs : un chronometre sans son include compilait chez
+ *             deux consommateurs par chance, et par chance seulement.
+ *          3. LE CONTRAT RESTE PAUVRE : une invite, une reponse, un refus nomme.
+ *             Tout ce qui sait ce qu'est un document, un maillage ou une scene reste
+ *             chez le consommateur.
+ *
+ *          ⚠️ OU PASSE LA COUPE, ET POURQUOI PAS LA OU ON CROYAIT. La coupe annoncee
+ *             etait la ligne 429 de `DesignAI.h` (le debut de l'orchestrateur). La
+ *             lecture la remonte a 383 : `NkAIVerdict` a UN seul membre neutre
+ *             (`BackendMuet`) sur six — les autres disent « pas de document lisible »,
+ *             « composant que le REGISTRE ignore », « ne se rejoue pas », « cible de
+ *             GREFFE invalide » — et `NkAIResult` porte `graftedRoot`, `nodesAdded`,
+ *             `unknownComponents`, `replayDiffs`. Ces types COMPILENT sans document,
+ *             mais ils en parlent : les descendre aurait fait entrer le vocabulaire
+ *             du design dans un module qui doit l'ignorer. Ils restent chez leur
+ *             proprietaire.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSE_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSE_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverse.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  NKConverse — PARLER A UN MODELE, ET RIEN D'AUTRE
-// =============================================================================
-//  Ce module ne sait pas ce qu'est un document, un maillage ni une scene. Il
-//  transporte une INVITE vers un modele et en rapporte une REPONSE, ou un
-//  REFUS NOMME. C'est tout son contrat, et sa pauvrete est le point : chaque
-//  capacite propre a UN moteur (jetons, streaming, fenetre de contexte,
-//  temperature, outils) deviendrait la porte par laquelle le remplacement
-//  serait impossible.
-//
-//  POURQUOI IL EXISTE : le meme patron etait ecrit TROIS FOIS dans la maison
-//  — PV3DE (`NkIConvBackend`, le patron d'origine), NKUIDesign
-//  (`NkIDesignBackend`, dont ce module est extrait) et NKCode (`NkAiPanel`).
-//  Deux listes ecrites separement finissent toujours par diverger, et
-//  celles-ci avaient deja commence.
-//
-//  LES TROIS REGLES DE CE MODULE
-//  -----------------------------
-//  1. IL NE DEPEND JAMAIS DE Kernel/AI NI DE Runtime. Le jour ou quelqu'un a
-//     besoin de l'inverse, c'est le CONSOMMATEUR qui compose, pas le module
-//     qui monte d'une couche. Mesure qui l'impose : `Kernel/AI/NKAgent`
-//     declare NKTensor, NKRL et NKInfer — y loger la conversation aurait
-//     fait tirer tout le moteur d'inference dans NKCraft, qui n'a
-//     besoin que de lire un fichier.
-//  2. NKThreading ET NKTime SONT DECLARES dans `NKConverse.jenga`, et un
-//     en-tete inclut ce qu'il utilise. C'est la faute exacte qui a casse
-//     NKPA avec 20 erreurs : un chronometre sans son include compilait chez
-//     deux consommateurs par chance, et par chance seulement.
-//  3. LE CONTRAT RESTE PAUVRE : une invite, une reponse, un refus nomme.
-//     Tout ce qui sait ce qu'est un document, un maillage ou une scene reste
-//     chez le consommateur.
-//
-//  ⚠️ OU PASSE LA COUPE, ET POURQUOI PAS LA OU ON CROYAIT. La coupe annoncee
-//     etait la ligne 429 de `DesignAI.h` (le debut de l'orchestrateur). La
-//     lecture la remonte a 383 : `NkAIVerdict` a UN seul membre neutre
-//     (`BackendMuet`) sur six — les autres disent « pas de document lisible »,
-//     « composant que le REGISTRE ignore », « ne se rejoue pas », « cible de
-//     GREFFE invalide » — et `NkAIResult` porte `graftedRoot`, `nodesAdded`,
-//     `unknownComponents`, `replayDiffs`. Ces types COMPILENT sans document,
-//     mais ils en parlent : les descendre aurait fait entrer le vocabulaire
-//     du design dans un module qui doit l'ignorer. Ils restent chez leur
-//     proprietaire.
-// -----------------------------------------------------------------------------
 
 /**
  * @defgroup ConverseModule Module NKConverse
@@ -60,13 +59,6 @@
  * @ingroup FrameworkModules
  * @note Le long : Docs/site/fr/nkentseu/manuel/system/nkconverse.md. Exemples compilés :
  *       Docs/exemples/System/NKConverse/.
- */
-/**
- * @file NkConverse.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La requête, la réponse, l'interface d'un dorsal de conversation, et trois dorsaux (fichier, processus,
- * conserve).
- * @ingroup ConverseModule
  */
 
 #include "NKContainers/String/NkString.h"
@@ -112,9 +104,9 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkConverseReply {
-			NkString text; ///< la reponse brute du backend
-			bool success = false;
-			NkString error;
+			NkString text; ///< la réponse brute du dorsal
+			bool success = false; ///< vrai si le dorsal a rendu une réponse
+			NkString error;		  ///< la raison nommée d'un échec (vide en cas de succès)
 	};
 
 	// ── L'INTERFACE DE BACKEND ──────────────────────────────────────────────
@@ -130,6 +122,7 @@ namespace nkentseu::converse {
 	 */
 	class NkIConverseBackend {
 		public:
+			/// @brief Le destructeur virtuel : un dorsal se détruit par son interface.
 			virtual ~NkIConverseBackend() = default;
 			/**
 			 * @fn Complete
@@ -185,9 +178,10 @@ namespace nkentseu::converse {
 	 */
 	class NkConverseBackendFile final : public NkIConverseBackend {
 		public:
-			NkString promptPath = NkString("nkuidesign_prompt.txt");
-			NkString replyPath = NkString("nkuidesign_reponse.txt");
+			NkString promptPath = NkString("nkuidesign_prompt.txt"); ///< le fichier où l'invite complète est écrite
+			NkString replyPath = NkString("nkuidesign_reponse.txt"); ///< le fichier où la réponse est lue
 
+			/// @brief Écrit l'invite dans promptPath, puis lit la réponse dans replyPath.
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				// ⚠️ TROISIEME ECRITURE DE LA MEME REGLE, ET ELLE DIVERGE DEJA.
 				//    `WriteRequest` (le constructeur employe par le dorsal
@@ -235,10 +229,12 @@ namespace nkentseu::converse {
 				return out.success;
 			}
 
+			/// @brief Toujours disponible : il ne demande ni réseau ni modèle.
 			bool IsAvailable() const override {
 				return true;
 			}
 
+			/// @brief Le nom du dorsal : « fichier ».
 			const char *Name() const override {
 				return "fichier";
 			}
@@ -252,14 +248,14 @@ namespace nkentseu::converse {
 	//    nomme ». Le jour ou un modele entraine chez Rihen remplace TripoSR,
 	//    pas une ligne du modeleur ne bouge.
 	//
-	//    Rodolf a demande EXPLICITEMENT la meme propriete pour le design :
+	//    La meme propriete a ete demandee EXPLICITEMENT pour le design :
 	//    « et ca doit etre pareil pour le design UI ». Ce dorsal-ci ne connait
 	//    donc ni Qwen, ni Ollama, ni GGUF, ni HTTP : deux trous, `{invite}` et
 	//    `{sortie}`, et la meme regle.
 	//
 	// ET IL Y A UNE SECONDE RAISON, MESUREE CELLE-LA (14/09) : le moteur local
 	//    occupe **4 444 Mo de VRAM sur une carte de 8 Go**. L'en-tete de
-	//    `Kernel/AI/Applications/NKQwen2Chat` porte la mesure de Rodolf du 9 aout : deux
+	//    `Kernel/AI/Applications/NKQwen2Chat` porte la mesure du 9 aout : deux
 	//    instances sur cette carte, « le pilote Vulkan ACCEPTE quand meme
 	//    l'allocation en debordant sur la memoire systeme. Aucun appel n'echoue
 	//    [...] mais le calcul lit n'importe quoi, et la generation sort
@@ -287,11 +283,12 @@ namespace nkentseu::converse {
 			 *        attend).
 			 */
 			NkString commandTemplate;
-			NkString name = NkString("processus");
-			NkString promptPath = NkString("nkuidesign_invite.txt");
-			NkString outputPath = NkString("nkuidesign_sortie.txt");
+			NkString name = NkString("processus");					 ///< le nom que rend Name()
+			NkString promptPath = NkString("nkuidesign_invite.txt"); ///< le fichier du trou `{invite}`
+			NkString outputPath = NkString("nkuidesign_sortie.txt"); ///< le fichier du trou `{sortie}`
 			int32 lastCode = -1; ///< code de sortie du dernier lancement
 
+			/// @brief Écrit l'invite, lance la commande du gabarit, attend sa fin et lit le fichier de sortie.
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				out.success = false;
 				out.text = NkString("");
@@ -341,10 +338,12 @@ namespace nkentseu::converse {
 				return out.success;
 			}
 
+			/// @brief Disponible dès qu'un gabarit de commande est posé.
 			bool IsAvailable() const override {
 				return commandTemplate.Length() > 0;
 			}
 
+			/// @brief Le nom du dorsal : le champ name, sinon « processus ».
 			const char *Name() const override {
 				return name.Data() ? name.Data() : "processus";
 			}
@@ -494,10 +493,11 @@ namespace nkentseu::converse {
 	 */
 	class NkConverseBackendCanned final : public NkIConverseBackend {
 		public:
-			NkString canned;
-			bool available = true;
-			int32 calls = 0;
+			NkString canned;		///< la réponse rendue à chaque appel
+			bool available = true;	///< faux : le dorsal se dit indisponible et refuse
+			int32 calls = 0;		///< combien de fois Complete a été appelé
 
+			/// @brief Rend `canned` ; refuse s'il est vide ou si le dorsal est indisponible.
 			bool Complete(const NkConverseRequest &, NkConverseReply &out) override {
 				++calls;
 				out.text = canned;
@@ -507,10 +507,12 @@ namespace nkentseu::converse {
 				return out.success;
 			}
 
+			/// @brief Le champ available.
 			bool IsAvailable() const override {
 				return available;
 			}
 
+			/// @brief Le nom du dorsal : « conserve ».
 			const char *Name() const override {
 				return "conserve";
 			}

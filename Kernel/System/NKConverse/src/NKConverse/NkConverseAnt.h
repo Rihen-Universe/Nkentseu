@@ -1,44 +1,36 @@
+/**
+ * @file NkConverseAnt.h
+ * @brief La console d'Anthropic par son outil officiel « ant » : jeton court et connexion, après un geste de
+ *        l'utilisateur.
+ * @details Demande (22/12, 13:22) : « on peux se connecter que ce soit avec la cles ou avec un sign in un peu comme le fais
+ *          claude ». CE QUI EST PERMIS (documentation d'Anthropic, lue le 22/12 :
+ *          code.claude.com/docs/en/legal-and-compliance) : la connexion au compte de la CONSOLE (facturé au compte de
+ *          l'utilisateur) par l'outil officiel « ant ». JAMAIS la connexion d'un abonnement : aucun jeton de session n'est
+ *          recueilli, gardé ni relayé ici.
+ *
+ *          LE CHEMIN :
+ *            - l'utilisateur lance « ant auth login » lui-même, ou sur SON clic (NkAntConnection) : « ant » ouvre le navigateur,
+ *            il valide ;
+ *            - l'application demande, à chaque envoi, un jeton court : « ant auth print-credentials --access-token » (NkAntToken
+ *            ;
+ *              « ant » le rafraîchit lui-même s'il le faut) et l'envoie en « Authorization: Bearer » (jamais en « x-api-key ») ;
+ *            - le jeton passe par un TUYAU (le lanceur posé par l'application : NKEditorKit/Services/NkProcessusAvecEntree, sans
+ *              fenêtre) : jamais par un fichier, jamais dans un journal ; qui le reçoit l'efface (octets à zéro) après usage.
+ *          L'EXÉCUTABLE : « ant.exe » trouvé dans le PATH (Windows) ; un « ant.bat » ou « ant.cmd » seul est Apache Ant, l'outil
+ *          Java du même nom (Anthropic le signale lui-même) : il n'est JAMAIS lancé. Ailleurs, « ant » dans le PATH ; une sortie
+ *          d'Apache Ant (« Buildfile », « build.xml ») est reconnue et dite. Banc : NK_ANT désigne un FAUX « ant » (un script du
+ *          banc), jamais le vrai. Rien n'est installé : absent, la fenêtre le dit et montre sa page d'installation officielle
+ *          (NkAiConnexionPageAnt du kit). Rien n'est lancé au démarrage : chaque fonction part d'un geste (le clic dans la
+ *          fenêtre, l'envoi d'un message).
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEANT_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEANT_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h
-// @Brief   LA CONSOLE D'ANTHROPIC PAR SON OUTIL OFFICIEL « ant » (22/12/2026).
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Rodolf (22/12, 13:22) : « on peux se connecter que ce soit avec la cles ou avec un sign in un peu comme le fais
-// claude ». CE QUI EST PERMIS (documentation d'Anthropic, lue par le coordinateur le 22/12 :
-// code.claude.com/docs/en/legal-and-compliance) : la connexion au compte de la CONSOLE (facturé au compte de
-// l'utilisateur) par l'outil officiel « ant ». JAMAIS la connexion d'un abonnement : aucun jeton de session n'est
-// recueilli, gardé ni relayé ici.
-//
-// LE CHEMIN :
-//   - l'utilisateur lance « ant auth login » lui-même, ou sur SON clic (NkAntConnection) : « ant » ouvre le navigateur,
-//   il valide ;
-//   - l'application demande, à chaque envoi, un jeton court : « ant auth print-credentials --access-token » (NkAntToken
-//   ;
-//     « ant » le rafraîchit lui-même s'il le faut) et l'envoie en « Authorization: Bearer » (jamais en « x-api-key ») ;
-//   - le jeton passe par un TUYAU (le lanceur posé par l'application : NKEditorKit/Services/NkProcessusAvecEntree, sans
-//     fenêtre) : jamais par un fichier, jamais dans un journal ; qui le reçoit l'efface (octets à zéro) après usage.
-// L'EXÉCUTABLE : « ant.exe » trouvé dans le PATH (Windows) ; un « ant.bat » ou « ant.cmd » seul est Apache Ant, l'outil
-// Java du même nom (Anthropic le signale lui-même) : il n'est JAMAIS lancé. Ailleurs, « ant » dans le PATH ; une sortie
-// d'Apache Ant (« Buildfile », « build.xml ») est reconnue et dite. Banc : NK_ANT désigne un FAUX « ant » (un script du
-// banc), jamais le vrai. Rien n'est installé : absent, la fenêtre le dit et montre sa page d'installation officielle
-// (NkAiConnexionPageAnt du kit). Rien n'est lancé au démarrage : chaque fonction part d'un geste (le clic dans la
-// fenêtre, l'envoi d'un message).
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseAnt.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La console d'Anthropic par son outil officiel « ant » : jeton court et connexion, après un geste de
- * l'utilisateur.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseMcp.h" // NkConverseAppLauncher : le lanceur posé par l'application
 #include "NKCore/NkAtomic.h"
@@ -188,14 +180,14 @@ namespace nkentseu::converse {
 		}
 
 		/**
-		 * @struct Connection
+		 * @struct NkAntConnectionState
 		 * @brief L'état de « ant auth login » lancé sur un clic : 0 en cours, 1 fini, 2 échec, 3 rien.
 		 */
 		struct NkAntConnectionState {
-				NkAtomicInt32 state{3};
-				threading::NkMutex lock;
-				NkString command, message;
-				threading::NkThread *thread = nullptr;
+				NkAtomicInt32 state{3};					///< 0 en cours, 1 fini, 2 échec, 3 rien
+				threading::NkMutex lock;				///< garde message (écrit par le fil, lu par l'appelant)
+				NkString command, message;				///< la commande lancée et le message de fin
+				threading::NkThread *thread = nullptr;	///< le fil qui attend la commande (nul : aucun)
 		};
 
 		/**
@@ -211,7 +203,7 @@ namespace nkentseu::converse {
 
 	/**
 	 * @fn NkAntToken
-	 * @brief Demande à « ant » un jeton court de la console Anthropic (service NkAiConnexionServices::antJeton du
+	 * @brief Demande à « ant » un jeton court de la console Anthropic (service NkAiConnectionServices::antToken du
 	 *        kit).
 	 * @param token vidé, puis reçoit le jeton quand tout va bien ; l'appelant l'efface dès qu'il a servi.
 	 * @param why en cas d'échec, la raison.

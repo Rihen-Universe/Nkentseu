@@ -1,57 +1,52 @@
+/**
+ * @file NkConverseStore.h
+ * @brief Le magasin de modèles connu de toutes nos applications : dossiers, manifestes, modèle par défaut, service.txt.
+ * @details LA DEMANDE (19/12/2026 02:48) : « [Ilyana] integrer par defaut dans tout nos applications. et nos
+ *          applications doivent avoir un moyent a eux de trouver nos agent soit depuis un dossier partager ou pas. » puis
+ *          « un peu comme l;e fait ollama ».
+ *
+ *          CE QUE CE FICHIER DONNE (sans réseau, sans la carte graphique)
+ *            1. OÙ CHERCHER, dans cet ordre (le premier `nom:etiquette` trouvé gagne) :
+ *               a. le magasin de l'utilisateur, le seul où l'on écrit : `NK_IA_MODELES`, sinon `<home>/.nkentseu/modeles`
+ *                  (Windows, Linux et macOS : le même chemin sous le dossier personnel, comme `~/.ollama/models`) ;
+ *               b. les dossiers EN PLUS, en lecture : `NK_IA_MODELES_PLUS` (séparés par `;`) puis `<a>/dossiers.txt` (une
+ *                  ligne par dossier) : un dossier PARTAGÉ, sur le réseau compris (`\\PC\partage\modeles`, `/Volumes/...`) ;
+ *               c. le kit portable : `<dossier de l'exécutable>/modeles` ;
+ *               d. Ollama, en lecture seule : `OLLAMA_MODELS`, sinon `<home>/.ollama/models` (ses manifestes JSON lus tels
+ *               quels).
+ *            2. LE MANIFESTE, `<magasin>/manifestes/<nom>/<etiquette>`, au format texte de la maison (`cle = valeur`) : nom,
+ *               etiquette, format (gguf | adaptateur | points), architecture, base (le `nom:etiquette` du modèle de base d'un
+ *               adaptateur), licence, capacites, contexte, priorite, moteur, description, et une ligne par fichier :
+ *                   fichier = <role> sha256:<hex> <taille> [<chemin externe>]
+ *            3. LES FICHIERS RANGÉS PAR EMPREINTE, comme Ollama : un fichier se cherche d'abord dans `blobs/sha256-<hex>` de
+ *               TOUS les magasins (les blobs d'Ollama compris : jamais deux copies des mêmes poids), sinon au chemin déclaré
+ *               (un dossier de modèles sur un autre disque, un point d'entraînement) qui n'est jamais copié ni modifié. Absent ou de mauvaise taille :
+ *               le modèle est « incomplet », il se liste avec son motif et n'est jamais choisi.
+ *            4. LE DÉFAUT : `NK_IA_MODELE` > `defaut = ` de `<a>/reglages.txt` > le modèle complet de plus haute `priorite`
+ *               (> 0 ; Ilyana porte 100) > RIEN : l'application garde son modèle d'avant (qwen2.5...), rien ne casse.
+ *               (25/12/2026) UNE DEMANDE EXPLICITE ABSENTE N'EST JAMAIS REMPLACÉE EN SILENCE. Si la PREMIÈRE
+ *               demande écrite (NK_IA_MODELE, sinon `defaut = `) nomme un modèle introuvable ou incomplet (« ilyana:v3 » et son
+ *               disque débranché), le défaut rendu est CE NOM, et `why` commence par « REFUS » : l'application le
+ *               demande à son service, qui le refuse EN LE NOMMANT (404 « model "ilyana:v3" not found », NK_AIDiagnosis_No_Model ;
+ *               NKIa : « REFUS : « ilyana:v3 » est introuvable »). Avant, on retombait sur le suivant (ilyana:latest, ou le
+ *               qwen2.5 de l'application) sans le dire. Le défaut IMPLICITE (la priorité) ne change pas : un modèle incomplet
+ *               y est sauté, car personne ne l'a demandé. Contre-épreuve : NK_IA_MAGASIN_MUTATION=demande-absente-repli.
+ *
+ *          LE CONTRAT RESTE PAUVRE (le-contrat-pauvre-rend-le-modele-remplacable) : le magasin dit QUEL modèle et OÙ sont ses
+ *          fichiers ; il ne sait pas les exécuter. Le moteur (`moteur = ollama | nkinfer`) est une donnée lue par qui exécute.
+ *
+ *          Banc : tests/test_store.cpp. Contre-épreuves (NK_IA_MAGASIN_MUTATION) : sha-faux, sans-blobs, taille-ignoree,
+ *          priorite-ignoree, dernier-gagne, sans-plus ; chacune doit rougir le banc.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSESTORE_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSESTORE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseStore.h — LE MAGASIN DE MODÈLES, CONNU DE TOUTES NOS APPLICATIONS (19/12/2026).
-//
-// LA DEMANDE (Rodolf, 19/12/2026 02:48) : « [Ilyana] integrer par defaut dans tout nos applications. et nos
-// applications doivent avoir un moyent a eux de trouver nos agent soit depuis un dossier partager ou pas. » puis
-// « un peu comme l;e fait ollama ».
-//
-// CE QUE CE FICHIER DONNE (sans réseau, sans la carte graphique)
-//   1. OÙ CHERCHER, dans cet ordre (le premier `nom:etiquette` trouvé gagne) :
-//      a. le magasin de l'utilisateur, le seul où l'on écrit : `NK_IA_MODELES`, sinon `<home>/.nkentseu/modeles`
-//         (Windows, Linux et macOS : le même chemin sous le dossier personnel, comme `~/.ollama/models`) ;
-//      b. les dossiers EN PLUS, en lecture : `NK_IA_MODELES_PLUS` (séparés par `;`) puis `<a>/dossiers.txt` (une
-//         ligne par dossier) : un dossier PARTAGÉ, sur le réseau compris (`\\PC\partage\modeles`, `/Volumes/...`) ;
-//      c. le kit portable : `<dossier de l'exécutable>/modeles` ;
-//      d. Ollama, en lecture seule : `OLLAMA_MODELS`, sinon `<home>/.ollama/models` (ses manifestes JSON lus tels
-//      quels).
-//   2. LE MANIFESTE, `<magasin>/manifestes/<nom>/<etiquette>`, au format texte de la maison (`cle = valeur`) : nom,
-//      etiquette, format (gguf | adaptateur | points), architecture, base (le `nom:etiquette` du modèle de base d'un
-//      adaptateur), licence, capacites, contexte, priorite, moteur, description, et une ligne par fichier :
-//          fichier = <role> sha256:<hex> <taille> [<chemin externe>]
-//   3. LES FICHIERS RANGÉS PAR EMPREINTE, comme Ollama : un fichier se cherche d'abord dans `blobs/sha256-<hex>` de
-//      TOUS les magasins (les blobs d'Ollama compris : jamais deux copies des mêmes poids), sinon au chemin déclaré
-//      (F:\Rihen_Modeles, un point d'entraînement) qui n'est jamais copié ni modifié. Absent ou de mauvaise taille :
-//      le modèle est « incomplet », il se liste avec son motif et n'est jamais choisi.
-//   4. LE DÉFAUT : `NK_IA_MODELE` > `defaut = ` de `<a>/reglages.txt` > le modèle complet de plus haute `priorite`
-//      (> 0 ; Ilyana porte 100) > RIEN : l'application garde son modèle d'avant (qwen2.5...), rien ne casse.
-//      (25/12/2026) UNE DEMANDE EXPLICITE ABSENTE N'EST JAMAIS REMPLACÉE EN SILENCE. Si la PREMIÈRE
-//      demande écrite (NK_IA_MODELE, sinon `defaut = `) nomme un modèle introuvable ou incomplet (« ilyana:v3 » et le
-//      disque E: débranché), le défaut rendu est CE NOM, et `pourquoi` commence par « REFUS » : l'application le
-//      demande à son service, qui le refuse EN LE NOMMANT (404 « model "ilyana:v3" not found », NK_MODELE_ABSENT ;
-//      NKIa : « REFUS : « ilyana:v3 » est introuvable »). Avant, on retombait sur le suivant (ilyana:latest, ou le
-//      qwen2.5 de l'application) sans le dire. Le défaut IMPLICITE (la priorité) ne change pas : un modèle incomplet
-//      y est sauté, car personne ne l'a demandé. Contre-épreuve : NK_IA_MAGASIN_MUTATION=demande-absente-repli.
-//
-// LE CONTRAT RESTE PAUVRE (le-contrat-pauvre-rend-le-modele-remplacable) : le magasin dit QUEL modèle et OÙ sont ses
-// fichiers ; il ne sait pas les exécuter. Le moteur (`moteur = ollama | nkinfer`) est une donnée lue par qui exécute.
-//
-// Banc : tests/test_store.cpp. Contre-épreuves (NK_IA_MAGASIN_MUTATION) : sha-faux, sans-blobs, taille-ignoree,
-// priorite-ignoree, dernier-gagne, sans-plus ; chacune doit rougir le banc.
-// =============================================================================
 
-/**
- * @file NkConverseStore.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le magasin de modèles connu de toutes nos applications : dossiers, manifestes, modèle par défaut, service.txt.
- * @ingroup ConverseModule
- */
 #include "NKConverse/NkConverseFingerprint.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -114,9 +109,9 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIStoreFolder {
-			NkString path;
-			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User;
-			bool exists = false;
+			NkString path;													 ///< le chemin du dossier
+			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User; ///< d'où vient ce dossier
+			bool exists = false;											 ///< vrai s'il existe sur le disque
 	};
 
 	namespace storedetail {
@@ -402,7 +397,7 @@ namespace nkentseu::converse {
 			int64 size = 0;	   ///< octets ; 0 = non vérifiée
 			NkString path;	   ///< le chemin DÉCLARÉ (externe, lu seulement) ; vide = seulement dans les blobs
 			NkString resolved; ///< où il a été TROUVÉ (blob ou chemin déclaré) ; vide = absent
-			bool present = false;
+			bool present = false; ///< vrai si le fichier a été trouvé
 	};
 
 	/**
@@ -412,23 +407,23 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIModel {
-			NkString name;
-			NkString label = NkString("latest");
+			NkString name;						  ///< le nom du modèle
+			NkString label = NkString("latest"); ///< son étiquette (`nom:etiquette`)
 			NkString format;	   ///< gguf | adaptateur | points
 			NkString architecture; ///< gemma4, qwen2...
 			NkString base;		   ///< adaptateur : le `nom:etiquette` de sa base
-			NkString licence;
+			NkString licence;	   ///< la licence déclarée par le manifeste
 			NkString capabilities; ///< « discuter, outils, raisonner, francais »
 			NkString engine;	   ///< ollama | nkinfer : qui sait l'exécuter
-			NkString description;
-			int32 context = 0;
+			NkString description;  ///< la description lisible du manifeste
+			int32 context = 0;	   ///< la fenêtre de contexte déclarée (0 : non dite)
 			int32 priority = 0; ///< > 0 : candidat au défaut ; la plus haute gagne
-			NkVector<NkAIModelFile> files;
+			NkVector<NkAIModelFile> files; ///< les fichiers du modèle (poids, adaptateur...)
 			// Rempli par la recherche :
 			NkString manifest; ///< le fichier du manifeste
 			NkString store;	   ///< le dossier du magasin où il a été trouvé
-			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User;
-			bool full = false;
+			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User; ///< la source du magasin trouvé
+			bool full = false; ///< vrai si tous ses fichiers sont présents
 			NkString pattern; ///< pourquoi il est incomplet
 
 			/**
@@ -968,7 +963,7 @@ namespace nkentseu::converse {
 		return NkAIDefaultModel(ms, why);
 	}
 
-	/// (25/12/2026) Le défaut rendu par NkIaModeleParDefaut est-il une DEMANDE ABSENTE (introuvable,
+	/// @brief (25/12/2026) Le défaut rendu par NkAIDefaultModel est-il une DEMANDE ABSENTE (introuvable,
 	/// ou incomplet) ? Ses lecteurs ne l'indexent alors pas comme un modèle du magasin : ils le demandent tel quel à
 	/// un service, qui le refuse en le nommant. `index` reçoit sa place (-1 : introuvable).
 	inline bool NkIaRequestedModelMissing(const NkVector<NkAIModel> &ms, const NkString &name, int32 &index) {

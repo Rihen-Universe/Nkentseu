@@ -1,46 +1,39 @@
+/**
+ * @file NkConverseModels.h
+ * @brief Lister les modèles (Ollama, CLI Claude), les décrire, et traduire l'effort en budget de réponse.
+ * @details LES MODELES REELS D'UN FOURNISSEUR, et ce que chacun SAIT faire --
+ *                   pour que le panneau IA n'en ecrive aucun en dur.
+ *
+ *          POURQUOI (demande du 21/09 a 06h52) : « etant donne une IA donnee, on doit pouvoir
+ *          choisir le modele a utiliser et si possible avoir des proprietes ». La liste
+ *          du panneau vient d'ICI -- jamais d'un tableau ecrit en dur : un modele
+ *          telecharge demain apparait sans une ligne de code, un modele efface disparait.
+ *
+ *            - OLLAMA : /api/tags (ce que rend `ollama list`), puis /api/show par modele
+ *              pour ses CAPACITES (thinking, vision, tools). Deux requetes au service de
+ *              la machine, quelques millisecondes.
+ *            - CLAUDE (le CLI) : ce que `claude --help` DOCUMENTE pour `--model` (les
+ *              alias et l'exemple de nom complet). ⚠️ RIEN N'EST FACTURE : l'aide est
+ *              locale. On n'envoie PAS `/model` au CLI -- NKCode le fait, mais c'est une
+ *              session ; ici la regle est « aucun appel facture », et l'aide suffit a ne
+ *              rien ecrire en dur.
+ *
+ *          ⚠️ LES CAPACITES DECIDENT DES PROPRIETES. « Thinking » n'a de sens que pour un
+ *             modele qui l'annonce (deepseek-r1) ; le panneau GRISE l'interrupteur pour
+ *             les autres AVEC ce motif, plutot que d'ecrire `think` dans une requete que
+ *             le service refuserait (400) ou ignorerait.
+ *
+ *          ⚠️ SYNCHRONE ET PONCTUEL : appele a l'ouverture du panneau ou sur demande,
+ *             jamais par image.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEMODELS_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEMODELS_H__
-// -----------------------------------------------------------------------------
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseModels.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @Brief   LES MODELES REELS D'UN FOURNISSEUR, et ce que chacun SAIT faire --
-//          pour que le panneau IA n'en ecrive aucun en dur.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI (Rodolf, 21/09 a 06h52) : « etant donne une IA donnee, on doit pouvoir
-// choisir le modele a utiliser et si possible avoir des proprietes ». La liste
-// du panneau vient d'ICI -- jamais d'un tableau ecrit en dur : un modele
-// telecharge demain apparait sans une ligne de code, un modele efface disparait.
-//
-//   - OLLAMA : /api/tags (ce que rend `ollama list`), puis /api/show par modele
-//     pour ses CAPACITES (thinking, vision, tools). Deux requetes au service de
-//     la machine, quelques millisecondes.
-//   - CLAUDE (le CLI) : ce que `claude --help` DOCUMENTE pour `--model` (les
-//     alias et l'exemple de nom complet). ⚠️ RIEN N'EST FACTURE : l'aide est
-//     locale. On n'envoie PAS `/model` au CLI -- NKCode le fait, mais c'est une
-//     session ; ici la regle est « aucun appel facture », et l'aide suffit a ne
-//     rien ecrire en dur.
-//
-// ⚠️ LES CAPACITES DECIDENT DES PROPRIETES. « Thinking » n'a de sens que pour un
-//    modele qui l'annonce (deepseek-r1) ; le panneau GRISE l'interrupteur pour
-//    les autres AVEC ce motif, plutot que d'ecrire `think` dans une requete que
-//    le service refuserait (400) ou ignorerait.
-//
-// ⚠️ SYNCHRONE ET PONCTUEL : appele a l'ouverture du panneau ou sur demande,
-//    jamais par image.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseModels.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Lister les modèles (Ollama, CLI Claude), les décrire, et traduire l'effort en budget de réponse.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseClaude.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -62,10 +55,10 @@ namespace nkentseu::converse {
 			NkString parameters; ///< « 7.6B »
 			NkString quant;		 ///< « Q4_K_M »
 			NkString family;	 ///< « qwen2 »
-			nkentseu::uint64 bytes = 0;
-			bool thought = false; ///< capacite « thinking »
-			bool vision = false;  ///< capacite « vision »
-			bool tools = false;	  ///< capacite « tools »
+			nkentseu::uint64 bytes = 0; ///< la taille du modèle (« size » de /api/tags), en octets
+			bool thought = false; ///< capacité « thinking »
+			bool vision = false;  ///< capacité « vision »
+			bool tools = false;	  ///< capacité « tools »
 			bool alias = false;	  ///< Claude : un alias du CLI (« opus »), pas un nom complet
 	};
 

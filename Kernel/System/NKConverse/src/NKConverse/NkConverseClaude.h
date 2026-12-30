@@ -1,109 +1,100 @@
+/**
+ * @file NkConverseClaude.h
+ * @brief Le dorsal Claude par le CLI officiel Claude Code : exécutable, comptes, diagnostic et avertissement.
+ * @details LE DORSAL CLAUDE -- le CLI de Claude Code, lance comme un processus.
+ *
+ *          CE FICHIER NE REECRIT RIEN. IL COLLE TROIS PIECES QUI EXISTENT DEJA.
+ *
+ *          1. LE LANCEUR : `NkConverseBackendProcess` (NkConverse.h). Il ecrit
+ *             l'invite dans `{invite}`, EFFACE `{sortie}` avant (sans quoi un fichier
+ *             laisse par le lancement precedent ferait passer un echec pour une
+ *             reussite), lance la ligne, attend, relit. Ce dorsal-ci le COMPOSE ; il
+ *             n'ecrit pas un second CreateProcess.
+ *          2. LE MECANISME DE COMPTES : invente et VERIFIE par NKCode
+ *             (`Applications/NKCode/src/NKCode/Shell/NkAiAccounts.h`, 374 lignes,
+ *             « verifie sur le binaire natif du CLI, pas suppose »). Son principe tient
+ *             en deux lignes : l'authentification vit dans `<config>/.credentials.json`,
+ *             et `CLAUDE_CONFIG_DIR` deplace CE dossier.
+ *          3. LA RESOLUTION DE L'EXECUTABLE : les pieges Windows du paquet npm, payes
+ *             et documentes par NKCode (shim .cmd non lancable par CreateProcessW,
+ *             script-garde de 500 octets qui ouvre une boite modale bloquante).
+ *
+ *          ⚠️ POURQUOI ON NE FAIT PAS `#include "NKCode/Shell/NkAiAccounts.h"` : ce
+ *             fichier vit dans une APPLICATION et inclut `NkOpenWs.h` et `NkShell.h`.
+ *             Une application n'est pas une bibliotheque ; NKCraft ne peut pas
+ *             dependre de NKCode. On reprend donc le MECANISME, pas le fichier -- et on
+ *             lit LE MEME DOSSIER SUR LE DISQUE, `~/.nkcode/accounts`, pour que les
+ *             comptes connectes dans NKCode soient ceux d'ici.
+ *
+ *          ⚠️ ET CE N'EST PAS UNE SECONDE LISTE QUI POURRAIT DIVERGER. NkAiAccounts.h
+ *             ecrit lui-meme sa regle : « La liste est donc DERIVEE du disque ». Deux
+ *             lecteurs d'une meme verite de disque ne divergent pas ; deux REGISTRES
+ *             tenus separement, si. Ce fichier ne CREE aucun compte et n'en inscrit
+ *             aucun : il ne fait que LIRE ceux que NKCode a crees. La creation, la
+ *             jonction de memoire partagee et la commande de connexion restent chez
+ *             leur proprietaire.
+ *
+ *          ⚠️⚠️ CE QUE CE FICHIER NE FAIT JAMAIS, ET C'EST LA CONDITION DU LOT
+ *
+ *          IL NE TOUCHE AUCUNE CLE, AUCUN IDENTIFIANT, AUCUN JETON.
+ *            - Il ne LIT jamais `.credentials.json` : il teste seulement s'il EXISTE.
+ *              Sa presence dit « ce compte est authentifie », et c'est tout ce dont on
+ *              a besoin. Son contenu ne nous regarde pas.
+ *            - Il ne passe JAMAIS de secret en argument de ligne de commande. Une cle
+ *              en argument serait visible dans la table des processus de la machine --
+ *              c'est la raison pour laquelle cette route a ete ecartee explicitement.
+ *            - Il ne pose qu'une seule variable d'environnement, `CLAUDE_CONFIG_DIR`,
+ *              et sa valeur est un CHEMIN DE DOSSIER. C'est le CLI qui detient les
+ *              identifiants de l'utilisateur ; nous ne faisons que le lancer au bon endroit.
+ *          Si une evolution de ce fichier amene a lire, stocker, copier ou passer une
+ *          cle, c'est que le chemin est faux : il faut s'arreter et le dire.
+ *
+ *          ⚠️ CLAUDE EST UN SERVICE DISTANT, ET L'INTERFACE DOIT LE DIRE
+ *
+ *          Le dorsal local annonce « rien ne quitte cette machine ». Celui-ci fait
+ *          l'inverse, et l'utilisateur doit pouvoir le choisir EN LE SACHANT, a chaque
+ *          usage -- pas l'apprendre apres. `NkClaudeWarning()` porte la phrase ;
+ *          `LastPrompt().Length()` porte le CHIFFRE de ce qui est reellement parti.
+ *          Un avertissement general se survole ; « 2 431 octets sont partis » se lit.
+ *
+ *          ⚠️ LES DRAPEAUX DU CLI, ET POURQUOI CHACUN EST LA
+ *
+ *          `claude -p` lance par defaut un AGENT : il decouvre le `CLAUDE.md` du
+ *          repertoire courant, charge competences, greffons, crochets et serveurs MCP,
+ *          et dispose d'outils qui peuvent ECRIRE SUR LE DISQUE. Rien de tout cela
+ *          n'est voulu ici : on veut une COMPLETION -- une invite, une ligne.
+ *            --safe-mode                ni CLAUDE.md, ni competence, ni greffon, ni
+ *                                       crochet, ni MCP. Sans lui, l'outil repondrait
+ *                                       en fonction du projet ouvert a cote.
+ *            --tools ""                 AUCUN outil. C'est la garde qui empeche une
+ *                                       reponse de devenir une action sur le disque.
+ *            --strict-mcp-config        aucun serveur MCP, meme configure ailleurs.
+ *            --no-session-persistence   ne laisse pas de session derriere lui.
+ *            --output-format text       la reponse brute, pas du JSON a reanalyser.
+ *          ⚠️ `--model` EST UN REGLAGE, JAMAIS UNE CONSTANTE -- meme regle que
+ *             `NkConverseBackendOllama` : un nom grave ici ferait un dorsal-a-un-modele
+ *             qu'il faudrait recompiler pour en essayer un autre.
+ *
+ *          ⚠️ POURQUOI UN SCRIPT ET PAS UNE LIGNE DE COMMANDE. `NkConverseBackend-
+ *             Process::Launch` appelle `CreateProcessW` SANS bloc d'environnement :
+ *             il n'y a aucun endroit ou poser `CLAUDE_CONFIG_DIR`. Et `set` est une
+ *             commande interne de cmd, pas un executable -- une ligne
+ *             `set "X=Y" && exe` ne lancerait donc RIEN. NKCode a paye exactement ce
+ *             defaut (« [processus termine] » instantane) et sa reponse etait un petit
+ *             script : on la reprend. Avantage supplementaire, plus aucune imbrication
+ *             de guillemets a faire survivre a cmd.exe.
+ *             ⚠️ La forme `cmd.exe /C ""script" "invite" "sortie""` est VERIFIEE a
+ *                travers CreateProcessW, avec des espaces dans les trois chemins --
+ *                pas supposee d'apres la documentation de cmd.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECLAUDE_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSECLAUDE_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h
-// @Brief   LE DORSAL CLAUDE -- le CLI de Claude Code, lance comme un processus.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  CE FICHIER NE REECRIT RIEN. IL COLLE TROIS PIECES QUI EXISTENT DEJA.
-// =============================================================================
-//  1. LE LANCEUR : `NkConverseBackendProcess` (NkConverse.h). Il ecrit
-//     l'invite dans `{invite}`, EFFACE `{sortie}` avant (sans quoi un fichier
-//     laisse par le lancement precedent ferait passer un echec pour une
-//     reussite), lance la ligne, attend, relit. Ce dorsal-ci le COMPOSE ; il
-//     n'ecrit pas un second CreateProcess.
-//  2. LE MECANISME DE COMPTES : invente et VERIFIE par NKCode
-//     (`Applications/NKCode/src/NKCode/Shell/NkAiAccounts.h`, 374 lignes,
-//     « verifie sur le binaire natif du CLI, pas suppose »). Son principe tient
-//     en deux lignes : l'authentification vit dans `<config>/.credentials.json`,
-//     et `CLAUDE_CONFIG_DIR` deplace CE dossier.
-//  3. LA RESOLUTION DE L'EXECUTABLE : les pieges Windows du paquet npm, payes
-//     et documentes par NKCode (shim .cmd non lancable par CreateProcessW,
-//     script-garde de 500 octets qui ouvre une boite modale bloquante).
-//
-//  ⚠️ POURQUOI ON NE FAIT PAS `#include "NKCode/Shell/NkAiAccounts.h"` : ce
-//     fichier vit dans une APPLICATION et inclut `NkOpenWs.h` et `NkShell.h`.
-//     Une application n'est pas une bibliotheque ; NKCraft ne peut pas
-//     dependre de NKCode. On reprend donc le MECANISME, pas le fichier -- et on
-//     lit LE MEME DOSSIER SUR LE DISQUE, `~/.nkcode/accounts`, pour que les
-//     comptes connectes dans NKCode soient ceux d'ici.
-//
-//  ⚠️ ET CE N'EST PAS UNE SECONDE LISTE QUI POURRAIT DIVERGER. NkAiAccounts.h
-//     ecrit lui-meme sa regle : « La liste est donc DERIVEE du disque ». Deux
-//     lecteurs d'une meme verite de disque ne divergent pas ; deux REGISTRES
-//     tenus separement, si. Ce fichier ne CREE aucun compte et n'en inscrit
-//     aucun : il ne fait que LIRE ceux que NKCode a crees. La creation, la
-//     jonction de memoire partagee et la commande de connexion restent chez
-//     leur proprietaire.
-//
-// =============================================================================
-//  ⚠️⚠️ CE QUE CE FICHIER NE FAIT JAMAIS, ET C'EST LA CONDITION DU LOT
-// =============================================================================
-//  IL NE TOUCHE AUCUNE CLE, AUCUN IDENTIFIANT, AUCUN JETON.
-//    - Il ne LIT jamais `.credentials.json` : il teste seulement s'il EXISTE.
-//      Sa presence dit « ce compte est authentifie », et c'est tout ce dont on
-//      a besoin. Son contenu ne nous regarde pas.
-//    - Il ne passe JAMAIS de secret en argument de ligne de commande. Une cle
-//      en argument serait visible dans la table des processus de la machine --
-//      c'est la raison pour laquelle cette route a ete ecartee explicitement.
-//    - Il ne pose qu'une seule variable d'environnement, `CLAUDE_CONFIG_DIR`,
-//      et sa valeur est un CHEMIN DE DOSSIER. C'est le CLI qui detient les
-//      identifiants de Rodolf ; nous ne faisons que le lancer au bon endroit.
-//  Si une evolution de ce fichier amene a lire, stocker, copier ou passer une
-//  cle, c'est que le chemin est faux : il faut s'arreter et le dire.
-//
-// =============================================================================
-//  ⚠️ CLAUDE EST UN SERVICE DISTANT, ET L'INTERFACE DOIT LE DIRE
-// =============================================================================
-//  Le dorsal local annonce « rien ne quitte cette machine ». Celui-ci fait
-//  l'inverse, et l'utilisateur doit pouvoir le choisir EN LE SACHANT, a chaque
-//  usage -- pas l'apprendre apres. `NkClaudeWarning()` porte la phrase ;
-//  `LastPrompt().Length()` porte le CHIFFRE de ce qui est reellement parti.
-//  Un avertissement general se survole ; « 2 431 octets sont partis » se lit.
-//
-// =============================================================================
-//  ⚠️ LES DRAPEAUX DU CLI, ET POURQUOI CHACUN EST LA
-// =============================================================================
-//  `claude -p` lance par defaut un AGENT : il decouvre le `CLAUDE.md` du
-//  repertoire courant, charge competences, greffons, crochets et serveurs MCP,
-//  et dispose d'outils qui peuvent ECRIRE SUR LE DISQUE. Rien de tout cela
-//  n'est voulu ici : on veut une COMPLETION -- une invite, une ligne.
-//    --safe-mode                ni CLAUDE.md, ni competence, ni greffon, ni
-//                               crochet, ni MCP. Sans lui, l'outil repondrait
-//                               en fonction du projet ouvert a cote.
-//    --tools ""                 AUCUN outil. C'est la garde qui empeche une
-//                               reponse de devenir une action sur le disque.
-//    --strict-mcp-config        aucun serveur MCP, meme configure ailleurs.
-//    --no-session-persistence   ne laisse pas de session derriere lui.
-//    --output-format text       la reponse brute, pas du JSON a reanalyser.
-//  ⚠️ `--model` EST UN REGLAGE, JAMAIS UNE CONSTANTE -- meme regle que
-//     `NkConverseBackendOllama` : un nom grave ici ferait un dorsal-a-un-modele
-//     qu'il faudrait recompiler pour en essayer un autre.
-//
-//  ⚠️ POURQUOI UN SCRIPT ET PAS UNE LIGNE DE COMMANDE. `NkConverseBackend-
-//     Process::Launch` appelle `CreateProcessW` SANS bloc d'environnement :
-//     il n'y a aucun endroit ou poser `CLAUDE_CONFIG_DIR`. Et `set` est une
-//     commande interne de cmd, pas un executable -- une ligne
-//     `set "X=Y" && exe` ne lancerait donc RIEN. NKCode a paye exactement ce
-//     defaut (« [processus termine] » instantane) et sa reponse etait un petit
-//     script : on la reprend. Avantage supplementaire, plus aucune imbrication
-//     de guillemets a faire survivre a cmd.exe.
-//     ⚠️ La forme `cmd.exe /C ""script" "invite" "sortie""` est VERIFIEE a
-//        travers CreateProcessW, avec des espaces dans les trois chemins --
-//        pas supposee d'apres la documentation de cmd.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseClaude.h
- * @brief Le dorsal Claude par le CLI officiel Claude Code : exécutable, comptes, diagnostic et avertissement.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverse.h"
 #include "NKFileSystem/NkDirectory.h"
@@ -189,7 +180,7 @@ namespace nkentseu::converse {
 		// Aucun binaire natif VALIDE : on rend une chaine VIDE. Rendre « claude »
 		// ferait retomber CreateProcessW sur le script-garde, c'est-a-dire sur la
 		// boite modale bloquante. Un refus nomme vaut mieux qu'un lancement qui
-		// bloque la fenetre de Rodolf.
+		// bloque la fenetre de l'utilisateur.
 		return sPath;
 #else
 		// Unix : pas de piege d'extension, le shim est executable.
@@ -340,7 +331,7 @@ namespace nkentseu::converse {
 			NkString account;
 			/** @brief Le modèle. UN RÉGLAGE, jamais une constante (voir l'en-tête). */
 			NkString model = NkString("sonnet");
-			NkString name = NkString("claude");
+			NkString name = NkString("claude"); ///< le nom que rend Name()
 			/**
 			 * @brief L'effort du panneau, passé au CLI par « --effort <niveau> » (low, medium, high, xhigh, max).
 			 *        Vide : non écrit, le CLI garde son défaut.
@@ -353,14 +344,15 @@ namespace nkentseu::converse {
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkConverseBackendClaude.md.
 			 */
 			NkString promptPath = NkString("logs/nkclaude_invite.txt");
-			NkString outputPath = NkString("logs/nkclaude_reponse.txt");
-			NkString scriptPath = NkString("logs/nkclaude_lance.cmd");
+			NkString outputPath = NkString("logs/nkclaude_reponse.txt"); ///< le fichier où le CLI écrit sa réponse
+			NkString scriptPath = NkString("logs/nkclaude_lance.cmd");	 ///< le script qui lance le CLI
 			/**
 			 * @brief Publiés pour que l'appelant puisse les IMPRIMER : un temps de réponse sans sa condition ne vaut
 			 *        rien.
 			 */
 			nkentseu::int32 lastCode = -1;
 
+			/// @brief Écrit l'invite, lance le CLI par son script, attend sa fin et lit sa réponse.
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				out.success = false;
 				out.text = NkString("");
@@ -369,7 +361,7 @@ namespace nkentseu::converse {
 				lastCode = -1;
 
 				// ── (21/09, Q8) LA PORTE DE SONDE : INTERCEPTER AVANT L'ENVOI ──────
-				// Un appel Claude est FACTURE sur l'abonnement de Rodolf. Pour prouver
+				// Un appel Claude est FACTURE sur l'abonnement de l'utilisateur. Pour prouver
 				// qu'une demande part bien au modele et a l'Effort choisis, sans rien
 				// depenser : `NK_CONVERSE_INTERCEPTE=<dossier>` ecrit le LANCEUR REEL
 				// (le meme WriteScript, donc la vraie ligne `--model ... --effort ...`)
@@ -443,6 +435,7 @@ namespace nkentseu::converse {
 				return NkClaudeDiagnostic(account, ignored) == NkClaudeState::NK_ClaudeState_Ready;
 			}
 
+			/// @brief Le nom du dorsal : le champ name, sinon « claude ».
 			const char *Name() const override {
 				return name.Data() ? name.Data() : "claude";
 			}

@@ -1,31 +1,23 @@
+/**
+ * @file NkConverseChatAsync.h
+ * @brief Une génération sur un autre fil, qui ne gèle pas la fenêtre : la tâche partagée et sa poignée.
+ * @details L'APPEL QUI NE GELE PAS L'INTERFACE.
+ *
+ *          ⚠️ REGLE 2 DU MODULE, ET ELLE S'APPLIQUE ICI EN PREMIER : ce fichier utilise
+ *             NKThreading et NKTime, donc il les INCLUT lui-meme et `NKConverse.jenga`
+ *             les DECLARE. Un en-tete qui compte sur un autre pour tirer ses
+ *             dependances compile par chance chez ses consommateurs actuels, et casse
+ *             chez le premier qui ne l'a pas — 20 erreurs dans NKPA, la semaine
+ *             derniere, pour un chronometre sans son include.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECHATASYNC_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSECHATASYNC_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// L'APPEL QUI NE GELE PAS L'INTERFACE.
-//
-// ⚠️ REGLE 2 DU MODULE, ET ELLE S'APPLIQUE ICI EN PREMIER : ce fichier utilise
-//    NKThreading et NKTime, donc il les INCLUT lui-meme et `NKConverse.jenga`
-//    les DECLARE. Un en-tete qui compte sur un autre pour tirer ses
-//    dependances compile par chance chez ses consommateurs actuels, et casse
-//    chez le premier qui ne l'a pas — 20 erreurs dans NKPA, la semaine
-//    derniere, pour un chronometre sans son include.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseChatAsync.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Une génération sur un autre fil, qui ne gèle pas la fenêtre : la tâche partagée et sa poignée.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseChat.h"
 #include "NKCore/NkAtomic.h"
@@ -40,10 +32,10 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkTaskState : nkentseu::uint8 {
-		NK_TaskState_In_Progress = 0,
-		NK_TaskState_Finished,
-		NK_TaskState_Failed,
-		NK_TaskState_Cancelled
+		NK_TaskState_In_Progress = 0, ///< le travailleur génère encore
+		NK_TaskState_Finished,		  ///< la réponse est dans output
+		NK_TaskState_Failed,		  ///< l'échec est nommé dans error
+		NK_TaskState_Cancelled		  ///< l'interface a annulé ; le résultat est jeté
 	};
 
 	/**
@@ -77,15 +69,15 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAITask {
-			// ── poses par l'INTERFACE, AVANT le lancement, jamais retouches ──
-			NkIConverseBackend *backend = nullptr;
-			NkString prompt;
+			// ── posés par l'INTERFACE, AVANT le lancement, jamais retouchés ──
+			NkIConverseBackend *backend = nullptr; ///< le dorsal qui génère
+			NkString prompt;					   ///< l'invite envoyée
 
-			// ── ecrits par le TRAVAILLEUR seul ──────────────────────────────
-			NkString output;
-			NkString error;
+			// ── écrits par le TRAVAILLEUR seul ──────────────────────────────
+			NkString output; ///< la réponse, lisible quand l'état est NK_TaskState_Finished
+			NkString error;	 ///< la raison d'un échec, lisible quand l'état est NK_TaskState_Failed
 
-			// ── les deux atomiques, un ecrivain chacun ──────────────────────
+			// ── les deux atomiques, un écrivain chacun ──────────────────────
 			nkentseu::NkAtomic<nkentseu::uint8> state{
 				(nkentseu::uint8)NkTaskState::NK_TaskState_In_Progress}; ///< travailleur -> interface
 			nkentseu::NkAtomicBool cancelled{false};					 ///< interface -> travailleur
@@ -166,6 +158,7 @@ namespace nkentseu::converse {
 	 */
 	class NkAsyncSend {
 		public:
+			/// @brief Annule la tâche en cours sans l'attendre (voir Cancel).
 			~NkAsyncSend() {
 				// ⚠️ LE DESTRUCTEUR ANNULE, il n'attend pas. Attendre ici ferait
 				//    d'une fermeture de fenetre une attente de sept minutes.
@@ -305,9 +298,10 @@ namespace nkentseu::converse {
 	 */
 	class NkSlowBackend final : public NkIConverseBackend {
 		public:
-			nkentseu::int64 milliseconds = 1000;
-			NkString response = NkString("nkuidoc 1\n");
+			nkentseu::int64 milliseconds = 1000;		 ///< le temps de sommeil avant de répondre
+			NkString response = NkString("nkuidoc 1\n"); ///< la réponse fixe
 
+			/// @brief Dort `milliseconds`, puis rend `response` (refus si elle est vide).
 			bool Complete(const NkConverseRequest &, NkConverseReply &out) override {
 				nkentseu::NkChrono::Sleep((nkentseu::int64)milliseconds);
 				out.text = response;
@@ -317,10 +311,12 @@ namespace nkentseu::converse {
 				return out.success;
 			}
 
+			/// @brief Toujours disponible.
 			bool IsAvailable() const override {
 				return true;
 			}
 
+			/// @brief Le nom du dorsal : « lent (banc) ».
 			const char *Name() const override {
 				return "lent (banc)";
 			}

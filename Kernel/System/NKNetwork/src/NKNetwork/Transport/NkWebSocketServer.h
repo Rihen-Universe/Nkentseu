@@ -165,7 +165,7 @@ namespace nkentseu {
 				// (22/10) ACCEPTER UN SOUS-PROTOCOLE (RFC 6455 §4.2.2) : quand le client en demande une liste
 				// (« Sec-WebSocket-Protocol: mcp »), le serveur doit en RENVOYER un, sinon le client refuse la
 				// connexion. Le CLI de Claude Code ouvre son pont IDE avec `protocols:["mcp"]` : sans cette reponse,
-				// « Failed to connect to NKCode » (retour de Rodolf, 22/10, claude 2.1.306). FACULTATIF : tant que
+				// « Failed to connect to NKCode » (22/10/2026). FACULTATIF : tant que
 				// personne ne l'appelle, la poignee de main reste celle d'avant. Un nom vide retire l'acceptation.
 				/**
 				 * @fn AcceptSubprotocol

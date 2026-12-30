@@ -1,52 +1,46 @@
+/**
+ * @file NkConverseJson.h
+ * @brief Un document JSON à pool : lire, parcourir, modifier, copier, fusionner et réécrire.
+ * @details UN ARBRE JSON PETIT ET COMPLET : lire une reponse de modele, la
+ *                   parcourir, la modifier, la reecrire.
+ *
+ *          POURQUOI UN ARBRE ICI (2026-10-01, panneau IA d'Unkeny)
+ *            Les dorsaux d'avant n'avaient besoin que d'UN champ d'un objet plat
+ *            (`ExtractField` d'Ollama, `"response"`). Les fournisseurs a outils parlent
+ *            en objets IMBRIQUES : `message.tool_calls[0].function.arguments` (Ollama),
+ *            `choices[0].delta.tool_calls[i].function.arguments` (OpenAI), des
+ *            evenements `content_block_delta` (Anthropic). Chercher une sous-chaine dans
+ *            ces corps, c'est confondre le texte d'un message avec une cle -- un modele
+ *            qui ECRIT `"name":` dans sa reponse ferait appeler un outil.
+ *
+ *            ⚠️ LE DEPOT EN AVAIT DEJA DEUX, ET AUCUN NE CONVENAIT A UN MODULE PARTAGE :
+ *              - `NKSerialization/JSON` lit dans une NkArchive (des cles typees, pas un
+ *                arbre qu'on parcourt) ;
+ *              - `NKCode/Project/NkLsp.h` (NkJsonDoc) est un arbre a pool -- le bon
+ *                patron, repris ici -- mais il vit dans une APPLICATION : NKCraft et
+ *                Unkeny ne peuvent pas inclure NKCode. Il ne decode pas \uXXXX (les
+ *                accents d'un modele qui echappe), et ne sait pas reecrire.
+ *              Le jour ou NkLsp.h le veut, il inclut celui-ci : c'est la direction qui
+ *              ne casse personne (un module ne monte jamais vers une application).
+ *
+ *          CE QU'IL FAIT
+ *            - Un POOL d'indices (pas de recursion de types, pas d'allocation par noeud).
+ *            - Les NOMBRES gardent leur LEXEME : un objet relu puis reecrit sans
+ *              modification ressort a l'octet pres (un uid 64 bits, un 0.1f d'une scene
+ *              ne passent pas par un double qui les arrondirait).
+ *            - \uXXXX decode en UTF-8, paires de substitution comprises.
+ *            - Reecriture compacte, fusion profonde d'un objet dans un autre (le
+ *              « patch » qu'un modele envoie pour changer trois champs d'une entite).
+ *            - Profondeur bornee (128) : un corps malveillant ne fait pas deborder la pile.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEJSON_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEJSON_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h
-// @Brief   UN ARBRE JSON PETIT ET COMPLET : lire une reponse de modele, la
-//          parcourir, la modifier, la reecrire.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI UN ARBRE ICI (2026-10-01, panneau IA d'Unkeny)
-//   Les dorsaux d'avant n'avaient besoin que d'UN champ d'un objet plat
-//   (`ExtractField` d'Ollama, `"response"`). Les fournisseurs a outils parlent
-//   en objets IMBRIQUES : `message.tool_calls[0].function.arguments` (Ollama),
-//   `choices[0].delta.tool_calls[i].function.arguments` (OpenAI), des
-//   evenements `content_block_delta` (Anthropic). Chercher une sous-chaine dans
-//   ces corps, c'est confondre le texte d'un message avec une cle -- un modele
-//   qui ECRIT `"name":` dans sa reponse ferait appeler un outil.
-//
-//   ⚠️ LE DEPOT EN AVAIT DEJA DEUX, ET AUCUN NE CONVENAIT A UN MODULE PARTAGE :
-//     - `NKSerialization/JSON` lit dans une NkArchive (des cles typees, pas un
-//       arbre qu'on parcourt) ;
-//     - `NKCode/Project/NkLsp.h` (NkJsonDoc) est un arbre a pool -- le bon
-//       patron, repris ici -- mais il vit dans une APPLICATION : NKCraft et
-//       Unkeny ne peuvent pas inclure NKCode. Il ne decode pas \uXXXX (les
-//       accents d'un modele qui echappe), et ne sait pas reecrire.
-//     Le jour ou NkLsp.h le veut, il inclut celui-ci : c'est la direction qui
-//     ne casse personne (un module ne monte jamais vers une application).
-//
-// CE QU'IL FAIT
-//   - Un POOL d'indices (pas de recursion de types, pas d'allocation par noeud).
-//   - Les NOMBRES gardent leur LEXEME : un objet relu puis reecrit sans
-//     modification ressort a l'octet pres (un uid 64 bits, un 0.1f d'une scene
-//     ne passent pas par un double qui les arrondirait).
-//   - \uXXXX decode en UTF-8, paires de substitution comprises.
-//   - Reecriture compacte, fusion profonde d'un objet dans un autre (le
-//     « patch » qu'un modele envoie pour changer trois champs d'une entite).
-//   - Profondeur bornee (128) : un corps malveillant ne fait pas deborder la pile.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseJson.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un document JSON à pool : lire, parcourir, modifier, copier, fusionner et réécrire.
- * @ingroup ConverseModule
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -135,12 +129,12 @@ namespace nkentseu::converse {
 			 * @brief Le genre d'un nœud : nul, booléen, nombre, texte, tableau ou objet.
 			 */
 			enum Kind : uint8 {
-				NK_JsonDoc_Null = 0,
-				NK_JsonDoc_Boolean,
-				NK_JsonDoc_Number,
-				NK_JsonDoc_String,
-				NK_JsonDoc_Array,
-				NK_JsonDoc_Object
+				NK_JsonDoc_Null = 0, ///< null
+				NK_JsonDoc_Boolean,	 ///< true ou false (dans b)
+				NK_JsonDoc_Number,	 ///< un nombre (son lexème dans text)
+				NK_JsonDoc_String,	 ///< un texte (décodé dans text)
+				NK_JsonDoc_Array,	 ///< un tableau (ses éléments dans children)
+				NK_JsonDoc_Object	 ///< un objet (ses clés dans keys, ses valeurs dans children)
 			};
 
 			/**
@@ -149,10 +143,10 @@ namespace nkentseu::converse {
 			 *        enfants.
 			 */
 			struct Node {
-					uint8 kind = NK_JsonDoc_Null;
-					bool b = false;
-					NkString text;			  ///< NK_JsonDoc_String : la chaine decodee ; NK_JsonDoc_Number : le lexeme
-					NkVector<NkString> keys;  ///< NK_JsonDoc_Object : la cle de chaque enfant
+					uint8 kind = NK_JsonDoc_Null; ///< le genre du nœud (une valeur de Kind)
+					bool b = false;				  ///< NK_JsonDoc_Boolean : la valeur
+					NkString text;			  ///< NK_JsonDoc_String : la chaîne décodée ; NK_JsonDoc_Number : le lexème
+					NkVector<NkString> keys;  ///< NK_JsonDoc_Object : la clé de chaque enfant
 					NkVector<int32> children; ///< NK_JsonDoc_Object / NK_JsonDoc_Array : indices dans le pool
 			};
 

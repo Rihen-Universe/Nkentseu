@@ -1,43 +1,37 @@
+/**
+ * @file NkConverseCliTools.h
+ * @brief Le pont vers les outils officiels en ligne de commande des fournisseurs, lancés après l'accord de
+ *        l'utilisateur.
+ * @details Demande (11/12) : NKAgency et NKCode peuvent se servir de Claude Code, Codex, Gemini CLI, Grok… quand l'utilisateur y
+ *          est DÉJÀ connecté, mais SEULEMENT après un geste explicite de sa part. Un outil tiers observé le 11/12 fait de
+ *          travers ce qu'on fait ici : à son premier lancement, SANS geste, il lance ces outils et lit l'usage des comptes.
+ *
+ *          LE CONTRAT (et il est tenu par le code, pas par une consigne) :
+ *            1. RIEN AU DÉMARRAGE. Aucune fonction de ce fichier n'est appelée à la construction d'un objet ou à l'ouverture
+ *               d'une fenêtre : ni recherche des outils installés, ni « --version », ni lecture d'un fichier de l'outil.
+ *            2. LE GESTE OUVRE, ET LUI SEUL. `NkCliToolGrant(id)` est appelé par l'interface quand l'utilisateur clique
+ *               « Utiliser cet outil » ; sans lui, `NkCliToolVerify` et le dorsal REFUSENT (et ne lancent rien). L'accord
+ *               vit le temps de la session : il ne s'écrit nulle part, il se redonne au prochain lancement.
+ *            3. JAMAIS SES COMPTES. On ne lit, ne copie, ne déplace aucun identifiant de l'outil (~/.claude, ~/.codex,
+ *               ~/.grok/auth.json…) : on LANCE le binaire officiel, non modifié, qui garde SA connexion. C'est la condition
+ *               d'Anthropic (code.claude.com/docs/en/legal-and-compliance, lu le 11/12 : binaire non modifié, l'utilisateur
+ *               se connecte lui-même) et de Google (geminicli.com, conditions du 10/04/2026 : accéder aux services de Gemini
+ *               CLI par un logiciel tiers est interdit ; lancer Gemini CLI lui-même ne l'est pas).
+ *            4. L'INVITE PAR L'ENTRÉE STANDARD quand l'outil la lit (jamais un secret sur la ligne de commande) ; sinon en
+ *               argument, nettoyée des caractères qu'interprète l'interpréteur de commandes, et bornée.
+ *            5. EN MODE RÉPONSE SEULE : les drapeaux qui retirent les outils d'écriture quand l'outil en a.
+ *          LE LANCEUR est celui de l'application (NkConverseAppLauncher, NkConverseMcp.h) : sans fenêtre, entrée par tuyau.
+ *          Contre-épreuve du banc : NK_CONVERSE_MUTATION=outil-sans-geste (le dorsal lance sans accord : le banc rougit).
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECLITOOLS_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSECLITOOLS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseCliTools.h — LE PONT VERS LES OUTILS OFFICIELS EN LIGNE DE COMMANDE DES FOURNISSEURS (11/12/2026).
-//
-//
-// Rodolf (11/12) : NKAgency et NKCode peuvent se servir de Claude Code, Codex, Gemini CLI, Grok… quand l'utilisateur y
-// est DÉJÀ connecté, mais SEULEMENT après un geste explicite de sa part. Un outil tiers observé le 11/12 fait de
-// travers ce qu'on fait ici : à son premier lancement, SANS geste, il lance ces outils et lit l'usage des comptes.
-//
-// LE CONTRAT (et il est tenu par le code, pas par une consigne) :
-//   1. RIEN AU DÉMARRAGE. Aucune fonction de ce fichier n'est appelée à la construction d'un objet ou à l'ouverture
-//      d'une fenêtre : ni recherche des outils installés, ni « --version », ni lecture d'un fichier de l'outil.
-//   2. LE GESTE OUVRE, ET LUI SEUL. `NkCliToolGrant(id)` est appelé par l'interface quand l'utilisateur clique
-//      « Utiliser cet outil » ; sans lui, `NkCliToolVerify` et le dorsal REFUSENT (et ne lancent rien). L'accord
-//      vit le temps de la session : il ne s'écrit nulle part, il se redonne au prochain lancement.
-//   3. JAMAIS SES COMPTES. On ne lit, ne copie, ne déplace aucun identifiant de l'outil (~/.claude, ~/.codex,
-//      ~/.grok/auth.json…) : on LANCE le binaire officiel, non modifié, qui garde SA connexion. C'est la condition
-//      d'Anthropic (code.claude.com/docs/en/legal-and-compliance, lu le 11/12 : binaire non modifié, l'utilisateur
-//      se connecte lui-même) et de Google (geminicli.com, conditions du 10/04/2026 : accéder aux services de Gemini
-//      CLI par un logiciel tiers est interdit ; lancer Gemini CLI lui-même ne l'est pas).
-//   4. L'INVITE PAR L'ENTRÉE STANDARD quand l'outil la lit (jamais un secret sur la ligne de commande) ; sinon en
-//      argument, nettoyée des caractères qu'interprète l'interpréteur de commandes, et bornée.
-//   5. EN MODE RÉPONSE SEULE : les drapeaux qui retirent les outils d'écriture quand l'outil en a.
-// LE LANCEUR est celui de l'application (NkConverseAppLauncher, NkConverseMcp.h) : sans fenêtre, entrée par tuyau.
-// Contre-épreuve du banc : NK_CONVERSE_MUTATION=outil-sans-geste (le dorsal lance sans accord : le banc rougit).
-// =============================================================================
 
-/**
- * @file NkConverseCliTools.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le pont vers les outils officiels en ligne de commande des fournisseurs, lancés après l'accord de
- * l'utilisateur.
- * @ingroup ConverseModule
- */
 #include "NKConverse/NkConverse.h"
 #include "NKConverse/NkConverseMcp.h"
 #include "NKPlatform/NkEnv.h"
@@ -56,10 +50,10 @@ namespace nkentseu::converse {
 			const char *args;		///< les arguments d'une réponse sans tête ; « {invite} » = l'invite en argument
 			const char *connection; ///< comment l'utilisateur se connecte, dans SON terminal (nous ne le faisons pas)
 			const char *source;		///< où ces drapeaux sont écrits, et quand on l'a lu
-			/// (29/12/2026) Sa COMMANDE D'ÉTAT (« est-il connecté ? »), que l'outil exécute lui-même ; vide : aucune de
+			/// @brief (29/12/2026) Sa COMMANDE D'ÉTAT (« est-il connecté ? »), que l'outil exécute lui-même ; vide : aucune de
 			/// vérifiée.
 			const char *status = "";
-			/// (29/12/2026) Les arguments d'une réponse STRUCTURÉE (la réponse et les jetons comptés par l'outil) ;
+			/// @brief (29/12/2026) Les arguments d'une réponse STRUCTURÉE (la réponse et les jetons comptés par l'outil) ;
 			/// vide : texte seul.
 			const char *argsJson = "";
 	};
@@ -114,18 +108,19 @@ namespace nkentseu::converse {
 	}
 
 	namespace toolsdetail {
+		/// @brief Le nombre maximal d'outils accordés, et de remplacements.
 		constexpr int32 kMax = 16;
 
 		/**
-		 * @struct State
+		 * @struct NkCliToolState
 		 * @brief L'état partagé des outils : ceux que l'utilisateur a accordés, les remplacements des bancs, le
 		 *        compte des lancements.
 		 */
 		struct NkCliToolState {
-				NkString granted[kMax];
-				int32 nGranted = 0;
-				NkString replacedId[kMax], replacedBy[kMax];
-				int32 nReplaced = 0;
+				NkString granted[kMax];						 ///< les identifiants des outils accordés
+				int32 nGranted = 0;							 ///< combien de cases de granted sont remplies
+				NkString replacedId[kMax], replacedBy[kMax]; ///< un outil et la commande qui le remplace (bancs)
+				int32 nReplaced = 0;						 ///< combien de remplacements sont posés
 				uint32 launches = 0; ///< combien de fois un outil a été lancé (le banc le lit)
 		};
 
@@ -383,7 +378,7 @@ namespace nkentseu::converse {
 	/**
 	 * @fn NkCliToolStatus
 	 * @brief (29/12/2026) L'état d'un outil officiel, par SA commande d'état (service toolStatus du kit).
-	 * Rodolf (28/12) : « oui l'outil officiel connecté dans le terminal dans tout nos outils qui utilise le panneau IA.
+	 * Demande (28/12) : « oui l'outil officiel connecté dans le terminal dans tout nos outils qui utilise le panneau IA.
 	 * » C'est l'outil qui lit ses identifiants ; nous ne lisons que sa réponse (« loggedIn »), jamais un fichier de
 	 * jeton, et la réponse (qui peut nommer un compte) est effacée aussitôt. Rien n'est lancé sans l'accord (« Utiliser
 	 * cet outil »). Contre-épreuves : NK_CONVERSE_MUTATION=etat-sans-geste (lancé sans accord), etat-ignore (toujours «
@@ -464,38 +459,41 @@ namespace nkentseu::converse {
 	class NkConverseBackendCliTool final : public NkIConverseBackend {
 		public:
 			NkString id; ///< l'outil (NkCliTools)
-			int32 lastCode = -1;
+			int32 lastCode = -1; ///< le code de sortie du dernier lancement
 			// ════════ (29/12/2026) LES JETONS, L'ARRÊT, LE DÉLAI DE GARDE ════════
-			/// Les jetons du dernier tour. `lastTokensMeasured` : vrai = comptés PAR L'OUTIL ; faux = une ESTIMATION
+			/// @brief Les jetons du dernier tour. `lastTokensMeasured` : vrai = comptés PAR L'OUTIL ; faux = une ESTIMATION
 			/// (octets / 4), à écrire « estimé » partout où elle s'affiche : jamais un chiffre estimé présenté comme
 			/// mesuré.
 			int64 lastInputTokens = 0, lastOutputTokens = 0;
-			bool lastTokensMeasured = false;
+			bool lastTokensMeasured = false; ///< vrai : comptés par l'outil ; faux : estimés
 			uint8 lastEnd = 0;		  ///< 0 fini, 1 arrêté à la demande, 2 délai de garde dépassé
 			int32 timeoutMs = 300000; ///< le délai de garde d'un tour (0 : aucun)
 			bool textOnly =
 				false; ///< vrai : la sortie texte d'avant, même si l'outil sait rendre une réponse structurée
 
-			/// « Arrêter » : le tour en cours s'arrête, le processus que NOUS avons lancé est tué (appelable d'un autre
+			/// @brief « Arrêter » : le tour en cours s'arrête, le processus que NOUS avons lancé est tué (appelable d'un autre
 			/// fil).
 			void Cancel() {
 				mStop = true;
 			}
 
-			/// Un signal d'arrêt DE L'HOTE (son « Arrêter », atomique chez lui), lu pendant l'attente en plus de
+			/// @brief Un signal d'arrêt DE L'HÔTE (son « Arrêter », atomique chez lui), lu pendant l'attente en plus de
 			/// Cancel().
 			bool (*externalStop)(void *) = nullptr;
-			void *externalStopContext = nullptr;
-			/// Le dernier tour a fini sur une ERREUR DITE PAR LE SERVICE (« is_error » : connexion refusée ou limite,
-			/// la sortie ne dit pas laquelle) : l'hote peut alors suivre la conduite « limite » de l'agent, en le
+			void *externalStopContext = nullptr; ///< le contexte passé à externalStop
+			/// @brief Le dernier tour a fini sur une ERREUR DITE PAR LE SERVICE (« is_error » : connexion refusée ou limite,
+			/// la sortie ne dit pas laquelle) : l'hôte peut alors suivre la conduite « limite » de l'agent, en le
 			/// disant.
 			bool lastServiceError = false;
 
+			/// @brief Vrai si l'arrêt est demandé, par Cancel() ou par le signal de l'hôte (`self` : ce dorsal).
 			static bool StopAsked(void *self) {
 				NkConverseBackendCliTool *b = static_cast<NkConverseBackendCliTool *>(self);
 				return b->mStop || (b->externalStop != nullptr && b->externalStop(b->externalStopContext));
 			}
 
+			/// @brief Lance l'outil choisi avec l'invite, attend sa fin (arrêt et délai de garde surveillés) et lit sa
+			/// réponse.
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				out.success = false;
 				out.text.Clear();
@@ -613,10 +611,12 @@ namespace nkentseu::converse {
 				return out.success;
 			}
 
+			/// @brief Disponible seulement si l'utilisateur a accordé cet outil.
 			bool IsAvailable() const override {
 				return NkCliToolGranted(id); // indisponible tant que l'utilisateur n'a rien accordé
 			}
 
+			/// @brief Le nom lisible de l'outil, sinon « outil ».
 			const char *Name() const override {
 				const NkCliTool *o = NkCliToolFind(id);
 				return o ? o->name : "outil";

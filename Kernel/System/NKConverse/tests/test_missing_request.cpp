@@ -1,23 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Banc d'Ilyana v3 dans nos outils (25/12/2026) : NkConverseMagasin.h (NkIaModeleParDefaut,
-// NkIaRequestedModelMissing) et ses lecteurs de NkConverseFournisseurs.h (NkIaDefautLocal pour le panneau IA du kit,
-// NkIaLireReglages pour UnkenyEditor, NKCraft, NKUIDesign, NKLettering, NkAnimaEditor, NkIaModeleLocalParDefaut,
-// NkIaGabaritDuMagasin), puis le service de nos modèles (NkConverseService.h) avec le client de production.
-//
-// CE QUE LE BANC EXIGE (Rodolf, 25/12 vers 3 h 40 : Ilyana « directement presente dans nos outils en local ») :
-//   1. Ilyana v3 déclarée dans le magasin est CHOISISSABLE : listée par le service (/api/tags) et servie sous son
-//      nom ; le défaut du magasin (ilyana:latest, priorité 100) NE CHANGE PAS ;
-//   2. demandée et absente (disque débranché, nom faux), elle est REFUSÉE EN LA NOMMANT ; aucun outil ne prend un
-//      autre modèle à sa place sans le dire.
-// Tout se passe dans un dossier temporaire (nkconverse_missing_request_*) ; réseau 127.0.0.1 seulement ; AUCUN modèle
-// chargé : le moteur d'essai répond une phrase fixe.
-//
-// CONTRE-ÉPREUVE : NK_IA_MAGASIN_MUTATION=demande-absente-repli (l'ancien repli muet sur le défaut suivant) doit
-// faire rougir MissingRequestIsNamed.
-// -----------------------------------------------------------------------------
+/**
+ * @file test_missing_request.cpp
+ * @brief Banc d'Ilyana v3 dans nos outils (25/12/2026) : NkConverseStore.h (NkAIDefaultModel,
+ *        NkIaRequestedModelMissing) et ses lecteurs de NkConverseProviders.h (NkAILocalDefault pour le panneau IA du kit,
+ *        NkAIReadSettings pour UnkenyEditor, NKCraft, NKUIDesign, NKLettering, NkAnimaEditor, NkAIDefaultLocalModel,
+ *        NkAIStoreTemplate), puis le service de nos modèles (NkConverseService.h) avec le client de production.
+ * @details CE QUE LE BANC EXIGE (demande du 25/12 vers 3 h 40 : Ilyana « directement presente dans nos outils en local ») :
+ *            1. Ilyana v3 déclarée dans le magasin est CHOISISSABLE : listée par le service (/api/tags) et servie sous son
+ *               nom ; le défaut du magasin (ilyana:latest, priorité 100) NE CHANGE PAS ;
+ *            2. demandée et absente (disque débranché, nom faux), elle est REFUSÉE EN LA NOMMANT ; aucun outil ne prend un
+ *               autre modèle à sa place sans le dire.
+ *          Tout se passe dans un dossier temporaire (nkconverse_missing_request_*) ; réseau 127.0.0.1 seulement ; AUCUN modèle
+ *          chargé : le moteur d'essai répond une phrase fixe.
+ *
+ *          CONTRE-ÉPREUVE : NK_IA_MAGASIN_MUTATION=demande-absente-repli (l'ancien repli muet sur le défaut suivant) doit
+ *          faire rougir MissingRequestIsNamed.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 #include "NKConverse/NkConverseService.h"
@@ -185,7 +185,7 @@ TEST_CASE(NKConverseMissingRequest, ServiceNamesTheModel) {
 	svc.engines.PushBack(&engine);
 	NkString err;
 	ASSERT_TRUE(svc.Start(0u, err));
-	// a. v3 pas encore déclarée : refus nommé (le texte d'Ollama, lu comme NK_MODELE_ABSENT), aucune réponse d'un
+	// a. v3 pas encore déclarée : refus nommé (le texte d'Ollama, lu comme NK_AIDiagnosis_No_Model), aucune réponse d'un
 	// autre.
 	NkAIResponse rep;
 	ASSERT_FALSE(NkAIChat(ToService(svc.Address(), "ilyana:v3"), NkString(), Question("Qui es-tu ?"), rep,

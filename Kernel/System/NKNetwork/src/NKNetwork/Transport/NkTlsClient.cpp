@@ -267,7 +267,7 @@ namespace nkentseu {
 					break;
 				}
 				const bool cert = CertificateStatus(st);
-				// le refus, nomme : ce que Rodolf lira dans le panneau du direct
+				// le refus, nomme : ce que l'utilisateur lira dans le panneau du direct
 				const char *why =
 					st == SEC_E_UNTRUSTED_ROOT	  ? "TLS : certificat du serveur refuse par Windows (autorite inconnue)"
 					: st == SEC_E_WRONG_PRINCIPAL ? "TLS : certificat du serveur refuse par Windows (pas ce nom d'hote)"

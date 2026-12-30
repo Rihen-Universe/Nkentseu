@@ -1,27 +1,22 @@
+/**
+ * @file NkConverseLocalServers.h
+ * @brief Chercher les serveurs de modèles de cette machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste.
+ * @details Demande (11/12) : « le modèle local reste le défaut ». Ollama (11434), LM Studio (1234), llama.cpp (8080) et vLLM
+ *          (8000) écoutent sur 127.0.0.1 ; on les cherche à LEUR adresse connue, par la question qui liste leurs modèles
+ *          (/api/tags, /v1/models). SEULEMENT SUR UN GESTE (« Chercher les serveurs locaux ») : jamais au démarrage.
+ *          Rien ne quitte la machine : chaque adresse sondée est vérifiée 127.0.0.1 avant l'envoi.
+ *          Un serveur n'est « trouvé » que s'il RÉPOND 200 avec un JSON lisible : un port ouvert par un autre logiciel ne
+ *          passe pas pour un serveur de modèles. Contre-épreuve du banc : NK_CONVERSE_MUTATION=locaux-faux-positif.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVERS_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVERS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseLocalServers.h — CHERCHER LES SERVEURS DE MODÈLES DE CETTE MACHINE (11/12/2026).
-//
-// Rodolf (11/12) : « le modèle local reste le défaut ». Ollama (11434), LM Studio (1234), llama.cpp (8080) et vLLM
-// (8000) écoutent sur 127.0.0.1 ; on les cherche à LEUR adresse connue, par la question qui liste leurs modèles
-// (/api/tags, /v1/models). SEULEMENT SUR UN GESTE (« Chercher les serveurs locaux ») : jamais au démarrage.
-// Rien ne quitte la machine : chaque adresse sondée est vérifiée 127.0.0.1 avant l'envoi.
-// Un serveur n'est « trouvé » que s'il RÉPOND 200 avec un JSON lisible : un port ouvert par un autre logiciel ne
-// passe pas pour un serveur de modèles. Contre-épreuve du banc : NK_CONVERSE_MUTATION=locaux-faux-positif.
-// =============================================================================
 
-/**
- * @file NkConverseLocalServers.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Chercher les serveurs de modèles de cette machine (Ollama, LM Studio, llama.cpp, vLLM), sur un geste.
- * @ingroup ConverseModule
- */
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKPlatform/NkEnv.h"
@@ -137,7 +132,7 @@ namespace nkentseu::converse {
 	/**
 	 * @fn NkAIDetectLocal
 	 * @brief Cherche les quatre serveurs locaux connus, sous la forme qu'attend le kit
-	 *        (NkAiConnexionServices::detecter).
+	 *        (NkAiConnectionServices::detect).
 	 * @param report reçoit une ligne par serveur trouvé (voir NkAIDetectAmong).
 	 * @return true si au moins un serveur a répondu.
 	 */

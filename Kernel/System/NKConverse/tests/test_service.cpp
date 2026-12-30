@@ -1,17 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Banc du service de nos modèles (19/12/2026) : NkConverseService.h, et le repli des applications
-// (NkAIApplyStore, NkAIServiceAddress).
-// Tout se passe dans un dossier temporaire (nkconverse_service_test_*) : NK_IA_MODELES, NK_IA_MODELES_PLUS et
-// OLLAMA_MODELS y sont posés ; rien n'est lu ni écrit chez l'utilisateur. Réseau : 127.0.0.1 seulement. AUCUN modèle
-// chargé, aucune carte graphique : le moteur d'essai répond une phrase fixe, Ollama est le faux serveur des bancs.
-// Le client est CELUI DE PRODUCTION (NkAIChat, NkAIListModels) : ce qui passe ici passe dans nos applications.
-//
-// CONTRE-ÉPREUVES : relancer la suite avec NK_IA_MAGASIN_MUTATION = service-garde-fichier, flux-entier, pid-ignore ou
-// sans-repli ; chaque valeur doit faire rougir au moins un cas.
-// -----------------------------------------------------------------------------
+/**
+ * @file test_service.cpp
+ * @brief Banc du service de nos modèles (19/12/2026) : NkConverseService.h, et le repli des applications
+ *        (NkAIApplyStore, NkAIServiceAddress).
+ * @details Tout se passe dans un dossier temporaire (nkconverse_service_test_*) : NK_IA_MODELES, NK_IA_MODELES_PLUS et
+ *          OLLAMA_MODELS y sont posés ; rien n'est lu ni écrit chez l'utilisateur. Réseau : 127.0.0.1 seulement. AUCUN modèle
+ *          chargé, aucune carte graphique : le moteur d'essai répond une phrase fixe, Ollama est le faux serveur des bancs.
+ *          Le client est CELUI DE PRODUCTION (NkAIChat, NkAIListModels) : ce qui passe ici passe dans nos applications.
+ *
+ *          CONTRE-ÉPREUVES : relancer la suite avec NK_IA_MAGASIN_MUTATION = service-garde-fichier, flux-entier, pid-ignore ou
+ *          sans-repli ; chaque valeur doit faire rougir au moins un cas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

@@ -1077,8 +1077,3 @@ namespace nkentseu {
 	- Chiffrement intégré des buffers via WriteBytes/ReadBytes chiffrés
 	- Checksum/CRC pour détection de corruption en plus de IsOverflowed()
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

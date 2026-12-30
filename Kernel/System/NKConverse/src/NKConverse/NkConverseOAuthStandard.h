@@ -1,35 +1,32 @@
+/**
+ * @file NkConverseOAuthStandard.h
+ * @brief OAuth 2 dans sa forme standard : échange de code (formulaire, PKCE) et connexion par code d'appareil.
+ * @details OAUTH 2.0 « STANDARD » : LE CODE PAR LE NAVIGATEUR (RFC 6749 + PKCE RFC 7636) ET LE
+ *          CODE D'APPAREIL (RFC 8628) (11/12/2026).
+ *
+ *          Demande (11/12) : « qu'on clique ça nous permet de générer un code à taper et valider ». OpenRouter a SA forme
+ *          (NkConverseOAuth.h : JSON, une clé en retour) ; les autres parlent la forme standard, en formulaire :
+ *            - le code du navigateur : POST <jeton> grant_type=authorization_code&code&redirect_uri&client_id&code_verifier
+ *              -> {"access_token": ...} (Hugging Face, OpenAI « Sign in with ChatGPT », Google, Microsoft Entra) ;
+ *            - le code d'appareil : POST <appareil> client_id&scope -> {device_code, user_code, verification_uri,
+ *              verification_uri_complete?, interval, expires_in} ; puis POST <jeton>
+ *              grant_type=urn:ietf:params:oauth:grant-type:device_code&device_code&client_id, jusqu'à la réponse :
+ *              authorization_pending (attendre), slow_down (+5 s, RFC 8628 § 3.5), access_denied, expired_token, ou le jeton.
+ *          Qui l'offre SANS inscrire notre application : personne parmi les grands (vérifié le
+ *          11/12/2026). Ces fonctions servent donc « ton application OAuth » (l'utilisateur donne SON identifiant
+ *          client) et, après accord, les fournisseurs inscrits.
+ *          ⚠️ Le jeton, le code et le vérificateur ne sont JAMAIS journalisés ; `why` ne porte qu'un statut et un motif.
+ *          Contre-épreuve du banc : NK_CONVERSE_MUTATION=appareil-sans-attente (« authorization_pending » pris pour un oui).
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTHSTANDARD_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTHSTANDARD_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkConverseOAuthStandard.h — OAUTH 2.0 « STANDARD » : LE CODE PAR LE NAVIGATEUR (RFC 6749 + PKCE RFC 7636) ET LE
-// CODE D'APPAREIL (RFC 8628) (11/12/2026).
-//
-// Rodolf (11/12) : « qu'on clique ça nous permet de générer un code à taper et valider ». OpenRouter a SA forme
-// (NkConverseOAuth.h : JSON, une clé en retour) ; les autres parlent la forme standard, en formulaire :
-//   - le code du navigateur : POST <jeton> grant_type=authorization_code&code&redirect_uri&client_id&code_verifier
-//     -> {"access_token": ...} (Hugging Face, OpenAI « Sign in with ChatGPT », Google, Microsoft Entra) ;
-//   - le code d'appareil : POST <appareil> client_id&scope -> {device_code, user_code, verification_uri,
-//     verification_uri_complete?, interval, expires_in} ; puis POST <jeton>
-//     grant_type=urn:ietf:params:oauth:grant-type:device_code&device_code&client_id, jusqu'à la réponse :
-//     authorization_pending (attendre), slow_down (+5 s, RFC 8628 § 3.5), access_denied, expired_token, ou le jeton.
-// Qui l'offre SANS inscrire notre application : personne parmi les grands (vérifié le 11/12 ; tableau dans
-// Tests/agents_14-10/ETAT_connexion-ia-3.md). Ces fonctions servent donc « ton application OAuth » (l'utilisateur
-// donne SON identifiant client) et, au oui de Rodolf, les fournisseurs inscrits.
-// ⚠️ Le jeton, le code et le vérificateur ne sont JAMAIS journalisés ; `pourquoi` ne porte qu'un statut et un motif.
-// Contre-épreuve du banc : NK_CONVERSE_MUTATION=appareil-sans-attente (« authorization_pending » pris pour un oui).
-// =============================================================================
 
-/**
- * @file NkConverseOAuthStandard.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief OAuth 2 dans sa forme standard : échange de code (formulaire, PKCE) et connexion par code d'appareil.
- * @ingroup ConverseModule
- */
 #include "NKConverse/NkConverseOAuth.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseLocalCallback.h"
@@ -39,15 +36,15 @@ namespace nkentseu::converse {
 
 	/**
 	 * @enum NkOAuthDeviceState
-	 * @brief L'état d'un sondage du code d'appareil. Les valeurs sont celles de NkAiConnexionServices::appareilSonder.
+	 * @brief L'état d'un sondage du code d'appareil. Les valeurs sont celles de NkAiConnectionServices::deviceProbe.
 	 */
 	enum class NkOAuthDeviceState : uint8 {
-		NK_OAuthDeviceState_Ready = 0,
-		NK_OAuthDeviceState_Pending,
-		NK_OAuthDeviceState_Slow_Down,
-		NK_OAuthDeviceState_Refused,
-		NK_OAuthDeviceState_Expired,
-		NK_OAuthDeviceState_Error
+		NK_OAuthDeviceState_Ready = 0, ///< l'utilisateur a accordé : le jeton est rendu
+		NK_OAuthDeviceState_Pending,   ///< pas encore accordé : sonder plus tard
+		NK_OAuthDeviceState_Slow_Down, ///< le serveur demande de sonder moins souvent
+		NK_OAuthDeviceState_Refused,   ///< l'utilisateur a refusé
+		NK_OAuthDeviceState_Expired,   ///< le code d'appareil a expiré
+		NK_OAuthDeviceState_Error	   ///< une autre erreur (réseau, réponse illisible, refus du service)
 	};
 
 	namespace oauthstd {
@@ -274,7 +271,7 @@ namespace nkentseu::converse {
 
 	/**
 	 * @fn NkOAuthDeviceProbeKit
-	 * @brief NkOAuthDeviceProbe sous la forme qu'attend le kit (NkAiConnexionServices::appareilSonder).
+	 * @brief NkOAuthDeviceProbe sous la forme qu'attend le kit (NkAiConnectionServices::deviceProbe).
 	 * @param tokenAddress l'adresse du service qui délivre le jeton.
 	 * @param clientId l'identifiant public de l'application.
 	 * @param deviceCode le code rendu par NkOAuthDeviceRequest.

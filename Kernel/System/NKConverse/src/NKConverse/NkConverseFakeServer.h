@@ -1,48 +1,42 @@
+/**
+ * @file NkConverseFakeServer.h
+ * @brief Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs.
+ * @details UN FAUX SERVEUR DE MODELES, LOCAL, QUI PARLE LES VRAIS PROTOCOLES :
+ *                   Ollama (/api/tags, /api/show, /api/chat en NDJSON), OpenAI
+ *                   (/v1/models, /v1/chat/completions en SSE) et Anthropic (/v1/messages
+ *                   en SSE). Pour les bancs.
+ *
+ *          ⚠️ CE N'EST PAS UN BOUCHON DE CONFORT -- c'est l'instrument qui permet de
+ *             prouver toute la chaine (liste des modeles, flux morceau par morceau,
+ *             appels d'outils, refus nommes) SANS installer Ollama, SANS modele, SANS
+ *             reseau, et de facon REPRODUCTIBLE : un banc cale sur un vrai modele
+ *             dependrait de ce que le modele a envie de repondre ce jour-la. Il passe par
+ *             de VRAIS sockets sur 127.0.0.1 : le client HTTP, le decoupage `chunked`, la
+ *             lecture en flux et le decodeur sont ceux de la production.
+ *             Condition de retrait : aucune. Il reste a cote des vrais fournisseurs,
+ *             comme `NkConverseBackendCanned` a cote des vrais dorsaux.
+ *
+ *          CE QU'IL FAIT
+ *            - Les MODELES declares (nom, outils oui/non) : /api/tags et /v1/models les
+ *              listent ; /api/show dit la capacite « tools ».
+ *            - Des TOURS scriptes, rendus dans l'ordre (une file) : des morceaux de
+ *              texte, envoyes un par un avec une pause (le flux se VOIT), puis des
+ *              appels d'outils -- chez OpenAI, les arguments coupes en DEUX fragments,
+ *              comme le font les vrais serveurs.
+ *            - Les REFUS des vrais services : modele inconnu (404), cle refusee (401),
+ *              outils refuses par un modele qui ne les sait pas (400, le texte exact
+ *              d'Ollama).
+ *            - Il RETIENT chaque corps de conversation recu : le banc lit ce qui est
+ *              REELLEMENT parti (le message systeme, les outils, les resultats).
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEFAKESERVER_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEFAKESERVER_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseFakeServer.h
-// @Brief   UN FAUX SERVEUR DE MODELES, LOCAL, QUI PARLE LES VRAIS PROTOCOLES :
-//          Ollama (/api/tags, /api/show, /api/chat en NDJSON), OpenAI
-//          (/v1/models, /v1/chat/completions en SSE) et Anthropic (/v1/messages
-//          en SSE). Pour les bancs.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// ⚠️ CE N'EST PAS UN BOUCHON DE CONFORT -- c'est l'instrument qui permet de
-//    prouver toute la chaine (liste des modeles, flux morceau par morceau,
-//    appels d'outils, refus nommes) SANS installer Ollama, SANS modele, SANS
-//    reseau, et de facon REPRODUCTIBLE : un banc cale sur un vrai modele
-//    dependrait de ce que le modele a envie de repondre ce jour-la. Il passe par
-//    de VRAIS sockets sur 127.0.0.1 : le client HTTP, le decoupage `chunked`, la
-//    lecture en flux et le decodeur sont ceux de la production.
-//    Condition de retrait : aucune. Il reste a cote des vrais fournisseurs,
-//    comme `NkConverseBackendCanned` a cote des vrais dorsaux.
-//
-// CE QU'IL FAIT
-//   - Les MODELES declares (nom, outils oui/non) : /api/tags et /v1/models les
-//     listent ; /api/show dit la capacite « tools ».
-//   - Des TOURS scriptes, rendus dans l'ordre (une file) : des morceaux de
-//     texte, envoyes un par un avec une pause (le flux se VOIT), puis des
-//     appels d'outils -- chez OpenAI, les arguments coupes en DEUX fragments,
-//     comme le font les vrais serveurs.
-//   - Les REFUS des vrais services : modele inconnu (404), cle refusee (401),
-//     outils refuses par un modele qui ne les sait pas (400, le texte exact
-//     d'Ollama).
-//   - Il RETIENT chaque corps de conversation recu : le banc lit ce qui est
-//     REELLEMENT parti (le message systeme, les outils, les resultats).
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseFakeServer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un faux serveur local qui parle Ollama, OpenAI et Anthropic, pour les bancs.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseProviders.h"
 #include "NKCore/NkAtomic.h"
@@ -72,8 +66,8 @@ namespace nkentseu::converse {
 			 * @brief Un modèle que le faux serveur annonce : nom, outils, vision, taille et quantification.
 			 */
 			struct Model {
-					NkString name;
-					bool tools = true;
+					NkString name;		///< le nom annoncé par /api/tags
+					bool tools = true;	///< la capacité « tools » de /api/show
 					bool vision = false; ///< (16/12/2026) la capacite « vision » de /api/show
 					/**
 					 * @brief La taille et la quantification que /api/tags dit de CE modèle.
@@ -81,11 +75,11 @@ namespace nkentseu::converse {
 					 *        vues) ; le défaut reste celui d'avant.
 					 */
 					NkString parameters = NkString("7.6B");
-					NkString quant = NkString("Q4_K_M");
-					/// (24/12/2026) LA LIMITE DU SERVICE : les `limite` prochaines conversations de CE modele sont
-					/// refusees en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais
-					/// (le defaut, celui d'avant), 0xFFFFFFFF : toujours. Les requetes refusees sont comptees dans
-					/// Requetes().
+					NkString quant = NkString("Q4_K_M"); ///< la quantification annoncée (voir parameters)
+					/// @brief (24/12/2026) LA LIMITE DU SERVICE : les `limit` prochaines conversations de CE modèle sont
+					/// refusées en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais
+					/// (le défaut, celui d'avant), 0xFFFFFFFF : toujours. Les requêtes refusées sont comptées dans
+					/// Requests().
 					nkentseu::uint32 limit = 0u;
 			};
 
@@ -95,8 +89,8 @@ namespace nkentseu::converse {
 			 *        (Anthropic).
 			 */
 			struct Turn {
-					nkentseu::NkVector<NkString> chunks;
-					nkentseu::NkVector<NkToolCall> calls;
+					nkentseu::NkVector<NkString> chunks; ///< les morceaux de texte du flux, dans l'ordre
+					nkentseu::NkVector<NkToolCall> calls; ///< les appels d'outils du tour
 					/**
 					 * @brief Anthropic : le tour finit par « stop_reason: refusal » (un
 					 *        refus des garde-fous du modèle, HTTP 200), après les morceaux éventuels.
@@ -104,7 +98,7 @@ namespace nkentseu::converse {
 					bool refusal = false;
 			};
 
-			nkentseu::NkVector<Model> models;
+			nkentseu::NkVector<Model> models; ///< les modèles annoncés
 			/**
 			 * @brief Non vide : OpenAI exige « Authorization: Bearer <cle> », Anthropic « x-api-key: <cle> ». Ollama
 			 *        n'en demande jamais (comme le vrai).
@@ -112,16 +106,20 @@ namespace nkentseu::converse {
 			NkString expectedKey;
 			/**
 			 * @brief Vrai : /api/tags et /api/show rendent un JSON AÉRÉ (`"name": "x"`,
-			 *        des retours à la ligne), comme un faux Ollama en Python : le lecteur de NkConverseModeles doit
+			 *        des retours à la ligne), comme un faux Ollama en Python : le lecteur de NkConverseModels doit
 			 *        le lire.
 			 */
 			bool pretty = false;
 			nkentseu::uint32 pauseMs = 30u; ///< entre deux morceaux du flux
 
+			/// @brief Un faux serveur arrêté : rien n'écoute avant Start.
 			NkFakeAIServer() = default;
+			/// @brief Non copiable : le serveur possède son écoute et son fil.
 			NkFakeAIServer(const NkFakeAIServer &) = delete;
+			/// @brief Non copiable : le serveur possède son écoute et son fil.
 			NkFakeAIServer &operator=(const NkFakeAIServer &) = delete;
 
+			/// @brief Arrête le serveur s'il tourne (voir Stop).
 			~NkFakeAIServer() {
 				Stop();
 			}
@@ -454,7 +452,7 @@ namespace nkentseu::converse {
 				return false;
 			}
 
-			/// (24/12/2026) Vrai si la conversation de `nom` doit etre refusee en 429 ; en consomme une.
+			/// @brief (24/12/2026) Vrai si la conversation de `name` doit être refusée en 429 ; en consomme une.
 			bool LimitReached(const NkString &name) {
 				threading::NkLockGuard g(mLock);
 				for (nkentseu::usize i = 0; i < models.Size(); ++i)

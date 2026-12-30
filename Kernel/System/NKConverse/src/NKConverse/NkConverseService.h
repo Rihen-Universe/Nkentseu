@@ -1,55 +1,47 @@
+/**
+ * @file NkConverseService.h
+ * @brief Le service de nos modèles (« NKIa servir »), au protocole d'Ollama, avec des moteurs remplaçables.
+ * @details Demande (19/12/2026 02:48) : « nos applications doivent avoir un moyent a eux de trouver nos agent [...] » ; « un peu
+ *          comme l;e fait ollama ».
+ *
+ *          CE QU'IL FAIT
+ *            - Il écoute sur 127.0.0.1 SEULEMENT (port 11488 par défaut) et parle le protocole d'Ollama :
+ *                GET  /                 « NKIa is running »
+ *                GET  /api/version      {"version":"..."}
+ *                GET  /api/tags         les modèles COMPLETS du magasin qu'un moteur sait calculer
+ *                GET  /api/ps           rien de gardé en mémoire aujourd'hui (la liste est vide)
+ *                POST /api/show         le manifeste et les capacités d'un modèle
+ *                POST /api/generate     {model, prompt, system, stream, options} : NDJSON, « response » morceau par morceau
+ *                POST /api/chat         {model, messages, stream, options}       : NDJSON, « message.content »
+ *              Toute application qui parle déjà à Ollama parle à nos modèles en changeant seulement l'adresse (NkAIChat,
+ *              le panneau IA du kit, NKCode, un script Python).
+ *            - En démarrant, il ÉCRIT `<magasin de l'utilisateur>/service.txt` (adresse, pid) ; en s'arrêtant, il l'EFFACE.
+ *              NkAIServiceAddress le lit et vérifie le pid : un service tué ne passe pas pour vivant.
+ *            - Il s'arrête à la demande : Stop(), ou le fichier `<magasin>/service.stop` (`NKIa arreter`) qu'il guette.
+ *            - LE CALCUL PASSE PAR UN MOTEUR REMPLAÇABLE (NkAIEngine) : pour chaque modèle, le premier moteur qui le « sait ».
+ *                NkAITestEngine    une réponse FIXE, en morceaux : les bancs (aucun modèle chargé, aucune carte graphique) ;
+ *                NkAIOllamaEngine   les modèles du magasin d'Ollama (moteur = ollama), relayés à Ollama par NkAIChat ;
+ *                NkAICommandEngine nos modèles (moteur = nkinfer) : une commande réglée (`moteur.nkinfer = ` dans
+ *                                   reglages.txt, ou NK_IA_MOTEUR_NKINFER), lancée à chaque demande (NKBoltTrain --repondre) ;
+ *                                   (19/12/2026) OU RÉSIDENTE (`moteur.nkinfer.resident = `, NKBoltTrain
+ *                                   --servir) : lancée une fois, elle GARDE le modèle chargé tant que le service vit.
+ *              Un seul calcul à la fois (une carte graphique) ; les listes répondent pendant un calcul.
+ *
+ *          Contre-épreuves (NK_IA_MAGASIN_MUTATION) : service-garde-fichier (le fichier reste à l'arrêt), flux-entier (la
+ *          réponse d'essai en un seul morceau), pid-ignore (un pid mort passe pour vivant), sans-repli (pas de repli NKIa sans
+ *          service), resident-relance (le moteur résident relancé à chaque demande), resident-sans-reprise (un moteur résident
+ *          mort sans répondre n'est pas relancé), resident-debut-de-ligne (« NKR » cherché en tête de ligne seulement) ; chacune
+ *          doit faire rougir tests/test_service.cpp. (25/12/2026) resident-tue-relance (un moteur TUÉ entre deux
+ *          demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_killed.cpp.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSESERVICE_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSESERVICE_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseService.h
-// @Brief   LE SERVICE DE NOS MODÈLES (`NKIa servir`), comme `ollama serve` (19/12/2026).
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Rodolf (19/12/2026 02:48) : « nos applications doivent avoir un moyent a eux de trouver nos agent [...] » ; « un peu
-// comme l;e fait ollama ».
-//
-// CE QU'IL FAIT
-//   - Il écoute sur 127.0.0.1 SEULEMENT (port 11488 par défaut) et parle le protocole d'Ollama :
-//       GET  /                 « NKIa is running »
-//       GET  /api/version      {"version":"..."}
-//       GET  /api/tags         les modèles COMPLETS du magasin qu'un moteur sait calculer
-//       GET  /api/ps           rien de gardé en mémoire aujourd'hui (la liste est vide)
-//       POST /api/show         le manifeste et les capacités d'un modèle
-//       POST /api/generate     {model, prompt, system, stream, options} : NDJSON, « response » morceau par morceau
-//       POST /api/chat         {model, messages, stream, options}       : NDJSON, « message.content »
-//     Toute application qui parle déjà à Ollama parle à nos modèles en changeant seulement l'adresse (NkAIChat,
-//     le panneau IA du kit, NKCode, un script Python).
-//   - En démarrant, il ÉCRIT `<magasin de l'utilisateur>/service.txt` (adresse, pid) ; en s'arrêtant, il l'EFFACE.
-//     NkAIServiceAddress le lit et vérifie le pid : un service tué ne passe pas pour vivant.
-//   - Il s'arrête à la demande : Stop(), ou le fichier `<magasin>/service.stop` (`NKIa arreter`) qu'il guette.
-//   - LE CALCUL PASSE PAR UN MOTEUR REMPLAÇABLE (NkAIEngine) : pour chaque modèle, le premier moteur qui le « sait ».
-//       NkAITestEngine    une réponse FIXE, en morceaux : les bancs (aucun modèle chargé, aucune carte graphique) ;
-//       NkAIOllamaEngine   les modèles du magasin d'Ollama (moteur = ollama), relayés à Ollama par NkAIChat ;
-//       NkAICommandEngine nos modèles (moteur = nkinfer) : une commande réglée (`moteur.nkinfer = ` dans
-//                          reglages.txt, ou NK_IA_MOTEUR_NKINFER), lancée à chaque demande (NKBoltTrain --repondre) ;
-//                          (19/12/2026) OU RÉSIDENTE (`moteur.nkinfer.resident = `, NKBoltTrain
-//                          --servir) : lancée une fois, elle GARDE le modèle chargé tant que le service vit.
-//     Un seul calcul à la fois (une carte graphique) ; les listes répondent pendant un calcul.
-//
-// Contre-épreuves (NK_IA_MAGASIN_MUTATION) : service-garde-fichier (le fichier reste à l'arrêt), flux-entier (la
-// réponse d'essai en un seul morceau), pid-ignore (un pid mort passe pour vivant), sans-repli (pas de repli NKIa sans
-// service), resident-relance (le moteur résident relancé à chaque demande), resident-sans-reprise (un moteur résident
-// mort sans répondre n'est pas relancé), resident-debut-de-ligne (« NKR » cherché en tête de ligne seulement) ; chacune
-// doit faire rougir tests/test_service.cpp. (25/12/2026) resident-tue-relance (un moteur TUÉ entre deux
-// demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_killed.cpp.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseService.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le service de nos modèles (« NKIa servir »), au protocole d'Ollama, avec des moteurs remplaçables.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverseProviders.h"
 #include "NKContainers/Functional/NkFunction.h"
@@ -80,7 +72,7 @@ namespace nkentseu::converse {
 	 */
 	struct NkAIServiceMessage {
 			NkString role; ///< system | user | assistant | tool
-			NkString content;
+			NkString content; ///< le texte du message
 	};
 
 	/**
@@ -92,7 +84,7 @@ namespace nkentseu::converse {
 	 */
 	struct NkAIServiceRequest {
 			NkString model; ///< le nom DEMANDÉ (« ilyana », « ilyana:latest »)
-			NkVector<NkAIServiceMessage> messages;
+			NkVector<NkAIServiceMessage> messages; ///< la conversation, dans l'ordre
 			int32 tokens = 0;			///< options.num_predict ; 0 = celui du moteur
 			int32 context = 0;			///< options.num_ctx ; 0 = celui du modèle
 			float32 temperature = -1.f; ///< options.temperature ; < 0 = celle du moteur
@@ -111,6 +103,7 @@ namespace nkentseu::converse {
 	 */
 	class NkAIEngine {
 		public:
+			/// @brief Le destructeur virtuel : un moteur se détruit par son interface.
 			virtual ~NkAIEngine() = default;
 			/**
 			 * @fn Name
@@ -250,7 +243,7 @@ namespace nkentseu::converse {
 	 */
 	class NkAITestEngine final : public NkAIEngine {
 		public:
-			NkAtomicUInt32 calls{0u};
+			NkAtomicUInt32 calls{0u}; ///< combien de fois Generate a été appelé (les bancs le lisent)
 
 			/**
 			 * @fn Text
@@ -262,14 +255,17 @@ namespace nkentseu::converse {
 				return NkString("Réponse d'essai de ") + m.FullName() + ", sans modèle chargé.";
 			}
 
+			/// @brief Le nom court du moteur : « essai ».
 			const char *Name() const override {
 				return "essai";
 			}
 
+			/// @brief Le moteur d'essai répond pour tout modèle : rend toujours vrai.
 			bool Knows(const NkAIModel &) const override {
 				return true;
 			}
 
+			/// @brief Envoie la réponse fixe (Text), un morceau par mot ; s'arrête si onChunk rend faux.
 			bool Generate(const NkAIModel &m, const NkAIServiceRequest &, const NkAIOnChunk &onChunk,
 						  NkString &) override {
 				(void)calls.FetchAdd(1u);
@@ -297,7 +293,7 @@ namespace nkentseu::converse {
 	 */
 	class NkAIOllamaEngine final : public NkAIEngine {
 		public:
-			NkString address;
+			NkString address; ///< l'adresse d'Ollama ; vide = NK_IA_OLLAMA ou l'adresse locale
 
 			/**
 			 * @fn Address
@@ -312,14 +308,17 @@ namespace nkentseu::converse {
 				return (e && *e) ? NkString(e) : NkString("http://127.0.0.1:11434");
 			}
 
+			/// @brief Le nom court du moteur : « ollama ».
 			const char *Name() const override {
 				return "ollama";
 			}
 
+			/// @brief Vrai pour un modèle dont le moteur déclaré est « ollama ».
 			bool Knows(const NkAIModel &m) const override {
 				return m.engine == "ollama";
 			}
 
+			/// @brief Relaie la demande à Ollama par NkAIChat et rend sa réponse morceau par morceau.
 			bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
 						  NkString &error) override {
 				NkProviderSettings r;
@@ -365,32 +364,37 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// (19/12/2026) LE PROCESSUS RÉSIDENT : une commande lancée UNE fois, reliée par deux tuyaux (son
-	/// entrée et sa sortie standard), gardée tant que son propriétaire vit. Le propriétaire meurt (ou Arreter) :
+	/// @brief (19/12/2026) LE PROCESSUS RÉSIDENT : une commande lancée UNE fois, reliée par deux tuyaux (son
+	/// entrée et sa sortie standard), gardée tant que son propriétaire vit. Le propriétaire meurt (ou Stop) :
 	/// l'entrée du moteur se ferme et il s'arrête de lui-même ; l'objet job « tuer à la fermeture » le garantit même si
 	/// le service est tué. Seuls les deux bouts de tuyau passent à l'enfant (jamais les sockets du service). Windows
-	/// seulement : ailleurs Demarrer refuse, et la commande d'une demande sert comme avant.
+	/// seulement : ailleurs Start refuse, et la commande d'une demande sert comme avant.
 	class NkAIResidentProcess {
 		public:
+			/// @brief Un processus résident vide : rien n'est lancé avant Start.
 			NkAIResidentProcess() = default;
 
+			/// @brief Arrête le processus s'il tourne (voir Stop).
 			~NkAIResidentProcess() {
 				Stop();
 			}
 
+			/// @brief Non copiable : un seul propriétaire par processus.
 			NkAIResidentProcess(const NkAIResidentProcess &) = delete;
+			/// @brief Non copiable : un seul propriétaire par processus.
 			NkAIResidentProcess &operator=(const NkAIResidentProcess &) = delete;
 
-			/// La ligne de commande du processus en marche (vide s'il n'y en a pas).
+			/// @brief La ligne de commande du processus en marche (vide s'il n'y en a pas).
 			const NkString &Line() const {
 				return mLine;
 			}
 
-			/// Combien de fois un processus a été lancé (les bancs : une seule fois pour plusieurs demandes).
+			/// @brief Combien de fois un processus a été lancé (les bancs : une seule fois pour plusieurs demandes).
 			uint32 Lancements() const {
 				return mLancements;
 			}
 
+			/// @brief Vrai si le processus tourne encore (toujours faux hors Windows).
 			bool IsAlive() const {
 #if defined(_WIN32)
 				return mProcess && WaitForSingleObject(mProcess, 0) == WAIT_TIMEOUT;
@@ -399,8 +403,8 @@ namespace nkentseu::converse {
 #endif
 			}
 
-			/// (25/12/2026) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
-			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu,
+			/// @brief (25/12/2026) Vrai si le processus lancé par Start s'est arrêté SEUL depuis (tué, planté,
+			/// ou --inactif), sans que Stop l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu,
 			/// --inactif). `waitMs` : combien attendre sa fin (un processus qui tenait la carte finit lentement après
 			/// sa mort).
 			bool ExitedOnItsOwn(uint32 &code, uint32 waitMs = 0u) const {
@@ -417,6 +421,10 @@ namespace nkentseu::converse {
 #endif
 			}
 
+			/// @brief Lance la commande `line` (après avoir arrêté l'ancien processus), reliée par deux tuyaux.
+			/// @param line la ligne de commande.
+			/// @param error reçoit la raison d'un refus.
+			/// @return vrai si le processus est lancé ; faux hors Windows ou si le système refuse.
 			bool Start(const NkString &line, NkString &error) {
 				Stop();
 #if defined(_WIN32)
@@ -498,7 +506,7 @@ namespace nkentseu::converse {
 #endif
 			}
 
-			/// Écrit `texte` sur l'entrée du processus ; faux s'il ne la lit plus.
+			/// @brief Écrit `text` sur l'entrée du processus ; faux s'il ne la lit plus.
 			bool Write(const NkString &text) {
 #if defined(_WIN32)
 				const char *p = text.CStr();
@@ -517,7 +525,7 @@ namespace nkentseu::converse {
 #endif
 			}
 
-			/// Une ligne de sa sortie, sans son retour ; faux s'il s'est arrêté.
+			/// @brief Une ligne de sa sortie, sans son retour ; faux s'il s'est arrêté.
 			bool ReadLine(NkString &line) {
 				line = NkString();
 #if defined(_WIN32)
@@ -542,14 +550,14 @@ namespace nkentseu::converse {
 #endif
 			}
 
-			/// Ferme son entrée (il s'arrête de lui-même), l'attend dix secondes, sinon l'arrête ; le job ferme le
+			/// @brief Ferme son entrée (il s'arrête de lui-même), l'attend dix secondes, sinon l'arrête ; le job ferme le
 			/// reste.
 			void Stop() {
 #if defined(_WIN32)
 				Close(mInput);
 				if (mProcess) {
 					if (WaitForSingleObject(mProcess, 10000) == WAIT_TIMEOUT)
-						(void)TerminateProcess(mProcess, 1); // c'est NOTRE enfant : lancé par Demarrer
+						(void)TerminateProcess(mProcess, 1); // c'est NOTRE enfant : lancé par Start
 					Close(mProcess);
 				}
 				Close(mOutput);
@@ -583,7 +591,7 @@ namespace nkentseu::converse {
 	 * @note Explication longue (gabarit, trous, formats « texte » et « questions ») :
 	 *       Docs/reference/fr/NKConverse/NkAICommandEngine.md.
 	 */
-	/// (19/12/2026) LE MODE RÉSIDENT (format « questions » seulement) : `resident`, sinon
+	/// @note (19/12/2026) LE MODE RÉSIDENT (format « questions » seulement) : `resident`, sinon
 	///   NK_IA_MOTEUR_<MOTEUR>_RESIDENT, sinon `moteur.<moteur>.resident = ` : une commande (trous {poids},
 	///   {adaptateur}, {modele}, {contexte}) lancée UNE fois (NKBoltTrain --servir), qui garde le modèle chargé tant
 	///   que le service vit. Chaque demande lui part en une ligne « @<tokens> 1 | fr | discuter | ... » ; elle rend «
@@ -591,10 +599,10 @@ namespace nkentseu::converse {
 	///   démarre.
 	class NkAICommandEngine final : public NkAIEngine {
 		public:
-			NkString engine = NkString("nkinfer");
-			NkString commandTemplate;
-			NkString format;
-			NkString resident;
+			NkString engine = NkString("nkinfer"); ///< le moteur déclaré des modèles que ce moteur calcule
+			NkString commandTemplate;			   ///< le gabarit à trous ; vide = le réglage du moteur
+			NkString format;					   ///< « texte » ou « questions » ; vide = le réglage du moteur
+			NkString resident;					   ///< la commande résidente ; vide = le réglage du moteur
 
 			/**
 			 * @fn Setting
@@ -649,22 +657,24 @@ namespace nkentseu::converse {
 				return f.Empty() ? NkString("texte") : f;
 			}
 
-			/// La commande du moteur résident, vide sans mode résident (ou hors du format « questions »).
+			/// @brief La commande du moteur résident, vide sans mode résident (ou hors du format « questions »).
 			NkString Resident() const {
 				if (Format() != "questions")
 					return NkString();
 				return resident.Empty() ? Setting("RESIDENT") : resident;
 			}
 
-			/// Le processus résident (les bancs : combien de lancements, est-il vivant).
+			/// @brief Le processus résident (les bancs : combien de lancements, est-il vivant).
 			const NkAIResidentProcess &Process() const {
 				return mResident;
 			}
 
+			/// @brief Le nom court du moteur : « commande ».
 			const char *Name() const override {
 				return "commande";
 			}
 
+			/// @brief Vrai pour un modèle de ce moteur, si un gabarit ou une commande résidente est réglé.
 			bool Knows(const NkAIModel &m) const override {
 				return m.engine == engine && (!Template().Empty() || !Resident().Empty());
 			}
@@ -740,6 +750,7 @@ namespace nkentseu::converse {
 				return t;
 			}
 
+			/// @brief Calcule la réponse par la commande du gabarit, ou par le moteur résident s'il est réglé.
 			bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
 						  NkString &error) override {
 				using namespace servicedetail;
@@ -808,7 +819,7 @@ namespace nkentseu::converse {
 		private:
 			NkAIResidentProcess mResident;
 
-			/// Une demande au moteur résident `ligne` (lancé s'il ne vit pas, relancé si la commande a changé). Le
+			/// @brief Une demande au moteur résident `line` (lancé s'il ne vit pas, relancé si la commande a changé). Le
 			/// moteur peut s'être arrêté de lui-même (--inactif : il rend la carte) juste avant la demande : s'il meurt
 			/// sans rien répondre, il est relancé UNE fois et la demande lui est redonnée.
 			bool GenerateResident(const NkString &line, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
@@ -898,12 +909,17 @@ namespace nkentseu::converse {
 			NkVector<NkAIEngine *> engines;
 			/** @brief Vrai : service.txt est écrit dans le magasin de l'utilisateur, et service.stop y est guetté. */
 			bool writeFile = true;
+			/** @brief La version que rend GET /api/version. */
 			NkString version = NkString("0.1.0");
 
+			/// @brief Un service arrêté : rien n'écoute avant Start.
 			NkAIService() = default;
+			/// @brief Non copiable : le service possède son écoute et son fil.
 			NkAIService(const NkAIService &) = delete;
+			/// @brief Non copiable : le service possède son écoute et son fil.
 			NkAIService &operator=(const NkAIService &) = delete;
 
+			/// @brief Arrête le service s'il tourne (voir Stop).
 			~NkAIService() {
 				Stop();
 			}

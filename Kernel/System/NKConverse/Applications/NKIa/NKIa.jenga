@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 """
-NKIa — la commande de nos modèles, comme `ollama` (19/12/2026, ilyana-partout-1).
+NKIa : la commande de nos modèles, comme `ollama` (19/12/2026).
 
-Rodolf (19/12/2026 02:48) : « nos applications doivent avoir un moyent a eux de trouver nos agent soit depuis un
-dossier partager ou pas » ; « un peu comme l;e fait ollama ».
+Demande (19/12/2026) : nos applications ont leur propre moyen de trouver nos modèles, depuis un dossier partagé ou
+non, un peu comme le fait ollama.
 
   NKIa liste | ou | montrer <nom> | declarer <nom> --fichier=<role>=<chemin> ... | defaut [<nom>] | verifier [<nom>]
 

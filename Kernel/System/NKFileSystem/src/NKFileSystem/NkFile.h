@@ -665,7 +665,7 @@ namespace nkentseu {
 			// -------------------------------------------------------------
 			//  AJOUT EN FIN DE FICHIER (2026-09-28)
 			// -------------------------------------------------------------
-			//  Rodolf : « implémente cet ajout dans nkfile ».
+			//  Demande : « implémente cet ajout dans nkfile ».
 			//
 			//  🔴 LE MODE EXISTAIT, PAS LA PORTE. `NkFileMode::NK_FileMode_Append` et
 			//     `NK_FileMode_Append_Binary` sont déclarés en tête de ce fichier depuis

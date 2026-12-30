@@ -1,15 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Banc du magasin de modèles (19/12/2026) : NkConverseFingerprint.h et NkConverseStore.h.
-// Tout se passe dans un dossier temporaire (nkconverse_magasin_test_*) : NK_IA_MODELES, NK_IA_MODELES_PLUS et
-// OLLAMA_MODELS y sont posés ; rien n'est lu ni écrit chez l'utilisateur, aucun réseau, aucune carte graphique.
-// Les « poids » sont de petits fichiers de texte.
-//
-// CONTRE-ÉPREUVES : relancer la suite avec NK_IA_MAGASIN_MUTATION = sha-faux, sans-blobs, taille-ignoree,
-// priorite-ignoree, dernier-gagne ou sans-plus ; chaque valeur doit faire rougir au moins un cas.
-// -----------------------------------------------------------------------------
+/**
+ * @file test_store.cpp
+ * @brief Banc du magasin de modèles (19/12/2026) : NkConverseFingerprint.h et NkConverseStore.h.
+ * @details Tout se passe dans un dossier temporaire (nkconverse_magasin_test_*) : NK_IA_MODELES, NK_IA_MODELES_PLUS et
+ *          OLLAMA_MODELS y sont posés ; rien n'est lu ni écrit chez l'utilisateur, aucun réseau, aucune carte graphique.
+ *          Les « poids » sont de petits fichiers de texte.
+ *
+ *          CONTRE-ÉPREUVES : relancer la suite avec NK_IA_MAGASIN_MUTATION = sha-faux, sans-blobs, taille-ignoree,
+ *          priorite-ignoree, dernier-gagne ou sans-plus ; chaque valeur doit faire rougir au moins un cas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -351,10 +352,10 @@ TEST_CASE(NKConverseStore, DefaultIlyanaThenNothing) {
 	env::SetEnvVar("NK_IA_MODELE", "autre:latest");
 	ASSERT_TRUE(Equals(NkAIDefaultModel(ms), "autre:latest"));
 	// (25/12/2026) Un choix vers un modèle absent n'est plus remplacé en silence : il est RENDU, et
-	// `pourquoi` le refuse en le nommant (le banc complet : tests/test_missing_request.cpp). Avant (19/12), on
+	// `why` le refuse en le nommant (le banc complet : tests/test_missing_request.cpp). Avant (19/12), on
 	// retombait sur le suivant, ce que ces deux lignes vérifiaient :
-	//   ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms, &pourquoi), "ilyana:latest"));
-	//   ASSERT_TRUE(Contient(pourquoi, "introuvable"));
+	//   ASSERT_TRUE(Equals(NkAIDefaultModel(ms, &why), "ilyana:latest"));
+	//   ASSERT_TRUE(Contains(why, "introuvable"));
 	env::SetEnvVar("NK_IA_MODELE", "inconnu");
 	ASSERT_TRUE(Equals(NkAIDefaultModel(ms, &why), "inconnu"));
 	ASSERT_TRUE(Contains(why, "REFUS"));

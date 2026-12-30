@@ -1,49 +1,43 @@
+/**
+ * @file NkConverseTransport.h
+ * @brief Le transport HTTP des fournisseurs : NKNetwork, ou curl quand HTTPS n'est pas compilé, en flux ou non.
+ * @details UNE REQUETE HTTP VERS UN FOURNISSEUR DE MODELES, LUE EN FLUX -- par
+ *                   NKNetwork, ou par `curl` quand le depot n'a pas compile HTTPS.
+ *
+ *          POURQUOI DEUX CHEMINS (2026-10-01)
+ *            - http:// (Ollama, LM Studio, llama.cpp server, vLLM sur ce PC ou sur un PC
+ *              du reseau) : NkHTTPClient, avec le FLUX ajoute le meme jour
+ *              (`NkHTTPRequest::onBody`). Rien ne sort de la maison.
+ *            - https:// (l'API d'Anthropic, un service compatible OpenAI en ligne) :
+ *              NkHTTPClient SI le depot a ete construit avec NK_ENABLE_TLS=1. Ce n'est
+ *              pas le defaut, et c'est mesure : `NKNetwork.jenga` dit que mbed-TLS a
+ *              fait DISPARAITRE la lecture des PDF le 11/08, et l'option est restee a
+ *              l'arret. Sans elle, toute requete https rendait « HTTPS not compiled in ».
+ *              Le second chemin est `curl`, livre avec Windows 10 et 11
+ *              (System32\curl.exe), lance comme un processus -- et LU EN FLUX par son
+ *              tuyau de sortie.
+ *
+ *          ⚠️⚠️ LA CLE NE PASSE JAMAIS SUR LA LIGNE DE COMMANDE.
+ *            NKCode le fait (`curl ... -H "x-api-key: <cle>"`, NkAiPanel.h l. 6217) : la
+ *            cle est alors LISIBLE dans la table des processus de la machine par tout
+ *            programme du meme utilisateur. Ici, les en-tetes partent dans un FICHIER
+ *            TEMPORAIRE (`-H @fichier`, curl >= 7.55) et le corps aussi
+ *            (`--data-binary @fichier`) ; les deux sont EFFACES des que curl a fini. La
+ *            ligne de commande ne porte que l'adresse et deux chemins.
+ *
+ *          LE FLUX
+ *            `flux(statut, octets, n)` recoit le CORPS au fil de l'eau, deja debarrasse
+ *            du cadrage `chunked` (NKNetwork) ou des en-tetes (curl -i). Rendre false
+ *            arrete tout : la requete NKNetwork est coupee, curl est termine.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSETRANSPORT_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSETRANSPORT_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h
-// @Brief   UNE REQUETE HTTP VERS UN FOURNISSEUR DE MODELES, LUE EN FLUX -- par
-//          NKNetwork, ou par `curl` quand le depot n'a pas compile HTTPS.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// POURQUOI DEUX CHEMINS (2026-10-01)
-//   - http:// (Ollama, LM Studio, llama.cpp server, vLLM sur ce PC ou sur un PC
-//     du reseau) : NkHTTPClient, avec le FLUX ajoute le meme jour
-//     (`NkHTTPRequest::onBody`). Rien ne sort de la maison.
-//   - https:// (l'API d'Anthropic, un service compatible OpenAI en ligne) :
-//     NkHTTPClient SI le depot a ete construit avec NK_ENABLE_TLS=1. Ce n'est
-//     pas le defaut, et c'est mesure : `NKNetwork.jenga` dit que mbed-TLS a
-//     fait DISPARAITRE la lecture des PDF le 11/08, et l'option est restee a
-//     l'arret. Sans elle, toute requete https rendait « HTTPS not compiled in ».
-//     Le second chemin est `curl`, livre avec Windows 10 et 11
-//     (System32\curl.exe), lance comme un processus -- et LU EN FLUX par son
-//     tuyau de sortie.
-//
-// ⚠️⚠️ LA CLE NE PASSE JAMAIS SUR LA LIGNE DE COMMANDE.
-//   NKCode le fait (`curl ... -H "x-api-key: <cle>"`, NkAiPanel.h l. 6217) : la
-//   cle est alors LISIBLE dans la table des processus de la machine par tout
-//   programme du meme utilisateur. Ici, les en-tetes partent dans un FICHIER
-//   TEMPORAIRE (`-H @fichier`, curl >= 7.55) et le corps aussi
-//   (`--data-binary @fichier`) ; les deux sont EFFACES des que curl a fini. La
-//   ligne de commande ne porte que l'adresse et deux chemins.
-//
-// LE FLUX
-//   `flux(statut, octets, n)` recoit le CORPS au fil de l'eau, deja debarrasse
-//   du cadrage `chunked` (NKNetwork) ou des en-tetes (curl -i). Rendre false
-//   arrete tout : la requete NKNetwork est coupee, curl est termine.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkConverseTransport.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le transport HTTP des fournisseurs : NKNetwork, ou curl quand HTTPS n'est pas compilé, en flux ou non.
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverse.h"
 #include "NKContainers/Functional/NkFunction.h"
@@ -67,8 +61,8 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIHeader {
-			NkString key;
-			NkString value;
+			NkString key;	///< le nom de l'en-tête
+			NkString value; ///< sa valeur
 	};
 
 	/**
@@ -80,10 +74,10 @@ namespace nkentseu::converse {
 	 * @note Les en-têtes peuvent porter une clé : ils ne se journalisent jamais.
 	 */
 	struct NkAIHttpRequest {
-			bool post = true;
-			NkString url;
-			NkVector<NkAIHeader> headers; ///< ⚠️ peut porter une CLE : jamais journalise
-			NkString body;
+			bool post = true; ///< vrai : POST ; faux : GET
+			NkString url;	  ///< l'adresse complète
+			NkVector<NkAIHeader> headers; ///< ⚠️ peut porter une CLÉ : jamais journalisé
+			NkString body;	  ///< le corps envoyé (POST)
 			/**
 			 * @brief Délai d'INACTIVITÉ en flux, délai total sinon. Le premier appel d'un modèle local le charge
 			 *        depuis le disque : 34,7 s mesurées le 17/09.
@@ -99,11 +93,11 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIHttpResult {
-			nkentseu::uint32 status = 0u; ///< 0 = personne n'a repondu
+			nkentseu::uint32 status = 0u; ///< 0 = personne n'a répondu
 			NkString body;				  ///< le corps ENTIER (aussi en flux)
-			NkString error;				  ///< ce qui a manque, quand `status == 0`
-			bool viaCurl = false;
-			bool cancelled = false; ///< le lecteur du flux a demande l'arret
+			NkString error;				  ///< ce qui a manqué, quand `status == 0`
+			bool viaCurl = false;		  ///< vrai si la requête est passée par curl
+			bool cancelled = false; ///< le lecteur du flux a demandé l'arrêt
 			/**
 			 * @brief Les en-têtes de la réponse (chemin NKNetwork ; vide par curl) : un
 			 *        serveur MCP de l'ancienne ère y rend sa session « Mcp-Session-Id ».

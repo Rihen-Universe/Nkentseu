@@ -1,50 +1,40 @@
+/**
+ * @file NkConverseOllama.h
+ * @brief Le dorsal Ollama : un service HTTP local qui tient le modèle (le seul dorsal qui dépend de NKNetwork).
+ * @details POURQUOI CE DORSAL EXISTE, ET CE QU'IL LEVE
+ *
+ *          Le depot portait une dette nommee : « aucune MESURE de modele n'est possible
+ *          sur cette machine tant que NKDesignLLM exige un GPU ». Ollama expose un
+ *          service HTTP local, decide LUI-MEME de la repartition carte/processeur, et
+ *          decharge le modele apres un delai d'inactivite. Le chemin processeur n'a donc
+ *          plus a etre ecrit ici : il existe, il est juste chez quelqu'un d'autre.
+ *
+ *          ⚠️ LE NOM DU MODELE EST UN REGLAGE, JAMAIS UNE CONSTANTE. Le cap est
+ *             explicite : le modele est un reglage, l'OUTILLAGE est le produit. Un nom
+ *             grave dans ce fichier en ferait un dorsal-a-un-modele, et il faudrait
+ *             recompiler pour en essayer un autre.
+ *
+ *          ⚠️ TROIS REFUS NOMMES, ET AUCUN REPLI MUET. Un dorsal qui rend une reponse
+ *             vide en annoncant un succes fait passer un modele ABSENT pour un modele
+ *             SILENCIEUX -- et on cherche alors le defaut dans l'invite pendant des
+ *             heures. Les trois cas sont distingues parce qu'ils se reparent a trois
+ *             endroits differents :
+ *               (1) le SERVICE ne repond pas     -> on nomme l'hote et le port
+ *               (2) le MODELE n'est pas la       -> on nomme le modele et le code HTTP
+ *               (3) la reponse est VIDE          -> ce n'est PAS un succes
+ *
+ *          ⚠️ IL INCLUT CE QU'IL UTILISE -- regle 2 du module. La faute inverse a coute
+ *             20 erreurs a NKPA : un en-tete comptait sur ses consommateurs pour tirer
+ *             sa dependance, et ca marchait PAR CHANCE chez les deux qu'il avait.
+ * @ingroup ConverseModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEOLLAMA_H__
 #define __NKENTSEU_NKCONVERSE_NKCONVERSEOLLAMA_H__
-// -----------------------------------------------------------------------------
-// @File    NkConverseOllama.h
-// @Brief   LE DORSAL OLLAMA -- un service HTTP local qui tient le modele.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI CE DORSAL EXISTE, ET CE QU'IL LEVE
-// =============================================================================
-//  Le depot portait une dette nommee : « aucune MESURE de modele n'est possible
-//  sur cette machine tant que NKDesignLLM exige un GPU ». Ollama expose un
-//  service HTTP local, decide LUI-MEME de la repartition carte/processeur, et
-//  decharge le modele apres un delai d'inactivite. Le chemin processeur n'a donc
-//  plus a etre ecrit ici : il existe, il est juste chez quelqu'un d'autre.
-//
-//  ⚠️ LE NOM DU MODELE EST UN REGLAGE, JAMAIS UNE CONSTANTE. Le cap est
-//     explicite : le modele est un reglage, l'OUTILLAGE est le produit. Un nom
-//     grave dans ce fichier en ferait un dorsal-a-un-modele, et il faudrait
-//     recompiler pour en essayer un autre.
-//
-//  ⚠️ TROIS REFUS NOMMES, ET AUCUN REPLI MUET. Un dorsal qui rend une reponse
-//     vide en annoncant un succes fait passer un modele ABSENT pour un modele
-//     SILENCIEUX -- et on cherche alors le defaut dans l'invite pendant des
-//     heures. Les trois cas sont distingues parce qu'ils se reparent a trois
-//     endroits differents :
-//       (1) le SERVICE ne repond pas     -> on nomme l'hote et le port
-//       (2) le MODELE n'est pas la       -> on nomme le modele et le code HTTP
-//       (3) la reponse est VIDE          -> ce n'est PAS un succes
-//
-//  ⚠️ IL INCLUT CE QU'IL UTILISE -- regle 2 du module. La faute inverse a coute
-//     20 erreurs a NKPA : un en-tete comptait sur ses consommateurs pour tirer
-//     sa dependance, et ca marchait PAR CHANCE chez les deux qu'il avait.
-// =============================================================================
-
-/**
- * @file NkConverseOllama.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le dorsal Ollama : un service HTTP local qui tient le modèle (le seul dorsal qui dépend de NKNetwork).
- * @ingroup ConverseModule
- */
 
 #include "NKConverse/NkConverse.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
@@ -120,8 +110,8 @@ namespace nkentseu::converse {
 			 * @brief Publiés pour que l'appelant puisse les IMPRIMER : un temps de réponse sans sa condition ne vaut
 			 *        rien.
 			 */
-			mutable nkentseu::uint32 lastCode = 0u;
-			nkentseu::uint64 lastMs = 0u;
+			mutable nkentseu::uint32 lastCode = 0u; ///< le statut HTTP de la dernière requête
+			nkentseu::uint64 lastMs = 0u;			///< la durée de la dernière requête, en millisecondes
 			/**
 			 * @brief Le corps exact de la dernière requête : la preuve compare les octets envoyés, pas l'état du
 			 *        panneau.
@@ -149,6 +139,7 @@ namespace nkentseu::converse {
 				BuildBody(prompt, out);
 			}
 
+			/// @brief Envoie l'invite à /api/generate d'Ollama et rend sa réponse.
 			bool Complete(const NkConverseRequest &req, NkConverseReply &out) override {
 				out.success = false;
 				out.text = NkString("");
@@ -312,6 +303,7 @@ namespace nkentseu::converse {
 				return r.statusCode == 200u;
 			}
 
+			/// @brief Le nom du dorsal : « ollama ».
 			const char *Name() const override {
 				return "ollama";
 			}
