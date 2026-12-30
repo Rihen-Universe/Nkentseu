@@ -1,49 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkIResource.h
-// =============================================================================
-// Description :
-//   Contrat de chargement et de sauvegarde des ressources média décodées en mémoire centrale.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkIResource.h
+ * @brief Le contrat des ressources média décodées en mémoire centrale : charger depuis un fichier, un tampon ou un
+ *        flux, et sauvegarder si le codec sait écrire le format.
+ * @details Interface commune des ressources média (CPU)
+ *
+ *          Contrat de chargement/sauvegarde partagé par toutes les ressources média
+ *          décodables côté CPU : NkImage (PNG/JPG/HDR/...), NkFont (TTF/OTF),
+ *          NkAudioSample (WAV/MP3/OGG/FLAC), etc. Strictement CPU : décode un
+ *          fichier/mémoire/flux vers des données en RAM, et inversement pour Save.
+ *
+ *          Les ressources GPU (NkTexture de NKCanvas, textures de NKRHI / NKRenderer)
+ *          N'IMPLÉMENTENT PAS cette interface : chaque couche de rendu a son propre
+ *          "device" de création (NkIRenderer2D pour NKCanvas, NkIDevice pour NKRHI,
+ *          son propre renderer pour NKRenderer). Elles CONSOMMENT une NkIResource CPU
+ *          (ex. NkImage), puis uploadent avec leur device propre. Voir l'analyse
+ *          d'architecture du 2026-05-28 : pas d'interface GPU commune cross-couche.
+ *
+ *          Emplacement : NKStream, car LoadFromStream/SaveToStream manipulent NkStream
+ *          et que NKStream est bas dans la stack (System), accessible par NKImage,
+ *          NKFont, NKCanvas, NKAudio sans nouvelle dépendance lourde. Distinct de
+ *          NKSerialization (qui sérialise des OBJETS structurés via NkISerializable,
+ *          pas des formats média via codecs).
+ * @ingroup NKStream
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKSTREAM_NKIRESOURCE_H__
 #define __NKENTSEU_NKSTREAM_NKIRESOURCE_H__
-
-/**
- * @file NkIResource.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contrat des ressources média décodées en mémoire centrale : charger depuis un fichier, un tampon ou un
- *        flux, et sauvegarder si le codec sait écrire le format.
- * @ingroup NKStream
- */
-
-// =============================================================================
-// NkIResource.h — Interface commune des ressources média (CPU)
-//
-// Contrat de chargement/sauvegarde partagé par toutes les ressources média
-// décodables côté CPU : NkImage (PNG/JPG/HDR/...), NkFont (TTF/OTF),
-// NkAudioSample (WAV/MP3/OGG/FLAC), etc. Strictement CPU : décode un
-// fichier/mémoire/flux vers des données en RAM, et inversement pour Save.
-//
-// Les ressources GPU (NkTexture de NKCanvas, textures de NKRHI / NKRenderer)
-// N'IMPLÉMENTENT PAS cette interface : chaque couche de rendu a son propre
-// "device" de création (NkIRenderer2D pour NKCanvas, NkIDevice pour NKRHI,
-// son propre renderer pour NKRenderer). Elles CONSOMMENT une NkIResource CPU
-// (ex. NkImage), puis uploadent avec leur device propre. Voir l'analyse
-// d'architecture du 2026-05-28 : pas d'interface GPU commune cross-couche.
-//
-// Emplacement : NKStream, car LoadFromStream/SaveToStream manipulent NkStream
-// et que NKStream est bas dans la stack (System), accessible par NKImage,
-// NKFont, NKCanvas, NKAudio sans nouvelle dépendance lourde. Distinct de
-// NKSerialization (qui sérialise des OBJETS structurés via NkISerializable,
-// pas des formats média via codecs).
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 

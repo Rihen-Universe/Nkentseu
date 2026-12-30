@@ -1,16 +1,15 @@
-// =============================================================================
-// NKStream/NkStream.h
-// Interface commune des flux d'entrée et de sortie : fichier, mémoire, console.
-//
-// Un flux lit et écrit des octets à une position courante. Les trois flux du
-// module (NkFileStream, NkBinaryStream, NkConsoleStream) suivent tous ce contrat,
-// si bien qu'un sérialiseur écrit pareil dans un fichier ou dans un tampon.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkStream.h
+ * @brief L'interface commune des flux (NkStream), l'encodage du texte (NkEncoding) et la version du module.
+ * @details Interface commune des flux d'entrée et de sortie : fichier, mémoire, console.
+ *
+ *          Un flux lit et écrit des octets à une position courante. Les trois flux du
+ *          module (NkFileStream, NkBinaryStream, NkConsoleStream) suivent tous ce contrat,
+ *          si bien qu'un sérialiseur écrit pareil dans un fichier ou dans un tampon.
+ * @ingroup NKStream
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -21,13 +20,6 @@
  * @defgroup NKStream NKStream
  * @brief Les flux d'octets : un fichier (NkFileStream), un tampon en mémoire (NkBinaryStream), la console
  *        (NkConsoleStream), tous derrière le même contrat NkStream ; et le contrat des ressources média (NkIResource).
- */
-
-/**
- * @file NkStream.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'interface commune des flux (NkStream), l'encodage du texte (Encoding) et la version du module.
- * @ingroup NKStream
  */
 
 #include "NKPlatform/NkPlatformDetect.h"

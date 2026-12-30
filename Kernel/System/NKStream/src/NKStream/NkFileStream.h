@@ -1,33 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+/**
+ * @file NkFileStream.h
+ * @brief Le flux fichier (NkFileStream) : le contrat NkStream au-dessus de NkFile (NKFileSystem).
+ * @details Flux fichier multi-plateforme. Implementation desormais bati sur NkFile
+ *          (NKFileSystem) au lieu d'appeler directement Win32/POSIX. Avantage :
+ *
+ *            - Heritage automatique du fallback AAssetManager Android : un .ogg dans
+ *              `assets/` de l'APK est ouvert via AAsset si fopen echoue.
+ *            - Path handling unifie via NkPath.
+ *            - Une seule source de verite pour les operations fichier.
+ *
+ *          L'API publique reste inchangee (NkStream::Open / Read / Write / Seek / ...).
+ * @ingroup NKStream
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSTREAM_NKFILESTREAM_H__
 #define __NKENTSEU_NKSTREAM_NKFILESTREAM_H__
-
-// =============================================================================
-// NkFileStream.h
-// -----------------------------------------------------------------------------
-// Flux fichier multi-plateforme. Implementation desormais bati sur NkFile
-// (NKFileSystem) au lieu d'appeler directement Win32/POSIX. Avantage :
-//
-//   - Heritage automatique du fallback AAssetManager Android : un .ogg dans
-//     `assets/` de l'APK est ouvert via AAsset si fopen echoue.
-//   - Path handling unifie via NkPath.
-//   - Une seule source de verite pour les operations fichier.
-//
-// L'API publique reste inchangee (NkStream::Open / Read / Write / Seek / ...).
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-
-/**
- * @file NkFileStream.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le flux fichier (NkFileStream) : le contrat NkStream au-dessus de NkFile (NKFileSystem).
- * @ingroup NKStream
- */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"

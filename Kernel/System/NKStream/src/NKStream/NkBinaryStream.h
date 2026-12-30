@@ -1,24 +1,15 @@
-// =============================================================================
-// NKStream/NkBinaryStream.h
-// Flux en mémoire : un tampon d'octets qui grandit à l'écriture.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkBinaryStream.h
+ * @brief Le flux en mémoire (NkBinaryStream) : un tampon d'octets emprunté ou possédé, qui grandit à l'écriture.
+ * @ingroup NKStream
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKSTREAM_NKBINARYSTREAM_H__
 #define __NKENTSEU_NKSTREAM_NKBINARYSTREAM_H__
-
-/**
- * @file NkBinaryStream.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le flux en mémoire (NkBinaryStream) : un tampon d'octets emprunté ou possédé, qui grandit à l'écriture.
- * @ingroup NKStream
- */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"

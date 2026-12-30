@@ -1,24 +1,15 @@
-// =============================================================================
-// NKStream/NkConsoleStream.h
-// Flux console : entrée, sortie et erreur standard, avec choix de l'encodage.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkConsoleStream.h
+ * @brief Le flux console (NkConsoleStream) : entrée, sortie et erreur standard, avec choix de l'encodage.
+ * @ingroup NKStream
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKSTREAM_NKCONSOLESTREAM_H__
 #define __NKENTSEU_NKSTREAM_NKCONSOLESTREAM_H__
-
-/**
- * @file NkConsoleStream.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le flux console (NkConsoleStream) : entrée, sortie et erreur standard, avec choix de l'encodage.
- * @ingroup NKStream
- */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
