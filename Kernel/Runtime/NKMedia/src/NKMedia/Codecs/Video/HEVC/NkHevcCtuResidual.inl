@@ -38,7 +38,7 @@
 						if (pps->transformSkipEnabled && log2TrafoSize == 2 && !cuTransquantBypass)
 							transformSkip = Bin(NK_HevcCtxIdx_Transform_Skip + (cIdx ? 1 : 0)) != 0;
 
-						// scanIdx (§7.4.9.11) — intra seulement ici.
+						// scanIdx (§7.4.9.11) : intra seulement ici.
 						int32 scanIdx = kScanDiag;
 						if (log2TrafoSize == 2 || (log2TrafoSize == 3 && cIdx == 0)) {
 							if (predModeIntra >= 6 && predModeIntra <= 14)
@@ -160,7 +160,7 @@
 								prevCsbf += sbFlag[xCg][yCg + 1] ? 2 : 0;
 
 							if (sbFlag[xCg][yCg] && nEnd >= 0) {
-								// sig_coeff_flag — même dérivation que la référence ffmpeg.
+								// sig_coeff_flag : même dérivation que la référence ffmpeg.
 								const uint8 *map;
 								int32 scfOffset = (cIdx != 0) ? 27 : 0;
 								if (log2TrafoSize == 2) {
@@ -279,7 +279,7 @@
 							return;
 						bool split;
 						// §7.4.9.8 : max_trafo_depth vient de max_transform_hierarchy_depth_
-						// INTRA (+1 si intra_split_flag) OU _INTER selon CuPredMode — PAS
+						// INTRA (+1 si intra_split_flag) OU _INTER selon CuPredMode : PAS
 						// toujours la variante intra (bug corrigé : les deux valeurs peuvent
 						// différer, même si elles coïncident souvent à 0 chez x265).
 						const int32 maxDepth =
@@ -291,7 +291,7 @@
 							// inter_split (référence ffmpeg hls_transform_tree) : quand la
 							// profondeur inter max est 0 et le CU inter n'est PAS 2Nx2N, le
 							// split à la profondeur 0 est FORCÉ (pour aligner l'arbre de
-							// transformées sur les limites de PU) — AUCUN bit lu pour ce cas.
+							// transformées sur les limites de PU) : AUCUN bit lu pour ce cas.
 							const bool interSplit =
 								!cuIsIntra && maxTrafoDepthInter == 0 && curPartMode != kPart2Nx2N && depth == 0;
 							split = (log2Size > maxTbLog2) || (intraSplit && depth == 0) || interSplit;
@@ -320,7 +320,7 @@
 											   pbSplitLevel ? 3 : pbIdx, cbfCb, cbfCr);
 							return;
 						}
-						// Feuille : cbf_luma — INFÉRÉ à 1 (PAS lu) pour un CU INTER à la
+						// Feuille : cbf_luma, INFÉRÉ à 1 (PAS lu) pour un CU INTER à la
 						// profondeur 0 SANS cbf chroma (§7.3.8.8 : le résidu luma est alors
 						// implicitement présent, cf. hls_transform_unit de la référence).
 						bool cbfLuma = true;
@@ -357,7 +357,7 @@
 							isCuQpDeltaCoded = true;
 							++stats->qpDeltaCount;
 						}
-						// Mode intra luma du bloc courant (partition couvrante) — -1 pour un
+						// Mode intra luma du bloc courant (partition couvrante) : -1 pour un
 						// CU INTER (brique 8) : force le scan résidus en diagonal (§7.4.9.11,
 						// la sélection horiz/vert selon le mode intra ne s'applique QUE si
 						// CuPredMode == MODE_INTRA), et interdit toute prédiction intra tant
@@ -365,7 +365,7 @@
 						const int32 lumaMode = cuIsIntra ? curIntraModeY[intraSplit ? pbIdx : 0] : -1;
 						const int32 chromaMode = cuIsIntra ? curIntraModeC : -1;
 						// Reconstruction luma : prédiction TOUJOURS (intra seulement pour
-						// l'instant), résidu si cbf (parse — reconstruit seulement si frame).
+						// l'instant), résidu si cbf (parse : reconstruit seulement si frame).
 						if (frame && cuIsIntra)
 							PredictIntra(0, x0, y0, log2Size, lumaMode);
 						if (cbfLuma)
@@ -407,7 +407,7 @@
 						}
 					}
 
-					// ---- part_mode (§9.3.3.7 — CU inter, cf. ff_hevc_part_mode_decode) -
+					// ---- part_mode (§9.3.3.7 : CU inter, cf. ff_hevc_part_mode_decode) -
 					int32 DecodePartMode(int32 log2CbSize) {
 						if (Bin(NK_HevcCtxIdx_Part_Mode + 0))
 							return kPart2Nx2N;
@@ -437,9 +437,9 @@
 						return Bypass() ? kPartnRx2N : kPartnLx2N;
 					}
 
-					// ref_idx_lx (§9.3.3.13) — ffmpeg n'utilise QU'UN SEUL jeu de contextes
+					// ref_idx_lx (§9.3.3.13) : ffmpeg n'utilise QU'UN SEUL jeu de contextes
 					// (REF_IDX_L0_OFFSET) pour L0 ET L1 (vérifié dans la référence :
-					// ff_hevc_ref_idx_lx_decode ne reçoit jamais l'offset L1) — reproduit
+					// ff_hevc_ref_idx_lx_decode ne reçoit jamais l'offset L1) : reproduit
 					// à l'identique pour rester bit-exact (les contextes ref_idx_l1
 					// existent dans la table mais ne sont JAMAIS référencés).
 					int32 DecodeRefIdx(int32 numRefIdxActive) {
@@ -454,11 +454,11 @@
 						return i;
 					}
 
-					// mvd_coding() (§7.3.8.9/9.3.3.9) — EGk (k=1) : préfixe unaire bypass
+					// mvd_coding() (§7.3.8.9/9.3.3.9) : EGk (k=1) : préfixe unaire bypass
 					// (k part de 1, incrémenté tant qu'un bit=1 est lu) puis k bits de
 					// suffixe puis signe. Valeur = (1<<k) + suffixe (dérivé par
 					// concordance de consommation de bits avec la brique 8, qui ne
-					// lisait que la structure) — retourne la valeur SIGNÉE complète
+					// lisait que la structure) : retourne la valeur SIGNÉE complète
 					// (brique 10 : nécessaire à la résolution du MV).
 					int32 DecodeMvdComponent(int32 gt0, int32 gt1) {
 						if (!gt0)
@@ -484,7 +484,7 @@
 						dy = DecodeMvdComponent(gt0y, gt1y);
 					}
 
-					// ---- Champ de MV par bloc 4x4 (voisinage merge/AMVP) — bi-liste ----
+					// ---- Champ de MV par bloc 4x4 (voisinage merge/AMVP) : bi-liste ----
 					// MvField complet (POD, copié par valeur, ffmpeg struct MvField) :
 					// `avail` = position/bloc disponible (inter) ; `predFlag` bit0=L0,
 					// bit1=L1 (3=BI) ; mv/refIdx par liste.
@@ -540,13 +540,13 @@
 						return x0 > 0 && y0 > 0;
 					}
 
-					// cand_up_right_sap : dépend de l'alignement CTB (§6.4.1) — EXACT (pas
+					// cand_up_right_sap : dépend de l'alignement CTB (§6.4.1), EXACT (pas
 					// une approximation) pour le cas mono-tuile/mono-slice : quand le PU
 					// touche le bord droit de son CTB, le voisin est le CTB diagonal
 					// (déjà décodé ssi rangée précédente ET colonne suivante existent, et
 					// le PU est en haut de son propre CTB) ; sinon simple cand_up.
 					// ⚠️ Le voisin (x0+nPbW, y0-1) doit d'abord être DANS L'IMAGE (§6.4.1,
-					// tout candidat hors image est indisponible) — un CU forcé-scindé par
+					// tout candidat hors image est indisponible) : un CU forcé-scindé par
 					// la fenêtre d'image (dernière colonne de CTU partielle) peut avoir son
 					// bord droit EXACTEMENT sur `picW` sans que x0b+nPbW touche le bord de
 					// CTB (le CU est plus petit que le CTB à cause du split forcé, pas d'un
@@ -582,7 +582,7 @@
 						return GetMvField(xN, yN);
 					}
 
-					// compare_mv_ref_idx (§8.5.3.2.3, ffmpeg mvs.c) — élagage merge : deux
+					// compare_mv_ref_idx (§8.5.3.2.3, ffmpeg mvs.c) : élagage merge : deux
 					// MvField égaux si même predFlag ET (par liste active) mêmes refIdx+MV.
 					// Comparaison sur refIdx BRUT (toutes les cand viennent de la trame
 					// courante -> mêmes listes L0/L1, donc refIdx == POC équivalents).
@@ -613,7 +613,7 @@
 							   (sh->sliceType == NK_HevcSliceType_B && pps->weightedBipred);
 					}
 
-					// mv_scale (ffmpeg mvs.c) — reproduit à l'identique : clip td/tb sur 8
+					// mv_scale (ffmpeg mvs.c) : reproduit à l'identique : clip td/tb sur 8
 					// bits, scaleFactor sur 12 bits SIGNÉS ([-2048,2047], PAS [-4096,4095]),
 					// arrondi par (t+127+(t<0))>>8 (équivalent à l'arrondi signé usuel mais
 					// c'est CETTE forme précise qui est normative bit-exacte).
@@ -632,7 +632,7 @@
 					}
 
 					// ---- Fusion spatiale + temporelle + combinée bi (§8.5.3.2.2, ffmpeg
-					// derive_spatial_merge_candidates) — produit MvField[5]. Ordre spatial
+					// derive_spatial_merge_candidates) : produit MvField[5]. Ordre spatial
 					// A1,B1,B0,A0,B2 (exclusions de partition §8.5.3.2.3 + élagage
 					// CompareMvRefIdx paires B1~A1,B0~B1,A0~A1,B2~{A1,B1}), puis temporel
 					// (deux passes L0/L1), puis candidats combinés bi (B), puis nuls bi.
@@ -644,7 +644,7 @@
 						const bool b1Excl = (partIdx == 1) &&
 											(partMode == kPart2NxN || partMode == kPart2NxnU || partMode == kPart2NxnD);
 						// §8.5.3.2.3 : l'exclusion MER (même région d'estimation de fusion,
-						// Log2ParMrgLevel) s'applique aux CINQ voisins spatiaux — A1/B1
+						// Log2ParMrgLevel) s'applique aux CINQ voisins spatiaux : A1/B1
 						// compris (sans effet au niveau 2 par défaut, les PU étant alignés
 						// sur 4 : décisif dès log2_parallel_merge_level > 2, cf. PMERGE).
 						const MvField a1 = a1Excl ? MvField{}
@@ -677,7 +677,7 @@
 							list[numCand++] = a0;
 						if (numCand != 4 && b2.avail && !CompareMvRefIdx(b2, a1) && !CompareMvRefIdx(b2, b1))
 							list[numCand++] = b2;
-						// Candidat temporel (§8.5.3.2.9) — deux passes X=0 puis X=1 (refIdx=0),
+						// Candidat temporel (§8.5.3.2.9) : deux passes X=0 puis X=1 (refIdx=0),
 						// predFlag = availL0 | (availL1 << 1).
 						if (sh->sliceTemporalMvpEnabled && numCand < sh->maxNumMergeCand) {
 							int32 l0x = 0, l0y = 0, l1x = 0, l1y = 0;

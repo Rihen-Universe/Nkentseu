@@ -269,7 +269,7 @@ namespace nkentseu {
 				if (!t.found)
 					return false;
 
-				// Timescale (mdhd) — utile aussi pour le fMP4.
+				// Timescale (mdhd) : utile aussi pour le fMP4.
 				uint32 ts0 = 1000;
 				if (t.mdhd && t.mdhdLen >= 24) {
 					const uint8 ver = t.mdhd[0];
@@ -319,7 +319,7 @@ namespace nkentseu {
 					return (o + 4 <= t.stcoLen) ? (uint64)U32BE(t.stco + o) : 0;
 				};
 
-				// stsc : (first_chunk, samples_per_chunk, sdi) — samples par chunk c (1-based).
+				// stsc : (first_chunk, samples_per_chunk, sdi), samples par chunk c (1-based).
 				if (t.stscLen < 8)
 					return false;
 				const uint32 stscCount = U32BE(t.stsc + 4);
@@ -478,7 +478,7 @@ namespace nkentseu {
 					} else if (id == 0xA0ULL) { // BlockGroup : Block + (optionnel) DiscardPadding
 						// Pré-scan des enfants : DiscardPadding (0x75A2) = entier SIGNÉ
 						// big-endian, en NANOSECONDES, à jeter en FIN du bloc décodé
-						// (padding d'encodeur — dernier paquet Opus d'un WebM).
+						// (padding d'encodeur : dernier paquet Opus d'un WebM).
 						int64 discardNs = 0;
 						{
 							usize p2 = ds;
@@ -532,7 +532,7 @@ namespace nkentseu {
 			}
 
 			// ---------------------------------------------------------------
-			// OGG — reconstruction des paquets du premier flux audio.
+			// OGG : reconstruction des paquets du premier flux audio.
 			// Une page = "OggS" + version + headerType + granule(le64) +
 			// serial(le32) + seq + crc + nsegs + table de lacing, puis le
 			// payload (segments contigus). Un lacing < 255 termine un paquet.
@@ -634,7 +634,7 @@ namespace nkentseu {
 						continue;
 					}
 					// Continuation d'un paquet de la page précédente : le
-					// payload n'est pas contigu (en-tête de page au milieu) —
+					// payload n'est pas contigu (en-tête de page au milieu)
 					// on marque le paquet comme perdu (limite V1 documentée).
 					if (pktOpen && (pg.headerType & 0x01) != 0) {
 						pktBroken = true;

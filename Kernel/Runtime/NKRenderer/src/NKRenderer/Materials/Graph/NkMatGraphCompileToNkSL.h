@@ -13,14 +13,14 @@ namespace nkentseu {
 		namespace matgraph {
 
 			// ── (b1) : CE QUE LA PASSE RESOUT ───────────────────────────────
-			// Le moteur resout UNE sortie nommee par passe, parce que l'API du
-			// jeu est PAR NOM (cf. NkMatMaterialOutput). C'est ce qui evite de
-			// devoir ranger un identifiant dans le tampon : il n'y a rien a
-			// identifier, seulement a dire SI le pixel porte la valeur.
+			/// @brief Le moteur resout UNE sortie nommee par passe, parce que l'API du
+			/// jeu est PAR NOM (cf. NkMatMaterialOutput). C'est ce qui evite de
+			/// devoir ranger un identifiant dans le tampon : il n'y a rien a
+			/// identifier, seulement a dire SI le pixel porte la valeur.
 			struct NkMatCompileOptions {
-					// Nom de la sortie « par_pixel_cible » a ecrire dans la
-					// seconde cible. nullptr = laisser le compilateur choisir
-					// quand il n'y a aucune ambiguite.
+					/// @brief Nom de la sortie « par_pixel_cible » a ecrire dans la
+					/// seconde cible. nullptr = laisser le compilateur choisir
+					/// quand il n'y a aucune ambiguite.
 					const char *outputPerPixel = nullptr;
 			};
 
@@ -132,11 +132,11 @@ namespace nkentseu {
 						// C'est le cas le plus insidieux de tous : le lien
 						// REMPLACE la valeur exposee, donc `SetFloat("usure", …)`
 						// ne fait RIEN. Le materiau compile, il rend, et le
-						// parametre est mort — aucune erreur, aucun journal.
+						// parametre est mort : aucune erreur, aucun journal.
 						//
 						// ⚠️ Chez Blender le probleme ne se pose pas parce que
 						// brancher un lien FAIT DISPARAITRE le widget : l'interface
-						// rend l'etat impossible. Nous n'avons pas d'interface —
+						// rend l'etat impossible. Nous n'avons pas d'interface
 						// c'est donc la validation qui doit le rendre impossible.
 						if (g.IncomingOf(n->id, idx)) {
 							refuse("prise CONNECTEE et exposee (le lien remplacerait la valeur exposee, "
@@ -154,7 +154,7 @@ namespace nkentseu {
 							return r;
 						}
 						// ═══════════════════════════════════════════════════════
-						// 🔴 CE QU'UN TAMPON UNIFORME ACCEPTE — LA LISTE EST CLOSE
+						// 🔴 CE QU'UN TAMPON UNIFORME ACCEPTE : LA LISTE EST CLOSE
 						// ═══════════════════════════════════════════════════════
 						//
 						// ⚠️ LA CONTRAINTE VIENT DU CHOIX D'EN DESSOUS, PAS D'ICI.
@@ -177,7 +177,7 @@ namespace nkentseu {
 						// livre embarquerait un compilateur.
 						//
 						// Un parametre ecrit depuis le gameplay ne doit JAMAIS
-						// faire recompiler le graphe — reconstruire un shader a
+						// faire recompiler le graphe : reconstruire un shader a
 						// chaque image est hors de question tant qu'on n'a pas de
 						// quoi l'accelerer. Il vit donc dans un TAMPON UNIFORME,
 						// et cela DECIDE de ce qui est exposable : seul est
@@ -190,15 +190,15 @@ namespace nkentseu {
 						//   couleur  -> `vec3`, idem
 						//
 						// ⚠️ AVANT, CETTE PASSE NE REFUSAIT QUE `shader`. C'etait
-						// la REGLE 4 en pleine forme — « une condition
+						// la REGLE 4 en pleine forme : « une condition
 						// implicitement vraie parce qu'il n'existait qu'un cas ».
 						// « tout ce qui n'est pas reel est un vec3 » n'etait vrai
 						// que parce que `rampe` et `courbe` ne figurent
 						// aujourd'hui sur AUCUNE prise d'ENTREE du catalogue :
 						// `ColorRamp` porte sa rampe en PROPRIETE, pas en prise.
-						// Le jour ou une prise de type `rampe` apparait — et la
+						// Le jour ou une prise de type `rampe` apparait : et la
 						// porte du catalogue est ouverte a l'execution, donc ce
-						// jour peut etre demain — l'emission ecrivait
+						// jour peut etre demain : l'emission ecrivait
 						// `vec3 maRampe;` sans un mot, le moteur y versait douze
 						// octets, et la rampe restait celle de la compilation.
 						//
@@ -210,8 +210,8 @@ namespace nkentseu {
 						// rabat le cas inconnu sur un voisin plausible.
 						//
 						// ⚠️ CE QUE CETTE LISTE NE COUVRE PAS, ET N'A PAS A
-						// COUVRIR : un changement STRUCTUREL — brancher une AUTRE
-						// texture, changer de modele d'eclairage — n'est pas un
+						// COUVRIR : un changement STRUCTUREL, brancher une AUTRE
+						// texture, changer de modele d'eclairage : n'est pas un
 						// parametre. Cela se traite par deux chemins dans un
 						// shader ou par des variantes compilees a l'avance.
 						// C'est une affaire de COMPILATEUR, pas de graphe, et
@@ -240,7 +240,7 @@ namespace nkentseu {
 
 						// Unicite du nom PUBLIC. Deux parametres homonymes
 						// rendraient `SetFloat` dependant de l'ordre de
-						// declaration — donc l'un des deux inaccessible.
+						// declaration : donc l'un des deux inaccessible.
 						for (uint32 q = 0; q < (uint32)r.params.Size(); ++q)
 							if (r.params[q].name == p.name) {
 								r.error = NkString("deux parametres exposes portent le meme nom public : ");
@@ -323,7 +323,7 @@ namespace nkentseu {
 				// Il faut les compter AVANT d'ecrire le prologue, puisque c'est la
 				// que leurs samplers se declarent. On leur attribue un slot dans
 				// l'ordre topologique : deterministe, donc reproductible d'une
-				// compilation a l'autre — un ordre qui varierait ferait changer le
+				// compilation a l'autre : un ordre qui varierait ferait changer le
 				// shader emis sans qu'aucune donnee n'ait bouge.
 				// Une base tangente coute deux paires de derivees : on ne l'emet que
 				// si un noeud la reclame. Un shader qui la calculerait sans
@@ -572,7 +572,7 @@ namespace nkentseu {
 				s.Append("@location(2) in vec2 vUV;\n");
 				s.Append("@location(3) in vec4 vColor;\n\n");
 				s.Append("@location(0) out vec4 fragColor;\n");
-				// ⚠️ (b1) — LA SECONDE CIBLE EST DECLAREE PAR TOUS LES MATERIAUX,
+				// ⚠️ (b1) : LA SECONDE CIBLE EST DECLAREE PAR TOUS LES MATERIAUX,
 				// Y COMPRIS CEUX QUI N'ONT AUCUNE SORTIE NOMMEE. Ce n'est pas de
 				// l'uniformite pour l'uniformite : une sortie MRT NON ECRITE sur
 				// un pixel COUVERT est INDEFINIE -- ni conservee, ni nulle. Un
@@ -597,7 +597,7 @@ namespace nkentseu {
 				s.Append("    vec4  camPos;\n    vec4  camDir;\n    vec2  viewport;\n");
 				s.Append("    float time;\n    float deltaTime;\n    float iblStrength;\n} uCam;\n\n");
 				// Le bloc des parametres exposes. Les membres sont declares dans
-				// l'ordre des decalages calcules — c'est ce qui fait que `std140`
+				// l'ordre des decalages calcules : c'est ce qui fait que `std140`
 				// place chacun la ou la disposition l'annonce.
 				if (!r.params.Empty()) {
 					s.Append("@binding(set=2, binding=");
@@ -628,7 +628,7 @@ namespace nkentseu {
 
 				// Les samplers du graphe. AUCUN BINDING NEUF : on reutilise les
 				// emplacements que le layout materiau declare deja, dans l'ordre.
-				// Un materiau engendre n'a que faire de `tAlbedo` ou de `tHeight` —
+				// Un materiau engendre n'a que faire de `tAlbedo` ou de `tHeight`
 				// ces slots sont morts pour lui, et le depot reutilise deja le meme
 				// binding pour des usages differents selon l'archetype.
 				for (uint32 i = 0; i < (uint32)texNodes.Size(); ++i) {
@@ -666,7 +666,7 @@ namespace nkentseu {
 				if (needsTBN) {
 					// ⚠️ BASE TANGENTE PAR DERIVEES D'ECRAN (cadre cotangent de
 					// Schuler). Ce n'est pas un pis-aller : c'est deja ce que fait
-					// `pbr.frag.nksl`, et pour une raison ecrite la-bas — les
+					// `pbr.frag.nksl`, et pour une raison ecrite la-bas : les
 					// tangentes de sommet peuvent etre nulles ou desalignees des
 					// UV, et le relief part alors dans une direction ARBITRAIRE
 					// par face. Ici T et B suivent exactement le sens des UV du
@@ -701,7 +701,7 @@ namespace nkentseu {
 							// d'apres LA PRISE SOURCE.
 							//
 							// ⚠️ POURQUOI PAS UN « val » UNIQUE, comme avant :
-							// `Image Texture` a DEUX sorties — `color` et `alpha`.
+							// `Image Texture` a DEUX sorties : `color` et `alpha`.
 							// Un nom unique par noeud ne peut pas les distinguer, et
 							// l'entree qui lirait « la » valeur en prendrait une au
 							// hasard. Le nom de la prise est deja la cle stable du
@@ -745,7 +745,7 @@ namespace nkentseu {
 						// litteral. C'est tout l'objet de l'exposition : la valeur
 						// doit pouvoir changer a l'execution, donc elle ne peut pas
 						// etre repliee dans le code. Le defaut, lui, part dans la
-						// disposition — c'est la meme valeur, a un autre endroit.
+						// disposition : c'est la meme valeur, a un autre endroit.
 						for (uint32 q = 0; q < (uint32)r.params.Size(); ++q)
 							if (r.params[q].node == n.id && r.params[q].socket == NkString(socket)) {
 								s.Append(NK_MATBIND_GRAPH_PARAMS_VAR);
@@ -761,7 +761,7 @@ namespace nkentseu {
 					}
 					// ⚠️ CAS PARTICULIER DE LA PRISE `normal` : son neutre n'est pas
 					// le noir mais la NORMALE GEOMETRIQUE. Un vecteur nul serait
-					// une normale nulle, donc un eclairage indefini — et le noir
+					// une normale nulle, donc un eclairage indefini : et le noir
 					// n'a aucun sens pour une direction. Ce n'est pas un repli
 					// plausible : c'est le comportement DEFINI de la prise, celui
 					// de Blender.
@@ -888,7 +888,7 @@ namespace nkentseu {
 						// ⚠️ Melanger deux directions ne rend pas une direction :
 						// la somme ponderee de deux vecteurs unitaires ne l'est
 						// plus. On renormalise, sinon l'eclairage s'assombrit la
-						// ou les deux normales divergent — un defaut graduel, donc
+						// ou les deux normales divergent : un defaut graduel, donc
 						// qu'on attribue a autre chose.
 						s.Append("    ");
 						detail::PutName(s, n->id, "normal");
@@ -924,7 +924,7 @@ namespace nkentseu {
 
 						// ⚠️ UNE OPERATION INCONNUE FAIT ECHOUER LA COMPILATION.
 						// La tentation est de retomber sur la premiere de la
-						// liste — « ajouter » — parce que ca « marche ». Ce serait
+						// liste : « ajouter », parce que ca « marche ». Ce serait
 						// le pire des choix : le materiau compilerait, rendrait,
 						// et calculerait AUTRE CHOSE que ce que le fichier dit.
 						// Un fichier ecrit par une version future, ou une faute de
@@ -955,7 +955,7 @@ namespace nkentseu {
 						// Trouve par une mutation, le 2026-08-22 : en retirant le
 						// refus ci-dessus, `iop` restait a -1 et ce `->cle`
 						// dereferencait un pointeur NUL. Le banc MOURAIT au lieu
-						// d'echouer — donc la mutation etait bien tuee, mais par
+						// d'echouer : donc la mutation etait bien tuee, mais par
 						// un segfault et non par le cas prevu. La difference
 						// compte : un plantage ne dit pas CE QUI est faux.
 						const NkMatOperation *opd = (iop >= 0) ? NkMatOperationAt(color, (uint32)iop) : nullptr;
@@ -1003,7 +1003,7 @@ namespace nkentseu {
 								// le NaN CONTAMINE tout l'aval du graphe, et il se
 								// voit comme un pixel noir ICI et blanc LA selon
 								// le backend. Un defaut qui change d'aspect d'une
-								// machine a l'autre FAIT ACCUSER LA MACHINE — on
+								// machine a l'autre FAIT ACCUSER LA MACHINE : on
 								// cherche alors le pilote, la carte, le systeme,
 								// et jamais la ligne de shader qui divise par
 								// zero. C'est le cout reel de cette garde
@@ -1039,7 +1039,7 @@ namespace nkentseu {
 							}
 						} else {
 							// Mix Color : le facteur melange color1 avec le
-							// RESULTAT de l'operation, exactement comme Blender —
+							// RESULTAT de l'operation, exactement comme Blender
 							// et non les deux couleurs directement.
 							s.Append("mix(");
 							writeEntry(*n, "color1", "vec3", nullptr);
@@ -1087,7 +1087,7 @@ namespace nkentseu {
 						const NkMatPointsError re = NkMatLisRampe(ps, &stops);
 
 						// La rampe par defaut de Blender : noir -> blanc. C'est le
-						// cas LEGITIME d'une propriete absente — le noeud vient
+						// cas LEGITIME d'une propriete absente : le noeud vient
 						// d'etre pose. Toute AUTRE erreur est un refus.
 						static const float32 kDefault[8] = {0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 1.f, 1.f};
 						const float32 *st = kDefault;
@@ -1150,7 +1150,7 @@ namespace nkentseu {
 
 						// On part du PREMIER arret, puis on empile les suivants.
 						// Deroule a la compilation : pas de boucle, pas d'index
-						// dynamique — le shader reste lisible et aucun backend
+						// dynamique : le shader reste lisible et aucun backend
 						// n'a besoin d'indexation dynamique de tableau.
 						s.Append("    vec3 ");
 						detail::PutName(s, n->id, "color");
@@ -1187,7 +1187,7 @@ namespace nkentseu {
 							} else {
 								// Lineaire. Le denominateur est calcule ICI, a la
 								// compilation, et `NkMatLisRampe` a deja garanti
-								// qu'il est strictement positif — les positions
+								// qu'il est strictement positif : les positions
 								// egales sont refusees en amont. Il n'y a donc
 								// aucune division a garder dans le shader.
 								s.Append("clamp((");
@@ -1380,7 +1380,7 @@ namespace nkentseu {
 						// La convention de normale, si elle est declaree, est
 						// VALIDEE ici et n'influence RIEN dans le code emis : la
 						// conversion se fait a l'import. Un mot inconnu est refuse
-						// — un repli sur OpenGL inverserait le relief de la moitie
+						// un repli sur OpenGL inverserait le relief de la moitie
 						// des fichiers, et l'image resterait plausible.
 						{
 							const NkGraphValue *pc = g.FindProp(n->id, NK_MPROP_NORMAL_CONV);
@@ -1400,7 +1400,7 @@ namespace nkentseu {
 								slot = i;
 						// La coordonnee : celle qu'on lui donne, ou l'UV du
 						// maillage. Blender fait exactement ce repli, et il n'est
-						// pas « plausible » — c'est le comportement DEFINI du
+						// pas « plausible » : c'est le comportement DEFINI du
 						// noeud, pas un bouche-trou.
 						const int32 iv = n->FindSocket("vector", NkSocketDir::NK_SocketDir_Input);
 						const bool cable = iv >= 0 && g.IncomingOf(n->id, iv);
@@ -1772,7 +1772,7 @@ namespace nkentseu {
 						writeEntry(*n, "color", "vec3", nullptr);
 						s.Append(") * 2.0 - 1.0;\n");
 						// `strength` melange entre la normale geometrique et la
-						// normale decodee, comme Blender — pas une multiplication
+						// normale decodee, comme Blender : pas une multiplication
 						// de la normale, qui la denormaliserait.
 						s.Append("    ");
 						detail::PutName(s, n->id, "nts");
@@ -1823,7 +1823,7 @@ namespace nkentseu {
 						// ⚠️ Le determinant peut etre nul sur un triangle degenere
 						// ou vu par la tranche. Une division nue produirait un NaN
 						// qui contamine l'aval et change d'aspect d'un backend a
-						// l'autre — meme raison que la division du noeud Math.
+						// l'autre : meme raison que la division du noeud Math.
 						s.Append("    float nkBdet = dot(nkBdpx, nkBr1);\n");
 						s.Append("    vec3 ");
 						detail::PutName(s, n->id, "grad");
@@ -2297,7 +2297,7 @@ namespace nkentseu {
 						//    Le correctif du 23/08 achete donc quelque chose de reel,
 						//    et c'est cette colonne qui le prouve.
 						// 3. ⚠️ L'ARGUMENT QUI A MOTIVE CE LOT EST VRAI A MOITIE, ET
-						//    C'EST MAINTENANT MESURE — cas
+						//    C'EST MAINTENANT MESURE : cas
 						//    `rang4/emis-credible-contre-emis-qui-echoue`, ajoute le
 						//    2026-08-23 parce que le banc ne savait dire que « a-t-on
 						//    emis ? » et que M13/M14 lui etaient indiscernables.
@@ -2305,7 +2305,7 @@ namespace nkentseu {
 						//    ✅ CE QUI EST VRAI, ET PIRE QU'ON NE LE DISAIT : un repli
 						//       plausible ne produit pas une source « proche » de la
 						//       legitime, il produit LA MEME, octet pour octet. Il n'y
-						//       a rien a comparer — aucun controle ne peut les separer.
+						//       a rien a comparer : aucun controle ne peut les separer.
 						//       Et le jeton imprononcable fait bien REFUSER glslang,
 						//       pendant que les quatre colonnes de generation disent
 						//       « gen » sur les deux : elles attestent la generation,
@@ -2321,7 +2321,7 @@ namespace nkentseu {
 						//         [glslang/SPIR-V] ERROR: 0:31: 'nkCANAL_UV_NON_VALIDE'
 						//                                     : undeclared identifier
 						//
-						//       Le mot Y EST, et l'ETAPE aussi — deux journaux se rencontrent
+						//       Le mot Y EST, et l'ETAPE aussi : deux journaux se rencontrent
 						//       dans ce resultat (le generateur, qui a REUSSI, et glslang, qui
 						//       a refuse), et sans etiquette l'auteur ne saurait pas lequel se
 						//       plaint.
@@ -2391,8 +2391,8 @@ namespace nkentseu {
 						// il faut dire pourquoi sous peine de voir la regle
 						// ci-dessous se faire elargir « par symetrie ».
 						//
-						// La regle generale — REFUSER un noeud inconnu plutot que
-						// le sauter — protege contre un consommateur qui lirait
+						// La regle generale : REFUSER un noeud inconnu plutot que
+						// le sauter : protege contre un consommateur qui lirait
 						// une locale jamais declaree. Ici il n'y a AUCUN
 						// consommateur possible : ce noeud est un PUITS, il n'a
 						// pas une seule prise de sortie, donc rien en aval ne peut
@@ -2401,7 +2401,7 @@ namespace nkentseu {
 						// Et il ne produit deliberement aucune ligne pour (a) :
 						// c'est ce qui rend cet etage quasi gratuit.
 						//
-						// (b1) EST ARRIVE, et la ligne annoncee est ci-dessous —
+						// (b1) EST ARRIVE, et la ligne annoncee est ci-dessous
 						// pour lui SEULEMENT. Une sortie « par_materiau » qui
 						// ecrirait ici couterait une ecriture par pixel pour une
 						// valeur constante.
@@ -2425,7 +2425,7 @@ namespace nkentseu {
 					} else {
 						// ⚠️ ON REFUSE, on n'ignore pas. Un noeud inconnu qu'on
 						// sauterait laisserait son consommateur lire une locale
-						// jamais declaree — le shader ne compilerait pas, et
+						// jamais declaree : le shader ne compilerait pas, et
 						// l'erreur accuserait le generateur au lieu du graphe.
 						r.error = NkString("noeud non compilable : ");
 						r.error.Append(n->type);
@@ -2448,7 +2448,7 @@ namespace nkentseu {
 				s.Append("}\n");
 
 				// ⚠️ LE JETON. Il est calcule sur la SOURCE EMISE, donc il change
-				// des que la disposition change — et aussi quand seul le code
+				// des que la disposition change : et aussi quand seul le code
 				// change, ce qui est le bon sens de l'erreur : un cache jete pour
 				// rien coute une ecriture, un cache garde a tort ecrit dans le
 				// mauvais parametre. FNV-1a, parce qu'on veut un identifiant
@@ -2465,7 +2465,7 @@ namespace nkentseu {
 				// ── (a) LA PASSE DES SORTIES NOMMEES ────────────────────────
 				//
 				// Placee APRES l'emission : elle ne touche pas au shader. Une
-				// sortie d'etage (a) ne produit AUCUNE ligne de NkSL — c'est
+				// sortie d'etage (a) ne produit AUCUNE ligne de NkSL : c'est
 				// exactement ce qui la rend quasi gratuite. Si un jour une ligne
 				// apparaissait ici, l'argument de cout serait perdu et il faudrait
 				// le redire, pas le supposer.
@@ -2572,8 +2572,8 @@ namespace nkentseu {
 						// Une sortie « par materiau » promet UNE valeur pour tout
 						// le materiau. Si son calcul descend jusqu'a une source
 						// par pixel, cette promesse est fausse : on rendrait la
-						// valeur d'un pixel arbitraire. Elle serait plausible —
-						// un reel entre 0 et 1, une couleur credible — et
+						// valeur d'un pixel arbitraire. Elle serait plausible
+						// un reel entre 0 et 1, une couleur credible : et
 						// personne ne verrait jamais qu'elle ne veut rien dire.
 						//
 						// On NOMME le noeud coupable. « depend du pixel » tout

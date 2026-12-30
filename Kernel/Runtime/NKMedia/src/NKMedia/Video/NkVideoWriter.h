@@ -28,9 +28,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkVideoCodec {
-			NK_VideoCodec_Raw_BGR, // non compressé (DIB) — gros fichiers, qualité parfaite
-			NK_VideoCodec_MJPEG,   // Motion-JPEG (chaque trame = JPEG, via NKImage) — compressé, universel
-			NK_VideoCodec_MPEG1,   // MPEG-1 Video (vrai codec DCT, I-frames) → flux élémentaire .m1v
+			NK_VideoCodec_Raw_BGR, ///< non compressé (DIB) : gros fichiers, qualité parfaite
+			NK_VideoCodec_MJPEG,   ///< Motion-JPEG (chaque trame = JPEG, via NKImage) : compressé, universel
+			NK_VideoCodec_MPEG1,   ///< MPEG-1 Video (vrai codec DCT, I-frames) → flux élémentaire .m1v
 		};
 
 		/**
@@ -39,9 +39,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkVideoContainer {
-			NK_VideoContainer_AVI,		  // RIFF — implémenté (RAW + MJPEG)
-			NK_VideoContainer_MOV,		  // QuickTime/MP4 (ISOBMFF) — implémenté (MJPEG)
-			NK_VideoContainer_Elementary, // flux élémentaire brut (MPEG-1 → .m1v)
+			NK_VideoContainer_AVI,		  ///< RIFF : implémenté (RAW + MJPEG)
+			NK_VideoContainer_MOV,		  ///< QuickTime/MP4 (ISOBMFF) : implémenté (MJPEG)
+			NK_VideoContainer_Elementary, ///< flux élémentaire brut (MPEG-1 → .m1v)
 		};
 
 		// (NkVideoInputFormat est défini dans NkVideoTypes.h.)
@@ -53,19 +53,19 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkVideoConfig {
-				int32 width = 0;
-				int32 height = 0;
-				int32 fpsNum = 30; // fps = fpsNum / fpsDen
-				int32 fpsDen = 1;
-				NkVideoCodec codec = NkVideoCodec::NK_VideoCodec_MJPEG;
-				NkVideoContainer container = NkVideoContainer::NK_VideoContainer_AVI;
-				int32 quality = 90; // qualité MJPEG (1..100)
+				int32 width = 0; ///< Largeur en pixels.
+				int32 height = 0; ///< Hauteur en pixels.
+				int32 fpsNum = 30; ///< fps = fpsNum / fpsDen
+				int32 fpsDen = 1; ///< Dénominateur de la cadence.
+				NkVideoCodec codec = NkVideoCodec::NK_VideoCodec_MJPEG; ///< Codec vidéo.
+				NkVideoContainer container = NkVideoContainer::NK_VideoContainer_AVI; ///< Conteneur.
+				int32 quality = 90; ///< qualité MJPEG (1..100)
 
-				// Piste audio PCM s16 entrelacé (optionnelle) — 0 = vidéo muette.
-				// Supportée par AVI (flux '01wb' WAVE_FORMAT_PCM) et MOV/MP4 ('sowt').
-				// Non supportée par NK_VideoContainer_Elementary/MPEG1 (Open échoue si demandée).
+				/// @brief Piste audio PCM s16 entrelacé (optionnelle) : 0 = vidéo muette.
+				/// Supportée par AVI (flux '01wb' WAVE_FORMAT_PCM) et MOV/MP4 ('sowt').
+				/// Non supportée par NK_VideoContainer_Elementary/MPEG1 (Open échoue si demandée).
 				int32 audioSampleRate = 0;
-				int32 audioChannels = 0;
+				int32 audioChannels = 0; ///< Nombre de canaux du son (0 : pas de son).
 		};
 
 		/**

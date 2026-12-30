@@ -14,20 +14,20 @@ namespace nkentseu {
 
 			namespace detail {
 
-				// Litteral flottant pour un shader. `%.9g` traverse le texte sans
-				// perdre un bit — mais il peut rendre « 1 », et « float x = 1; »
-				// n'est pas « float x = 1.0; » dans tous les dialectes. On force
-				// donc le point quand il manque.
-				//
-				// ⚠️ PRECAUTION NON PROUVEE, et je le dis plutot que de laisser
-				// croire le contraire. Le 2026-08-22, la mutation qui RETIRE ce
-				// forcage a SURVECU : les quatre backends exerces (GL, Vulkan,
-				// DX11, DX12) acceptent « 2 » la ou l'on attend « 2.0 », et aucun
-				// cas du banc n'est passe au rouge. Le forcage reste parce qu'il ne
-				// coute rien et couvre les dialectes qu'on n'exerce PAS encore
-				// (Metal, le backend logiciel) — mais il n'est aujourd'hui appuye
-				// par aucune mesure, et il ne faut pas s'y fier comme a une regle
-				// verifiee.
+				/// @brief Litteral flottant pour un shader. `%.9g` traverse le texte sans
+				/// perdre un bit : mais il peut rendre « 1 », et « float x = 1; »
+				/// n'est pas « float x = 1.0; » dans tous les dialectes. On force
+				/// donc le point quand il manque.
+				///
+				/// ⚠️ PRECAUTION NON PROUVEE, et je le dis plutot que de laisser
+				/// croire le contraire. Le 2026-08-22, la mutation qui RETIRE ce
+				/// forcage a SURVECU : les quatre backends exerces (GL, Vulkan,
+				/// DX11, DX12) acceptent « 2 » la ou l'on attend « 2.0 », et aucun
+				/// cas du banc n'est passe au rouge. Le forcage reste parce qu'il ne
+				/// coute rien et couvre les dialectes qu'on n'exerce PAS encore
+				/// (Metal, le backend logiciel) : mais il n'est aujourd'hui appuye
+				/// par aucune mesure, et il ne faut pas s'y fier comme a une regle
+				/// verifiee.
 				inline void PutLit(NkString &out, float32 v) {
 					char b[40];
 					snprintf(b, sizeof(b), "%.9g", (double)v);
@@ -40,9 +40,9 @@ namespace nkentseu {
 						out.Append(".0");
 				}
 
-				// Comparaison de cles d'operation. Une fonction plutot qu'un
-				// `strcmp` inline : elle est appelee une douzaine de fois par
-				// noeud et une inversion d'argument y passerait inapercue.
+				/// @brief Comparaison de cles d'operation. Une fonction plutot qu'un
+				/// `strcmp` inline : elle est appelee une douzaine de fois par
+				/// noeud et une inversion d'argument y passerait inapercue.
 				inline bool OpIs(const char *a, const char *b) {
 					while (*a && *a == *b) {
 						++a;
@@ -57,9 +57,9 @@ namespace nkentseu {
 					out.Append(b);
 				}
 
-				// Nom de locale d'un noeud. On prend l'IDENTIFIANT, jamais le
-				// libelle : un libelle est traduisible, peut contenir des espaces
-				// et change sans prevenir. Un identifiant est stable par contrat.
+				/// @brief Nom de locale d'un noeud. On prend l'IDENTIFIANT, jamais le
+				/// libelle : un libelle est traduisible, peut contenir des espaces
+				/// et change sans prevenir. Un identifiant est stable par contrat.
 				inline void PutName(NkString &out, NkNodeId id, const char *suffixe) {
 					out.Append("n");
 					PutU(out, id);
@@ -67,22 +67,22 @@ namespace nkentseu {
 					out.Append(suffixe);
 				}
 
-				// Les quatre composantes d'un « shader » approxime a la EEVEE.
-				// L'ordre est fixe et cite partout : le changer ici et pas la-bas
-				// donnerait un shader qui compile et rend faux.
-				// ⚠️ CINQ composantes depuis le 2026-08-22 : la NORMALE a rejoint le
-				// lot. Sans elle, `Normal Map` et `Bump` n'avaient nulle part ou
-				// aller — le puits recalculait `normalize(vNormal)` et jetait tout
-				// travail de relief. Un noeud dont la sortie n'est lue par
-				// personne est pire qu'un noeud absent : il donne l'illusion que
-				// la capacite existe.
+				/// @brief Les quatre composantes d'un « shader » approxime a la EEVEE.
+				/// L'ordre est fixe et cite partout : le changer ici et pas la-bas
+				/// donnerait un shader qui compile et rend faux.
+				/// ⚠️ CINQ composantes depuis le 2026-08-22 : la NORMALE a rejoint le
+				/// lot. Sans elle, `Normal Map` et `Bump` n'avaient nulle part ou
+				/// aller : le puits recalculait `normalize(vNormal)` et jetait tout
+				/// travail de relief. Un noeud dont la sortie n'est lue par
+				/// personne est pire qu'un noeud absent : il donne l'illusion que
+				/// la capacite existe.
 				static const uint32 kCompCount = 5;
 				static const char *const kComp[5] = {"albedo", "metallic", "roughness", "emission", "normal"};
 				static const char *const kCompType[5] = {"vec3", "float", "float", "vec3", "vec3"};
 
-				// Litteral d'une valeur, adapte au TYPE ATTENDU par la prise. Une
-				// couleur a 4 reels alimentant un vec3 perd son alpha — c'est
-				// voulu et dit, pas un accident de conversion.
+				/// @brief Litteral d'une valeur, adapte au TYPE ATTENDU par la prise. Une
+				/// couleur a 4 reels alimentant un vec3 perd son alpha : c'est
+				/// voulu et dit, pas un accident de conversion.
 				inline void PutValue(NkString &out, const NkGraphValue &v, const char *expectedType) {
 					const uint32 n = (uint32)v.numbers.Size();
 					const bool scalaire = expectedType[0] == 'f'; // "float"
@@ -105,19 +105,19 @@ namespace nkentseu {
 
 				// ── LES BRIQUES PROCEDURALES, RECOPIEES VERBATIM ─────────────
 				//
-				// ⚠️ POURQUOI RECOPIEES ET NON INCLUSES. Mesure le 2026-08-22 : le
-				// `#include` du dialecte NkSL **ne se resout pas** quand le shader est
-				// compile DEPUIS UNE CHAINE — le compilateur rend « #include not
-				// found: Include/NkNoise.glsli » sur les quatre backends. Un shader
-				// engendre n'existe pas sur disque : il doit donc etre AUTONOME.
-				//
-				// ⚠️ ET LA DUPLICATION EST GARDEE. Ce texte est copie MOT POUR MOT de
-				// `Resources/NKRenderer/Shaders/Include/NkNoise.glsli`, et un cas de
-				// banc **lit ce fichier sur le disque** pour verifier que chaque
-				// fonction s'y retrouve a l'identique. Le jour ou quelqu'un corrige
-				// une formule dans le `.glsli`, le banc passe au rouge tant que ce
-				// texte n'a pas suivi. C'est la meme parade que pour les bindings :
-				// comparer le code a une VERITE EXTERNE, faute de pouvoir partager.
+				/// @brief ⚠️ POURQUOI RECOPIEES ET NON INCLUSES. Mesure le 2026-08-22 : le
+				/// `#include` du dialecte NkSL **ne se resout pas** quand le shader est
+				/// compile DEPUIS UNE CHAINE : le compilateur rend « #include not
+				/// found: Include/NkNoise.glsli » sur les quatre backends. Un shader
+				/// engendre n'existe pas sur disque : il doit donc etre AUTONOME.
+				///
+				/// ⚠️ ET LA DUPLICATION EST GARDEE. Ce texte est copie MOT POUR MOT de
+				/// `Resources/NKRenderer/Shaders/Include/NkNoise.glsli`, et un cas de
+				/// banc **lit ce fichier sur le disque** pour verifier que chaque
+				/// fonction s'y retrouve a l'identique. Le jour ou quelqu'un corrige
+				/// une formule dans le `.glsli`, le banc passe au rouge tant que ce
+				/// texte n'a pas suivi. C'est la meme parade que pour les bindings :
+				/// comparer le code a une VERITE EXTERNE, faute de pouvoir partager.
 				inline void PutBriquesBruit(NkString &out) {
 					out.Append("float NkHash2(vec2 p) {\n");
 					out.Append("    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);\n");
@@ -153,15 +153,15 @@ namespace nkentseu {
 					out.Append("\n");
 				}
 
-				// La cellule la plus proche, sur le voisinage 3x3. Ecrite ICI et
-				// non recopiee : aucun `.glsli` du depot ne porte de Voronoi —
-				// verifie avant d'ecrire. Elle s'appuie en revanche sur
-				// `NkHash22`, qui vient du fichier et reste gardee par le banc.
-				//
-				// ⚠️ La boucle est DEROULEE sur un voisinage FIXE de 3x3. Une
-				// borne connue a la compilation est ce qui permet a tous les
-				// backends de la derouler ; un rayon variable ferait de cette
-				// fonction un shader qui compile ici et pas ailleurs.
+				/// @brief La cellule la plus proche, sur le voisinage 3x3. Ecrite ICI et
+				/// non recopiee : aucun `.glsli` du depot ne porte de Voronoi
+				/// verifie avant d'ecrire. Elle s'appuie en revanche sur
+				/// `NkHash22`, qui vient du fichier et reste gardee par le banc.
+				///
+				/// ⚠️ La boucle est DEROULEE sur un voisinage FIXE de 3x3. Une
+				/// borne connue a la compilation est ce qui permet a tous les
+				/// backends de la derouler ; un rayon variable ferait de cette
+				/// fonction un shader qui compile ici et pas ailleurs.
 				inline void PutBriqueVoronoi(NkString &out) {
 					out.Append("float NkVoronoiF1(vec2 p) {\n");
 					out.Append("    vec2 cell = floor(p);\n");
@@ -181,10 +181,10 @@ namespace nkentseu {
 				}
 			} // namespace detail
 
-			// Combien de composantes porte un « shader » approxime. Public,
-			// parce que le banc doit lire LA MEME verite que le compilateur :
-			// un nombre recopie dans le banc cesserait de suivre le jour ou une
-			// composante s ajoute, et le cas passerait au vert sans rien prouver.
+			/// @brief Combien de composantes porte un « shader » approxime. Public,
+			/// parce que le banc doit lire LA MEME verite que le compilateur :
+			/// un nombre recopie dans le banc cesserait de suivre le jour ou une
+			/// composante s ajoute, et le cas passerait au vert sans rien prouver.
 			inline uint32 NkMatComponentCount() {
 				return detail::kCompCount;
 			}
@@ -203,17 +203,17 @@ namespace nkentseu {
 
 				// ── LA CONTAGION « PAR PIXEL » ───────────────────────────────
 				//
-				// Un noeud est par pixel s'il l'est INTRINSEQUEMENT (le registre
-				// le dit) OU si l'une de ses entrees CONNECTEES vient d'un noeud
-				// qui l'est. C'est une contagion, pas une propriete locale — et
-				// c'est tout l'interet : personne ne branche `Texture Coordinate`
-				// directement sur une sortie, on branche trois `Math` d'ecart.
-				//
-				// ⚠️ UNE PRISE EXPOSEE NE CONTAMINE PAS. Un parametre expose est
-				// un UNIFORME : il vaut la meme chose pour tous les pixels du
-				// materiau. Il rend la sortie DEPENDANTE — il faudra la reevaluer
-				// quand il change — jamais par pixel. Confondre les deux
-				// interdirait la moitie des usages utiles de l'etage (a).
+				/// @brief Un noeud est par pixel s'il l'est INTRINSEQUEMENT (le registre
+				/// le dit) OU si l'une de ses entrees CONNECTEES vient d'un noeud
+				/// qui l'est. C'est une contagion, pas une propriete locale : et
+				/// c'est tout l'interet : personne ne branche `Texture Coordinate`
+				/// directement sur une sortie, on branche trois `Math` d'ecart.
+				///
+				/// ⚠️ UNE PRISE EXPOSEE NE CONTAMINE PAS. Un parametre expose est
+				/// un UNIFORME : il vaut la meme chose pour tous les pixels du
+				/// materiau. Il rend la sortie DEPENDANTE : il faudra la reevaluer
+				/// quand il change : jamais par pixel. Confondre les deux
+				/// interdirait la moitie des usages utiles de l'etage (a).
 				struct NkMatContagion {
 						NkVector<NkNodeId> ids;
 						NkVector<uint8> parPixel;
@@ -231,11 +231,11 @@ namespace nkentseu {
 						}
 				};
 
-				// `ordre` est TOPOLOGIQUE : quand on traite un noeud, tous ses
-				// amonts sont deja decides. C'est ce qui rend la passe lineaire au
-				// lieu de recursive, et surtout ce qui la rend SURE — pas de pile
-				// a borner, pas de cycle a craindre, TopoSort ayant deja echoue si
-				// le graphe en avait un.
+				/// @brief `ordre` est TOPOLOGIQUE : quand on traite un noeud, tous ses
+				/// amonts sont deja decides. C'est ce qui rend la passe lineaire au
+				/// lieu de recursive, et surtout ce qui la rend SURE : pas de pile
+				/// a borner, pas de cycle a craindre, TopoSort ayant deja echoue si
+				/// le graphe en avait un.
 				inline void CalculeContagion(const NkMatProtoRegistry &reg, const NkNodeGraph &g,
 											 const NkVector<NkNodeId> &order, NkMatContagion &out) {
 					for (uint32 i = 0; i < (uint32)order.Size(); ++i) {
@@ -261,9 +261,9 @@ namespace nkentseu {
 
 				// ── LE PREMIER NOEUD PAR PIXEL EN AMONT, POUR LE NOMMER ──────
 				//
-				// Refuser ne suffit pas : « cette sortie depend du pixel » laisse
-				// l'auteur chercher lequel de ses quinze noeuds est coupable. On
-				// remonte donc jusqu'a la SOURCE intrinseque et on la nomme.
+				/// @brief Refuser ne suffit pas : « cette sortie depend du pixel » laisse
+				/// l'auteur chercher lequel de ses quinze noeuds est coupable. On
+				/// remonte donc jusqu'a la SOURCE intrinseque et on la nomme.
 				inline NkNodeId FindSourcePerPixel(const NkMatProtoRegistry &reg, const NkNodeGraph &g, NkNodeId start,
 												   const NkMatContagion &c, NkVector<NkNodeId> &seen) {
 					for (uint32 i = 0; i < (uint32)seen.Size(); ++i)
@@ -297,16 +297,16 @@ namespace nkentseu {
 						float32 v[3] = {0.f, 0.f, 0.f};
 				};
 
-				// ⚠️ CE QUE CET EVALUATEUR DOIT A LA LETTRE : DONNER LE MEME
-				// RESULTAT QUE LE SHADER.
-				//
-				// Deux implementations d'une meme formule finissent toujours par
-				// diverger. Ici la divergence serait INVISIBLE : personne ne
-				// compare la valeur rendue au code de jeu avec ce que le pixel a
-				// affiche, et les deux resteraient plausibles chacune de son cote.
-				// La regle de survie est donc simple — toute formule ci-dessous
-				// reproduit celle du shader, division par zero comprise, qui rend
-				// 0 et non un NaN.
+				/// @brief ⚠️ CE QUE CET EVALUATEUR DOIT A LA LETTRE : DONNER LE MEME
+				/// RESULTAT QUE LE SHADER.
+				///
+				/// Deux implementations d'une meme formule finissent toujours par
+				/// diverger. Ici la divergence serait INVISIBLE : personne ne
+				/// compare la valeur rendue au code de jeu avec ce que le pixel a
+				/// affiche, et les deux resteraient plausibles chacune de son cote.
+				/// La regle de survie est donc simple : toute formule ci-dessous
+				/// reproduit celle du shader, division par zero comprise, qui rend
+				/// 0 et non un NaN.
 				struct NkMatEvalCPU {
 						const NkNodeGraph *g = nullptr;
 						NkMatTypes t;
@@ -324,9 +324,9 @@ namespace nkentseu {
 							return false;
 						}
 
-						// reel -> vecteur : on REPLIQUE, comme le shader ecrit
-						// `vec3(x)`. Vecteur -> reel n'arrive jamais ici : la
-						// conversion n'est pas permise et le graphe l'a refusee.
+						/// @brief reel -> vecteur : on REPLIQUE, comme le shader ecrit
+						/// `vec3(x)`. Vecteur -> reel n'arrive jamais ici : la
+						/// conversion n'est pas permise et le graphe l'a refusee.
 						static void Adapte(const NkMatCPUValue &in, uint32 comp, NkMatCPUValue &out) {
 							out.n = comp;
 							for (uint32 i = 0; i < 3; ++i)
@@ -379,7 +379,7 @@ namespace nkentseu {
 					}
 					// Prise non connectee : sa valeur COURANTE est son defaut. Si
 					// elle est exposee, ce defaut est aussi la valeur de depart du
-					// parametre — et la sortie devient dependante de lui.
+					// parametre : et la sortie devient dependante de lui.
 					NoteDependance(n, socket);
 					const NkGraphValue &d = n.sockets[(uint32)idx].defaultValue;
 					NkMatCPUValue raw;
@@ -409,7 +409,7 @@ namespace nkentseu {
 				}
 
 				// La valeur d'une prise de SORTIE. Chaque branche reproduit la
-				// ligne de shader citee en commentaire — c'est la seule protection
+				// ligne de shader citee en commentaire : c'est la seule protection
 				// contre une divergence que personne ne verrait.
 				inline bool NkMatEvalCPU::Output(NkNodeId id, int32 socket, NkMatCPUValue &out) {
 					const NkNode *n = g->Find(id);
@@ -451,7 +451,7 @@ namespace nkentseu {
 							// ⚠️ REND 0, exactement comme la garde du shader, et
 							// pour la meme raison : un NaN contamine tout l'aval.
 							// Si cette ligne divisait nue, la valeur rendue au code
-							// de jeu serait un NaN la ou le pixel affiche 0 — deux
+							// de jeu serait un NaN la ou le pixel affiche 0 : deux
 							// verites differentes pour un seul graphe.
 							out.v[0] = (b.v[0] == 0.f) ? 0.f : a.v[0] / b.v[0];
 						else if (OpIs(op, "minimum"))
@@ -476,7 +476,7 @@ namespace nkentseu {
 						const char *op = (Prop(*n, NK_MPROP_OPERATION, &p) && p->IsSet()) ? p->text.CStr() : "melanger";
 						if (NkMatFindOperation(true, op) < 0)
 							return Echoue("operation de melange inconnue a l evaluation", n);
-						// `mix(color1, OP(color1, color2), clamp(fac, 0, 1))` — le
+						// `mix(color1, OP(color1, color2), clamp(fac, 0, 1))` : le
 						// facteur melange color1 avec le RESULTAT, pas les deux
 						// couleurs. Meme choix que Blender, meme ligne que le
 						// shader ; l'inverser donnerait un resultat credible et faux.

@@ -48,7 +48,7 @@ namespace nkentseu {
 		 * @brief Les cartes cuites d'une matiere a photo.
 		 */
 		struct NkPhotoSet {
-				bool ok = false;
+				bool ok = false; ///< Vrai si le jeu de textures a été chargé.
 				char color[520] = {0};				 ///< couleur cuite (PNG sRGB)
 				char normal[520] = {0};				 ///< normale (PNG lineaire, vert inverse : +y = v croissants)
 				char orm[520] = {0};				 ///< occlusion / rugosite / metal (PNG lineaire)

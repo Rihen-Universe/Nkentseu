@@ -513,7 +513,7 @@ namespace nkentseu {
 					lowbandOffset = i;
 
 				// special_hybrid_folding (bands.c) : à la 2e bande codée (i==start+1), duplique une
-				// partie des données de repli de la 1re bande pour que la 2e puisse se replier —
+				// partie des données de repli de la 1re bande pour que la 2e puisse se replier
 				// sinon norm[n1..n2) est non-initialisé et le repli produit du NaN (bug hybride).
 				// En CELT pur (start=0) les 3 premières bandes ont la même largeur → n2==n1 → 0 copie.
 				if (i == start + 1) {

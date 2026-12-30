@@ -17,7 +17,7 @@
 					}
 
 					// ── MPEG-2 : toutes les images sont DÉJÀ décodées (ordre d'affichage,
-					// FinishMpeg2Es) — il ne reste que la conversion YUV -> RGBA. Accès
+					// FinishMpeg2Es) : il ne reste que la conversion YUV -> RGBA. Accès
 					// direct par index : Seek O(1), pas de contrainte de séquentialité.
 					// (Placé AVANT le garde-fou `frames[]` : ce codec ne remplit pas la
 					// table des FrameRef, comme le chemin NK_Backend_Sequence.)
@@ -29,7 +29,7 @@
 						const int32 cw = f.dispChromaW, chh = f.dispChromaH;
 						if (w <= 0 || h <= 0 || cw <= 0 || chh <= 0)
 							return false;
-						// YUV -> RGBA (BT.601 limited-range, chroma nearest) — même conversion
+						// YUV -> RGBA (BT.601 limited-range, chroma nearest) : même conversion
 						// que les chemins H264/VP8/VP9/HEVC. Décalages chroma dérivés des dims
 						// d'affichage (4:2:0 : les deux axes ; 4:2:2 : horizontal seulement).
 						const int32 sx = (cw < w) ? 1 : 0, sy = (chh < h) ? 1 : 0;
@@ -87,7 +87,7 @@
 						const int32 cw = f.chromaWidth, chh = f.chromaHeight;
 						if (w <= 0 || h <= 0 || cw <= 0 || chh <= 0)
 							return false;
-						// YUV -> RGBA (BT.601 limited-range, chroma nearest) — même conversion
+						// YUV -> RGBA (BT.601 limited-range, chroma nearest) : même conversion
 						// que les autres codecs. Plans rognés à la picture region, stride = dims
 						// affichées. Décalages chroma dérivés (gère 4:2:0 / 4:2:2 / 4:4:4).
 						const int32 sx = (cw < w) ? 1 : 0, sy = (chh < h) ? 1 : 0;
@@ -340,7 +340,7 @@
 						}
 						vp8PrevIndex = index;
 
-						// YUV 4:2:0 -> RGBA (BT.601 limited-range, chroma nearest) — même
+						// YUV 4:2:0 -> RGBA (BT.601 limited-range, chroma nearest) : même
 						// conversion que le chemin H264.
 						const int32 w = img.width, h = img.height;
 						out.width = w;
@@ -374,7 +374,7 @@
 						// décodée (les altref invisibles/masquées intermédiaires mettent à
 						// jour les références). Saut : repartir de la dernière sous-trame
 						// CLÉ/intra-only <= la cible (état inter dépendant de toute la
-						// chaîne) — reset complet de l'état persistant (entropie, DPB 8
+						// chaîne) : reset complet de l'état persistant (entropie, DPB 8
 						// slots, éligibilité use_prev_frame_mvs).
 						int32 startUnit;
 						if (index == vp9PrevIndex + 1 && vp9PrevIndex >= 0) {
@@ -449,7 +449,7 @@
 								}
 							}
 							// use_prev_frame_mvs (dec_api) exige aussi que la trame précédente ait
-							// été AFFICHÉE (cm->last_show_frame) — une altref invisible casse
+							// été AFFICHÉE (cm->last_show_frame) : une altref invisible casse
 							// l'éligibilité de la trame qui la suit (piège déjà rencontré et
 							// documenté dans le harnais --vp9multi de NkVideoReadTest).
 							vp9PrevEligibleBase = !vu.isKeyOrIntraOnly && vu.showFrame;
@@ -523,7 +523,7 @@
 							return false;
 						// Séquentiel : continuer à consommer les images en attente / passer
 						// les TU suivantes au StreamDecoder (qui décode aussi les trames
-						// cachées altref et gère show_existing_frame — sortie en ordre
+						// cachées altref et gère show_existing_frame : sortie en ordre
 						// d'affichage). Saut : repartir du dernier point d'accès aléatoire
 						// (TU débutant par une KEY affichée) <= la cible, avec reset COMPLET
 						// du décodeur de flux (DPB 8 slots + CDF persistantes) et rejeu des
@@ -566,7 +566,7 @@
 						const int32 w = img.width, h = img.height;
 						if (w <= 0 || h <= 0)
 							return false;
-						// YUV 4:2:0 -> RGBA (BT.601 limited-range, chroma nearest) — même
+						// YUV 4:2:0 -> RGBA (BT.601 limited-range, chroma nearest) : même
 						// conversion que les chemins H264/VP8/VP9/HEVC.
 						out.width = w;
 						out.height = h;
@@ -648,7 +648,7 @@
 							return false;
 
 						// YUV 4:2:0 (uint16, 8 bits) -> RGBA (BT.601 limited-range, chroma nearest)
-						// — même conversion que les chemins H264/VP8/VP9. Fait AVANT le stockage
+						// même conversion que les chemins H264/VP8/VP9. Fait AVANT le stockage
 						// DPB ci-dessous (qui DÉPLACE `frame`), lit encore frame.y/cb/cr valides ici.
 						// MULTITHREAD par BANDES de lignes (entrée lecture seule, lignes de sortie
 						// disjointes → bit-exact et déterministe quel que soit l'ordonnancement).

@@ -205,7 +205,7 @@ namespace nkentseu {
 				if (!desc.GetGlyph(entry->mHandle, cp, atlasPx.Data(), atlasW, cx, cy, 0, 0, desc.userData, nullptr,
 								   nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr))
 					continue;
-				// Simplified atlas packing — real impl would use rect packer
+				// Simplified atlas packing : real impl would use rect packer
 				cx += gw + 1;
 				if (cx + gw + 1 >= atlasW) {
 					cx = 1;

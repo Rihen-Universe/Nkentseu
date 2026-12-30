@@ -28,20 +28,22 @@ namespace nkentseu {
 		 */
 		struct NkSilkDecoder {
 				// État persistant.
-				NkSilkDecoderState core;	// buffers de synthèse (LTP mem, état LPC, outBuf)
-				NkSilkIndicesState ixState; // ec_prevSignalType / ec_prevLagIndex
-				NkSilkFrameConfig cfg;		// tables selon Fs
-				NkSilkIndicesData ix;		// index de la trame courante
-				int8 LastGainIndex = 10;
-				int16 prevNLSF_Q15[16] = {0};
+				NkSilkDecoderState core;	///< buffers de synthèse (LTP mem, état LPC, outBuf)
+				NkSilkIndicesState ixState; ///< ec_prevSignalType / ec_prevLagIndex
+				NkSilkFrameConfig cfg;		///< tables selon Fs
+				NkSilkIndicesData ix;		///< index de la trame courante
+				int8 LastGainIndex = 10; ///< Indice du dernier gain décodé.
+				int16 prevNLSF_Q15[16] = {0}; ///< NLSF de la trame précédente (Q15).
+				/// @brief Vrai tant qu'aucune trame n'a été décodée depuis la remise à zéro.
 				int32 first_frame_after_reset = 1;
 
-				// Contrôle décodé (par trame).
+				/// @brief Contrôle décodé (par trame).
 				int16 PredCoef_Q12[2][16] = {{0}};
+				/// @brief Coefficients de prédiction à long terme des quatre sous-trames (Q14).
 				int16 LTPCoef_Q14[4 * 5] = {0};
-				int32 Gains_Q16[4] = {0};
-				int32 pitchL[4] = {0};
-				int32 LTP_scale_Q14 = 0;
+				int32 Gains_Q16[4] = {0}; ///< Gains des sous-trames (Q16).
+				int32 pitchL[4] = {0}; ///< Retards de ton des sous-trames.
+				int32 LTP_scale_Q14 = 0; ///< Facteur d'échelle de la prédiction à long terme (Q14).
 
 				/**
 				 * @fn Init

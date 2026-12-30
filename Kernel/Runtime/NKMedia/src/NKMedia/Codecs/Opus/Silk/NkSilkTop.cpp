@@ -1,6 +1,6 @@
 /**
  * @file NkSilkTop.cpp
- * @brief Port fidèle de libopus (dec_API.c silk_Decode — chemin mono, sans FEC).
+ * @brief Port fidèle de libopus (dec_API.c silk_Decode : chemin mono, sans FEC).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -15,7 +15,7 @@ namespace nkentseu {
 		using M = NkSilkMath;
 
 		namespace {
-			// Tables stéréo (tables_other.c) — petites, recopiées vérifiées à la main.
+			// Tables stéréo (tables_other.c) : petites, recopiées vérifiées à la main.
 			const int16 kStereoPredQuantQ13[16] = {-13732, -10050, -8266, -7526, -6500, -5000, -2950, -820,
 												   820,	   2950,   5000,  6500,	 7526,	8266,  10050, 13732};
 			const uint8 kStereoPredJointIcdf[25] = {249, 247, 246, 245, 244, 234, 210, 202, 201, 200, 197, 174, 82,
@@ -146,7 +146,7 @@ namespace nkentseu {
 					onlyMid = (int32)rd.DecodeIcdf(kStereoOnlyCodeMidIcdf, 8);
 
 				// Reprise du side après une période mid-only : reset PARTIEL du canal side
-				// (outBuf, sLPC, lagPrev, LastGainIndex, prevSignalType, first_frame) —
+				// (outBuf, sLPC, lagPrev, LastGainIndex, prevSignalType, first_frame)
 				// l'état entropique (ec_prev*) et prevNLSF ne sont PAS touchés (libopus).
 				if (onlyMid == 0 && prevDecodeOnlyMiddle == 1) {
 					for (int32 k = 0; k < NkSilkDecoderState::kMaxLtpMemLength + NkSilkDecoderState::kMaxFrameLength;

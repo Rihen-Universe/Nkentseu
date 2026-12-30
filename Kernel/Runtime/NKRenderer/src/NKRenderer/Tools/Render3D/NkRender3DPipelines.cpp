@@ -75,7 +75,7 @@ namespace nkentseu {
 			if (mMat && mMat->GetInstanceLayout().IsValid())
 				pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
 
-			// Vertex layout — NkVertex3D : pos(vec3), normal(vec3), tangent(vec3),
+			// Vertex layout : NkVertex3D : pos(vec3), normal(vec3), tangent(vec3),
 			//   uv(vec2), uv2(vec2), color(uint32 RGBA8)
 			//   Stride = 12+12+12+8+8+4 = 56 bytes
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
@@ -135,7 +135,7 @@ namespace nkentseu {
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			pd.blend = NkBlendDesc::Opaque();
 			// MRT : Vulkan (et DX12) exigent UN blend state PAR attachement
-			// couleur — avec 1 seul, les cibles 1..2 sont indefinies (VK sombre,
+			// couleur : avec 1 seul, les cibles 1..2 sont indefinies (VK sombre,
 			// DX12 blanc). 3 cibles => 3 blends opaques.
 			while (pd.blend.attachments.Size() < 3)
 				pd.blend.attachments.PushBack(NkBlendAttachment::Opaque());
@@ -278,7 +278,7 @@ namespace nkentseu {
 			if (mMat && mMat->GetInstanceLayout().IsValid())
 				pd.descriptorSetLayouts.PushBack(mMat->GetInstanceLayout());
 
-			// Vertex layout STANDARD NkVertex3D (56 octets) — identique au PBR.
+			// Vertex layout STANDARD NkVertex3D (56 octets) : identique au PBR.
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
 				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
 				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
@@ -355,7 +355,7 @@ namespace nkentseu {
 
 		// Draw 1 triangle fullscreen avec le pipeline Skybox. Doit etre appele
 		// dans la passe Geometry, AVANT les drawcalls opaques (pour que le
-		// depth=1.0 ecrit par la skybox ne masque pas les objets — bien que
+		// depth=1.0 ecrit par la skybox ne masque pas les objets : bien que
 		// depthWrite=false ait neutralise ce risque, garder l'ordre logique).
 		void NkRender3D::DrawSkybox(NkICommandBuffer *cmd) {
 			if (!mDrawSkybox || !cmd)
@@ -441,7 +441,7 @@ namespace nkentseu {
 			// biais négatif, qui tire la grille vers la caméra. Sans lui, une grille
 			// à la MÊME hauteur qu'un sol solide (tous deux à y=0, ce qui est le cas
 			// exact voulu) se faisait recouvrir par le sol dessiné après elle. On
-			// réglait cela en remontant la grille d'un centimètre — mais déplacer la
+			// réglait cela en remontant la grille d'un centimètre : mais déplacer la
 			// géométrie pour un problème d'affichage fausse le zéro de la scène :
 			// les objets posés au sol s'y enfonçaient, et les ombres tombaient sous
 			// la surface censée les recevoir.
@@ -554,7 +554,7 @@ namespace nkentseu {
 			pd.renderPass = currentRP;
 			// model (mat4) + level (vec4). La plage DOIT couvrir les deux : declaree a
 			// sizeof(NkMat4f) seul, le niveau pousse au-dela de la plage etait rejete et
-			// le masque ressortait VIDE — plus aucun lisere, sans le moindre message
+			// le masque ressortait VIDE : plus aucun lisere, sans le moindre message
 			// d'erreur. Toute evolution du push-constant d'un shader doit etre reportee
 			// ICI, sous peine d'une disparition silencieuse.
 			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
@@ -643,7 +643,7 @@ namespace nkentseu {
 			pd.debugName = "SelOutline";
 			pd.renderPass = currentRP;
 			// params + color : DEUX vec4, pas plus. Sur le chemin OpenGL, au-dela de
-			// cette taille les valeurs ne sont pas livrees de facon fiable — le shader
+			// cette taille les valeurs ne sont pas livrees de facon fiable : le shader
 			// derive donc lui-meme la teinte de l'objet actif.
 			pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(NkVec4f) * 2);
 			if (mSelTexLayout.IsValid())

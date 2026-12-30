@@ -212,7 +212,7 @@ namespace nkentseu {
 				if (doc.PageCount() <= 0 && doc.Trailer().IsNull())
 					return false;
 
-				// /Info vit dans le TRAILER, pas dans le catalogue — confondre les
+				// /Info vit dans le TRAILER, pas dans le catalogue : confondre les
 				// deux rend toujours un document sans metadonnees.
 				const NkPdfVal info = doc.DictGet(doc.Trailer(), "Info");
 				if (info.IsDictLike()) {

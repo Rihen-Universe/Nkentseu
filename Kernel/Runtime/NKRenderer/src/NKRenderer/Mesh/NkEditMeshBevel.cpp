@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -26,7 +26,7 @@ namespace nkentseu {
 		// une arête, tourner autour d'un sommet. Or les primitives/imports dupliquent les
 		// coins PAR FACE (cube = 24 sommets pour 8 positions) : dans l'espace des INDICES
 		// bruts, deux faces voisines ne partagent aucun sommet. On travaille donc sur une
-		// copie SOUDÉE (un sommet par position, cf. BuildVertexMerge) — exactement le
+		// copie SOUDÉE (un sommet par position, cf. BuildVertexMerge) : exactement le
 		// modèle Blender : maillage soudé, attributs portés par les coins.
 		// =====================================================================
 		NkVec3f EMNorm(const NkVec3f &v) {
@@ -115,7 +115,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// BEVEL / CHANFREIN (Ctrl+B · Ctrl+Shift+B) — algorithme PAR COIN
+		// BEVEL / CHANFREIN (Ctrl+B · Ctrl+Shift+B) : algorithme PAR COIN
 		// ---------------------------------------------------------------------
 		// Idée : chaque COIN (face, sommet) est remplacé par 1 ou 2 points, selon que ses
 		// deux arêtes sont chanfreinées ou non :
@@ -463,7 +463,7 @@ namespace nkentseu {
 					continue;
 				// (b) LA BANDE N'A PAS DE MERE. Ses deux voisines sont les faces de part
 				// et d'autre de l'arete chanfreinee ; le poids de chacune est la longueur
-				// du contour partage LE LONG de cette arete — cote face(h) entre A[0] et
+				// du contour partage LE LONG de cette arete : cote face(h) entre A[0] et
 				// B[seg], cote face(tw) entre A[seg] et B[0]. Les deux different des que
 				// les reculs des deux cotes different, ce qui est le cas general.
 				//
@@ -524,7 +524,7 @@ namespace nkentseu {
 							// ⚠ VAUT ZERO quand les deux aretes du coin sont chanfreinees
 							// (ptPrev == ptNext, le recul est un point unique). Toutes les
 							// ponderations sont alors nulles et l'indice le plus bas
-							// tranche — c'est la clause d'egalite de la regle, pas une
+							// tranche : c'est la clause d'egalite de la regle, pas une
 							// exception : le cas est frequent (chanfreiner TOUTES les
 							// aretes d'un cube le produit a chaque coin).
 							cpoids.PushBack((np[ptPrev[h]].pos - np[ptNext[h]].pos).Len());
@@ -579,7 +579,7 @@ namespace nkentseu {
 				{
 					// Le « coin intérieur » (centre de la sphère du coin) : v reculé le long de
 					// TOUTES ses arêtes. Les points de l'anneau sont à peu près à distance
-					// `offset` de ce point — on y pose donc le point central du raccord.
+					// `offset` de ce point : on y pose donc le point central du raccord.
 					NkVec3f ic = W.verts[v].pos;
 					{
 						NkEmId hh = W.verts[v].hedge;
@@ -627,12 +627,12 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// INSET FACES (I) — face plus petite à l'intérieur + bande de raccord
+		// INSET FACES (I) : face plus petite à l'intérieur + bande de raccord
 		// ---------------------------------------------------------------------
 		// INDIVIDUAL : chaque face sélectionnée reçoit son propre contour intérieur
 		//   (rétréci par bissectrice de coin dans le plan de la face) ; la bande relie
 		//   les 4 côtés. Deux faces voisines gardent leur contour extérieur COMMUN
-		//   (maillage soudé) mais obtiennent des intérieurs séparés — exactement Blender.
+		//   (maillage soudé) mais obtiennent des intérieurs séparés : exactement Blender.
 		// REGION : la sélection est un bloc. Seules les arêtes de BORD de la région
 		//   (celles qui n'ont qu'UNE face sélectionnée) engendrent la bande ; les arêtes
 		//   intérieures restent partagées. Le déplacement d'un sommet de bord est la

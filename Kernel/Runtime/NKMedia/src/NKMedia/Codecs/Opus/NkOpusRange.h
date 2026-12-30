@@ -26,18 +26,18 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkOpusRangeDecoder {
-				const uint8 *buf = nullptr;
-				uint32 storage = 0;
-				uint32 offs = 0;
-				uint32 end_offs = 0;
-				uint32 end_window = 0;
-				int32 nend_bits = 0;
-				int32 nbits_total = 0;
-				uint32 val = 0;
-				uint32 rng = 0;
-				uint32 ext = 0;
-				int32 rem = 0;
-				int32 error = 0;
+				const uint8 *buf = nullptr; ///< Le tampon lu.
+				uint32 storage = 0; ///< Taille du tampon.
+				uint32 offs = 0; ///< Position de lecture depuis le début.
+				uint32 end_offs = 0; ///< Octets bruts lus depuis la fin.
+				uint32 end_window = 0; ///< Fenêtre des bits bruts lus depuis la fin.
+				int32 nend_bits = 0; ///< Bits disponibles dans cette fenêtre.
+				int32 nbits_total = 0; ///< Total des bits consommés.
+				uint32 val = 0; ///< Valeur courante du décodeur arithmétique.
+				uint32 rng = 0; ///< Taille de l'intervalle courant.
+				uint32 ext = 0; ///< Facteur d'échelle du dernier symbole décodé.
+				int32 rem = 0; ///< Dernier octet lu, pas encore consommé en entier.
+				int32 error = 0; ///< Non nul si une erreur de décodage est apparue.
 
 				/**
 				 * @fn Init
@@ -112,7 +112,7 @@ namespace nkentseu {
 				uint32 TellFrac() const; // bits consommés en 1/8 de bit (ec_tell_frac, BITRES=3)
 		};
 
-		// Encodeur entropique (range encoder) — pour les tests d'aller-retour.
+		// Encodeur entropique (range encoder) : pour les tests d'aller-retour.
 		/**
 		 * @struct NkOpusRangeEncoder
 		 * @brief Le codeur à plage (ec_enc), qui sert aux allers-retours de vérification.
@@ -120,18 +120,18 @@ namespace nkentseu {
 		 * @note error passe à -1 si le tampon est trop petit.
 		 */
 		struct NkOpusRangeEncoder {
-				uint8 *buf = nullptr;
-				uint32 storage = 0;
-				uint32 offs = 0;
-				uint32 end_offs = 0;
-				uint32 end_window = 0;
-				int32 nend_bits = 0;
-				int32 nbits_total = 0;
-				uint32 val = 0;
-				uint32 rng = 0;
-				uint32 ext = 0;
-				int32 rem = 0;
-				int32 error = 0;
+				uint8 *buf = nullptr; ///< Le tampon écrit.
+				uint32 storage = 0; ///< Taille du tampon.
+				uint32 offs = 0; ///< Position d'écriture depuis le début.
+				uint32 end_offs = 0; ///< Octets bruts écrits depuis la fin.
+				uint32 end_window = 0; ///< Fenêtre des bits bruts en attente.
+				int32 nend_bits = 0; ///< Bits occupés dans cette fenêtre.
+				int32 nbits_total = 0; ///< Total des bits écrits.
+				uint32 val = 0; ///< Borne basse de l'intervalle courant.
+				uint32 rng = 0; ///< Taille de l'intervalle courant.
+				uint32 ext = 0; ///< Nombre d'octets 0xFF en attente de propagation de retenue.
+				int32 rem = 0; ///< Octet en attente de retenue (-1 : aucun).
+				int32 error = 0; ///< Non nul si le tampon a débordé.
 
 				/**
 				 * @fn Init

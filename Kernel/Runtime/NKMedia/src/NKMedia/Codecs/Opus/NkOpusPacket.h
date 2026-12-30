@@ -30,11 +30,11 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkOpusBandwidth {
-			NK_OpusBandwidth_Nb,
-			NK_OpusBandwidth_Mb,
-			NK_OpusBandwidth_Wb,
-			NK_OpusBandwidth_Swb,
-			NK_OpusBandwidth_Fb
+			NK_OpusBandwidth_Nb, ///< Bande étroite (4 kHz).
+			NK_OpusBandwidth_Mb, ///< Bande moyenne (6 kHz).
+			NK_OpusBandwidth_Wb, ///< Large bande (8 kHz).
+			NK_OpusBandwidth_Swb, ///< Super large bande (12 kHz).
+			NK_OpusBandwidth_Fb ///< Pleine bande (20 kHz).
 		}; // 4/6/8/12/20 kHz
 
 		/**
@@ -43,8 +43,8 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkOpusFrame {
-				usize offset = 0; // position de la trame dans le paquet
-				usize size = 0;	  // taille (octets)
+				usize offset = 0; ///< position de la trame dans le paquet
+				usize size = 0;	  ///< taille (octets)
 		};
 
 		/**
@@ -54,13 +54,13 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkOpusPacketInfo {
-				int32 config = 0; // 0..31 (haut de l'octet TOC)
-				bool stereo = false;
-				NkOpusMode mode = NkOpusMode::NK_OpusMode_Celt_Only;
-				NkOpusBandwidth bandwidth = NkOpusBandwidth::NK_OpusBandwidth_Fb;
-				float32 frameSizeMs = 20.0f;
-				int32 frameCount = 0;
-				NkOpusFrame frames[48];
+				int32 config = 0; ///< 0..31 (haut de l'octet TOC)
+				bool stereo = false; ///< Vrai si le paquet est stéréo.
+				NkOpusMode mode = NkOpusMode::NK_OpusMode_Celt_Only; ///< Mode de codage (SILK, hybride ou CELT).
+				NkOpusBandwidth bandwidth = NkOpusBandwidth::NK_OpusBandwidth_Fb; ///< Largeur de bande audio.
+				float32 frameSizeMs = 20.0f; ///< Durée d'une trame, en millisecondes.
+				int32 frameCount = 0; ///< Nombre de trames du paquet.
+				NkOpusFrame frames[48]; ///< Les trames du paquet.
 		};
 
 		/**

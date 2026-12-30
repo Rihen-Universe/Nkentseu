@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // -----------------------------------------------------------------------------
-// @File    NkLiveLight.cpp — (21/12/2026) voir NkLiveLight.h
+// @File    NkLiveLight.cpp : (21/12/2026) voir NkLiveLight.h
 // -----------------------------------------------------------------------------
 #include "NKRenderer/Tools/Realistic/NkLiveLight.h"
 #include "NKRenderer/Core/NkLightLaw.h"

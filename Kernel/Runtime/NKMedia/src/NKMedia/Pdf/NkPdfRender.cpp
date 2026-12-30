@@ -175,7 +175,7 @@ namespace nkentseu {
 							}
 							if (c == '<' && mP + 1 < mB.Size() && mB[mP + 1] == '<') {
 								// Dictionnaire en ligne (BDC, gs...) : on le SAUTE, seul
-								// son operateur nous interesse a ce stade — MAIS on releve
+								// son operateur nous interesse a ce stade : MAIS on releve
 								// au vol son /MCID, qui rattache le texte qui suit a un
 								// noeud de l'arbre de structure.
 								const usize dictStart = mP;
@@ -503,7 +503,7 @@ namespace nkentseu {
 				mGs = GState();
 				mGs.ctm = base;
 
-				// Le contenu peut etre UN flux ou un TABLEAU de flux, a concatener —
+				// Le contenu peut etre UN flux ou un TABLEAU de flux, a concatener
 				// des generateurs coupent une page en plusieurs morceaux, et un
 				// operateur peut etre a cheval sur deux d'entre eux.
 				NkVector<uint8> content;
@@ -682,7 +682,7 @@ namespace nkentseu {
 					}
 
 					// Construction de trace : les points sont transformes ICI, une fois
-					// pour toutes, en pixels — le rastériseur ignore tout des matrices.
+					// pour toutes, en pixels : le rastériseur ignore tout des matrices.
 					if (OpIs(t, "m") && nNum >= 2) {
 						double X, Y;
 						mGs.ctm.Apply(num[0], num[1], &X, &Y);
@@ -1095,7 +1095,7 @@ namespace nkentseu {
 										// est releve ICI, sur la police effectivement
 										// interrogee, au moment ou elle echoue. Les codes
 										// accumules viennent tous de la MEME police que la
-										// table affichee — c'est ce qui manquait au relevé
+										// table affichee : c'est ce qui manquait au relevé
 										// firstCodes/LastFont, qui comparait deux polices
 										// potentiellement differentes.
 										if (it.text.Size() == 0 && f->HasToUnicode() && mStats.nProbeCodes < 6 &&
@@ -1226,7 +1226,7 @@ namespace nkentseu {
 				const int32 ptype = static_cast<int32>(doc.Num(doc.DictGet(pat, "PatternType"), 0.0));
 
 				// La matrice du motif s'applique par rapport a l'espace du MOTIF, qui
-				// est celui de la page — pas la matrice courante. C'est le piege
+				// est celui de la page : pas la matrice courante. C'est le piege
 				// classique : utiliser mGs.ctm ferait deriver le motif avec le contenu.
 				NkPdfMat pm = mBaseCtm;
 				const NkPdfVal mtx = doc.DictGet(pat, "Matrix");
@@ -1319,7 +1319,7 @@ namespace nkentseu {
 				NkPdfPath savedPath = mPath;
 
 				// /BBox : chaque cellule est DECOUPEE par sa propre boite. L'oublier
-				// laisse le contenu d'une cellule deborder sur ses voisines — defaut
+				// laisse le contenu d'une cellule deborder sur ses voisines : defaut
 				// visible immediatement, sous forme de blocs qui se chevauchent.
 				double bb[4] = {0, 0, xs, ys};
 				const NkPdfVal bbv = doc.DictGet(pat, "BBox");
@@ -1403,7 +1403,7 @@ namespace nkentseu {
 						mGs.ctm = NkPdfMat::Mul(m, mGs.ctm);
 					}
 					// /BBox : un formulaire est DECOUPE par sa boite (§8.10.2). Sans ce
-					// decoupage, son contenu deborde de la zone prevue — defaut visible
+					// decoupage, son contenu deborde de la zone prevue : defaut visible
 					// immediatement sous forme de blocs qui empietent sur le reste de la
 					// page. La boite est exprimee dans l'espace du formulaire, donc
 					// APRES application de sa /Matrix.
@@ -1455,7 +1455,7 @@ namespace nkentseu {
 				// Le filtre d'image (DCT/JPX/CCITT/JBIG2) n'est PAS decode par
 				// DecodeStream : il rend les octets tels quels. On ne gere ici que le
 				// cas brut ; le JPEG demanderait de brancher le codec NKImage, ce qui
-				// suppose une image en memoire — signale plutot que rendu faux.
+				// suppose une image en memoire : signale plutot que rendu faux.
 				const NkPdfVal filt = doc.DictGet(img, "Filter");
 				bool raw = filt.IsNull();
 				if (filt.kind == NK_PdfKind_Name)
@@ -1471,7 +1471,7 @@ namespace nkentseu {
 					}
 				}
 				// JPEG : 24 % du corpus, et un document SCANNE est une page entiere
-				// en JPEG — sans lui, ces pages sortent BLANCHES. On delegue au codec
+				// en JPEG : sans lui, ces pages sortent BLANCHES. On delegue au codec
 				// de NKImage, qui sait decoder depuis la memoire. Le resultat est
 				// normalise en RGBA (4 canaux) pour n'avoir qu'un seul chemin ensuite.
 				NkImage decoded;
@@ -1504,8 +1504,8 @@ namespace nkentseu {
 					comps = 1;
 				// ── Espace de couleurs INDEXE ──
 				// [/Indexed base hival palette] : chaque echantillon est un INDEX dans
-				// une palette, pas une intensite. Le traiter en niveaux de gris — ce
-				// que faisait la version precedente — transforme un logo en bouillie,
+				// une palette, pas une intensite. Le traiter en niveaux de gris : ce
+				// que faisait la version precedente : transforme un logo en bouillie,
 				// puisqu'on affiche des numeros de couleur comme s'ils etaient des
 				// luminosites.
 				NkVector<uint8> palette; // RVB, 3 octets par entree

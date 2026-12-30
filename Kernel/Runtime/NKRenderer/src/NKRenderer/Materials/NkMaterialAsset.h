@@ -50,10 +50,10 @@ namespace nkentseu {
 	namespace renderer {
 
 		// =====================================================================
-		// NkMaterialTextureRef — Reference vers une texture asset
+		// NkMaterialTextureRef : Reference vers une texture asset
 		// =====================================================================
 		// Le slot identifie le binding fonctionnel ("albedo", "normal", "orm",
-		// "emissive", "matcap", "shadow_ramp", etc.) — interprete par le
+		// "emissive", "matcap", "shadow_ramp", etc.) : interprete par le
 		// NkMaterialSystem::BindInstance() qui mappe slot -> binding GPU.
 		//
 		// assetId : reference forte vers une Texture2D .nkasset.
@@ -98,7 +98,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// NkMaterialAsset — Payload .nkasset pour un materiau
+		// NkMaterialAsset : Payload .nkasset pour un materiau
 		// =====================================================================
 		// Sérialise l'ensemble des informations necessaires pour reconstruire
 		// un NkMaterialInstance equivalent a celui qu'on aurait cree en code
@@ -123,26 +123,26 @@ namespace nkentseu {
 				bool doubleSided = false;
 
 				// ── Parametres UBO selon type ─────────────────────────────────────
-				// Le type material determine lequel des deux est utilise :
-				//   - PBR/Skin/Hair/Glass/Cloth/CarPaint/Foliage/Water/Terrain
-				//     -> NkPBRParams (albedo, metallic, roughness, ao, ...)
-				//   - Toon/ToonInk/Anime/Watercolor/Sketch
-				//     -> NkToonParams (albedoColor, shadowColor, outlineWidth, ...)
-				//   - Unlit/Debug : utilise pbr.albedo seulement.
+				/// @brief Le type material determine lequel des deux est utilise :
+				///   - PBR/Skin/Hair/Glass/Cloth/CarPaint/Foliage/Water/Terrain
+				///     -> NkPBRParams (albedo, metallic, roughness, ao, ...)
+				///   - Toon/ToonInk/Anime/Watercolor/Sketch
+				///     -> NkToonParams (albedoColor, shadowColor, outlineWidth, ...)
+				///   - Unlit/Debug : utilise pbr.albedo seulement.
 				NkPBRParams pbr;
 				NkToonParams toon;
 
 				// ── Textures liees ────────────────────────────────────────────────
-				// Resolution differee : au Load() on garde les NkAssetId ; au bind
-				// pour rendu, le NkMaterialLibrary les resout en NkTexHandle via
-				// NkTextureLibrary (qui peut charger depuis disque a la demande).
+				/// @brief Resolution differee : au Load() on garde les NkAssetId ; au bind
+				/// pour rendu, le NkMaterialLibrary les resout en NkTexHandle via
+				/// NkTextureLibrary (qui peut charger depuis disque a la demande).
 				NkVector<NkMaterialTextureRef> textures;
 
 				// ── Shader custom (si type == NK_CUSTOM) ──────────────────────────
-				// customShaderAssetId : si valide, le shader vient d'un .nkasset
-				//                       (chargement central via NkAssetRegistry).
-				// customShaderDir : chemin direct (Resources/Shaders/<dir>/) en
-				//                   fallback. Convention NkShaderLibrary actuelle.
+				/// @brief customShaderAssetId : si valide, le shader vient d'un .nkasset
+				///                       (chargement central via NkAssetRegistry).
+				/// customShaderDir : chemin direct (Resources/Shaders/<dir>/) en
+				///                   fallback. Convention NkShaderLibrary actuelle.
 				NkAssetId customShaderAssetId;
 				NkString customShaderDir;
 

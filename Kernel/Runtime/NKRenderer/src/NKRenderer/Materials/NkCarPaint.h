@@ -31,9 +31,9 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// inclinaison des paillettes par unite de quantite (par axe)
+		/// @brief inclinaison des paillettes par unite de quantite (par axe)
 		constexpr float32 kNkCpTilt = 0.6f;
-		/// paillettes par metre a densite 0, et le rapport de densite 0 -> 1
+		/// @brief paillettes par metre a densite 0, et le rapport de densite 0 -> 1
 		constexpr float32 kNkCpDensityMin = 40.f;
 		constexpr float32 kNkCpDensityRatio = 50.f;
 

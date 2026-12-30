@@ -5,7 +5,7 @@
  * @details NKRenderer v5.0  (Streaming/)
  *
  *          Streaming de ressources GPU (textures, meshes) pour les mondes ouverts.
- *          V1 REELLE (2026-07-13) — plus un simulateur :
+ *          V1 REELLE (2026-07-13) : plus un simulateur :
  *            • VRAIES E/S : disque + decodage CPU (NkImage / loaders mesh from-scratch)
  *              sur un THREAD WORKER dedie ; l'upload GPU se fait sur le thread de rendu
  *              au Update() (contrainte contexte GL + pattern NKRHI).
@@ -14,7 +14,7 @@
  *            • Priorite par DISTANCE camera (fournie par Request), file triee.
  *            • Mode synchrone (cfg.async=false) pour le debug/les tests.
  *            • PAS ENCORE en v1 : mip streaming progressif (residentMip/targetMip
- *              reserves), LOD meshes, ecriture differee — cf. ROADMAP.
+ *              reserves), LOD meshes, ecriture differee : cf. ROADMAP.
  *
  *          Usage :
  *            sys.Init(device, texLib, meshSys, cfg);
@@ -56,34 +56,34 @@ namespace nkentseu {
 		// Configuration du streaming
 		// =========================================================================
 		struct NkStreamingConfig {
-				uint64 budgetBytes = 512ULL * 1024 * 1024; // 512 MiB VRAM
-				uint32 maxJobsPerFrame = 4;				   // uploads GPU par frame
-				uint32 mipBias = 0;						   // reserve (mip streaming futur)
-				float32 distanceMult = 1.f;				   // scale sur les distances de streaming
-				float32 streamInDist = 300.f;			   // distance au-dela de laquelle on streame
-				float32 streamOutDist = 400.f;			   // distance d'eviction
-				// V2 mip streaming PROGRESSIF : une version basse resolution
-				// (lowResMax px sur le grand cote) est uploadee EN PREMIER
-				// (quasi instantane -> texture floue), puis la pleine resolution
-				// remplace quand la camera est a moins de refineDistMult *
-				// streamInDist. GetTexture() retourne toujours le meilleur
-				// disponible ; surveiller le handle pour re-binder au raffinement.
+				uint64 budgetBytes = 512ULL * 1024 * 1024; ///< 512 MiB VRAM
+				uint32 maxJobsPerFrame = 4;				   ///< uploads GPU par frame
+				uint32 mipBias = 0;						   ///< reserve (mip streaming futur)
+				float32 distanceMult = 1.f;				   ///< scale sur les distances de streaming
+				float32 streamInDist = 300.f;			   ///< distance au-dela de laquelle on streame
+				float32 streamOutDist = 400.f;			   ///< distance d'eviction
+				/// @brief V2 mip streaming PROGRESSIF : une version basse resolution
+				/// (lowResMax px sur le grand cote) est uploadee EN PREMIER
+				/// (quasi instantane -> texture floue), puis la pleine resolution
+				/// remplace quand la camera est a moins de refineDistMult *
+				/// streamInDist. GetTexture() retourne toujours le meilleur
+				/// disponible ; surveiller le handle pour re-binder au raffinement.
 				bool enableMipStreaming = true;
-				uint32 lowResMax = 128;		   // grand cote de la version floue
-				float32 refineDistMult = 0.6f; // refineDist = streamInDist * mult
+				uint32 lowResMax = 128;		   ///< grand cote de la version floue
+				float32 refineDistMult = 0.6f; ///< refineDist = streamInDist * mult
 				bool enableMeshStreaming = true;
-				bool async = true; // false = tout synchrone (debug/tests)
+				bool async = true; ///< false = tout synchrone (debug/tests)
 		};
 
 		// =========================================================================
 		// Etat d'une ressource streamee
 		// =========================================================================
 		enum class NkStreamState : uint8 {
-			NK_StreamState_Unloaded = 0, // pas en memoire GPU
-			NK_StreamState_Pending = 1,	 // dans la file de chargement
-			NK_StreamState_Loading = 2,	 // job async en cours (disque + decode CPU)
-			NK_StreamState_Resident = 3, // en memoire GPU, pret a l'emploi
-			NK_StreamState_Evicting = 4, // en cours d'eviction
+			NK_StreamState_Unloaded = 0, ///< pas en memoire GPU
+			NK_StreamState_Pending = 1,	 ///< dans la file de chargement
+			NK_StreamState_Loading = 2,	 ///< job async en cours (disque + decode CPU)
+			NK_StreamState_Resident = 3, ///< en memoire GPU, pret a l'emploi
+			NK_StreamState_Evicting = 4, ///< en cours d'eviction
 		};
 
 		// =========================================================================
@@ -91,18 +91,18 @@ namespace nkentseu {
 		// =========================================================================
 		struct NkStreamEntry {
 				uint64 id = 0;
-				NkString sourcePath; // chemin disque
+				NkString sourcePath; ///< chemin disque
 				NkStreamState state = NkStreamState::NK_StreamState_Unloaded;
-				float32 priority = 0.f;	 // calcule depuis la distance (Request)
-				float32 dist = 1e9f;	 // derniere distance camera connue
-				float32 lastUsed = 0.f;	 // age en secondes (LRU)
-				uint64 sizeBytes = 0;	 // estimation avant load, REEL apres
-				bool isMesh = false;	 // texture sinon
-				uint32 residentMip = 0;	 // 0 = pleine resolution, 1 = basse (floue)
-				uint32 targetMip = 0;	 // vise selon la distance (0 pres, 1 loin)
-				NkTexHandle tex;		 // handle REEL une fois resident (texture)
-				NkMeshHandle mesh;		 // handle REEL une fois resident (mesh)
-				bool loadFailed = false; // vrai si la derniere tentative a echoue
+				float32 priority = 0.f;	 ///< calcule depuis la distance (Request)
+				float32 dist = 1e9f;	 ///< derniere distance camera connue
+				float32 lastUsed = 0.f;	 ///< age en secondes (LRU)
+				uint64 sizeBytes = 0;	 ///< estimation avant load, REEL apres
+				bool isMesh = false;	 ///< texture sinon
+				uint32 residentMip = 0;	 ///< 0 = pleine resolution, 1 = basse (floue)
+				uint32 targetMip = 0;	 ///< vise selon la distance (0 pres, 1 loin)
+				NkTexHandle tex;		 ///< handle REEL une fois resident (texture)
+				NkMeshHandle mesh;		 ///< handle REEL une fois resident (mesh)
+				bool loadFailed = false; ///< vrai si la derniere tentative a echoue
 				// V2 mip streaming : version basse resolution GARDEE en RAM
 				// (quelques dizaines de Ko) -> la RETROGRADATION loin est
 				// instantanee ; la remontee en pleine res re-decode (worker).
@@ -117,8 +117,8 @@ namespace nkentseu {
 				// plus. La propriete des pixels appartient donc au systeme
 				// (destruction automatique du NkImage du slot), pas a un
 				// pointeur nu : il n'y a plus rien a liberer a la main.
-				int32 lowSlot = -1;			 // -1 = aucune basse res gardee
-				bool refineInFlight = false; // re-decode pleine res en cours
+				int32 lowSlot = -1;			 ///< -1 = aucune basse res gardee
+				bool refineInFlight = false; ///< re-decode pleine res en cours
 		};
 
 		// =========================================================================
@@ -152,12 +152,12 @@ namespace nkentseu {
 				void SetCameraPosition(NkVec3f pos);
 				void Update(float32 deltaTimeSec);
 
-				// Callbacks
+				/// @brief Callbacks
 				void SetStateCallback(NkStreamCallback cb);
 
-				// Config ajustable au RUNTIME (ex. curseur de qualite / debug) :
-				// distances de stream-in/out, budget, jobs par frame. Prise en
-				// compte au prochain Update.
+				/// @brief Config ajustable au RUNTIME (ex. curseur de qualite / debug) :
+				/// distances de stream-in/out, budget, jobs par frame. Prise en
+				/// compte au prochain Update.
 				NkStreamingConfig &GetConfig() {
 					return mCfg;
 				}
@@ -170,7 +170,7 @@ namespace nkentseu {
 				NkStreamState GetState(uint64 id) const;
 				bool IsResident(uint64 id) const;
 
-				// Handles REELS (invalides tant que non resident).
+				/// @brief Handles REELS (invalides tant que non resident).
 				NkTexHandle GetTexture(uint64 id) const;
 				NkMeshHandle GetMesh(uint64 id) const;
 
@@ -184,7 +184,7 @@ namespace nkentseu {
 
 				float32 GetUsageRatio() const;
 
-				// Stats
+				/// @brief Stats
 				uint32 GetPendingCount() const;
 				uint32 GetLoadingCount() const;
 				uint32 GetResidentCount() const;
@@ -238,11 +238,11 @@ namespace nkentseu {
 				// ── Basse resolution CPU gardee en RAM (mip streaming) ───────────
 				// Pool de slots : l'entry ne porte qu'un indice (cf. le
 				// commentaire de NkStreamEntry::lowSlot). Les NkImage sont
-				// POSSEDEES par ce vecteur et se detruisent avec lui — plus rien
+				// POSSEDEES par ce vecteur et se detruisent avec lui : plus rien
 				// a liberer a la main, plus de Free().
 				// ⚠ THREAD : uniquement depuis le thread de rendu (FinalizeLoad /
 				// TickRefines / Evict / Unregister / Shutdown). Le worker n'y
-				// touche JAMAIS — il ne connait que mJobsIn / mResults.
+				// touche JAMAIS : il ne connait que mJobsIn / mResults.
 				NkVector<NkImage> mLowPayloads;
 				NkVector<int32> mFreeLowSlots; // slots vides recyclables
 
@@ -263,7 +263,7 @@ namespace nkentseu {
 				void FreePayload(LoadResult &r);
 
 				// ── Basse res CPU : propriete par valeur, adressee par slot ──────
-				// (thread de rendu uniquement — voir mLowPayloads)
+				// (thread de rendu uniquement : voir mLowPayloads)
 				int32 AcquireLowSlot();										// slot libre (recycle ou neuf)
 				void StoreLowPayload(NkStreamEntry &e, NkImage &&img);		// MOVE vers le slot
 				void ReleaseLowPayload(NkStreamEntry &e);					// vide le slot et le recycle

@@ -39,32 +39,32 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// =====================================================================
-		// NkTextureAsset — Payload .nkasset pour une texture 2D
-		// =====================================================================
+		/**
+		 * @brief Payload .nkasset pour une texture 2D
+		 */
 		struct NkTextureAsset : public NkISerializable {
-				// Source : chemin disque relatif au CWD (typique Resources/...)
-				// Le loader read ce fichier via NkImage::Load() qui auto-detecte.
+				/// @brief Source : chemin disque relatif au CWD (typique Resources/...)
+				/// Le loader read ce fichier via NkImage::Load() qui auto-detecte.
 				NkString sourceFilePath;
 
-				// Format GPU cible. NK_GPUFormat_RGBA8_Unorm pour albedo/normal/orm classiques,
-				// NK_GPUFormat_RGBA16_Float pour HDR/specular/emission, NK_BC* compressé pour
-				// optimisation (compression a faire lors de l'import si supporte).
+				/// @brief Format GPU cible. NK_GPUFormat_RGBA8_Unorm pour albedo/normal/orm classiques,
+				/// NK_GPUFormat_RGBA16_Float pour HDR/specular/emission, NK_BC* compressé pour
+				/// optimisation (compression a faire lors de l'import si supporte).
 				NkGPUFormat targetFormat = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 
-				// Generation auto des mipmaps (recommande pour samplers minLOD).
+				/// @brief Generation auto des mipmaps (recommande pour samplers minLOD).
 				bool generateMips = true;
 
-				// Espace colorimetrique sRGB : true pour albedo, false pour normal/data.
+				/// @brief Espace colorimetrique sRGB : true pour albedo, false pour normal/data.
 				bool sRGB = true;
 
-				// Sampler par defaut : LinearRepeat / Aniso16 / Clamp.
-				// 0=Linear, 1=Nearest, 2=Anisotropic16, 3=ClampLinear
+				/// @brief Sampler par defaut : LinearRepeat / Aniso16 / Clamp.
+				/// 0=Linear, 1=Nearest, 2=Anisotropic16, 3=ClampLinear
 				int32 samplerPreset = 0;
 
-				// Mode alpha : 0=Opaque, 1=AlphaBlend, 2=AlphaTest (cutoff)
+				/// @brief Mode alpha : 0=Opaque, 1=AlphaBlend, 2=AlphaTest (cutoff)
 				int32 alphaMode = 0;
-				float32 alphaCutoff = 0.5f; // si alphaMode == 2
+				float32 alphaCutoff = 0.5f; ///< si alphaMode == 2
 
 				[[nodiscard]] const char *GetTypeName() const noexcept override {
 					return "NkTextureAsset";
@@ -95,49 +95,50 @@ namespace nkentseu {
 				}
 		};
 
-		// =====================================================================
-		// NkTextureAssetIO — Helpers Save / Load .nkasset Texture2D
-		// =====================================================================
-		// Approche minimaliste sans creer un sous-systeme dedie : free functions
-		// qui orchestrent NkAssetIO + NkTextureLibrary. Une integration plus
-		// poussee (cache ref-counted comme NkMaterialLibrary, hot-reload native
-		// events) viendra en Phase H v1.
+		/**
+		 * @brief Helpers Save / Load .nkasset Texture2D
+		 *
+		 * Approche minimaliste sans creer un sous-systeme dedie : free functions
+		 * qui orchestrent NkAssetIO + NkTextureLibrary. Une integration plus
+		 * poussee (cache ref-counted comme NkMaterialLibrary, hot-reload native
+		 * events) viendra en Phase H v1.
+		 */
 		class NkTextureAssetIO {
 			public:
-				// Save un NkTextureAsset comme .nkasset. AssetId derive du
-				// chemin logique pour stabilite cross-session.
+				/// @brief Save un NkTextureAsset comme .nkasset. AssetId derive du
+				/// chemin logique pour stabilite cross-session.
 				static bool Save(const NkTextureAsset &asset, const NkString &outDiskPath,
 								 const NkString &logicalPath, // ex "/Textures/Wood"
 								 NkAssetId *outId = nullptr) noexcept;
 
-				// Load un .nkasset Texture2D : lit metadata + payload, parse
-				// NkTextureAsset, charge l'image via NkTextureLibrary::Load
-				// (chemin source). Retourne le NkTexHandle. Echec -> {}.
+				/// @brief Load un .nkasset Texture2D : lit metadata + payload, parse
+				/// NkTextureAsset, charge l'image via NkTextureLibrary::Load
+				/// (chemin source). Retourne le NkTexHandle. Echec -> {}.
 				static NkTexHandle Load(const NkString &diskPath, NkTextureLibrary *texLib) noexcept;
 
-				// Variante : load par AssetId via NkAssetRegistry.
+				/// @brief Variante : load par AssetId via NkAssetRegistry.
 				static NkTexHandle LoadById(const NkAssetId &id, NkTextureLibrary *texLib) noexcept;
 
 				// ── ACTIF CUIT ───────────────────────────────────────────────
-				// Ecrit un `.nktex` dont le payload est une texture DEJA CUITE
-				// (pixels au format du GPU, mipmaps precalculees) — le produit du
-				// four. `sourceFilePath` n'est garde que pour proposer une
-				// recuisson si l'original change ; le chargement ne le lit pas.
+				/// @brief Ecrit un `.nktex` dont le payload est une texture DEJA CUITE
+				/// (pixels au format du GPU, mipmaps precalculees) : le produit du
+				/// four. `sourceFilePath` n'est garde que pour proposer une
+				/// recuisson si l'original change ; le chargement ne le lit pas.
 				static bool SaveBaked(const nk_uint8 *payload, nk_size payloadSize, const NkString &outDiskPath,
 									  const NkString &logicalPath, const NkString &sourceFilePath = NkString(),
 									  NkAssetId *outId = nullptr) noexcept;
 
-				// Charge un actif CUIT et le televerse SANS AUCUN DECODAGE.
-				// Rend un handle nul si le fichier n'existe pas ou si son payload
-				// n'est pas une texture cuite — c'est a l'appelant de retomber sur
-				// le codec (`Load` le fait, et le DIT une fois).
+				/// @brief Charge un actif CUIT et le televerse SANS AUCUN DECODAGE.
+				/// Rend un handle nul si le fichier n'existe pas ou si son payload
+				/// n'est pas une texture cuite : c'est a l'appelant de retomber sur
+				/// le codec (`Load` le fait, et le DIT une fois).
 				static NkTexHandle LoadBaked(const NkString &diskPath, NkTextureLibrary *texLib,
 											 const NkLoadOptions *opts = nullptr) noexcept;
 
-				// Combien de fois le message de repli a ete EMIS depuis le debut du
-				// processus. Il doit valoir 1 quel que soit le nombre de textures
-				// non cuites : « dit une fois » n'est verifiable que si le compte
-				// est lisible — un message dans un journal ne prouve rien a un banc.
+				/// @brief Combien de fois le message de repli a ete EMIS depuis le debut du
+				/// processus. Il doit valoir 1 quel que soit le nombre de textures
+				/// non cuites : « dit une fois » n'est verifiable que si le compte
+				/// est lisible : un message dans un journal ne prouve rien a un banc.
 				[[nodiscard]] static nk_uint32 ReportedFallbackCount() noexcept;
 		};
 

@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -391,12 +391,12 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// STACK DE MODIFICATEURS — Mirror / Array / Subsurf (non-destructif)
+		// STACK DE MODIFICATEURS : Mirror / Array / Subsurf (non-destructif)
 		// =====================================================================
 		// ── OUTILS COMMUNS AUX MODIFICATEURS ────────────────────────────────────
 		// Un modificateur travaille sur le maillage ENTIER. Ceux qui reutilisent une
 		// operation d'edition (qui, elle, agit sur la SELECTION) doivent donc tout
-		// selectionner puis restaurer — sans quoi le resultat dependrait de ce que
+		// selectionner puis restaurer : sans quoi le resultat dependrait de ce que
 		// l'utilisateur avait clique avant, ce qui n'aurait aucun sens pour une pile
 		// non destructive rejouee a chaque frame.
 		static NkVector<uint8> NkEmSaveSel(const NkEditMesh &m) {
@@ -418,7 +418,7 @@ namespace nkentseu {
 
 		// SOLIDIFIER : construit une SECONDE coque decalee le long des normales, et
 		// (option) referme le BORD entre les deux. Sans la bordure, une surface
-		// ouverte donnerait deux nappes separees — visuellement une epaisseur, mais un
+		// ouverte donnerait deux nappes separees : visuellement une epaisseur, mais un
 		// maillage non ferme, ce qui casse tout ce qui suit (booleen, impression 3D).
 		static void NkEmModSolidify(NkEditMesh &m, const NkMeshModifier &p) {
 			NkVector<NkVertex3D> pv;
@@ -513,7 +513,7 @@ namespace nkentseu {
 						// ⚠ AUCUN COMPTEUR DE PERTE N'EST EXPOSE ICI, et c'est deliberé : les
 						// deux voisines portent le meme materiau PAR CONSTRUCTION, donc la perte
 						// ne peut que valoir zero. Un compteur qui ne peut pas etre non nul
-						// n'atteste rien — on ecrit la raison plutot qu'un zero rassurant.
+						// n'atteste rien : on ecrit la raison plutot qu'un zero rassurant.
 						{
 							const NkEditMesh::FaceAttrib at = attrDe(f);
 							const uint16 mats[2] = {at.material, at.material};
@@ -563,7 +563,7 @@ namespace nkentseu {
 					keep = (f < keepN);
 				} else {
 					// MASK : une face est retenue si TOUS ses sommets sont selectionnes
-					// — meme convention que le remplissage orange de l'editeur, pour que
+					// meme convention que le remplissage orange de l'editeur, pour que
 					// ce qu'on voit selectionne soit exactement ce qui reste.
 					keep = true;
 					for (uint32 k = fs[f]; k < fs[f + 1]; ++k)
@@ -596,7 +596,7 @@ namespace nkentseu {
 		}
 
 		// DEFORMATIONS PURES : Cast / SimpleDeform / Smooth / Wave. Elles ne touchent
-		// QUE les positions — la topologie est intacte, donc pas de reconstruction.
+		// QUE les positions : la topologie est intacte, donc pas de reconstruction.
 		static void NkEmModDeform(NkEditMesh &m, const NkMeshModifier &p) {
 			const uint32 vc = m.VertCount();
 			if (vc == 0)
@@ -785,13 +785,13 @@ namespace nkentseu {
 
 		// OMBRAGE PAR ANGLE (« Auto Smooth ») : une face est LISSE si toutes ses
 		// aretes partagees font un angle diedre inferieur au seuil. Au-dela, l'arete
-		// doit rester franche — c'est ce qui distingue un cylindre (cotes lisses,
+		// doit rester franche : c'est ce qui distingue un cylindre (cotes lisses,
 		// couvercles francs) d'une capsule.
 		static void NkEmModAutoSmooth(NkEditMesh &m, const NkMeshModifier &p) {
 			const float32 cosLim = cosf(p.autoSmoothAngle * 3.14159265f / 180.f);
 			// On passe par le CYCLE RADIAL (BMesh etape 2) et non par GetUniqueEdges +
 			// EdgeFaces(a, b, ...). Mesure du defaut de la premiere version : sur un
-			// cube, toutes les faces ressortaient LISSES quel que soit le seuil — la
+			// cube, toutes les faces ressortaient LISSES quel que soit le seuil : la
 			// recherche par paire de sommets ne retrouvait pas les deux faces (sommets
 			// dupliques par face), donc aucune arete n'etait jamais jugee vive et le
 			// reglage n'avait aucun effet. Le cycle radial, lui, PORTE les faces.
@@ -828,7 +828,7 @@ namespace nkentseu {
 			// Chacun traite le maillage ENTIER : un modificateur n'a pas de notion de
 			// selection utilisateur (sauf Mask, dont c'est justement l'objet). Ceux
 			// qui reutilisent une operation d'edition selectionnent donc TOUT d'abord,
-			// puis restaurent — sinon le resultat dependrait de ce que l'utilisateur
+			// puis restaurent : sinon le resultat dependrait de ce que l'utilisateur
 			// avait clique avant d'ajouter le modificateur, ce qui serait imprevisible.
 			switch (type) {
 				case NkModifierType::NK_ModifierType_Triangulate: {
@@ -838,7 +838,7 @@ namespace nkentseu {
 					m.Triangulate(tv, ti, tf);
 					// minVerts : les faces plus PETITES sont laissees telles quelles.
 					// Sans ce garde, « trianguler » a partir de 5 cotes decouperait
-					// quand meme les quads — le reglage n'aurait aucun effet.
+					// quand meme les quads : le reglage n'aurait aucun effet.
 					if (triangulateMinVerts > 3) {
 						NkVector<NkVertex3D> pv;
 						NkVector<uint32> fs, fv;
@@ -972,12 +972,12 @@ namespace nkentseu {
 			if (type == NkModifierType::NK_ModifierType_Subsurf) {
 				const int32 lv = (subsurfLevels < 1) ? 1 : subsurfLevels;
 				if (!subsurfSimple) {
-					// CATMULL-CLARK : le vrai lissage. C'etait la lacune — le
+					// CATMULL-CLARK : le vrai lissage. C'etait la lacune, le
 					// modificateur appelait SubdivideSelectedFaces, une subdivision
 					// LINEAIRE : elle densifie le maillage sans DEPLACER un seul sommet,
 					// donc un cube subdivise restait un cube. Ce n'est pas le
 					// modificateur « Subdivision Surface » de Blender, c'est son mode
-					// « Simple » — desormais accessible par subsurfSimple.
+					// « Simple » : desormais accessible par subsurfSimple.
 					m.SubdivideCatmullClark(lv);
 					return;
 				}

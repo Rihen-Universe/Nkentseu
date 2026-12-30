@@ -80,7 +80,7 @@ namespace nkentseu {
 				// Signature : toleree dans les 1024 premiers octets. Certains
 				// generateurs prefixent le fichier (le decalage devient alors l'origine
 				// des offsets de l'index, mais en pratique les lecteurs reels se
-				// contentent du repli par balayage — c'est ce qu'on fait aussi).
+				// contentent du repli par balayage : c'est ce qu'on fait aussi).
 				bool sig = false;
 				for (usize i = 0; i < 1024 && i + 5 <= mBuf.Size(); ++i)
 					if (KwAt(mBuf, i, "%PDF-")) {
@@ -197,7 +197,7 @@ namespace nkentseu {
 				// Anti-cycle : refuser de REVISITER un offset, pas borner la
 				// profondeur. Une borne courte (32) rejetait un vrai document :
 				// un livre retouche sous Acrobat portait 53 mises a jour
-				// incrementales, donc 53 maillons /Prev — et le corps d'origine
+				// incrementales, donc 53 maillons /Prev : et le corps d'origine
 				// (catalogue, pages) est au BOUT de la chaine : le tronquer rend
 				// « 0 page » sans un mot. La profondeur ne reste qu'en garde-fou
 				// large contre un fichier forge.
@@ -227,7 +227,7 @@ namespace nkentseu {
 						if (mTrailer < 0)
 							mTrailer = t;
 						if (t >= 0) {
-							// /XRefStm : index hybride (table + flux) — les objets
+							// /XRefStm : index hybride (table + flux), les objets
 							// compresses ne sont QUE dans le flux.
 							const NkPdfVal hyb = DictGet(mVals[static_cast<usize>(t)], "XRefStm");
 							if (hyb.IsNum())
@@ -691,14 +691,14 @@ namespace nkentseu {
 			// ── LZWDecode (§7.4.4) ──
 			//
 			// AJOUTE PAR MESURE, pas par completude. Le sondage du 13/08/2026 en
-			// trouve 5 sur 258 documents — et ces cinq sont TOUS illisibles. La
+			// trouve 5 sur 258 documents : et ces cinq sont TOUS illisibles. La
 			// causalite a ete verifiee et non supposee : le LZW y porte sur les flux
 			// de CONTENU DE PAGE (7 occurrences sur 10 dans Gdmphys1.pdf, 4 sur 4
 			// dans phys_model.pdf), pas seulement sur des images. Sans ce filtre,
 			// ces pages ne sont jamais decodees et le document rend zero caractere.
 			//
 			// Variante TIFF de LZW : codes de largeur VARIABLE 9 -> 12 bits, lus en
-			// gros-boutiste (contrairement au LZW de GIF, qui lit a l'envers — les
+			// gros-boutiste (contrairement au LZW de GIF, qui lit a l'envers : les
 			// confondre rend du bruit des le troisieme code).
 			//   256 = remise a zero du dictionnaire · 257 = fin de donnees
 			//   258+ = entrees apprises
@@ -707,7 +707,7 @@ namespace nkentseu {
 					return false;
 
 				// Dictionnaire : chaque entree est (prefixe, dernier octet). On ne
-				// stocke pas les chaines completes — 4096 chaines pouvant faire
+				// stocke pas les chaines completes : 4096 chaines pouvant faire
 				// 4096 octets chacune couteraient 16 Mo pour rien.
 				static const int32 kMax = 4096;
 				NkVector<int32> prefix;
@@ -999,7 +999,7 @@ namespace nkentseu {
 				mRoot = rootIdx;
 				if (mPages.Empty()) {
 					// Dernier recours : tout objet /Type /Page. L'ordre suit alors les
-					// numeros d'objet, ce qui n'est pas garanti — mieux que rien.
+					// numeros d'objet, ce qui n'est pas garanti : mieux que rien.
 					for (usize n = 1; n < mXref.Size(); ++n) {
 						const int32 idx = LoadObject(static_cast<int32>(n));
 						if (idx < 0)

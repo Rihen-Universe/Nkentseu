@@ -8,7 +8,7 @@
  *            Une lumiere eclaire mais ne se voit pas : sans marqueur a l'ecran, elle n'est
  *            ni cliquable, ni deplacable, ni orientable. On ne peut regler que ce qu'on
  *            voit. Ce module dessine, pour chaque type, un widget qui montre les
- *            parametres REELS de la lumiere — pas une icone decorative :
+ *            parametres REELS de la lumiere : pas une icone decorative :
  *
  *              POINT         petite sphere pleine + cercle en pointilles au rayon `range`
  *              DIRECTIONNEL  disque + rayons PARALLELES dans la direction (un soleil n'a
@@ -51,24 +51,24 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// Ce qu'une poignee d'echelle signifie pour un type de lumiere donne.
-		// Sert a l'editeur pour n'exposer que les manipulations qui ont un effet.
+		/// @brief Ce qu'une poignee d'echelle signifie pour un type de lumiere donne.
+		/// Sert a l'editeur pour n'exposer que les manipulations qui ont un effet.
 		enum class NkLightScaleMeaning : uint8 {
-			NK_LightScaleMeaning_None = 0,	 // aucune (directionnelle)
-			NK_LightScaleMeaning_Range,		 // portee (ponctuelle, spot)
-			NK_LightScaleMeaning_Dimensions, // largeur/hauteur (area)
+			NK_LightScaleMeaning_None = 0,	 ///< aucune (directionnelle)
+			NK_LightScaleMeaning_Range,		 ///< portee (ponctuelle, spot)
+			NK_LightScaleMeaning_Dimensions, ///< largeur/hauteur (area)
 		};
 
 		class NkLightGizmo {
 			public:
 				// Couleurs : jaune pour une lumiere non selectionnee, teinte plus claire
-				// pour l'active — meme grammaire que le lisere de selection des objets,
+				// pour l'active : meme grammaire que le lisere de selection des objets,
 				// pour ne pas avoir a apprendre deux codes couleur.
 				// ── DEUX DESIGNS AU CHOIX (Rihen : « fais les deux au choix ») ──────
 				// Le premier jet dessinait un SOLIDE 3D (octaedre plein). C'etait l'erreur
 				// de fond : un volume se lit comme de la GEOMETRIE DE SCENE, pas comme un
 				// marqueur. Blender comme Unreal utilisent un symbole FACE CAMERA a taille
-				// ecran constante — ce qui les rend reconnaissables sous tout angle et
+				// ecran constante : ce qui les rend reconnaissables sous tout angle et
 				// impossibles a confondre avec un objet.
 				//
 				//   BlenderWire      symbole filaire fin : disque + anneau. Aucun asset,
@@ -100,7 +100,7 @@ namespace nkentseu {
 					return StyleRef();
 				}
 
-				// AXES ECRAN DE LA CAMERA — a poser une fois par frame avant tout Draw().
+				// AXES ECRAN DE LA CAMERA : a poser une fois par frame avant tout Draw().
 				// Sans eux un symbole « face camera » resterait plaque dans un plan du
 				// monde et disparaitrait de profil : c'est toute la difference entre un
 				// symbole et un morceau de geometrie. On les passe par un etat de classe
@@ -125,11 +125,11 @@ namespace nkentseu {
 				}
 
 				// ── PICK PAR DISTANCE ECRAN ─────────────────────────────────────────
-				// Meme arbitration que le pick d'objets. On NE teste PAS une intersection
-				// geometrique : le widget n'a pas de volume reel et sa taille depend de la
-				// distance, donc un test 3D rendrait une lumiere lointaine impossible a
-				// cliquer alors qu'elle reste grosse a l'ecran. On compare une distance EN
-				// PIXELS a un rayon en pixels : ce qu'on voit gros se clique facilement.
+				/// @brief Meme arbitration que le pick d'objets. On NE teste PAS une intersection
+				/// geometrique : le widget n'a pas de volume reel et sa taille depend de la
+				/// distance, donc un test 3D rendrait une lumiere lointaine impossible a
+				/// cliquer alors qu'elle reste grosse a l'ecran. On compare une distance EN
+				/// PIXELS a un rayon en pixels : ce qu'on voit gros se clique facilement.
 				static float32 PickRadiusPx() {
 					return 14.f; // aligne sur le pick de sommets en mode edition
 				}
@@ -139,8 +139,8 @@ namespace nkentseu {
 					return (dx * dx + dy * dy) <= (r * r);
 				}
 
-				// Point d'ANCRAGE du widget : c'est lui qu'on projette pour le pick, et il
-				// doit rester le meme que celui du dessin, sinon on cliquerait a cote.
+				/// @brief Point d'ANCRAGE du widget : c'est lui qu'on projette pour le pick, et il
+				/// doit rester le meme que celui du dessin, sinon on cliquerait a cote.
 				static NkVec3f Anchor(const NkLightDesc &L) {
 					return L.position;
 				}
@@ -167,7 +167,7 @@ namespace nkentseu {
 				static bool CanTranslate(NkLightType t) {
 					// Une directionnelle n'a pas de position utile : le shader n'utilise que
 					// sa direction. La deplacer donnerait un retour visuel sans aucun effet
-					// sur l'image — donc on ne le propose pas.
+					// sur l'image : donc on ne le propose pas.
 					return t != NkLightType::NK_LightType_Directional;
 				}
 
@@ -176,10 +176,10 @@ namespace nkentseu {
 					return t != NkLightType::NK_LightType_Point;
 				}
 
-				// Rayon a l'ecran du corps du widget, en unites monde, pour que le
-				// marqueur garde une taille lisible quelle que soit la distance.
-				// L'appelant fournit la distance camera->lumiere ; a defaut, passer 0
-				// pour une taille fixe en monde.
+				/// @brief Rayon a l'ecran du corps du widget, en unites monde, pour que le
+				/// marqueur garde une taille lisible quelle que soit la distance.
+				/// L'appelant fournit la distance camera->lumiere ; a defaut, passer 0
+				/// pour une taille fixe en monde.
 				static float32 BodyRadius(float32 camDistance) {
 					if (camDistance <= 0.f)
 						return 0.09f;
@@ -190,8 +190,8 @@ namespace nkentseu {
 				}
 
 				// ── DESSIN ──────────────────────────────────────────────────────────
-				// drawLine(a, b, color) et drawTri(a, b, c, color) : meme convention que
-				// NkGizmo3D::Draw. camDistance sert au dimensionnement ecran-constant.
+				/// @brief drawLine(a, b, color) et drawTri(a, b, c, color) : meme convention que
+				/// NkGizmo3D::Draw. camDistance sert au dimensionnement ecran-constant.
 				template <class DrawLine, class DrawTri>
 				static void Draw(const NkLightDesc &L, bool selected, bool active, float32 camDistance,
 								 DrawLine drawLine, DrawTri drawTri) {
@@ -216,7 +216,7 @@ namespace nkentseu {
 			private:
 				// Base orthonormee autour d'une direction. `up` de secours choisi hors
 				// axe pour eviter un produit vectoriel nul quand la direction est
-				// verticale — sinon la base degenere et le cone s'aplatit.
+				// verticale : sinon la base degenere et le cone s'aplatit.
 				static void Basis(NkVec3f d, NkVec3f &x, NkVec3f &y) {
 					const NkVec3f up = (d.y > 0.99f || d.y < -0.99f) ? NkVec3f{1.f, 0.f, 0.f} : NkVec3f{0.f, 1.f, 0.f};
 					x = up.Cross(d);
@@ -236,7 +236,7 @@ namespace nkentseu {
 					return Style::NK_Style_Blender_Wire; // defaut : le plus discret, et sans asset
 				}
 
-				// CORPS du marqueur — seul element qui depend du design. Les indications
+				// CORPS du marqueur : seul element qui depend du design. Les indications
 				// de portee, de cone et de direction restent communes aux trois styles :
 				// elles decrivent la LUMIERE, pas sa representation.
 				template <class DrawLine, class DrawTri>
@@ -255,7 +255,7 @@ namespace nkentseu {
 					}
 				}
 
-				// Cercle FACE CAMERA — brique commune aux deux nouveaux designs.
+				// Cercle FACE CAMERA : brique commune aux deux nouveaux designs.
 				template <class DrawLine>
 				static void ScreenCircle(NkVec3f c, float32 rad, NkVec4f col, int32 seg, bool dashed,
 										 DrawLine drawLine) {
@@ -271,7 +271,7 @@ namespace nkentseu {
 				}
 
 				// DESIGN BLENDER : symbole filaire fin, face camera. Un petit disque (le
-				// « point » de la lumiere) cercle d'un anneau — pointille pour une
+				// « point » de la lumiere) cercle d'un anneau : pointille pour une
 				// ponctuelle, plein sinon, ce qui suffit a les distinguer d'un coup d'oeil.
 				template <class DrawLine>
 				static void BodyWire(NkVec3f c, float32 r, NkVec4f col, NkLightType type, DrawLine drawLine) {
@@ -368,7 +368,7 @@ namespace nkentseu {
 					for (int32 i = 0; i < 6; i++)
 						drawLine(L.position + dirs[i] * (r * 1.4f), L.position + dirs[i] * (r * 2.6f), col);
 					// PORTEE : dessinee SEULEMENT quand la lumiere est selectionnee.
-					// Toujours l'afficher noyait la scene — avec range=10, trois cercles
+					// Toujours l'afficher noyait la scene : avec range=10, trois cercles
 					// en pointilles produisent une centaine de tirets sur tout l'ecran.
 					// Blender fait le meme choix : le rayon d'influence n'apparait qu'a la
 					// selection, quand on cherche justement a le regler.

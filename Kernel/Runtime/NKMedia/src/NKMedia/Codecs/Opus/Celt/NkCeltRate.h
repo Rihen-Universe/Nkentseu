@@ -27,7 +27,7 @@ namespace nkentseu {
 		 */
 		struct NkCeltRate {
 			public:
-				static constexpr int32 kBitRes = 3; // résolution : 1 bit = 8 unités (1<<3)
+				static constexpr int32 kBitRes = 3; ///< résolution : 1 bit = 8 unités (1<<3)
 
 				// Coût (unités BITRES) pour coder K pulses sur N dimensions = Log2Frac(V(N,K)).
 				/**

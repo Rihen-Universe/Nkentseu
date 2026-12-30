@@ -62,7 +62,7 @@ namespace nkentseu {
 			std::string s(nkSrc.CStr(), nkSrc.Size());
 			const std::string kVar = "_PushConstants";
 
-			// 1. Trouver "uniform TYPENAME _PushConstants;" — extraire TYPENAME
+			// 1. Trouver "uniform TYPENAME _PushConstants;" : extraire TYPENAME
 			std::string typeName;
 			{
 				const std::string pfx = "uniform ";
@@ -237,11 +237,11 @@ namespace nkentseu {
 		static bool LooksLikeVulkanGlsl(const NkString &src) {
 			// Detecte GLSL Vulkan-style.
 			// Heuristiques :
-			//   1. layout(set=N, binding=N) — convention descriptor set Vulkan
-			//   2. push_constant — Vulkan only
-			//   3. gl_VertexIndex / gl_InstanceIndex — built-ins Vulkan
+			//   1. layout(set=N, binding=N) : convention descriptor set Vulkan
+			//   2. push_constant : Vulkan only
+			//   3. gl_VertexIndex / gl_InstanceIndex : built-ins Vulkan
 			//      (OpenGL utilise gl_VertexID / gl_InstanceID)
-			//   4. nonuniformEXT — extension Vulkan
+			//   4. nonuniformEXT : extension Vulkan
 			// Critique : un shader peut etre Vulkan SANS UBO (ex: skybox fullscreen
 			// triangle qui n'utilise que gl_VertexIndex). Detecter les built-ins
 			// VK est donc essentiel.
@@ -333,7 +333,7 @@ namespace nkentseu {
 
 			// glslGL contient le source GLSL OpenGL converti (ou le source natif GL).
 			// On le stocke TOUJOURS dans res.preprocessed pour que CompileVF puisse
-			// l'utiliser comme glslSource dans NkShaderStageDesc — sinon le device
+			// l'utiliser comme glslSource dans NkShaderStageDesc : sinon le device
 			// OpenGL recevrait le source VK GLSL original et rejetterait layout(set=...).
 			res.preprocessed = glslGL;
 
@@ -581,7 +581,7 @@ namespace nkentseu {
 		//
 		// Source canonique = GLSL VK, conversion GLSL->MSL via SPIRV-Cross.
 		// Le MTLLibrary est compile au runtime par Metal (pas besoin de bytecode
-		// intermediaire — on retourne le source MSL comme bytecode).
+		// intermediaire : on retourne le source MSL comme bytecode).
 		// =========================================================================
 		NkShaderCompileResult NkShaderBackendMSL::Compile(const NkString &src, NkShaderStage stage,
 														  const NkShaderCompileOptions &opts) {
@@ -616,7 +616,7 @@ namespace nkentseu {
 		}
 
 		// =========================================================================
-		// NkSL — transpiler vers le backend cible
+		// NkSL : transpiler vers le backend cible
 		// =========================================================================
 		NkShaderBackendNkSL::NkShaderBackendNkSL(NkGraphicsApi targetApi) : mTarget(targetApi) {
 			mDelegate = NkCreateShaderBackend(targetApi, false);
@@ -628,7 +628,7 @@ namespace nkentseu {
 			// maison), PAS le détour SPIRV-Cross : GL→GLSL, VK→SPIR-V, DX11/DX12→HLSL,
 			// Metal→MSL, SW→C++/bytecode. (Ancien transpileur texte ad-hoc retiré.)
 			// CACHE : nksl::GetCompiler() porte SON cache interne (clé=source) ; le
-			// cache disque .nksc de NkShaderLibrary enveloppe cet appel en amont —
+			// cache disque .nksc de NkShaderLibrary enveloppe cet appel en amont
 			// les deux restent intacts.
 			NkSLCompileOptions slOpts;
 			slOpts.optimize = opts.optimize;
@@ -641,7 +641,7 @@ namespace nkentseu {
 			// .vk.glsl), donc on inverse Y en sortie du vertex (équiv. SPIRV-Cross).
 			// Opt-out PAR-SHADER via le pragma commentaire « @gl-no-flip-y » : un VS
 			// qui a des varyings mais rend dans une cible NON présentée (shadow
-			// atlas…) doit garder la convention non-flippée — le heuristique du
+			// atlas…) doit garder la convention non-flippée : le heuristique du
 			// générateur (inputs+varyings ⇒ flip) le classerait à tort (cf.
 			// ShadowAlpha : alpha-test d'ombre avec vUV).
 			// Le même pragma s'applique aux générateurs HLSL (DX11/DX12) : leur
@@ -711,7 +711,7 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────
 		static NkString StripTargetBlocks(const NkString &src, const char *keep) {
 			// Supprimer les blocs @target XXX { ... } sauf celui nommé `keep`
-			// Implémentation simplifiée — parser ligne par ligne
+			// Implémentation simplifiée : parser ligne par ligne
 			NkString out;
 			const char *p = src.CStr();
 			const char *end = p + src.Size();
@@ -797,7 +797,7 @@ namespace nkentseu {
 			// @vertex / @fragment block markers → retirer (pour un fichier par étape)
 			Replace(work, "@vertex {", "// === VERTEX ===");
 			Replace(work, "@fragment {", "// === FRAGMENT ===");
-			// @in → in (avec location automatique — simplification)
+			// @in → in (avec location automatique : simplification)
 			Replace(work, "@in ", "in ");
 			Replace(work, "@out ", "out ");
 			// @texture → uniform sampler2D

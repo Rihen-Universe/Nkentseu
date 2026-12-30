@@ -120,11 +120,11 @@ namespace nkentseu {
 
 			// ── Projection ───────────────────────────────────────────────────
 			if (!mData.ortho && mData.useFovAsym) {
-				// Frustum DÉCENTRÉ (XR — note de coordination NKXR dans la
+				// Frustum DÉCENTRÉ (XR : note de coordination NKXR dans la
 				// ROADMAP) : quatre demi-angles signés en radians, MÊME
 				// convention que le chemin symétrique ci-dessous (colonne-
 				// majeure, profondeur [-1,1], w = -z_vue). Pour un FOV
-				// symétrique les deux chemins produisent la même matrice —
+				// symétrique les deux chemins produisent la même matrice
 				// c'est ce qui rend la bascule vérifiable au pixel près.
 				float32 tanL = math::NkTan(mData.fovLeft);
 				float32 tanR = math::NkTan(mData.fovRight);

@@ -1,6 +1,6 @@
 /**
  * @file NkColorGrading.cpp
- * @brief NkColorGrading.cpp — (02/12/2026) l'etalonnage des couleurs : voir NkColorGrading.h.
+ * @brief NkColorGrading.cpp : (02/12/2026) l'etalonnage des couleurs : voir NkColorGrading.h.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

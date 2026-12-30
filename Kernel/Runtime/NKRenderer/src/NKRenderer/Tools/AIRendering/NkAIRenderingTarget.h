@@ -48,13 +48,13 @@ namespace nkentseu {
 		// =========================================================================
 		enum class NkAIChannel : uint32 {
 			NK_AIChannel_None = 0,
-			NK_AIChannel_Color = 1 << 0,	   // RGBA rendu
-			NK_AIChannel_Depth = 1 << 1,	   // profondeur linéarisée
-			NK_AIChannel_Normal = 1 << 2,	   // normales world-space
-			NK_AIChannel_Albedo = 1 << 3,	   // albedo G-buffer
-			NK_AIChannel_Motion = 1 << 4,	   // motion vectors
-			NK_AIChannel_Instance_ID = 1 << 5, // ID instance (segmentation)
-			NK_AIChannel_Custom = 1 << 6,	   // texture user-définie
+			NK_AIChannel_Color = 1 << 0,	   ///< RGBA rendu
+			NK_AIChannel_Depth = 1 << 1,	   ///< profondeur linéarisée
+			NK_AIChannel_Normal = 1 << 2,	   ///< normales world-space
+			NK_AIChannel_Albedo = 1 << 3,	   ///< albedo G-buffer
+			NK_AIChannel_Motion = 1 << 4,	   ///< motion vectors
+			NK_AIChannel_Instance_ID = 1 << 5, ///< ID instance (segmentation)
+			NK_AIChannel_Custom = 1 << 6,	   ///< texture user-définie
 		};
 
 		inline NkAIChannel operator|(NkAIChannel a, NkAIChannel b) {
@@ -69,9 +69,9 @@ namespace nkentseu {
 		// Format des données CPU après readback
 		// =========================================================================
 		enum class NkAIDataFormat : uint8 {
-			NK_AIDataFormat_Uint8 = 0, // [0,255] normalisé — inference légère
-			NK_AIDataFormat_FP16 = 1,  // float16 — inférence GPU (ONNX, TensorRT)
-			NK_AIDataFormat_FP32 = 2,  // float32 — précision maximale / OIDN
+			NK_AIDataFormat_Uint8 = 0, ///< [0,255] normalisé : inference légère
+			NK_AIDataFormat_FP16 = 1,  ///< float16 : inférence GPU (ONNX, TensorRT)
+			NK_AIDataFormat_FP32 = 2,  ///< float32 : précision maximale / OIDN
 		};
 
 		// =========================================================================
@@ -85,7 +85,7 @@ namespace nkentseu {
 				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32;
 				float32 timestamp = 0.f;
 
-				// Pointeurs vers les buffers CPU (durée de vie limitée au callback)
+				/// @brief Pointeurs vers les buffers CPU (durée de vie limitée au callback)
 				const void *colorData = nullptr;
 				const void *depthData = nullptr;
 				const void *normalData = nullptr;
@@ -94,7 +94,7 @@ namespace nkentseu {
 				const void *instanceIdData = nullptr;
 				const void *customData = nullptr;
 
-				uint32 strideBytes = 0; // stride par ligne en bytes
+				uint32 strideBytes = 0; ///< stride par ligne en bytes
 		};
 
 		// =========================================================================
@@ -110,16 +110,16 @@ namespace nkentseu {
 				uint32 height = 1080;
 				NkAIChannel channels = NkAIChannel::NK_AIChannel_Color;
 				NkAIDataFormat format = NkAIDataFormat::NK_AIDataFormat_FP32;
-				uint32 ringSize = 3; // frames en vol simultanément
-				bool sync = false;	 // bloquant (mode debug/offline)
+				uint32 ringSize = 3; ///< frames en vol simultanément
+				bool sync = false;	 ///< bloquant (mode debug/offline)
 				NkAIFrameCallback callback;
 				NkString name;
-				NkTexHandle customTex; // si NK_AIChannel_Custom
+				NkTexHandle customTex; ///< si NK_AIChannel_Custom
 		};
 
-		// =========================================================================
-		// NkAIRenderingTarget — une cible unique
-		// =========================================================================
+		/**
+		 * @brief une cible unique
+		 */
 		class NkAIRenderingTarget {
 			public:
 				explicit NkAIRenderingTarget(const NkAITargetDesc &desc);
@@ -131,10 +131,10 @@ namespace nkentseu {
 							 NkTexHandle motionTex = NkTexHandle::Null(),
 							 NkTexHandle instanceTex = NkTexHandle::Null());
 
-				// Flush les readbacks prêts et déclenche les callbacks
+				/// @brief Flush les readbacks prêts et déclenche les callbacks
 				void Flush();
 
-				// Attendre que tous les readbacks soient terminés (sync)
+				/// @brief Attendre que tous les readbacks soient terminés (sync)
 				void WaitAll();
 
 				// ── Config dynamique ──────────────────────────────────────────────────
@@ -178,9 +178,9 @@ namespace nkentseu {
 				void TriggerCallback(const RingSlot &slot);
 		};
 
-		// =========================================================================
-		// NkAIRenderingSystem — gestionnaire de toutes les cibles IA
-		// =========================================================================
+		/**
+		 * @brief gestionnaire de toutes les cibles IA
+		 */
 		class NkAIRenderingSystem {
 			public:
 				NkAIRenderingSystem() = default;

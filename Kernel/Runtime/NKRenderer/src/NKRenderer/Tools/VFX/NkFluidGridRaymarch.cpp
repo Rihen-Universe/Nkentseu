@@ -190,7 +190,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// CORPS NOIR — rien n'est recopié d'une table de couleurs : tout est CALCULÉ.
+		// CORPS NOIR : rien n'est recopié d'une table de couleurs : tout est CALCULÉ.
 		// =====================================================================
 
 		// Constantes SI EXACTES depuis la révision 2019 du Système international :
@@ -208,7 +208,7 @@ namespace nkentseu {
 			const float64 a = 2.0 * kPlanckH * kLightC * kLightC / l5;
 			const float64 x = kPlanckH * kLightC / (lambdaMeters * kBoltzK * kelvin);
 			// exp d'un float64 : on passe par NkExp en float32 quand c'est sûr, sinon
-			// on borne — au-delà de x = 80 le dénominateur est exp(x) à 1e-35 près.
+			// on borne : au-delà de x = 80 le dénominateur est exp(x) à 1e-35 près.
 			if (x > 80.0)
 				return a * (float64)NkExp(-(float32)NkMin(x, 300.0));
 			const float64 e = (float64)NkExp((float32)x);
@@ -231,7 +231,7 @@ namespace nkentseu {
 			zb = 1.217 * PieceGauss(nm, 437.0, 11.8, 36.0) + 0.681 * PieceGauss(nm, 459.0, 26.0, 13.8);
 		}
 
-		// Encodage gamma sRGB — IEC 61966-2-1.
+		// Encodage gamma sRGB : IEC 61966-2-1.
 		static float32 SrgbEncode(float64 c) {
 			if (c <= 0.0)
 				return 0.f;
@@ -242,7 +242,7 @@ namespace nkentseu {
 			return (float32)(1.055 * (float64)NkPow((float32)c, 1.f / 2.4f) - 0.055);
 		}
 
-		// XYZ (D65) -> sRGB linéaire — matrice de la norme IEC 61966-2-1.
+		// XYZ (D65) -> sRGB linéaire : matrice de la norme IEC 61966-2-1.
 		static void XyzToLinearSrgb(float64 X, float64 Y, float64 Z, float64 &r, float64 &g, float64 &b) {
 			r = 3.2406 * X - 1.5372 * Y - 0.4986 * Z;
 			g = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;

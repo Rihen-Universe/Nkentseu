@@ -277,7 +277,7 @@
 							ParseHvcCBytes(d + hcS, hcE - hcS);
 					}
 					// AV1 : OBUs de config de la box av1C (même position ; 4 octets d'en-tête
-					// AV1CodecConfigurationRecord puis les OBUs — sequence header). Rejoués au
+					// AV1CodecConfigurationRecord puis les OBUs : sequence header). Rejoués au
 					// StreamDecoder après chaque reset (cf. Av1ResetDecoder).
 					if (isAv1) {
 						const uint32 entrySize = RdU32BE(d + entS);
@@ -512,7 +512,7 @@
 					return true;
 				}
 
-				// --- Parse IVF : conteneur brut minimal (DKIF) — VP8 (VP80), VP9 (VP90), AV1 (AV01) ---
+				// --- Parse IVF : conteneur brut minimal (DKIF), VP8 (VP80), VP9 (VP90), AV1 (AV01) ---
 				bool ParseIvf() {
 					const uint8 *d = bytes.Data();
 					const usize n = (usize)bytes.Size();
@@ -553,7 +553,7 @@
 					} else if (isAv1) {
 						// Une trame IVF = une temporal unit AV1 (le StreamDecoder gère les
 						// TU multi-OBU et les trames cachées : le nombre de trames AFFICHÉES
-						// peut différer du nombre de TU — mapping construit par Av1ScanTus).
+						// peut différer du nombre de TU : mapping construit par Av1ScanTus).
 						if (!Av1ScanTus())
 							return false;
 						codec = NkCodec::NK_Codec_AV1;
@@ -575,7 +575,7 @@
 				// (payload utile ~184 octets/paquet) : il faut les RÉASSEMBLER. `bytes` (le fichier
 				// TS brut) est donc REMPLACÉ par le flux Annex-B reconstruit (une entrée `frames[i]`
 				// = un paquet PES complet, SPS/PPS PRÉFIXÉS depuis le dernier jeu vu en flux si ce
-				// paquet ne les répète pas lui-même — même logique que MOV/WebM qui les stockent hors
+				// paquet ne les répète pas lui-même : même logique que MOV/WebM qui les stockent hors
 				// bande, sauf qu'ici SPS/PPS sont EN BANDE, normal pour du TS/broadcast).
 				bool ParseTs() {
 					const uint8 *d = bytes.Data();
@@ -593,7 +593,7 @@
 						return false; // pas de piste H264/MPEG-2 (HEVC non branché) -> échec propre
 
 					// ── MPEG-2 Video (stream_type 0x02) : réassemble l'ES complet (PES headers
-					// retirés, payloads concaténés — pas de découpage par image nécessaire :
+					// retirés, payloads concaténés : pas de découpage par image nécessaire :
 					// NkMpeg2Decoder::DecodeAll consomme le flux entier), puis MÊME chemin que
 					// le .m2v (FinishMpeg2Es : fps du sequence header + décodage complet).
 					if (streamType == 0x02) {
@@ -799,7 +799,7 @@
 				// --- Parse Ogg/Theora (.ogv) ---
 				// NkTheoraDecoder consomme le conteneur Ogg ENTIER (Open + boucle
 				// DecodeNextFrame) et ignore les autres flux logiques (Vorbis…). Le reader
-				// ne re-démuxe donc PAS les pages pour décoder — il fait seulement un
+				// ne re-démuxe donc PAS les pages pour décoder : il fait seulement un
 				// parcours Ogg minimal pour connaître `frameCount` à l'avance (nombre de
 				// paquets DONNÉES du flux Theora = paquets terminés par le lacing, moins
 				// les 3 en-têtes) et lire la cadence FRN/FRD (en-tête d'identification,

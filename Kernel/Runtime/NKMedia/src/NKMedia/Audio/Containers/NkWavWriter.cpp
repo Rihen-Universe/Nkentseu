@@ -7,7 +7,7 @@
 
 #include "NKMedia/Audio/Containers/NkWavWriter.h"
 // NkFourCC (package FourCC RIFF en little-endian) : générique, déjà défini pour
-// NkAviWriter (même famille de conteneur RIFF) — réutilisé tel quel plutôt que
+// NkAviWriter (même famille de conteneur RIFF) : réutilisé tel quel plutôt que
 // dupliqué.
 #include "NKMedia/Video/Containers/NkAviWriter.h"
 
@@ -55,7 +55,7 @@ namespace nkentseu {
 			PutU32(0); // taille RIFF (rapiécée à Close)
 			PutU32(NkFourCC('W', 'A', 'V', 'E'));
 
-			// ---- 'fmt ' (16 octets, PCM/IEEE float canonique — pas d'extension) ----
+			// ---- 'fmt ' (16 octets, PCM/IEEE float canonique : pas d'extension) ----
 			PutU32(NkFourCC('f', 'm', 't', ' '));
 			PutU32(16);
 			PutU16(audioFormat);
@@ -85,7 +85,7 @@ namespace nkentseu {
 			if (!mFile.IsOpen())
 				return false;
 
-			// RIFF 'data' doit être aligné pair — un octet de bourrage si la taille totale
+			// RIFF 'data' doit être aligné pair : un octet de bourrage si la taille totale
 			// écrite est impaire (§spec RIFF, comme dans NkAviWriter).
 			if (mDataSize & 1) {
 				const uint8 pad = 0;
@@ -160,7 +160,7 @@ namespace nkentseu {
 				return false;
 
 			// Échantillons bit-exacts (round-trip, écrits en little-endian par la CPU x86/x64
-			// hôte — cohérent avec le format WAV qui est nativement little-endian).
+			// hôte : cohérent avec le format WAV qui est nativement little-endian).
 			for (int32 i = 0; i < n; ++i) {
 				const int16 got = (int16)RdU16LE(b + 44 + i * 2);
 				if (got != samples[i])

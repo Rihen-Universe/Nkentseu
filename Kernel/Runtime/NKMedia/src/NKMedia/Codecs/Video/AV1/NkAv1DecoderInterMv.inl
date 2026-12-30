@@ -9,7 +9,7 @@
  */
 
 			// =========================================================================
-			// INTER — constantes, accesseurs et processus §7.9/§7.10 (prediction de MV),
+			// INTER : constantes, accesseurs et processus §7.9/§7.10 (prediction de MV),
 			// §5.11.x (syntaxe de bloc inter), §7.11.3 (compensation de mouvement).
 			// Transcrits depuis la spec AOMedia, comme le pipeline intra.
 			// =========================================================================
@@ -404,7 +404,7 @@
 				}
 			}
 
-			// Sorting process (§7.10.2.11) — tri stable a bulles comme la spec.
+			// Sorting process (§7.10.2.11) : tri stable a bulles comme la spec.
 			void SortStack(NkAv1Ctx &ctx, int32 start, int32 end, bool isCompound) {
 				while (end > start) {
 					int32 newEnd = start;
@@ -704,7 +704,7 @@
 				return false;
 			}
 
-			// Find warp samples process (§7.10.4) — on ne garde que NumSamples (le warp
+			// Find warp samples process (§7.10.4) : on ne garde que NumSamples (le warp
 			// local lui-meme est refuse proprement s'il est SELECTIONNE ; mais le COMPTE
 			// influence quel element de syntaxe est lu dans read_motion_mode).
 			void AddWarpSample(NkAv1Ctx &ctx, int32 deltaRow, int32 deltaCol) {

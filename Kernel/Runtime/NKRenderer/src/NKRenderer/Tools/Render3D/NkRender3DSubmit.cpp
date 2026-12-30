@@ -316,7 +316,7 @@ namespace nkentseu {
 				return;
 
 			// Alloc les nouveaux buffers + descriptor sets pour CHAQUE frame-in-flight
-			// (HORS render pass — appelé depuis ResetFrame). Réplique le pré-bind d'Init :
+			// (HORS render pass : appelé depuis ResetFrame). Réplique le pré-bind d'Init :
 			// binding1 = ObjectUBO du slot, binding4 = bones ring de la frame (défaut ;
 			// réécrit dynamiquement par les draws instanciés/skinnés).
 			// (20/11/2026) UN REFUS PLAFONNE LE POOL, IL NE LE CASSE PLUS. Le pool de descripteurs
@@ -456,7 +456,7 @@ namespace nkentseu {
 			}
 			mInScene = true;
 			// TAA : une phase de jitter par FRAME (ici, pas dans UploadUBOs qui peut
-			// etre appele plusieurs fois — passe miroir — et jitterait alors chaque
+			// etre appele plusieurs fois : passe miroir, et jitterait alors chaque
 			// passe differemment, ce qui casserait la coherence de la profondeur).
 			if (mTAAJitter)
 				mTAAJitterIdx++;
@@ -483,7 +483,7 @@ namespace nkentseu {
 			mShadowStamp = 1469598103934665603ull; // FNV-1a : nouvelle empreinte
 			mDrawingRadiusPx = 0.f;				   // largeurs d'encre : celles des soumissions de l'image
 			mDrawingInnerPx = 0.f;
-			// mObjectDrawIdx N'EST PAS reset ici — voir ResetFrame() ci-dessus.
+			// mObjectDrawIdx N'EST PAS reset ici : voir ResetFrame() ci-dessus.
 		}
 
 		// ── RENDU DESSINE (07/12/2026) ──────────────────────────
@@ -592,13 +592,13 @@ namespace nkentseu {
 				return;
 			}
 			// TRANSPARENT (alpha < 1) : file dediee, triee arriere->avant et
-			// fusionnee apres les opaques — l'opacite du panneau devient
+			// fusionnee apres les opaques : l'opacite du panneau devient
 			// reelle (11 aout, demande de Rihen).
 			// L'OPACITE SEULE DECIDE. Router aussi les familles transparentes
 			// (le Verre) quelle que soit leur opacite etait une erreur : depuis
 			// que l'opacite est un PLANCHER (a = op + (1-op) x Fresnel), un
 			// verre a 1 est REELLEMENT opaque. Or la file transparente n'ecrit
-			// pas la profondeur — l'objet ne s'inscrivait donc pas dans le
+			// pas la profondeur : l'objet ne s'inscrivait donc pas dans le
 			// tampon, et les axes du plan se voyaient AU TRAVERS d'un cube
 			// pourtant plein (Rihen, 12 aout). Rendu en file opaque, il ecrit
 			// sa profondeur, occulte ce qui passe derriere, et garde son propre
@@ -737,7 +737,7 @@ namespace nkentseu {
 
 		void NkRender3D::SortDrawCalls() {
 			SortQueue(mOpaque, false);
-			// Transparents : ARRIERE -> AVANT (l'inverse des opaques) — la
+			// Transparents : ARRIERE -> AVANT (l'inverse des opaques), la
 			// fusion alpha n'est correcte que dans cet ordre.
 			SortQueue(mTransparent, true);
 		}

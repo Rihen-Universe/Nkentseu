@@ -48,15 +48,15 @@ namespace nkentseu {
 				float32 pickRadius;
 		};
 
-		// État d'entrée fourni chaque frame (indépendant du système d'événements).
+		/// @brief État d'entrée fourni chaque frame (indépendant du système d'événements).
 		struct NkGizmoInput {
-				float32 mouseX = 0.f, mouseY = 0.f;	  // position curseur (pixels)
-				float32 mouseDX = 0.f, mouseDY = 0.f; // delta curseur (pixels)
-				bool leftPressed = false;			  // front montant du clic gauche
-				bool leftDown = false;				  // bouton gauche maintenu
-				bool shiftDown = false;				  // modificateur multi-sélection
-				bool ctrlDown = false;				  // SNAP : transforme par pas fixes (façon Blender)
-				int32 lockAxis = -1;				  // VERROU d'axe pendant le drag : 0=X 1=Y 2=Z (-1=aucun)
+				float32 mouseX = 0.f, mouseY = 0.f;	  ///< position curseur (pixels)
+				float32 mouseDX = 0.f, mouseDY = 0.f; ///< delta curseur (pixels)
+				bool leftPressed = false;			  ///< front montant du clic gauche
+				bool leftDown = false;				  ///< bouton gauche maintenu
+				bool shiftDown = false;				  ///< modificateur multi-sélection
+				bool ctrlDown = false;				  ///< SNAP : transforme par pas fixes (façon Blender)
+				int32 lockAxis = -1;				  ///< VERROU d'axe pendant le drag : 0=X 1=Y 2=Z (-1=aucun)
 		};
 
 		class NkGizmo3D {
@@ -82,17 +82,17 @@ namespace nkentseu {
 					ORIENT_PARENT = 6
 				};
 
-				// ── POINTS DE PIVOT (Blender : « Transform Pivot Point », touche `.`) ──
-				// Détermine AUTOUR DE QUOI s'appliquent la ROTATION et l'ÉCHELLE, et où le
-				// gizmo se DESSINE :
-				//   MEDIAN     : barycentre des éléments sélectionnés (défaut Blender).
-				//   BBOX       : centre de la BOÎTE ENGLOBANTE de la sélection (≠ barycentre
-				//                dès que la répartition est inégale).
-				//   CURSOR     : le CURSEUR 3D (position monde libre, cf. Set3DCursor).
-				//   INDIVIDUAL : chaque élément est transformé autour de SON PROPRE centre
-				//                (le gizmo, lui, reste dessiné au barycentre — comme Blender).
-				//   ACTIVE     : tout est transformé autour de l'élément ACTIF (dernier
-				//                sélectionné = ActiveIndex()).
+				/// @brief ── POINTS DE PIVOT (Blender : « Transform Pivot Point », touche `.`) ──
+				/// Détermine AUTOUR DE QUOI s'appliquent la ROTATION et l'ÉCHELLE, et où le
+				/// gizmo se DESSINE :
+				///   MEDIAN     : barycentre des éléments sélectionnés (défaut Blender).
+				///   BBOX       : centre de la BOÎTE ENGLOBANTE de la sélection (≠ barycentre
+				///                dès que la répartition est inégale).
+				///   CURSOR     : le CURSEUR 3D (position monde libre, cf. Set3DCursor).
+				///   INDIVIDUAL : chaque élément est transformé autour de SON PROPRE centre
+				///                (le gizmo, lui, reste dessiné au barycentre : comme Blender).
+				///   ACTIVE     : tout est transformé autour de l'élément ACTIF (dernier
+				///                sélectionné = ActiveIndex()).
 				enum { PIVOT_MEDIAN = 0, PIVOT_BBOX = 1, PIVOT_CURSOR = 2, PIVOT_INDIVIDUAL = 3, PIVOT_ACTIVE = 4 };
 
 				static const int32 kMax = 256;
@@ -118,9 +118,9 @@ namespace nkentseu {
 					mMode = (mMode + 1) % 4;
 				}
 
-				// Marqueur OBB (cage englobante) autour de chaque objet sélectionné. Discret
-				// par défaut (fin liseré) ; peut être MASQUÉ (façon Blender épuré, ou pour des
-				// captures où l'on veut voir le gizmo SEUL). Défaut : affiché mais discret.
+				/// @brief Marqueur OBB (cage englobante) autour de chaque objet sélectionné. Discret
+				/// par défaut (fin liseré) ; peut être MASQUÉ (façon Blender épuré, ou pour des
+				/// captures où l'on veut voir le gizmo SEUL). Défaut : affiché mais discret.
 				void SetDrawObjectBounds(bool e) {
 					mDrawOBB = e;
 				}
@@ -156,8 +156,8 @@ namespace nkentseu {
 					return PivotName(mPivotMode);
 				}
 
-				// CURSEUR 3D (position MONDE). Sert de pivot en mode PIVOT_CURSOR ; c'est
-				// l'application qui le place (clic) et qui le DESSINE dans la scène.
+				/// @brief CURSEUR 3D (position MONDE). Sert de pivot en mode PIVOT_CURSOR ; c'est
+				/// l'application qui le place (clic) et qui le DESSINE dans la scène.
 				void Set3DCursor(NkVec3f p) {
 					mCursor = p;
 				}
@@ -170,7 +170,7 @@ namespace nkentseu {
 					mCursor = {0.f, 0.f, 0.f};
 				}
 
-				// Choix EXPLICITE du mode/orientation par valeur (enum/entier) — pas de cycle.
+				/// @brief Choix EXPLICITE du mode/orientation par valeur (enum/entier) : pas de cycle.
 				void SetMode(int32 m) {
 					mMode = m & 3;
 				}
@@ -180,13 +180,13 @@ namespace nkentseu {
 				}
 
 				// ── ECHELLE EXACTE (cisaillement autorise) ───────────────────
-				// false (defaut, choix d'Unreal) : l'echelle est PROJETEE sur les
-				// axes de l'objet -- il ne cisaille jamais, et ce qu'on voit est
-				// stockable tel quel en trois facteurs.
-				// true : l'echelle reste dans le repere du GESTE ; un scale
-				// global sur un objet tourne le cisaille vraiment (un carre
-				// devient un losange). L'hote doit alors memoriser la base
-				// (ScaleBasisOf), sinon le resultat se perd au commit.
+				/// @brief false (defaut, choix d'Unreal) : l'echelle est PROJETEE sur les
+				/// axes de l'objet -- il ne cisaille jamais, et ce qu'on voit est
+				/// stockable tel quel en trois facteurs.
+				/// true : l'echelle reste dans le repere du GESTE ; un scale
+				/// global sur un objet tourne le cisaille vraiment (un carre
+				/// devient un losange). L'hote doit alors memoriser la base
+				/// (ScaleBasisOf), sinon le resultat se perd au commit.
 				void SetAllowShear(bool on) noexcept {
 					mAllowShear = on;
 				}
@@ -195,10 +195,10 @@ namespace nkentseu {
 					return mAllowShear;
 				}
 
-				// ── REPERE EXTERNE fourni par l'hote, pour GIMBAL / CURSOR /
-				// PARENT (which = ORIENT_GIMBAL, ORIENT_CURSOR, ORIENT_PARENT).
-				// X et Z donnes ; Y reconstruit. Sans repere pose, l'orientation
-				// concernee retombe sur LOCAL.
+				/// @brief ── REPERE EXTERNE fourni par l'hote, pour GIMBAL / CURSOR /
+				/// PARENT (which = ORIENT_GIMBAL, ORIENT_CURSOR, ORIENT_PARENT).
+				/// X et Z donnes ; Y reconstruit. Sans repere pose, l'orientation
+				/// concernee retombe sur LOCAL.
 				void SetExtFrame(int32 which, NkVec3f axX, NkVec3f axZ) {
 					const int32 s = which - ORIENT_GIMBAL;
 					if (s < 0 || s > 2)
@@ -225,12 +225,12 @@ namespace nkentseu {
 				}
 
 				// ── Orientation « NORMAL » (façon Blender, Edit Mode) ─────────────
-				// L'éditeur de maillage fournit le REPÈRE de l'élément sélectionné :
-				//   normal  -> axe Z du gizmo (direction d'extrusion),
-				//   tangent -> axe X (une arête de la face / la direction de l'arête).
-				// Y est reconstruit (Z x X). Tant qu'un repère est posé, ORIENT_NORMAL
-				// l'utilise ; sans repère, ORIENT_NORMAL retombe sur le comportement
-				// Local (base de la matrice composée de la cible active).
+				/// @brief L'éditeur de maillage fournit le REPÈRE de l'élément sélectionné :
+				///   normal  -> axe Z du gizmo (direction d'extrusion),
+				///   tangent -> axe X (une arête de la face / la direction de l'arête).
+				/// Y est reconstruit (Z x X). Tant qu'un repère est posé, ORIENT_NORMAL
+				/// l'utilise ; sans repère, ORIENT_NORMAL retombe sur le comportement
+				/// Local (base de la matrice composée de la cible active).
 				void SetNormalFrame(NkVec3f normal, NkVec3f tangent) {
 					NkVec3f z = Norm(normal);
 					if (Len(z) < 0.5f)
@@ -258,9 +258,9 @@ namespace nkentseu {
 					return mHasNFrame;
 				}
 
-				// Choix EXPLICITE par NOM (insensible à la casse, 1re lettre) :
-				//   mode   : "translate" | "rotate" | "scale" | "combine"
-				//   orient : "global" | "local" | "normal"
+				/// @brief Choix EXPLICITE par NOM (insensible à la casse, 1re lettre) :
+				///   mode   : "translate" | "rotate" | "scale" | "combine"
+				///   orient : "global" | "local" | "normal"
 				void SetModeByName(const char *name) {
 					char c = Lower0(name);
 					if (!c)
@@ -295,8 +295,8 @@ namespace nkentseu {
 					return mOrient;
 				}
 
-				// Pas de SNAP (quand ctrlDown) : translate (unités monde), rotation (degrés),
-				// échelle (delta). LIBREMENT définis par l'application (défauts 0.5 / 15° / 0.1).
+				/// @brief Pas de SNAP (quand ctrlDown) : translate (unités monde), rotation (degrés),
+				/// échelle (delta). LIBREMENT définis par l'application (défauts 0.5 / 15° / 0.1).
 				void SetSnapSteps(float32 translate, float32 rotateDeg, float32 scale) {
 					SetSnapTranslate(translate);
 					SetSnapRotateDeg(rotateDeg);
@@ -331,15 +331,15 @@ namespace nkentseu {
 				}
 
 				// ── AIMANTATION PERSISTANTE (Blender : Shift+Tab) ───────────────
-				// Blender ne fait pas « Ctrl = aimanter ». Il a une bascule
-				// PERSISTANTE dans l'en-tete, et Ctrl l'INVERSE le temps du geste :
-				// aimantation eteinte -> Ctrl aimante ; aimantation allumee -> Ctrl
-				// desaimante. C'est ce qui permet de travailler aimante en permanence
-				// tout en s'echappant ponctuellement — impossible avec un simple
-				// « Ctrl = aimanter », ou l'echappement n'existe pas.
-				// Par defaut la bascule est ETEINTE : le comportement observable reste
-				// donc celui d'avant (Ctrl aimante), l'inversion n'apparaissant que si
-				// l'application allume l'aimantation.
+				/// @brief Blender ne fait pas « Ctrl = aimanter ». Il a une bascule
+				/// PERSISTANTE dans l'en-tete, et Ctrl l'INVERSE le temps du geste :
+				/// aimantation eteinte -> Ctrl aimante ; aimantation allumee -> Ctrl
+				/// desaimante. C'est ce qui permet de travailler aimante en permanence
+				/// tout en s'echappant ponctuellement : impossible avec un simple
+				/// « Ctrl = aimanter », ou l'echappement n'existe pas.
+				/// Par defaut la bascule est ETEINTE : le comportement observable reste
+				/// donc celui d'avant (Ctrl aimante), l'inversion n'apparaissant que si
+				/// l'application allume l'aimantation.
 				void SetSnapEnabled(bool on) {
 					mSnapOn = on;
 				}
@@ -348,22 +348,22 @@ namespace nkentseu {
 					return mSnapOn;
 				}
 
-				// Etat EFFECTIF pour ce geste : la bascule, inversee par Ctrl.
+				/// @brief Etat EFFECTIF pour ce geste : la bascule, inversee par Ctrl.
 				bool SnapActive(bool ctrlDown) const {
 					return mSnapOn != ctrlDown;
 				}
 
 				// ── GRILLE ABSOLUE (Blender : « Absolute Grid Snap ») ───────────
-				// false (defaut) = increment RELATIF : on avance par pas depuis la
-				//   position de depart, quelle qu'elle soit. Un objet a x = 0,3 avec un
-				//   pas de 0,5 ira a 0,8 — jamais a 0,5.
-				// true = grille ABSOLUE : la position finale est un MULTIPLE du pas.
-				//   Le meme objet ira a 0,5. C'est ce qu'on attend quand on dit
-				//   « aligner sur la grille », et c'est une option distincte chez
-				//   Blender precisement parce que les deux usages existent.
-				// N'a de sens qu'en orientation GLOBALE : une grille absolue le long
-				// d'axes locaux tournes ne serait plus une grille. On l'ignore donc
-				// hors ORIENT_GLOBAL plutot que de produire un alignement faux.
+				/// @brief false (defaut) = increment RELATIF : on avance par pas depuis la
+				///   position de depart, quelle qu'elle soit. Un objet a x = 0,3 avec un
+				///   pas de 0,5 ira a 0,8 : jamais a 0,5.
+				/// true = grille ABSOLUE : la position finale est un MULTIPLE du pas.
+				///   Le meme objet ira a 0,5. C'est ce qu'on attend quand on dit
+				///   « aligner sur la grille », et c'est une option distincte chez
+				///   Blender precisement parce que les deux usages existent.
+				/// N'a de sens qu'en orientation GLOBALE : une grille absolue le long
+				/// d'axes locaux tournes ne serait plus une grille. On l'ignore donc
+				/// hors ORIENT_GLOBAL plutot que de produire un alignement faux.
 				void SetSnapAbsolute(bool on) {
 					mSnapAbsolute = on;
 				}
@@ -389,18 +389,18 @@ namespace nkentseu {
 					return mDragging;
 				}
 
-				// Centroïde (barycentre) des cibles sélectionnées, calculé au dernier
-				// Update(). Sert de PIVOT d'orbite caméra « autour de la sélection »
-				// (façon Blender). Valeur d'une frame de retard (Update tourne après la
-				// navigation caméra dans la démo) — sans impact perceptible.
+				/// @brief Centroïde (barycentre) des cibles sélectionnées, calculé au dernier
+				/// Update(). Sert de PIVOT d'orbite caméra « autour de la sélection »
+				/// (façon Blender). Valeur d'une frame de retard (Update tourne après la
+				/// navigation caméra dans la démo) : sans impact perceptible.
 				NkVec3f GetPivot() const {
 					return mPivot;
 				}
 
-				// TEST/API : injecte un décalage utilisateur FIGÉ sur la sélection, par
-				// le MÊME chemin interne que le drag (mTr/mRot/mScale). Utilisé par la
-				// capture headless de non-régression du contour de sélection
-				// (NK_SEL_TEST_XFORM) : reproduit un objet transformé sans souris.
+				/// @brief TEST/API : injecte un décalage utilisateur FIGÉ sur la sélection, par
+				/// le MÊME chemin interne que le drag (mTr/mRot/mScale). Utilisé par la
+				/// capture headless de non-régression du contour de sélection
+				/// (NK_SEL_TEST_XFORM) : reproduit un objet transformé sans souris.
 				void SetSelectedTransform(NkVec3f translate, NkMat4f rot, NkVec3f scaleDelta) {
 					for (int32 i = 0; i < kMax; i++)
 						if (mSel[i]) {
@@ -423,8 +423,8 @@ namespace nkentseu {
 						mSelId = mCount - 1;
 				}
 
-				// Sélection EXCLUSIVE d'une seule cible par index (désélectionne les autres).
-				// Pratique pour piloter le gizmo par programme (tests, captures headless, API éditeur).
+				/// @brief Sélection EXCLUSIVE d'une seule cible par index (désélectionne les autres).
+				/// Pratique pour piloter le gizmo par programme (tests, captures headless, API éditeur).
 				void Select(int32 i) {
 					for (int32 k = 0; k < kMax; k++)
 						mSel[k] = false;
@@ -435,11 +435,11 @@ namespace nkentseu {
 						mSelId = -1;
 				}
 
-				// AJOUTE une cible à la sélection sans vider les autres — l'équivalent
-				// programmatique de Shift+clic. Select() est EXCLUSIF : sans ce pendant,
-				// aucun moyen de construire une sélection multiple par API (tests,
-				// captures headless, futur éditeur qui restaure une sélection sauvegardée).
-				// La cible ajoutée devient l'ACTIVE, comme dans Blender.
+				/// @brief AJOUTE une cible à la sélection sans vider les autres : l'équivalent
+				/// programmatique de Shift+clic. Select() est EXCLUSIF : sans ce pendant,
+				/// aucun moyen de construire une sélection multiple par API (tests,
+				/// captures headless, futur éditeur qui restaure une sélection sauvegardée).
+				/// La cible ajoutée devient l'ACTIVE, comme dans Blender.
 				void AddToSelection(int32 i) {
 					if (i >= 0 && i < kMax) {
 						mSel[i] = true;
@@ -447,9 +447,9 @@ namespace nkentseu {
 					}
 				}
 
-				// Bascule l'état d'une cible (Shift+clic sur un objet déjà sélectionné le
-				// retire). Si la cible active est retirée, l'index actif est réaffecté au
-				// premier sélectionné restant, ou -1 s'il n'en reste aucun.
+				/// @brief Bascule l'état d'une cible (Shift+clic sur un objet déjà sélectionné le
+				/// retire). Si la cible active est retirée, l'index actif est réaffecté au
+				/// premier sélectionné restant, ou -1 s'il n'en reste aucun.
 				void ToggleSelection(int32 i) {
 					if (i < 0 || i >= kMax)
 						return;
@@ -478,7 +478,7 @@ namespace nkentseu {
 						}
 				}
 
-				// Effacements sélectifs (Alt+G / Alt+R / Alt+S façon Blender) sur la sélection.
+				/// @brief Effacements sélectifs (Alt+G / Alt+R / Alt+S façon Blender) sur la sélection.
 				void ClearSelectedTranslate() {
 					for (int32 i = 0; i < kMax; i++)
 						if (mSel[i])
@@ -498,9 +498,9 @@ namespace nkentseu {
 				}
 
 				// ── Acces PAR CIBLE aux decalages utilisateur ────────────────────
-				// Le panneau Proprietes d'un editeur edite la transformation par
-				// CHAMPS : il lit et ecrit les decalages de la cible active. Les
-				// Clear* ci-dessus restent les remises a zero de la SELECTION.
+				/// @brief Le panneau Proprietes d'un editeur edite la transformation par
+				/// CHAMPS : il lit et ecrit les decalages de la cible active. Les
+				/// Clear* ci-dessus restent les remises a zero de la SELECTION.
 				NkVec3f TranslateOf(int32 i) const {
 					return (i >= 0 && i < kMax) ? mTr[i] : NkVec3f{0.f, 0.f, 0.f};
 				}
@@ -528,7 +528,7 @@ namespace nkentseu {
 						mScale[i] = v;
 				}
 
-				// Transform final (base + décalage utilisateur) pour la cible i.
+				/// @brief Transform final (base + décalage utilisateur) pour la cible i.
 				NkMat4f Apply(int32 i, const NkMat4f &base) const {
 					if (i < 0 || i >= kMax)
 						return base;
@@ -547,13 +547,13 @@ namespace nkentseu {
 					return NkMat4f::Translate(t) * about * base;
 				}
 
-				// Même décalage utilisateur (translation, rotation, échelle) que Apply(),
-				// mais composé AUTOUR D'UN POINT MONDE ARBITRAIRE au lieu du centre de la
-				// cible i. La matrice renvoyée s'applique à des POINTS MONDE (pas à une
-				// matrice de base) : P' = ApplyAbout(i, about) * P.
-				// C'est ce que consomme l'Edit Mode : pivot commun (median/bbox/curseur/
-				// actif) en passant `about` = ce pivot, ou pivot « ORIGINES INDIVIDUELLES »
-				// en passant l'origine PROPRE de chaque élément.
+				/// @brief Même décalage utilisateur (translation, rotation, échelle) que Apply(),
+				/// mais composé AUTOUR D'UN POINT MONDE ARBITRAIRE au lieu du centre de la
+				/// cible i. La matrice renvoyée s'applique à des POINTS MONDE (pas à une
+				/// matrice de base) : P' = ApplyAbout(i, about) * P.
+				/// C'est ce que consomme l'Edit Mode : pivot commun (median/bbox/curseur/
+				/// actif) en passant `about` = ce pivot, ou pivot « ORIGINES INDIVIDUELLES »
+				/// en passant l'origine PROPRE de chaque élément.
 				NkMat4f ApplyAbout(int32 i, NkVec3f about) const {
 					if (i < 0 || i >= kMax)
 						return NkMat4f::Identity();
@@ -603,9 +603,9 @@ namespace nkentseu {
 						   NkMat4f::Translate({-about.x, -about.y, -about.z});
 				}
 
-				// Matrice dont les AXES sont B (base -> monde), et sa transposee
-				// (monde -> base ; la base est orthonormee, donc transposee =
-				// inverse). Convention verifiee : M * {1,0,0} rend mat[0].
+				/// @brief Matrice dont les AXES sont B (base -> monde), et sa transposee
+				/// (monde -> base ; la base est orthonormee, donc transposee =
+				/// inverse). Convention verifiee : M * {1,0,0} rend mat[0].
 				static NkMat4f BasisMat(const NkVec3f *B) {
 					NkMat4f M = NkMat4f::Identity();
 					for (int32 a = 0; a < 3; ++a) {
@@ -786,7 +786,7 @@ namespace nkentseu {
 				}
 
 				// ── Dessin (via callback de ligne) ────────────────────────────────
-				// drawLine(NkVec3f a, NkVec3f b, NkVec4f color)
+				/// @brief drawLine(NkVec3f a, NkVec3f b, NkVec4f color)
 				template <class DrawLine> void Draw(DrawLine drawLine) const {
 					if (!mHaveSel)
 						return;
@@ -825,10 +825,10 @@ namespace nkentseu {
 				}
 
 				// ── Dessin PLEIN (façon Blender) : pointes/cubes/anneaux SOLIDES ──────
-				// Surcharge à 2 callbacks : drawLine(a,b,color) pour les tiges/liserés fins,
-				// drawTri(a,b,c,color) pour les formes PLEINES (branché sur DrawDebugTriangle).
-				// L'app fournit drawTri ; les call-sites qui ne passent QUE drawLine tombent sur
-				// la surcharge à 1 argument (rendu FIL DE FER, inchangé) -> zéro régression.
+				/// @brief Surcharge à 2 callbacks : drawLine(a,b,color) pour les tiges/liserés fins,
+				/// drawTri(a,b,c,color) pour les formes PLEINES (branché sur DrawDebugTriangle).
+				/// L'app fournit drawTri ; les call-sites qui ne passent QUE drawLine tombent sur
+				/// la surcharge à 1 argument (rendu FIL DE FER, inchangé) -> zéro régression.
 				template <class DrawLine, class DrawTri> void Draw(DrawLine drawLine, DrawTri drawTri) const {
 					if (!mHaveSel)
 						return;
@@ -1278,9 +1278,9 @@ namespace nkentseu {
 								// la sélection sur une bonne partie de l'écran.
 								// MAINTENANT :
 								//  • petit disque central (translate/scale uniforme) : reste
-								//    plein mais SANS bonus — il ne gagne que s'il est réellement
+								//    plein mais SANS bonus : il ne gagne que s'il est réellement
 								//    le plus proche du curseur ;
-								//  • grand cercle (rotation / cercle de vue) : COURONNE — seul le
+								//  • grand cercle (rotation / cercle de vue) : COURONNE, seul le
 								//    voisinage du CONTOUR est pickable, l'intérieur laisse passer
 								//    le clic (comportement Blender).
 								const float32 kSmallDiscPx = 18.f;
@@ -1311,12 +1311,12 @@ namespace nkentseu {
 				// compare cette distance a celle de son meilleur candidat sommet/arete et ne
 				// laisse le clic au gizmo que si le gizmo est REELLEMENT plus proche.
 				// ── TEST PRECIS OPTIONNEL (fourni par l'application) ────────────────
-				// Rayon -> triangles du MESH REEL d'un objet (regle de Rihen : la
-				// selection se decide sur la geometrie visible, pas sur une boite).
-				// Retour : 1 = touche (tInOut affine), 0 = teste et RATE (la reponse
-				// fait autorite, la boite ne vote plus), -1 = pas de donnees (le
-				// gizmo retombe sur sa boite). Pointeur de fonction C + user data --
-				// pas de std::function (outils internes d'abord).
+				/// @brief Rayon -> triangles du MESH REEL d'un objet (regle de Rihen : la
+				/// selection se decide sur la geometrie visible, pas sur une boite).
+				/// Retour : 1 = touche (tInOut affine), 0 = teste et RATE (la reponse
+				/// fait autorite, la boite ne vote plus), -1 = pas de donnees (le
+				/// gizmo retombe sur sa boite). Pointeur de fonction C + user data --
+				/// pas de std::function (outils internes d'abord).
 				typedef int32 (*NkGizmoRayTest)(void *user, int32 index, const NkMat4f &world, NkVec3f rayOrigin,
 												NkVec3f rayDir, float32 &tInOut);
 
@@ -1362,10 +1362,10 @@ namespace nkentseu {
 					mSnapAbsolute = (mSnapTarget == 1);
 				}
 
-				// ALIGNER LA ROTATION SUR LA CIBLE (Blender « Align Rotation to
-				// Target ») : quand la requete rend une normale, chaque cible
-				// selectionnee tourne pour poser son axe +Z dessus -- autour de
-				// SON centre, sans deplacer sa position.
+				/// @brief ALIGNER LA ROTATION SUR LA CIBLE (Blender « Align Rotation to
+				/// Target ») : quand la requete rend une normale, chaque cible
+				/// selectionnee tourne pour poser son axe +Z dessus -- autour de
+				/// SON centre, sans deplacer sa position.
 				void SetSnapAlignRot(bool on) noexcept {
 					mSnapAlignRot = on;
 				}
@@ -1378,15 +1378,15 @@ namespace nkentseu {
 					return mSnapTarget;
 				}
 
-				// MATRICE EFFECTIVE d'une cible : base + tout ce que le geste a
-				// applique (translation, rotation, echelle DANS SON REPERE). Elle
-				// est la VERITE affichee -- un hote qui commit doit la decomposer
-				// plutot que recomposer les morceaux a sa facon, sinon le
-				// resultat final differe de ce qu'on voyait.
-				// BASE dans laquelle l'echelle du dernier geste a ete appliquee
-				// (axes figes a la saisie de la poignee). L'hote la memorise
-				// quand il veut conserver un CISAILLEMENT que trois facteurs ne
-				// savent pas porter -- voir l'option « echelle exacte ».
+				/// @brief MATRICE EFFECTIVE d'une cible : base + tout ce que le geste a
+				/// applique (translation, rotation, echelle DANS SON REPERE). Elle
+				/// est la VERITE affichee -- un hote qui commit doit la decomposer
+				/// plutot que recomposer les morceaux a sa facon, sinon le
+				/// resultat final differe de ce qu'on voyait.
+				/// BASE dans laquelle l'echelle du dernier geste a ete appliquee
+				/// (axes figes a la saisie de la poignee). L'hote la memorise
+				/// quand il veut conserver un CISAILLEMENT que trois facteurs ne
+				/// savent pas porter -- voir l'option « echelle exacte ».
 				void ScaleBasisOf(int32 i, NkVec3f out[3]) const {
 					if (i < 0 || i >= kMax || !mSclHasB[i]) {
 						out[0] = {1.f, 0.f, 0.f};
@@ -1533,7 +1533,7 @@ namespace nkentseu {
 							// Demi-extent MONDE, avec une épaisseur PLANCHER : un plan a un
 							// extent nul sur sa normale, et un slab d'épaisseur zéro rend le
 							// test dégénéré (t1 == t2) donc fragile en flottant. Ce plancher
-							// ne concerne QUE le pick — le marqueur garde l'extent réel et
+							// ne concerne QUE le pick : le marqueur garde l'extent réel et
 							// reste donc plat sur un plan.
 							float32 e = hl[a] * len;
 							if (e < 1e-3f)
@@ -1619,7 +1619,7 @@ namespace nkentseu {
 
 				// Multiple de `step` le PLUS PROCHE de v (grille absolue). floorf(x+0.5)
 				// et non truncf : truncf arrondit vers zero, donc -0,4 tomberait sur 0
-				// alors que -0,5 est aussi proche — la grille serait dissymetrique autour
+				// alors que -0,5 est aussi proche : la grille serait dissymetrique autour
 				// de l'origine, ce qui se voit des qu'on travaille des deux cotes.
 				static float32 SnapToGrid(float32 v, float32 step) {
 					if (step <= 0.f)
@@ -1643,7 +1643,7 @@ namespace nkentseu {
 				// ── Drag : applique à tous les sélectionnés (repère/pivot par orientation) ──
 				void DoDrag(const NkGizmoInput &in) {
 					// GARDE ANTI-DÉRIVE : si la souris n'a PAS bougé cette frame (delta nul),
-					// AUCUNE transformation ne doit avancer — même poignée pressée/maintenue.
+					// AUCUNE transformation ne doit avancer : même poignée pressée/maintenue.
 					// La transfo ne progresse QUE sur un vrai mouvement. Corrige le bug « le
 					// modèle continue de bouger alors que la souris est immobile mais le bouton
 					// reste pressé » (delta périmé conservé entre frames côté input). Vaut pour
@@ -1665,7 +1665,7 @@ namespace nkentseu {
 					// grille -- elles se seraient battues sur la meme correction.
 					const bool snapGeo = snap && mSnapTarget >= 2 && mSnapFn != nullptr;
 					// Quantification RELATIVE et grille ABSOLUE ne doivent pas se cumuler :
-					// la premiere avance deja par pas, la seconde realignerait ensuite — le
+					// la premiere avance deja par pas, la seconde realignerait ensuite : le
 					// deplacement ferait des sauts de deux pas. La grille absolue n'a par
 					// ailleurs de sens qu'en repere GLOBAL.
 					const bool snapAbs = snap && !snapGeo && mSnapAbsolute && (mOrient == ORIENT_GLOBAL);
@@ -1744,7 +1744,7 @@ namespace nkentseu {
 											mTr[i] = mTr[i] + B[a] * amtT[a];
 								}
 							// GRILLE ABSOLUE : on aligne le PIVOT sur des multiples du pas et on
-							// reporte la MEME correction sur toute la selection — sinon des objets
+							// reporte la MEME correction sur toute la selection : sinon des objets
 							// selectionnes ensemble se desolidariseraient, chacun tombant sur sa
 							// propre case. Seuls les axes ACTIFS sont alignes : tirer la fleche X ne
 							// doit pas realigner Y et Z au passage.
@@ -1922,7 +1922,7 @@ namespace nkentseu {
 				// Pivot RÉEL appliqué à la cible i (rotation / échelle). Séparé de
 				// l'ORIENTATION : c'est le MODE DE PIVOT qui décide, exactement comme dans
 				// Blender (avant, « Local » impliquait implicitement des origines
-				// individuelles — les deux notions sont désormais indépendantes ; pour une
+				// individuelles : les deux notions sont désormais indépendantes ; pour une
 				// sélection UNIQUE le résultat est identique, Ctr(i) == mPivot).
 				NkVec3f PivotOf(int32 i) const {
 					return (mPivotMode == PIVOT_INDIVIDUAL) ? Ctr(i) : mPivot;
@@ -1976,7 +1976,7 @@ namespace nkentseu {
 				// Survol (hover) : poignée sous le curseur hors drag (surbrillance visuelle).
 				bool mHovValid = false;
 				int32 mHovOp = -1, mHovMask = 0, mHovKind = 0;
-				// OBB/AABB : marqueur de boîte du gizmo — désormais OPT-IN (défaut OFF).
+				// OBB/AABB : marqueur de boîte du gizmo, désormais OPT-IN (défaut OFF).
 				// L'indicateur de sélection PAR DÉFAUT est le liseré silhouette qui épouse
 				// le mesh (NkRender3D::SetSelectionOutline, ON par défaut). Réactiver la
 				// boîte explicitement via SetDrawObjectBounds(true) si souhaité.
@@ -1988,7 +1988,7 @@ namespace nkentseu {
 				bool mSnapOn = false, mSnapAbsolute = false;
 				// Position du pivot SANS aimantation, cumulee depuis le debut du drag.
 				// Indispensable a la grille absolue : quantifier une position DEJA
-				// quantifiee bloque l'objet sur la premiere case atteinte — chaque frame
+				// quantifiee bloque l'objet sur la premiere case atteinte : chaque frame
 				// le petit deplacement de souris se rearrondit sur la meme case et rien
 				// n'avance plus. Mesure du defaut : depart 0,3 pas 0,5, drag libre menant
 				// a 1,849 ; la grille absolue s'arretait a 0,500 au lieu de 2,000.

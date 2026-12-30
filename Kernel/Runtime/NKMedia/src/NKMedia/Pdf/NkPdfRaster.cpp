@@ -54,7 +54,7 @@ namespace nkentseu {
 			}
 
 			// Subdivision recursive : on coupe tant que la courbe s'ecarte de la corde
-			// de plus que la tolerance. Adaptatif — une courbe presque droite ne coute
+			// de plus que la tolerance. Adaptatif : une courbe presque droite ne coute
 			// qu'un segment, une boucle serree en recoit autant qu'il faut.
 			void NkPdfPath::Flatten(double x0, double y0, double x1, double y1, double x2, double y2, double x3,
 									double y3, int32 depth) {
@@ -224,7 +224,7 @@ namespace nkentseu {
 			// les sous-echantillons horizontaux.
 			// 16 sous-lignes, et non 5. La couverture verticale est QUANTIFIEE au pas
 			// de 1/kSub : avec 5, un bord horizontal a une position fractionnaire est
-			// arrondi a 0,2 pres — mesure a +0,20 % d'aire sur un rectangle a bords
+			// arrondi a 0,2 pres : mesure a +0,20 % d'aire sur un rectangle a bords
 			// fractionnaires, et surtout des barres de lettres irregulieres, car le
 			// texte est plein de bords horizontaux. 16 divise cette erreur par trois.
 			// Le surcout est absorbe par la LISTE D'ARETES ACTIVES ci-dessous : sans
@@ -569,7 +569,7 @@ namespace nkentseu {
 			// On CONSTRUIT le trace du contour (un quadrilatere par segment, plus une
 			// pastille carree a chaque jonction) puis on le remplit avec la regle NON
 			// NULLE. Cela evite d'ecrire un second moteur de rasterisation, au prix
-			// d'un rendu de jointure approximatif — suffisant pour de la lecture, et
+			// d'un rendu de jointure approximatif : suffisant pour de la lecture, et
 			// ameliorable plus tard sans toucher au reste.
 			void NkPdfCanvas::StrokePath(const NkPdfPath &path, double width, uint8 r, uint8 g, uint8 b, uint8 a) {
 				if (!Valid() || a == 0 || path.Empty())

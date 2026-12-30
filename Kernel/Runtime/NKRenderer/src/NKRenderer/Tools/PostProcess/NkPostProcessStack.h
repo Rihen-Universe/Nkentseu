@@ -44,143 +44,143 @@ namespace nkentseu {
 				NkTexHandle Execute(NkICommandBuffer *cmd, NkTexHandle hdrIn, NkTexHandle depth,
 									NkTexHandle velocity = NkTexHandle::Null());
 
-				// Variante consommant directement des handles RHI (utilise par
-				// NkRenderGraph qui stocke des NkTextureHandle dans ses transients).
-				// Ne wrappe pas dans NkTextureLibrary — le bind est fait direct
-				// via mDevice->BindTextureSampler dans DrawFullscreen.
-				// Phase H.2 : bloomTex optionnel — si valide, sample au binding=1
-				// du tonemap (= mip 0 du bloom upsample, vrai dual-Kawase).
-				// Si invalide, le shader ignore le bloom (texture noire = 0).
+				/// @brief Variante consommant directement des handles RHI (utilise par
+				/// NkRenderGraph qui stocke des NkTextureHandle dans ses transients).
+				/// Ne wrappe pas dans NkTextureLibrary : le bind est fait direct
+				/// via mDevice->BindTextureSampler dans DrawFullscreen.
+				/// Phase H.2 : bloomTex optionnel, si valide, sample au binding=1
+				/// du tonemap (= mip 0 du bloom upsample, vrai dual-Kawase).
+				/// Si invalide, le shader ignore le bloom (texture noire = 0).
 				void ExecuteRHI(NkICommandBuffer *cmd, NkTextureHandle hdrIn,
 								NkTextureHandle bloomTex = NkTextureHandle{},
 								NkTextureHandle ssaoTex = NkTextureHandle{});
 
-				// Phase H.2 : sub-passes bloom multi-pass. Le RenderGraph
-				// (NkRendererImpl::BuildDefaultRenderGraph) appelle ces methodes
-				// dans une pass deja ouverte (color attachment = mip cible).
-				// Elles ne font QUE bind pipeline + descriptor + draw quad
-				// (pas de BeginRenderPass — c'est le RG qui s'en charge).
-				//
-				// DrawBloomDown : extrait + downsample 2x (13-tap COD style).
+				/// @brief Phase H.2 : sub-passes bloom multi-pass. Le RenderGraph
+				/// (NkRendererImpl::BuildDefaultRenderGraph) appelle ces methodes
+				/// dans une pass deja ouverte (color attachment = mip cible).
+				/// Elles ne font QUE bind pipeline + descriptor + draw quad
+				/// (pas de BeginRenderPass : c'est le RG qui s'en charge).
+				///
+				/// DrawBloomDown : extrait + downsample 2x (13-tap COD style).
 				void DrawBloomDownPass(NkICommandBuffer *cmd, NkTextureHandle src, uint32 srcW, uint32 srcH,
 									   float threshold);
 
-				// DrawBloomUp : tent filter 3x3 + blend additif sur la mip courante.
+				/// @brief DrawBloomUp : tent filter 3x3 + blend additif sur la mip courante.
 				void DrawBloomUpPass(NkICommandBuffer *cmd, NkTextureHandle src, uint32 srcW, uint32 srcH,
 									 float strength);
 
-				// Phase H.3 / v1 2026-08-09 : la SSAO reconstruit des positions
-				// MONDE depuis la profondeur — il lui faut la caméra de la frame.
-				// invViewProj doit être la matrice RÉELLEMENT utilisée par le rendu
-				// (clipZ01 + jitter compris, cf. NkRender3D::GetRenderInvViewProj) :
-				// recalculée depuis la caméra, elle divergerait en silence.
+				/// @brief Phase H.3 / v1 2026-08-09 : la SSAO reconstruit des positions
+				/// MONDE depuis la profondeur : il lui faut la caméra de la frame.
+				/// invViewProj doit être la matrice RÉELLEMENT utilisée par le rendu
+				/// (clipZ01 + jitter compris, cf. NkRender3D::GetRenderInvViewProj) :
+				/// recalculée depuis la caméra, elle divergerait en silence.
 				struct NkSSAOFrame {
 						NkMat4f invViewProj;
 						NkVec3f camPos;
-						float32 focalY = 1.f; // P11 du proj (1/tan(fovY/2) ; 1/orthoSize en ortho)
+						float32 focalY = 1.f; ///< P11 du proj (1/tan(fovY/2) ; 1/orthoSize en ortho)
 						NkVec3f camFwd;
 						float32 aspect = 1.f;
 						bool ortho = false;
 				};
 
-				// Phase H.3 : pass SSAO (depth-only). depthSrc = HDR depth
-				// transient. ssaoW/ssaoH = dimensions du RT cible (typique W/2).
+				/// @brief Phase H.3 : pass SSAO (depth-only). depthSrc = HDR depth
+				/// transient. ssaoW/ssaoH = dimensions du RT cible (typique W/2).
 				void DrawSSAOPass(NkICommandBuffer *cmd, NkTextureHandle depthSrc, uint32 ssaoW, uint32 ssaoH,
 								  const NkSSAOFrame &frame);
 
-				// Phase H.5b : blur cross-bilateral / gaussian apres GTAO pour
-				// denoise le noise du random rotation per-pixel.
+				/// @brief Phase H.5b : blur cross-bilateral / gaussian apres GTAO pour
+				/// denoise le noise du random rotation per-pixel.
 				void DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, uint32 ssaoW, uint32 ssaoH);
-				// (22/12/2026) le meme flou, avec la profondeur (binding 1) : sous l'ombre de contact
-				// (NkPostConfig::contact), un voisin ne compte que s'il est sur la meme surface que le centre
-				// (pp_ssaoblur.frag.nksl). depthSrc invalide, ou sans ombre de contact : le flou d'avant, au bit.
+				/// @brief (22/12/2026) le meme flou, avec la profondeur (binding 1) : sous l'ombre de contact
+				/// (NkPostConfig::contact), un voisin ne compte que s'il est sur la meme surface que le centre
+				/// (pp_ssaoblur.frag.nksl). depthSrc invalide, ou sans ombre de contact : le flou d'avant, au bit.
 				void DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, NkTextureHandle depthSrc,
 									  uint32 ssaoW, uint32 ssaoH);
 
 				// ── Phase L : AUTO-EXPOSURE V1 (2026-07-30) ────────────────────────
-				// Mesure la luminance moyenne logarithmique de hdrIn (256 echantillons
-				// ponderes vers le centre) dans une cible 1x1 persistante, avec
-				// adaptation temporelle (ping-pong de deux cibles 1x1 : on lit celle de
-				// la frame precedente, on ecrit l'autre). Le tonemap consomme ensuite
-				// GetAvgLumaTexRHI() au binding 4.
-				//
-				// Cette methode gere SON PROPRE render pass (BeginRender/EndRender sur
-				// une cible hors-graph, comme la passe d'ombres) : la passe RenderGraph
-				// correspondante declare Reads(hdr) + SetAlwaysExecute(true) et ne
-				// declare aucun attachement.
-				//
-				// dtSeconds <= 0 : le delta est mesure en interne (horloge propre).
-				//
-				// bloomIn / bloomStrength : LA MESURE PORTE SUR CE QUI SERA AFFICHE.
-				// Elle ne voyait que la scene brute, jamais le halo — or c'est le
-				// tonemap qui compose scene + halo, et c'est ce halo que l'exposition
-				// amplifie ensuite. Face a une source eblouissante dans un decor
-				// sombre, la mesure s'OUVRAIT au lieu de se fermer (constate par
-				// Rihen, 14 aout : auto ON + bloom ON -> tache blanche geante).
-				// bloomIn invalide ou bloomStrength <= 0 : mesure de la scene seule.
+				/// @brief Mesure la luminance moyenne logarithmique de hdrIn (256 echantillons
+				/// ponderes vers le centre) dans une cible 1x1 persistante, avec
+				/// adaptation temporelle (ping-pong de deux cibles 1x1 : on lit celle de
+				/// la frame precedente, on ecrit l'autre). Le tonemap consomme ensuite
+				/// GetAvgLumaTexRHI() au binding 4.
+				///
+				/// Cette methode gere SON PROPRE render pass (BeginRender/EndRender sur
+				/// une cible hors-graph, comme la passe d'ombres) : la passe RenderGraph
+				/// correspondante declare Reads(hdr) + SetAlwaysExecute(true) et ne
+				/// declare aucun attachement.
+				///
+				/// dtSeconds <= 0 : le delta est mesure en interne (horloge propre).
+				///
+				/// bloomIn / bloomStrength : LA MESURE PORTE SUR CE QUI SERA AFFICHE.
+				/// Elle ne voyait que la scene brute, jamais le halo : or c'est le
+				/// tonemap qui compose scene + halo, et c'est ce halo que l'exposition
+				/// amplifie ensuite. Face a une source eblouissante dans un decor
+				/// sombre, la mesure s'OUVRAIT au lieu de se fermer (constate par
+				/// Rihen, 14 aout : auto ON + bloom ON -> tache blanche geante).
+				/// bloomIn invalide ou bloomStrength <= 0 : mesure de la scene seule.
 				void RunAutoExposure(NkICommandBuffer *cmd, NkTextureHandle hdrIn, NkTextureHandle bloomIn,
 									 float32 bloomStrength, float32 dtSeconds = -1.f);
 
-				// Handle RHI de la cible 1x1 contenant la luminance adaptee la plus
-				// recente (celle ecrite par le dernier RunAutoExposure). Invalide si
-				// l'auto-exposure n'a pas encore tourne.
+				/// @brief Handle RHI de la cible 1x1 contenant la luminance adaptee la plus
+				/// recente (celle ecrite par le dernier RunAutoExposure). Invalide si
+				/// l'auto-exposure n'a pas encore tourne.
 				NkTextureHandle GetAvgLumaTexRHI() const;
 
-				// Vrai si l'auto-exposure doit tourner cette frame (config ou override
-				// d'environnement NK_AUTOEXP). Consulte par le RenderGraph.
+				/// @brief Vrai si l'auto-exposure doit tourner cette frame (config ou override
+				/// d'environnement NK_AUTOEXP). Consulte par le RenderGraph.
 				bool IsAutoExposureEnabled() const;
 
-				// ── Phase L : TAA — Temporal Anti-Aliasing (2026-07-30) ────────────
-				// Accumule les frames precedentes pour lisser les bords en escalier.
-				// Fonctionne de pair avec le jitter sub-pixel de la projection
-				// (NkRender3D::SetTAAJitterEnabled) : sans jitter, toutes les frames
-				// echantillonnent au meme endroit et le TAA n'apporte RIEN.
-				//
-				// Opere sur le LDR tonemappe (en alternative au FXAA) : evite les
-				// fireflies HDR et la perte de precision d'un historique HDR.
-				//
-				// ⚠️ CIBLES POSSEDEES PAR LE RENDERGRAPH (correctif 2026-07-30).
-				// L'historique ping-pong etait initialement possede ICI, et la passe
-				// ouvrait son propre render pass (modele de la passe d'ombres). Cette
-				// forme sortait NOIR : une passe SANS attachement declare ne fait pas
-				// transitionner en SHADER_READ le transient qu'elle lit (ici le LDR
-				// tonemappe) — `Reads(id)` seul ne suffit pas au RenderGraph. Desormais
-				// les deux cibles d'historique sont des ressources DU GRAPH (transients
-				// persistants) et la passe declare un vrai attachement : le graph pose
-				// donc toutes les barrieres. Corollaire : cette fonction ne fait QUE
-				// bind + push-constants + draw, le render pass est deja ouvert par le
-				// graph, et le pipeline est cree en lazy pour etre RP-compatible avec le
-				// framebuffer de la passe (meme pattern que EnsureDeferredLightPipeline).
-				//
-				// reproj = prevViewProj * invViewProj(courante) : l'appelant la
-				// construit depuis NkRender3D::GetRenderViewProj/InvViewProj (les
-				// matrices REELLES du rendu, jitter et clip-Z compris) et conserve la
-				// viewProj de la frame precedente.
-				//   ldrIn      : LDR tonemappe de cette frame (transient ToneLDR)
-				//   histIn     : resultat TAA de la frame -1 (autre moitie du ping-pong)
-				//   depth      : profondeur de la frame courante
-				//   useHistory : faux a la premiere frame (aucun historique exploitable)
-				//   rp         : render pass de la passe appelante (graph), pour le lazy
+				// ── Phase L : TAA, Temporal Anti-Aliasing (2026-07-30) ────────────
+				/// @brief Accumule les frames precedentes pour lisser les bords en escalier.
+				/// Fonctionne de pair avec le jitter sub-pixel de la projection
+				/// (NkRender3D::SetTAAJitterEnabled) : sans jitter, toutes les frames
+				/// echantillonnent au meme endroit et le TAA n'apporte RIEN.
+				///
+				/// Opere sur le LDR tonemappe (en alternative au FXAA) : evite les
+				/// fireflies HDR et la perte de precision d'un historique HDR.
+				///
+				/// ⚠️ CIBLES POSSEDEES PAR LE RENDERGRAPH (correctif 2026-07-30).
+				/// L'historique ping-pong etait initialement possede ICI, et la passe
+				/// ouvrait son propre render pass (modele de la passe d'ombres). Cette
+				/// forme sortait NOIR : une passe SANS attachement declare ne fait pas
+				/// transitionner en SHADER_READ le transient qu'elle lit (ici le LDR
+				/// tonemappe) : `Reads(id)` seul ne suffit pas au RenderGraph. Desormais
+				/// les deux cibles d'historique sont des ressources DU GRAPH (transients
+				/// persistants) et la passe declare un vrai attachement : le graph pose
+				/// donc toutes les barrieres. Corollaire : cette fonction ne fait QUE
+				/// bind + push-constants + draw, le render pass est deja ouvert par le
+				/// graph, et le pipeline est cree en lazy pour etre RP-compatible avec le
+				/// framebuffer de la passe (meme pattern que EnsureDeferredLightPipeline).
+				///
+				/// reproj = prevViewProj * invViewProj(courante) : l'appelant la
+				/// construit depuis NkRender3D::GetRenderViewProj/InvViewProj (les
+				/// matrices REELLES du rendu, jitter et clip-Z compris) et conserve la
+				/// viewProj de la frame precedente.
+				///   ldrIn      : LDR tonemappe de cette frame (transient ToneLDR)
+				///   histIn     : resultat TAA de la frame -1 (autre moitie du ping-pong)
+				///   depth      : profondeur de la frame courante
+				///   useHistory : faux a la premiere frame (aucun historique exploitable)
+				///   rp         : render pass de la passe appelante (graph), pour le lazy
 				void RunTAAInPass(NkICommandBuffer *cmd, NkTextureHandle ldrIn, NkTextureHandle histIn,
 								  NkTextureHandle depth, const NkMat4f &reproj, bool useHistory, NkRenderPassHandle rp,
 								  NkTextureHandle motion = NkTextureHandle{});
 
-				// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
-				// meme passe que RunTAAInPass, avec le nuanceur PP_TAAU. ldrIn, depth et motion sont a la taille
-				// CALCULEE (renderW x renderH), histIn et la cible a la taille affichee (OnResize) ; gigue = la gigue
-				// de l'image en NDC (NkRender3D::GetRenderJitter, [3][0] et [3][1]). EnsureTAAUShader se demande a la
-				// construction du graphe : faux = le nuanceur manque, et le graphe garde le TAA natif (le repli est
-				// ecrit au journal).
+				/// @brief (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
+				/// meme passe que RunTAAInPass, avec le nuanceur PP_TAAU. ldrIn, depth et motion sont a la taille
+				/// CALCULEE (renderW x renderH), histIn et la cible a la taille affichee (OnResize) ; gigue = la gigue
+				/// de l'image en NDC (NkRender3D::GetRenderJitter, [3][0] et [3][1]). EnsureTAAUShader se demande a la
+				/// construction du graphe : faux = le nuanceur manque, et le graphe garde le TAA natif (le repli est
+				/// ecrit au journal).
 				bool EnsureTAAUShader();
 				void RunTAAUInPass(NkICommandBuffer *cmd, NkTextureHandle ldrIn, NkTextureHandle histIn,
 								   NkTextureHandle depth, const NkMat4f &reproj, bool useHistory, NkRenderPassHandle rp,
 								   NkTextureHandle motion, uint32 renderW, uint32 renderH, float32 gigueNdcX,
 								   float32 gigueNdcY);
 
-				// (12/11/2026) LA RESOLUTION DU MSAA, dans la passe « MSAA_Resolve » du graphe (couleur 1x +
-				// profondeur 1x attachees) : lit la couleur et la profondeur multi-echantillonnees de la passe
-				// Geometry, ecrit leur moyenne ponderee (couleur) et la plus proche (profondeur). Faux si rien n'a ete
-				// fait.
+				/// @brief (12/11/2026) LA RESOLUTION DU MSAA, dans la passe « MSAA_Resolve » du graphe (couleur 1x +
+				/// profondeur 1x attachees) : lit la couleur et la profondeur multi-echantillonnees de la passe
+				/// Geometry, ecrit leur moyenne ponderee (couleur) et la plus proche (profondeur). Faux si rien n'a ete
+				/// fait.
 				bool RunResolveMSInPass(NkICommandBuffer *cmd, NkTextureHandle colorMS, NkTextureHandle depthMS,
 										uint32 samples, NkRenderPassHandle rp);
 
@@ -198,12 +198,12 @@ namespace nkentseu {
 				bool TAAFoliageMask() const;
 
 				// ── LA SONDE DES VECTEURS DE MOUVEMENT ───────────────────────────
-				// Encode la cible RG16F dans la cible courante : r = 0,5 + x*amp,
-				// g = 0,5 + y*amp, b = 0,5. Le canal bleu est un TEMOIN, pas une
-				// decoration : il vaut 128/255 partout et toujours, et s'il s'en
-				// ecarte c'est le chemin de LECTURE qui est en cause, pas le vecteur.
-				// Sans lui, un banc ne peut pas distinguer « le moteur ecrit un
-				// mauvais vecteur » de « je lis mal ».
+				/// @brief Encode la cible RG16F dans la cible courante : r = 0,5 + x*amp,
+				/// g = 0,5 + y*amp, b = 0,5. Le canal bleu est un TEMOIN, pas une
+				/// decoration : il vaut 128/255 partout et toujours, et s'il s'en
+				/// ecarte c'est le chemin de LECTURE qui est en cause, pas le vecteur.
+				/// Sans lui, un banc ne peut pas distinguer « le moteur ecrit un
+				/// mauvais vecteur » de « je lis mal ».
 				void RunMotionDebugInPass(NkICommandBuffer *cmd, NkTextureHandle motion, float32 amplification,
 										  NkRenderPassHandle rp);
 				NkTexHandle RunSSAO(NkICommandBuffer *cmd, NkTexHandle depth, NkTexHandle normal);
@@ -211,14 +211,14 @@ namespace nkentseu {
 				NkTexHandle RunTonemap(NkICommandBuffer *cmd, NkTexHandle hdr);
 				NkTexHandle RunFXAA(NkICommandBuffer *cmd, NkTexHandle ldr);
 
-				// Vrai si au moins un effet est actif dans la config — utilise par
-				// BuildDefaultRenderGraph pour decider d'activer le path HDR transient.
+				/// @brief Vrai si au moins un effet est actif dans la config : utilise par
+				/// BuildDefaultRenderGraph pour decider d'activer le path HDR transient.
 				bool HasAnyEffect() const noexcept {
 					return mCfg.ssao || mCfg.bloom || mCfg.toneMapping || mCfg.fxaa || mCfg.aces;
 				}
 
-				// Phase L FXAA wirage : intermediate LDR target pour split
-				// tonemap (→mToneTex) + FXAA (→swapchain).
+				/// @brief Phase L FXAA wirage : intermediate LDR target pour split
+				/// tonemap (→mToneTex) + FXAA (→swapchain).
 				NkTexHandle GetToneTexHandle() const {
 					return mToneTex;
 				}
@@ -227,8 +227,8 @@ namespace nkentseu {
 					return mCfg.fxaa;
 				}
 
-				// ExecuteFXAA : pass dediee FXAA, lit ldrIn (mToneTex), draw fullscreen
-				// sur le RT courant (swapchain). Appele par RenderGraph FXAA pass.
+				/// @brief ExecuteFXAA : pass dediee FXAA, lit ldrIn (mToneTex), draw fullscreen
+				/// sur le RT courant (swapchain). Appele par RenderGraph FXAA pass.
 				void ExecuteFXAA(NkICommandBuffer *cmd, NkTextureHandle ldrIn);
 
 				// ExecuteBlit : recopie 1:1 de src vers le RT courant (fullscreen
@@ -263,35 +263,35 @@ namespace nkentseu {
 				void ExecuteBlit(NkICommandBuffer *cmd, NkTextureHandle src,
 								 NkBlitTarget target = NkBlitTarget::NK_BlitTarget_Screen);
 
-				// Variante d'ExecuteBlit vers une cible OFF-SCREEN (framebuffer du
-				// graph) au lieu du swapchain : sert a recopier le resultat du TAA dans
-				// l'historique. Necessite son propre pipeline (RP-compatible avec le
-				// framebuffer transient) et son propre descriptor set, d'ou une methode
-				// distincte plutot qu'un parametre. rp = render pass de la passe
-				// appelante (cf. NkRenderGraph::GetPassRenderPass).
+				/// @brief Variante d'ExecuteBlit vers une cible OFF-SCREEN (framebuffer du
+				/// graph) au lieu du swapchain : sert a recopier le resultat du TAA dans
+				/// l'historique. Necessite son propre pipeline (RP-compatible avec le
+				/// framebuffer transient) et son propre descriptor set, d'ou une methode
+				/// distincte plutot qu'un parametre. rp = render pass de la passe
+				/// appelante (cf. NkRenderGraph::GetPassRenderPass).
 				void ExecuteBlitToRT(NkICommandBuffer *cmd, NkTextureHandle src, NkRenderPassHandle rp);
-				// (25/11/2026) E1, LA NETTETE DE SORTIE (nuanceur PP_Nettete) : la presentation
-				// de TAA_Present (meme destination, meme orientation qu'ExecuteBlit) avec un lobe negatif adaptatif au
-				// contraste, force 0 a 1. Faux si son nuanceur ou son pipeline manque : l'appelant fait alors le Blit.
+				/// @brief (25/11/2026) E1, LA NETTETE DE SORTIE (nuanceur PP_Nettete) : la presentation
+				/// de TAA_Present (meme destination, meme orientation qu'ExecuteBlit) avec un lobe negatif adaptatif au
+				/// contraste, force 0 a 1. Faux si son nuanceur ou son pipeline manque : l'appelant fait alors le Blit.
 				bool RunSharpenInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitTarget target,
 									  NkRenderPassHandle rp, float32 force);
 
-				// (19/11/2026) LE MODE FILM (NkRenderFilm.h) : la moyenne cumulee des sous-images en
-				// lumiere LINEAIRE, avant tout ce qui lit la scene HDR. `copie` faux (FilmAccum) : sortie = moyenne +
-				// (courant - moyenne) x poids (poids 1 : la moyenne repart ; 0 : figee) ; vrai (FilmStore) : la sortie
-				// recopie `courant` (la moyenne gardee pour la sous-image suivante). Pipelines et jeux a eux (cibles
-				// RGBA32F).
+				/// @brief (19/11/2026) LE MODE FILM (NkRenderFilm.h) : la moyenne cumulee des sous-images en
+				/// lumiere LINEAIRE, avant tout ce qui lit la scene HDR. `copie` faux (FilmAccum) : sortie = moyenne +
+				/// (courant - moyenne) x poids (poids 1 : la moyenne repart ; 0 : figee) ; vrai (FilmStore) : la sortie
+				/// recopie `courant` (la moyenne gardee pour la sous-image suivante). Pipelines et jeux a eux (cibles
+				/// RGBA32F).
 				bool RunFilmInPass(NkICommandBuffer *cmd, NkTextureHandle current, NkTextureHandle mean,
 								   float32 weights, NkRenderPassHandle rp, bool copy);
 
-				// Phase L : upload une LUT 3D de color grading utilisateur.
-				// rgba = size^3 voxels RGBA8, voxel (i,j,k) a l'index
-				// ((k*size + j)*size + i)*4 (i=rouge, j=vert, k=bleu — meme
-				// layout que la LUT identite). size dans [2..64]. L'effet
-				// s'active via la config renderer : colorGrading=true +
-				// lutStrength>0 (SetPostConfig). Operation de setup (WaitIdle
-				// interne si recreation) — PAS un appel par-frame. Accessible
-				// par renderer->GetPostProcess()->SetColorGradingLUT(...).
+				/// @brief Phase L : upload une LUT 3D de color grading utilisateur.
+				/// rgba = size^3 voxels RGBA8, voxel (i,j,k) a l'index
+				/// ((k*size + j)*size + i)*4 (i=rouge, j=vert, k=bleu : meme
+				/// layout que la LUT identite). size dans [2..64]. L'effet
+				/// s'active via la config renderer : colorGrading=true +
+				/// lutStrength>0 (SetPostConfig). Operation de setup (WaitIdle
+				/// interne si recreation) : PAS un appel par-frame. Accessible
+				/// par renderer->GetPostProcess()->SetColorGradingLUT(...).
 				bool SetColorGradingLUT(const uint8 *rgba, uint32 size);
 
 				/// @brief (02/12/2026) La table de l'ETALONNAGE DES COULEURS (NkColorGrading.h, NkGradingBake)
@@ -382,7 +382,7 @@ namespace nkentseu {
 				// TROIS ETATS, parce qu'un defaut a 1,0 RESSEMBLERAIT A UNE MESURE.
 				// La copie DX11 echoue en silence (garde MSAA : `return` muet), et
 				// un nombre plausible affiche indefiniment ne se remarque jamais.
-				//   mResolvedValid == false -> AUCUN releve : afficher « — »
+				//   mResolvedValid == false -> AUCUN releve : afficher «, »
 				//   mResolvedValid == true  -> la valeur fait foi
 				//   mResolvedStaleFrames > seuil -> derniere valeur, PERIMEE
 				float32 mResolvedExposure = 1.f; // jamais 0 : un seuil ancre dessus
@@ -396,16 +396,16 @@ namespace nkentseu {
 				void PumpExposureReadback(NkICommandBuffer *cmd);
 
 			public:
-				/// Exposition reellement appliquee a la derniere frame mesuree.
+				/// @brief Exposition reellement appliquee a la derniere frame mesuree.
 				/// HORS AUTO : rend toujours true, avec l'exposition de la config
 				/// -- le CPU la connait, il n'y a rien a attendre ni a perimer.
 				/// SOUS AUTO : false tant qu'aucun releve n'est arrive -- l'appelant
-				/// doit alors afficher « — » et NON une valeur par defaut.
+				/// doit alors afficher « : » et NON une valeur par defaut.
 				/// `stale` : la valeur est la derniere connue, mais les releves ont
 				/// cesse d'arriver.
 				bool ResolvedExposure(float32 *out, bool *stale) const;
 
-				/// (18/11/2026) EXPOSITION LOCALE, Unreal 5 « Local Exposure » en petit : une grille
+				/// @brief (18/11/2026) EXPOSITION LOCALE, Unreal 5 « Local Exposure » en petit : une grille
 				/// de log2 L (~W/32 x H/32, ecrite dans la passe AutoExposure) et, au rendu des tons, une base
 				/// bilaterale comprimee au-dela d'un genou (variante PP_TonemapLE). `hautes` / `ombres` : contraste des
 				/// hautes lumieres / des ombres (1 = rien) ; `hautes` <= 0 : eteinte, le rendu des tons d'origine AU
@@ -414,7 +414,7 @@ namespace nkentseu {
 				/// critere_x_exposition_locale.txt.
 				void SetExpositionLocale(float32 hautes, float32 shadows);
 
-				/// (18/11/2026) LA FORCE de l'exposition locale, le reglage d'usage. 0 : eteinte
+				/// @brief (18/11/2026) LA FORCE de l'exposition locale, le reglage d'usage. 0 : eteinte
 				/// (le rendu des tons d'origine au bit) ; 1 : le reglage plein (contraste des hautes lumieres
 				/// kLocalExpoFullHighlights, des ombres kLocalExpoFullShadows) ; entre les deux, le contraste glisse
 				/// lineairement : la compression (en EV, au-dela du genou) est proportionnelle a la force. Elle agit
@@ -422,7 +422,8 @@ namespace nkentseu {
 				/// kLocalExpoDefaultStrength (plan RENDU_TEMPS_REEL_PLAN_17-11.md §12).
 				static constexpr float32 kLocalExpoFullHighlights = 0.15f;
 				static constexpr float32 kLocalExpoFullShadows = 0.85f;
-				// 0,5 (serie_y2) : la tache garde son eclat (L* 94,6, traceur 95,9) ; la baie b* -1,8 (traceur -1,4)
+				/// @brief 0,5 (serie_y2) : la tache garde son eclat (L* 94,6, traceur 95,9) ; la baie b* -1,8 (traceur
+				///        -1,4)
 				static constexpr float32 kLocalExpoDefaultStrength = 0.5f;
 				static void LocalExposureFromStrength(float32 force, float32 *hautes, float32 *shadows);
 				void SetExpositionLocaleForce(float32 force);
@@ -503,7 +504,7 @@ namespace nkentseu {
 				int mSSAOBlurSetCursor = 0;
 				NkPipelineHandle mPipeAutoExp;
 				::nkentseu::NkShaderHandle mShaderAutoExp;
-				// Layout 2 samplers (uHDR + uPrevLuma) — distinct de mInputTexLayout.
+				// Layout 2 samplers (uHDR + uPrevLuma) : distinct de mInputTexLayout.
 				NkDescSetHandle mAutoExpLayout;
 				// Pool : 2 cibles x 3 frames en vol. Updater un set encore utilise par
 				// un draw en vol est un UB Vulkan (meme raison que le pool bloom).
@@ -537,7 +538,7 @@ namespace nkentseu {
 				NkDescSetHandle mInputTexLayout;
 				NkDescSetHandle mInputTexSet;
 				// Set DEDIE au blit MirrorPresent : NE PAS reutiliser mInputTexSet
-				// (les backends a execution differee — GL — appliquent les writes de
+				// (les backends a execution differee : GL, appliquent les writes de
 				// descriptor au Submit : un set partage serait ecrase par le dernier
 				// bind et FXAA lirait la cible du blit -> feedback loop, image noire).
 				NkDescSetHandle mBlitTexSet;
@@ -585,13 +586,13 @@ namespace nkentseu {
 							   const void *pushConst, uint32 pcSize);
 		};
 
-		/// (23/11/2026) LA VIGNETTE DU TRACEUR dans le rendu des tons (pp_tonemap, sans l'exposition
+		/// @brief (23/11/2026) LA VIGNETTE DU TRACEUR dans le rendu des tons (pp_tonemap, sans l'exposition
 		/// locale) : la loi de NkFinitionImage (1 - v + v cos^4 de l'angle a l'axe, sur la lumiere lineaire avant
 		/// ACES), la dose v etant NkPostConfig::vignetteIntens. `tanHalfV` : tangente du demi-champ vertical, `aspect`
 		/// : largeur / hauteur. tanHalfV <= 0 : la vignette d'avant (1 - |uv|^2 k apres ACES). Globale : une
 		/// application, une loi.
 		void NkTracerPostVignette(float32 tanHalfV, float32 aspect);
-		/// (23/11/2026) LA FINITION DU TRACEUR entiere (NkFinitionImage) : la vignette ci-dessus PUIS
+		/// @brief (23/11/2026) LA FINITION DU TRACEUR entiere (NkFinitionImage) : la vignette ci-dessus PUIS
 		/// l'etalonnage -- contraste (log autour de 0,18), saturation (NkPostConfig::saturation), chaleur (rouge x (1 +
 		/// 0,1 c), bleu x (1 - 0,1 c))
 		/// -- sur la lumiere lineaire exposee, avant ACES ; la saturation d'apres ACES ne s'applique plus. tanHalfV <=

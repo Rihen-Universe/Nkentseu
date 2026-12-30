@@ -16,39 +16,39 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 
 namespace nkentseu {
 	namespace renderer {
 
 		// ── TABLE PLATE uint64 -> uint32, POUR LES TROIS POINTS CHAUDS ────────
-		// POURQUOI UNE TABLE DE PLUS ALORS QUE `NkHashMap` EXISTE, ET MARCHE
-		// `NkHashMap` est CORRECT ici depuis la correction du melangeur (Q73). Ce
-		// qu'on lui reproche n'est pas sa justesse mais son COUT PAR ENTREE : c'est
-		// une table CHAINEE, un noeud alloue par insertion. Le banc `--perf` le
-		// mesure hors moteur : 131 072 insertions, MEME avec `Reserve`, 25,6 ms —
-		// soit ~195 ns par entree. Une extrusion de 3 faces sur 65 536 faces passe
-		// par 262 144 de ces insertions (LinkTwins) plus 66 049 (BuildVertexMerge) :
-		// la table EST le cout de l'operation.
-		//
-		// Ici : adressage ouvert, sondage lineaire, un seul bloc contigu, AUCUNE
-		// allocation par entree. 16 octets par case, donc 4 cases par ligne de
-		// cache — un sondage rate reste dans la ligne deja chargee.
-		//
-		// ⚠ CE QU'ELLE NE CHANGE PAS, ET C'EST LA CONDITION POUR L'ADOPTER.
-		// Les trois appelants ont tous la meme regle : LA PREMIERE INSERTION GAGNE
-		// (`canon[i] = i` au premier passage, `map.Find(opp)` avant d'inserer,
-		// `seen.Find(key)` avant de creer l'arete). Cette regle ne depend QUE de
-		// l'ordre de la boucle appelante, jamais de l'ordre des seaux — donc
-		// remplacer la table ne peut pas changer un seul resultat. C'est
-		// exactement ce que la reference du harnais (274 lignes, dont les cinq
-		// empreintes `aretes/`) est la pour attester : elle est comparee octet pour
-		// octet, et le hachage de Catmull-Clark a deja montre en Q73 qu'un
-		// changement d'ordre d'iteration s'y voit.
-		//
-		// Elle n'expose ni iteration ni suppression : les trois appelants n'en ont
-		// pas besoin, et une iteration reintroduirait precisement la dependance a
-		// l'ordre des seaux qui a coute une re-etalonnage de reference en Q73.
+		/// @brief POURQUOI UNE TABLE DE PLUS ALORS QUE `NkHashMap` EXISTE, ET MARCHE
+		/// `NkHashMap` est CORRECT ici depuis la correction du melangeur (Q73). Ce
+		/// qu'on lui reproche n'est pas sa justesse mais son COUT PAR ENTREE : c'est
+		/// une table CHAINEE, un noeud alloue par insertion. Le banc `--perf` le
+		/// mesure hors moteur : 131 072 insertions, MEME avec `Reserve`, 25,6 ms
+		/// soit ~195 ns par entree. Une extrusion de 3 faces sur 65 536 faces passe
+		/// par 262 144 de ces insertions (LinkTwins) plus 66 049 (BuildVertexMerge) :
+		/// la table EST le cout de l'operation.
+		///
+		/// Ici : adressage ouvert, sondage lineaire, un seul bloc contigu, AUCUNE
+		/// allocation par entree. 16 octets par case, donc 4 cases par ligne de
+		/// cache : un sondage rate reste dans la ligne deja chargee.
+		///
+		/// ⚠ CE QU'ELLE NE CHANGE PAS, ET C'EST LA CONDITION POUR L'ADOPTER.
+		/// Les trois appelants ont tous la meme regle : LA PREMIERE INSERTION GAGNE
+		/// (`canon[i] = i` au premier passage, `map.Find(opp)` avant d'inserer,
+		/// `seen.Find(key)` avant de creer l'arete). Cette regle ne depend QUE de
+		/// l'ordre de la boucle appelante, jamais de l'ordre des seaux : donc
+		/// remplacer la table ne peut pas changer un seul resultat. C'est
+		/// exactement ce que la reference du harnais (274 lignes, dont les cinq
+		/// empreintes `aretes/`) est la pour attester : elle est comparee octet pour
+		/// octet, et le hachage de Catmull-Clark a deja montre en Q73 qu'un
+		/// changement d'ordre d'iteration s'y voit.
+		///
+		/// Elle n'expose ni iteration ni suppression : les trois appelants n'en ont
+		/// pas besoin, et une iteration reintroduirait precisement la dependance a
+		/// l'ordre des seaux qui a coute une re-etalonnage de reference en Q73.
 		class NkEmFlatMap {
 			public:
 				explicit NkEmFlatMap(uint32 hint) {
@@ -71,9 +71,9 @@ namespace nkentseu {
 					return nullptr;
 				}
 
-				// N'ECRASE PAS une cle deja presente : c'est la regle « la premiere
-				// insertion gagne » des trois appelants, posee ici une seule fois
-				// plutot que re-decidee trois fois par un `if (!found)` a cote.
+				/// @brief N'ECRASE PAS une cle deja presente : c'est la regle « la premiere
+				/// insertion gagne » des trois appelants, posee ici une seule fois
+				/// plutot que re-decidee trois fois par un `if (!found)` a cote.
 				void Insert(uint64 k, uint32 v) {
 					if (mSize * 2u >= mCap)
 						Grow();
@@ -101,7 +101,7 @@ namespace nkentseu {
 				};
 
 				// splitmix64 : le MEME finisseur que celui pose dans NkHashMap en Q73,
-				// et pour la meme raison — la cle d'arete `(lo << 32) | hi` a des bits
+				// et pour la meme raison : la cle d'arete `(lo << 32) | hi` a des bits
 				// bas qui valent `lo ^ hi`, minuscules entre sommets voisins. Un modulo
 				// par puissance de deux ne regarderait que ceux-la : 131 072 aretes dans
 				// 18 seaux. Ce n'est pas une precaution, c'est le defaut deja paye.

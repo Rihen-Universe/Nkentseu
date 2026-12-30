@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -38,12 +38,12 @@ namespace nkentseu {
 
 		// ── COMPOSANTES CONNEXES ────────────────────────────────────────────────
 		// Parcours en profondeur sur l'IDENTITE SOUDEE. Le cycle disque (VertEdges)
-		// est deja renseigne pour TOUTE copie coincidente — RebuildEdges donne a
-		// chaque copie la tranche de son representant — donc on peut partir de
+		// est deja renseigne pour TOUTE copie coincidente : RebuildEdges donne a
+		// chaque copie la tranche de son representant : donc on peut partir de
 		// n'importe quel indice brut sans le canoniser d'abord. Verifie dans
 		// RebuildEdges AVANT d'ecrire ceci : l'inverse aurait fait mourir le
 		// parcours sur place, en silence, avec un resultat qui ressemble a une
-		// reponse — une composante d'un seul sommet.
+		// reponse : une composante d'un seul sommet.
 		uint32 NkEditMesh::ComputeConnectedComponents(NkVector<int32> &compOf) const {
 			const uint32 n = (uint32)verts.Size();
 			compOf.Clear();
@@ -75,7 +75,7 @@ namespace nkentseu {
 				if (compRep[r0] >= 0)
 					continue;
 				// Nouvelle composante. Un sommet ISOLE (aucune arete) en forme une a
-				// lui seul : c'est voulu — Blender traite un sommet libre comme une
+				// lui seul : c'est voulu, Blender traite un sommet libre comme une
 				// loose part, et l'invariant de somme l'exige.
 				compRep[r0] = (int32)count;
 				stack.Clear();
@@ -286,7 +286,7 @@ namespace nkentseu {
 		// operation EN PLACE, elle, les laisse ou elles sont.
 		//
 		// ⚠ CE N'EST PAS UN DETAIL D'HYGIENE. `Quadify` marque des faces mortes des
-		// la construction d'une primitive, et le harnais imprime `faces.Size()` — le
+		// la construction d'une primitive, et le harnais imprime `faces.Size()` : le
 		// TABLEAU, pas les vivantes. Une operation en place qui ne compacterait pas
 		// rendrait donc un compte DIFFERENT sans qu'aucune topologie n'ait bouge.
 		// C'est la forme la plus penible : le resultat est juste, le nombre est faux.
@@ -339,7 +339,7 @@ namespace nkentseu {
 				nfv[fmap[f]] = fa;
 			}
 			// ⚠ Swap ET NON AFFECTATION. `hedges = nhv;` recopie l integralite du
-			// tableau — 262 144 demi-aretes sur une grille 256x256, et une seconde
+			// tableau : 262 144 demi-aretes sur une grille 256x256, et une seconde
 			// fois pour les faces. MESURE : la compaction pesait ~20 ms sur les 46 ms
 			// de l operation, plus que tout le reste reuni. Swap est en O(1) : les
 			// deux tableaux echangent leurs pointeurs, et l ancien meurt avec la

@@ -185,7 +185,7 @@
 			const int32 kBeta[52] = {0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0,	 0, 2,	2,
 									 2,	 3,	 3,	 3,	 3,	 4,	 4,	 4,	 6,	 6,	 7,	 7,	 8,	 8,	 9,	 9, 10, 10,
 									 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18};
-			// Table 8-18 (tc0 par indexA x bS 1..3) — EXTRAITE PROGRAMMATIQUEMENT de la référence
+			// Table 8-18 (tc0 par indexA x bS 1..3) : EXTRAITE PROGRAMMATIQUEMENT de la référence
 			// (l'ancienne transcription manuelle était décalée d'un cran à partir de indexA~21 :
 			// ±1 de tc -> ±1 de delta au clamp -> résidu chroma/luma fin au déblocage).
 			const int32 kTc0[52][3] = {
@@ -329,7 +329,7 @@
 						}
 						const int32 qpQ = mbQp[cur];
 						// MB en transformée 8x8 (profil High) : les arêtes internes 4x4 (e=1,3) ne sont PAS
-						// filtrées — il n'y a pas de bord de transformée à x=4/12 ni y=4/12 (§8.7.1).
+						// filtrées : il n'y a pas de bord de transformée à x=4/12 ni y=4/12 (§8.7.1).
 						const bool c8x8 = c.transform8x8Mb && c.transform8x8Mb[cur];
 						// Luma bords verticaux (par segment de 4 lignes).
 						for (int32 e = 0; e < 4; ++e) {
@@ -422,7 +422,7 @@
 			}
 
 			// ═══════════════════════════════════════════════════════════════════════
-			// CABAC (profils Main/High) — brique C : couche macrobloc.
+			// CABAC (profils Main/High) : brique C : couche macrobloc.
 			// Réutilise Predict*/Inverse*/DecCtx ; ne remplace QUE l'entropie CAVLC.
 			// Offsets ctxIdx = Table 9-11 du standard ; init = kCabacInitI/PB (brique B).
 			// ═══════════════════════════════════════════════════════════════════════
@@ -739,7 +739,7 @@
 					return b;
 				}
 				// 4..21 : deux partitions 16x8 (t pair) ou 8x16 (t impair), avec les 9 combinaisons
-				// de directions (L0/L1/Bi) x (L0/L1/Bi) — cf. ff_h264_b_mb_type_info.
+				// de directions (L0/L1/Bi) x (L0/L1/Bi) : cf. ff_h264_b_mb_type_info.
 				static const int32 kDir[18][2] = {
 					{0, 0}, {0, 0}, // 4,5   : L0_L0
 					{1, 1}, {1, 1}, // 6,7   : L1_L1
@@ -893,7 +893,7 @@
 				return ref;
 			}
 
-			// Sentinelle de debordement de mvd (flux corrompu) — hors de toute plage de MV legale.
+			// Sentinelle de debordement de mvd (flux corrompu) : hors de toute plage de MV legale.
 			const int32 kMvdOverflow = 0x7FFFFFFF;
 
 			// mvd (une composante). `ctxBase` = 40 (x) ou 47 (y). amvd = |mvd_A| + |mvd_B| (grille 4x4).
@@ -1022,7 +1022,7 @@
 											   12, 13, 11, 6,  9,  14, 10, 9, 11, 12, 13, 11, 14, 10, 12};
 				// ctxIdxMap last_significant_coeff_flag 8x8 (frame), levelListIdx 0..62 (9 contextes : 0..8).
 				// ⚠️ Table EXACTE de ffmpeg (cabac.c) : 15 uns puis 16 DEUX (idx 16..31), pas le motif
-				// "régulier" du texte de la spec — le décalage à idx 16 est la clé de la bit-exactness.
+				// "régulier" du texte de la spec : le décalage à idx 16 est la clé de la bit-exactness.
 				static const int32 last8[63] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2,
 												2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4,
 												4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8};

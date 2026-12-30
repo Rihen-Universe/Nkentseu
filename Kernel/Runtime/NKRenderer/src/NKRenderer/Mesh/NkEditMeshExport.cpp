@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -55,14 +55,14 @@ namespace nkentseu {
 			}
 			// ORTHOGONALISATION de la tangente, sans la REMPLACER.
 			// Historique : cette boucle ecrasait la tangente par NkEmOrthoTangent(normal),
-			// ce qui annulait la tangente d'origine transportee depuis la source — un
+			// ce qui annulait la tangente d'origine transportee depuis la source : un
 			// aller-retour en edition changeait donc le repere tangent de tout le maillage.
 			// (Correctif initial du bug « carres blancs » : une tangente COLINEAIRE a la
 			// normale donnait normalize(0) = NaN. Le probleme etait la colinearite, pas la
 			// tangente elle-meme.)
 			// On conserve donc la DIRECTION fournie et on retire seulement sa composante
 			// le long de la normale (Gram-Schmidt) ; on ne fabrique une tangente de toutes
-			// pieces que si le residu est degenere — c'est-a-dire exactement le cas qui
+			// pieces que si le residu est degenere : c'est-a-dire exactement le cas qui
 			// produisait le NaN.
 			for (uint32 i = 0; i < (uint32)outV.Size(); ++i) {
 				const NkVec3f n = outV[i].normal;
@@ -144,14 +144,14 @@ namespace nkentseu {
 			}
 			// ORTHOGONALISATION de la tangente, sans la REMPLACER.
 			// Historique : cette boucle ecrasait la tangente par NkEmOrthoTangent(normal),
-			// ce qui annulait la tangente d'origine transportee depuis la source — un
+			// ce qui annulait la tangente d'origine transportee depuis la source : un
 			// aller-retour en edition changeait donc le repere tangent de tout le maillage.
 			// (Correctif initial du bug « carres blancs » : une tangente COLINEAIRE a la
 			// normale donnait normalize(0) = NaN. Le probleme etait la colinearite, pas la
 			// tangente elle-meme.)
 			// On conserve donc la DIRECTION fournie et on retire seulement sa composante
 			// le long de la normale (Gram-Schmidt) ; on ne fabrique une tangente de toutes
-			// pieces que si le residu est degenere — c'est-a-dire exactement le cas qui
+			// pieces que si le residu est degenere : c'est-a-dire exactement le cas qui
 			// produisait le NaN.
 			for (uint32 i = 0; i < (uint32)outV.Size(); ++i) {
 				const NkVec3f n = outV[i].normal;
@@ -165,7 +165,7 @@ namespace nkentseu {
 		// ── SOUS-MAILLES DEDUITES DU MATERIAU PAR FACE ──────────────────────────
 		// On ne range RIEN : on triangule dans l'ordre courant des faces et on ouvre
 		// une plage a chaque changement d'index. Un slot porte par deux faces non
-		// voisines produit donc DEUX plages — c'est la propriete demandee (« lier ou
+		// voisines produit donc DEUX plages : c'est la propriete demandee (« lier ou
 		// non »), pas un defaut a corriger en triant.
 		void NkEditMesh::BuildSubMeshRanges(NkVector<NkVertex3D> &outV, NkVector<uint32> &outIdx,
 											NkVector<SubMeshRange> &outRanges, uint32 *outDistinctSlots) const {
@@ -175,7 +175,7 @@ namespace nkentseu {
 
 			// Slots distincts : compte de presence sur 16 bits, sans allocation
 			// dependant du nombre de faces. On ne peut pas se contenter de compter les
-			// plages — deux plages peuvent designer le meme slot, c'est tout l'objet.
+			// plages : deux plages peuvent designer le meme slot, c'est tout l'objet.
 			NkVector<uint8> seen;
 			uint32 distinct = 0;
 
@@ -453,7 +453,7 @@ namespace nkentseu {
 				verts[i].uv = v[i].uv;
 				// Attributs TRANSPORTES tels quels : ils ne servent pas a l'edition
 				// topologique, mais sans eux l'aller-retour n'est pas une identite
-				// (le repere tangent serait reinvente a la sortie) — cf. struct Vert.
+				// (le repere tangent serait reinvente a la sortie) : cf. struct Vert.
 				verts[i].tangent = v[i].tangent;
 				verts[i].uv2 = v[i].uv2;
 				verts[i].color = v[i].color;
@@ -478,7 +478,7 @@ namespace nkentseu {
 				Face fc;
 				fc.hedge = h0;
 				fc.alive = 1;
-				// Indexe par `f`, l'index de la face D'ENTREE — pas par faces.Size().
+				// Indexe par `f`, l'index de la face D'ENTREE : pas par faces.Size().
 				// Les deux different des qu'une face d'entree est sautee ci-dessus, et
 				// c'est exactement le decalage silencieux qu'on cherche a eviter.
 				if (faceAttrib) {
@@ -486,7 +486,7 @@ namespace nkentseu {
 					// OMBRAGE HERITE DE LA FACE MERE (arbitrage 2026-08-22), et par la
 					// MEME table de parente que le materiau. Il retombait a 0 ici :
 					// BuildFromIndexed le RE-DEDUIT des normales des coins, mais ce
-					// chemin-ci n'a pas de normales de coin a interroger — il n'a que
+					// chemin-ci n'a pas de normales de coin a interroger : il n'a que
 					// la parente, et elle etait ignoree.
 					fc.smooth = faceAttrib[f].smooth;
 					// L'INTENTION SURVIT A L'ALLER-RETOUR, par la meme table de parente. Une
@@ -564,7 +564,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// COUCHE DE COMMANDES D'ÉDITION — ops paramétrées sur la sélection interne
+		// COUCHE DE COMMANDES D'ÉDITION : ops paramétrées sur la sélection interne
 		// (Vert::sel). Portées depuis Demo3D_*HE : logique topologique PURE (pas de
 		// dépendance UI/GPU). L'appelant régénère le rendu (Triangulate) ensuite.
 		// =====================================================================

@@ -139,7 +139,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Bords — b : 0 scalaire (Neumann), 1 = u (x), 2 = v (y), 3 = w (z).
+		// Bords : b : 0 scalaire (Neumann), 1 = u (x), 2 = v (y), 3 = w (z).
 		// Paroi solide : la composante NORMALE est inversée sur la face (vitesse
 		// nulle à l'interface), les tangentielles sont recopiées (glissement libre).
 		// =====================================================================
@@ -193,7 +193,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Interpolation trilinéaire — coordonnées de GRILLE (le centre de la
+		// Interpolation trilinéaire : coordonnées de GRILLE (le centre de la
 		// cellule i vaut exactement i), comme le code de référence de Stam 1999.
 		// =====================================================================
 		float32 NkFluidGrid::Trilinear(const NkVector<float32> &f, float32 x, float32 y, float32 z) const {
@@ -214,14 +214,14 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// LA VITESSE AU CENTRE D'UNE CELLULE — le chemin que la bascule MAC rend
+		// LA VITESSE AU CENTRE D'UNE CELLULE : le chemin que la bascule MAC rend
 		// dangereux (voir NkFluidGrid.h pour la convention de face).
 		//
 		// LA GRILLE EST DÉCALÉE (MAC) : `mU[Idx(i,j,k)]` est la face GAUCHE de la
 		// cellule (i,j,k), à x = boundsMin.x + (i-1)*h. La vitesse AU CENTRE est
 		// donc la MOYENNE DES DEUX FACES qui bordent la cellule. C'est le chemin
 		// que prennent la flottabilité, la vorticité, les statistiques, le rendu et
-		// le vent — et c'est celui que le contrôle (m1) juge, par ses DEUX volets :
+		// le vent : et c'est celui que le contrôle (m1) juge, par ses DEUX volets :
 		//   - exacte sur un champ LINÉAIRE (la moyenne de deux faces symétriques
 		//     autour du centre vaut la valeur au centre) ;
 		//   - fausse de h^2/8 * f'' sur un champ QUADRATIQUE, parce que
@@ -251,7 +251,7 @@ namespace nkentseu {
 		// translation (grad u = 0) et grand dans un ecoulement etire.
 		// La vitesse au point de GRILLE (gx,gy,gz), interpolée depuis les FACES.
 		// u vit sur les faces x : la face d'indice i est au point gx = i - 0,5. Pour
-		// que Trilinear — qui indexe les CENTRES — lise les bonnes cases, on lui
+		// que Trilinear : qui indexe les CENTRES, lise les bonnes cases, on lui
 		// passe gx + 0,5. Même décalage pour v en y et w en z. C'est LE décalage de
 		// la grille décalée, et toute l'advection en dépend.
 		void NkFluidGrid::VelocityAtGrid(const NkVector<float32> &fu, const NkVector<float32> &fv,
@@ -321,12 +321,12 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// ADVECTION CONSERVATIVE EN FLUX — donor-cell (décentrement amont), ordre 1.
+		// ADVECTION CONSERVATIVE EN FLUX : donor-cell (décentrement amont), ordre 1.
 		// Courant, Isaacson & Rees 1952 ; cadre : Lentine, Aanjaneya & Fedkiw, SCA 2011.
 		//
 		// LE PRINCIPE, et c'est lui seul qui fait la conservation : on ne demande
-		// plus « d'où vient ce qui arrive ici ? » — la question du semi-lagrangien,
-		// qui n'a AUCUN bilan — mais « combien traverse CETTE FACE ? ». Un flux est
+		// plus « d'où vient ce qui arrive ici ? » : la question du semi-lagrangien,
+		// qui n'a AUCUN bilan : mais « combien traverse CETTE FACE ? ». Un flux est
 		// calculé UNE fois par face, RETRANCHÉ à la cellule amont et AJOUTÉ à la
 		// cellule aval : la somme sur l'intérieur est donc conservée par
 		// construction, au bit près. C'est ce qui exige la grille DÉCALÉE.
@@ -334,8 +334,8 @@ namespace nkentseu {
 		// Les faces de PAROI ne sont jamais parcourues et portent u = 0 : rien ne
 		// peut quitter le domaine, ce que la garde de (f1) vérifie.
 		//
-		// ⚠️ Tous les flux sont calculés depuis `src` — l'état au DÉBUT du sous-pas
-		// — et jamais depuis `dst` en cours de modification : sinon le schéma
+		// ⚠️ Tous les flux sont calculés depuis `src` : l'état au DÉBUT du sous-pas
+		// et jamais depuis `dst` en cours de modification : sinon le schéma
 		// cesserait d'être explicite, et l'ordre de parcours changerait le résultat.
 		// =====================================================================
 		void NkFluidGrid::AdvectFluxSinglePass(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
@@ -354,7 +354,7 @@ namespace nkentseu {
 						const uint32 id = Idx(i, j, k);
 						const float32 u = mU[id];
 						// DÉCENTREMENT AMONT : le donneur est la cellule d'où le
-						// fluide VIENT. C'est ce qui rend le schéma borné — il ne
+						// fluide VIENT. C'est ce qui rend le schéma borné : il ne
 						// fabrique jamais une valeur qui n'existait pas.
 						const float32 phi = (u > 0.f) ? src[id - 1] : src[id];
 						const float32 F = u * dt0 * phi;
@@ -387,18 +387,18 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// LE LIMITEUR — il rend `psi(r) · d`, JAMAIS `psi(r)` seul.
+		// LE LIMITEUR : il rend `psi(r) · d`, JAMAIS `psi(r)` seul.
 		//
 		// ⚠️ C'EST VOLONTAIRE, ET C'EST CE QUI SUPPRIME LA DIVISION. Le rapport
 		// r = du/d a un dénominateur qui s'annule DÈS QUE deux cellules voisines
-		// portent la même valeur — ce qui, sur une grille de fumée majoritairement
+		// portent la même valeur : ce qui, sur une grille de fumée majoritairement
 		// vide, est le cas le PLUS FRÉQUENT, pas un cas limite. Rendre le produit
 		// permet de l'écrire en forme homogène, sans epsilon arbitraire :
 		//
 		//     van Leer :  (du·|d| + |du|·d) / (|d| + |du|)
 		//
 		// et cette forme S'ANNULE EXACTEMENT quand `du` et `d` sont de signes
-		// opposés — c'est-à-dire à un EXTREMUM : du·(−d) + du·d = 0. Le schéma y
+		// opposés : c'est-à-dire à un EXTREMUM : du·(−d) + du·d = 0. Le schéma y
 		// retombe sur le donor-cell, ce qui le rend borné. Aucune comparaison à un
 		// epsilon n'intervient : c'est l'arithmétique elle-même qui décide.
 		//
@@ -410,7 +410,7 @@ namespace nkentseu {
 		static float32 NkLimitedFlux(NkFluidFluxLimiter lim, float32 d, float32 du) {
 			switch (lim) {
 				case NkFluidFluxLimiter::NK_FluidFluxLimiter_None:
-					// psi = 1 : Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF du banc — il
+					// psi = 1 : Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF du banc, il
 					// oscille et fabrique des densités négatives (Godunov), tout en
 					// conservant la masse exactement. C'est sa raison d'être.
 					return d;
@@ -441,7 +441,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// UN SOUS-PAS D'ORDRE SUPÉRIEUR — van Leer 1979, Sweby 1984.
+		// UN SOUS-PAS D'ORDRE SUPÉRIEUR : van Leer 1979, Sweby 1984.
 		// Pré-enregistrement : PLAN_ORDRE_SUPERIEUR.md.
 		//
 		// ⚠️ FONCTION SÉPARÉE, ET C'EST LE CŒUR DE LA GARANTIE. `AdvectFluxSinglePass`
@@ -469,7 +469,7 @@ namespace nkentseu {
 		// comme celui d'ordre 1, et les faces de PAROI ne sont jamais parcourues.
 		// CONSÉQUENCE À DIRE, pas à cacher : le mode `Aucun`, qui est FAUX,
 		// conservera la masse AUSSI EXACTEMENT que van Leer. « La masse tient » ne
-		// juge donc PAS la justesse de ce lot — c'est la densité négative qui juge.
+		// juge donc PAS la justesse de ce lot : c'est la densité négative qui juge.
 		//
 		// ⚠️ AUX PAROIS, LE SCHÉMA RETOMBE À L'ORDRE 1, ET C'EST VOULU.
 		// `SetBoundary(0, …)` remplit les fantômes par RECOPIE du voisin intérieur,
@@ -495,7 +495,7 @@ namespace nkentseu {
 				dst[i] = src[i];
 
 			// Faces x INTERNES : la face i sépare les cellules i-1 et i.
-			// Le pochoir est plus LARGE que celui de l'ordre 1 — il lit i-2 et i+1.
+			// Le pochoir est plus LARGE que celui de l'ordre 1 : il lit i-2 et i+1.
 			// Les deux existent : la grille porte une couche de fantômes sur chaque
 			// face, et `SetBoundary` l'a remplie avant d'entrer ici.
 			for (uint32 k = 1; k <= mNz; ++k)
@@ -548,7 +548,7 @@ namespace nkentseu {
 		// Le nombre de Courant MAXIMAL vu sur l'intérieur, pour le pas `dt`.
 		// Sur grille décalée la condition porte sur les vitesses de FACE : on prend,
 		// par axe, la plus grande des deux faces de la cellule, et on somme les trois
-		// axes — c'est la forme 3D NON-SPLITTÉE du critère, celle que ce schéma exige.
+		// axes : c'est la forme 3D NON-SPLITTÉE du critère, celle que ce schéma exige.
 		//
 		// ⚠️⚠️ CE N'EST PAS LE CFL DE LA THÉORIE, ET C'EST ICI QU'IL FAUT LE LIRE.
 		// Prendre le MAX des deux faces d'un axe MAJORE la SOMME DES FLUX SORTANTS,
@@ -558,7 +558,7 @@ namespace nkentseu {
 		// petit sur un champ lisse.
 		// MESURE DU 12/09 sur la scène du tourbillon, qui donne l'écart réel : le
 		// schéma est encore SAIN à 1,077 dans ces unités, et la rupture est ENCADRÉE
-		// entre 1,2433 et 1,2436 — pas à 1,0. Toute cible exprimée dans cette échelle
+		// entre 1,2433 et 1,2436 : pas à 1,0. Toute cible exprimée dans cette échelle
 		// doit porter cette définition avec elle.
 		// ⚠️ Et parce que le facteur dépend du CHAMP, une borne mesurée sur UNE scène
 		// ne se transporte pas telle quelle : c'est ce qui justifie une MARGE.
@@ -581,19 +581,19 @@ namespace nkentseu {
 			return mx;
 		}
 
-		// SOUS-CYCLAGE — ce n'est PAS un contournement, c'est ce que le schéma EXIGE.
+		// SOUS-CYCLAGE : ce n'est PAS un contournement, c'est ce que le schéma EXIGE.
 		// Un schéma conditionnellement stable qu'on fait tourner hors de sa condition
 		// ne « marche presque » pas : il DIVERGE. On découpe donc le pas en sous-pas
 		// qui respectent le CFL.
 		//
 		// ⚠️ SEULS LES SCALAIRES sont sous-cyclés, et on NE RE-PROJETTE PAS entre les
 		// sous-pas : la vitesse ne change pas dans l'intervalle, la projection n'a
-		// donc rien à refaire — et c'est ce qui garde le coût borné.
+		// donc rien à refaire : et c'est ce qui garde le coût borné.
 		//
 		// ⚠️ L'AIGUILLAGE D'ORDRE EST ICI, ET IL EST SEUL. `Ordre1` appelle la
 		// fonction d'origine, INTACTE : c'est ce qui rend la bit-identité du défaut
 		// vérifiable par `git diff` avant d'être vérifiée par une mesure.
-		// Le sous-cyclage, lui, est le MÊME pour les deux ordres — un schéma
+		// Le sous-cyclage, lui, est le MÊME pour les deux ordres : un schéma
 		// d'ordre supérieur reste conditionnellement stable, et la condition ne
 		// s'assouplit pas parce que le schéma est plus précis.
 		void NkFluidGrid::AdvectScalarFlux(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
@@ -626,7 +626,7 @@ namespace nkentseu {
 		void NkFluidGrid::AdvectScalar(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt, int32 bnd) {
 			// L'advection CONSERVATIVE EN FLUX passe devant : c'est un AUTRE schéma,
 			// pas une correction du semi-lagrangien, et MacCormack ne s'y applique
-			// pas. On mesure le PREMIER ORDRE NU avant tout limiteur (§ 2 du plan) —
+			// pas. On mesure le PREMIER ORDRE NU avant tout limiteur (§ 2 du plan)
 			// sinon on ne saurait jamais ce que le limiteur a rendu.
 			if (mParams.advectFluxConservative) {
 				AdvectScalarFlux(dst, src, dt, bnd);
@@ -661,7 +661,7 @@ namespace nkentseu {
 		// Rien à voir avec `SetBoundary` : la composante NORMALE n'est plus
 		// « inversée dans un fantôme » pour que la moyenne s'annule à l'interface,
 		// elle est imposée NULLE **sur** la face de paroi, exactement là où la paroi
-		// est. C'est le gain silencieux de la bascule — l'ancienne convention
+		// est. C'est le gain silencieux de la bascule : l'ancienne convention
 		// donnait à la couche collée aux parois une divergence apparente que le
 		// solveur ne pouvait pas faire tomber (mesure du 05/09 : 5,408 % -> 5,407 %
 		// en forçant le résidu 78 fois plus bas).
@@ -721,7 +721,7 @@ namespace nkentseu {
 				mW0[i] = mW[i];
 			}
 			const float32 dt0 = dt / mParams.cellSize;
-			// CHAQUE COMPOSANTE EST REBROUSSÉE DEPUIS SA PROPRE FACE — c'est ce que
+			// CHAQUE COMPOSANTE EST REBROUSSÉE DEPUIS SA PROPRE FACE : c'est ce que
 			// le § 4.4 du plan demande, et ça ne se sépare pas du § 4.3 : une grille
 			// décalée dont l'advection traiterait les faces comme des centres ne
 			// produit aucun écoulement dont on puisse mesurer la divergence.
@@ -752,7 +752,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// PROJECTION — Helmholtz-Hodge (Stam 1999, § 2.3).
+		// PROJECTION : Helmholtz-Hodge (Stam 1999, § 2.3).
 		// Laplacien a 6 voisins sur grille reguliere.
 		//
 		// SOLVEUR : Gauss-Seidel SUR-RELAXE (SOR, Young 1954 ; Press & al.,
@@ -767,7 +767,7 @@ namespace nkentseu {
 		//
 		// p est le POTENTIEL de Stam (unite m^2/s) : lap(p) = -div_stam, avec
 		// div_stam = -h^2 * divergence_vraie. Le residu rapporte est
-		// |lap(p) + div_stam| / h, donc en m/s — la MEME unite que divergence*h.
+		// |lap(p) + div_stam| / h, donc en m/s : la MEME unite que divergence*h.
 		// `pressureTolerance` est RELATIF au residu de depart (p = 0).
 		// Le residu n'est calcule que tous les `residualCheckEvery` balayages :
 		// le calculer a chaque fois DOUBLAIT le cout du solveur (mesure).
@@ -897,14 +897,14 @@ namespace nkentseu {
 					}
 
 			// LES PAROIS : vitesse NORMALE nulle *sur la face*, et fantômes
-			// tangentiels recopiés. C'est le gain silencieux de la grille décalée —
+			// tangentiels recopiés. C'est le gain silencieux de la grille décalée
 			// la condition de non-pénétration s'écrit exactement là où la paroi est,
 			// au lieu d'être approchée par une couche fantôme portant -u_normal.
 			SetVelocityWalls();
 		}
 
 		// =====================================================================
-		// Flottabilité — Fedkiw, Stam & Jensen 2001, eq. (8)
+		// Flottabilité : Fedkiw, Stam & Jensen 2001, eq. (8)
 		// =====================================================================
 		void NkFluidGrid::AddBuoyancy(float32 dt) {
 			if (!mParams.buoyancyEnabled)
@@ -916,7 +916,7 @@ namespace nkentseu {
 			// les faces y. La face y d'indice j SÉPARE les cellules (i,j-1,k) et
 			// (i,j,k) : la température et la densité qu'elle voit sont la MOYENNE
 			// des deux cellules qu'elle borde. Écrire `mTemperature[id]` seul
-			// décalerait la force d'une demi-cellule vers le haut — une erreur qui
+			// décalerait la force d'une demi-cellule vers le haut : une erreur qui
 			// ne se verrait sur aucun témoin de loi, seulement sur le transport.
 			//
 			// Faces INTERNES seulement (j = 2..ny) : sur les faces de PAROI la
@@ -937,7 +937,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// VORTICITE — omega = rot(u), par differences CENTREES (Fedkiw 2001, eq. 9).
+		// VORTICITE : omega = rot(u), par differences CENTREES (Fedkiw 2001, eq. 9).
 		//
 		// Sur un champ LINEAIRE en espace, les differences centrees sont EXACTES : c'est
 		// ce qui permet au banc de calibrer l'instrument sur une rotation solide
@@ -948,7 +948,7 @@ namespace nkentseu {
 		// voisins lus peuvent etre la couche fantome), puis |omega| est recopie sur les
 		// bords (SetBoundary scalaire) pour que le gradient de |omega| soit defini
 		// jusqu'au bord de l'interieur. Les STATISTIQUES, elles, ne comptent que
-		// l'interieur STRICT (2..N-1) — la meme population que la divergence stricte, et
+		// l'interieur STRICT (2..N-1) : la meme population que la divergence stricte, et
 		// pour la meme raison : la couche collee aux parois porte une vorticite de
 		// CONVENTION (tangentielle recopiee, normale inversee), pas celle du fluide.
 		// =====================================================================
@@ -1025,13 +1025,13 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// CONFINEMENT DE VORTICITE — Fedkiw, Stam & Jensen 2001, § 4, eq. (11) :
+		// CONFINEMENT DE VORTICITE : Fedkiw, Stam & Jensen 2001, § 4, eq. (11) :
 		//     f_conf = epsilon * h * ( N x omega ),  N = grad|omega| / |grad|omega||
 		// On l'ajoute a la vitesse comme une acceleration (le papier ecrit l'equation
 		// de quantite de mouvement a densite unite).
 		//
 		// Un epsilon NEGATIF inverse la force : c'est la MUTATION du banc, pas un
-		// reglage. Elle doit faire CHUTER l'enstrophie — sans elle, « l'enstrophie
+		// reglage. Elle doit faire CHUTER l'enstrophie : sans elle, « l'enstrophie
 		// augmente » ne prouverait pas que le SIGNE du produit vectoriel est le bon.
 		// =====================================================================
 		void NkFluidGrid::AddVorticityConfinement(float32 dt) {
@@ -1044,7 +1044,7 @@ namespace nkentseu {
 			const float32 k1 = eps * h;
 			const uint32 sy = mNx + 2;
 			const uint32 sz = (mNx + 2) * (mNy + 2);
-			// PASSE 1 — l'accélération AU CENTRE des cellules (omega et grad|omega| y
+			// PASSE 1 : l'accélération AU CENTRE des cellules (omega et grad|omega| y
 			// vivent). On emprunte trois tampons déjà alloués : mScratchA/B, libres
 			// hors MacCormack, et mDivergence, que `Project` recalcule INTÉGRALEMENT
 			// juste après. Aucun code ne lit ces trois-là entre ici et la projection.
@@ -1083,7 +1083,7 @@ namespace nkentseu {
 						accSum += (float64)NkSqrt(AX[id] * AX[id] + AY[id] * AY[id] + AZ[id] * AZ[id]);
 						++n;
 					}
-			// PASSE 2 — la force part du CENTRE et arrive sur les FACES, moyennée
+			// PASSE 2 : la force part du CENTRE et arrive sur les FACES, moyennée
 			// entre les deux cellules que chaque face sépare. Faces INTERNES seules.
 			for (uint32 k = 1; k <= mNz; ++k)
 				for (uint32 j = 1; j <= mNy; ++j)
@@ -1108,7 +1108,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// VENT — le champ de force externe commun (math::NkIForceField, NKMath).
+		// VENT : le champ de force externe commun (math::NkIForceField, NKMath).
 		// CONTRAT : Force() rend des NEWTONS ; on divise par la masse DECLAREE de la
 		// cellule (`fieldParticleMass`, kg), exactement comme les particules divisent
 		// par `NkEmitterDesc::particleMass` et le SPH par sa masse calibree. On suit la
@@ -1126,7 +1126,7 @@ namespace nkentseu {
 			float64 accSum = 0.0;
 			uint32 n = 0;
 			// LA STATISTIQUE se mesure AU CENTRE des cellules : c'est la population
-			// que le témoin (w1) lit, et elle doit rester |F|/m — 0,5000 m/s^2 pour
+			// que le témoin (w1) lit, et elle doit rester |F|/m : 0,5000 m/s^2 pour
 			// une force uniforme de 0,5 N sur 1 kg. La mesurer par face donnerait 0
 			// sur les faces perpendiculaires a la force et fausserait le chiffre.
 			for (uint32 k = 1; k <= mNz; ++k)
@@ -1172,7 +1172,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// RAYON DE GIRATION HORIZONTAL — ce qui separe un JET d'un PANACHE.
+		// RAYON DE GIRATION HORIZONTAL : ce qui separe un JET d'un PANACHE.
 		// Tranche horizontale la plus proche de worldY ; barycentre (x,z) pondere par la
 		// densite, puis racine de la moyenne des carres des distances a ce barycentre.
 		// Pour une gaussienne 2D d'ecart-type sigma, ce rayon vaut sigma * racine(2) :
@@ -1223,7 +1223,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// COMBUSTION (palier ③) — réaction du premier ordre sur le carburant.
+		// COMBUSTION (palier ③) : réaction du premier ordre sur le carburant.
 		// burnRate = 0 (défaut) : rien ne se passe, la grille reste de la fumée.
 		// =====================================================================
 		void NkFluidGrid::Combust(float32 dt) {
@@ -1259,12 +1259,12 @@ namespace nkentseu {
 			// différence centrée lisait u[i+1] - u[i-1] : deux cases de MÊME parité.
 			// Elle découplait la grille en sous-réseaux pair/impair (le mode
 			// « damier »), ce qui donnait au témoin (b) un PLANCHER DE
-			// DISCRÉTISATION que plus aucun balayage ne pouvait franchir — mesuré
+			// DISCRÉTISATION que plus aucun balayage ne pouvait franchir : mesuré
 			// le 05/09 : résidu divisé par 102, rapport inchangé au dix-millième.
 			//
 			// Conséquence directe, et c'est le contrôle (m2) : ce stencil VOIT le
 			// damier (il en rend 2,000000 m/s) là où le centré rendait ZÉRO. Et il
-			// reste AVEUGLE à un champ uniforme, qui rend toujours 0 — sans quoi
+			// reste AVEUGLE à un champ uniforme, qui rend toujours 0 : sans quoi
 			// « non nul » ne serait pas un critère.
 			float64 sum = 0.0;
 			float32 mx = 0.f;
@@ -1453,7 +1453,7 @@ namespace nkentseu {
 							continue;
 						// La vitesse verticale D'UNE CELLULE est celle de son CENTRE :
 						// la moyenne de ses deux faces y. Lire `mV[id]` seul lirait la
-						// face BASSE et décalerait la mesure d'un demi-pas — c'est
+						// face BASSE et décalerait la mesure d'un demi-pas : c'est
 						// exactement l'erreur que le contrôle (m1) rend visible, et
 						// c'est ce témoin-ci, (c1), qui la paierait.
 						float32 cx, cy, cz;
@@ -1491,11 +1491,11 @@ namespace nkentseu {
 			// ── (s0) LA VENTILATION DU PAS ───────────────────────────────────────
 			// ⚠️ POURQUOI CES CHRONOS SONT DANS LE SOLVEUR ET PAS DANS LE BANC : les
 			// phases sont INTERNES a `Step()`. Les mesurer de l'exterieur ne donnerait
-			// que le total — c'est-a-dire exactement le chiffre qu'on cherche a
+			// que le total : c'est-a-dire exactement le chiffre qu'on cherche a
 			// DECOMPOSER. Leur cout est ~15 lectures d'horloge devant ~244 ms, et la
 			// garde de perturbation du § 7 du plan le verifie au lieu de l'affirmer.
 			// ⚠️ `NkChrono::Now()` est appele une fois par borne ; `jal` porte la borne
-			// courante pour qu'aucune phase ne soit comptee deux fois ni oubliee — la
+			// courante pour qu'aucune phase ne soit comptee deux fois ni oubliee : la
 			// somme des parts est ensuite comparee au total, et c'est la garde (s0g).
 			int64 jal = t0;
 #define NK_PHASE(field)                                                                                                \
@@ -1528,7 +1528,7 @@ namespace nkentseu {
 
 			// ⚠️ CE PARCOURS-CI EST DE L'INSTRUMENTATION, pas de la physique : la
 			// divergence AVANT projection ne sert qu'aux temoins. Il s'ETEINT donc sur
-			// le chemin temps reel — `MeasureDivergence` est `const`, la couper ne
+			// le chemin temps reel : `MeasureDivergence` est `const`, la couper ne
 			// touche AUCUN champ. Le zero pose ici ne dit pas « divergence nulle », il
 			// dit « pas mesuree » : c'est `controlsOff` qui le distingue.
 			mStats.controlsOff = !mParams.measureControls;
@@ -1560,7 +1560,7 @@ namespace nkentseu {
 				jal = nk_t;
 			}
 
-			// LE NOMBRE DE COURANT ET LE SOUS-CYCLAGE — calculés ICI, APRÈS la
+			// LE NOMBRE DE COURANT ET LE SOUS-CYCLAGE : calculés ICI, APRÈS la
 			// projection, parce que c'est le champ de vitesse FINAL qui transporte
 			// les scalaires. Le semi-lagrangien étant inconditionnellement stable,
 			// ces deux chiffres ne gouvernent que le schéma en FLUX ; on les publie
@@ -1622,7 +1622,7 @@ namespace nkentseu {
 
 			// ⚠️ `MeasureVelocity` RESTE, MEME TEMOINS ETEINTS, et son nom ment : ce
 			// n'est PAS une mesure. Quand une cellule depasse `maxSpeed`, elle
-			// MULTIPLIE les six vitesses de face par `lim/s` — c'est un FILET DE
+			// MULTIPLIE les six vitesses de face par `lim/s` : c'est un FILET DE
 			// SECURITE, donc de la PHYSIQUE. La couper changerait le champ, pas
 			// seulement le rapport. Elle porte aussi le comptage des NaN.
 			MeasureVelocity();
@@ -1646,7 +1646,7 @@ namespace nkentseu {
 			if (mParams.measureControls) {
 				// SECONDE passe de vorticite : la premiere servait le confinement et decrivait
 				// le champ AVANT advection et projection. Ce que l'appelant lit dans les stats
-				// doit decrire le champ QU'IL VOIT, pas un etat intermediaire — sinon
+				// doit decrire le champ QU'IL VOIT, pas un etat intermediaire : sinon
 				// `Enstrophy()` repondrait a une autre question que celle qu'on croit poser.
 				ComputeVorticity();
 				mStats.divRatio = (mStats.velocityMean > 1.0e-9f) ? (mStats.divAfterMean / mStats.velocityMean) : 0.f;

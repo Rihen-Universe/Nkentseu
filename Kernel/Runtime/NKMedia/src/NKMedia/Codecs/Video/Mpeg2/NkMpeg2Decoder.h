@@ -33,14 +33,14 @@ namespace nkentseu {
 		 *       (I), 2 (P) ou 3 (B) ; poc est l'ordre d'affichage global.
 		 */
 		struct NkMpeg2Frame {
-				NkVector<uint8> y, cb, cr;
-				int32 lumaW = 0, lumaH = 0;				// plans luma alloués (padding MB)
-				int32 chromaW = 0, chromaH = 0;			// plans chroma alloués
-				int32 width = 0, height = 0;			// dimensions d'affichage (luma)
-				int32 dispChromaW = 0, dispChromaH = 0; // dimensions d'affichage chroma
-				int32 pictType = 0;						// 1=I, 2=P, 3=B
-				int32 temporalRef = 0;					// temporal_reference (ordre d'affichage dans le GOP)
-				int32 poc = 0;							// ordre d'affichage global (calculé)
+				NkVector<uint8> y, cb, cr; ///< Les plans Y, Cb et Cr.
+				int32 lumaW = 0, lumaH = 0;				///< plans luma alloués (padding MB)
+				int32 chromaW = 0, chromaH = 0;			///< plans chroma alloués
+				int32 width = 0, height = 0;			///< dimensions d'affichage (luma)
+				int32 dispChromaW = 0, dispChromaH = 0; ///< dimensions d'affichage chroma
+				int32 pictType = 0;						///< 1=I, 2=P, 3=B
+				int32 temporalRef = 0;					///< temporal_reference (ordre d'affichage dans le GOP)
+				int32 poc = 0;							///< ordre d'affichage global (calculé)
 		};
 
 		/**

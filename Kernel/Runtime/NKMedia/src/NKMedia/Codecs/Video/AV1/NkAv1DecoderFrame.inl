@@ -340,7 +340,7 @@
 			}
 
 			// =========================================================================
-			// Frame header COMPLET (§5.9) — chemins intra ET inter, avec acces au DPB
+			// Frame header COMPLET (§5.9) : chemins intra ET inter, avec acces au DPB
 			// (RefOrderHint, set_frame_refs, frame_size_with_refs, load_previous,
 			// global_motion_params, skip_mode_params).
 			// =========================================================================

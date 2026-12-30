@@ -14,11 +14,11 @@ namespace nkentseu {
 
 		namespace {
 
-			// "Context Never Used" — valeur neutre (état équiprobable) pour les contextes
+			// "Context Never Used" : valeur neutre (état équiprobable) pour les contextes
 			// qu'un initType donné ne peut pas rencontrer (ex. éléments inter en slice I).
 			constexpr uint8 kCnu = 154;
 
-			// [initType][ctxIdx] — §9.3.2.2 Tables 9-5..9-31, disposition ffmpeg.
+			// [initType][ctxIdx] : §9.3.2.2 Tables 9-5..9-31, disposition ffmpeg.
 			const uint8 kHevcInitValues[3][NK_HevcCtxIdx_HEVC_Context_Count] = {
 				{
 					// initType 0 (slices I)
@@ -26,7 +26,7 @@ namespace nkentseu {
 					200,											  // sao_type_idx
 					139,  141,	157,								  // split_cu_flag
 					154,											  // cu_transquant_bypass_flag
-					kCnu, kCnu, kCnu,								  // cu_skip_flag (inter — CNU en I)
+					kCnu, kCnu, kCnu,								  // cu_skip_flag (inter : CNU en I)
 					154,  154,	154,								  // cu_qp_delta_abs
 					kCnu,											  // pred_mode_flag
 					184,  kCnu, kCnu, kCnu,							  // part_mode
@@ -227,7 +227,7 @@ namespace nkentseu {
 
 			// 3) Moteur (partagé H.264, régression mécanique) : séquence connue calculée
 			//    indépendamment (implémentation Python de l'algorithme de la spec sur les
-			//    mêmes octets) — 8 bypass depuis {0xAA,0x55,...} puis 4 decisions sur un
+			//    mêmes octets) : 8 bypass depuis {0xAA,0x55,...} puis 4 decisions sur un
 			//    contexte équiprobable, puis terminate=0.
 			static const uint8 kBytes[8] = {0xAA, 0x55, 0x33, 0xCC, 0x0F, 0xF0, 0x99, 0x66};
 			NkCabacEngine eng;

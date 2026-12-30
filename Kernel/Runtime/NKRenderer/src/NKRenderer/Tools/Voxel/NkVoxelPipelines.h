@@ -34,7 +34,7 @@ namespace nkentseu {
 				NkVoxelPipelines() noexcept = default;
 				~NkVoxelPipelines() noexcept = default;
 
-				// ctx : contexte compute du systeme (proprietaire du cache de pipelines).
+				/// @brief ctx : contexte compute du systeme (proprietaire du cache de pipelines).
 				bool Init(NkComputeContext *ctx) noexcept;
 				void Shutdown() noexcept;
 
@@ -42,9 +42,9 @@ namespace nkentseu {
 					return mCtx != nullptr;
 				}
 
-				// Pipeline d'edition (un seul kernel ; le mode est en push-constant).
+				/// @brief Pipeline d'edition (un seul kernel ; le mode est en push-constant).
 				[[nodiscard]] NkPipelineHandle Edit() noexcept;
-				// Pipeline de raymarch (volume -> G-buffer).
+				/// @brief Pipeline de raymarch (volume -> G-buffer).
 				[[nodiscard]] NkPipelineHandle Raymarch() noexcept;
 
 			private:

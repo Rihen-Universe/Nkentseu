@@ -25,7 +25,7 @@ namespace nkentseu {
 		 */
 		struct NkCeltBands {
 			public:
-				// Nombre de bandes CELT (mode 48 kHz standard).
+				/// @brief Nombre de bandes CELT (mode 48 kHz standard).
 				static constexpr int32 kNumBands = 21;
 
 				// Bornes de bandes (22 valeurs → 21 bandes) en « unités MDCT court ».

@@ -33,7 +33,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// La cle d'une profondeur : l'ordre des entiers non signes est celui des
+		/// @brief La cle d'une profondeur : l'ordre des entiers non signes est celui des
 		/// flottants (finis ou infinis) ; -0 et +0 donnent la meme cle (egaux pour <).
 		inline uint32 NkDepthKey(float32 f) {
 			union {
@@ -58,7 +58,7 @@ namespace nkentseu {
 			return (v.u & 0x7F800000u) == 0x7F800000u && (v.u & 0x007FFFFFu) != 0u;
 		}
 
-		/// Tri STABLE de n profondeurs : rend dans `ordre` les indices d'origine,
+		/// @brief Tri STABLE de n profondeurs : rend dans `ordre` les indices d'origine,
 		/// du premier dessine au dernier (croissant ; decroissant pour les
 		/// transparents). Quatre tampons de n entiers sont fournis par l'appelant.
 		/// Rend faux (et ne trie rien) si une profondeur est NaN.
@@ -123,7 +123,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		/// L'ANCIEN tri (insertion, comparaison stricte), sur les seules profondeurs :
+		/// @brief L'ANCIEN tri (insertion, comparaison stricte), sur les seules profondeurs :
 		/// la reference des bancs, et le repli quand une profondeur est NaN.
 		inline void NkReferenceInsertionSort(const float32 *prof, uint32 n, bool descending, uint32 *order) {
 			for (uint32 i = 0; i < n; ++i) {
@@ -140,7 +140,7 @@ namespace nkentseu {
 			}
 		}
 
-		/// Vrai si l'insertion ne deplacerait rien : aucune paire VOISINE inversee
+		/// @brief Vrai si l'insertion ne deplacerait rien : aucune paire VOISINE inversee
 		/// (l'insertion ne deplace un element que si son voisin de gauche le depasse).
 		inline bool NkAlreadySorted(const float32 *prof, uint32 n, bool descending) {
 			for (uint32 i = 1; i < n; ++i) {
@@ -174,7 +174,7 @@ namespace nkentseu {
 			}
 		}
 
-		/// Le tri d'une file de dessins (elements a champ `depth`), tel que
+		/// @brief Le tri d'une file de dessins (elements a champ `depth`), tel que
 		/// NkRender3D::SortDrawCalls l'appelle, et tel que les bancs le mesurent :
 		///  - deja dans l'ordre (second appel d'une image) : rien ne bouge ;
 		///  - sinon cles stables (repli : l'ancien tri si NaN), puis permutation.

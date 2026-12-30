@@ -33,10 +33,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkCrawlRules {
-				int64 maxPages = 200; // plafond dur
-				int64 delayMs = 1000; // pause entre deux requetes
-				int32 maxDepth = 3;	  // liens suivis depuis la page de depart
-				nk_size minLength = 180;
+				int64 maxPages = 200; ///< plafond dur
+				int64 delayMs = 1000; ///< pause entre deux requetes
+				int32 maxDepth = 3;	  ///< liens suivis depuis la page de depart
+				nk_size minLength = 180; ///< Longueur minimale d'un bloc de texte gardé.
 		};
 
 		/**
@@ -45,10 +45,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkCrawledPage {
-				NkString url;
-				NkString text;
-				int64 keptBlocks = 0;
-				int64 droppedBlocks = 0;
+				NkString url; ///< Adresse de la page.
+				NkString text; ///< Texte extrait.
+				int64 keptBlocks = 0; ///< Blocs gardés.
+				int64 droppedBlocks = 0; ///< Blocs écartés.
 		};
 
 		// ── Adresses ─────────────────────────────────────────────────────────
@@ -192,7 +192,7 @@ namespace nkentseu {
 		// ── robots.txt ───────────────────────────────────────────────────────
 		// Lecture volontairement stricte et simple : on ne retient que les
 		// « Disallow: » qui s'appliquent a tout le monde (User-agent: *). En cas
-		// de doute sur la portee d'une regle, on la prend pour soi — se croire
+		// de doute sur la portee d'une regle, on la prend pour soi : se croire
 		// autorise a tort coute plus cher que s'interdire un chemin de trop.
 		/**
 		 * @fn ReadRobots

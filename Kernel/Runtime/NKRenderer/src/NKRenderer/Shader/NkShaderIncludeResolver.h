@@ -17,7 +17,7 @@
  *          Anti-cycle : un Set des fichiers déjà inclus est tenu pendant la résolution
  *          d'un même appel ; un fichier inclus 2 fois sera silencieusement skip.
  *
- *          Les fichiers .glsli ne contiennent ni #version ni void main() — uniquement
+ *          Les fichiers .glsli ne contiennent ni #version ni void main() : uniquement
  *          des fonctions/macros utilitaires GLSL réutilisables.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -60,7 +60,7 @@ namespace nkentseu {
 				// Retourne le chemin résolu (ou string vide si introuvable).
 				static NkString ResolveIncludePath(const NkString &includeArg, const NkString &currentFilePath);
 
-				// Lit le contenu d'un fichier (sans strip d'annotations — les .glsli
+				// Lit le contenu d'un fichier (sans strip d'annotations : les .glsli
 				// ne sont pas censés contenir d'annotations @xxx).
 				static NkString ReadRaw(const NkString &path);
 

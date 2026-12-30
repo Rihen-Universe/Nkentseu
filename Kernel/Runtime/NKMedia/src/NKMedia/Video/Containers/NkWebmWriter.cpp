@@ -74,7 +74,7 @@ namespace nkentseu {
 					}
 
 					// Écrit un identifiant EBML : ses octets big-endian minimaux (l'ID
-					// contient déjà son descripteur de longueur — on n'y touche pas).
+					// contient déjà son descripteur de longueur : on n'y touche pas).
 					void Id(uint32 id) {
 						if (id <= 0xFF)
 							U8((uint8)id);

@@ -193,17 +193,17 @@ namespace nkentseu {
 			if (bloomTex.IsValid()) {
 				mDevice->BindTextureSampler(toneSet, 1, bloomTex, samp);
 			} else {
-				// Fallback : pas de bloom — bind l'HDR au binding=1 (shader avec
+				// Fallback : pas de bloom, bind l'HDR au binding=1 (shader avec
 				// bloomStrength=0 ignore le sample).
 				mDevice->BindTextureSampler(toneSet, 1, hdrIn, samp);
 			}
 			if (ssaoTex.IsValid()) {
 				mDevice->BindTextureSampler(toneSet, 2, ssaoTex, samp);
 			} else {
-				// Fallback : pas de SSAO — BLANC 1x1, PAS l'HDR. Le shader
+				// Fallback : pas de SSAO, BLANC 1x1, PAS l'HDR. Le shader
 				// multiplie INCONDITIONNELLEMENT par le canal rouge de ce
 				// binding (`hdr *= ao`) : avec l'HDR en repli, l'image etait
-				// multipliee par elle-meme — SSAO coupee ASSOMBRISSAIT quand
+				// multipliee par elle-meme : SSAO coupee ASSOMBRISSAIT quand
 				// meme, et le bouton Actif du panneau semblait sans effet
 				// (constate par Rihen le 9 aout). Blanc = 1.0 = vraie identite.
 				NkTextureHandle white = mResources ? mResources->GetWhiteTex() : NkTextureHandle{};
@@ -233,7 +233,7 @@ namespace nkentseu {
 			// downsample). lutSize en p1.w pour le bias texel correct cote shader.
 			// Gamma : si le swapchain encode déjà le sRGB (gamma auto à la présentation),
 			// pc.gamma=1.0 ; sinon (UNORM) on applique le gamma manuel. Basé sur le FORMAT
-			// swapchain (réglage global NkSwapchainFormat), PAS sur le backend — sinon VK en
+			// swapchain (réglage global NkSwapchainFormat), PAS sur le backend : sinon VK en
 			// UNORM resterait trop sombre (pas de gamma) vs GL.
 			// const bool swapchainSrgb = mDevice && mDevice->IsSwapchainSrgb(); // (15/12/2026) dans OutputGamma()
 			// Garde-fou HDR (cf. NkPostConfig::hdrSafetyClamp). Override runtime via
@@ -257,7 +257,7 @@ namespace nkentseu {
 			// <= 0 -> desactive : on passe une borne enorme que le shader traite comme "off".
 			const float32 hdrClampValue = (hdrClamp > 0.f) ? hdrClamp : 0.f;
 			// Exposure de base : override runtime NK_EXPOSURE (sert a prouver l'effet de
-			// l'auto-exposure — une base volontairement fausse doit etre corrigee par
+			// l'auto-exposure : une base volontairement fausse doit etre corrigee par
 			// la mesure ; cf. bloc de test dans la ROADMAP Phase L).
 			float32 baseExposure = mCfg.exposure;
 			{
@@ -353,7 +353,7 @@ namespace nkentseu {
 				expoLoc ? mExpoLocHautes : (TracerVignetteTan() > 0.f ? -TracerVignetteTan() : 0.f),
 				expoLoc ? mLocalExposureShadows : TracerFinishPacket()};
 			// Push avec NK_SLStage_All_Graphics pour matcher la range pipeline (cf. fix
-			// VUID-vkCmdPushConstants-offset-01796 — VS lit yFlipUV au slot PC[1].z).
+			// VUID-vkCmdPushConstants-offset-01796 : VS lit yFlipUV au slot PC[1].z).
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);
 
 			// Fullscreen triangle : 3 verts sans VBO.
@@ -539,7 +539,7 @@ namespace nkentseu {
 			// pris la seconde inversait l'historique. Symptome mesure, instructif car
 			// silencieux : luminance correcte a 0,6 % pres (le clamp de voisinage
 			// ramenait l'historique inverse dans la plage locale) mais AUCUN
-			// antialiasing — l'indicateur d'escalier montait a 51,9 % au lieu de
+			// antialiasing : l'indicateur d'escalier montait a 51,9 % au lieu de
 			// descendre a ~42 %, soit exactement le niveau du jitter sans accumulation.
 			pc.yFlipUV = (mDevice->GetApi() == NkGraphicsApi::NK_GraphicsApi_Vulkan ||
 						  mDevice->GetApi() == NkGraphicsApi::NK_GraphicsApi_Metal)

@@ -68,7 +68,7 @@ namespace nkentseu {
 
 			// Readback buffer (staging CPU) si demandé. Taille = pitch ALIGNÉ 256 ×
 			// hauteur : DX12 écrit ses lignes avec un RowPitch aligné sur
-			// D3D12_TEXTURE_DATA_PITCH_ALIGNMENT (256) — un buffer « tight »
+			// D3D12_TEXTURE_DATA_PITCH_ALIGNMENT (256) : un buffer « tight »
 			// (width*4) débordait dès que width*4 n'est pas multiple de 256.
 			// Superset inoffensif pour les autres backends (écriture tight).
 			if (desc.readback) {
@@ -135,7 +135,7 @@ namespace nkentseu {
 
 			// Transition UNDEFINED → RENDER_TARGET (oldLayout invariant) : a la 1re
 			// frame l'image vient d'etre creee en UNDEFINED, et a partir de la 2e
-			// frame elle est en SHADER_READ — utiliser UNDEFINED ici fait que le
+			// frame elle est en SHADER_READ : utiliser UNDEFINED ici fait que le
 			// driver discard le contenu (recreer via clearColor du BeginRenderPass
 			// qui suit, OK). Si on utilisait SHADER_READ comme oldLayout, la
 			// 1re frame echouait silencieusement et le tracker validation gardait

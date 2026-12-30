@@ -40,7 +40,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Tout ce que lit une cuisson, copié sur le fil de l'image ; la suite ne touche plus au rendu.
+		/// @brief Tout ce que lit une cuisson, copié sur le fil de l'image ; la suite ne touche plus au rendu.
 		struct NkRrProbesRequest {
 				NkVector<NkLightDesc> grid; ///< les lumières de la scène et les luminaires : l'injection des cônes
 				NkVector<NkLightDesc> sondes; ///< les mêmes, à l'intensité de la grille
@@ -52,15 +52,15 @@ namespace nkentseu {
 				math::NkVec3f tint = {1.f, 1.f, 1.f}; ///< la teinte x la force de l'IBL x l'intensité de la grille
 		};
 
-		/// Faux : pas de grille, ou NK_SONDES_GRILLE=0. Sur le fil de l'image.
+		/// @brief Faux : pas de grille, ou NK_SONDES_GRILLE=0. Sur le fil de l'image.
 		bool NkRrRequestProbes(NkRenderer *r, const NkRrGrid &g, const float32 *bmn, const float32 *bmx,
 								const NkVector<NkLightDesc> &lumieres, NkRrProbesRequest &d);
-		/// Sur n'importe quel fil : la table du ciel, puis les sondes.
+		/// @brief Sur n'importe quel fil : la table du ciel, puis les sondes.
 		bool NkRrProbesBake(const NkVoxelAOSystem &v, NkRrProbesRequest &d, NkSdVolume &volume, NkVxSummary &b);
 
 		class NkRrLiveLight {
 			public:
-				/// Les etapes d'un ParImage, sur le fil de l'image : chacune a son pire cout (l'instrument de la
+				/// @brief Les etapes d'un ParImage, sur le fil de l'image : chacune a son pire cout (l'instrument de la
 				/// saccade).
 				enum class Cost : uint8 {
 					NK_Cost_Compare = 0,
@@ -72,7 +72,8 @@ namespace nkentseu {
 					NK_Cost_Launch = 6,
 					NK_Cost_Count = 7
 				};
-				/// Les moments de la derniere cuisson, dans l'ordre : l'heure ou chacun COMMENCE. L'instrument de
+				/// @brief Les moments de la derniere cuisson, dans l'ordre : l'heure ou chacun COMMENCE. L'instrument
+				///        de
 				/// l'a-coup : le banc date chaque image lente contre eux (EtapeA).
 				enum class Moment : uint8 {
 					NK_Moment_Vu = 0,		 ///< le changement vu, l'attente entre deux cuissons
@@ -107,7 +108,8 @@ namespace nkentseu {
 				NkRrLiveLight(const NkRrLiveLight &) = delete;
 				NkRrLiveLight &operator=(const NkRrLiveLight &) = delete;
 
-				/// Après le chargement : la grille est remplie (NkRrGridFill) avec `lumieres`. `precalcul` : la lumière
+				/// @brief Après le chargement : la grille est remplie (NkRrGridFill) avec `lumieres`. `precalcul` : la
+				///        lumière
 				/// précalculée montée au rendu (nul : aucune) ; elle reste à l'application et doit vivre jusqu'à
 				/// Desarmer. `origine` : les lumières de SA CUISSON, luminaires à part ; si elles ne sont pas toutes
 				/// dans `lumieres` (Vaut), l'application a lié les sondes de la grille (NkRrGridProbes) et le suivi
@@ -115,24 +117,26 @@ namespace nkentseu {
 				bool Arm(NkRenderer *r, const NkRrGrid &g, const float32 *bmn, const float32 *bmx,
 						   const NkVector<NkLightDesc> &lumieres, NkRrPrecomputeApplied *precalcul = nullptr,
 						   const NkVector<NkLightDesc> &origin = NkVector<NkLightDesc>());
-				/// Une lumière précalculée vaut tant que TOUTES les lumières de sa cuisson sont là, inchangées. Une
+				/// @brief Une lumière précalculée vaut tant que TOUTES les lumières de sa cuisson sont là, inchangées.
+				///        Une
 				/// lampe que le jeu ajoute ne la retire pas : son rebond manque, la lumière cuite reste juste pour les
 				/// siennes.
 				static bool Equals(const NkVector<NkLightDesc> &origin, const NkVector<NkLightDesc> &lumieres);
-				/// Le luminaire `k` de la grille (NkRrGrid::luminaires) : 1 allumé comme à la cuisson, 0 éteint.
+				/// @brief Le luminaire `k` de la grille (NkRrGrid::luminaires) : 1 allumé comme à la cuisson, 0 éteint.
 				void PlaceLuminaire(usize k, float32 factor);
-				/// Attend la cuisson en cours et oublie la scène. À appeler AVANT de toucher à la grille ou de
+				/// @brief Attend la cuisson en cours et oublie la scène. À appeler AVANT de toucher à la grille ou de
 				/// décharger la scène.
 				void Desarmer();
-				/// À chaque image, sur le fil de l'image, avant le rendu : `lumieres`, celles de l'image.
+				/// @brief À chaque image, sur le fil de l'image, avant le rendu : `lumieres`, celles de l'image.
 				void ParImage(const NkVector<NkLightDesc> &lumieres);
-				/// (22/12/2026) APRÈS ParImage (la cuisson ne doit pas les voir deux fois) : chaque luminaire ALLUMÉ de
+				/// @brief (22/12/2026) APRÈS ParImage (la cuisson ne doit pas les voir deux fois) : chaque luminaire
+				///        ALLUMÉ de
 				/// la grille armée rejoint `lumieres` en vraie lumière qui porte son ombre (NkLightFromFixture) ; un
 				/// éteint, rien. 32 lumières au plus (le tampon du rendu). Rend le nombre ajouté.
 				/// NK_LUMINAIRES_DIRECTS=0 : aucun (l'avant, au bit : la contre-épreuve).
 				uint32 AddDirectLuminaires(NkVector<NkLightDesc> &lumieres) const;
 
-				/// LES DEUX REGLES D'UNE CUISSON, lisibles par un banc : les fils qu'elle prend sur `coeurs` (la
+				/// @brief LES DEUX REGLES D'UNE CUISSON, lisibles par un banc : les fils qu'elle prend sur `coeurs` (la
 				/// moitie, et toujours deux de libres, ceux de l'image), et le moment ou elle part (`sinceS` : depuis
 				/// la derniere lancee).
 				static uint32 BakeThreads(uint32 coeurs);
@@ -142,7 +146,7 @@ namespace nkentseu {
 					return mArmee;
 				}
 
-				/// Vrai : la lumière montrée est celle des lumières de la dernière image.
+				/// @brief Vrai : la lumière montrée est celle des lumières de la dernière image.
 				bool UpToDate() const noexcept {
 					return mUpToDate;
 				}
@@ -151,7 +155,8 @@ namespace nkentseu {
 					return mSummary;
 				}
 
-				/// L'INSTRUMENT DE L'A-COUP, le meme dans tous les bancs, une fois la lumiere juste : `durees` (ms) et
+				/// @brief L'INSTRUMENT DE L'A-COUP, le meme dans tous les bancs, une fois la lumiere juste : `durees`
+				///        (ms) et
 				/// `fins` (l'heure, ms, NkChrono) des images depuis le changement ; chaque image a plus de 5 ms de
 				/// `repos` est datee contre le Moment en cours.
 				void ReportByRounds(const char *name, const NkVector<float32> &durees, const NkVector<float64> &ends,

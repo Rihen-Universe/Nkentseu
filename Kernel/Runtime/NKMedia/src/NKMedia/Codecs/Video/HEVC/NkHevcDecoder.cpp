@@ -7,7 +7,7 @@
 
 #include "NKMedia/Codecs/Video/HEVC/NkHevcDecoder.h"
 // Lecteur de bits MSB-first + Exp-Golomb : IDENTIQUE bit pour bit à H.264 (même
-// convention u(n)/ue(v)/se(v), même RBSP anti-émulation) — réutilisé tel quel
+// convention u(n)/ue(v)/se(v), même RBSP anti-émulation) : réutilisé tel quel
 // plutôt que dupliqué (namespace nkentseu::media, header-only, zero-STL).
 #include "NKMedia/Codecs/Video/H264/NkH264BitReader.h"
 
@@ -39,7 +39,7 @@ namespace nkentseu {
 			// les appels VPS/SPS de haut niveau (seules les extensions scalables passent
 			// faux, hors périmètre). Les 88 bits de constraint/compatibility flags et les
 			// infos par sous-couche sont CONSOMMÉS bit-exactement (pour rester synchrone
-			// avec la suite du RBSP) mais pas exposés — non nécessaires hors extensions.
+			// avec la suite du RBSP) mais pas exposés : non nécessaires hors extensions.
 			void ReadProfileTierLevel(NkH264BitReader &br, bool profilePresentFlag, int32 maxNumSubLayersMinus1,
 									  NkHevcProfileTierLevel &out) {
 				if (profilePresentFlag) {
@@ -48,7 +48,7 @@ namespace nkentseu {
 					out.generalProfileIdc = (int32)br.U(5);
 					br.Skip(32); // general_profile_compatibility_flag[0..31]
 					br.Skip(4);	 // progressive/interlaced/non_packed/frame_only_constraint
-					br.Skip(43); // constraint flags (profil-dépendants OU reserved_zero_43bits —
+					br.Skip(43); // constraint flags (profil-dépendants OU reserved_zero_43bits
 								 // même longueur totale dans les deux cas, §7.3.3)
 					br.Skip(1); // general_inbld_flag OU reserved_zero_bit
 				}
@@ -74,7 +74,7 @@ namespace nkentseu {
 				}
 			}
 
-			// Ceil(Log2(x)) — utilisé pour la largeur en bits de slice_segment_address
+			// Ceil(Log2(x)) : utilisé pour la largeur en bits de slice_segment_address
 			// (§7.4.7.1 : Ceil(Log2(PicSizeInCtbsY))). x<=1 -> 0 (aucun bit nécessaire).
 			int32 CeilLog2(uint32 x) {
 				if (x < 2)
@@ -289,7 +289,7 @@ namespace nkentseu {
 			out.bitDepthChroma = (int32)br.UE() + 8;
 			out.log2MaxPocLsb = (int32)br.UE() + 4;
 			// sps_max_dec_pic_buffering/num_reorder_pics/latency_increase par sous-couche
-			// (§7.3.2.2.1) — consommés (bit-exactement) mais pas exposés, non nécessaires
+			// (§7.3.2.2.1) : consommés (bit-exactement) mais pas exposés, non nécessaires
 			// hors gestion DPB (brique décodage image).
 			const bool subLayerOrderingInfoPresent = br.U1() != 0;
 			const int32 startIdx = subLayerOrderingInfoPresent ? 0 : out.maxSubLayersMinus1;
@@ -298,7 +298,7 @@ namespace nkentseu {
 				br.UE(); // sps_max_num_reorder_pics[i]
 				br.UE(); // sps_max_latency_increase_plus1[i]
 			}
-			// Taille des CTU — nécessaire à PicSizeInCtbsY (largeur en bits de
+			// Taille des CTU : nécessaire à PicSizeInCtbsY (largeur en bits de
 			// slice_segment_address, cf. NkHevcDecoder::ParseSliceHeader) : voir champs
 			// log2MinCbSizeY/log2DiffMaxMinCbSizeY dans NkHevcSps.
 			out.log2MinCbSizeY = (int32)br.UE() + 3;
@@ -411,7 +411,7 @@ namespace nkentseu {
 			out.listsModificationPresent = br.U1() != 0;
 			out.log2ParallelMergeLevel = (int32)br.UE() + 2;
 			out.sliceSegmentHeaderExtensionPresent = br.U1() != 0;
-			// S'ARRÊTE ICI : pps_extension (range/multilayer/3D) non porté — jamais présent
+			// S'ARRÊTE ICI : pps_extension (range/multilayer/3D) non porté, jamais présent
 			// dans les flux Main/Main10 classiques.
 			out.valid = true;
 			return true;
@@ -462,7 +462,7 @@ namespace nkentseu {
 					out.shortTermRefPicSetSpsFlag = br.U1() != 0;
 					if (!out.shortTermRefPicSetSpsFlag) {
 						// RPS signalé INLINE (cas x265 par défaut : num_short_term_ref_pic_sets
-						// SPS = 0, chaque slice porte le sien) — stRpsIdx == numRps.
+						// SPS = 0, chaque slice porte le sien) : stRpsIdx == numRps.
 						if (!ReadShortTermRps(br, sps.numShortTermRefPicSets, sps.numShortTermRefPicSets,
 											  sps.shortTermRps, out.rps))
 							return false;
@@ -485,7 +485,7 @@ namespace nkentseu {
 							if (i < numLtSps) {
 								if (sps.numLongTermRefPicsSps > 1)
 									br.U(CeilLog2((uint32)sps.numLongTermRefPicsSps)); // lt_idx_sps
-								// used_by_curr est porté par le SPS pour ces entrées — non
+								// used_by_curr est porté par le SPS pour ces entrées : non
 								// suivi ici (x265 n'émet pas de refs long terme) : approximé
 								// "used" pour rester conservateur sur NumPicTotalCurr.
 								++ltUsedCount;
@@ -536,7 +536,7 @@ namespace nkentseu {
 							out.collocatedRefIdx = (int32)br.UE();
 					}
 					if ((pps.weightedPred && !isB) || (pps.weightedBipred && isB)) {
-						// pred_weight_table() (§7.3.6.3) — poids/offsets RÉSOLUS (brique 10,
+						// pred_weight_table() (§7.3.6.3) : poids/offsets RÉSOLUS (brique 10,
 						// §8.5.3.3.4.2 pour les valeurs par défaut). x265 active weightp par
 						// défaut sur les P. Hypothèse Main/Main10 mono-couche : les flags
 						// luma/chroma_weight_lX_flag sont toujours présents (la condition
@@ -614,7 +614,7 @@ namespace nkentseu {
 				if (pps.loopFilterAcrossSlices && (out.saoLuma || out.saoChroma || !out.deblockingFilterDisabled))
 					out.loopFilterAcrossSlices = br.U1() != 0;
 			}
-			// Points d'entrée (§7.4.7.1) — HORS du bloc !dependent (les slices dépendantes
+			// Points d'entrée (§7.4.7.1) : HORS du bloc !dependent (les slices dépendantes
 			// en ont aussi). x265 par défaut : WPP (entropy_coding_sync) → 1 offset par
 			// rangée de CTU au-delà de la première.
 			if (pps.tilesEnabled || pps.entropyCodingSyncEnabled) {
@@ -636,7 +636,7 @@ namespace nkentseu {
 				br.Skip(extLen * 8); // slice_segment_header_extension_data_byte[]
 			}
 			// byte_alignment() (§7.3.2.11) : un bit à 1 obligatoire puis des zéros jusqu'à
-			// l'octet — vérifié STRICTEMENT (excellent détecteur de désynchronisation : si
+			// l'octet : vérifié STRICTEMENT (excellent détecteur de désynchronisation : si
 			// un seul champ au-dessus a été mal lu, ce bit a 1 chance sur 2 d'être faux).
 			if (br.U1() != 1)
 				return false;
@@ -678,7 +678,7 @@ namespace nkentseu {
 			for (int32 i = 0; i < rps.numPositivePics && i < 16; ++i)
 				if (rps.usedS1[i])
 					after[nAfter++] = poc + rps.deltaPocS1[i];
-			// §8.3.4 : TempList0 = before puis after (refs long terme non supportées —
+			// §8.3.4 : TempList0 = before puis after (refs long terme non supportées
 			// jamais émises par x265) ; repli MODULO si NumPicTotalCurr < num_ref_idx_active
 			// (spec : RefPicListTemp0[rIdx] = TempList0[rIdx % NumPicTotalCurr]).
 			int32 temp0[32], n0 = 0;
@@ -707,7 +707,7 @@ namespace nkentseu {
 
 		bool NkHevcDecoder::SelfTest() {
 			// SplitNalsAnnexB : 2 NALs synthétiques (VPS type=32, SPS type=33), en-tête
-			// 2 octets HEVC (contre 1 en H.264) — vérifie l'extraction type/layer/temporal.
+			// 2 octets HEVC (contre 1 en H.264) : vérifie l'extraction type/layer/temporal.
 			uint8 buf[] = {
 				0,
 				0,
@@ -739,7 +739,7 @@ namespace nkentseu {
 				return false;
 
 			// VPS/SPS/PPS/slice(IDR) RÉELS (322x242 4:2:0 8-bit profil Main, produits par
-			// ffmpeg/libx265 — cf. validation --hevcheader vs ffprobe). Slice tronquée à 24
+			// ffmpeg/libx265 : cf. validation --hevcheader vs ffprobe). Slice tronquée à 24
 			// octets : le slice header tient dans les tout premiers octets du NAL, le reste
 			// (slice_data CABAC) n'est pas nécessaire à ce test structurel.
 			static const uint8 kVps[] = {0x40, 0x01, 0x0c, 0x01, 0xff, 0xff, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
@@ -786,7 +786,7 @@ namespace nkentseu {
 				return false;
 
 			// ComputePoc (brique 9) : IDR -> 0 ; sans wraparound (poc = lsb direct, cas de
-			// TOUS nos flux de test réels — log2MaxPocLsb=8, GOP de 25 images) ; AVEC
+			// TOUS nos flux de test réels : log2MaxPocLsb=8, GOP de 25 images) ; AVEC
 			// wraparound (maxLsb=16, prevPocTid0=14 -> lsb=2 doit redevenir POC=18, pas 2).
 			if (ComputePoc(0, 8, true, 999) != 0)
 				return false;

@@ -52,7 +52,7 @@ namespace nkentseu {
 			if (mVFX) {
 				// Larmes si sadness > 0.5 ou pain > 0.7
 				if ((em.sadness > 0.5f || em.pain > 0.7f) && bs.tears > 0.1f) {
-					// Spawn particles larmes (position yeux — approximée)
+					// Spawn particles larmes (position yeux : approximée)
 					NkMat4f eyeL = transform;
 					eyeL[3][0] -= 0.03f;
 					eyeL[3][1] += 0.08f;

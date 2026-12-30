@@ -279,7 +279,7 @@ namespace nkentseu {
 		void NkStreamingSystem::FreePayload(LoadResult &r) {
 			// Les deux images sont des VALEURS : Unload() rend les pixels et
 			// laisse l'objet reutilisable. Rien a distinguer entre une image
-			// issue de Load et une issue de Resize — c'etait ca, le piege.
+			// issue de Load et une issue de Resize : c'etait ca, le piege.
 			// Sur une image deja deplacee (propriete transferee), c'est un no-op.
 			r.img.Unload();
 			r.imgLow.Unload();
@@ -295,7 +295,7 @@ namespace nkentseu {
 		// dans mLowPayloads et l'entry n'en garde qu'un indice. La propriete est
 		// au vecteur : rien a liberer a la main, Unload() suffit a rendre un slot.
 		// ⚠ Thread de rendu uniquement (FinalizeLoad / TickRefines / Evict /
-		// Unregister / Shutdown) — le worker n'y accede jamais.
+		// Unregister / Shutdown) : le worker n'y accede jamais.
 
 		int32 NkStreamingSystem::AcquireLowSlot() {
 			if (!mFreeLowSlots.Empty()) {
@@ -554,7 +554,7 @@ namespace nkentseu {
 					// un job de refine quand la camera approchera (TickQueue).
 					// MOVE : la propriete quitte le LoadResult pour le slot de
 					// l'entry ; apres l'appel, r.imgLow est vide (l'ancien
-					// `r.imgLow = nullptr` explicite n'est plus necessaire — et
+					// `r.imgLow = nullptr` explicite n'est plus necessaire : et
 					// une simple affectation ne compilerait pas).
 					StoreLowPayload(*e, traits::NkMove(r.imgLow));
 				} else if (e->tex.IsValid()) {

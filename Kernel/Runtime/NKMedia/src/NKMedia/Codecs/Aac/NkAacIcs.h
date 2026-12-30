@@ -27,13 +27,13 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAacTnsData {
-				uint8 nFilt[8];
-				uint8 coefRes[8];
-				uint8 length[8][4];
-				uint8 order[8][4];
-				uint8 direction[8][4];
-				uint8 coefCompress[8][4];
-				uint8 coef[8][4][32];
+				uint8 nFilt[8]; ///< Nombre de filtres TNS par fenêtre.
+				uint8 coefRes[8]; ///< Résolution des coefficients par fenêtre.
+				uint8 length[8][4]; ///< Longueur de chaque filtre, en bandes, par fenêtre.
+				uint8 order[8][4]; ///< Ordre de chaque filtre.
+				uint8 direction[8][4]; ///< Sens de filtrage (0 : montant, 1 : descendant).
+				uint8 coefCompress[8][4]; ///< Drapeau de compression des coefficients.
+				uint8 coef[8][4][32]; ///< Indices des coefficients transmis.
 		};
 
 		// Données de pulses (ajout d'amplitude sur quelques coefficients ; appliqué en dequant).
@@ -43,10 +43,10 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAacPulseData {
-				uint8 numberPulse; // + 1 = nombre réel
-				uint8 pulseStartSfb;
-				uint8 pulseOffset[4];
-				uint8 pulseAmp[4];
+				uint8 numberPulse; ///< + 1 = nombre réel
+				uint8 pulseStartSfb; ///< Première bande d'échelle concernée par les impulsions.
+				uint8 pulseOffset[4]; ///< Décalage de chaque impulsion par rapport à la précédente.
+				uint8 pulseAmp[4]; ///< Amplitude de chaque impulsion.
 		};
 
 		/**
@@ -57,41 +57,41 @@ namespace nkentseu {
 		 */
 		struct NkAacIcs {
 			public:
-				static constexpr int32 kMaxSfb = 51;
-				static constexpr int32 kMaxWindows = 8;
-				static constexpr int32 kFrameLen = 1024;
+				static constexpr int32 kMaxSfb = 51; ///< Nombre maximal de bandes d'échelle par fenêtre.
+				static constexpr int32 kMaxWindows = 8; ///< Nombre maximal de fenêtres (blocs courts).
+				static constexpr int32 kFrameLen = 1024; ///< Longueur d'une trame en échantillons.
 
 				// --- ics_info ---
-				int32 windowSequence = 0; // 0=ONLY_LONG 1=LONG_START 2=EIGHT_SHORT 3=LONG_STOP
-				int32 windowShape = 0;	  // 0=sine 1=KBD
-				int32 maxSfb = 0;
-				int32 scaleFactorGrouping = 0;
-				int32 numWindows = 1;
-				int32 numWindowGroups = 1;
-				int32 windowGroupLength[kMaxWindows] = {1};
-				int32 numSwb = 0;
-				uint16 swbOffset[64] = {0};			 // offsets de bande (0..numSwb) → coefficients
-				uint16 sectSfbOffset[8][64] = {{0}}; // offset coefficient par groupe/bande
+				int32 windowSequence = 0; ///< 0=ONLY_LONG 1=LONG_START 2=EIGHT_SHORT 3=LONG_STOP
+				int32 windowShape = 0;	  ///< 0=sine 1=KBD
+				int32 maxSfb = 0; ///< Indice de la dernière bande transmise, plus une.
+				int32 scaleFactorGrouping = 0; ///< Groupement des fenêtres courtes, tel que lu dans le flux.
+				int32 numWindows = 1; ///< Nombre de fenêtres (1 ou 8).
+				int32 numWindowGroups = 1; ///< Nombre de groupes de fenêtres.
+				int32 windowGroupLength[kMaxWindows] = {1}; ///< Nombre de fenêtres de chaque groupe.
+				int32 numSwb = 0; ///< Nombre de bandes d'échelle de la séquence de fenêtres.
+				uint16 swbOffset[64] = {0};			 ///< offsets de bande (0..numSwb) → coefficients
+				uint16 sectSfbOffset[8][64] = {{0}}; ///< offset coefficient par groupe/bande
 
-				// --- niveau élément ---
+				/// @brief --- niveau élément ---
 				int32 globalGain = 0;
-				bool pulseDataPresent = false;
-				bool tnsDataPresent = false;
-				bool gainControlPresent = false;
-				NkAacPulseData pulse = {};
-				NkAacTnsData tns = {};
+				bool pulseDataPresent = false; ///< Vrai si des impulsions sont présentes.
+				bool tnsDataPresent = false; ///< Vrai si le filtrage TNS est présent.
+				bool gainControlPresent = false; ///< Vrai si le contrôle de gain est présent.
+				NkAacPulseData pulse = {}; ///< Les impulsions lues.
+				NkAacTnsData tns = {}; ///< Les données TNS lues.
 
-				// --- section_data ---
+				/// @brief --- section_data ---
 				int32 numSec[kMaxWindows] = {0};
-				uint8 sectCb[8][kMaxSfb] = {{0}};
-				uint8 sectStart[8][kMaxSfb] = {{0}};
-				uint8 sectEnd[8][kMaxSfb] = {{0}};
-				uint8 sfbCb[8][kMaxSfb] = {{0}}; // codebook par sfb (développé depuis les sections)
+				uint8 sectCb[8][kMaxSfb] = {{0}}; ///< Livre de codes de chaque section, par groupe.
+				uint8 sectStart[8][kMaxSfb] = {{0}}; ///< Première bande de chaque section, par groupe.
+				uint8 sectEnd[8][kMaxSfb] = {{0}}; ///< Bande suivant la fin de chaque section, par groupe.
+				uint8 sfbCb[8][kMaxSfb] = {{0}}; ///< codebook par sfb (développé depuis les sections)
 
-				// --- scale_factor_data ---
+				/// @brief --- scale_factor_data ---
 				int16 scaleFactors[8][kMaxSfb] = {{0}};
 
-				// --- spectral_data : coefficients quantifiés signés (layout groupé) ---
+				/// @brief --- spectral_data : coefficients quantifiés signés (layout groupé) ---
 				int32 specQuant[kFrameLen] = {0};
 
 				// Parse le flux d'UN canal (individual_channel_stream). `sfIndex` =
@@ -111,7 +111,7 @@ namespace nkentseu {
 				 */
 				bool ParseChannel(NkAacBitReader &br, int32 sfIndex, const NkAacIcs *shared = nullptr);
 
-				// Parse UNIQUEMENT l'ics_info (fenêtre + regroupement) — pour l'en-tête partagé
+				// Parse UNIQUEMENT l'ics_info (fenêtre + regroupement) : pour l'en-tête partagé
 				// d'un channel_pair_element à fenêtre commune.
 				/**
 				 * @fn ParseIcsInfoPublic

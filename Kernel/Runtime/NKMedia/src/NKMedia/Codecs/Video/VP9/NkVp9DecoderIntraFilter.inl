@@ -9,7 +9,7 @@
  */
 
 			// =================================================================
-			// BRIQUE 4 — prédiction intra + reconstruction (port fidèle de
+			// BRIQUE 4 : prédiction intra + reconstruction (port fidèle de
 			// vpx_dsp/intrapred.c + vp9_reconintra.c).
 			// =================================================================
 
@@ -290,7 +290,7 @@
 			const uint8 kNeedAbove[10] = {1, 1, 0, 0, 1, 1, 1, 0, 0, 1};
 			const uint8 kNeedAboveRight[10] = {0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
 
-			// build_intra_predictors (vp9_reconintra.c, port fidèle — motif 127/129).
+			// build_intra_predictors (vp9_reconintra.c, port fidèle : motif 127/129).
 			void PredictIntra(const NkFrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
 							  int32 stride, int32 aoff, int32 loff, int32 frameW, int32 frameH, bool haveTop,
 							  bool haveLeft, bool haveRight) {
@@ -426,7 +426,7 @@
 			}
 
 			// =================================================================
-			// BRIQUE 5 — LOOP FILTER (port fidèle vpx_dsp/loopfilter.c +
+			// BRIQUE 5 : LOOP FILTER (port fidèle vpx_dsp/loopfilter.c +
 			// vp9_loopfilter.c chemin générique filter_block_plane_non420).
 			// =================================================================
 
@@ -935,7 +935,7 @@
 					}
 				}
 				// dec_update_partition_context (8x8 : toujours ; sinon si pas SPLIT).
-				// memset(above+miCol, ., num8x8) / memset(left+(miRow&7), ., num8x8) —
+				// memset(above+miCol, ., num8x8) / memset(left+(miRow&7), ., num8x8)
 				// above est alloué aligné superbloc (jamais de débordement) ; la
 				// récursion aligne miRow sur num8x8 donc (miRow&7)+num8x8 <= 8.
 				if (bsize >= kBlock8x8 && (bsize == kBlock8x8 || partition != 3)) {

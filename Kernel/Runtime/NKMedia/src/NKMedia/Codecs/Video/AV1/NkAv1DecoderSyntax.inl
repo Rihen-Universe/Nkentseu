@@ -492,7 +492,7 @@
 			}
 
 			// =========================================================================
-			// INTER — syntaxe de bloc (§5.11.15 .. §5.11.30).
+			// INTER : syntaxe de bloc (§5.11.15 .. §5.11.30).
 			// =========================================================================
 			// read_cdef (§5.11.56) : index CDEF par bloc 64x64, lu en literal L(cdef_bits).
 			void ClearCdef(NkAv1Ctx &ctx, int32 r, int32 c) {
@@ -1197,7 +1197,7 @@
 				}
 			}
 
-			// intra_block_mode_info (§5.11.22) — bloc INTRA dans une trame inter.
+			// intra_block_mode_info (§5.11.22) : bloc INTRA dans une trame inter.
 			void IntraBlockModeInfo(NkAv1Ctx &ctx) {
 				ctx.refFrame[0] = kRefIntra;
 				ctx.refFrame[1] = kRefNone;

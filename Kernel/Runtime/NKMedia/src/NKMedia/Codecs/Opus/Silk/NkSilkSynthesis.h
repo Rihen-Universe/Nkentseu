@@ -28,20 +28,23 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkDecoderState {
-				static constexpr int32 kMaxLpcOrder = 16;
-				static constexpr int32 kMaxSubfrLength = 80;   // 16 kHz × 5 ms
-				static constexpr int32 kMaxFrameLength = 320;  // 16 kHz × 20 ms
-				static constexpr int32 kMaxLtpMemLength = 320; // 16 kHz × 20 ms
+				static constexpr int32 kMaxLpcOrder = 16; ///< Ordre maximal du filtre de prédiction linéaire.
+				static constexpr int32 kMaxSubfrLength = 80;   ///< 16 kHz × 5 ms
+				static constexpr int32 kMaxFrameLength = 320;  ///< 16 kHz × 20 ms
+				static constexpr int32 kMaxLtpMemLength = 320; ///< 16 kHz × 20 ms
 
+				/// @brief Fréquence en kHz, nombre de sous-trames et ordre de prédiction linéaire.
 				int32 Fs_kHz = 16, nb_subfr = 4, LPC_order = 16;
+				/// @brief Longueurs d'une sous-trame, d'une trame et de la mémoire à long terme.
 				int32 subfr_length = 80, frame_length = 320, ltp_mem_length = 320;
+				/// @brief Gain précédent (Q16), type de signal précédent, retard précédent et nombre de trames perdues.
 				int32 prev_gain_Q16 = 65536, prevSignalType = 0, lagPrev = 100, lossCnt = 0;
-				// Indices de la trame courante.
+				/// @brief Indices de la trame courante.
 				int32 signalType = 0, quantOffsetType = 0, NLSFInterpCoef_Q2 = 4, Seed = 0;
-				// Buffers persistants.
+				/// @brief Buffers persistants.
 				int32 exc_Q14[kMaxFrameLength];
-				int32 sLPC_Q14_buf[kMaxLpcOrder];
-				int16 outBuf[kMaxLtpMemLength + kMaxFrameLength];
+				int32 sLPC_Q14_buf[kMaxLpcOrder]; ///< Mémoire du filtre de synthèse (Q14).
+				int16 outBuf[kMaxLtpMemLength + kMaxFrameLength]; ///< Sorties passées, pour la prédiction à long terme.
 
 				/**
 				 * @fn Configure
@@ -65,7 +68,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkSynthesis {
-				static constexpr int32 kLtpOrder = 5;
+				static constexpr int32 kLtpOrder = 5; ///< Nombre de coefficients du filtre à long terme.
 
 				// Cœur : produit xq[frame_length] à partir des paramètres décodés.
 				//   PredCoef_Q12[2][order] : LPC des 2 demi-trames.

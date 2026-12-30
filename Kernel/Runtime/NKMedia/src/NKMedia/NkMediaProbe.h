@@ -32,13 +32,13 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkMediaContainer {
-			NK_MediaContainer_Unknown,
-			NK_MediaContainer_MP4,	// ISOBMFF (mp4/m4a/mov)
-			NK_MediaContainer_WebM, // Matroska/WebM (EBML)
-			NK_MediaContainer_WAV,
-			NK_MediaContainer_OGG,
-			NK_MediaContainer_MP3,
-			NK_MediaContainer_FLAC
+			NK_MediaContainer_Unknown, ///< Conteneur non reconnu.
+			NK_MediaContainer_MP4,	///< ISOBMFF (mp4/m4a/mov)
+			NK_MediaContainer_WebM, ///< Matroska/WebM (EBML)
+			NK_MediaContainer_WAV, ///< Fichier WAV.
+			NK_MediaContainer_OGG, ///< Fichier OGG.
+			NK_MediaContainer_MP3, ///< Fichier MP3.
+			NK_MediaContainer_FLAC ///< Fichier FLAC.
 		};
 
 		/**
@@ -56,19 +56,19 @@ namespace nkentseu {
 		 *       pas à la piste.
 		 */
 		struct NkMediaTrack {
-				NkMediaTrackType type = NkMediaTrackType::NK_MediaTrackType_Unknown;
-				NkString codec;		  // "aac","opus","vorbis","vp8","vp9","h264","pcm","mp3",...
-				int32 sampleRate = 0; // audio (Hz)
-				int32 channels = 0;	  // audio
-				int32 width = 0;	  // vidéo
-				int32 height = 0;	  // vidéo
-				// PCM (codec=="pcm", fourcc twos/sowt/lpcm) uniquement : profondeur (8/16/24/32) et
-				// boutisme des échantillons. "twos" = big-endian, "sowt"/"lpcm" = little-endian.
+				NkMediaTrackType type = NkMediaTrackType::NK_MediaTrackType_Unknown; ///< Nature de la piste.
+				NkString codec;		  ///< "aac","opus","vorbis","vp8","vp9","h264","pcm","mp3",...
+				int32 sampleRate = 0; ///< audio (Hz)
+				int32 channels = 0;	  ///< audio
+				int32 width = 0;	  ///< vidéo
+				int32 height = 0;	  ///< vidéo
+				/// @brief PCM (codec=="pcm", fourcc twos/sowt/lpcm) uniquement : profondeur (8/16/24/32) et
+				/// boutisme des échantillons. "twos" = big-endian, "sowt"/"lpcm" = little-endian.
 				int32 bitsPerSample = 0;
-				bool pcmBigEndian = false;
-				// EBML (Matroska/WebM) : CodecPrivate de la piste, tel quel. Pour l'Opus c'est la
-				// structure OpusHead (RFC 7845 §5.1 : magic + version + canaux + PRE-SKIP + taux
-				// d'origine + gain) — indispensable au pre-skip exact du décodage.
+				bool pcmBigEndian = false; ///< Vrai si le son PCM est gros-boutiste.
+				/// @brief EBML (Matroska/WebM) : CodecPrivate de la piste, tel quel. Pour l'Opus c'est la
+				/// structure OpusHead (RFC 7845 §5.1 : magic + version + canaux + PRE-SKIP + taux
+				/// d'origine + gain) : indispensable au pre-skip exact du décodage.
 				NkVector<nk_uint8> codecPrivate;
 		};
 
@@ -78,8 +78,8 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkMediaInfo {
-				NkMediaContainer container = NkMediaContainer::NK_MediaContainer_Unknown;
-				NkVector<NkMediaTrack> tracks;
+				NkMediaContainer container = NkMediaContainer::NK_MediaContainer_Unknown; ///< Le conteneur reconnu.
+				NkVector<NkMediaTrack> tracks; ///< Les pistes trouvées.
 
 				/**
 				 * @fn ContainerName

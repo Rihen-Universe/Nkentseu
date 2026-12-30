@@ -54,9 +54,9 @@ namespace nkentseu {
 
 		using namespace math;
 
-		// Version du format de donnees `.nkbrush`. Un fichier qui annonce une
-		// version superieure est refuse : mieux vaut un refus lisible qu'une
-		// lecture partielle qui perd des champs en silence.
+		/// @brief Version du format de donnees `.nkbrush`. Un fichier qui annonce une
+		/// version superieure est refuse : mieux vaut un refus lisible qu'une
+		/// lecture partielle qui perd des champs en silence.
 		static constexpr uint32 kNkBrushFormatVersion = 1;
 
 		// ─────────────────────────────────────────────────────────────────────
@@ -74,7 +74,7 @@ namespace nkentseu {
 		 */
 		enum class NkSculptOp : uint8 {
 			NK_SculptOp_Normal = 0, ///< Deplace le long de la normale du sommet.
-			/// Rapproche chaque sommet de la MOYENNE DE SES VOISINS. D'une autre
+			/// @brief Rapproche chaque sommet de la MOYENNE DE SES VOISINS. D'une autre
 			/// nature que la precedente : elle ne suit aucune direction imposee, elle
 			/// REDUIT un ecart. C'est pour ca qu'elle valait d'etre la deuxieme --
 			/// une seconde primitive qui n'aurait fait que changer de direction
@@ -82,7 +82,7 @@ namespace nkentseu {
 			/// `sens = -1` l'inverse en ACCENTUANT l'ecart (le relief se durcit) :
 			/// ce n'est pas un effet de bord, c'est la meme formule prise a rebours.
 			NK_SculptOp_Smooth = 1,
-			/// PEINT LE MASQUE au lieu de deplacer la matiere. C'est la TROISIEME
+			/// @brief PEINT LE MASQUE au lieu de deplacer la matiere. C'est la TROISIEME
 			/// primitive, et elle est d'une autre nature que les deux premieres :
 			/// elle n'ecrit AUCUNE position -- elle ecrit un poids par sommet
 			/// (NkEditMesh::vertMask), que les deux autres LISENT ensuite.
@@ -133,12 +133,12 @@ namespace nkentseu {
 				static constexpr uint32 kLabelCap = 64;
 				static constexpr uint32 kIconCap = 32;
 
-				// IDENTITE STABLE, jamais traduite, jamais affichee. C'est par ce
-				// nom qu'une donnee, un raccourci ou un fichier de projet designe
-				// la brosse. Le depot a deja paye « un panneau porte un identifiant
-				// stable ; renommer ou traduire ne doit pas perdre la disposition ».
+				/// @brief IDENTITE STABLE, jamais traduite, jamais affichee. C'est par ce
+				/// nom qu'une donnee, un raccourci ou un fichier de projet designe
+				/// la brosse. Le depot a deja paye « un panneau porte un identifiant
+				/// stable ; renommer ou traduire ne doit pas perdre la disposition ».
 				char name[kNameCap] = {};
-				// CE QUE L'UTILISATEUR LIT. Traduisible sans rien casser.
+				/// @brief CE QUE L'UTILISATEUR LIT. Traduisible sans rien casser.
 				char label[kLabelCap] = {};
 				char icon[kIconCap] = {};
 
@@ -154,10 +154,10 @@ namespace nkentseu {
 				float32 dir = 1.f;		 ///< +1 sort de la surface, -1 y entre.
 				float32 spacing = 0.25f; ///< Espacement des tampons (x rayon).
 
-				// Bornes de l'interface. Elles vivent dans la DONNEE parce qu'une
-				// brosse de detail et une brosse de blocage n'ont pas la meme
-				// plage utile -- les coder en dur forcerait toutes les brosses a
-				// partager les reglages de la premiere ecrite.
+				/// @brief Bornes de l'interface. Elles vivent dans la DONNEE parce qu'une
+				/// brosse de detail et une brosse de blocage n'ont pas la meme
+				/// plage utile -- les coder en dur forcerait toutes les brosses a
+				/// partager les reglages de la premiere ecrite.
 				float32 radiusMin = 0.001f, radiusMax = 10.f;
 				float32 strengthMin = 0.f, strengthMax = 1.f;
 

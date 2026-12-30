@@ -72,7 +72,7 @@ namespace nkentseu {
 					return mLastFactor;
 				}
 
-				// (bancs) contre-epreuve : la MDCT sans le facteur 2 de la norme (le son sort a moitie).
+				/// @brief (bancs) contre-epreuve : la MDCT sans le facteur 2 de la norme (le son sort a moitie).
 				bool mutationWithoutFactorTwo = false;
 
 			private:

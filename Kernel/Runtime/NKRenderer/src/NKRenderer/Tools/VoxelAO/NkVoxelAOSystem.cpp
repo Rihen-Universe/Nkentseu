@@ -300,7 +300,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// GI à un rebond — injection CPU
+		// GI à un rebond : injection CPU
 		// =====================================================================
 		math::NkVec3f NkVoxelAOSystem::VoxelCenterWorld(uint32 x, uint32 y, uint32 z) const {
 			const math::NkVec3f size = mCfg.maxBounds - mCfg.minBounds;
@@ -663,7 +663,7 @@ namespace nkentseu {
 			// Sonde de diagnostic : NK_GI_DEBUG_FILL remplit TOUTE la grille d'une
 			// radiance uniforme (et d'une opacité franche). Si le rendu ne bouge
 			// pas sous cette sonde, le défaut est dans la LECTURE du shader, pas
-			// dans l'injection ni dans la couverture des cônes — c'est le test qui
+			// dans l'injection ni dans la couverture des cônes : c'est le test qui
 			// sépare les deux moitiés de la chaîne.
 			{
 				const char *dbg = getenv("NK_GI_DEBUG_FILL");

@@ -206,8 +206,8 @@ namespace nkentseu {
 			// LA TABLE EST LA SOURCE, PAS LE COMMENTAIRE (2026-08-22).
 			//
 			// Avant : quatre blocs de .Add() enchaines, chacun precede d'un commentaire
-			// « set=N ». Le set n'existait donc dans AUCUNE declaration, et personne —
-			// ni outil, ni compilateur — ne pouvait confronter ce qu'on lie ici a ce que
+			// « set=N ». Le set n'existait donc dans AUCUNE declaration, et personne
+			// ni outil, ni compilateur : ne pouvait confronter ce qu'on lie ici a ce que
 			// les shaders echantillonnent. Un commentaire ne peut pas se tromper ; il
 			// peut seulement etre faux sans que rien ne le dise.
 			//

@@ -106,7 +106,7 @@
 									tAv[i] = true;
 								}
 						}
-						// Lissage (§8.4.4.2.3) — luma seulement en 4:2:0.
+						// Lissage (§8.4.4.2.3) : luma seulement en 4:2:0.
 						int32 fLeft[2 * 32 + 1], fTop[2 * 32 + 1];
 						int32 *lf = fLeft + 1, *tf = fTop + 1;
 						if (cIdx == 0 && mode != 1 && n != 4) {
@@ -162,7 +162,7 @@
 								for (int32 y = 1; y < n; ++y)
 									dst[y * stride] = (nk_uint16)((left[y] + 3 * dc + 2) >> 2);
 							}
-						} else { // Angulaire (§8.4.4.2.6) — port direct de la référence.
+						} else { // Angulaire (§8.4.4.2.6) : port direct de la référence.
 							static const int32 kAngle[33] = {32, 26,  21,  17,	13,	 9,	  5,   2,	0,	 -2,  -5,
 															 -9, -13, -17, -21, -26, -32, -26, -21, -17, -13, -9,
 															 -5, -2,  0,   2,	5,	 9,	  13,  17,	21,	 26,  32};
@@ -241,7 +241,7 @@
 							for (int32 i = 0; i < n * n; ++i)
 								res[i] = d[i];
 						} else if (transformSkip) {
-							// §8.6.4.2 : pas de transformée — mise à l'échelle directe.
+							// §8.6.4.2 : pas de transformée, mise à l'échelle directe.
 							const int32 s = 15 - bd - log2Size;
 							for (int32 i = 0; i < n * n; ++i)
 								res[i] = (s > 0) ? ((d[i] << 7) + (1 << (s + 6))) >> (s + 7)
@@ -251,7 +251,7 @@
 								for (int32 i = 0; i < n * n; ++i)
 									res[i] = Clip3i(-32768, 32767, res[i]);
 						} else {
-							// DST 4x4 (§8.6.4.2) : luma 4x4 des CU INTRA uniquement — un TU
+							// DST 4x4 (§8.6.4.2) : luma 4x4 des CU INTRA uniquement, un TU
 							// luma 4x4 INTER se transforme en DCT (x265 n'émet jamais de TU
 							// inter 4x4, le bug restait invisible ; exercé par les flux HM).
 							const bool dst4 = (cIdx == 0 && log2Size == 2 && cuIsIntra);
@@ -338,7 +338,7 @@
 					}
 
 					// Marque cbf_luma=1 sur tous les min-TU 4×4 d'un TU luma (§8.7.2.4,
-					// consommé par la dérivation de BS ci-dessous — condition bs=1).
+					// consommé par la dérivation de BS ci-dessous : condition bs=1).
 					void MarkCbfLuma(int32 x0, int32 y0, int32 n) {
 						for (int32 j = 0; j < n; j += 4)
 							for (int32 i = 0; i < n; i += 4) {
@@ -373,7 +373,7 @@
 					struct MvField; // défini plus bas (champ de MV par bloc 4×4)
 
 					// POC de l'image référencée par la liste `li` d'un MvField (via les
-					// listes résolues de CETTE slice — voisin et courant partagent les mêmes
+					// listes résolues de CETTE slice : voisin et courant partagent les mêmes
 					// listes en mono-slice, cf. ffmpeg neigh_refPicList == cur refPicList).
 					// Valeur distincte "impossible" si l'index est hors-liste (sécurité).
 					int32 RefPoc(const MvField &f, int32 li) const {
@@ -385,7 +385,7 @@
 						return 0x40000000; // POC impossible -> "références différentes"
 					}
 
-					// boundary_strength(curr, neigh) — les DEUX côtés sont INTER (le cas
+					// boundary_strength(curr, neigh) : les DEUX côtés sont INTER (le cas
 					// intra bs=2 et le cas cbf bs=1 sont traités par l'appelant). Compare les
 					// POC POINTÉS (pas les refIdx) : bit-exact même si un POC est dupliqué
 					// dans la liste. mv en 1/4-pel : seuil de différence = 4 (=1 pixel luma).
@@ -491,7 +491,7 @@
 								bsVert[(usize)(yt * w4L + (x0 >> 2))] = (uint8)bs;
 							}
 						}
-						// Frontières PU internes (TU inter, taille > min PU) — pas de test cbf.
+						// Frontières PU internes (TU inter, taille > min PU) : pas de test cbf.
 						if (log2Size > log2MinPu && !isIntra) {
 							for (int32 j = 8; j < size; j += 8)
 								for (int32 i = 0; i < size; i += 4) {
@@ -510,7 +510,7 @@
 						}
 					}
 
-					// ---- Déblocage (§8.7.2) — luma : BS 1 ou 2 ; chroma : BS 2 seulement ---
+					// ---- Déblocage (§8.7.2) : luma : BS 1 ou 2 ; chroma : BS 2 seulement ---
 					int32 QpAt(int32 lx, int32 ly) const {
 						return qpMap[(usize)((ly >> minCbLog2) * minCbWidth + (lx >> minCbLog2))];
 					}
@@ -634,10 +634,10 @@
 					}
 
 					// Passe VERTICALE (luma + chroma) restreinte à la bande de lignes
-					// luma [y0, y1) — appelée en parallèle par bandes : au sein de la
+					// luma [y0, y1) : appelée en parallèle par bandes : au sein de la
 					// passe verticale, deux arêtes distinctes ne partagent AUCUN pixel
 					// (arêtes espacées de 8 ; empreinte par arête : écrit x−3..x+2, lit
-					// x−4..x+3 — l'arête voisine écrit à ≥ x+5), et deux segments de la
+					// x−4..x+3 : l'arête voisine écrit à ≥ x+5), et deux segments de la
 					// même arête à des y différents sont disjoints par construction →
 					// tout ordre d'exécution produit le MÊME résultat (déterminisme).
 					void DeblockVertBand(int32 y0, int32 y1) {
@@ -720,7 +720,7 @@
 					// ---- SAO d'application (§8.7.3) -----------------------------------
 					// Entrée = image DÉBLOQUÉE (copie source), sortie écrite dans les plans.
 					// `tx0..ty1` : rectangle (exclusif à droite/bas) hors duquel un voisin EO
-					// rend l'échantillon NON modifié — bornes de l'image, resserrées aux
+					// rend l'échantillon NON modifié : bornes de l'image, resserrées aux
 					// bornes de la TUILE quand loop_filter_across_tiles=0 (§8.7.3).
 					void ApplySaoComponent(int32 cIdx, const nk_uint16 *src, nk_uint16 *dst, int32 stride, int32 w,
 										   int32 h, const NkSaoCtb &s, int32 x0, int32 y0, int32 nW, int32 nH, int32 tx0,
@@ -763,7 +763,7 @@
 						}
 					}
 
-					// SAO d'UNE rangée de CTB — chaque CTB lit l'instantané PRÉ-SAO
+					// SAO d'UNE rangée de CTB : chaque CTB lit l'instantané PRÉ-SAO
 					// (src*) et écrit UNIQUEMENT son rectangle de sortie : les CTB sont
 					// indépendants entre eux → parallélisation par rangées triviale et
 					// déterministe (aucun partage de pixels de sortie).

@@ -10,13 +10,13 @@
  *            • Two-Bone     : analytique exact, jambes/bras (NkIKMethod::NK_IKMethod_Two_Bone)
  *            • CCD          : Cyclic Coordinate Descent, chaînes générales
  *            • FABRIK       : Forward And Backward Reaching IK, très stable
- *            • FBIK         : Full Body IK — hanche, pieds, mains, tête coordonnés
+ *            • FBIK         : Full Body IK, hanche, pieds, mains, tête coordonnés
  *            • Spline IK    : chaîne de bones guidée par une courbe Bezier/Catmull-Rom
  *
  *          Architecture :
- *            NkIKChain  — séquence d'os, contraintes, cible (effector)
- *            NkIKRig    — ensemble de chaînes pour un personnage
- *            NkIKSystem — gestionnaire global, résout toutes les rigs enregistrées
+ *            NkIKChain : séquence d'os, contraintes, cible (effector)
+ *            NkIKRig : ensemble de chaînes pour un personnage
+ *            NkIKSystem : gestionnaire global, résout toutes les rigs enregistrées
  *
  *          Usage :
  *            sys.Init(device, &animSys);
@@ -61,41 +61,41 @@ namespace nkentseu {
 		// Algorithme de résolution
 		// =========================================================================
 		enum class NkIKMethod : uint8 {
-			NK_IKMethod_Two_Bone = 0, // analytique — bras / jambes
-			NK_IKMethod_CCD = 1,	  // Cyclic Coordinate Descent
-			NK_IKMethod_Fabrik = 2,	  // Forward And Backward Reaching IK
-			NK_IKMethod_Spline = 3,	  // Spline IK — colonne, tentacules
-			NK_IKMethod_FBIK = 4,	  // Full Body IK
+			NK_IKMethod_Two_Bone = 0, ///< analytique : bras / jambes
+			NK_IKMethod_CCD = 1,	  ///< Cyclic Coordinate Descent
+			NK_IKMethod_Fabrik = 2,	  ///< Forward And Backward Reaching IK
+			NK_IKMethod_Spline = 3,	  ///< Spline IK : colonne, tentacules
+			NK_IKMethod_FBIK = 4,	  ///< Full Body IK
 		};
 
 		// =========================================================================
 		// Contrainte sur une articulation
 		// =========================================================================
 		enum class NkIKConstraintType : uint8 {
-			NK_IKConstraintType_Free = 0,		 // aucune contrainte
-			NK_IKConstraintType_Hinge = 1,		 // rotation autour d'un axe unique (genou, coude)
-			NK_IKConstraintType_Ball_Socket = 2, // rotule — angle max configurable
-			NK_IKConstraintType_Twist = 3,		 // contrainte en torsion uniquement
-			NK_IKConstraintType_Planar = 4,		 // mouvement contraint dans un plan
+			NK_IKConstraintType_Free = 0,		 ///< aucune contrainte
+			NK_IKConstraintType_Hinge = 1,		 ///< rotation autour d'un axe unique (genou, coude)
+			NK_IKConstraintType_Ball_Socket = 2, ///< rotule : angle max configurable
+			NK_IKConstraintType_Twist = 3,		 ///< contrainte en torsion uniquement
+			NK_IKConstraintType_Planar = 4,		 ///< mouvement contraint dans un plan
 		};
 
 		struct NkIKConstraint {
 				NkIKConstraintType type = NkIKConstraintType::NK_IKConstraintType_Free;
-				NkVec3f axis = {0, 1, 0}; // pour NK_IKConstraintType_Hinge
+				NkVec3f axis = {0, 1, 0}; ///< pour NK_IKConstraintType_Hinge
 				float32 minAngleDeg = -180.f;
 				float32 maxAngleDeg = 180.f;
-				float32 stiffness = 1.f; // 0=souple, 1=rigide
+				float32 stiffness = 1.f; ///< 0=souple, 1=rigide
 		};
 
 		// =========================================================================
 		// Os dans une chaîne IK
 		// =========================================================================
 		struct NkIKBone {
-				uint32 boneIdx = 0; // index dans le skeleton
+				uint32 boneIdx = 0; ///< index dans le skeleton
 				NkString boneName;
-				float32 length = 1.f; // longueur du segment
+				float32 length = 1.f; ///< longueur du segment
 				NkIKConstraint constraint;
-				NkVec3f restDir = {0, 1, 0}; // direction au repos
+				NkVec3f restDir = {0, 1, 0}; ///< direction au repos
 		};
 
 		// =========================================================================
@@ -104,9 +104,9 @@ namespace nkentseu {
 		struct NkIKTarget {
 				NkVec3f position = {};
 				NkQuatf rotation = NkQuatf::Identity();
-				float32 weight = 1.f;		// 0=ignore, 1=full IK
-				bool matchRotation = false; // contraindre aussi l'orientation
-				NkVec3f poleVector = {};	// guide pour le genou / coude
+				float32 weight = 1.f;		///< 0=ignore, 1=full IK
+				bool matchRotation = false; ///< contraindre aussi l'orientation
+				NkVec3f poleVector = {};	///< guide pour le genou / coude
 				bool usePole = false;
 		};
 
@@ -116,16 +116,16 @@ namespace nkentseu {
 		struct NkIKChainDesc {
 				NkString name;
 				NkIKMethod solver = NkIKMethod::NK_IKMethod_Fabrik;
-				NkVector<NkIKBone> bones; // racine → effecteur
+				NkVector<NkIKBone> bones; ///< racine → effecteur
 				NkIKTarget target;
 				uint32 maxIterations = 10;
-				float32 tolerance = 0.001f; // distance au but acceptable
+				float32 tolerance = 0.001f; ///< distance au but acceptable
 				bool enabled = true;
 		};
 
-		// =========================================================================
-		// NkIKRig — ensemble de chaînes pour un squelette
-		// =========================================================================
+		/**
+		 * @brief ensemble de chaînes pour un squelette
+		 */
 		class NkIKRig {
 			public:
 				explicit NkIKRig(uint64 skeletonId);
@@ -147,12 +147,12 @@ namespace nkentseu {
 
 				uint32 GetChainCount() const;
 
-				// ENTRÉE : pose MONDE courante du squelette (matrices world-space par
-				// os). À appeler AVANT Solve() : le solveur lit les positions réelles
-				// ici (bones[boneIdx].position) puis réécrit le résultat au même endroit.
+				/// @brief ENTRÉE : pose MONDE courante du squelette (matrices world-space par
+				/// os). À appeler AVANT Solve() : le solveur lit les positions réelles
+				/// ici (bones[boneIdx].position) puis réécrit le résultat au même endroit.
 				void SetWorldPose(const NkMat4f *worldMats, uint32 count);
 
-				// Résultats — bone matrices après résolution (world-space)
+				/// @brief Résultats : bone matrices après résolution (world-space)
 				const NkMat4f *GetBoneMatrices() const;
 				uint32 GetBoneMatrixCount() const;
 
@@ -178,7 +178,7 @@ namespace nkentseu {
 		// Configuration globale
 		// =========================================================================
 		struct NkIKConfig {
-				bool gpuSkinning = true; // écriture des résultats vers GPU
+				bool gpuSkinning = true; ///< écriture des résultats vers GPU
 				bool debugDraw = false;
 				uint32 maxRigs = 128;
 				uint32 maxChainsTotal = 1024;
@@ -203,11 +203,11 @@ namespace nkentseu {
 				NkIKRig *GetRig(uint64 skeletonId);
 
 				// ── Résolution (une fois par frame, après Update de l'animation) ──────
-				// pose = bone matrices d'entrée (depuis NkAnimationSystem)
-				// Écrit les résultats directement dans pose (blend avec weight)
+				/// @brief pose = bone matrices d'entrée (depuis NkAnimationSystem)
+				/// Écrit les résultats directement dans pose (blend avec weight)
 				void Solve(float32 deltaTimeSec);
 
-				// Résoudre un rig unique seulement
+				/// @brief Résoudre un rig unique seulement
 				void SolveRig(NkIKRig *rig, float32 deltaTimeSec);
 
 				// ── Config ────────────────────────────────────────────────────────────

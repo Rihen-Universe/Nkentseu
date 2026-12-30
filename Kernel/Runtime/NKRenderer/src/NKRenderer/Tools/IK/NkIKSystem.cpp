@@ -405,7 +405,7 @@ namespace nkentseu {
 			NkVector<NkVec3f> bindPos = pos; // positions BIND pour le write-back (b+)
 
 			for (uint32 iter = 0; iter < iters; ++iter) {
-				// Forward pass — from root to effector
+				// Forward pass : from root to effector
 				pos[n - 1] = target;
 				for (int32 i = (int32)n - 2; i >= 0; --i) {
 					float32 len = chain.desc.bones[i + 1].length;
@@ -418,7 +418,7 @@ namespace nkentseu {
 					}
 					pos[i] = {pos[i + 1].x + dir.x * len, pos[i + 1].y + dir.y * len, pos[i + 1].z + dir.z * len};
 				}
-				// Backward pass — from root back to effector
+				// Backward pass : from root back to effector
 				pos[0] = root;
 				for (uint32 i = 0; i < n - 1; ++i) {
 					float32 len = chain.desc.bones[i + 1].length;
@@ -444,13 +444,13 @@ namespace nkentseu {
 			if (chain.desc.bones.Size() < 2)
 				return;
 			// Spline IK: fit a Catmull-Rom curve through control points,
-			// distribute bones along the curve — stub
+			// distribute bones along the curve : stub
 		}
 
 		void NkIKSystem::ApplyConstraint(const NkIKConstraint &c, NkQuatf &q, NkQuatf /*prevQ*/) {
 			if (c.type == NkIKConstraintType::NK_IKConstraintType_Free)
 				return;
-			// Clamp angle — simplified
+			// Clamp angle : simplified
 			(void)c;
 			(void)q;
 		}

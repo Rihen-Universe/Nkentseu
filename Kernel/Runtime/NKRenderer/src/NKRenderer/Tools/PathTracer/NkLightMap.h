@@ -32,7 +32,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// Un maillage du monde (sommets NON partages entre triangles) ; `uv2` y est ecrit par NkClPlace.
+		/// @brief Un maillage du monde (sommets NON partages entre triangles) ; `uv2` y est ecrit par NkClPlace.
 		struct NkClMesh {
 				NkVertex3D *vertices = nullptr;
 				usize vertexCount = 0;
@@ -47,29 +47,34 @@ namespace nkentseu {
 				int32 tranchesMax = 96; ///< au-dela, le texel est elargi
 				float32 threshold =
 					0.002f; ///< une source sous cette part de l'eclairement n'a pas son propre rayon d'ombre
-				/// LE TEXEL SUIT LA DISTANCE : `parMetre` x la distance de la surface a l'oeil le plus proche de `yeux`
+				/// @brief LE TEXEL SUIT LA DISTANCE : `parMetre` x la distance de la surface a l'oeil le plus proche de
+				///        `yeux`
 				/// (trois flottants par oeil : les vues, les etapes d'une visite), entre `texel` et `texelMax`. 0 : un
 				/// seul texel.
 				float32 parMetre = 0.f;
 				float32 texelMax = 0.16f;
 				NkVector<float32> yeux;
-				/// le lissage de l'indirect, en texels (0 : aucun) : borne a `lisseParDistance` x la distance moyenne
+				/// @brief le lissage de l'indirect, en texels (0 : aucun) : borne a `lisseParDistance` x la distance
+				///        moyenne
 				/// des surfaces vues (l'eclairement change plus vite pres d'un angle)
 				float32 lisse = 5.f;
 				float32 lisseParDistance = 0.3f;
-				/// LES PICS DE L'INDIRECT : pres d'un ruban de petites lampes, un rayon sur quelques centaines tombe a
+				/// @brief LES PICS DE L'INDIRECT : pres d'un ruban de petites lampes, un rayon sur quelques centaines
+				///        tombe a
 				/// deux centimetres de l'une d'elles et pese cent fois les autres ; le lissage en fait des PATES (au
 				/// sol sous un comptoir, au plafond). `pic` : un rayon est borne a `pic` fois la moyenne des AUTRES
 				/// rayons de son tour (le plus fort mis a part). 0 : pas de borne. `lampes` : les candidates du tirage
 				/// des lampes aux impacts (0 : celles du traceur, 8).
 				float32 pic = 0.f;
 				int32 lampes = 0;
-				/// LES FUITES. `murs` : deux points que la geometrie separe ne se lissent pas l'un l'autre, et la ou un
+				/// @brief LES FUITES. `murs` : deux points que la geometrie separe ne se lissent pas l'un l'autre, et
+				///        la ou un
 				/// mur pose sur un sol coupe un rectangle, le texel partage prend le cote SOMBRE (une fuite est claire,
 				/// jamais sombre). Il en faut un des que `lisse` depasse l'epaisseur d'un mur. Faux : la cuisson
 				/// d'avant, et sa cle.
 				bool murs = false;
-				/// (21/12/2026) LES FESTONS DES JOINTS. Pres d'une arete (mur et plafond, mur et mur), la distance
+				/// @brief (21/12/2026) LES FESTONS DES JOINTS. Pres d'une arete (mur et plafond, mur et mur), la
+				///        distance
 				/// des surfaces vues tombe et le lissage avec elle, a un texel et demi : le bruit du tirage restait sur
 				/// les deux lignes de texels du bord (3,3 % contre 0,05 % ailleurs, mesure sur la piece d'essai) et
 				/// dessinait des bosses. Vrai : un point pres d'une arete se lisse LE LONG d'elle, sur toute la portee
@@ -77,7 +82,8 @@ namespace nkentseu {
 				/// points ont jusqu'a quatre fois plus de rayons. Faux (le defaut) : la cuisson d'avant, au bit, et sa
 				/// cle.
 				bool aretes = false;
-				/// (09/12/2026) LE DIAGNOSTIC DE LA CUISSON EN DES POINTS, sans effet sur la carte ni sur la cle :
+				/// @brief (09/12/2026) LE DIAGNOSTIC DE LA CUISSON EN DES POINTS, sans effet sur la carte ni sur la cle
+				///        :
 				/// `diag` = nDiag x 6 flottants (un point du monde, sa normale). Pour les points de la carte a moins de
 				/// `radiusDiagnostic` metres de chacun (normale a moins de 45 degres), NkClBake dit au journal
 				/// l'eclairement a chaque etape (direct, indirect brut, apres le lissage, texels ecrits ; la part des
@@ -91,7 +97,8 @@ namespace nkentseu {
 				bool diagMutation = false;
 		};
 
-		/// La borne d'un tour de `n` rayons (`rad` : 3 flottants chacun) : `facteur` x la moyenne de leurs luminances,
+		/// @brief La borne d'un tour de `n` rayons (`rad` : 3 flottants chacun) : `facteur` x la moyenne de leurs
+		///        luminances,
 		/// la plus forte mise a part. Partagee avec les sondes de reflet.
 		float32 NkClClampPeaks(const float32 *rad, int32 n, float32 factor);
 
@@ -120,23 +127,27 @@ namespace nkentseu {
 				float64 partPics = 0.0; ///< la part de l'indirect que la borne des pics a retiree (NkClSettings::pic)
 		};
 
-		/// Coupe les faces dont un cote depasse `cote` metres (un rectangle ne depasse pas une tranche : sans cela, le
+		/// @brief Coupe les faces dont un cote depasse `cote` metres (un rectangle ne depasse pas une tranche : sans
+		///        cela, le
 		/// texel d'un grand plafond grossit). Sommets NON partages, en entree comme en sortie ; un maillage a sommets
 		/// partages reste tel quel. Rend le nombre de triangles ajoutes.
 		usize NkClDiviser(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices, float32 side);
 
-		/// Range les surfaces dans l'atlas et ecrit uv2. `g` : la grille que les sondes auront (W, H et la base en
+		/// @brief Range les surfaces dans l'atlas et ecrit uv2. `g` : la grille que les sondes auront (W, H et la base
+		///        en
 		/// viennent).
 		bool NkClPlace(const NkSdGrid &g, NkClMesh *m, usize n, const NkClSettings &r, NkClAtlas &a);
 
-		/// Cuit la carte sur la scene PREPAREE du traceur et l'AJOUTE au volume des sondes deja cuit (`v.D` grandit).
+		/// @brief Cuit la carte sur la scene PREPAREE du traceur et l'AJOUTE au volume des sondes deja cuit (`v.D`
+		///        grandit).
 		/// `batchRays` : le traceur de la carte graphique (NkTcSondesGPU) ; nul ou refuse : le processeur.
 		bool NkClBake(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &sondes,
 					  bool (*batchRays)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
 										const NkTcSettings &, float32 *, float32 *, uint8 *, uint64 *),
 					  NkSdVolume &v, NkClStats *st, threading::NkThreadPool *group = nullptr);
 
-		/// LE BANC DU DIRECT, sur `n` points de l'atlas : par orientation (0 plafonds, 1 sols, 2 murs), la somme de la
+		/// @brief LE BANC DU DIRECT, sur `n` points de l'atlas : par orientation (0 plafonds, 1 sols, 2 murs), la somme
+		///        de la
 		/// luminance de reference (`tirages` points par source), de la cuisson, et de la cuisson mutee (`coin` de
 		/// NkTcEclairementDirect : la contre-epreuve). Critere : cuit / reference dans [0,97 ; 1,03] partout, la
 		/// mutation dehors. Rend faux sans scene preparee.
@@ -148,12 +159,14 @@ namespace nkentseu {
 		bool NkClDirectBench(const NkClAtlas &a, const NkClSettings &r, usize n, int32 tirages, NkClBench &b,
 							threading::NkThreadPool *group = nullptr);
 
-		/// LE FICHIER DE LA CARTE (une cuisson de plusieurs minutes ne se refait pas a chaque lancement). La cle porte
+		/// @brief LE FICHIER DE LA CARTE (une cuisson de plusieurs minutes ne se refait pas a chaque lancement). La cle
+		///        porte
 		/// tout ce que la cuisson lit : les points, les reglages, la geometrie, les matieres, les sources, le soleil,
 		/// le ciel (le contenu des images des cartes n'y est pas : seulement leur chemin).
 		uint64 NkClKey(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &sondes, const NkScArchviz &s);
 		bool NkClWrite(const char *path, uint64 key, const NkClAtlas &a, const NkSdVolume &v);
-		/// Ajoute la carte du fichier au volume des sondes (comme NkClBake) ; faux si absente, d'une autre cle ou
+		/// @brief Ajoute la carte du fichier au volume des sondes (comme NkClBake) ; faux si absente, d'une autre cle
+		///        ou
 		/// tronquee.
 		bool NkClReadBack(const char *path, uint64 key, const NkClAtlas &a, NkSdVolume &v);
 

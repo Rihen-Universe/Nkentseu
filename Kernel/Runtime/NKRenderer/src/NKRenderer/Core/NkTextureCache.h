@@ -21,7 +21,7 @@
  *
  *          ── CUISSON PARESSEUSE ───────────────────────────────────────────────────────
  *          Le premier chargement decode, cuit, ecrit le cache et televerse ; les suivants
- *          televersent seulement. Aucun geste demande a personne — c'est ce que font
+ *          televersent seulement. Aucun geste demande a personne : c'est ce que font
  *          `Library/` d'Unity et le cache de donnees derivees d'Unreal.
  *
  *          `NK_TEX_CACHE=0` dans l'environnement desactive tout le mecanisme. C'est ce qui
@@ -44,61 +44,61 @@ namespace nkentseu {
 
 		class NkTextureCache {
 			public:
-				// Racine du cache. Relative au repertoire courant, comme tout le
-				// reste des chemins du moteur.
-				// Une seule definition, partagee avec le four : voir
-				// `NkTexCacheNaming` dans NKImage/Core/NkTextureOven.h.
+				/// @brief Racine du cache. Relative au repertoire courant, comme tout le
+				/// reste des chemins du moteur.
+				/// Une seule definition, partagee avec le four : voir
+				/// `NkTexCacheNaming` dans NKImage/Core/NkTextureOven.h.
 				static const char *Root() noexcept {
 					return NkTexCacheNaming::RootDir();
 				}
 
-				// Le cache est-il actif ? (`NK_TEX_CACHE=0` le coupe.)
+				/// @brief Le cache est-il actif ? (`NK_TEX_CACHE=0` le coupe.)
 				[[nodiscard]] static bool Active() noexcept;
 
-				// Empreinte du CONTENU du fichier source melangee aux options de
-				// cuisson. Rend 0 si le fichier est illisible — l'appelant doit
-				// alors se passer du cache, pas inventer une empreinte.
+				/// @brief Empreinte du CONTENU du fichier source melangee aux options de
+				/// cuisson. Rend 0 si le fichier est illisible : l'appelant doit
+				/// alors se passer du cache, pas inventer une empreinte.
 				[[nodiscard]] static nk_uint64 Fingerprint(const char *sourcePath,
 														   const NkTexOvenSettings &settings) noexcept;
 
-				// `Build/Cache/Assets/<16 hex>.nktex`
+				/// @brief `Build/Cache/Assets/<16 hex>.nktex`
 				[[nodiscard]] static NkString Path(nk_uint64 fingerprint) noexcept;
 
 				[[nodiscard]] static bool Exists(const NkString &path) noexcept;
 
-				// Ecrit l'actif cuit dans le cache (cree l'arborescence au besoin).
-				// Rend faux et le DIT si l'ecriture echoue — un cache muet qui
-				// n'ecrit jamais se confondrait avec un cache toujours froid.
+				/// @brief Ecrit l'actif cuit dans le cache (cree l'arborescence au besoin).
+				/// Rend faux et le DIT si l'ecriture echoue : un cache muet qui
+				/// n'ecrit jamais se confondrait avec un cache toujours froid.
 				static bool Write(const NkString &path, const nk_uint8 *payload, nk_size size,
 								  const NkString &sourcePath) noexcept;
 
 				// ── Recuisson forcee ──────────────────────────────────────────
-				// L'empreinte par contenu rend la recuisson AUTOMATIQUE : une
-				// source modifiee porte un autre nom. Ces deux gestes servent aux
-				// cas que l'empreinte ne couvre pas — un cache abime, un disque
-				// plein a moitie rempli, ou l'envie de repartir propre.
-				//
-				// Rien n'est perdu : un actif cuit est un DERIVE. Le prochain
-				// chargement le refabrique.
+				/// @brief L'empreinte par contenu rend la recuisson AUTOMATIQUE : une
+				/// source modifiee porte un autre nom. Ces deux gestes servent aux
+				/// cas que l'empreinte ne couvre pas : un cache abime, un disque
+				/// plein a moitie rempli, ou l'envie de repartir propre.
+				///
+				/// Rien n'est perdu : un actif cuit est un DERIVE. Le prochain
+				/// chargement le refabrique.
 				[[nodiscard]] static nk_uint32 Clear() noexcept; // rend le nombre d'actifs supprimes
 				static bool Invalider(const char *sourcePath, const NkTexOvenSettings &settings) noexcept;
 
 				// ── Compteurs, pour que la mesure soit possible ───────────────
-				// Un cache sature et un cache qui rate ont le meme taux de service
-				// (porte du 2026-08-19) : sans ces trois compteurs, on ne saurait
-				// pas distinguer « tout en cache » de « cache jamais consulte ».
+				/// @brief Un cache sature et un cache qui rate ont le meme taux de service
+				/// (porte du 2026-08-19) : sans ces trois compteurs, on ne saurait
+				/// pas distinguer « tout en cache » de « cache jamais consulte ».
 				[[nodiscard]] static nk_uint32 Hits() noexcept;	   // servis par le cache
 				[[nodiscard]] static nk_uint32 Manques() noexcept; // cuits a la volee
 				[[nodiscard]] static nk_uint32 Refusal() noexcept; // non cuisinables
 				static void ResetCounters() noexcept;
 
 				// ── OU PART LE TEMPS, POSTE PAR POSTE ─────────────────────────
-				// 🔴 Ces chronometres existent parce qu'un TOTAL NE DESIGNE PERSONNE.
-				// Mesure du 2026-09-05 sur `renderdemo --demo=20`, vrai GPU : le cache
-				// chaud rendait 1 684 ms contre 1 691 ms sans cache — le gain de
-				// decodage, pourtant reel et mesure sur banc CPU (x7 a x10), AVAIT
-				// DISPARU dans l'application. Sans separer lecture, decodage et
-				// televersement, on ne pouvait qu'en faire des hypotheses.
+				/// @brief 🔴 Ces chronometres existent parce qu'un TOTAL NE DESIGNE PERSONNE.
+				/// Mesure du 2026-09-05 sur `renderdemo --demo=20`, vrai GPU : le cache
+				/// chaud rendait 1 684 ms contre 1 691 ms sans cache : le gain de
+				/// decodage, pourtant reel et mesure sur banc CPU (x7 a x10), AVAIT
+				/// DISPARU dans l'application. Sans separer lecture, decodage et
+				/// televersement, on ne pouvait qu'en faire des hypotheses.
 				[[nodiscard]] static float64 MsRead() noexcept;			 // E/S disque
 				[[nodiscard]] static float64 MsDecodage() noexcept;		 // codec PNG/JPEG
 				[[nodiscard]] static float64 MsTeleversement() noexcept; // vers le GPU
@@ -108,15 +108,15 @@ namespace nkentseu {
 				static void AddDecodeMs(float64 ms) noexcept;
 				static void AddUploadMs(float64 ms) noexcept;
 
-				// Incrementes par NkTextureLibrary.
-				// Un RESUME en une ligne, pret a imprimer :
-				//   « 10 textures : 8 depuis le cache (65,2 Mo lus), 2 cuites — BC1 »
-				// 🔴 Il existe parce que Rodolf a lance la scene, a vu le meme temps, et
-				// n'avait RIEN a l'ecran pour savoir si le cache avait servi. Un cache
-				// silencieux ne se distingue pas d'un cache absent.
+				/// @brief Incrementes par NkTextureLibrary.
+				/// Un RESUME en une ligne, pret a imprimer :
+				///   « 10 textures : 8 depuis le cache (65,2 Mo lus), 2 cuites, BC1 »
+				/// 🔴 Il existe parce que Rodolf a lance la scene, a vu le meme temps, et
+				/// n'avait RIEN a l'ecran pour savoir si le cache avait servi. Un cache
+				/// silencieux ne se distingue pas d'un cache absent.
 				[[nodiscard]] static NkString Resume() noexcept;
 
-				// Ce que le four a decide pour la derniere texture cuite, en clair.
+				/// @brief Ce que le four a decide pour la derniere texture cuite, en clair.
 				[[nodiscard]] static NkString LastDecision() noexcept;
 				static void RecordDecision(const NkString &d) noexcept;
 

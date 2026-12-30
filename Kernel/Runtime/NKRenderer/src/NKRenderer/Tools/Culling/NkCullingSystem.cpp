@@ -14,7 +14,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// (NkFrustum est defini inline dans Core/NkRendererTypes.h —
+		// (NkFrustum est defini inline dans Core/NkRendererTypes.h
 		//  FromViewProj / TestAABB / TestSphere / TestPoint y sont implementees.)
 
 		// =========================================================================
@@ -137,7 +137,7 @@ namespace nkentseu {
 		uint32 NkCullingSystem::FilterDrawCalls(NkDrawCall3D *dcs, uint32 count) const {
 			uint32 write = 0;
 			for (uint32 i = 0; i < count; ++i) {
-				uint64 id = dcs[i].aabb.Center().x != 0 ? 0 : 0; // placeholder — use mesh handle
+				uint64 id = dcs[i].aabb.Center().x != 0 ? 0 : 0; // placeholder : use mesh handle
 				// In practice, use an id passed via sortKey or external mapping
 				// For now, do frustum test inline
 				if (mFrustum.TestAABB(dcs[i].aabb) && dcs[i].visible) {

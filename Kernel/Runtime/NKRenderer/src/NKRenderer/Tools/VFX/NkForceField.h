@@ -3,7 +3,7 @@
  * @brief Le vent : un champ de forces externe commun, lu par les particules et par le fluide SPH, sur le
  *        processeur et sur le GPU.
  * @details le VENT : une source de force externe commune (2026-09-05).
- *          ROADMAP_PRODUITS §6.2/6.3 : un champ de forces que TOUTES les familles lisent —
+ *          ROADMAP_PRODUITS §6.2/6.3 : un champ de forces que TOUTES les familles lisent
  *          particules ordinaires (CPU et noyau GPU), fluide SPH (CPU et GPU), et demain tissu,
  *          cheveux, herbe. Il vit sur l'émetteur (NkEmitterDesc::field) et s'ajoute à la gravité
  *          comme une ACCÉLÉRATION (force par unité de masse), là où la gravité est ajoutée.
@@ -13,7 +13,7 @@
  *          le SPH : sa masse calibrée Mass()). `strength` est donc une force (N), pas une accélération.
  *          Quatre formes : UNIFORM (F = dir · strength), VORTEX (tangentiel autour d'un axe,
  *          plein jusqu'au rayon puis décroissant en 1/r), TURBULENCE (bruit de valeur 3D, trois
- *          canaux), CURL (rotationnel d'un potentiel de bruit — à divergence nulle par
+ *          canaux), CURL (rotationnel d'un potentiel de bruit : à divergence nulle par
  *          construction : Bridson, Hourihan, Nordenstam, « Curl-Noise for Procedural Fluid Flow »,
  *          SIGGRAPH 2007 ; le rotationnel est pris par différences centrées, la divergence
  *          discrète est mesurée dans la sonde). Le bruit est un bruit de valeur à hachage par
@@ -46,17 +46,17 @@ namespace nkentseu {
 		struct NkForceField;
 		inline NkVec3f NkEvalForceField(const NkForceField &f, NkVec3f pos, float32 t);
 
-		// Le champ EST un math::NkIForceField (2026-09-05) : tissu, cheveux, herbe, particules et SPH lisent la
-		// MÊME chose -- une force en newtons -- et chacun divise par la masse de sa particule.
+		/// @brief Le champ EST un math::NkIForceField (2026-09-05) : tissu, cheveux, herbe, particules et SPH lisent la
+		/// MÊME chose -- une force en newtons -- et chacun divise par la masse de sa particule.
 		struct NkForceField : public math::NkIForceField {
 				NkForceFieldType type = NkForceFieldType::NK_ForceFieldType_None;
-				float32 strength = 0.f;				 // force (N) pour UNIFORM/VORTEX ; amplitude (N) pour les bruits
-				NkVec3f direction = {1.f, 0.f, 0.f}; // UNIFORM : direction ; VORTEX : centre
-				NkVec3f axis = {0.f, 1.f, 0.f};		 // VORTEX : axe
-				float32 radius = 1.f;				 // VORTEX : rayon du noyau plein
-				float32 frequency = 1.f;			 // bruits : fréquence spatiale (1/m)
-				float32 seed = 0.f;					 // bruits : graine
-				float32 speed = 0.f;				 // bruits : dérive temporelle (le bruit avance de speed · t)
+				float32 strength = 0.f;				 ///< force (N) pour UNIFORM/VORTEX ; amplitude (N) pour les bruits
+				NkVec3f direction = {1.f, 0.f, 0.f}; ///< UNIFORM : direction ; VORTEX : centre
+				NkVec3f axis = {0.f, 1.f, 0.f};		 ///< VORTEX : axe
+				float32 radius = 1.f;				 ///< VORTEX : rayon du noyau plein
+				float32 frequency = 1.f;			 ///< bruits : fréquence spatiale (1/m)
+				float32 seed = 0.f;					 ///< bruits : graine
+				float32 speed = 0.f;				 ///< bruits : dérive temporelle (le bruit avance de speed · t)
 
 				NkVec3f Force(const NkVec3f &position, float32 time) const override {
 					return NkEvalForceField(*this, position, time); // newtons
@@ -74,7 +74,7 @@ namespace nkentseu {
 				return Fract(sinf(d) * 43758.5453f);
 			}
 
-			// bruit de valeur 3D dans [0,1], interpolation trilinéaire lissée
+			/// @brief bruit de valeur 3D dans [0,1], interpolation trilinéaire lissée
 			inline float32 Noise(float32 x, float32 y, float32 z, float32 seed) {
 				const float32 ix = floorf(x), iy = floorf(y), iz = floorf(z);
 				float32 fx = x - ix, fy = y - iy, fz = z - iz;
@@ -92,13 +92,13 @@ namespace nkentseu {
 				return y0 + (y1 - y0) * fz;
 			}
 
-			// potentiel vectoriel : trois bruits centrés dans [-1,1]
+			/// @brief potentiel vectoriel : trois bruits centrés dans [-1,1]
 			inline NkVec3f Potential(NkVec3f p, float32 seed) {
 				return {2.f * Noise(p.x, p.y, p.z, seed) - 1.f, 2.f * Noise(p.x, p.y, p.z, seed + 17.f) - 1.f,
 						2.f * Noise(p.x, p.y, p.z, seed + 43.f) - 1.f};
 			}
 
-			// rotationnel du potentiel par différences centrées (pas e)
+			/// @brief rotationnel du potentiel par différences centrées (pas e)
 			inline NkVec3f Curl(NkVec3f p, float32 seed, float32 e) {
 				const NkVec3f dx1 = Potential({p.x + e, p.y, p.z}, seed), dx0 = Potential({p.x - e, p.y, p.z}, seed);
 				const NkVec3f dy1 = Potential({p.x, p.y + e, p.z}, seed), dy0 = Potential({p.x, p.y - e, p.z}, seed);
@@ -110,7 +110,7 @@ namespace nkentseu {
 			}
 		} // namespace forcefield
 
-		// La FORCE (N) du champ en `pos` à l'instant `t` ; le consommateur divise par sa masse.
+		/// @brief La FORCE (N) du champ en `pos` à l'instant `t` ; le consommateur divise par sa masse.
 		inline NkVec3f NkEvalForceField(const NkForceField &f, NkVec3f pos, float32 t) {
 			switch (f.type) {
 				case NkForceFieldType::NK_ForceFieldType_Uniform:
@@ -155,9 +155,10 @@ namespace nkentseu {
 			f3 = {particleMass > 1e-12f ? 1.f / particleMass : 0.f, 0.f, 0.f, 0.f};
 		}
 
-		// La même évaluation en NkSL : à concaténer au préambule d'un noyau qui déclare un
-		// bloc uniforme `Field { vec4 f0; vec4 f1; vec4 f2; vec4 f3; } wf;` ; nkForceField rend l'ACCELERATION (force x
-		// f3.x).
+		/// @brief La même évaluation en NkSL : à concaténer au préambule d'un noyau qui déclare un
+		/// bloc uniforme `Field { vec4 f0; vec4 f1; vec4 f2; vec4 f3; } wf;` ; nkForceField rend l'ACCELERATION (force
+		/// x
+		/// f3.x).
 		inline const char *NkForceFieldNkSL() {
 			return R"NKSL(
 float ffHash(vec3 v, float seed) {

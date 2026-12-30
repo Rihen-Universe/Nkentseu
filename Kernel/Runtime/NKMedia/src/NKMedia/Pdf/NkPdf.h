@@ -32,16 +32,17 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			enum NkPdfKind : uint8 {
-				NK_PdfKind_Null = 0,
-				NK_PdfKind_Bool,
-				NK_PdfKind_Int,
-				NK_PdfKind_Real,
-				NK_PdfKind_String, // chaine litterale ou hexadecimale, deja decodee
+				NK_PdfKind_Null = 0, ///< Objet nul.
+				NK_PdfKind_Bool, ///< Booléen.
+				NK_PdfKind_Int, ///< Entier.
+				NK_PdfKind_Real, ///< Réel.
+				NK_PdfKind_String, ///< chaine litterale ou hexadecimale, deja decodee
+				/// @brief Nom, sans la barre oblique, séquences résolues.
 				NK_PdfKind_Name,   // /Nom, sans la barre oblique, sequences #xx resolues
-				NK_PdfKind_Array,
-				NK_PdfKind_Dict,
-				NK_PdfKind_Stream, // dictionnaire + donnees brutes
-				NK_PdfKind_Ref	   // « 12 0 R » : reference indirecte, a resoudre
+				NK_PdfKind_Array, ///< Tableau.
+				NK_PdfKind_Dict, ///< Dictionnaire.
+				NK_PdfKind_Stream, ///< dictionnaire + donnees brutes
+				NK_PdfKind_Ref	   ///< « 12 0 R » : reference indirecte, a resoudre
 			};
 
 			/**
@@ -51,18 +52,18 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfVal {
-					uint8 kind = NK_PdfKind_Null;
-					double num = 0.0; // INT / REAL / BOOL
+					uint8 kind = NK_PdfKind_Null; ///< La nature de l'objet.
+					double num = 0.0; ///< INT / REAL / BOOL
 
-					// STRING, NAME  : a = position dans le pool, b = longueur
-					// ARRAY         : a = 1er index dans mKids, b = nombre d'elements
-					// DICT, STREAM  : a = 1re entree dans mEnts, b = nombre d'entrees
-					// REF           : a = numero d'objet, b = numero de generation
+					/// @brief STRING, NAME  : a = position dans le pool, b = longueur
+					/// ARRAY         : a = 1er index dans mKids, b = nombre d'elements
+					/// DICT, STREAM  : a = 1re entree dans mEnts, b = nombre d'entrees
+					/// REF           : a = numero d'objet, b = numero de generation
 					int32 a = 0, b = 0;
 
-					// STREAM : emplacement des octets BRUTS (encore filtres) dans le
-					// tampon source. Le decodage est explicite (`DecodeStream`) pour ne
-					// jamais decompresser un flux dont on n'a pas besoin.
+					/// @brief STREAM : emplacement des octets BRUTS (encore filtres) dans le
+					/// tampon source. Le decodage est explicite (`DecodeStream`) pour ne
+					/// jamais decompresser un flux dont on n'a pas besoin.
 					usize rawOff = 0, rawLen = 0;
 
 					/**
@@ -93,9 +94,9 @@ namespace nkentseu {
 					}
 			};
 
-			// Profondeur maximale d'imbrication et de chainage. Un PDF malforme peut
-			// contenir des cycles (/Parent, /Prev, references croisees) : toutes les
-			// descentes recursives sont bornees par cette valeur.
+			/// @brief Profondeur maximale d'imbrication et de chainage. Un PDF malforme peut
+			/// contenir des cycles (/Parent, /Prev, references croisees) : toutes les
+			/// descentes recursives sont bornees par cette valeur.
 			static constexpr int32 kMaxDepth = 64;
 
 			/**
@@ -105,12 +106,13 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			enum NkPdfStatus : uint8 {
-				NK_PdfStatus_OK = 0,
-				NK_PdfStatus_Err_Open,		// fichier illisible
-				NK_PdfStatus_Err_Signature, // pas un PDF (%PDF- absent)
-				NK_PdfStatus_Err_Xref,		// index introuvable ou incoherent
+				NK_PdfStatus_OK = 0, ///< Succès.
+				NK_PdfStatus_Err_Open,		///< fichier illisible
+				NK_PdfStatus_Err_Signature, ///< pas un PDF (%PDF- absent)
+				NK_PdfStatus_Err_Xref,		///< index introuvable ou incoherent
+				/// @brief Fichier chiffré : hors du périmètre de cette version, signalé tel quel.
 				NK_PdfStatus_Err_Encrypted, // /Encrypt : hors perimetre v1, dit franchement
-				NK_PdfStatus_Err_Structure	// catalogue ou arbre des pages inexploitable
+				NK_PdfStatus_Err_Structure	///< catalogue ou arbre des pages inexploitable
 			};
 
 			/**
@@ -258,7 +260,7 @@ namespace nkentseu {
 					// `DictGet` suppose qu'on sait ce qu'on cherche. Or le /Font des
 					// ressources d'une page nomme ses polices librement (/F1, /TT3,
 					// /g_d0...) : sans iteration, il est impossible de les examiner
-					// toutes — donc impossible de MESURER ce que les polices d'un
+					// toutes : donc impossible de MESURER ce que les polices d'un
 					// corpus declarent avant de decider quoi implementer.
 					/**
 					 * @fn DictSize
@@ -348,7 +350,7 @@ namespace nkentseu {
 					// Le TRAILER porte /Info (metadonnees) et /Encrypt ; le CATALOGUE
 					// porte /Outlines, /Names, /Dests, /AcroForm, /StructTreeRoot,
 					// /Metadata et /Lang. Sans ces deux points d'entree, AUCUNE couche
-					// exterieure ne peut atteindre autre chose que les pages — elles
+					// exterieure ne peut atteindre autre chose que les pages : elles
 					// sont donc le minimum indispensable a toute extension en lecture
 					// (NkPdfInfo et suivants), et n'exposent rien de plus que ce que le
 					// modele d'objets rend deja public.
@@ -391,7 +393,7 @@ namespace nkentseu {
 
 					// Aligne mCache/mLoading sur la taille de mXref. INDISPENSABLE :
 					// l'analyse d'un flux d'index resout deja des references (un /Length
-					// indirect) AVANT la fin de la construction de l'index — sans cet
+					// indirect) AVANT la fin de la construction de l'index : sans cet
 					// alignement, LoadObject indexait des tableaux encore vides.
 					void EnsureTables() const;
 
@@ -421,7 +423,7 @@ namespace nkentseu {
 					// MESURE : 5 documents du corpus l'emploient sur leurs flux de
 					// CONTENU DE PAGE, et sont illisibles sans lui.
 					static bool LzwDecode(const uint8 *in, usize inSz, NkVector<uint8> &out, int32 earlyChange);
-					// Predicteurs PNG/TIFF de /DecodeParms — INDISPENSABLE : les flux
+					// Predicteurs PNG/TIFF de /DecodeParms : INDISPENSABLE : les flux
 					// d'index les utilisent presque toujours, sans quoi la table est du
 					// bruit et le document parait corrompu.
 					bool Unpredict(const NkPdfVal &parms, NkVector<uint8> &data) const;

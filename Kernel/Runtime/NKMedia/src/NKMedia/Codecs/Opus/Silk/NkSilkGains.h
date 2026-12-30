@@ -27,8 +27,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkGains {
-				// Codage conditionnel (RFC : condCoding). Valeurs libopus.
+				/// @brief Codage conditionnel (RFC : condCoding). Valeurs libopus.
 				static constexpr int32 kCodeIndependently = 0;
+				/// @brief Valeur de condCoding d'un gain codé par rapport au précédent.
 				static constexpr int32 kCodeConditionally = 2;
 
 				// Décode les nb_subfr index de gain depuis le range decoder → ind[].

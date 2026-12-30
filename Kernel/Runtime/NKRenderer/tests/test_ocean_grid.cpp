@@ -13,7 +13,7 @@
  *            (x1) COUVERTURE DU PLAN DE REPOS : tout pixel où le plan est visible tombe
  *                 dans l'étendue de la grille. C'est le minimum.
  *            (x2) COUVERTURE DE LA TRANCHE : les pixels où la SURFACE DÉPLACÉE (crête et
- *                 creux) est visible sont couverts eux aussi — 0 découvert sur 1 225.
+ *                 creux) est visible sont couverts eux aussi : 0 découvert sur 1 225.
  *            (x2b) 🔴 ET CE QUE `displacementMax` FAIT VRAIMENT. La contre-épreuve à une
  *                 seule variable a REFUSÉ de rougir : dans le domaine, écraser la tranche
  *                 ne change RIEN à la couverture. Le témoin dit donc ce fait au lieu de
@@ -2412,11 +2412,11 @@ int NkOceanGridProbe() {
 			const uint32 nb = vfx::NkWaterBuildVertices(PROJ(), VIEW(pose), pose.eye, wq, withBody, vertexCount, &mq2);
 
 			// ⚠️ LE CLASSEMENT SE FAIT SUR LA POSITION DE REPOS, PAS SUR CELLE QUI EST
-			// RENDUE — et c'est une correction, pas une precaution. Premiere version :
+			// RENDUE : et c'est une correction, pas une precaution. Premiere version :
 			// je comparais `withBody[k].pos.x/z` au rayon. Resultat, **6 sommets
 			// « hors rayon » modifies** et (p4d) rouge. Ce n'etait PAS le cablage :
 			// Gerstner deplace AUSSI en x et z, donc un sommet dont la position RENDUE
-			// tombe dehors peut avoir sa position de REPOS dedans — et c'est bien la
+			// tombe dehors peut avoir sa position de REPOS dedans : et c'est bien la
 			// position de repos que `NkWaterEval` donne a la perturbation. L'instrument
 			// classait a la mauvaise abscisse, exactement comme le banc qui mesurait
 			// une pente de 10 degres sur un sol plat. On reconstruit donc la grille et

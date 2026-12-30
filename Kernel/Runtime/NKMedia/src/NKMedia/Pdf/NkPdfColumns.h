@@ -32,11 +32,11 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfPageColumns {
-					bool multiColumn = false;
-					// Abscisse du milieu de la gouttiere, en pixels du canevas.
-					// Sert ensuite a SEPARER le texte en colonnes.
+					bool multiColumn = false; ///< Vrai si la page a plusieurs colonnes.
+					/// @brief Abscisse du milieu de la gouttiere, en pixels du canevas.
+					/// Sert ensuite a SEPARER le texte en colonnes.
 					float32 gutterX = 0.f;
-					float32 gutterWidth = 0.f;
+					float32 gutterWidth = 0.f; ///< Largeur de la gouttière entre colonnes.
 			};
 
 			/**
@@ -46,10 +46,10 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfDocColumns {
-					int32 pagesAnalyzed = 0; // pages portant assez de texte pour juger
-					int32 multiColumnPages = 0;
-					bool multiColumn = false;	// verdict global (voir le seuil)
-					float32 medianHeight = 0.f; // hauteur de caractere mediane, unite de reference
+					int32 pagesAnalyzed = 0; ///< pages portant assez de texte pour juger
+					int32 multiColumnPages = 0; ///< Nombre de pages à plusieurs colonnes.
+					bool multiColumn = false;	///< verdict global (voir le seuil)
+					float32 medianHeight = 0.f; ///< hauteur de caractere mediane, unite de reference
 			};
 
 			// Analyse UNE page. `items` vient de `NkPdfRenderer::TextItems()`.
@@ -57,7 +57,7 @@ namespace nkentseu {
 			// Les seuils sont exprimes en multiples de la HAUTEUR DE CARACTERE
 			// mediane, jamais en points absolus : un document A4 a 72 ppp et le
 			// meme a 300 ppp doivent donner le meme verdict. Une mesure absolue
-			// ferait dependre le resultat de la resolution de rendu — exactement
+			// ferait dependre le resultat de la resolution de rendu : exactement
 			// le genre de seuil qui marche sur le corpus de test et nulle part
 			// ailleurs.
 			/**
@@ -72,12 +72,12 @@ namespace nkentseu {
 			 */
 			NkPdfPageColumns NkPdfAnalyzePageColumns(const NkVector<NkPdfRenderer::TextItem> &items);
 
-			// Part des pages multi-colonnes au-dela de laquelle le DOCUMENT est
-			// declare multi-colonnes. 30 % : un article scientifique a deux
-			// colonnes le reste sur presque toutes ses pages, tandis qu'un livre
-			// a une colonne peut porter une ou deux pages d'index ou de tableau
-			// qui ressemblent a des colonnes. Le seuil separe les deux sans
-			// exiger l'unanimite, qu'une seule page de garde suffirait a briser.
+			/// @brief Part des pages multi-colonnes au-dela de laquelle le DOCUMENT est
+			/// declare multi-colonnes. 30 % : un article scientifique a deux
+			/// colonnes le reste sur presque toutes ses pages, tandis qu'un livre
+			/// a une colonne peut porter une ou deux pages d'index ou de tableau
+			/// qui ressemblent a des colonnes. Le seuil separe les deux sans
+			/// exiger l'unanimite, qu'une seule page de garde suffirait a briser.
 			static const double kNkPdfColumnPagesThreshold = 0.30;
 
 			/**

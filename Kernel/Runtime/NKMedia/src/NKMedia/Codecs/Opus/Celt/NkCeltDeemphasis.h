@@ -26,7 +26,7 @@ namespace nkentseu {
 		 */
 		struct NkCeltDeemphasis {
 			public:
-				static constexpr float32 kPreemphCoef48k = 0.8500061f;
+				static constexpr float32 kPreemphCoef48k = 0.8500061f; ///< Coefficient de désaccentuation à 48 kHz.
 
 				// Applique le deemphasis (décodage) : out[n] = in[n] + coef·out[n-1]. `mem` = état (à conserver
 				// entre trames), initialisé à 0. Écrit `out` (peut = in).

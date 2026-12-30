@@ -30,29 +30,29 @@ namespace nkentseu {
 		// Codes de resultat
 		// =====================================================================
 		enum class NkRResult : int32 {
-			// Succes / Info
+			/// @brief Succes / Info
 			NK_RResult_OK = 0,
-			NK_RResult_Not_Ready = 1,	  // operation pending (compile async, upload async)
-			NK_RResult_Partial = 2,		  // succes partiel (ex : mipmaps generes pour quelques niveaux seulement)
-			NK_RResult_Fallback_Used = 3, // le path principal a echoue, le fallback a reussi
+			NK_RResult_Not_Ready = 1,	  ///< operation pending (compile async, upload async)
+			NK_RResult_Partial = 2,		  ///< succes partiel (ex : mipmaps generes pour quelques niveaux seulement)
+			NK_RResult_Fallback_Used = 3, ///< le path principal a echoue, le fallback a reussi
 
 			// Erreurs recoverables
-			NK_RResult_Err_Invalid_Device = -1,	  // device invalide ou non-initialise
-			NK_RResult_Err_Invalid_Handle = -2,	  // handle null ou inexistant
-			NK_RResult_Err_Invalid_Argument = -3, // parametre hors borne / nullptr requis
-			NK_RResult_Err_Not_Supported = -4,	  // feature non disponible sur ce backend
-			NK_RResult_Err_Not_Found = -5,		  // ressource introuvable (asset, descripteur)
-			NK_RResult_Err_Already_Exists = -6,	  // tentative de creation de ressource avec un nom deja pris
-			NK_RResult_Err_Compile_Failed = -7,	  // shader/pipeline compile fail
-			NK_RResult_Err_Link_Failed = -8,	  // shader program link fail
-			NK_RResult_Err_IO = -9,				  // erreur fichier / reseau
-			NK_RResult_Err_Bad_Format = -10,	  // format pixel/vertex non gere
+			NK_RResult_Err_Invalid_Device = -1,	  ///< device invalide ou non-initialise
+			NK_RResult_Err_Invalid_Handle = -2,	  ///< handle null ou inexistant
+			NK_RResult_Err_Invalid_Argument = -3, ///< parametre hors borne / nullptr requis
+			NK_RResult_Err_Not_Supported = -4,	  ///< feature non disponible sur ce backend
+			NK_RResult_Err_Not_Found = -5,		  ///< ressource introuvable (asset, descripteur)
+			NK_RResult_Err_Already_Exists = -6,	  ///< tentative de creation de ressource avec un nom deja pris
+			NK_RResult_Err_Compile_Failed = -7,	  ///< shader/pipeline compile fail
+			NK_RResult_Err_Link_Failed = -8,	  ///< shader program link fail
+			NK_RResult_Err_IO = -9,				  ///< erreur fichier / reseau
+			NK_RResult_Err_Bad_Format = -10,	  ///< format pixel/vertex non gere
 
 			// Erreurs fatales
-			NK_RResult_Err_Out_Of_Memory = -100,	 // OOM CPU ou GPU
-			NK_RResult_Err_Device_Lost = -101,		 // device reset / driver crash
-			NK_RResult_Err_Device_Removed = -102,	 // GPU debranche / desactive
-			NK_RResult_Err_Validation_Failed = -103, // validation layer a tue le device
+			NK_RResult_Err_Out_Of_Memory = -100,	 ///< OOM CPU ou GPU
+			NK_RResult_Err_Device_Lost = -101,		 ///< device reset / driver crash
+			NK_RResult_Err_Device_Removed = -102,	 ///< GPU debranche / desactive
+			NK_RResult_Err_Validation_Failed = -103, ///< validation layer a tue le device
 			NK_RResult_Err_Unknown = -999,
 		};
 
@@ -64,7 +64,7 @@ namespace nkentseu {
 			return static_cast<int32>(r) <= -100;
 		}
 
-		// String d'affichage (utile pour les logs)
+		/// @brief String d'affichage (utile pour les logs)
 		inline const char *NkRString(NkRResult r) noexcept {
 			switch (r) {
 				case NkRResult::NK_RResult_OK:

@@ -36,7 +36,7 @@ namespace nkentseu {
 		}
 
 		// biCompression courants.
-		constexpr uint32 kAviCompressionRGB = 0; // BI_RGB (BGR brut, bas-en-haut)
+		constexpr uint32 kAviCompressionRGB = 0; ///< BI_RGB (BGR brut, bas-en-haut)
 
 		/**
 		 * @fn NkAviCompressionMJPG

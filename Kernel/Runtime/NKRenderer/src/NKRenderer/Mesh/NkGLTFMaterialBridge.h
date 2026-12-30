@@ -41,8 +41,8 @@ namespace nkentseu {
 		 *        NkGLTFMeshData::materials, et les textures créées.
 		 */
 		struct NkGLTFMaterialSet {
-				NkVector<NkMatInstHandle> instances; // 1 par materiau glTF
-				NkVector<NkTexHandle> textures;		 // 1 par image glTF (debug/lifetime)
+				NkVector<NkMatInstHandle> instances; ///< 1 par materiau glTF
+				NkVector<NkTexHandle> textures;		 ///< 1 par image glTF (debug/lifetime)
 
 				// Retourne le handle d'instance pour l'index materiau glTF donne
 				// (-1 ou hors borne -> handle invalide).
@@ -62,7 +62,7 @@ namespace nkentseu {
 		// matSys / texLib doivent etre valides (issus du renderer). `data` reste
 		// const : on ne lit que materials/images.
 		// Retourne true si au moins un materiau a ete cree (false si aucun
-		// materiau dans le glTF — l'appelant utilise alors le PBR par-drawcall).
+		// materiau dans le glTF : l'appelant utilise alors le PBR par-drawcall).
 		/**
 		 * @brief Construit les instances de matériau et les textures depuis les données glTF.
 		 * @param data Le modèle glTF ; seuls ses matériaux et ses images sont lus.

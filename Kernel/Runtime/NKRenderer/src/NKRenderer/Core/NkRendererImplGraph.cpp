@@ -267,10 +267,10 @@ namespace nkentseu {
 			}
 			// dans la suite, RenderW() / RenderH() = la taille de la SCENE ; mCfg.width / height = l'affichee
 
-			// Swapchain (toujours imported — c'est l'output final de la frame).
+			// Swapchain (toujours imported : c'est l'output final de la frame).
 			// Si une cible finale externe est fournie (viewport editeur sur device
 			// partage), on redirige la sortie du graph vers elle (RT echantillonnable)
-			// au lieu de la swapchain — pipeline COMPLET (ombres/eclairage/IBL/tonemap).
+			// au lieu de la swapchain : pipeline COMPLET (ombres/eclairage/IBL/tonemap).
 			NkGraphResId colorId;
 			if (mFinalColorOverride.IsValid()) {
 				NkTextureDesc fd = NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, mDevice->GetSwapchainFormat());
@@ -295,7 +295,7 @@ namespace nkentseu {
 			// ── Shadow pass ──────────────────────────────────────────────────
 			// D.3b : NkShadowSystem possede son propre atlas + son propre FBO et
 			// gere son BeginRenderPass / EndRenderPass en interne. Cette passe
-			// est juste un point d'ordonnancement — le RenderGraph ne touche pas
+			// est juste un point d'ordonnancement : le RenderGraph ne touche pas
 			// au RenderPass automatique (pas de SetColor/SetDepth declares).
 			// (19/12/2026) A2 (PLAN outils-rendu-tr § 2.a), L'ATLAS D'OMBRES DANS LE GRAPHE : importe
 			// (« ShadowAtlas », SHADER_READ, l'etat ou RenderAllShadows le laisse toujours : sa propre barriere apres
@@ -875,7 +875,7 @@ namespace nkentseu {
 					if (mPostProcess && depthTex.IsValid() && mRender3D) {
 						// La SSAO v1 reconstruit des positions MONDE : elle recoit la
 						// camera de la frame. invViewProj vient de GetRenderInvViewProj
-						// — la matrice REELLEMENT utilisee par le rendu (clipZ01 +
+						// la matrice REELLEMENT utilisee par le rendu (clipZ01 +
 						// jitter compris), posee par UploadUBOs pendant la passe
 						// Geometry, qui s'execute AVANT celle-ci dans le graphe. La
 						// recalculer depuis la camera divergerait (pas de clipZ01).
@@ -1029,7 +1029,7 @@ namespace nkentseu {
 			//
 			// POURQUOI ICI ET PAS APRES LE POST-PROCESS (ou vivent SelectionOutline et
 			// Overlay2D) : essaye, et MESURE a l'appui, cela casse deux choses sur
-			// OpenGL. Le tonemap RETOURNE l'image en Y (yFlipUV) — la cible finale est
+			// OpenGL. Le tonemap RETOURNE l'image en Y (yFlipUV) : la cible finale est
 			// donc en repere haut-bas alors que la scene et `mainDepth` sont en repere
 			// bas-haut. Resultat constate en capture : overlays dessines a l'envers
 			// (gizmo tete-beche, lignes de sol convergeant vers le bas). Et meme en
@@ -1038,8 +1038,8 @@ namespace nkentseu {
 			// Ici, meme cible et meme profondeur que la geometrie : rien de tout cela.
 			//
 			// LIMITE ASSUMEE : les overlays traversent encore tonemap / TAA / FXAA,
-			// donc leurs couleurs sont legerement comprimees par ACES. Le HALO — la
-			// gene signalee — disparait ; la teinte exacte demanderait soit un drapeau
+			// donc leurs couleurs sont legerement comprimees par ACES. Le HALO : la
+			// gene signalee : disparait ; la teinte exacte demanderait soit un drapeau
 			// « deja LDR » dans le tonemap, soit de supprimer le retournement du
 			// post-process pour ne retourner qu'a la presentation.
 			if (has3D && mRender3D && mRender3D->IsOverlayAfterPost() && mainDepth != NK_INVALID_RES_ID) {
@@ -1058,7 +1058,7 @@ namespace nkentseu {
 				//   Pass 2 FXAA_Final   -> lit ToneLDR, ecrit dans colorId
 				// Le RG track auto les state transitions des transients
 				// (contraire aux ImportTexture). Transient sera GC apres le draw.
-				// TAA (Phase L) : ALTERNATIVE au FXAA, pas un cumul — enchainer les
+				// TAA (Phase L) : ALTERNATIVE au FXAA, pas un cumul, enchainer les
 				// deux flouterait deux fois. Le TAA a priorite quand il est actif.
 				// Le jitter de projection est active au meme endroit : sans lui,
 				// toutes les frames echantillonnent au meme point dans le pixel et
@@ -1086,7 +1086,7 @@ namespace nkentseu {
 				// AVANT le tonemap, qui la consomme au binding 4. La cible est
 				// hors-graph (ping-pong persistant possede par le post-process) :
 				// cette passe ne declare donc AUCUN attachement et ouvre son propre
-				// render pass — meme modele que la passe d'ombres. Reads(mainColor)
+				// render pass : meme modele que la passe d'ombres. Reads(mainColor)
 				// reste necessaire pour que le RG insere la barriere
 				// COLOR_ATTACHMENT -> SHADER_READ sur le HDR avant l'echantillonnage.
 				// ── LE JETON D'ORDRE, ET POURQUOI IL EXISTE ──────────────────────
@@ -1095,20 +1095,20 @@ namespace nkentseu {
 				// pas : la cible est hors-graph, donc aucune passe ne declarait
 				// dependre d'AutoExposure.
 				//
-				// L'ordre etait pourtant correct — par la rencontre de TROIS
+				// L'ordre etait pourtant correct : par la rencontre de TROIS
 				// proprietes independantes, verifiees le 15/08 : (1) le tri de Kahn
 				// a une file STABLE (FIFO sur l'index de declaration) ; (2) les
 				// lectures d'AutoExposure sont un SOUS-ENSEMBLE de celles du
 				// tonemap, donc elle est prete au plus tot ; (3) elle est declaree
-				// avant lui. Qu'UNE seule de ces trois change — un Reads ajoute au
-				// tonemap, une passe deplacee — et l'ordre s'inverse EN SILENCE :
+				// avant lui. Qu'UNE seule de ces trois change : un Reads ajoute au
+				// tonemap, une passe deplacee : et l'ordre s'inverse EN SILENCE :
 				// le tonemap exposerait alors avec la mesure de la frame
 				// precedente, ce qui ne se voit pas en regime etabli et saute aux
 				// yeux sur une transition.
 				//
 				// Un jeton 1x1 rend l'invariant EXPLICITE : ce qui etait une
 				// coincidence structurelle devient une arete du graphe. Cout : un
-				// pixel. Il ne transporte aucune donnee — seulement l'ordre.
+				// pixel. Il ne transporte aucune donnee : seulement l'ordre.
 				NkGraphResId aeOrderTok = NK_INVALID_RES_ID;
 				if (mPostProcess && mPostProcess->IsAutoExposureEnabled()) {
 					aeOrderTok = g.CreateTransient(
@@ -1117,13 +1117,13 @@ namespace nkentseu {
 					ae.Reads(mainColor);
 					// Ecriture DECLAREE mais jamais faite : le jeton n'est pas un
 					// attachement de cette passe (elle rend hors-graph). C'est
-					// exactement ce qu'on veut — une arete de dependance, pas un
+					// exactement ce qu'on veut : une arete de dependance, pas un
 					// transfert.
 					ae.WritesStorage(aeOrderTok);
 					// LA MESURE PORTE SUR CE QUI SERA AFFICHE : le tonemap compose
 					// scene + halo, donc la mesure doit lire les deux. En ne voyant
 					// que la scene, elle s'ouvrait face a une source eblouissante
-					// posee dans un decor sombre — puis amplifiait le halo qu'elle
+					// posee dans un decor sombre : puis amplifiait le halo qu'elle
 					// n'avait pas mesure.
 					const bool aeBloom = hasBloom && bloomMip[0] != NK_INVALID_RES_ID;
 					if (aeBloom)
@@ -1145,7 +1145,7 @@ namespace nkentseu {
 				auto &pp = g.AddPass("PostProcess", NkPassType::NK_PassType_Post_Process);
 				pp.Reads(mainColor);
 				// L'AUTRE BOUT DU JETON : le tonemap lit l'exposition mesuree par
-				// la passe precedente. Declare uniquement quand l'auto tourne —
+				// la passe precedente. Declare uniquement quand l'auto tourne
 				// sinon le graphe attendrait une ressource que personne n'ecrit.
 				if (aeOrderTok != NK_INVALID_RES_ID)
 					pp.Reads(aeOrderTok);
@@ -1179,7 +1179,7 @@ namespace nkentseu {
 				// modele de la passe d'ombres) et lisait le transient ToneLDR. Elle
 				// sortait NOIR : le RenderGraph ne transitionne un transient en
 				// SHADER_READ que pour une passe declarant un VRAI attachement, donc
-				// ToneLDR n'etait jamais rendu lisible — `Reads(id)` seul ne suffit pas.
+				// ToneLDR n'etait jamais rendu lisible : `Reads(id)` seul ne suffit pas.
 				// Preuve d'alors : en forcant le fragment shader a une couleur
 				// constante, l'ecran devenait integralement rouge (le draw et le blit
 				// marchaient, seul l'echantillonnage echouait). La passe AutoExposure
@@ -1187,7 +1187,7 @@ namespace nkentseu {
 				// juste apres AVEC un attachement, et declenche la transition pour elle.
 				//
 				// Correctif : les deux moities de l'historique deviennent des transients
-				// du graph (ils PERSISTENT entre frames — le graph n'est reset qu'au
+				// du graph (ils PERSISTENT entre frames : le graph n'est reset qu'au
 				// rebuild/resize) et la passe declare un vrai attachement. Le graph pose
 				// alors toutes les barrieres : ToneLDR et la profondeur en SHADER_READ,
 				// la cible en RENDER_TARGET, l'historique lu en SHADER_READ.
@@ -1199,7 +1199,7 @@ namespace nkentseu {
 				// dessinant par frame, l'autre ouvrant son render pass en LOAD) a ete
 				// MESUREE DEFAILLANTE : l'historique relu etait noir (sonde
 				// NK_TAA_DEBUG=2 : 97 % de pixels noirs), le clamp de voisinage
-				// masquant le defaut en le ramenant au minimum local — l'image avait
+				// masquant le defaut en le ramenant au minimum local : l'image avait
 				// l'air correcte a 1,2 % pres alors qu'aucune accumulation n'avait lieu.
 				// Ici chaque passe a une cible fixe et s'execute a chaque frame :
 				//   TAA         : ToneLDR + historique -> TAAOut
@@ -1208,7 +1208,7 @@ namespace nkentseu {
 				// Cout : une copie plein ecran par frame (~0,1 ms en 1080p), en echange
 				// d'un comportement qui ne depend plus de la facon dont chaque backend
 				// honore un loadOp LOAD sur une passe qui ne dessine rien.
-				// Contournement ECARTE : ajouter Reads(toneTexId) sur TAA_Present — la
+				// Contournement ECARTE : ajouter Reads(toneTexId) sur TAA_Present, la
 				// barriere serait posee APRES le draw du TAA.
 				if (taaOn && toneTexId != NK_INVALID_RES_ID) {
 					// (17/11/2026, temps-reel-realiste) RGBA16F en TAA v2 : en 8 bits, melanger a 0,9 ne deplace plus
@@ -1385,7 +1385,7 @@ namespace nkentseu {
 
 						// Recopie du resultat dans l'historique. Declaree AVANT
 						// TAA_Present : elle lit TAAOut (donc s'ordonne apres TAA) et
-						// ecrit l'historique, que seule la passe TAA lit — le tri
+						// ecrit l'historique, que seule la passe TAA lit : le tri
 						// topologique reste acyclique car au moment ou TAA est traitee,
 						// l'historique n'a pas encore de producteur declare.
 						auto &taaStore = g.AddPass("TAA_Store", NkPassType::NK_PassType_Post_Process);
@@ -1408,7 +1408,7 @@ namespace nkentseu {
 								return;
 							// Sonde : presenter l'HISTORIQUE au lieu du resultat permet de
 							// trancher entre "la recopie n'ecrit pas" et "la relecture
-							// echoue" — les deux se manifestent par un historique noir.
+							// echoue" : les deux se manifestent par un historique noir.
 							static int sPresentHist = -1;
 							if (sPresentHist < 0) {
 								const char *v = getenv("NK_TAA_PRESENT_HIST");
@@ -1594,7 +1594,7 @@ namespace nkentseu {
 			// ── 2D + UI overlay ───────────────────────────────────────────────
 			// Si aucune passe 3D ne clear le swapchain (config 2D-only), on clear ici.
 			// [AJOUT 2026-07-25] La passe existe aussi si un callback UI applicatif
-			// est enregistré (SetUIOverlayCallback — ex. NKUI de l'éditeur Nogee) ;
+			// est enregistré (SetUIOverlayCallback : ex. NKUI de l'éditeur Nogee) ;
 			// il est invoqué en fin de passe, render pass active sur la sortie finale.
 			// ── SONDE DES VECTEURS DE MOUVEMENT (NK_MOTION_DEBUG) ─────────────
 			// Placee ICI, en toute fin de chaine, et c'est deliberе : elle ECRASE

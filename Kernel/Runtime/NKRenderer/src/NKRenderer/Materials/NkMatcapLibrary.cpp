@@ -16,8 +16,8 @@
  *
  *          LIMITE HONNETE : une matcap peinte a la main par un artiste contient des
  *          details (reflets d'atelier, degrades non analytiques) qu'un modele ferme ne
- *          reproduit pas. Ces 30 matcaps sont bonnes pour lire une FORME — c'est leur
- *          travail en mode Solid — pas pour juger un materiau final. Le chargement de
+ *          reproduit pas. Ces 30 matcaps sont bonnes pour lire une FORME : c'est leur
+ *          travail en mode Solid : pas pour juger un materiau final. Le chargement de
  *          vraies matcaps depuis le disque reste possible : voir NkRender3D::SetMatcapTexture.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -676,7 +676,7 @@ namespace nkentseu {
 					case NK_Kind_Aniso: {
 						// Speculaire ETIRE : on comprime la composante horizontale de la
 						// normale AVANT de renormaliser, ce qui allonge la tache dans cette
-						// direction — signature du metal brosse. Sans la renormalisation, la
+						// direction : signature du metal brosse. Sans la renormalisation, la
 						// norme chute et le reflet disparait au lieu de s'etirer.
 						float32 ax = nx * 0.16f, ay = ny, az = nz;
 						const float32 al = sqrtf(ax * ax + ay * ay + az * az);
@@ -845,7 +845,7 @@ namespace nkentseu {
 			}
 			// Chaque tuile est rendue PLEINE (marge comprise) : au-dela du disque la
 			// teinte du bord est prolongee (cf. RenderBall), donc la marge anti-bavure
-			// est CONTINUE avec la boule au lieu d'etre un fond sombre — c'est ce qui
+			// est CONTINUE avec la boule au lieu d'etre un fond sombre : c'est ce qui
 			// supprime la ligne sombre. TileTransform pointe toujours l'interieur :
 			// rien ne change cote echantillonnage.
 			for (int32 id = 0; id < kCount; id++) {

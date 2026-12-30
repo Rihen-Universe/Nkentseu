@@ -32,11 +32,11 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkTheoraFrame {
-				NkVector<uint8> y, cb, cr;
-				int32 width = 0, height = 0;			 // dims luma affichées (picture region)
-				int32 chromaWidth = 0, chromaHeight = 0; // dims chroma affichées
-				bool isKeyFrame = false;
-				int64 frameIndex = -1; // index d'affichage (0-based)
+				NkVector<uint8> y, cb, cr; ///< Les plans Y, Cb et Cr.
+				int32 width = 0, height = 0;			 ///< dims luma affichées (picture region)
+				int32 chromaWidth = 0, chromaHeight = 0; ///< dims chroma affichées
+				bool isKeyFrame = false; ///< Vrai pour une image clé.
+				int64 frameIndex = -1; ///< index d'affichage (0-based)
 		};
 
 		/**
@@ -47,7 +47,9 @@ namespace nkentseu {
 		 */
 		struct NkTheoraDecoder {
 			public:
+				/// @brief Crée un décodeur sans flux.
 				NkTheoraDecoder();
+				/// @brief Libère les images de référence.
 				~NkTheoraDecoder();
 
 				/**

@@ -10,7 +10,7 @@
  *            RT0 : Albedo.rgb  + Metallic.a         (RGBA8_UNORM)
  *            RT1 : Normal.xyz  + Roughness.a        (RGBA16F)
  *            RT2 : Emissive.rgb + AO.a              (RGBA16F)
- *            RT3 : Velocity.rg                      (RG16F)   — TAA / motion blur
+ *            RT3 : Velocity.rg                      (RG16F), TAA / motion blur
  *            DS  : Depth 32F + Stencil 8            (D32_FLOAT_S8)
  *            Out : LightAccum.rgba (HDR)            (RGBA16F)
  * @ingroup RendererModule
@@ -54,15 +54,15 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// G-buffer — handles renderer vers les render targets
+		// G-buffer : handles renderer vers les render targets
 		// =========================================================================
 		struct NkGBuffer {
-				NkTexHandle albedoMetallic;	 // RT0 RGBA8
-				NkTexHandle normalRoughness; // RT1 RGBA16F
-				NkTexHandle emissiveAO;		 // RT2 RGBA16F
-				NkTexHandle velocity;		 // RT3 RG16F
-				NkTexHandle depth;			 // DS  D32S8
-				NkTexHandle lightAccum;		 // Out RGBA16F (résultat HDR)
+				NkTexHandle albedoMetallic;	 ///< RT0 RGBA8
+				NkTexHandle normalRoughness; ///< RT1 RGBA16F
+				NkTexHandle emissiveAO;		 ///< RT2 RGBA16F
+				NkTexHandle velocity;		 ///< RT3 RG16F
+				NkTexHandle depth;			 ///< DS  D32S8
+				NkTexHandle lightAccum;		 ///< Out RGBA16F (résultat HDR)
 
 				bool IsValid() const noexcept {
 					return albedoMetallic.IsValid() && normalRoughness.IsValid() && emissiveAO.IsValid() &&
@@ -82,7 +82,7 @@ namespace nkentseu {
 						  uint32 height, const NkDeferredConfig &cfg = {});
 				void Shutdown();
 
-				// Inscrit les passes Geometry + Lighting dans le NkRenderGraph
+				/// @brief Inscrit les passes Geometry + Lighting dans le NkRenderGraph
 				void RegisterToRenderGraph();
 
 				// ── Par frame ─────────────────────────────────────────────────────────

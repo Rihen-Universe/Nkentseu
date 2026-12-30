@@ -34,7 +34,7 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────
 		static bool ReadFileToString(const char *path, NkString &out) {
 			// NkFile plutot que fopen brut : sur Android les shaders packages dans
-			// assets/ de l'APK ne sont PAS visibles par fopen — NkFile::ReadAllText
+			// assets/ de l'APK ne sont PAS visibles par fopen : NkFile::ReadAllText
 			// a le repli AAssetManager transparent (cf. NkFile.cpp).
 			out = NkFile::ReadAllText(path);
 			return !out.Empty();
@@ -198,12 +198,12 @@ namespace nkentseu {
 		// → VK/DX11/DX12/SW collisionnaient (il fallait purger le cache à chaque switch).
 		// Version du GÉNÉRATEUR de code NkSL (codegen GLSL/HLSL/MSL). À INCRÉMENTER
 		// dès qu'on modifie un NkSLCodeGen* : la clé de cache dépend du HASH DE LA
-		// SOURCE .nksl, pas du code généré — donc sans ce salt, un fix de codegen
+		// SOURCE .nksl, pas du code généré : donc sans ce salt, un fix de codegen
 		// (même HLSL régénéré) sert l'ancien résultat bugué depuis le cache disque
 		// jusqu'à purge manuelle. Bumper invalide automatiquement tous les .nksc.
 		//
 		// g4 -> g5 (2026-09-13) : BuiltinToHLSL compare désormais sans la casse
-		// (NkSLCodeGenHLSL.cpp et NkSLCodeGenHLSLDX12.cpp) — sans ce palier, le
+		// (NkSLCodeGenHLSL.cpp et NkSLCodeGenHLSLDX12.cpp) : sans ce palier, le
 		// correctif reste INVISIBLE. Mesuré sur la machine de Rodolf, cache intact
 		// entre les deux : correctif seul, palier g4 → `error X3004: undeclared
 		// identifier 'gl_fragcoord'` TOUJOURS présente au démarrage de NKCraft
@@ -742,7 +742,7 @@ namespace nkentseu {
 			// par les consommateurs (Nogee : 12 652 appels en 15 s pour un seul
 			// matériau, dont 12 651 servis par le cache). En INF, cette ligne et le
 			// « cache hit » ci-dessous pesaient 25 303 lignes sur les 51 020 d'une
-			// course — la moitié du journal pour dire que tout va bien.
+			// course : la moitié du journal pour dire que tout va bien.
 			// ⚠ La ligne d'ÉCHEC (`CreateShader fail`, plus haut) reste au niveau
 			// erreur, et c'est le point : elle se produit UNE fois par shader, elle
 			// est rare, et c'est la seule chose qu'on voulait pouvoir lire ici.
@@ -834,7 +834,7 @@ namespace nkentseu {
 					// ⚠ `Errorf` (suffixe f) = famille printf : marqueurs `%s`, jamais `{0}`.
 					// Avant ce correctif, ce message affichait littéralement « '{0}' » et
 					// laissait tomber `materialName` en silence. Et c'est le message
-					// d'échec du chemin NkSL — celui-là même dont on vient d'établir
+					// d'échec du chemin NkSL : celui-là même dont on vient d'établir
 					// qu'il n'est presque jamais emprunté : il n'avait donc quasiment
 					// jamais été lu.
 					logger.Errorf("[NkShaderLibrary] '%s' NkSL echec -> fallback .vk.glsl\n", materialName.CStr());
@@ -859,7 +859,7 @@ namespace nkentseu {
 			bool overrideFS = NkFile::Exists(fsPath.CStr());
 
 			// ── SECONDE RACINE : le dossier de l'EXÉCUTABLE ──────────────────
-			// ADDITIF — le répertoire courant reste essayé EN PREMIER, aucun
+			// ADDITIF : le répertoire courant reste essayé EN PREMIER, aucun
 			// comportement retiré : une application lancée depuis la racine du
 			// dépôt voit exactement les mêmes fichiers qu'avant.
 			//
@@ -870,7 +870,7 @@ namespace nkentseu {
 			// binaire, les sources suivaient le shell.
 			// Mesuré le 2026-08-16 : `renderdemo` lancé depuis la racine du dépôt
 			// compile **21/21** ; le MÊME binaire lancé depuis son propre dossier
-			// en rate **17** — et Nogee rate **exactement les 17 mêmes**. Ce
+			// en rate **17** : et Nogee rate **exactement les 17 mêmes**. Ce
 			// n'était ni un shader cassé ni une régression : c'était le
 			// répertoire de lancement.
 			if (!overrideVS && !overrideFS) {
@@ -895,7 +895,7 @@ namespace nkentseu {
 				fSrc = ReadFile(fsPath);
 
 			// ── DIAGNOSTIC : « fichier absent » ≠ « source invalide » ────────
-			// Les deux se présentaient de la même façon — une source vide — et le
+			// Les deux se présentaient de la même façon : une source vide, et le
 			// journal ne les distinguait pas. Pire : quand AUCUN des deux fichiers
 			// n'existait, ce bloc ne disait **rien du tout**, et l'échec
 			// n'apparaissait qu'en aval sous la forme trompeuse
@@ -1004,7 +1004,7 @@ namespace nkentseu {
 		// Le couple (valides, total) se lit « 4/21 » et non « 4/4 » parce que
 		// `Alloc()` ci-dessous est appelé INCONDITIONNELLEMENT, y compris quand
 		// `CreateShader` a échoué : un programme en échec RESTE dans `mPrograms`.
-		// Cette propriété a été vérifiée AVANT d'écrire ces compteurs, pas après —
+		// Cette propriété a été vérifiée AVANT d'écrire ces compteurs, pas après
 		// sans elle, le voyant aurait donné le feu vert à la panne qu'il signale.
 		uint32 NkShaderLibrary::GetValidProgramCount() const {
 			uint32 n = 0;

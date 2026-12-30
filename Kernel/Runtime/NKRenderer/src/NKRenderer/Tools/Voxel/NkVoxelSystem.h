@@ -15,7 +15,7 @@
  *            B) MESHING (futur) : marching cubes / surface nets en compute -> mesh GPU ->
  *               injecte dans NkRender3D (integration pipeline mesh/PBR classique).
  *
- *          ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md (flux + diff
+ *          ⚠️ SQUELETTE : a implementer / tester plus tard. Voir DESIGN.md (flux + diff
  *             d'integration dans NkRendererImpl). Peut partager le volume avec
  *             NkVoxelAOSystem (Tools/VoxelAO) plutot que d'en allouer un second.
  * @ingroup RendererModule
@@ -47,45 +47,77 @@ namespace nkentseu {
 		class NkTextureLibrary;
 		class NkShaderLibrary;
 
+		/// @brief Le système de sculpture par voxels : volume, brosse, tracés et rendu.
 		class NkVoxelSystem {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkVoxelSystem() noexcept = default;
+				/// @brief Détruit le système.
 				~NkVoxelSystem() noexcept;
 
+				/// @brief Crée les ressources.
+				/// @param device Le périphérique.
+				/// @param graph Le graphe de rendu.
+				/// @param texLib Les textures.
+				/// @param shaderLib Les shaders.
+				/// @param cfg La configuration.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, NkRenderGraph *graph, NkTextureLibrary *texLib, NkShaderLibrary *shaderLib,
 						  const NkVoxelConfig &cfg = {}) noexcept;
+				/// @brief Libère les ressources.
 				void Shutdown() noexcept;
 
+				/// @brief Dit si le système est prêt.
+				/// @return Vrai après une initialisation réussie.
 				[[nodiscard]] bool IsValid() const noexcept {
 					return mReady;
 				}
 
-				// Enregistre les passes (Edit compute + Raymarch) dans le graph.
+				/// @brief Enregistre les passes (Edit compute + Raymarch) dans le graph.
 				void RegisterToRenderGraph() noexcept;
 
-				// Camera (pour le raymarch) : matrice inverse view-proj + position.
+				/// @brief Camera (pour le raymarch) : matrice inverse view-proj + position.
 				void SetCamera(const NkMat4f &invViewProj, const NkVec3f &camPosWorld) noexcept;
 
 				// ── API d'edition (monde -> voxel converti en interne) ───────────
+				/// @brief Choisit la brosse.
+				/// @param brush La brosse.
 				void SetBrush(const NkVoxelBrush &brush) noexcept;
 
+				/// @brief La brosse courante.
+				/// @return La brosse.
 				[[nodiscard]] const NkVoxelBrush &GetBrush() const noexcept {
 					return mBrush;
 				}
 
+				/// @brief Commence un tracé à une position du monde.
+				/// @param posWorld La position.
+				/// @param pressure La pression.
 				void BeginStrokeWorld(const NkVec3f &posWorld, float32 pressure = 1.f) noexcept;
+				/// @brief Ajoute un échantillon au tracé.
+				/// @param posWorld La position.
+				/// @param pressure La pression.
 				void AddStrokeSampleWorld(const NkVec3f &posWorld, float32 pressure = 1.f) noexcept;
+				/// @brief Termine le tracé.
 				void EndStroke() noexcept;
+				/// @brief Vide le volume.
 				void ClearVolume() noexcept;
 
-				// Conversion monde <-> voxel (selon origin + voxelSize de la config).
+				/// @brief Conversion monde <-> voxel (selon origin + voxelSize de la config).
 				[[nodiscard]] NkVec3f WorldToVoxel(const NkVec3f &w) const noexcept;
+				/// @brief Convertit une position en voxels vers le monde.
+				/// @param v La position en voxels.
+				/// @return La position monde.
 				[[nodiscard]] NkVec3f VoxelToWorld(const NkVec3f &v) const noexcept;
 
+				/// @brief Le volume de voxels.
+				/// @return La référence au volume.
 				[[nodiscard]] NkVoxelVolume &Volume() noexcept {
 					return mVolume;
 				}
 
+				/// @brief Les mesures de la dernière image.
+				/// @return Les statistiques.
 				[[nodiscard]] const NkVoxelStats &Stats() const noexcept {
 					return mStats;
 				}

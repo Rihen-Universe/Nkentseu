@@ -42,42 +42,72 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Des paramètres partagés par plusieurs matériaux, réunis dans un tampon uniforme.
 		class NkMaterialCollection {
 			public:
-				static constexpr uint32 kMaxParams = 64;
-				static constexpr uint32 kBinding = 25; // set=0 binding=25
+				static constexpr uint32 kMaxParams = 64; ///< Nombre maximal de paramètres.
+				static constexpr uint32 kBinding = 25; ///< set=0 binding=25
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkMaterialCollection() = default;
 
+				/// @brief Libère le tampon.
 				~NkMaterialCollection() {
 					Shutdown();
 				}
 
+				/// @brief Crée le tampon uniforme.
+				/// @param device Le périphérique.
+				/// @return Faux si la création échoue.
 				bool Init(NkIDevice *device);
+				/// @brief Libère le tampon.
 				void Shutdown();
 
-				// Setters. Toutes les valeurs sont stockees en vec4 (alignement
-				// std140 simplifie). Les float occupent .x, vec3 occupent .xyz,
-				// vec4 occupent les 4 composantes.
+				/// @brief Setters. Toutes les valeurs sont stockees en vec4 (alignement
+				/// std140 simplifie). Les float occupent .x, vec3 occupent .xyz,
+				/// vec4 occupent les 4 composantes.
 				void SetFloat(const NkString &name, float32 v);
+				/// @brief Écrit un paramètre à deux composantes.
+				/// @param name Nom du paramètre.
+				/// @param v La valeur.
 				void SetVec2(const NkString &name, NkVec2f v);
+				/// @brief Écrit un paramètre à trois composantes.
+				/// @param name Nom du paramètre.
+				/// @param v La valeur.
 				void SetVec3(const NkString &name, NkVec3f v);
+				/// @brief Écrit un paramètre à quatre composantes.
+				/// @param name Nom du paramètre.
+				/// @param v La valeur.
 				void SetVec4(const NkString &name, NkVec4f v);
 
+				/// @brief Écrit une couleur.
+				/// @param name Nom du paramètre.
+				/// @param c La couleur.
 				void SetColor(const NkString &name, NkVec4f c) {
 					SetVec4(name, c);
 				}
 
+				/// @brief Écrit un entier.
+				/// @param name Nom du paramètre.
+				/// @param v La valeur.
 				void SetInt(const NkString &name, int32 v);
 
-				// Getters (renvoie zero si nom inconnu).
+				/// @brief Getters (renvoie zero si nom inconnu).
 				NkVec4f Get(const NkString &name) const;
+				/// @brief Cherche l'emplacement d'un paramètre.
+				/// @param name Nom du paramètre.
+				/// @return Son indice.
 				int32 GetSlot(const NkString &name) const;
 
-				// Upload : ecrit le UBO si dirty. Appele automatiquement par
-				// NkRender3D au debut de chaque frame.
+				/**
+				 * @brief ecrit le UBO si dirty. Appele automatiquement par
+				 *
+				 * NkRender3D au debut de chaque frame.
+				 */
 				void Upload();
 
+				/// @brief Le tampon uniforme.
+				/// @return Sa poignée.
 				NkBufferHandle GetUBO() const {
 					return mUBO;
 				}

@@ -1,7 +1,7 @@
 /**
  * @file NkSilkResampler.cpp
  * @brief Port fidèle de libopus (resampler.c, resampler_private_IIR_FIR.c,
- *        resampler_private_up2_HQ.c, resampler_rom.c) — chemin décodeur (upsampling).
+ *        resampler_private_up2_HQ.c, resampler_rom.c) : chemin décodeur (upsampling).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -150,7 +150,7 @@ namespace nkentseu {
 				IirFir(*this, out, delayBuf, Fs_in_kHz);
 				IirFir(*this, &out[Fs_out_kHz], &in[nSamples], inLen - Fs_in_kHz);
 			} else {
-				// copie (Fs_in == Fs_out) — chemin décodeur trivial.
+				// copie (Fs_in == Fs_out) : chemin décodeur trivial.
 				for (int32 i = 0; i < Fs_in_kHz; i++)
 					out[i] = delayBuf[i];
 				for (int32 i = 0; i < inLen - Fs_in_kHz; i++)

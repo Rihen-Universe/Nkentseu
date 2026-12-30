@@ -35,22 +35,25 @@ namespace nkentseu {
 		class NkVoxelAOSystem;
 
 		struct NkVxSettings {
-				/// Par sonde, au moins ; une petite grille en tire plus (rayBudget partagé entre ses sondes), 8 fois au
+				/// @brief Par sonde, au moins ; une petite grille en tire plus (rayBudget partagé entre ses sondes), 8
+				///        fois au
 				/// plus : à 512, la tache de soleil d'une pièce ne reçoit que quelques rayons et les murs se tachent.
 				int32 rays = 512;
 				float64 rayBudget = 12.0e6;
-				/// Par face, le premier rebond (le ciel et le soleil renvoyé) ; la moitié à chaque rebond suivant, 64
+				/// @brief Par face, le premier rebond (le ciel et le soleil renvoyé) ; la moitié à chaque rebond
+				///        suivant, 64
 				/// au moins.
 				int32 faceRays = 128;
 				uint32 passes = 8u; ///< le ciel et les rebonds
 				bool radianceUnique =
 					false; ///< LA MUTATION : une seule radiance par case, comme avant (la lumière traverse le mur)
 				threading::NkThreadPool *group = nullptr; ///< les fils des boucles ; nul : le groupe global
-				/// (22/12/2026) LES SONDES DE REFLET de la lumière vive (Rodolf, 21/12 : « pourquoi l'espec
+				/// @brief (22/12/2026) LES SONDES DE REFLET de la lumière vive (Rodolf, 21/12 : « pourquoi l'espec
 				/// métallique de la sphère est perdu en temps réel ? »). Sans elles, une surface polie ne reflète que
 				/// la MOYENNE des sondes d'irradiance (un lobe en cosinus, la largeur de la pièce) : la boule d'or n'y
 				/// montrait ni la baie, ni le cube, ni le sol, seulement la tache de la lampe. Ici, les sondes de
-				/// reflet du traceur (NkReflectionProbes.h, le même nuanceur NkSondesReflet.glsli), mais remplies par les
+				/// reflet du traceur (NkReflectionProbes.h, le même nuanceur NkSondesReflet.glsli), mais remplies par
+				/// les
 				/// rayons de la grille, après les sondes d'irradiance, sans lampes (leur reflet net vient de la lumière
 				/// directe). 0 : aucune, le chemin d'avant (NK_SONDES_REFLET_VIVES=0, la contre-épreuve).
 				int32 reflets = 16;
@@ -58,11 +61,12 @@ namespace nkentseu {
 					8; ///< par texel du niveau 0 : la grille ne fait pas de bruit, ils ne lissent que le bord des cases
 				bool reflectionBlurBuckets =
 					true; ///< NkSrSettings::flouSeaux ; faux (NK_SONDES_REFLET_FLOU=plein) : le flou entier, la preuve
-				/// La place reservee (NkSrSettings::completer) : les sondes vides la remplissent ; la texture de la
+				/// @brief La place reservee (NkSrSettings::completer) : les sondes vides la remplissent ; la texture de
+				///        la
 				/// lumiere vive en depend (NkRrLiveLight::Armer). NK_SONDES_REFLET_VIVES=n:m : n sondes placees, m
 				/// reservees (la preuve que les vides ne se voient pas).
 				int32 refletsReserve = 16;
-				/// (22/12/2026) LA MUTATION de la couverture au huitième de case (Face::couverture) : vrai, les
+				/// @brief (22/12/2026) LA MUTATION de la couverture au huitième de case (Face::couverture) : vrai, les
 				/// quarts d'avant, au bit (NK_SONDES_COUVERTURE=quarts, la contre-épreuve).
 				bool quarterCoverage = false;
 		};
@@ -72,26 +76,27 @@ namespace nkentseu {
 				float64 msFaces = 0.0, msRebonds = 0.0, msSondes = 0.0;
 				float32 groundOutside[3] = {0.f, 0.f, 0.f}; ///< la radiance du sol au-delà de la grille
 				NkSdStats sondes;
-				/// (22/12/2026) les sondes de reflet (NkVxSettings::reflets) : posées, côté du niveau 0, durée
+				/// @brief (22/12/2026) les sondes de reflet (NkVxSettings::reflets) : posées, côté du niveau 0, durée
 				int32 reflets = 0, reflectionsSide = 0;
 				float64 msReflets = 0.0;
 				uint64 reflectionRays = 0;
 		};
 
-		/// Le ciel que voit un rayon sorti de la grille par le haut, en radiance de la scène.
+		/// @brief Le ciel que voit un rayon sorti de la grille par le haut, en radiance de la scène.
 		struct NkVxSky {
 				math::NkVec3f constante = {0.f, 0.f, 0.f};
-				/// Ou une table (l x h, RVB à plat, la convention de NkHosekCielTable) : le ciel par direction. Vide :
+				/// @brief Ou une table (l x h, RVB à plat, la convention de NkHosekCielTable) : le ciel par direction.
+				///        Vide :
 				/// la constante.
 				NkVector<float32> table;
 				int32 l = 0, h = 0;
 				void Read(const float32 *d, float32 *rvb) const;
 		};
 
-		/// La grille vue par un rayon.
+		/// @brief La grille vue par un rayon.
 		class NkVoxelRadii {
 			public:
-				/// Les faces des triangles de `v` (après Build) et leur lumière. Faux : aucun triangle.
+				/// @brief Les faces des triangles de `v` (après Build) et leur lumière. Faux : aucun triangle.
 				bool Prepare(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres, const NkVxSky &ciel,
 							  const NkVxSettings &r, NkVxSummary *b = nullptr);
 
@@ -103,7 +108,7 @@ namespace nkentseu {
 				};
 
 				void Draw(const float32 *o, const float32 *d, float32 loin, Hit &t) const;
-				/// La part de lumière qui passe de `o` jusqu'à `loin` mètres dans le sens `d`.
+				/// @brief La part de lumière qui passe de `o` jusqu'à `loin` mètres dans le sens `d`.
 				float32 Free(const float32 *o, const float32 *d, float32 loin) const;
 
 				usize Faces() const noexcept {
@@ -142,7 +147,7 @@ namespace nkentseu {
 				bool mQuarterCoverage = false; ///< (22/12/2026) NkVxSettings::quarterCoverage
 		};
 
-		/// Remplit `volume` (la grille `g`) par les rayons de la grille de voxels.
+		/// @brief Remplit `volume` (la grille `g`) par les rayons de la grille de voxels.
 		bool NkVxProbesBake(const NkVoxelAOSystem &v, const NkVector<NkLightDesc> &lumieres, const NkVxSky &ciel,
 							const NkSdGrid &g, const NkVxSettings &r, NkSdVolume &volume, NkVxSummary *b = nullptr);
 

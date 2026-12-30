@@ -28,12 +28,13 @@ namespace nkentseu {
 	namespace renderer {
 		struct NkTcSettings;
 
-		/// (13/11) LA CLE DE REFERENCE (Rodolf : « 0,13 assombrit trop » ; un mur blanc doit sortir entre 0,65 et
+		/// @brief (13/11) LA CLE DE REFERENCE (Rodolf : « 0,13 assombrit trop » ; un mur blanc doit sortir entre 0,65
+		///        et
 		/// 0,75 sans bruler). Mesure (sejour de l'archviz figee, jour, traceur GPU, mur blanc AFFICHE en sRGB,
 		/// outils\mesure_argile.py blanc) : cle 0,13 -> 0,534 ; 0,20 -> 0,655 ; 0,24 -> 0,702 ; 0,28 -> 0,739 ;
 		/// 0,36 -> 0,792 ; brules 0 % partout. Retenue : 0,24 (le milieu de la fourchette).
 		constexpr float32 kNkClayReferenceKey = 0.24f;
-		/// POURQUOI LE TEMPS REEL RECOIT LA CLE x 1,5 : les deux moteurs ne MESURENT PAS l'exposition de la meme
+		/// @brief POURQUOI LE TEMPS REEL RECOIT LA CLE x 1,5 : les deux moteurs ne MESURENT PAS l'exposition de la meme
 		/// facon, et une cle n'a de sens que rapportee a sa mesure (exposition = cle / luminance mesuree).
 		///   - le traceur (NkPathTracerCore.cpp, fin de l'image) : la moyenne geometrique de la luminance de TOUS
 		///     les pixels, a poids egal, avant son ACES ;
@@ -48,6 +49,7 @@ namespace nkentseu {
 		/// pour cette mesure : si l'une des deux mesures change, il se re-mesure.
 		constexpr float32 kNkClayRealtimeKey = 1.5f;
 
+		/// @brief Les réglages du mode argile : éclairage, balance, exposition et couleur.
 		struct NkClaySettings {
 				int32 lighting = 0; ///< 0 jour neutre (soleil blanc), 1 l'ambiance de la scene
 				int32 balance = 0;	 ///< 0 automatique, 1 temperature, 2 aucune
@@ -61,38 +63,52 @@ namespace nkentseu {
 				bool grey = false;				   ///< niveaux de gris
 		};
 
+		/// @brief Les préréglages d'argile (référence, chaude) et leur nombre.
 		enum : int32 { kNkArgileReference = 0, kNkArgileChaude = 1, kNkArgilePrereglages = 2 };
 
-		/// « Argile de reference » : jour neutre, balance automatique, cle 0,24 (kNkClayReferenceKey), gris.
+		/// @brief « Argile de reference » : jour neutre, balance automatique, cle 0,24 (kNkClayReferenceKey), gris.
 		/// « Argile chaude » : l'ambiance de la scene, sans balance, cle 0,16, couleur.
 		NkClaySettings NkArgilePrereglage(int32 k);
-		/// la cle a donner a l'exposition automatique du TEMPS REEL (cle x kNkClayRealtimeKey, bornee a 1)
+		/// @brief la cle a donner a l'exposition automatique du TEMPS REEL (cle x kNkClayRealtimeKey, bornee a 1)
 		float32 NkClayRealtimeKey(const NkClaySettings &a);
+		/// @brief Le nom d'un préréglage.
+		/// @param k L'indice du préréglage.
+		/// @return Le nom affichable.
 		const char *NkClayPresetName(int32 k);
-		/// le prereglage auquel ces reglages sont egaux, -1 aucun
+		/// @brief le prereglage auquel ces reglages sont egaux, -1 aucun
 		int32 NkArgileQuelPrereglage(const NkClaySettings &a);
+		/// @brief Compare deux jeux de réglages.
+		/// @param a Le premier.
+		/// @param b Le second.
+		/// @return Vrai s'ils sont égaux.
 		bool NkArgileEgaux(const NkClaySettings &a, const NkClaySettings &b);
 
-		/// Une ligne de liste (`argile_prereglage reference`, `argile_eclairage jour|ambiance`,
+		/// @brief Une ligne de liste (`argile_prereglage reference`, `argile_eclairage jour|ambiance`,
 		/// `argile_balance auto [x y] | <K> | aucune`, `argile_exposition auto <cle> | manuelle <EV>`,
 		/// `argile_couleur couleur|gris`) : le mot et le reste. Faux si le mot n'est pas a l'argile.
 		bool NkClayReadLine(NkClaySettings &a, const char *word, const char *remaining);
-		/// Les variables NK_REALISTE_ARGILE_PREREGLAGE, _ECLAIRAGE, _BALANCE, _EXPOSITION, _COULEUR (meme syntaxe).
+		/// @brief Les variables NK_REALISTE_ARGILE_PREREGLAGE, _ECLAIRAGE, _BALANCE, _EXPOSITION, _COULEUR (meme
+		///        syntaxe).
 		void NkClayReadEnv(NkClaySettings &a);
 
-		/// Le document : l'objet « argile » (version, actif, reglages).
+		/// @brief Le document : l'objet « argile » (version, actif, reglages).
 		void NkClayCapture(const NkClaySettings &a, bool active, NkArchive &out);
+		/// @brief Relit les réglages depuis le document.
+		/// @param in L'objet à lire.
+		/// @param a Les réglages à remplir.
+		/// @param active Reçoit l'état du mode argile.
+		/// @return Faux si l'objet n'est pas lisible.
 		bool NkClayRestore(const NkArchive &in, NkClaySettings &a, bool &active);
 
-		/// Les reglages du traceur (balance, exposition, gris) pour une image L x H.
+		/// @brief Les reglages du traceur (balance, exposition, gris) pour une image L x H.
 		void NkClayToTracer(const NkClaySettings &a, int32 L, int32 H, renderer::NkTcSettings &r);
-		/// Les gains de la balance par temperature (luminance constante) ; 1, 1, 1 sinon.
+		/// @brief Les gains de la balance par temperature (luminance constante) ; 1, 1, 1 sinon.
 		void NkArgileGainsTemperature(const NkClaySettings &a, float32 *gains3);
-		/// Corrige une image du temps reel deja ecrite (PNG) : balance automatique (teinte moyenne des pixels ni
+		/// @brief Corrige une image du temps reel deja ecrite (PNG) : balance automatique (teinte moyenne des pixels ni
 		/// brules ni noirs, ou la pipette), temperature, gris. Rend vrai si l'image a ete reecrite.
 		bool NkArgileCorrigerImage(const NkClaySettings &a, const char *png, float32 *seenGains3);
 
-		/// Le banc du document : chaque reglage, et les deux prereglages, passent par le JSON du projet
+		/// @brief Le banc du document : chaque reglage, et les deux prereglages, passent par le JSON du projet
 		/// (NkJSONWriter puis NkJSONReader) et reviennent identiques. Rend le nombre d'echecs.
 		int32 NkClayDocumentBench();
 

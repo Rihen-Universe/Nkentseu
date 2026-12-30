@@ -29,7 +29,7 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfPt {
-					double x = 0.0, y = 0.0;
+					double x = 0.0, y = 0.0; ///< Coordonnées du point.
 			};
 
 			/**
@@ -345,7 +345,7 @@ namespace nkentseu {
 					// ── Pile de decoupage, a COPIE PARESSEUSE ──
 					// Les operateurs q/Q du PDF sont TRES frequents (des centaines par
 					// page), alors que la plupart des blocs ne touchent PAS au
-					// decoupage. Copier le masque — de la taille de la page — a chaque
+					// decoupage. Copier le masque : de la taille de la page, a chaque
 					// `q` etait le principal cout du rendu : c'est ce qui rendait le
 					// defilement et le zoom inutilisables.
 					//

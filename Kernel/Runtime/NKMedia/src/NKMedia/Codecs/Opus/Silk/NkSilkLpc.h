@@ -26,7 +26,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkLpc {
-				static constexpr int32 kMaxOrderLpc = 24; // SILK_MAX_ORDER_LPC
+				static constexpr int32 kMaxOrderLpc = 24; ///< SILK_MAX_ORDER_LPC
 
 				// Expansion de bande d'un filtre AR (sans le 1 de tête), chirp en Q16.
 				/**

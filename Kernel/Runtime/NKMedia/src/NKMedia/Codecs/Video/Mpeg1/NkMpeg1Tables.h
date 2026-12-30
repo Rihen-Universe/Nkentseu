@@ -82,9 +82,9 @@ namespace nkentseu {
 				 * @return 111 niveaux.
 				 */
 				static const int8 *AcLevel(); // 111
-				static constexpr int32 kAcCount = 111;
-				static constexpr int32 kAcEscape = 111;
-				static constexpr int32 kAcEob = 112;
+				static constexpr int32 kAcCount = 111; ///< Nombre de codes de la table des coefficients alternatifs.
+				static constexpr int32 kAcEscape = 111; ///< Indice du code d'échappement.
+				static constexpr int32 kAcEob = 112; ///< Indice de la fin de bloc.
 
 				/**
 				 * @fn FindAc

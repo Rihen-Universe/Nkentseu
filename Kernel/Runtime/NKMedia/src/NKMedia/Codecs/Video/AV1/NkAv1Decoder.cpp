@@ -10,7 +10,7 @@
  *        8-tap, compound (average/distance/wedge/diffwtd), inter-intra, OBMC,
  *        warp local+global, var-tx, CDEF (§7.15), DPB + CDF persistantes
  *        (NkAv1StreamDecoder) : trames P/B/altref BIT-EXACTES.
- * @details TOUT est écrit depuis la spécification — zéro code dav1d/libaom/ffmpeg.
+ * @details TOUT est écrit depuis la spécification : zéro code dav1d/libaom/ffmpeg.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -311,7 +311,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Frame header (§5.9) — chemin KEYFRAME/INTRA-ONLY complet.
+		// Frame header (§5.9) : chemin KEYFRAME/INTRA-ONLY complet.
 		// =====================================================================
 		namespace {
 
@@ -723,7 +723,7 @@ namespace nkentseu {
 				h.showExistingFrame = rb.Bit() != 0;
 				if (h.showExistingFrame) {
 					h.frameToShow = (int32)rb.F(3);
-					// (decoder model / frame id détails ignorés — pas de contenu à décoder)
+					// (decoder model / frame id détails ignorés : pas de contenu à décoder)
 					out = h;
 					out.valid = !rb.error;
 					return !rb.error;
@@ -776,7 +776,7 @@ namespace nkentseu {
 			else
 				h.primaryRefFrame = (int32)rb.F(3);
 
-			// decoder_model_info : buffer_removal_time — sauté (non présent dans nos flux).
+			// decoder_model_info : buffer_removal_time, sauté (non présent dans nos flux).
 			// (Si présent, il faudrait le lire ici ; nos flux de test ne l'ont pas.)
 
 			if (h.frameType == NK_Av1FrameType_Switch_Frame ||
@@ -798,7 +798,7 @@ namespace nkentseu {
 				if (h.allowScreenContentTools && h.upscaledWidth == h.frameWidth)
 					h.allowIntrabc = rb.Bit() != 0;
 			} else {
-				// Chemin inter non implémenté (briques futures) — on échoue proprement.
+				// Chemin inter non implémenté (briques futures) : on échoue proprement.
 				out = h;
 				out.valid = false;
 				return false;
@@ -845,7 +845,7 @@ namespace nkentseu {
 				if (applyGrain) {
 					// On saute le contenu détaillé (non nécessaire à la reconstruction des
 					// échantillons ; les grains sont appliqués en post). Lecture minimale
-					// pour rester aligné n'est pas garantie ici — nos flux de test ont
+					// pour rester aligné n'est pas garantie ici : nos flux de test ont
 					// film_grain_params_present=0, donc ce chemin n'est pas exercé.
 				}
 			}
@@ -862,7 +862,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// tile_group_obu (§5.11.1) — localise chaque tile compressée.
+		// tile_group_obu (§5.11.1) : localise chaque tile compressée.
 		// =====================================================================
 		bool NkAv1Decoder::ParseTileGroup(const uint8 *data, usize size, const NkAv1FrameHeader &fh,
 										  NkVector<NkAv1TileEntry> &tilesOut, int32 &tgStart, int32 &tgEnd) {
@@ -1103,7 +1103,7 @@ namespace nkentseu {
 
 			if (!tgData)
 				return false;
-			// Etat DPB temporaire (une seule keyframe) — le pipeline unifie exige
+			// Etat DPB temporaire (une seule keyframe) : le pipeline unifie exige
 			// un etat, mais rien n'est reutilise ici.
 			NkAv1DecoderState *tmpSt = (NkAv1DecoderState *)memory::NkAlloc(sizeof(NkAv1DecoderState));
 			if (!tmpSt)
@@ -1119,7 +1119,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// NkAv1StreamDecoder — decodeur de flux avec DPB persistant.
+		// NkAv1StreamDecoder : decodeur de flux avec DPB persistant.
 		// =====================================================================
 		struct NkAv1StreamDecoder::Impl {
 				NkAv1DecoderState st;

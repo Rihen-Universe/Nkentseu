@@ -37,11 +37,11 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkMediaZipEntry {
-				NkString name;
-				uint32 method = 0; // 0 = stocké tel quel, 8 = deflate
-				uint64 offsetLocal = 0;
-				uint64 compressedSize = 0;
-				uint64 uncompressedSize = 0;
+				NkString name; ///< Nom de l'entrée dans l'archive.
+				uint32 method = 0; ///< 0 = stocké tel quel, 8 = deflate
+				uint64 offsetLocal = 0; ///< Position de son en-tête local.
+				uint64 compressedSize = 0; ///< Taille compressée.
+				uint64 uncompressedSize = 0; ///< Taille décompressée.
 		};
 
 		/**
@@ -176,7 +176,7 @@ namespace nkentseu {
 		// On ne cherche pas à comprendre le HTML : on retire les balises, en gardant
 		// les frontières qui portent du sens. Les balises de bloc (paragraphe, titre,
 		// division, saut de ligne) deviennent des LIGNES VIDES, parce que c'est ce que
-		// tout le reste de la chaîne Ilyana utilise comme séparateur de passage — un
+		// tout le reste de la chaîne Ilyana utilise comme séparateur de passage : un
 		// livre dont les paragraphes ne seraient pas marqués deviendrait un bloc
 		// unique, incitable et mal classé.
 		// -------------------------------------------------------------------------
@@ -227,7 +227,7 @@ namespace nkentseu {
 					// livre : le garder polluerait le corpus de code.
 					// Le contenu de ces éléments n'est jamais du texte de lecture. Sur
 					// une page web, `nav`, `header`, `footer`, `aside` et `form`
-					// portent l'essentiel du bruit — menus, bandeaux, « articles
+					// portent l'essentiel du bruit : menus, bandeaux, « articles
 					// similaires ». Les jeter ici épargne un tri bien plus difficile
 					// plus tard, quand les balises auront disparu.
 					static const char *kToDrop[] = {"<script", "<style", "<nav",  "<header",
@@ -322,7 +322,7 @@ namespace nkentseu {
 
 		// -------------------------------------------------------------------------
 		// Point d'entrée : un chemin d'EPUB, le texte du livre.
-		// `nbPages` rend le nombre de chapitres lus — un EPUB qui n'en rendrait
+		// `nbPages` rend le nombre de chapitres lus : un EPUB qui n'en rendrait
 		// aucun est presque toujours un fichier protégé (DRM) et doit le dire.
 		// -------------------------------------------------------------------------
 		/**

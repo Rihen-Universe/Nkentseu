@@ -29,16 +29,16 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum NkAmrMode : int32 {
-			NK_AmrMode_MR475 = 0, // 4.75 kbit/s
-			NK_AmrMode_MR515 = 1, // 5.15 kbit/s
-			NK_AmrMode_MR59 = 2,  // 5.90 kbit/s
-			NK_AmrMode_MR67 = 3,  // 6.70 kbit/s
-			NK_AmrMode_MR74 = 4,  // 7.40 kbit/s
-			NK_AmrMode_MR795 = 5, // 7.95 kbit/s
-			NK_AmrMode_MR102 = 6, // 10.2 kbit/s
-			NK_AmrMode_MR122 = 7, // 12.2 kbit/s
-			NK_AmrMode_SID = 8,	  // trame de confort (DTX)
-			NK_AmrMode_No_Data = 15
+			NK_AmrMode_MR475 = 0, ///< 4.75 kbit/s
+			NK_AmrMode_MR515 = 1, ///< 5.15 kbit/s
+			NK_AmrMode_MR59 = 2,  ///< 5.90 kbit/s
+			NK_AmrMode_MR67 = 3,  ///< 6.70 kbit/s
+			NK_AmrMode_MR74 = 4,  ///< 7.40 kbit/s
+			NK_AmrMode_MR795 = 5, ///< 7.95 kbit/s
+			NK_AmrMode_MR102 = 6, ///< 10.2 kbit/s
+			NK_AmrMode_MR122 = 7, ///< 12.2 kbit/s
+			NK_AmrMode_SID = 8,	  ///< trame de confort (DTX)
+			NK_AmrMode_No_Data = 15 ///< Aucune donnée dans la trame.
 		};
 
 		/**
@@ -49,37 +49,37 @@ namespace nkentseu {
 		 * @note Init doit être appelé avant la première trame : les champs ne sont pas initialisés à la construction.
 		 */
 		struct NkAmrDecoder {
-				static const int32 kFrameSamples = 160; // 20 ms @ 8 kHz
-				static const int32 kSubframeSamples = 40;
-				static const int32 kLpcOrder = 10;
-				static const int32 kPitMax = 143;
-				static const int32 kExcHistory = 160; // 143 + 10 (interp) + marge
+				static const int32 kFrameSamples = 160; ///< 20 ms @ 8 kHz
+				static const int32 kSubframeSamples = 40; ///< Échantillons par sous-trame.
+				static const int32 kLpcOrder = 10; ///< Ordre du filtre de prédiction linéaire.
+				static const int32 kPitMax = 143; ///< Retard de ton maximal.
+				static const int32 kExcHistory = 160; ///< 143 + 10 (interp) + marge
 
 				// --- État persistant inter-trames ---
-				float64 Exc[kExcHistory + kFrameSamples]; // u(n) : passé + trame courante
-				float64 LspOld[kLpcOrder];				  // q̂4(n-1) (domaine cosinus)
-				float64 PastR[kLpcOrder];				  // r̂(n-1) résiduel LSF quantifié (modes SVQ)
-				float64 PastR2[kLpcOrder];				  // r̂(2)(n-1) (mode 12.2, SMQ)
-				float64 EnerHist[4];					  // R̂(n-1..n-4) : erreurs d'énergie (dB) prédicteur MA
-				float64 PrevGp;							  // ĝp du sous-trame précédent (sharpening)
-				float64 PrevOddGp;						  // ĝp du sous-trame impair précédent (MR475)
-				float64 GpHist[5];						  // ĝp courant + 4 passés (anti-sparseness, médiane)
-				float64 GcHist[5];						  // ĝc courant + 4 passés (lissage du gain)
-				float64 PrevGc;							  // ĝc du sous-trame précédent (détection d'attaque)
-				int32 PrevImpNr;						  // anti-sparseness : impNr précédent
-				float64 LspAvg[kLpcOrder];				  // q̄(n) moyenne LSP (lissage gain, eq. 70)
-				int32 DiffCount;						  // trames consécutives avec diff > 0.65
-				int32 NoSmoothHangover;					  // hangover 40 sous-trames (km = 1)
-				int32 PrevT1;							  // lag entier du sous-trame (impair) précédent
-				float64 SynMem[kLpcOrder];				  // mémoire du filtre de synthèse 1/Â(z)
+				float64 Exc[kExcHistory + kFrameSamples]; ///< u(n) : passé + trame courante
+				float64 LspOld[kLpcOrder];				  ///< q̂4(n-1) (domaine cosinus)
+				float64 PastR[kLpcOrder];				  ///< r̂(n-1) résiduel LSF quantifié (modes SVQ)
+				float64 PastR2[kLpcOrder];				  ///< r̂(2)(n-1) (mode 12.2, SMQ)
+				float64 EnerHist[4];					  ///< R̂(n-1..n-4) : erreurs d'énergie (dB) prédicteur MA
+				float64 PrevGp;							  ///< ĝp du sous-trame précédent (sharpening)
+				float64 PrevOddGp;						  ///< ĝp du sous-trame impair précédent (MR475)
+				float64 GpHist[5];						  ///< ĝp courant + 4 passés (anti-sparseness, médiane)
+				float64 GcHist[5];						  ///< ĝc courant + 4 passés (lissage du gain)
+				float64 PrevGc;							  ///< ĝc du sous-trame précédent (détection d'attaque)
+				int32 PrevImpNr;						  ///< anti-sparseness : impNr précédent
+				float64 LspAvg[kLpcOrder];				  ///< q̄(n) moyenne LSP (lissage gain, eq. 70)
+				int32 DiffCount;						  ///< trames consécutives avec diff > 0.65
+				int32 NoSmoothHangover;					  ///< hangover 40 sous-trames (km = 1)
+				int32 PrevT1;							  ///< lag entier du sous-trame (impair) précédent
+				float64 SynMem[kLpcOrder];				  ///< mémoire du filtre de synthèse 1/Â(z)
 				// Post-filtre adaptatif
-				float64 PfResMem[kLpcOrder]; // mémoire Â(z/γn) (entrée ŝ passée)
-				float64 PfSynMem[kLpcOrder]; // mémoire 1/Â(z/γd)
-				float64 PfTiltMem;			 // mémoire Ht(z)
-				float64 PfAgcGain;			 // βsc (AGC échantillon par échantillon)
-				// Filtre passe-haut de sortie (eq. 87)
+				float64 PfResMem[kLpcOrder]; ///< mémoire Â(z/γn) (entrée ŝ passée)
+				float64 PfSynMem[kLpcOrder]; ///< mémoire 1/Â(z/γd)
+				float64 PfTiltMem;			 ///< mémoire Ht(z)
+				float64 PfAgcGain;			 ///< βsc (AGC échantillon par échantillon)
+				/// @brief Filtre passe-haut de sortie (eq. 87)
 				float64 HpX[2];
-				float64 HpY[2];
+				float64 HpY[2]; ///< État du filtre passe-haut de sortie.
 
 				/**
 				 * @fn Init
@@ -128,9 +128,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAmrFileReader {
-				const nk_uint8 *Data = nullptr;
-				uint64 Size = 0;
-				uint64 Pos = 0;
+				const nk_uint8 *Data = nullptr; ///< Les octets du fichier, gardés par l'appelant.
+				uint64 Size = 0; ///< Taille du fichier en octets.
+				uint64 Pos = 0; ///< Position de lecture.
 
 				/**
 				 * @fn Attach

@@ -34,38 +34,46 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// Resultat d'une allocation : rectangle integer dans l'atlas (pixels).
+		/// @brief Resultat d'une allocation : rectangle integer dans l'atlas (pixels).
 		struct NkShadowTileRect {
-				uint32 x = 0;
-				uint32 y = 0;
-				uint32 w = 0;
-				uint32 h = 0;
-				bool valid = false;
+				uint32 x = 0; ///< Abscisse de la tuile dans l'atlas.
+				uint32 y = 0; ///< Ordonnée de la tuile dans l'atlas.
+				uint32 w = 0; ///< Largeur.
+				uint32 h = 0; ///< Hauteur.
+				bool valid = false; ///< Vrai si la tuile a été allouée.
 		};
 
+		/// @brief Range les cartes d'ombre dans un atlas.
 		class NkShadowAtlasPacker {
 			public:
-				// Init/Reset : redefinit l'atlas a (atlasW, atlasH) et vide la liste.
-				// Appelable a chaque frame pour repartir d'un atlas vierge.
+				/// @brief Init/Reset : redefinit l'atlas a (atlasW, atlasH) et vide la liste.
+				/// Appelable a chaque frame pour repartir d'un atlas vierge.
 				void Reset(uint32 atlasW, uint32 atlasH);
 
-				// Allocate : tente d'inserer un rectangle (tileW, tileH).
-				// Retourne true + remplit outRect si succes ; false si plus de place.
+				/**
+				 * @brief tente d'inserer un rectangle (tileW, tileH).
+				 *
+				 * Retourne true + remplit outRect si succes ; false si plus de place.
+				 */
 				bool Allocate(uint32 tileW, uint32 tileH, NkShadowTileRect &outRect);
 
-				// Converti un NkShadowTileRect (pixels) en uv vec4 (minU, minV, maxU, maxV)
-				// dans [0, 1] selon la taille courante de l'atlas.
+				/// @brief Converti un NkShadowTileRect (pixels) en uv vec4 (minU, minV, maxU, maxV)
+				/// dans [0, 1] selon la taille courante de l'atlas.
 				NkVec4f ToUV(const NkShadowTileRect &r) const;
 
-				// Diagnostics.
+				/// @brief Diagnostics.
 				uint32 GetAtlasWidth() const {
 					return mAtlasW;
 				}
 
+				/// @brief La hauteur de l'atlas.
+				/// @return En pixels.
 				uint32 GetAtlasHeight() const {
 					return mAtlasH;
 				}
 
+				/// @brief Le nombre de tuiles allouées.
+				/// @return Le compte.
 				uint32 GetAllocCount() const {
 					return mAllocCount;
 				}

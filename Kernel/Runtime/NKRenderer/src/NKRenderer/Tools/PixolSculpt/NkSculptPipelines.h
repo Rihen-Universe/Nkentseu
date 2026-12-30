@@ -37,21 +37,30 @@ namespace nkentseu {
 
 	namespace renderer {
 
+		/// @brief Les programmes de calcul de la sculpture par pixol.
 		class NkSculptPipelines {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkSculptPipelines() noexcept = default;
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				~NkSculptPipelines() noexcept = default;
 
+				/// @brief Crée les programmes de calcul.
+				/// @param ctx Le contexte de calcul, gardé par l'appelant.
+				/// @return Faux si la création échoue.
 				bool Init(NkComputeContext *ctx) noexcept;
+				/// @brief Libère les programmes de calcul.
 				void Shutdown() noexcept;
 
+				/// @brief Dit si les programmes sont prêts.
+				/// @return Vrai après une initialisation réussie.
 				[[nodiscard]] bool IsValid() const noexcept {
 					return mCtx != nullptr;
 				}
 
-				// Un seul kernel de brosse (mode via push-constant).
+				/// @brief Un seul kernel de brosse (mode via push-constant).
 				[[nodiscard]] NkPipelineHandle Brush() noexcept;
-				// Composite pixol -> G-buffer.
+				/// @brief Composite pixol -> G-buffer.
 				[[nodiscard]] NkPipelineHandle Resolve() noexcept;
 
 			private:

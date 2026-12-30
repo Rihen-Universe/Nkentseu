@@ -38,11 +38,11 @@ namespace nkentseu {
 		struct NkLightDesc;
 		struct NkSceneContext;
 
-		/// LES REGLAGES D'IMAGE D'UNE SCENE. Les defauts sont ceux de NkRrImageConfig (la vue de NKCraft a sa
+		/// @brief LES REGLAGES D'IMAGE D'UNE SCENE. Les defauts sont ceux de NkRrImageConfig (la vue de NKCraft a sa
 		/// creation).
 		struct NkRrImageSettings {
 				// ── LE CIEL ──
-				/// le modele, le soleil (direction, couleur, force), le trouble, les nuages, le sol, les lunes
+				/// @brief le modele, le soleil (direction, couleur, force), le trouble, les nuages, le sol, les lunes
 				NkSkyParams ciel;
 				bool cielVisible = false;					   ///< dessine derriere la scene (sans rapport avec `ibl`)
 				float32 cielForce = 1.f;					   ///< la luminosite du ciel dessine
@@ -53,7 +53,7 @@ namespace nkentseu {
 				float32 iblForce = 0.f; ///< 0 a 2 ; la teinte porte le reste (NkRrComputeAmbient)
 				float32 iblTint[3] = {1.f, 1.f, 1.f};
 
-				// ── LES OMBRES DU SOLEIL ──
+				/// @brief ── LES OMBRES DU SOLEIL ──
 				struct ShadowSettings {
 						float32 biaisNormal = 0.f; ///< en texels
 						float32 biaisPente = 0.f;
@@ -67,7 +67,7 @@ namespace nkentseu {
 						float32 mn[3] = {0.f, 0.f, 0.f}, mx[3] = {0.f, 0.f, 0.f};
 				} shadows;
 
-				// ── LE BROUILLARD ──
+				/// @brief ── LE BROUILLARD ──
 				struct FogSettings {
 						bool active = false;
 						float32 color[3] = {0.5f, 0.6f, 0.7f};
@@ -76,10 +76,11 @@ namespace nkentseu {
 						float32 base = 0.f, thickness = 0.f, souffle = 0.f, speed = 0.1f;
 				} brume;
 
-				// ── L'IMAGE : exposition et ses bornes, halo, occlusion d'ecran, lissage, reflets d'ecran, vignette,
-				// grain ──
+				/// @brief ── L'IMAGE : exposition et ses bornes, halo, occlusion d'ecran, lissage, reflets d'ecran,
+				///        vignette,
+				/// grain ──
 				NkPostConfig post;
-				/// l'exposition locale : sa force (0 eteinte) ; negative : les deux contrastes bruts ci-dessous
+				/// @brief l'exposition locale : sa force (0 eteinte) ; negative : les deux contrastes bruts ci-dessous
 				float32 expoLocaleForce = 0.f;
 				float32 expoLocaleHautes = 0.f, localExposureShadows = 1.f;
 				// ── LES REFLETS DES MATIERES ──
@@ -88,13 +89,13 @@ namespace nkentseu {
 				NkRrImageSettings();
 		};
 
-		/// La configuration de creation du moteur, commune (la vue de NKCraft et l'image d'un jeu Noge).
+		/// @brief La configuration de creation du moteur, commune (la vue de NKCraft et l'image d'un jeu Noge).
 		NkRendererConfig NkRrImageConfig(graphics::NkGraphicsApi api, uint32 width, uint32 height);
 
-		/// Les bornes de chaque valeur, une seule ecriture (NkRrImageApply les passe toujours).
+		/// @brief Les bornes de chaque valeur, une seule ecriture (NkRrImageApply les passe toujours).
 		void NkRrImageClamp(NkRrImageSettings &d);
 
-		/// CE QU'ON POSE. Le ciel recuit ses cubes (un calcul au processeur) : jamais a chaque image.
+		/// @brief CE QU'ON POSE. Le ciel recuit ses cubes (un calcul au processeur) : jamais a chaque image.
 		enum NkRrImagePart : uint32 {
 			NK_RrImagePart_Post = 1u,
 			NK_RrImagePart_Shadows = 2u,
@@ -106,22 +107,23 @@ namespace nkentseu {
 			NK_RrImagePart_All = 127u
 		};
 
-		/// LA fonction qui pose les reglages dans le moteur.
+		/// @brief LA fonction qui pose les reglages dans le moteur.
 		bool NkRrImageApply(NkRenderer *r, const NkRrImageSettings &d, uint32 parts = NK_RrImagePart_All);
 		/// Relit du moteur ce qu'il expose (post, ombres, ambiance) ; le reste de `d` est garde.
 		void NkRrImageRead(NkRenderer *r, NkRrImageSettings &d);
 
-		/// Le ciel tel qu'il se cuit dans les cubes d'eclairage : sans ce que seul le ciel dessine evalue (lunes,
+		/// @brief Le ciel tel qu'il se cuit dans les cubes d'eclairage : sans ce que seul le ciel dessine evalue
+		///        (lunes,
 		/// etoiles, vent).
 		NkSkyParams NkRrImageBakedSky(const NkSkyParams &ciel);
 		bool NkRrImageBakeSky(NkRenderer *r, const NkSkyParams &ciel);
 
-		/// Le soleil du ciel comme lumiere de la scene ; faux s'il n'eclaire pas.
+		/// @brief Le soleil du ciel comme lumiere de la scene ; faux s'il n'eclaire pas.
 		bool NkRrImageSoleil(const NkRrImageSettings &d, NkLightDesc &output);
-		/// Le brouillard dans le contexte de l'image.
+		/// @brief Le brouillard dans le contexte de l'image.
 		void NkRrImageBrume(const NkRrImageSettings &d, NkSceneContext &ctx);
 
-		/// UN NIVEAU de la meme description : 0 complet (rien ne change), 1 moyen, 2 telephone.
+		/// @brief UN NIVEAU de la meme description : 0 complet (rien ne change), 1 moyen, 2 telephone.
 		enum class NkRrImageLevel : uint8 {
 			NK_RrImageLevel_Full = 0,
 			NK_RrImageLevel_Medium = 1,
@@ -140,10 +142,10 @@ namespace nkentseu {
 		};
 
 		bool NkRrImageReadFile(const char *path, NkRrImageSettings &d, NkRrImageSummary *b = nullptr);
-		/// Le nombre de champs differents (au bit) ; `total` : le nombre de champs decrits.
+		/// @brief Le nombre de champs differents (au bit) ; `total` : le nombre de champs decrits.
 		int32 NkRrImageDeviations(const NkRrImageSettings &a, const NkRrImageSettings &b, int32 *total = nullptr);
 
-		/// LE BANC (sans fenetre, sans carte graphique) : rend le nombre d'echecs.
+		/// @brief LE BANC (sans fenetre, sans carte graphique) : rend le nombre d'echecs.
 		int32 NkRrImageSettingsBench(const char *folder);
 	} // namespace renderer
 } // namespace nkentseu

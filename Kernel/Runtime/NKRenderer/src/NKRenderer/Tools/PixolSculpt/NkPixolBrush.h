@@ -25,7 +25,7 @@
  *          via push constants : son layout DOIT matcher le bloc std430 declare dans
  *          shaders/sculpt_brush.comp.glsl.
  *
- *          ⚠️ SQUELETTE — structures de donnees uniquement, pas de logique ici.
+ *          ⚠️ SQUELETTE : structures de donnees uniquement, pas de logique ici.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -46,8 +46,8 @@ namespace nkentseu {
 		 *        intensité, dureté, couleur.
 		 */
 		struct NkPixolBrush {
-				NkSculptBrushMode mode = NkSculptBrushMode::NK_SculptBrushMode_Raise;
-				NkSculptFalloff falloff = NkSculptFalloff::NK_SculptFalloff_Smooth;
+				NkSculptBrushMode mode = NkSculptBrushMode::NK_SculptBrushMode_Raise; ///< Action de la brosse.
+				NkSculptFalloff falloff = NkSculptFalloff::NK_SculptFalloff_Smooth; ///< Profil d'atténuation.
 				float32 radiusPx = 48.f;	  ///< Rayon en pixels ecran.
 				float32 strength = 0.5f;	  ///< Intensite [0..1].
 				float32 hardness = 0.5f;	  ///< Durete du profil [0..1].
@@ -62,7 +62,7 @@ namespace nkentseu {
 		 */
 		struct NkPixolDab {
 				NkVec2f screenPos = {0, 0}; ///< Centre en pixels ecran.
-				float32 radiusPx = 48.f;
+				float32 radiusPx = 48.f; ///< Rayon de la touche, en pixels.
 				float32 pressure = 1.f; ///< Pression stylet [0..1] (module strength/radius).
 		};
 
@@ -75,18 +75,18 @@ namespace nkentseu {
 		 *        sculpt_brush.comp.glsl.
 		 */
 		struct NkPixolBrushGPU {
-				NkVec2f center;	   // offset 0   — centre en pixels
-				float32 radius;	   // offset 8
-				float32 strength;  // offset 12
-				NkVec4f color;	   // offset 16  — albedo (paint)
-				uint32 mode;	   // offset 32  — NkSculptBrushMode
-				uint32 falloff;	   // offset 36  — NkSculptFalloff
-				float32 hardness;  // offset 40
-				float32 depthBias; // offset 44
-				int32 tileOffsetX; // offset 48  — origine de la tuile dispatchee
-				int32 tileOffsetY; // offset 52
-				uint32 _pad0;	   // offset 56
-				uint32 _pad1;	   // offset 60  (taille totale 64, align 16)
+				NkVec2f center;	   ///< offset 0 : centre en pixels
+				float32 radius;	   ///< offset 8
+				float32 strength;  ///< offset 12
+				NkVec4f color;	   ///< offset 16 : albedo (paint)
+				uint32 mode;	   ///< offset 32 : NkSculptBrushMode
+				uint32 falloff;	   ///< offset 36 : NkSculptFalloff
+				float32 hardness;  ///< offset 40
+				float32 depthBias; ///< offset 44
+				int32 tileOffsetX; ///< offset 48 : origine de la tuile dispatchee
+				int32 tileOffsetY; ///< offset 52
+				uint32 _pad0;	   ///< offset 56
+				uint32 _pad1;	   ///< offset 60  (taille totale 64, align 16)
 		};
 
 		// Remplit le bloc push-constant a partir de la brosse + du dab + de

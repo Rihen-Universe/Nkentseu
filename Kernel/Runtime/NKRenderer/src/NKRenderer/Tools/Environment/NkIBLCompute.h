@@ -38,37 +38,45 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Les calculs d'éclairage par l'image d'environnement.
 		class NkIBLCompute {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkIBLCompute() = default;
+				/// @brief Détruit l'objet.
 				~NkIBLCompute();
 
+				/// @brief Copie interdite.
 				NkIBLCompute(const NkIBLCompute &) = delete;
+				/// @brief Affectation par copie interdite.
 				NkIBLCompute &operator=(const NkIBLCompute &) = delete;
 
-				// Compile les deux kernels compute pour le backend du device.
-				// Renvoie false si le backend n'a pas de compute utilisable
-				// (l'appelant garde alors le chemin CPU).
+				/// @brief Compile les deux kernels compute pour le backend du device.
+				/// Renvoie false si le backend n'a pas de compute utilisable
+				/// (l'appelant garde alors le chemin CPU).
 				bool Init(NkIDevice *device);
+				/// @brief Libère les programmes et les ressources.
 				void Shutdown();
 
+				/// @brief Dit si les calculs sont prêts.
+				/// @return Vrai si l'initialisation a réussi.
 				bool IsReady() const {
 					return mReady;
 				}
 
-				// Upload de l'equirect HDR source (pixels RGBA float32, w*h*4
-				// floats, alpha ignoré) dans un storage buffer GPU. À appeler
-				// une fois ; les convolutions suivantes le réutilisent.
+				/// @brief Upload de l'equirect HDR source (pixels RGBA float32, w*h*4
+				/// floats, alpha ignoré) dans un storage buffer GPU. À appeler
+				/// une fois ; les convolutions suivantes le réutilisent.
 				bool UploadHDR(const float *rgbaPixels, uint32 width, uint32 height);
 
-				// Convolution Lambert → cubemap irradiance. outFaces[f] doit
-				// pointer sur irrSize*irrSize*4 octets (RGBA8), f = 0..5.
-				// Sortie identique au chemin CPU (Reinhard + clamp inclus).
+				/// @brief Convolution Lambert → cubemap irradiance. outFaces[f] doit
+				/// pointer sur irrSize*irrSize*4 octets (RGBA8), f = 0..5.
+				/// Sortie identique au chemin CPU (Reinhard + clamp inclus).
 				bool ConvolveIrradiance(uint32 irrSize, uint8 *outFaces[6]);
 
-				// Prefilter GGX d'UN niveau de mip (roughness donné, numSamples
-				// échantillons). roughness < 1e-3 = mirror direct (mip 0).
-				// outFaces[f] : mipSize*mipSize*4 octets RGBA8.
+				/// @brief Prefilter GGX d'UN niveau de mip (roughness donné, numSamples
+				/// échantillons). roughness < 1e-3 = mirror direct (mip 0).
+				/// outFaces[f] : mipSize*mipSize*4 octets RGBA8.
 				bool PrefilterMip(uint32 mipSize, float32 roughness, uint32 numSamples, uint8 *outFaces[6]);
 
 			private:

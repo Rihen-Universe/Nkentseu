@@ -32,7 +32,7 @@ namespace nkentseu {
 		using NkGraphicsApi = graphics::NkGraphicsApi;
 
 		// =====================================================================
-		// SubsystemFlags — opt-in granulaire
+		// SubsystemFlags : opt-in granulaire
 		// L'utilisateur peut activer SEULEMENT ce qu'il consomme :
 		//   ex. un jeu 2D : NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text
 		//   ex. un viewer model 3D : NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow |
@@ -40,21 +40,21 @@ namespace nkentseu {
 		// =====================================================================
 		enum NkSubsystemFlags : uint32 {
 			NK_SubsystemFlags_None = 0,
-			NK_SubsystemFlags_Render_2D = 1u << 0,	  // batched sprites/shapes/lines
-			NK_SubsystemFlags_Render_3D = 1u << 1,	  // mesh draw 3D
-			NK_SubsystemFlags_Text = 1u << 2,		  // NKFont bridge (depend de RENDER2D)
-			NK_SubsystemFlags_UI = 1u << 3,			  // NKUI bridge (depend de RENDER2D + TEXT)
-			NK_SubsystemFlags_Shadow = 1u << 4,		  // CSM + PCSS (depend de RENDER3D)
-			NK_SubsystemFlags_Post_Process = 1u << 5, // tonemap/bloom/fxaa/ssao
-			NK_SubsystemFlags_VFX = 1u << 6,		  // particles + trails + decals
-			NK_SubsystemFlags_Animation = 1u << 7,	  // skeletal + skinning + blendshapes
-			NK_SubsystemFlags_Overlay = 1u << 8,	  // debug overlay (stats, gizmos) (depend de RENDER2D + TEXT)
-			NK_SubsystemFlags_Simulation = 1u << 9,	  // physics debug viz
-			NK_SubsystemFlags_Offscreen = 1u << 10,	  // render-to-texture targets
-			NK_SubsystemFlags_Raytracing = 1u << 11,  // RT/path tracing (require RT-capable backend)
-			NK_SubsystemFlags_GPU_Culling = 1u << 12, // compute-based frustum/occlusion culling
+			NK_SubsystemFlags_Render_2D = 1u << 0,	  ///< batched sprites/shapes/lines
+			NK_SubsystemFlags_Render_3D = 1u << 1,	  ///< mesh draw 3D
+			NK_SubsystemFlags_Text = 1u << 2,		  ///< NKFont bridge (depend de RENDER2D)
+			NK_SubsystemFlags_UI = 1u << 3,			  ///< NKUI bridge (depend de RENDER2D + TEXT)
+			NK_SubsystemFlags_Shadow = 1u << 4,		  ///< CSM + PCSS (depend de RENDER3D)
+			NK_SubsystemFlags_Post_Process = 1u << 5, ///< tonemap/bloom/fxaa/ssao
+			NK_SubsystemFlags_VFX = 1u << 6,		  ///< particles + trails + decals
+			NK_SubsystemFlags_Animation = 1u << 7,	  ///< skeletal + skinning + blendshapes
+			NK_SubsystemFlags_Overlay = 1u << 8,	  ///< debug overlay (stats, gizmos) (depend de RENDER2D + TEXT)
+			NK_SubsystemFlags_Simulation = 1u << 9,	  ///< physics debug viz
+			NK_SubsystemFlags_Offscreen = 1u << 10,	  ///< render-to-texture targets
+			NK_SubsystemFlags_Raytracing = 1u << 11,  ///< RT/path tracing (require RT-capable backend)
+			NK_SubsystemFlags_GPU_Culling = 1u << 12, ///< compute-based frustum/occlusion culling
 
-			// Bundles courants
+			/// @brief Bundles courants
 			NK_SubsystemFlags_2D_Essentials = NK_SubsystemFlags_Render_2D | NK_SubsystemFlags_Text,
 			NK_SubsystemFlags_3D_Base =
 				NK_SubsystemFlags_Render_3D | NK_SubsystemFlags_Shadow | NK_SubsystemFlags_Post_Process,
@@ -87,9 +87,9 @@ namespace nkentseu {
 		};
 
 		enum class NkPipelineMode : uint8 {
-			NK_PipelineMode_Forward = 0,	  // simple, mobile-friendly
-			NK_PipelineMode_Deferred = 1,	  // many lights, no forward MSAA
-			NK_PipelineMode_Forward_Plus = 2, // clustered light culling, MSAA-friendly (default desktop)
+			NK_PipelineMode_Forward = 0,	  ///< simple, mobile-friendly
+			NK_PipelineMode_Deferred = 1,	  ///< many lights, no forward MSAA
+			NK_PipelineMode_Forward_Plus = 2, ///< clustered light culling, MSAA-friendly (default desktop)
 			NK_PipelineMode_Tiled_Deferred = 3,
 		};
 
@@ -97,95 +97,97 @@ namespace nkentseu {
 		// Sub-configs
 		// =====================================================================
 		struct NkShadowConfig {
-				// NB: pour ne PAS allouer le sous-systeme shadow, retirer NK_SubsystemFlags_Shadow
-				// des subsystems flags. Ce `enabled` est un toggle runtime (active/desactive
-				// les passes shadow sans liberer les ressources).
+				/// @brief NB: pour ne PAS allouer le sous-systeme shadow, retirer NK_SubsystemFlags_Shadow
+				/// des subsystems flags. Ce `enabled` est un toggle runtime (active/desactive
+				/// les passes shadow sans liberer les ressources).
 				bool enabled = true;
-				uint32 cascadeCount = 4;  // CSM split count (UE5 utilise 4)
-				uint32 resolution = 2048; // par cascade
+				uint32 cascadeCount = 4;  ///< CSM split count (UE5 utilise 4)
+				uint32 resolution = 2048; ///< par cascade
 				float32 maxDistance = 200.f;
-				float32 cascadeLambda = 0.85f; // 0=lineaire, 1=logarithmique
-				bool softShadows = true;	   // PCF 3x3
-				// PCSS PAR DEFAUT (decision de Rihen, 10 aout) : contact net,
-				// penombre qui grandit — le comportement d'une vraie source.
+				float32 cascadeLambda = 0.85f; ///< 0=lineaire, 1=logarithmique
+				bool softShadows = true;	   ///< PCF 3x3
+				/// @brief PCSS PAR DEFAUT (decision de Rihen, 10 aout) : contact net,
+				/// penombre qui grandit : le comportement d'une vraie source.
 				bool pcss = true;
 				float32 normalBias = 0.005f;
 				float32 depthBias = 1.25f;
 				uint32 poissonSamples = 16;
 				// ── Reglages REELLEMENT transmis aux shadow maps (2026-08) ──────
-				// Les deux champs de biais ci-dessus datent d'une autre
-				// implementation et n'atteignaient JAMAIS les shadow maps
-				// virtuelles : on croyait regler le biais, rien ne bougeait.
-				// Ceux-ci leur sont passes a l'initialisation et se modifient a
-				// chaud.
-				//   slopeBias        : anti-acne fin, en profondeur.
-				//   normalBiasTexels : decale le point le long de sa normale, en
-				//                      TEXELS du tile echantillonne. C'est LUI qui
-				//                      empeche un objet de projeter son ombre sur
-				//                      lui-meme. En texels et non en metres : une
-				//                      constante monde (5 cm) etait juste pour la
-				//                      cascade lointaine et 10 a 100 fois trop
-				//                      grande pour la proche -- l'ombre ne touchait
-				//                      plus le pied des objets.
-				//   softness         : rayon du filtre, donc la douceur de la
-				//                      penombre.
-				// Defauts identiques a ceux des shadow maps : rien ne change tant
-				// qu'on n'y touche pas.
-				// ZERO PAR DEFAUT (Rihen, 10 aout) : l'anti-acne est porte par le
-				// biais rasterizer du caster et le plan recepteur — ce biais-ci
-				// reste un levier de secours du panneau.
+				/// @brief Les deux champs de biais ci-dessus datent d'une autre
+				/// implementation et n'atteignaient JAMAIS les shadow maps
+				/// virtuelles : on croyait regler le biais, rien ne bougeait.
+				/// Ceux-ci leur sont passes a l'initialisation et se modifient a
+				/// chaud.
+				///   slopeBias        : anti-acne fin, en profondeur.
+				///   normalBiasTexels : decale le point le long de sa normale, en
+				///                      TEXELS du tile echantillonne. C'est LUI qui
+				///                      empeche un objet de projeter son ombre sur
+				///                      lui-meme. En texels et non en metres : une
+				///                      constante monde (5 cm) etait juste pour la
+				///                      cascade lointaine et 10 a 100 fois trop
+				///                      grande pour la proche -- l'ombre ne touchait
+				///                      plus le pied des objets.
+				///   softness         : rayon du filtre, donc la douceur de la
+				///                      penombre.
+				/// Defauts identiques a ceux des shadow maps : rien ne change tant
+				/// qu'on n'y touche pas.
+				/// ZERO PAR DEFAUT (Rihen, 10 aout) : l'anti-acne est porte par le
+				/// biais rasterizer du caster et le plan recepteur : ce biais-ci
+				/// reste un levier de secours du panneau.
 				float32 slopeBias = 0.f;
-				// ZERO PAR DEFAUT (meme decision) : le plan recepteur du PCF tient
-				// les taps, le biais rasterizer tient le tap central. (Le culling
-				// des faces avant a ete essaye et REJETE : il eclairait l'interieur
-				// des objets fermes — dans un modeleur la camera y entre.)
+				/// @brief ZERO PAR DEFAUT (meme decision) : le plan recepteur du PCF tient
+				/// les taps, le biais rasterizer tient le tap central. (Le culling
+				/// des faces avant a ete essaye et REJETE : il eclairait l'interieur
+				/// des objets fermes : dans un modeleur la camera y entre.)
 				float32 normalBiasTexels = 0.f;
-				// 0.005 PAR DEFAUT (Rihen, 10 aout — corrige de 0.05) : en PCSS
-				// c'est la TAILLE DE SOURCE (penombre max ~5 texels sur 4096), le
-				// contact reste net par construction.
+				/// @brief 0.005 PAR DEFAUT (Rihen, 10 aout : corrige de 0.05) : en PCSS
+				/// c'est la TAILLE DE SOURCE (penombre max ~5 texels sur 4096), le
+				/// contact reste net par construction.
 				float32 softness = 0.005f;
 		};
 
 		// ── LE POINT BLANC DE LA COURBE ACES ────────────────────────────────
-		// Valeur HDR (apres exposition) a partir de laquelle ACESFilm() rend
-		// exactement 1.0 — le blanc affiche. Tout ce qui depasse est ecrete.
-		//
-		// Ce n'est pas un reglage : c'est la racine de la courbe employee dans
-		// pp_tonemap. En posant mapped = 1 dans
-		//     (x(2.51x + 0.03)) / (x(2.43x + 0.59) + 0.14)
-		// il vient 0.08x^2 - 0.56x - 0.14 = 0, soit x = 7.24.
-		//
-		// A QUOI CA SERT : les nombres que l'utilisateur regle (seuil de bloom,
-		// intensite d'emission) etaient exprimes en unites-SCENE alors qu'il
-		// raisonne en unites-ECRAN. Un seuil a 0.85 se lisait « juste sous le
-		// blanc » alors qu'il etait 3,1 diaphragmes EN DESSOUS : toute surface
-		// diffuse bien eclairee entrait dans le bloom, et flouter une grande
-		// zone diffuse sur un grand rayon donne une bouillie, pas un halo.
-		// (Rihen, 14 aout : « pourquoi le halo ressemble-t-il a une eponge ? »)
-		//
-		// Le blanc en unites HDR depend de l'exposition : blanc = 7.24 / exposition.
+		/// @brief Valeur HDR (apres exposition) a partir de laquelle ACESFilm() rend
+		/// exactement 1.0 : le blanc affiche. Tout ce qui depasse est ecrete.
+		///
+		/// Ce n'est pas un reglage : c'est la racine de la courbe employee dans
+		/// pp_tonemap. En posant mapped = 1 dans
+		///     (x(2.51x + 0.03)) / (x(2.43x + 0.59) + 0.14)
+		/// il vient 0.08x^2 - 0.56x - 0.14 = 0, soit x = 7.24.
+		///
+		/// A QUOI CA SERT : les nombres que l'utilisateur regle (seuil de bloom,
+		/// intensite d'emission) etaient exprimes en unites-SCENE alors qu'il
+		/// raisonne en unites-ECRAN. Un seuil a 0.85 se lisait « juste sous le
+		/// blanc » alors qu'il etait 3,1 diaphragmes EN DESSOUS : toute surface
+		/// diffuse bien eclairee entrait dans le bloom, et flouter une grande
+		/// zone diffuse sur un grand rayon donne une bouillie, pas un halo.
+		/// (Rihen, 14 aout : « pourquoi le halo ressemble-t-il a une eponge ? »)
+		///
+		/// Le blanc en unites HDR depend de l'exposition : blanc = 7.24 / exposition.
 		static constexpr float32 kNkAcesWhitePoint = 7.24f;
 
 		// ── LE STYLE DE RENDU DE LA SCENE (07/12/2026) ─────
-		// Ordre de Rodolf : « en fonction de ce que l'utilisateur veut, aller sur un ton realiste, toon ou custom ».
-		// Le style decide de la FIN de la chaine (pp_tonemap), jamais des reglages enregistres : revenir au Realiste
-		// rend l'image d'avant au bit, quels que soient les reglages poses entre-temps.
-		//   REALISTE     : la chaine d'avant (ACES, exposition, halo, SSAO, saturation si colorGrading...), au bit.
-		//   DESSINE      : la couleur de la scene sort BRUTE, bornee a [0, 1], encodee en sRGB exact : la palette d'un
-		//                  toon (SetToonPalette) sort telle quelle. Ni courbe, ni exposition, ni halo, ni SSAO, ni
-		//                  saturation, ni table, ni vignette, ni grain.
-		//   PERSONNALISE : la courbe choisie (NkPostConfig::courbe), l'exposition, le contraste et la saturation
-		//                  (appliques meme sans colorGrading) ; halo, SSAO, table, vignette, grain comme configures.
+		/// @brief Ordre de Rodolf : « en fonction de ce que l'utilisateur veut, aller sur un ton realiste, toon ou
+		///        custom ».
+		/// Le style decide de la FIN de la chaine (pp_tonemap), jamais des reglages enregistres : revenir au Realiste
+		/// rend l'image d'avant au bit, quels que soient les reglages poses entre-temps.
+		///   REALISTE     : la chaine d'avant (ACES, exposition, halo, SSAO, saturation si colorGrading...), au bit.
+		///   DESSINE      : la couleur de la scene sort BRUTE, bornee a [0, 1], encodee en sRGB exact : la palette d'un
+		///                  toon (SetToonPalette) sort telle quelle. Ni courbe, ni exposition, ni halo, ni SSAO, ni
+		///                  saturation, ni table, ni vignette, ni grain.
+		///   PERSONNALISE : la courbe choisie (NkPostConfig::courbe), l'exposition, le contraste et la saturation
+		///                  (appliques meme sans colorGrading) ; halo, SSAO, table, vignette, grain comme configures.
 		enum class NkRenderLook : uint8 {
 			NK_RenderLook_Realistic = 0,
 			NK_RenderLook_Drawn = 1,
 			NK_RenderLook_Custom = 2,
 		};
-		// Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a [0, 1].
-		// NEUTRE : la courbe « PBR Neutral » de Khronos (couleurs de base intactes jusqu'a 0,76, compression au-dela).
-		// (07/12) Ancien nom : `enum class NkToneCurve`. Renomme parce que
-		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkColorGrading.h)
-		// ; tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRealisticRender.cpp) ne compilait plus.
+		/// @brief Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a
+		///        [0, 1].
+		/// NEUTRE : la courbe « PBR Neutral » de Khronos (couleurs de base intactes jusqu'a 0,76, compression au-dela).
+		/// (07/12) Ancien nom : `enum class NkToneCurve`. Renomme parce que
+		/// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkColorGrading.h)
+		/// ; tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRealisticRender.cpp) ne compilait plus.
 		enum class NkToneOperator : uint8 {
 			NK_ToneOperator_Aces = 0,
 			NK_ToneOperator_Neutral = 1,
@@ -194,30 +196,30 @@ namespace nkentseu {
 		};
 
 		struct NkPostConfig {
-				// Tone mapping
+				/// @brief Tone mapping
 				bool toneMapping = true;
-				bool aces = true; // ACES Filmic ; sinon Reinhard
+				bool aces = true; ///< ACES Filmic ; sinon Reinhard
 				float32 exposure = 1.f;
 				float32 gamma = 2.2f;
-				// Garde-fou HDR : borne max des valeurs HDR AVANT bloom + tonemap. Protege
-				// le materiel d'un emballement (valeurs HDR pathologiques -> bloom geant ->
-				// surcharge GPU -> extinction PC, cf. scenes sur-exposees facon Blender/UE).
-				// Inoffensif pour un rendu sain (un HDR normal de scene reste < ~16).
-				//  > 0  : clamp actif a cette valeur (defaut 64, securite).
-				//  <= 0 : DESACTIVE (aucun clamp) — pour machines capables.
-				// Override runtime : variable d'env NK_HDR_CLAMP (ex. NK_HDR_CLAMP=0 off).
+				/// @brief Garde-fou HDR : borne max des valeurs HDR AVANT bloom + tonemap. Protege
+				/// le materiel d'un emballement (valeurs HDR pathologiques -> bloom geant ->
+				/// surcharge GPU -> extinction PC, cf. scenes sur-exposees facon Blender/UE).
+				/// Inoffensif pour un rendu sain (un HDR normal de scene reste < ~16).
+				///  > 0  : clamp actif a cette valeur (defaut 64, securite).
+				///  <= 0 : DESACTIVE (aucun clamp), pour machines capables.
+				/// Override runtime : variable d'env NK_HDR_CLAMP (ex. NK_HDR_CLAMP=0 off).
 				float32 hdrSafetyClamp = 64.f;
-				// Bloom (inline 13-sample cross dans tonemap ; dual-Kawase multi-pass a venir)
+				/// @brief Bloom (inline 13-sample cross dans tonemap ; dual-Kawase multi-pass a venir)
 				bool bloom = true;
-				// SEUIL EN FRACTION DU BLANC AFFICHE, depuis le 15 aout — plus en
-				// HDR absolu. 1.0 = « seules les sources plus brillantes que le
-				// blanc irradient », qui est la definition meme d'un bloom.
-				// L'ancien defaut valait 0.85 en unites HDR, soit 3,1 diaphragmes
-				// SOUS le blanc : un sol d'albedo 0.8 sous une lumiere a 1.1 y
-				// entrait, d'ou l'eponge. La conversion en HDR se fait au montage
-				// de la passe (x kNkAcesWhitePoint / exposition resolue).
+				/// @brief SEUIL EN FRACTION DU BLANC AFFICHE, depuis le 15 aout : plus en
+				/// HDR absolu. 1.0 = « seules les sources plus brillantes que le
+				/// blanc irradient », qui est la definition meme d'un bloom.
+				/// L'ancien defaut valait 0.85 en unites HDR, soit 3,1 diaphragmes
+				/// SOUS le blanc : un sol d'albedo 0.8 sous une lumiere a 1.1 y
+				/// entrait, d'ou l'eponge. La conversion en HDR se fait au montage
+				/// de la passe (x kNkAcesWhitePoint / exposition resolue).
 				float32 bloomThreshold = 1.f;
-				float32 bloomStrength = 1.5f; // intensite de la halo
+				float32 bloomStrength = 1.5f; ///< intensite de la halo
 				uint32 bloomPasses = 6;
 				// (09/12/2026) LE HALO DU TRACEUR (NkFinitionImage, Halo) : > 0, la loi du traceur, son
 				// rayon en fraction de la HAUTEUR rendue. Le seuil se lit alors en lumiere EXPOSEE (bloomThreshold /
@@ -226,12 +228,12 @@ namespace nkentseu {
 				// l'eparpillement unique (0,7 : 55 % de l'energie dans les 4 premiers pixels, le traceur 28 % ;
 				// outils\halo_sim.py du chantier). 0 : le halo d'avant, au bit.
 				float32 tracerBloomRadius = 0.f;
-				// SSAO (ground-truth ambient occlusion)
+				/// @brief SSAO (ground-truth ambient occlusion)
 				bool ssao = true;
-				float32 ssaoRadius = 0.5f; // en METRES depuis la v1 (rayon monde projete)
+				float32 ssaoRadius = 0.5f; ///< en METRES depuis la v1 (rayon monde projete)
 				float32 ssaoBias = 0.025f;
-				// Poids de l'obscurance dans le tonemap. 0 = AO nulle meme si la
-				// passe tourne — le reglage honnete pour « attenuer sans couper ».
+				/// @brief Poids de l'obscurance dans le tonemap. 0 = AO nulle meme si la
+				/// passe tourne : le reglage honnete pour « attenuer sans couper ».
 				float32 ssaoIntensity = 1.f;
 				uint32 ssaoSamples = 32;
 				/// @brief (02/12/2026) Le SSAO lit la profondeur au CENTRE d'un
@@ -262,84 +264,84 @@ namespace nkentseu {
 				/// 7,27 -> 7,25 ; 0,5 m : le sol plus loin trop sombre.
 				// float32 contactRadius = 0.5f;  // (la somme des occludeurs vus)
 				// float32 contactForce = 3.f;   //
-				float32 contactRadius = 0.35f; // en METRES : la longueur des rayons
-				float32 contactBiais = 0.01f;  // en METRES, comme ssaoBias
-				float32 contactForce = 2.f;	   // l'occlusion moyenne des rayons, multipliee
-				bool hbao = false;			   // upgrade vers HBAO (qualite > SSAO)
-				// DOF
+				float32 contactRadius = 0.35f; ///< en METRES : la longueur des rayons
+				float32 contactBiais = 0.01f;  ///< en METRES, comme ssaoBias
+				float32 contactForce = 2.f;	   ///< l'occlusion moyenne des rayons, multipliee
+				bool hbao = false;			   ///< upgrade vers HBAO (qualite > SSAO)
+				/// @brief DOF
 				bool dof = false;
 				float32 dofFocusDist = 10.f;
 				float32 dofAperture = 0.1f;
-				// Motion blur
+				/// @brief Motion blur
 				bool motionBlur = false;
 				float32 motionBlurShutter = 0.5f;
-				// AA
+				/// @brief AA
 				bool fxaa = true;
-				bool taa = false; // necessite history buffer + jittered proj
+				bool taa = false; ///< necessite history buffer + jittered proj
 				/// @brief (02/12/2026) Les VARIANTES de reglage du TAA, un champ de
 				/// bits lu par pp_taa.frag.nksl et pp_taau.frag.nksl (1024 : le poids anti-clignotement d'Unreal en
 				/// mouvement ; 2048 : la confiance gardee quand la boite rogne peu ; 4096 : l'image courante filtree).
 				/// -1 (le defaut) ou 0 : aucune, le TAA d'avant. Noge y pose 7168 au lieu d'ecrire dans l'environnement
 				/// du processus. NK_TAA_VARIANTE, outil de mesure, l'emporte quand elle est posee (NkPostChoice.h).
 				int32 taaVariants = -1;
-				// Color grading
+				/// @brief Color grading
 				bool colorGrading = false;
-				// (07/12/2026) Lu par pp_tonemap dans le style PERSONNALISE seulement (avant : par
-				// AUCUN nuanceur ; le Realiste l'ignore toujours, pour rester au bit). En log autour de 0,18, sur la
-				// luminance apres la courbe, les rapports des canaux gardes. Borne a [0,01 ; 5].
+				/// @brief (07/12/2026) Lu par pp_tonemap dans le style PERSONNALISE seulement (avant : par
+				/// AUCUN nuanceur ; le Realiste l'ignore toujours, pour rester au bit). En log autour de 0,18, sur la
+				/// luminance apres la courbe, les rapports des canaux gardes. Borne a [0,01 ; 5].
 				float32 contrast = 1.f;
 				float32 saturation = 1.f;
-				// (07/12/2026) Le style de rendu et la courbe du Personnalise (voir NkRenderLook).
+				/// @brief (07/12/2026) Le style de rendu et la courbe du Personnalise (voir NkRenderLook).
 				NkRenderLook renderLook = NkRenderLook::NK_RenderLook_Realistic;
 				NkToneOperator curve = NkToneOperator::NK_ToneOperator_Aces;
 				// Phase L : 3D LUT cinema (16^3 par defaut identity).
 				// Si lutStrength > 0, le tonemap blend la mapped color avec LUT(mapped).
 				// User peut uploader son LUT custom via NkRenderer::SetColorGradingLUT().
-				float32 lutStrength = 0.f; // 0 = no grading, 1 = full LUT applied
-				uint32 lutSize = 16;	   // resolution du LUT 3D (16/32/64)
-				// Phase L : Auto-exposure V1 (2026-07-30) — la passe PP_AutoExposure
-				// mesure la luminance moyenne LOGARITHMIQUE de la scene (256
-				// echantillons, ponderee vers le centre) dans une cible 1x1, avec
-				// adaptation temporelle facon accommodation de l'oeil ; le tonemap
-				// adapte l'exposure pour que cette moyenne tombe sur `autoExposureKey`.
-				// (La V0 echantillonnait UN pixel — le centre du bloom — d'ou une
-				// exposition pilotee par ce qui se trouvait au milieu de l'ecran.)
-				// 0 = no auto, 1 = full auto-exp (override user exposure).
-				// Override runtime pour test : NK_AUTOEXP=<0..1>, NK_AUTOEXP_SPEED=<v>.
+				float32 lutStrength = 0.f; ///< 0 = no grading, 1 = full LUT applied
+				uint32 lutSize = 16;	   ///< resolution du LUT 3D (16/32/64)
+				/// @brief Phase L : Auto-exposure V1 (2026-07-30), la passe PP_AutoExposure
+				/// mesure la luminance moyenne LOGARITHMIQUE de la scene (256
+				/// echantillons, ponderee vers le centre) dans une cible 1x1, avec
+				/// adaptation temporelle facon accommodation de l'oeil ; le tonemap
+				/// adapte l'exposure pour que cette moyenne tombe sur `autoExposureKey`.
+				/// (La V0 echantillonnait UN pixel : le centre du bloom, d'ou une
+				/// exposition pilotee par ce qui se trouvait au milieu de l'ecran.)
+				/// 0 = no auto, 1 = full auto-exp (override user exposure).
+				/// Override runtime pour test : NK_AUTOEXP=<0..1>, NK_AUTOEXP_SPEED=<v>.
 				float32 autoExposureStrength = 0.f;
-				// SEUIL D'ACTIVATION, ECRIT UNE SEULE FOIS. Deux endroits doivent
-				// repondre la MEME chose : celui qui decide si la passe tourne
-				// (IsAutoExposureEnabled) et celui qui decide si le graphe doit
-				// etre reconstruit (SetPostConfig). Les separer, c'est cocher une
-				// case sans obtenir la passe qu'elle demande.
+				/// @brief SEUIL D'ACTIVATION, ECRIT UNE SEULE FOIS. Deux endroits doivent
+				/// repondre la MEME chose : celui qui decide si la passe tourne
+				/// (IsAutoExposureEnabled) et celui qui decide si le graphe doit
+				/// etre reconstruit (SetPostConfig). Les separer, c'est cocher une
+				/// case sans obtenir la passe qu'elle demande.
 				static constexpr float32 kAutoExposureOn = 0.001f;
 
-				// L'auto est-elle DEMANDEE par cette config ? (L'override
-				// d'environnement NK_AUTOEXP, lui, ne varie pas en cours de route :
-				// il ne peut donc pas provoquer un changement de jeu de passes.)
+				/// @brief L'auto est-elle DEMANDEE par cette config ? (L'override
+				/// d'environnement NK_AUTOEXP, lui, ne varie pas en cours de route :
+				/// il ne peut donc pas provoquer un changement de jeu de passes.)
 				bool AutoExposureRequested() const {
 					return autoExposureStrength > kAutoExposureOn;
 				}
 
-				float32 autoExposureKey = 0.18f; // mid-gray target (Reinhard standard)
-				// Vitesse d'adaptation (unites par seconde) : la valeur converge en
-				// 1 - exp(-dt * vitesse), donc independante du framerate. 2 = ~0.5 s
-				// pour 63 % du chemin, 0 = figee sur la premiere mesure.
+				float32 autoExposureKey = 0.18f; ///< mid-gray target (Reinhard standard)
+				/// @brief Vitesse d'adaptation (unites par seconde) : la valeur converge en
+				/// 1 - exp(-dt * vitesse), donc independante du framerate. 2 = ~0.5 s
+				/// pour 63 % du chemin, 0 = figee sur la premiere mesure.
 				float32 autoExposureSpeed = 2.f;
-				// Bornes de la LUMINANCE mesuree : evitent qu'une scene quasi noire
-				// (luma ~1e-5) fasse exploser l'exposure, ou qu'un flash la tue.
+				/// @brief Bornes de la LUMINANCE mesuree : evitent qu'une scene quasi noire
+				/// (luma ~1e-5) fasse exploser l'exposure, ou qu'un flash la tue.
 				float32 autoExposureMinLuma = 0.002f;
 				float32 autoExposureMaxLuma = 8.f;
-				// Bornes de l'EXPOSURE resultante (key / luma), appliquees dans le tonemap.
+				/// @brief Bornes de l'EXPOSURE resultante (key / luma), appliquees dans le tonemap.
 				float32 autoExposureMinExp = 0.05f;
 				float32 autoExposureMaxExp = 40.f;
-				// (28/11/2026) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
-				// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureEvStop
-				// (PP_AutoExposure). 0 : l'adaptation continue d'avant, a l'identique (NKCraft, le film, PV3DE). Noge
-				// pose 0,25 / 0,05 (Noge/Rendu/NkRenduNoge.h). Override : NK_AUTOEXP_TOLERANCE=<IL> (0 : coupee).
+				/// @brief (28/11/2026) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
+				/// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureEvStop
+				/// (PP_AutoExposure). 0 : l'adaptation continue d'avant, a l'identique (NKCraft, le film, PV3DE). Noge
+				/// pose 0,25 / 0,05 (Noge/Rendu/NkRenduNoge.h). Override : NK_AUTOEXP_TOLERANCE=<IL> (0 : coupee).
 				float32 autoExposureToleranceIL = 0.f;
 				float32 autoExposureEvStop = 0.05f;
-				// SSR
+				/// @brief SSR
 				bool ssr = false;
 				/// @brief (02/12/2026) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig
 				/// avec un autre « ssr » les allume ou les eteint a l'image suivante (NkRendererImpl::BasculerReflets),
@@ -348,7 +350,7 @@ namespace nkentseu {
 				/// Vulkan, DX11). Faux par defaut : un changement de « ssr » apres la creation reste sans effet, comme
 				/// avant (PV3DE, Noge, le film). NKCraft le pose, pour sa case « Reflets d'ecran ».
 				bool ssrBasculable = false;
-				// Vignette / grain
+				/// @brief Vignette / grain
 				bool vignette = false;
 				float32 vignetteIntensity = 0.4f;
 				/// @brief (02/12/2026) LE GRAIN DE FILM, lu par pp_tonemap (avant : par AUCUNE passe) :
@@ -372,69 +374,69 @@ namespace nkentseu {
 				// a l'initialisation et ecrasait donc le defaut pose dans
 				// NkRender3D -- l'ambiance restait a 0.3 malgre le changement. A
 				// 0.3, une scene sans aucune lumiere reste grise et plate.
-				float32 iblStrength = 0.05f;   // [0..1] multiplicateur du terme ambient IBL
-				uint32 irradianceMapSize = 32; // diffuse env (32x32 cubemap suffit)
-				uint32 specularMapSize = 256;  // GGX prefiltered (mips = roughness)
-				uint32 brdfLUTSize = 512;	   // 2D R16G16
-				uint32 prefilterMipCount = 6;  // mips de la specular map
+				float32 iblStrength = 0.05f;   ///< [0..1] multiplicateur du terme ambient IBL
+				uint32 irradianceMapSize = 32; ///< diffuse env (32x32 cubemap suffit)
+				uint32 specularMapSize = 256;  ///< GGX prefiltered (mips = roughness)
+				uint32 brdfLUTSize = 512;	   ///< 2D R16G16
+				uint32 prefilterMipCount = 6;  ///< mips de la specular map
 
 				// ── Phase N v0 : source IBL parametrable par l'application ──────
-				// useHDR=false (default) -> gradient sky procedural avec les
-				//   couleurs skyTop / horizon / ground ci-dessous.
-				// useHDR=true + hdrPath non vide -> charge un .hdr equirect 360
-				//   et l'utilise comme source pour les convolutions IBL CPU.
-				//   Cache disque automatique (cf. NkEnvironmentSystem).
+				/// @brief useHDR=false (default) -> gradient sky procedural avec les
+				///   couleurs skyTop / horizon / ground ci-dessous.
+				/// useHDR=true + hdrPath non vide -> charge un .hdr equirect 360
+				///   et l'utilise comme source pour les convolutions IBL CPU.
+				///   Cache disque automatique (cf. NkEnvironmentSystem).
 				bool useHDR = false;
 				NkString hdrPath = "";
 
-				// Couleurs du gradient procedural (si useHDR=false).
+				/// @brief Couleurs du gradient procedural (si useHDR=false).
 				math::NkVec3f skyTop = {0.40f, 0.55f, 0.80f};
 				math::NkVec3f horizon = {0.45f, 0.48f, 0.52f};
 				math::NkVec3f ground = {0.10f, 0.08f, 0.06f};
 
-				// Phase N v0.5 : afficher le cubemap d'environnement en arriere-plan
-				// (skybox). Sinon le fond reste celui du clear color du framebuffer.
-				// Recommande : true quand useHDR=true pour voir l'environnement HDR
-				// entier (pas juste son reflet sur les objets).
+				/// @brief Phase N v0.5 : afficher le cubemap d'environnement en arriere-plan
+				/// (skybox). Sinon le fond reste celui du clear color du framebuffer.
+				/// Recommande : true quand useHDR=true pour voir l'environnement HDR
+				/// entier (pas juste son reflet sur les objets).
 				bool drawSkybox = false;
 		};
 
 		struct NkClusterConfig {
 				uint32 tilesX = 16;
 				uint32 tilesY = 9;
-				uint32 sliceCount = 24; // depth slices (logarithmique)
+				uint32 sliceCount = 24; ///< depth slices (logarithmique)
 				uint32 maxLightsPerCluster = 256;
 		};
 
-		// =====================================================================
-		// NkUnitSystem — Echelle spatiale globale (style Blender).
-		//
-		// Convention : 1 unite world-space = `metersPerUnit` metres reels.
-		//   metersPerUnit = 1.f    -> 1 unit = 1 metre (defaut, style Blender/
-		//                              Godot/Unity).
-		//   metersPerUnit = 0.001f -> 1 unit = 1 millimetre (micro-scenes,
-		//                              molecules, microscopie).
-		//   metersPerUnit = 1000.f -> 1 unit = 1 kilometre (planetes, espace,
-		//                              terrain immense).
-		//
-		// Cette echelle affecte les conversions "mesure physique reelle <->
-		// coordonnees world" : triplanar tile size (m), distance attenuation
-		// lights (m), camera near/far par defaut, vitesse caracteres, audio
-		// 3D, etc.
-		//
-		// Le shader recoit metersPerUnit via les UBOs concernes (ex. ObjectUBO
-		// .triplanarParams.y). Convertir une distance metres -> units :
-		//   units = metres / metersPerUnit.
-		//
-		// ⚠ Unreal Engine utilise 1 unit = 1 cm (legacy Quake-era). On suit
-		// Blender (1 unit = 1 m) car c'est le standard moderne et plus
-		// intuitif pour les artistes.
-		// =====================================================================
+		/**
+		 * @brief Echelle spatiale globale (style Blender).
+		 *
+		 * Convention : 1 unite world-space = `metersPerUnit` metres reels.
+		 *   metersPerUnit = 1.f    -> 1 unit = 1 metre (defaut, style Blender/
+		 *                              Godot/Unity).
+		 *   metersPerUnit = 0.001f -> 1 unit = 1 millimetre (micro-scenes,
+		 *                              molecules, microscopie).
+		 *   metersPerUnit = 1000.f -> 1 unit = 1 kilometre (planetes, espace,
+		 *                              terrain immense).
+		 *
+		 * Cette echelle affecte les conversions "mesure physique reelle <->
+		 * coordonnees world" : triplanar tile size (m), distance attenuation
+		 * lights (m), camera near/far par defaut, vitesse caracteres, audio
+		 * 3D, etc.
+		 *
+		 * Le shader recoit metersPerUnit via les UBOs concernes (ex. ObjectUBO
+		 * .triplanarParams.y). Convertir une distance metres -> units :
+		 *   units = metres / metersPerUnit.
+		 *
+		 * ⚠ Unreal Engine utilise 1 unit = 1 cm (legacy Quake-era). On suit
+		 * Blender (1 unit = 1 m) car c'est le standard moderne et plus
+		 * intuitif pour les artistes.
+		 */
 		struct NkUnitSystem {
 				float32 metersPerUnit = 1.f;
 
-				// m -> units : pratique pour ecrire "MetersToUnits(0.5f)" et que
-				// ca donne le scale correct quelle que soit l'echelle globale.
+				/// @brief m -> units : pratique pour ecrire "MetersToUnits(0.5f)" et que
+				/// ca donne le scale correct quelle que soit l'echelle globale.
 				float32 MetersToUnits(float32 meters) const noexcept {
 					return metersPerUnit > 0.f ? meters / metersPerUnit : meters;
 				}
@@ -444,14 +446,14 @@ namespace nkentseu {
 				}
 		};
 
-		// Accesseurs globaux. Initial : metersPerUnit = 1.0f (1 unit = 1 m).
-		// Modifier via NkSetUnits() AVANT de creer la scene si tu veux
-		// travailler en mm ou en km — apres coup, tous les materials, lights,
-		// cameras, etc. devraient idealement etre re-scales (TODO V1).
-		//
-		// Inline pour zero setup : pas de .cpp dedie a NkRendererConfig.
-		// Storage Meyers singleton — initialise lazy au premier appel,
-		// thread-safe C++11.
+		/// @brief Accesseurs globaux. Initial : metersPerUnit = 1.0f (1 unit = 1 m).
+		/// Modifier via NkSetUnits() AVANT de creer la scene si tu veux
+		/// travailler en mm ou en km : apres coup, tous les materials, lights,
+		/// cameras, etc. devraient idealement etre re-scales (TODO V1).
+		///
+		/// Inline pour zero setup : pas de .cpp dedie a NkRendererConfig.
+		/// Storage Meyers singleton : initialise lazy au premier appel,
+		/// thread-safe C++11.
 		inline NkUnitSystem &NkUnitsMutable() noexcept {
 			static NkUnitSystem sUnits;
 			return sUnits;
@@ -465,69 +467,69 @@ namespace nkentseu {
 			NkUnitsMutable() = u;
 		}
 
-		// =====================================================================
-		// NkRendererConfig — la config globale
-		// =====================================================================
+		/**
+		 * @brief la config globale
+		 */
 		struct NkRendererConfig {
-				// Backend & resolution
+				/// @brief Backend & resolution
 				NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				uint32 width = 1280;
 				uint32 height = 720;
 
-				// Sous-systemes actifs (opt-in granulaire)
+				/// @brief Sous-systemes actifs (opt-in granulaire)
 				NkSubsystemFlags subsystems = NK_SubsystemFlags_All;
 
-				// Pipeline & qualite
+				/// @brief Pipeline & qualite
 				NkPipelineMode pipeline = NkPipelineMode::NK_PipelineMode_Forward_Plus;
 				NkRenderQuality quality = NkRenderQuality::NK_RenderQuality_High;
 				bool hdr = true;
 				bool vsync = true;
 				uint32 msaaSamples = 1;
 
-				// Limites
+				/// @brief Limites
 				uint32 maxLights = 256;
 				uint32 maxParticles = 100000;
 				uint32 maxMeshes = 65536;
 
 				// ─── Frames in flight (ring buffer per-frame UBO) ───────────────
-				// Combien de copies des UBOs per-frame (camera, lights, object) le
-				// renderer maintient pour eviter que le CPU stalle quand il ecrit
-				// un buffer encore lu par le GPU.
-				//   1 = pas de ring (un seul buffer partage)
-				//         -> WriteBuffer peut stall si GPU lit encore. Plus
-				//            economique en VRAM mais cap typique ~60-80 fps.
-				//   2 = double buffering (defaut)
-				//         -> CPU ecrit slot[(N+1)%2] pendant que GPU lit slot[N%2].
-				//            Coût VRAM : 2x les UBOs per-frame. Recommande.
-				//   3 = triple buffering
-				//         -> Marge supplementaire pour smooth-out les frames lourdes
-				//            (utile en VR ou cinematic). Coût : 3x VRAM.
-				// Clampe a [1,3] dans NkRendererImpl::Initialize().
+				/// @brief Combien de copies des UBOs per-frame (camera, lights, object) le
+				/// renderer maintient pour eviter que le CPU stalle quand il ecrit
+				/// un buffer encore lu par le GPU.
+				///   1 = pas de ring (un seul buffer partage)
+				///         -> WriteBuffer peut stall si GPU lit encore. Plus
+				///            economique en VRAM mais cap typique ~60-80 fps.
+				///   2 = double buffering (defaut)
+				///         -> CPU ecrit slot[(N+1)%2] pendant que GPU lit slot[N%2].
+				///            Coût VRAM : 2x les UBOs per-frame. Recommande.
+				///   3 = triple buffering
+				///         -> Marge supplementaire pour smooth-out les frames lourdes
+				///            (utile en VR ou cinematic). Coût : 3x VRAM.
+				/// Clampe a [1,3] dans NkRendererImpl::Initialize().
 				uint32 framesInFlight = 2;
 
-				// Sous-configs (consultees seulement si le sous-systeme est actif)
+				/// @brief Sous-configs (consultees seulement si le sous-systeme est actif)
 				NkShadowConfig shadow;
 				NkPostConfig postProcess;
 				NkIBLConfig ibl;
 				NkClusterConfig cluster;
 
-				// Voxel Ambient Occlusion (occlusion de proximite via voxelisation 3D).
-				// Cout non negligeable (texture 3D + compute) ; opt-in / desactive par
-				// defaut. L'app enregistre ses occluders via
-				// GetVoxelAO()->RegisterOccluder() puis Build(). false = sous-systeme
-				// NON alloue (gratuit) et GetVoxelAO() renvoie nullptr.
+				/// @brief Voxel Ambient Occlusion (occlusion de proximite via voxelisation 3D).
+				/// Cout non negligeable (texture 3D + compute) ; opt-in / desactive par
+				/// defaut. L'app enregistre ses occluders via
+				/// GetVoxelAO()->RegisterOccluder() puis Build(). false = sous-systeme
+				/// NON alloue (gratuit) et GetVoxelAO() renvoie nullptr.
 				bool voxelAOEnabled = false;
 
-				// DEFERRED v1 (opt-in) : G-buffer MRT + lighting fullscreen a la
-				// place du forward pour les opaques simples ; skybox/instancies/
-				// skins/transparents/debug restent forward par-dessus. Necessite
-				// le post-process actif (cible HDR transiente).
+				/// @brief DEFERRED v1 (opt-in) : G-buffer MRT + lighting fullscreen a la
+				/// place du forward pour les opaques simples ; skybox/instancies/
+				/// skins/transparents/debug restent forward par-dessus. Necessite
+				/// le post-process actif (cible HDR transiente).
 				bool deferred = false;
 
-				// Debug
+				/// @brief Debug
 				bool debugOverlay = false;
 				bool wireframe = false;
-				bool validation = false; // active validation layer (Vulkan)
+				bool validation = false; ///< active validation layer (Vulkan)
 
 				// ─── Helpers ────────────────────────────────────────────────────
 				bool Has(NkSubsystemFlags f) const noexcept {
@@ -698,8 +700,8 @@ namespace nkentseu {
 					return c;
 				}
 
-				// Minimal : juste un device + un command buffer, rien d'autre.
-				// Utile pour tests ou pour batir son propre pipeline custom.
+				/// @brief Minimal : juste un device + un command buffer, rien d'autre.
+				/// Utile pour tests ou pour batir son propre pipeline custom.
 				static NkRendererConfig ForMinimal(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL,
 												   uint32 w = 800, uint32 h = 600) {
 					NkRendererConfig c;
@@ -742,15 +744,15 @@ namespace nkentseu {
 				// honores. Decider qui gagne entre `quality` et un champ explicite est
 				// un CHANGEMENT DE CONTRAT, pas un correctif : il attend Rodolf.
 
-				// Trace d'un ecrasement explicite pose APRES ApplyQuality().
-				// ⚠️ C'est la porte de sortie par laquelle la regle peut fuir : si
-				// ecraser un reglage est silencieux et gratuit, `si (mobile) ->
-				// shadowRes = 512` revient par la fenetre et redevient le chemin
-				// normal. On la rend donc NOMMEE et VISIBLE -- jamais confondable avec
-				// un reglage ordinaire.
+				/// @brief Trace d'un ecrasement explicite pose APRES ApplyQuality().
+				/// ⚠️ C'est la porte de sortie par laquelle la regle peut fuir : si
+				/// ecraser un reglage est silencieux et gratuit, `si (mobile) ->
+				/// shadowRes = 512` revient par la fenetre et redevient le chemin
+				/// normal. On la rend donc NOMMEE et VISIBLE -- jamais confondable avec
+				/// un reglage ordinaire.
 				uint32 qualityOverrideCount = 0;
 				const char *qualityOverrideLast = nullptr;
-				bool qualityAuto = false; // vrai si le profil vient de ForTarget()
+				bool qualityAuto = false; ///< vrai si le profil vient de ForTarget()
 
 				// =================================================================
 				// PALIER « UNITES DE TEXTURE »  (2026-09-02)
@@ -766,41 +768,41 @@ namespace nkentseu {
 				// (`NkDeviceCaps::maxFragmentTextureUnits`). Un shader ne doit jamais
 				// savoir OU il tourne ; il connait un BUDGET que le moteur lui donne.
 
-				// Ce que l'etage fragment de PBR demande en version COMPLETE.
-				// Constante NOMMEE, pas un 17 dans une comparaison : le jour ou le
-				// shader grossit, c'est ICI que ca se voit -- et le banc
-				// `Tools/verif_budget_samplers.py` le dit le jour meme.
+				/// @brief Ce que l'etage fragment de PBR demande en version COMPLETE.
+				/// Constante NOMMEE, pas un 17 dans une comparaison : le jour ou le
+				/// shader grossit, c'est ICI que ca se voit -- et le banc
+				/// `Tools/verif_budget_samplers.py` le dit le jour meme.
 				static constexpr uint32 kPbrFullFragmentSamplers = 17;
 
-				// Budget accorde par le device. DEFAUT = 16, et c'est une valeur
-				// DECIDEE, pas un zero par defaut : 16 est le minimum garanti par
-				// WebGL2/GLES 3.0. Tant que le device n'a pas parle, on suppose donc
-				// la cible la PLUS CONTRAIGNANTE.
-				// ⚠️ Le sens de l'erreur est choisi exprès : un defaut trop genereux
-				// rend un ECRAN VIDE, un defaut trop prudent rend une image
-				// legerement simplifiee. On se trompe du cote qui laisse voir.
+				/// @brief Budget accorde par le device. DEFAUT = 16, et c'est une valeur
+				/// DECIDEE, pas un zero par defaut : 16 est le minimum garanti par
+				/// WebGL2/GLES 3.0. Tant que le device n'a pas parle, on suppose donc
+				/// la cible la PLUS CONTRAIGNANTE.
+				/// ⚠️ Le sens de l'erreur est choisi exprès : un defaut trop genereux
+				/// rend un ECRAN VIDE, un defaut trop prudent rend une image
+				/// legerement simplifiee. On se trompe du cote qui laisse voir.
 				uint32 fragmentTextureUnits = 16;
 
-				// Vrai quand le budget ne suffit pas a la version complete.
+				/// @brief Vrai quand le budget ne suffit pas a la version complete.
 				[[nodiscard]] bool PbrNeedsCompact() const noexcept {
 					return fragmentTextureUnits < kPbrFullFragmentSamplers;
 				}
 
-				// ⭐ Le moteur appelle ceci UNE FOIS, le device cree, avec
-				// `dev->GetCaps().maxFragmentTextureUnits`.
-				// ⚠️ On MONTE ici depuis une mesure, alors que `ForTarget()` ne fait
-				// que DESCENDRE -- et la difference est nette : ForTarget descend sur
-				// une heuristique de PERFORMANCE (RAM, coeurs), qui ne dit jamais de
-				// quoi la machine est capable. Ici on lit une LIMITE DURE rapportee
-				// par le pilote lui-meme. Une limite se croit ; une estimation, non.
+				/// @brief ⭐ Le moteur appelle ceci UNE FOIS, le device cree, avec
+				/// `dev->GetCaps().maxFragmentTextureUnits`.
+				/// ⚠️ On MONTE ici depuis une mesure, alors que `ForTarget()` ne fait
+				/// que DESCENDRE -- et la difference est nette : ForTarget descend sur
+				/// une heuristique de PERFORMANCE (RAM, coeurs), qui ne dit jamais de
+				/// quoi la machine est capable. Ici on lit une LIMITE DURE rapportee
+				/// par le pilote lui-meme. Une limite se croit ; une estimation, non.
 				void ApplyDeviceLimits(uint32 maxFragmentTextureUnits) noexcept {
 					if (maxFragmentTextureUnits > 0)
 						fragmentTextureUnits = maxFragmentTextureUnits;
 				}
 
-				// Derive de `quality` TOUS les champs qui en dependent.
-				// C'est LA lecture de l'enum : la clause (3) du critere de reussite dit
-				// qu'un banc doit ECHOUER si on force `quality` a une autre valeur.
+				/// @brief Derive de `quality` TOUS les champs qui en dependent.
+				/// C'est LA lecture de l'enum : la clause (3) du critere de reussite dit
+				/// qu'un banc doit ECHOUER si on force `quality` a une autre valeur.
 				void ApplyQuality() noexcept {
 					switch (quality) {
 						case NkRenderQuality::NK_RenderQuality_Mobile:
@@ -892,10 +894,10 @@ namespace nkentseu {
 					}
 				}
 
-				// Ecrasement explicite APRES ApplyQuality() : acte NOMME et TRACE.
-				// L'appelant DOIT dire quel champ et pourquoi. Le compte et la derniere
-				// raison sont lisibles par le moteur, donc journalisables -- une porte
-				// de sortie qui ne se voit pas devient le chemin normal.
+				/// @brief Ecrasement explicite APRES ApplyQuality() : acte NOMME et TRACE.
+				/// L'appelant DOIT dire quel champ et pourquoi. Le compte et la derniere
+				/// raison sont lisibles par le moteur, donc journalisables -- une porte
+				/// de sortie qui ne se voit pas devient le chemin normal.
 				void OverrideAfterQuality(const char *why) noexcept {
 					++qualityOverrideCount;
 					qualityOverrideLast = why;

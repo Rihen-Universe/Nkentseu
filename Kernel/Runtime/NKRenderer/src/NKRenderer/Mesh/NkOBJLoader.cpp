@@ -1,6 +1,6 @@
 /**
  * @file NkOBJLoader.cpp
- * @brief NKRenderer (Mesh/)  — Wavefront OBJ + MTL, zero-STL.
+ * @brief NKRenderer (Mesh/) : Wavefront OBJ + MTL, zero-STL.
  *        Voir NkOBJLoader.h pour le perimetre.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -189,7 +189,7 @@ namespace nkentseu {
 			bool anyNormalRef = false;
 			int32 curMat = -1; // index materiau courant (-1 = aucun)
 
-			// OBJET COURANT — la symetrie qui manquait a `curMat`. Un OBJ declare
+			// OBJET COURANT : la symetrie qui manquait a `curMat`. Un OBJ declare
 			// ses models par `o <nom>` (et, plus rarement, des groupes par `g`) ;
 			// le chargeur les ignorait tous les deux, donc les noms d'objets
 			// etaient perdus a la porte et la decomposition d'un import

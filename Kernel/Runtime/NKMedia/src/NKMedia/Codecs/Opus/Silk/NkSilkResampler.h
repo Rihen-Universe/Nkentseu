@@ -24,17 +24,18 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkResampler {
-				static constexpr int32 kMaxIIROrder = 6;
-				static constexpr int32 kMaxFIROrder = 36;
-				static constexpr int32 kOrderFIR12 = 8;
-				static constexpr int32 kMaxBatchMs = 10;
+				static constexpr int32 kMaxIIROrder = 6; ///< Ordre maximal de la partie récursive.
+				static constexpr int32 kMaxFIROrder = 36; ///< Ordre maximal de la partie non récursive.
+				static constexpr int32 kOrderFIR12 = 8; ///< Ordre de l'interpolation fractionnaire sur 12 phases.
+				static constexpr int32 kMaxBatchMs = 10; ///< Durée maximale d'un lot, en millisecondes.
 
-				int32 sIIR[kMaxIIROrder] = {0};
-				int16 sFIR_i16[kMaxFIROrder] = {0};
-				int16 delayBuf[96] = {0};
-				int32 invRatio_Q16 = 0;
+				int32 sIIR[kMaxIIROrder] = {0}; ///< État des filtres récursifs.
+				int16 sFIR_i16[kMaxFIROrder] = {0}; ///< Historique de la partie non récursive.
+				int16 delayBuf[96] = {0}; ///< Tampon de retard d'entrée.
+				int32 invRatio_Q16 = 0; ///< Rapport entrée sur sortie (Q16).
+				/// @brief Fréquences d'entrée et de sortie en kHz, taille de lot et retard d'entrée.
 				int32 Fs_in_kHz = 16, Fs_out_kHz = 48, batchSize = 160, inputDelay = 0;
-				int32 function = 0; // 0=copy, 1=up2wrapper, 2=IIR_FIR
+				int32 function = 0; ///< 0=copy, 1=up2wrapper, 2=IIR_FIR
 
 				// Décodeur : Fs_in ∈ {8000,12000,16000}, Fs_out ∈ {…,24000,48000}.
 				/**

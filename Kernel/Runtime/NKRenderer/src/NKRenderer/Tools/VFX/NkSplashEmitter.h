@@ -38,9 +38,9 @@ namespace nkentseu {
 		 */
 		class NkSplashEmitter {
 			public:
-				math::NkSplashParams law;
-				// Plafond de gouttes créées par appel à Consume. Un plafond DIT vaut mieux
-				// qu'un stockage qui refuse en silence.
+				math::NkSplashParams law; ///< La loi des éclaboussures.
+				/// @brief Plafond de gouttes créées par appel à Consume. Un plafond DIT vaut mieux
+				/// qu'un stockage qui refuse en silence.
 				uint32 maxDropsPerStep = 4096u;
 
 				/**
@@ -48,12 +48,12 @@ namespace nkentseu {
 				 *        refusées, contacts perdus par la file.
 				 */
 				struct Stats {
-						uint32 events = 0;			// événements lus dans la file
-						uint32 eventsAbove = 0;		// ceux qui passent le seuil de vitesse de la loi
-						uint32 drops = 0;			// naissances écrites
-						uint32 dropsRefused = 0;	// gouttes que la loi voulait et que le plafond a refusées
-						uint32 contactsDropped = 0; // ce que la FILE avait déjà perdu (débordement)
-						uint32 contactsTotal = 0;	// la population : contacts proposés à la file
+						uint32 events = 0;			///< événements lus dans la file
+						uint32 eventsAbove = 0;		///< ceux qui passent le seuil de vitesse de la loi
+						uint32 drops = 0;			///< naissances écrites
+						uint32 dropsRefused = 0;	///< gouttes que la loi voulait et que le plafond a refusées
+						uint32 contactsDropped = 0; ///< ce que la FILE avait déjà perdu (débordement)
+						uint32 contactsTotal = 0;	///< la population : contacts proposés à la file
 				};
 
 				// Lit la file et écrit des naissances dans `out` (vidé au préalable).

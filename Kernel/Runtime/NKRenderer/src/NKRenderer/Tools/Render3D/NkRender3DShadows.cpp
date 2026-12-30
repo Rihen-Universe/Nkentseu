@@ -110,7 +110,7 @@ namespace nkentseu {
 					NkVec4f shadowOverrides;
 					// 2026-05-24 Triplanar (cf ObjectUBO Init pour le sens des champs).
 					NkVec4f triplanarParams;
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -139,7 +139,7 @@ namespace nkentseu {
 			// mOpaque : sinon les casters hors champ camera n'auraient pas
 			// d'ombre (cf. Submit). Tous les elements ici ont castShadow=true.
 			// NkVSM v2 : les casters dont le material a mCastShadowAlphaTest
-			// passent par mShadowAlphaPipeline (sample albedo + discard) — on
+			// passent par mShadowAlphaPipeline (sample albedo + discard) : on
 			// suit le pipeline courant et on ne re-binde qu'au changement
 			// (re-push du PC obligatoire apres switch : DX12 invalide les
 			// root parameters au changement de PSO).
@@ -419,7 +419,7 @@ namespace nkentseu {
 		// ── DEPOT D'OMBRE OMNI EN DISTANCE LINEAIRE ─────────────────────────────
 		// Meme collecte (mShadowCasters) et meme pool UBO-per-draw que
 		// RenderShadowPass, mais UN SEUL pipeline : toutes les profondeurs d'une
-		// face doivent etre la MEME grandeur (dist/portee) — melanger projete et
+		// face doivent etre la MEME grandeur (dist/portee) : melanger projete et
 		// lineaire dans un tile rendrait la comparaison absurde. V1 assume :
 		// l'alpha-test depose PLEIN (ombre un peu plus large) et les INSTANCIES
 		// ne deposent pas dans ces faces (limitation notee, a decliner au besoin).
@@ -453,7 +453,7 @@ namespace nkentseu {
 					NkVec4f subsurfaceColor;
 					NkVec4f shadowOverrides;
 					NkVec4f triplanarParams;
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).

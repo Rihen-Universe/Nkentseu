@@ -38,11 +38,11 @@ namespace nkentseu {
 			NK_EmitterShape_Disk,
 			NK_EmitterShape_Edge,
 		};
-		// Cible de simulation PAR EMETTEUR (Rodolf, 04/09) : AUTO = GPU si le device a le
-		// compute, sinon CPU dit au journal. Remplace NkSimMode/simMode, declare le
-		// 10/05 et jamais lu ni ecrit par personne (grep : deux lignes, les siennes).
-		// Le stockage GPU n'est PAS livre (plan (B), DECISIONS) : GPU/AUTO-avec-compute
-		// retombent sur le CPU et le DISENT, une fois par emetteur.
+		/// @brief Cible de simulation PAR EMETTEUR (Rodolf, 04/09) : AUTO = GPU si le device a le
+		/// compute, sinon CPU dit au journal. Remplace NkSimMode/simMode, declare le
+		/// 10/05 et jamais lu ni ecrit par personne (grep : deux lignes, les siennes).
+		/// Le stockage GPU n'est PAS livre (plan (B), DECISIONS) : GPU/AUTO-avec-compute
+		/// retombent sur le CPU et le DISENT, une fois par emetteur.
 		enum class NkSimTarget : uint8 { NK_SimTarget_Auto, NK_SimTarget_CPU, NK_SimTarget_GPU };
 
 		struct NkEmitterDesc {
@@ -62,23 +62,24 @@ namespace nkentseu {
 				NkVec4f colorStart = {1, 1, 1, 1};
 				NkVec4f colorEnd = {1, 1, 1, 0};
 				NkVec3f gravity = {0, -9.8f, 0};
-				NkVec3f velocityDir = {0, 1, 0}; // direction initiale
-				float32 velocityRand = 1.f;		 // 0=précis, 1=aléatoire
+				NkVec3f velocityDir = {0, 1, 0}; ///< direction initiale
+				float32 velocityRand = 1.f;		 ///< 0=précis, 1=aléatoire
 				NkTexHandle texture;
 				NkBlendMode blend = NkBlendMode::NK_BlendMode_Additive;
 				NkSimTarget simTarget = NkSimTarget::NK_SimTarget_Auto;
-				NkIParticleSolver *solver = nullptr; // nul = gravite ; sinon ses forces (SPH) sur le stockage CPU
-				NkForceField field;					 // le VENT (newtons), lu par les quatre chemins (2026-09-05)
-				float32 particleMass = 1.f; // kg, EXPLICITE : la force du vent est divisée par elle (le SPH ignore ce
-											// champ : Mass() calibrée)
+				NkIParticleSolver *solver = nullptr; ///< nul = gravite ; sinon ses forces (SPH) sur le stockage CPU
+				NkForceField field;					 ///< le VENT (newtons), lu par les quatre chemins (2026-09-05)
+				float32 particleMass = 1.f; ///< kg, EXPLICITE : la force du vent est divisée par elle (le SPH ignore ce
+											/// @brief champ : Mass() calibrée)
 				uint32 maxParticles = 1000;
 				bool worldSpace = true;
 				bool loop = true;
-				// (24/12/2026) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffect.h)
-				// tient lui-même ses particules (le producteur de NKVFXCore). Il doit venir de
-				// memory::NkGetDefaultAllocator() : CreateEmitter le prend (Init), et NkVFXSystem le DÉTRUIT avec
-				// l'émetteur ; refusé par Init, il est détruit aussitôt et l'émetteur reprend le stockage de simTarget,
-				// en le disant. Nul : comme avant.
+				/// @brief (24/12/2026) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffect.h)
+				/// tient lui-même ses particules (le producteur de NKVFXCore). Il doit venir de
+				/// memory::NkGetDefaultAllocator() : CreateEmitter le prend (Init), et NkVFXSystem le DÉTRUIT avec
+				/// l'émetteur ; refusé par Init, il est détruit aussitôt et l'émetteur reprend le stockage de
+				/// simTarget,
+				/// en le disant. Nul : comme avant.
 				NkIParticleStore *store = nullptr;
 		};
 
@@ -101,7 +102,7 @@ namespace nkentseu {
 				NkVec4f colorEnd = {1, 1, 1, 0};
 				NkTexHandle texture;
 				NkBlendMode blend = NkBlendMode::NK_BlendMode_Additive;
-				float32 minDistance = 0.05f; // distance min entre deux points
+				float32 minDistance = 0.05f; ///< distance min entre deux points
 		};
 
 		struct NkTrailId {
@@ -116,12 +117,12 @@ namespace nkentseu {
 		// Decal
 		// =========================================================================
 		struct NkDecalDesc {
-				NkMat4f transform; // position, orientation, taille
+				NkMat4f transform; ///< position, orientation, taille
 				NkTexHandle albedo;
 				NkTexHandle normal;
 				float32 opacity = 1.f;
 				float32 normalBlend = 0.5f;
-				float32 lifetime = -1.f; // -1 = permanent
+				float32 lifetime = -1.f; ///< -1 = permanent
 				bool fadeOut = true;
 				uint32 layerMask = 0xFFFFFFFF;
 		};
@@ -151,8 +152,8 @@ namespace nkentseu {
 				void SetEmitterPos(NkEmitterId id, NkVec3f pos);
 				void SetEmitterEnabled(NkEmitterId id, bool on);
 				void Burst(NkEmitterId id, uint32 count = 0);
-				// Naissances decidees par l'appelant (reseau d'un bloc de fluide, temoins) :
-				// poussees tout de suite au stockage. Additif (2026-09-04).
+				/// @brief Naissances decidees par l'appelant (reseau d'un bloc de fluide, temoins) :
+				/// poussees tout de suite au stockage. Additif (2026-09-04).
 				void SpawnBirths(NkEmitterId id, const NkParticleBirth *births, uint32 n);
 				NkEmitterDesc *GetEmitterDesc(NkEmitterId id);
 
@@ -167,13 +168,13 @@ namespace nkentseu {
 				void DestroyDecal(NkDecalId &id);
 
 				// ── Volumes de FLUIDE (fumee/feu, grille eulerienne) ─────────────────
-				// Le systeme VFX POSSEDE le registre et l'avance dans son Update -- un
-				// seul appelant de StepAll par image. Le pont ECS (Noge) ne fait que
-				// DECLARER et POSITIONNER les volumes, comme NkParticleSystem laisse
-				// l'Update au renderer.
-				// ⚠️ Le registre est CPU PUR : il ne touche aucun device. C'est ce qui
-				// permet a un banc sans GPU d'eprouver StepAll, la fonction meme que
-				// l'Update ci-dessous appelle.
+				/// @brief Le systeme VFX POSSEDE le registre et l'avance dans son Update -- un
+				/// seul appelant de StepAll par image. Le pont ECS (Noge) ne fait que
+				/// DECLARER et POSITIONNER les volumes, comme NkParticleSystem laisse
+				/// l'Update au renderer.
+				/// ⚠️ Le registre est CPU PUR : il ne touche aucun device. C'est ce qui
+				/// permet a un banc sans GPU d'eprouver StepAll, la fonction meme que
+				/// l'Update ci-dessous appelle.
 				NkFluidVolumeStore &FluidVolumes() {
 					return mFluids;
 				}
@@ -185,7 +186,7 @@ namespace nkentseu {
 				// ── Update & Render ───────────────────────────────────────────────────
 				void Update(float32 dt, const NkCamera3DData &cam);
 				void Render(NkICommandBuffer *cmd, const NkCamera3DData &cam);
-				/// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA : les mêmes instances que Render,
+				/// @brief (24/12/2026, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA : les mêmes instances que Render,
 				/// dessinées dans la cible du mouvement (RGBA16F, passe « VfxReactif » de NkRendererImpl, `rp` sa passe
 				/// de rendu) par le nuanceur ParticlesReactif, qui n'écrit que l'alpha, par MIN : moins la réactivité
 				/// de chaque particule plus mince que deux pixels. pp_taa.frag.nksl y relève le poids de l'image
@@ -194,10 +195,10 @@ namespace nkentseu {
 				bool RenderReactif(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
 				// ── Stats ──────────────────────────────────────────────────────────────
-				// LA MESURE (2026-09-04) : ou passent les millisecondes CPU d une image de
-				// particules -- naissance (recherche d un emplacement libre), integration
-				// (vie, vitesse, position, couleur), construction des sommets, envoi au GPU,
-				// emission des commandes. Quatre chiffres, pas une impression.
+				/// @brief LA MESURE (2026-09-04) : ou passent les millisecondes CPU d une image de
+				/// particules -- naissance (recherche d un emplacement libre), integration
+				/// (vie, vitesse, position, couleur), construction des sommets, envoi au GPU,
+				/// emission des commandes. Quatre chiffres, pas une impression.
 				struct NkVFXProfile {
 						float32 spawnMs = 0.f, simMs = 0.f, buildMs = 0.f, uploadMs = 0.f, drawMs = 0.f;
 						uint32 alive = 0, spawned = 0, uploadBytes = 0;
@@ -211,10 +212,10 @@ namespace nkentseu {
 					return mTotalParticles;
 				}
 
-				// (24/12/2026, lot 6) vrai si un émetteur a des instances à tirer à cette image : le critère
-				// de Render (DrawCount), pas GetActiveParticleCount, qui n'est tenu que par Update (un stockage fourni
-				// par l'appelant, comme l'atelier des effets de Nogee, avance sans lui : mesuré, le compte restait à
-				// 0).
+				/// @brief (24/12/2026, lot 6) vrai si un émetteur a des instances à tirer à cette image : le critère
+				/// de Render (DrawCount), pas GetActiveParticleCount, qui n'est tenu que par Update (un stockage fourni
+				/// par l'appelant, comme l'atelier des effets de Nogee, avance sans lui : mesuré, le compte restait à
+				/// 0).
 				bool HasInstancesToDraw() const;
 
 				uint32 GetActiveEmitterCount() const {

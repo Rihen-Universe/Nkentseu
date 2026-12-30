@@ -20,7 +20,7 @@ namespace nkentseu {
 			// U(n,k) : récurrence U(n,k)=U(n-1,k)+U(n,k-1)+U(n-1,k-1),
 			// bases U(0,0)=1, U(0,k>0)=0, U(n>0,0)=0. Symétrique U(n,k)=U(k,n).
 			// Table (k+1) itérée sur n → gère les grandes bandes (n jusqu'à ~1408) avec k petit.
-			// (Débordement uint32 possible si V(n,k)≥2^32 — filtré en amont par FitsIn32.)
+			// (Débordement uint32 possible si V(n,k)≥2^32 : filtré en amont par FitsIn32.)
 			uint32 PvqU(int32 n, int32 k) {
 				if (n < 0 || k < 0)
 					return 0;

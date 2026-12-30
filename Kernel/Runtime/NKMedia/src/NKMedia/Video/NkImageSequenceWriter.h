@@ -25,11 +25,11 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkImageSeqFormat {
-			NK_ImageSeqFormat_PNG,	// sans perte
-			NK_ImageSeqFormat_JPEG, // compressé
-			NK_ImageSeqFormat_BMP,	// brut
-			NK_ImageSeqFormat_TGA,	// brut/RLE
-			NK_ImageSeqFormat_QOI,	// sans perte rapide
+			NK_ImageSeqFormat_PNG,	///< sans perte
+			NK_ImageSeqFormat_JPEG, ///< compressé
+			NK_ImageSeqFormat_BMP,	///< brut
+			NK_ImageSeqFormat_TGA,	///< brut/RLE
+			NK_ImageSeqFormat_QOI,	///< sans perte rapide
 		};
 
 		/**

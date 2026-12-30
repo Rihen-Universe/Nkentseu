@@ -7,7 +7,7 @@
  *            2. si elle vise un os : la faire passer par la LIGNEE posterieure a son
  *               epoque (renomme, coupe, fusion, reorientation, suppression) ;
  *            3. verifier la reference d'orientation GELEE (cas 4, le dangereux) ;
- *            4. resoudre en faces du maillage COURANT, par `Face::origine` — jamais par
+ *            4. resoudre en faces du maillage COURANT, par `Face::origine` : jamais par
  *               indice ;
  *            5. appliquer par `NkMeshEditCommand::Apply`, le chemin de l'editeur, et
  *               pousser la commande resolue dans le journal classique ;
@@ -1655,7 +1655,7 @@ namespace nkentseu {
 		}
 
 		// ========================================
-		// C2 — LA PEAU
+		// C2 : LA PEAU
 		// ========================================
 
 		bool NkR32BuildSkin(const NkR32Document &doc, NkR32Skin &out, char *why, uint32 cap) {
@@ -1911,7 +1911,7 @@ namespace nkentseu {
 		}
 
 		// ========================================
-		// C3 — LA PILE
+		// C3 : LA PILE
 		// ========================================
 
 		bool NkR32Stack::Add(const NkR32Document &doc, const NkR32Operation &op, char *why, uint32 cap) {

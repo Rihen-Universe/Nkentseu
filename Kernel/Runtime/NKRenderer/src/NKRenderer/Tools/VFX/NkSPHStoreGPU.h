@@ -74,7 +74,7 @@ namespace nkentseu {
 				}
 
 			private:
-				// Paramètres du noyau (160 o, std140) — voir le préambule NkSL dans le .cpp.
+				// Paramètres du noyau (160 o, std140) : voir le préambule NkSL dans le .cpp.
 				struct Params {
 						NkVec4f hm, grav, gmin, bmin, bmax, visc;
 						uint32 nx = 0, ny = 0, nz = 0, numCells = 0;

@@ -61,7 +61,7 @@ namespace nkentseu {
 		struct NkFamilyParams;
 		struct NkFamilyPart;
 
-		/// Charge (ou recharge) toutes les familles d'un dossier. Rend le nombre de
+		/// @brief Charge (ou recharge) toutes les familles d'un dossier. Rend le nombre de
 		/// fichiers LUS SANS ERREUR ; `pourquoi` recoit le premier refus nomme.
 		/// ⚠️ RECHARGEMENT A CHAUD : appeler a nouveau remplace la table. Un fichier
 		///    invalide ne remplace RIEN -- on garde la version qui marchait, et on le
@@ -69,20 +69,20 @@ namespace nkentseu {
 		///    une ligne serait le pire des deux mondes.
 		int32 NkFamilyFileLoad(const char *folder, char *why, uint32 whyCapacity);
 
-		/// Le dossier charge en dernier (pour le rechargement a chaud sans argument).
+		/// @brief Le dossier charge en dernier (pour le rechargement a chaud sans argument).
 		const char *NkFamilyFileFolder();
 
-		/// Une famille vient-elle d'un fichier ? (faux = elle est encore en C++)
+		/// @brief Une famille vient-elle d'un fichier ? (faux = elle est encore en C++)
 		bool NkFamilyFileKnown(const char *family);
 
-		/// Le formulaire LU DANS LE FICHIER. Faux si la famille n'y est pas.
+		/// @brief Le formulaire LU DANS LE FICHIER. Faux si la famille n'y est pas.
 		bool NkFamilyFileForm(const char *family, char *out, uint32 cap);
 
-		/// Construit depuis le fichier. Rend le nombre de pieces, -1 et `pourquoi`.
+		/// @brief Construit depuis le fichier. Rend le nombre de pieces, -1 et `pourquoi`.
 		int32 NkFamilyFileBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *why,
 								uint32 whyCapacity);
 
-		/// Le i-eme nom de famille lue dans un fichier, ou nullptr au-dela.
+		/// @brief Le i-eme nom de famille lue dans un fichier, ou nullptr au-dela.
 		const char *NkFamilyFileName(int32 i);
 
 	} // namespace renderer

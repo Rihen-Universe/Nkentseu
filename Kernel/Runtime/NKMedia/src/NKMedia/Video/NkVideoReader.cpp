@@ -78,10 +78,10 @@ namespace nkentseu {
 				// Contrairement à VP8/H264, un bloc conteneur (bloc EBML SimpleBlock ou
 				// trame IVF) peut contenir une SUPERFRAME VP9 (jusqu'à 8 sous-trames
 				// concaténées, cf. Annexe B) : `frames[]` reste la table des blocs bruts,
-				// mais l'unité de décodage VP9 est la SOUS-TRAME — `vp9Units[]` (une
+				// mais l'unité de décodage VP9 est la SOUS-TRAME : `vp9Units[]` (une
 				// entrée par sous-trame, en ordre de décodage) et `vp9DisplayUnits[]`
-				// (indices dans vp9Units des sous-trames AFFICHÉES — show_frame OU
-				// show_existing_frame —, en ordre d'affichage) sont donc distincts de
+				// (indices dans vp9Units des sous-trames AFFICHÉES : show_frame OU
+				// show_existing_frame : , en ordre d'affichage) sont donc distincts de
 				// `frames`/`vp8DisplayBlocks`. Les champs d'en-tête utiles au décodage
 				// (refFrameIdx/refreshFrameFlags/dims/errorResilient) sont mis en cache
 				// à l'analyse (Vp9ScanUnits) pour ne jamais re-parser l'en-tête pendant
@@ -122,17 +122,17 @@ namespace nkentseu {
 				// (`hevcGlobalKey[]` = gopBase par IDR + POC) : le POC min restant à décoder
 				// borne quand on peut sortir la plus petite clé du buffer (pas d'heuristique
 				// « profondeur B », cf. `hevcSuffixMinKey[]`). SPS/PPS/POC/type de slice sont
-				// tous PRÉCALCULÉS à l'ouverture (HevcBuildPocTables) — Decode() n'a plus
+				// tous PRÉCALCULÉS à l'ouverture (HevcBuildPocTables) : Decode() n'a plus
 				// qu'à résoudre les références dans `hevcDpb` et déquantifier/reconstruire.
 				NkHevcSps hevcSps;
 				NkHevcPps hevcPps;
 				bool hevcHaveSps = false, hevcHavePps = false;
 				int32 hevcNalLenSize = 4;			 // longueur préfixe NALU (MP4/MKV) ; 0 = Annex-B
-				NkVector<nk_int32> hevcPoc;			 // POC intra-GOP par image (ordre décodage) — clé DPB
+				NkVector<nk_int32> hevcPoc;			 // POC intra-GOP par image (ordre décodage) : clé DPB
 				NkVector<nk_int64> hevcGlobalKey;	 // clé d'affichage globale monotone (tri réordo)
-				NkVector<nk_int64> hevcSuffixMinKey; // min(hevcGlobalKey[i..fin]) — borne de sortie exacte
+				NkVector<nk_int64> hevcSuffixMinKey; // min(hevcGlobalKey[i..fin]) : borne de sortie exacte
 				NkVector<bool> hevcIsIdr;			 // image IDR (vide le DPB, POC repart à 0)
-				NkVector<bool> hevcKeyframe;		 // IRAP (IDR/BLA/CRA) — point de resynchro SeekFrame
+				NkVector<bool> hevcKeyframe;		 // IRAP (IDR/BLA/CRA) : point de resynchro SeekFrame
 				NkVector<NkHevcFrame> hevcDpb;		 // DPB : images de référence décodées (résolues par POC)
 				int32 hevcDecodeCursor = 0;			 // prochaine image à décoder (ordre bitstream)
 				int32 hevcOutCount = 0;				 // images sorties (ordre d'affichage)
@@ -144,7 +144,7 @@ namespace nkentseu {
 				// une image : le décodage de l'image suivante (ordre bitstream)
 				// chevauche le travail de l'appelant (conversion/affichage).
 				// DÉTERMINISTE ET BIT-EXACT : c'est EXACTEMENT le décodage qui aurait
-				// eu lieu au prochain ReadFrame (mêmes entrées, même DPB) — seule
+				// eu lieu au prochain ReadFrame (mêmes entrées, même DPB) : seule
 				// l'heure d'exécution change. La tâche a l'EXCLUSIVITÉ de Impl entre
 				// deux appels de l'API (l'appelant re-synchronise via
 				// HevcPrefetchWait avant tout autre accès : ReadFrame/Seek/dtor).
@@ -172,7 +172,7 @@ namespace nkentseu {
 				// NkMpeg2Decoder::DecodeAll consomme le flux élémentaire ENTIER et rend
 				// les images DÉJÀ réordonnancées (DPB + recul des B gérés par le
 				// décodeur) : le reader décode tout à l'ouverture et garde les plans
-				// YUV — Decode(index) n'est plus qu'une conversion RGBA, le curseur
+				// YUV : Decode(index) n'est plus qu'une conversion RGBA, le curseur
 				// générique (ReadFrame/SeekFrame/CurrentIndex) suffit, et le seek est
 				// O(1) (pas de redécodage depuis le dernier I/GOP).
 				NkVector<NkMpeg2Frame> mpeg2Frames; // toutes les images (ordre d'AFFICHAGE)
@@ -220,7 +220,7 @@ namespace nkentseu {
 				}
 
 				// (Re)crée le décodeur de flux (état vierge) et rejoue les OBUs de
-				// config hors-bande (av1C) — une TU sans trame est valide et pose le
+				// config hors-bande (av1C) : une TU sans trame est valide et pose le
 				// sequence header dans l'état du décodeur.
 				bool Av1ResetDecoder() {
 					Av1DestroyDecoder();
@@ -344,7 +344,7 @@ namespace nkentseu {
 				// Parse un HEVCDecoderConfigurationRecord (mêmes octets pour la boîte `hvcC`
 				// ISOBMFF ET le `CodecPrivate` EBML V_MPEGH/ISO/HEVC) : lengthSizeMinusOne +
 				// tableaux de NAL (VPS/SPS/PPS) regroupés par type. On n'extrait QUE les
-				// structures SPS/PPS (le décodeur les prend en paramètre — pas besoin de
+				// structures SPS/PPS (le décodeur les prend en paramètre : pas besoin de
 				// reconstruire un Annex-B ; le VPS n'est pas consommé par le décodeur).
 				void ParseHvcCBytes(const uint8 *p, usize n) {
 					if (n < 23)
@@ -437,7 +437,7 @@ namespace nkentseu {
 				// Remplace `frames[]` (une entrée par ÉCHANTILLON MP4/MKV = access unit, NALU
 				// longueur-préfixées) par une entrée par NAL de SLICE VCL (la 1re de chaque
 				// échantillon), pointant DIRECTEMENT sur l'en-tête NAL dans `bytes` : le
-				// décodeur prend ce NAL tel quel (pas de reconstruction Annex-B nécessaire —
+				// décodeur prend ce NAL tel quel (pas de reconstruction Annex-B nécessaire
 				// il reçoit SPS/PPS en paramètre). Récupère aussi SPS/PPS en bande (hev1) si
 				// le hvcC ne les portait pas. Retourne false si aucune slice trouvée.
 				bool HevcSliceNalsFromSamples() {
@@ -596,7 +596,7 @@ namespace nkentseu {
 				}
 
 				// Parse un AVCDecoderConfigurationRecord (mêmes octets pour la boîte `avcC` ISOBMFF
-				// ET `CodecPrivate` EBML/Matroska V_MPEG4/ISO/AVC — seul le wrapper de boîte diffère,
+				// ET `CodecPrivate` EBML/Matroska V_MPEG4/ISO/AVC : seul le wrapper de boîte diffère,
 				// absent côté EBML) : extrait SPS/PPS (1er jeu seulement, comme l'original) +
 				// `nalLenSize`, et borne `h264ReorderMax` via `max_num_ref_frames` du SPS. Partagé par
 				// ParseMov (MP4/MOV) et ParseWebm (MKV/WebM).
@@ -646,7 +646,7 @@ namespace nkentseu {
 				// échantillon AVCC peut contenir plusieurs NAL (longueur-préfixées, `nalLenSize`
 				// octets) ; il est IDR si l'une d'elles a type=5. Scan une seule fois à l'ouverture
 				// (pas de décodage, juste les en-têtes NAL). Partagé par ParseMov/ParseWebm (AVCC,
-				// longueur-préfixé) ET ParseTs (Annex-B, start codes — `backend` DOIT être posé
+				// longueur-préfixé) ET ParseTs (Annex-B, start codes : `backend` DOIT être posé
 				// AVANT cet appel pour ces deux conventions, contrairement à `nalLenSize`).
 				void ScanH264Keyframes() {
 					h264Keyframe.Resize(frames.Size());
@@ -794,7 +794,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			// IVF (magie "DKIF") : conteneur brut minimal — VP8, VP9 et AV1 gérés.
+			// IVF (magie "DKIF") : conteneur brut minimal, VP8, VP9 et AV1 gérés.
 			if (mImpl->bytes.Size() >= 32 && d[0] == 'D' && d[1] == 'K' && d[2] == 'I' && d[3] == 'F') {
 				if (mImpl->ParseIvf()) {
 					mImpl->backend = NkBackend::NK_Backend_IVF;
@@ -874,12 +874,12 @@ namespace nkentseu {
 						for (uint64 k = 1; k < m->h264ReorderKey.Size(); ++k)
 							if (m->h264ReorderKey[k] < m->h264ReorderKey[best])
 								best = k;
-						// PERF : DEPLACE (traits::NkMove) au lieu de COPIER — `out` et chaque élément
+						// PERF : DEPLACE (traits::NkMove) au lieu de COPIER, `out` et chaque élément
 						// décalé pendant la compaction embarquent le buffer RGBA COMPLET de l'image
 						// (~1 Mo à 720x360) ; une copie par assignation ici (au lieu d'un move) refaisait
 						// jusqu'à ~4-5 copies de 1 Mo PAR IMAGE SORTIE (trouvé par échantillonnage gdb :
 						// 6/8 relevés de pile du thread principal étaient dans NkVector<uint8>::operator=
-						// appelé DIRECTEMENT depuis ReadFrame — même famille de bug que le DPB de
+						// appelé DIRECTEMENT depuis ReadFrame : même famille de bug que le DPB de
 						// NkH264Decoder, ici sur le buffer de réordonnancement POC).
 						out = traits::NkMove(m->h264Reorder[best]);
 						// Retirer l'élément `best` (compaction).
@@ -916,14 +916,14 @@ namespace nkentseu {
 			// ── Chemin HEVC : réordonnancement décodage→affichage par clé POC globale ──
 			// Les B (bi-prédiction) se décodent dans le désordre. On bufferise les images RGBA
 			// décodées et on sort la plus petite clé d'affichage dès qu'aucune image restant à
-			// décoder ne peut avoir une clé plus petite (min suffixe précalculé) — réordonnancement
+			// décoder ne peut avoir une clé plus petite (min suffixe précalculé) : réordonnancement
 			// EXACT, sans heuristique de profondeur B. `Decode` est appelé en ORDRE DÉCODAGE (donc
 			// le DPB HEVC évolue correctement, comme pour H264).
 			if (m->codec == NkCodec::NK_Codec_HEVC) {
 				const int32 count = m->info.frameCount;
 				// Récolte du décodage-anticipé lancé au retour précédent : le résultat
 				// est intégré EXACTEMENT comme l'aurait fait le décodage synchrone
-				// ci-dessous (mêmes données, même ordre) — le préfetch ne change que
+				// ci-dessous (mêmes données, même ordre) : le préfetch ne change que
 				// l'heure d'exécution, jamais la sortie.
 				if (m->hevcPrefetchPending) {
 					m->HevcPrefetchWait();
@@ -1012,7 +1012,7 @@ namespace nkentseu {
 			if (!IsOpen() || index < 0 || index >= mImpl->info.frameCount)
 				return false;
 			Impl *m = mImpl;
-			// ⚠️ H264 : `cursor` seul (ci-dessous) ne veut RIEN dire pour ce codec — le chemin de
+			// ⚠️ H264 : `cursor` seul (ci-dessous) ne veut RIEN dire pour ce codec, le chemin de
 			// lecture (ReadFrame) utilise un état de réordonnancement POC séparé qu'il faut
 			// repositionner explicitement, sinon SeekFrame est un no-op silencieux (bug trouvé et
 			// documenté 2026-07-21, voir ROADMAP).
@@ -1020,7 +1020,7 @@ namespace nkentseu {
 				// Approximation ordre-décodage ≈ ordre-affichage (exacte aux limites de GOP ; l'écart
 				// ailleurs = au plus `h264ReorderMax` B en attente, quelques images) : cherche la
 				// DERNIÈRE image clé (IDR) à un index de décodage <= `index`, repart de là, puis
-				// redécode en avant — coût normal pour tout lecteur H264 (distance au GOP précédent).
+				// redécode en avant : coût normal pour tout lecteur H264 (distance au GOP précédent).
 				int32 kf = 0;
 				for (int32 i = 0; i <= index && i < (int32)m->h264Keyframe.Size(); ++i)
 					if (m->h264Keyframe[(uint64)i])

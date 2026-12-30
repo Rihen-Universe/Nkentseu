@@ -20,9 +20,9 @@ namespace nkentseu {
 		namespace theora {
 
 			// --- Figure 2.8 : ordre zig-zag ------------------------------------------
-			// NAT_TO_ZZ[ci] : pour l'indice ci en ordre NATUREL (row-major, ci=r*8+c),
-			// donne la position correspondante en ordre ZIG-ZAG. Utilisé par la
-			// déquantification (§7.9.2) : DQC[ci] = COEFFS[NAT_TO_ZZ[ci]] * QMAT[ci].
+			/// @brief NAT_TO_ZZ[ci] : pour l'indice ci en ordre NATUREL (row-major, ci=r*8+c),
+			/// donne la position correspondante en ordre ZIG-ZAG. Utilisé par la
+			/// déquantification (§7.9.2) : DQC[ci] = COEFFS[NAT_TO_ZZ[ci]] * QMAT[ci].
 			static const uint8 kNatToZz[64] = {
 				0,	1,	5,	6,	14, 15, 27, 28, 2,	4,	7,	13, 16, 26, 29, 42, 3,	8,	12, 17, 25, 30,
 				41, 43, 9,	11, 18, 24, 31, 40, 44, 53, 10, 19, 23, 32, 39, 45, 52, 54, 20, 22, 33, 38,
@@ -30,24 +30,32 @@ namespace nkentseu {
 			};
 
 			// --- Figure 2.4 : courbe de Hilbert des blocs dans un super bloc ----------
-			// Pour l'index de Hilbert h (0..15), donne la position locale (lx,ly) dans
-			// le super bloc 4x4, ly=0 = bas. Dérivé du tableau de la figure 2.4.
+			/// @brief Pour l'index de Hilbert h (0..15), donne la position locale (lx,ly) dans
+			/// le super bloc 4x4, ly=0 = bas. Dérivé du tableau de la figure 2.4.
 			static const uint8 kHilbertLx[16] = {0, 1, 1, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 2, 2, 3};
+			/// @brief Ordonnée de chaque étape du parcours de Hilbert dans un super-bloc.
 			static const uint8 kHilbertLy[16] = {0, 0, 1, 1, 2, 3, 3, 2, 2, 3, 3, 2, 1, 1, 0, 0};
 
 			// --- Figure 2.6 : courbe de Hilbert des macroblocs dans un super bloc -----
-			// Ordre local (mlx,mly), mly=0 = bas : 0=(0,0),1=(0,1),2=(1,1),3=(1,0).
+			/// @brief Ordre local (mlx,mly), mly=0 = bas : 0=(0,0),1=(0,1),2=(1,1),3=(1,0).
 			static const uint8 kMbHilbertLx[4] = {0, 0, 1, 1};
+			/// @brief Ordonnée de chaque macrobloc dans le parcours de Hilbert d'un super-bloc.
 			static const uint8 kMbHilbertLy[4] = {0, 1, 1, 0};
 
 			// --- Table 7.65 : approximations 16 bits des cosinus/sinus ----------------
-			// Ci = cos(i*pi/16)*65536, Sj = sin(j*pi/16)*65536. Sj = C(8-j).
+			/// @brief Ci = cos(i*pi/16)*65536, Sj = sin(j*pi/16)*65536. Sj = C(8-j).
 			static const int32 kC1 = 64277;
+			/// @brief Constante de la transformée inverse en virgule fixe (rang 2).
 			static const int32 kC2 = 60547;
+			/// @brief Constante de la transformée inverse (rang 3).
 			static const int32 kC3 = 54491;
+			/// @brief Constante de la transformée inverse (rang 4).
 			static const int32 kC4 = 46341;
+			/// @brief Constante de la transformée inverse (rang 5).
 			static const int32 kC5 = 36410;
+			/// @brief Constante de la transformée inverse (rang 6).
 			static const int32 kC6 = 25080;
+			/// @brief Constante de la transformée inverse (rang 7).
 			static const int32 kC7 = 12785;
 
 			// --- Table 6.18 : valeurs minimales de quantification ---------------------
@@ -66,12 +74,12 @@ namespace nkentseu {
 			}
 
 			// --- Table 7.46 : indice de trame de référence par mode de codage ---------
-			// 0=INTER NOMV→Prev(1), 1=INTRA→None(0), 2=INTER MV→1, 3=MV LAST→1,
-			// 4=MV LAST2→1, 5=GOLDEN NOMV→Golden(2), 6=GOLDEN MV→2, 7=MV FOUR→1.
+			/// @brief 0=INTER NOMV→Prev(1), 1=INTRA→None(0), 2=INTER MV→1, 3=MV LAST→1,
+			/// 4=MV LAST2→1, 5=GOLDEN NOMV→Golden(2), 6=GOLDEN MV→2, 7=MV FOUR→1.
 			static const uint8 kModeRefFrame[8] = {1, 0, 1, 1, 1, 2, 2, 1};
 
-			// --- Table 7.19 : schémas de codage des modes de macrobloc (schémas 1..6) -
-			// kModeScheme[scheme-1][mi] = mode.
+			/// @brief --- Table 7.19 : schémas de codage des modes de macrobloc (schémas 1..6) -
+			/// kModeScheme[scheme-1][mi] = mode.
 			static const uint8 kModeScheme[6][8] = {
 				{3, 4, 2, 0, 1, 5, 6, 7}, // schéma 1
 				{3, 4, 0, 2, 1, 5, 6, 7}, // schéma 2
@@ -91,11 +99,11 @@ namespace nkentseu {
 			 *        bas et bas-droite, et le diviseur pdiv.
 			 */
 			struct NkDcWeights {
-					int32 w[4];
-					int32 pdiv;
+					int32 w[4]; ///< Les quatre poids de la prédiction du coefficient continu.
+					int32 pdiv; ///< Diviseur de la somme pondérée.
 			};
 
-			// Masque = P0 + 2*P1 + 4*P2 + 8*P3 (P0=L,P1=DL,P2=D,P3=DR).
+			/// @brief Masque = P0 + 2*P1 + 4*P2 + 8*P3 (P0=L,P1=DL,P2=D,P3=DR).
 			static const NkDcWeights kDcPredWeights[16] = {
 				{{0, 0, 0, 0}, 1},		// 0000 (inutilisé)
 				{{1, 0, 0, 0}, 1},		// 0001 L

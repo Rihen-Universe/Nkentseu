@@ -722,7 +722,7 @@ namespace nkentseu {
 					return r;
 			}
 
-			// Dimensions du target — pour OpenGL on utilise le default framebuffer
+			// Dimensions du target : pour OpenGL on utilise le default framebuffer
 			// du swapchain. Vulkan/DX12 utiliseront un FB dedie cree par le graph.
 			const uint32 swW = mDevice->GetSwapchainWidth();
 			const uint32 swH = mDevice->GetSwapchainHeight();
@@ -793,7 +793,7 @@ namespace nkentseu {
 				InsertBarriers(cmd, pass);
 
 				// Pas de RenderPass automatique pour les passes compute, ni pour
-				// les passes "callback-only" (sans attachments declares — utile
+				// les passes "callback-only" (sans attachments declares : utile
 				// quand le sous-systeme gere son propre FBO, ex : NkShadowSystem).
 				bool needsRP =
 					(pass.type != NkPassType::NK_PassType_Compute) && (!pass.colors.Empty() || pass.hasDepth);
@@ -820,7 +820,7 @@ namespace nkentseu {
 					// Sur OpenGL, le swapchain (FBO 0) ne peut PAS etre attache a
 					// un FBO custom. On ne cree donc un FBO custom que si AU MOINS
 					// une color est une texture transiente off-screen. Sinon FBO 0
-					// est utilise — qui a son propre depth, donc un depth transient
+					// est utilise : qui a son propre depth, donc un depth transient
 					// declare sur cette pass est ignore (cas Demo3D actuel sans HDR).
 					bool needsCustomFB = false;
 					for (auto &ca : pass.colors) {
@@ -1050,7 +1050,7 @@ namespace nkentseu {
 
 					// Vulkan : le viewport et scissor sont en VK_DYNAMIC_STATE_*,
 					// donc ils DOIVENT etre set apres BindGraphicsPipeline (sinon
-					// les draws produisent du undefined behavior — souvent rien
+					// les draws produisent du undefined behavior : souvent rien
 					// a l'ecran, parfois validation error VUID-vkCmdDraw-...). On
 					// les set ici en debut de pass : couvre tous les sous-systemes
 					// (Render3D/PostProcess/Render2D...) sans qu'ils aient a y
@@ -1093,7 +1093,7 @@ namespace nkentseu {
 					r.texture = NkTextureHandle{};
 				}
 			}
-			// Liberer le cache de FBO custom — ils referencaient les transients
+			// Liberer le cache de FBO custom : ils referencaient les transients
 			// qu'on vient de detruire, donc invalides desormais.
 			for (auto it = mFBCache.begin(); it != mFBCache.end(); ++it) {
 				if (it->Second.IsValid())

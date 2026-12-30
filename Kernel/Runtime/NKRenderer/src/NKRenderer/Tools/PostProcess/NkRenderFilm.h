@@ -38,11 +38,13 @@ namespace nkentseu {
 				int32 n = 1;		 ///< sous-images par image de sortie
 				int32 k = 0;		 ///< la sous-image qui va etre rendue (0 : la moyenne repart) ; le rendu l'avance
 				int32 faites = 0;	 ///< temoin (ecrit par le rendu) : sous-images dans la moyenne courante
-				/// LA LENTILLE (profondeur de champ) : rayon de l'ouverture et distance de mise au point, en metres ; 0
+				/// @brief LA LENTILLE (profondeur de champ) : rayon de l'ouverture et distance de mise au point, en
+				///        metres ; 0
 				/// : un stenope (rien ne change). NkRender3D deplace l'oeil de la sous-image `k` sur le disque (spirale
 				/// de Fibonacci, n points) et cisaille la projection pour que le plan a `miseAuPoint` reste net.
 				float32 aperture = 0.f, miseAuPoint = 0.f;
-				/// LE FLOU DE MOUVEMENT : la part de l'intervalle entre deux images ou l'obturateur est ouvert (0,5 :
+				/// @brief LE FLOU DE MOUVEMENT : la part de l'intervalle entre deux images ou l'obturateur est ouvert
+				///        (0,5 :
 				/// 180 degres) ; lu par l'application, qui pose la scene a l'instant de la sous-image `k`. 0 : aucun
 				/// flou.
 				float32 obturation = 0.f;

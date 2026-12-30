@@ -30,14 +30,14 @@ namespace nkentseu {
 			 * ; timeZoneMinutes est négatif à l'ouest. brut garde la date telle qu'écrite.
 			 */
 			struct NkPdfDate {
-					bool valid = false;
-					int32 year = 0, month = 1, day = 1;
-					int32 hour = 0, minute = 0, second = 0;
-					// Decalage par rapport a UTC, en minutes (negatif a l'ouest).
-					// `hasTimeZone` distingue « UTC+0 declare » de « rien de declare ».
+					bool valid = false; ///< Vrai si la date a été lue.
+					int32 year = 0, month = 1, day = 1; ///< Année, mois et jour.
+					int32 hour = 0, minute = 0, second = 0; ///< Heure, minute et seconde.
+					/// @brief Decalage par rapport a UTC, en minutes (negatif a l'ouest).
+					/// `hasTimeZone` distingue « UTC+0 declare » de « rien de declare ».
 					bool hasTimeZone = false;
-					int32 timeZoneMinutes = 0;
-					NkString raw; // tel qu'ecrit dans le document
+					int32 timeZoneMinutes = 0; ///< Décalage du fuseau, en minutes.
+					NkString raw; ///< tel qu'ecrit dans le document
 			};
 
 			/**
@@ -48,20 +48,28 @@ namespace nkentseu {
 			 *       deviner.
 			 */
 			struct NkPdfDocInfo {
-					bool aInfo = false; // le trailer portait un /Info exploitable
+					bool aInfo = false; ///< le trailer portait un /Info exploitable
 
+					/// @brief Titre du document.
 					NkString title;	   // /Title
+					/// @brief Auteur.
 					NkString author;   // /Author
+					/// @brief Sujet.
 					NkString subject;  // /Subject
+					/// @brief Mots-clés.
 					NkString keywords; // /Keywords
+					/// @brief Application d'origine.
 					NkString creator;  // /Creator   (l'application d'origine)
+					/// @brief Convertisseur PDF.
 					NkString producer; // /Producer  (le convertisseur PDF)
 
+					/// @brief Date de création.
 					NkPdfDate creation;		// /CreationDate
+					/// @brief Date de modification.
 					NkPdfDate modification; // /ModDate
 
-					// /Lang du CATALOGUE (pas de /Info) : « fr », « en-US »...
-					// Utile pour classer un fonds multilingue sans deviner.
+					/// @brief /Lang du CATALOGUE (pas de /Info) : « fr », « en-US »...
+					/// Utile pour classer un fonds multilingue sans deviner.
 					NkString language;
 			};
 

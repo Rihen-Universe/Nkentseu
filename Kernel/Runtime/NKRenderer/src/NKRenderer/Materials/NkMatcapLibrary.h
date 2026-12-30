@@ -46,32 +46,33 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief La liste des matcaps fournies et la disposition de leur atlas.
 		class NkMatcapLibrary {
 			public:
-				static const int32 kCount = 34;	 // 30 facon Blender + 4 HISTORIQUES (voir .cpp)
-				static const uint32 kTile = 128; // cote d'une tuile, en pixels
-				static const uint32 kPad = 4;	 // marge anti-bavure, en pixels
-				static const uint32 kCols = 6;	 // colonnes de l'atlas
-				static const uint32 kRows = 6;	 // lignes de l'atlas (kCols*kRows >= kCount)
-				static const uint32 kAtlasW = kCols * kTile;
-				static const uint32 kAtlasH = kRows * kTile;
+				static const int32 kCount = 34;	 ///< 30 facon Blender + 4 HISTORIQUES (voir .cpp)
+				static const uint32 kTile = 128; ///< cote d'une tuile, en pixels
+				static const uint32 kPad = 4;	 ///< marge anti-bavure, en pixels
+				static const uint32 kCols = 6;	 ///< colonnes de l'atlas
+				static const uint32 kRows = 6;	 ///< lignes de l'atlas (kCols*kRows >= kCount)
+				static const uint32 kAtlasW = kCols * kTile; ///< Largeur de l'atlas, en pixels.
+				static const uint32 kAtlasH = kRows * kTile; ///< Hauteur de l'atlas, en pixels.
 
-				// Nom stable de la matcap (affiche dans l'UI, utilisable en cle de config).
-				// Renvoie "" si id hors bornes.
+				/// @brief Nom stable de la matcap (affiche dans l'UI, utilisable en cle de config).
+				/// Renvoie "" si id hors bornes.
 				static const char *Name(int32 id);
 
-				// Ecrit une boule matcap RGBA8 de size x size dans dst (size*size*4 octets).
-				// Le disque occupe tout le carre ; utile pour les vignettes d'interface.
+				/// @brief Ecrit une boule matcap RGBA8 de size x size dans dst (size*size*4 octets).
+				/// Le disque occupe tout le carre ; utile pour les vignettes d'interface.
 				static void GenerateBall(int32 id, uint32 size, uint8 *dst);
 
-				// Ecrit l'atlas complet RGBA8 : kAtlasW x kAtlasH x 4 octets dans dst.
-				// Les tuiles au-dela de kCount sont laissees en fond neutre.
+				/// @brief Ecrit l'atlas complet RGBA8 : kAtlasW x kAtlasH x 4 octets dans dst.
+				/// Les tuiles au-dela de kCount sont laissees en fond neutre.
 				static void GenerateAtlas(uint8 *dst);
 
-				// Transformation d'echantillonnage de la matcap id dans l'atlas :
-				//   uvAtlas = offset + ballUV01 * scale
-				// ou ballUV01 = clamp(normalVue.xy * 0.5 + 0.5, 0, 1).
-				// offset/scale pointent l'INTERIEUR de la tuile (marge exclue).
+				/// @brief Transformation d'echantillonnage de la matcap id dans l'atlas :
+				///   uvAtlas = offset + ballUV01 * scale
+				/// ou ballUV01 = clamp(normalVue.xy * 0.5 + 0.5, 0, 1).
+				/// offset/scale pointent l'INTERIEUR de la tuile (marge exclue).
 				static void TileTransform(int32 id, float32 *outOffsetXY, float32 *outScaleXY);
 
 			private:

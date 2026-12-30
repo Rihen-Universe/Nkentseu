@@ -213,7 +213,7 @@ namespace nkentseu {
 				}
 
 				// Tri par insertion : quelques dizaines de blocs par page, et il est
-				// STABLE — deux blocs de meme rang gardent leur ordre d'apparition,
+				// STABLE : deux blocs de meme rang gardent leur ordre d'apparition,
 				// ce qui laisse le texte hors structure dans son ordre visuel.
 				for (nk_size i = 1; i < blocks.Size(); ++i) {
 					const int32 rKey = ranks[i];

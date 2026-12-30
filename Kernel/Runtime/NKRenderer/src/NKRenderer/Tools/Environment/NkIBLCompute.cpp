@@ -3,7 +3,7 @@
  * @brief Phase N v1 : convolutions IBL sur GPU (compute).
  * @details Les deux kernels NkSL répliquent EXACTEMENT les boucles CPU de
  *          NkEnvironmentSystem.cpp (CubemapFaceUVToDir, SampleEquirect nearest,
- *          BuildTBN, Hammersley, ImportanceSampleGGX, Reinhard, packing RGBA8) —
+ *          BuildTBN, Hammersley, ImportanceSampleGGX, Reinhard, packing RGBA8)
  *          même sortie au bit de quantification près (trig float GPU vs CPU).
  *
  *          Chemin de compilation copié de NkTensorGpu (prouvé VK/GL/DX11/DX12) :

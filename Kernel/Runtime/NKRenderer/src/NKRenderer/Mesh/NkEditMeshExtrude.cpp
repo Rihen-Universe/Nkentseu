@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -24,7 +24,7 @@ namespace nkentseu {
 		// `LinkTwins` global fait trois choses en O(MAILLAGE) : l'identite soudee,
 		// la remise a zero de TOUTES les jumelles, puis un appariement par table sur
 		// TOUTES les demi-aretes. La sonde de phases lui attribue 46 % du cout d'une
-		// extrusion en place — de loin le premier poste.
+		// extrusion en place : de loin le premier poste.
 		// 🔴 RE-MESURE DU 2026-08-29 : CE 46 % NE TIENT PLUS, ET IL A VOYAGE.
 		// Sonde `NkEmIpPhases`, grille 128x128, 7 executions : sur l'extrusion EN
 		// PLACE, `LinkTwins` fait 25,7 % en selection globale et 11,2 % en locale --
@@ -39,20 +39,20 @@ namespace nkentseu {
 		//
 		// ⚠ MAIS L'APPARIEMENT GLOBAL EST UN « PREMIER ARRIVE » SUR TOUT LE MAILLAGE,
 		// et cela ne se localise PAS en general. Des que deux demi-aretes portent la
-		// meme cle orientee — ce qui arrive exactement quand des sommets se
-		// superposent — le resultat depend de l'ordre de parcours de la TOTALITE des
+		// meme cle orientee : ce qui arrive exactement quand des sommets se
+		// superposent : le resultat depend de l'ordre de parcours de la TOTALITE des
 		// demi-aretes. C'est le cas `offset = 0`, ou la nappe extrudee retombe sur
 		// l'originale. Le reproduire localement demanderait de refaire le parcours
 		// global, c'est-a-dire de ne rien localiser.
 		//
 		// On ne triche donc pas : on DETECTE cette ambiguite et on retombe sur le
-		// chemin global. La condition est locale et exacte — un sommet duplique dont
+		// chemin global. La condition est locale et exacte : un sommet duplique dont
 		// l'identite soudee n'est pas lui-meme s'est pose sur un sommet existant.
 		//
 		// QUAND ELLE S'APPLIQUE, POURQUOI ELLE SUFFIT
 		// L'ensemble a re-apparier se FERME en un pas : les demi-aretes du capuchon
 		// (leur sommet d'origine a change), celles des parois (elles sont neuves), et
-		// les ANCIENNES jumelles des premieres — car une demi-arete restee dehors qui
+		// les ANCIENNES jumelles des premieres : car une demi-arete restee dehors qui
 		// pointait vers un capuchon pointe maintenant dans le vide. Rien d'autre ne
 		// peut avoir besoin de changer : si une demi-arete hors de cet ensemble
 		// devait s'apparier a une demi-arete de l'ensemble, sa jumelle d'avant etait
@@ -167,17 +167,17 @@ namespace nkentseu {
 		// Le harnais compare V, F, E, bord, non-manifold, aire et centre. E et le
 		// non-manifold sont recalcules PAR LE HARNAIS depuis la liste de faces et les
 		// POSITIONS (soudure positionnelle), jamais depuis le cablage interne. Il
-		// suffit donc de produire les MEMES faces sur les MEMES positions — mais il le
+		// suffit donc de produire les MEMES faces sur les MEMES positions : mais il le
 		// faut exactement, y compris dans les cas degeneres :
 		//   `offset = 0` fait retomber la nappe extrudee SUR l'originale. La soudure
 		//   fusionne alors les deux, et le cube rend `E=20 nonmanif=20`, la grille
 		//   `nonmanif=16`. Une implantation « propre » qui refuserait la degenerescence
-		//   donnerait un maillage plus sain — et une reference differente, sans qu'aucun
+		//   donnerait un maillage plus sain : et une reference differente, sans qu'aucun
 		//   defaut n'existe. On ACCEPTE la degenerescence, comme le chemin actuel.
 		//
 		// L'ORDRE DE DUPLICATION EST UN CONTRAT. Les sommets dupliques sont ajoutes a
 		// la fin, dans l'ordre « faces selectionnees par indice croissant, puis coins
-		// dans l'ordre du cycle de face » — exactement celui du chemin actuel. Un autre
+		// dans l'ordre du cycle de face » : exactement celui du chemin actuel. Un autre
 		// ordre donnerait les memes formes avec d'autres numeros ; rien ne tomberait
 		// aujourd'hui, et le premier temoin qui regarde un indice tomberait demain.
 		bool NkEditMesh::ExtrudeSelectedFacesInPlace(const NkExtrudeParams &p, uint32 *outTwinsLocaux) {
@@ -310,10 +310,10 @@ namespace nkentseu {
 			// TROISIEME FOIS DE LA NUIT. `PushBack` sur un tableau plein RELOGE tout :
 			// 66 049 sommets, 262 144 demi-aretes, 131 072 faces. Un seul relogement
 			// coute plus que l'operation entiere, et il est en O(MAILLAGE) alors que
-			// l'extrusion est en O(REGION) — c'est-a-dire qu'il annule exactement ce
+			// l'extrusion est en O(REGION) : c'est-a-dire qu'il annule exactement ce
 			// que le chantier cherche a obtenir.
 			// MESURE (sonde de phases, unites de temoin) : « capuchon et parois »
-			// pesait 1,496 sur 6,464 — 23 % d'une operation qui, elle, ne touche que
+			// pesait 1,496 sur 6,464 : 23 % d'une operation qui, elle, ne touche que
 			// 3 faces.
 			// Les bornes sont SUPERIEURES et exactes : au plus un sommet copie et une
 			// paroi par coin selectionne. Sur-reserver un peu ne coute qu'une fois ;
@@ -334,7 +334,7 @@ namespace nkentseu {
 				// MEME REPLI DE TANGENTE QUE ToPolygons : une tangente degeneree y est
 				// remplacee par une orthogonale construite depuis la normale. Ne pas le
 				// faire ici laisserait aux copies une tangente que l'ancien chemin
-				// n'aurait jamais produite — invisible sur la topologie, visible au rendu.
+				// n'aurait jamais produite : invisible sur la topologie, visible au rendu.
 				nvv.tangent = (verts[vi].tangent.Dot(verts[vi].tangent) > 1e-12f) ? verts[vi].tangent
 																				  : NkEmOrthoTangent(verts[vi].normal);
 				nvv.hedge = NK_EM_INVALID;
@@ -359,7 +359,7 @@ namespace nkentseu {
 			// -- 6. LE CAPUCHON : la face selectionnee MONTE ----------------------
 			// Elle garde son identite, son materiau et son ombrage ; seules ses
 			// demi-aretes changent de sommet d'origine. C'est tout ce que « en place »
-			// veut dire — et c'est ce que l'aller-retour obtenait en reconstruisant
+			// veut dire : et c'est ce que l'aller-retour obtenait en reconstruisant
 			// l'integralite du maillage.
 			for (uint32 s = 0; s < (uint32)selFaces.Size(); ++s) {
 				const NkEmId f = selFaces[s];
@@ -419,7 +419,7 @@ namespace nkentseu {
 			// Ils sont en O(maillage), donc l'operation ne l'est pas encore ; ce qui a
 			// disparu, c'est l'aller-retour par la soupe de polygones et la
 			// reconstruction integrale des sommets et des demi-aretes. Les localiser
-			// est la phase suivante — separee, pour qu'une divergence sache dire
+			// est la phase suivante : separee, pour qu'une divergence sache dire
 			// laquelle des deux l'a causee.
 			// ⚠ LA COMPACTION D'ABORD, ET ELLE REMAPPE `touchees`.
 			// Premiere version : j'avais deplace `CompactDead` APRES l'appariement,
@@ -486,13 +486,13 @@ namespace nkentseu {
 		bool NkEditMesh::ExtrudeSelectedFaces(const NkExtrudeParams &p) {
 			// ⚠ LE BRANCHEMENT VERS `ExtrudeSelectedFacesInPlace` A ETE RETIRE, ET
 			// C'EST UNE DECISION QUI REPOSE SUR UNE MESURE, PAS SUR UN DOUTE.
-			// La version en place est JUSTE — le harnais l'atteste ligne a ligne
-			// (famille `enplace/`) — mais elle est aujourd'hui PLUS LENTE sur une
+			// La version en place est JUSTE : le harnais l'atteste ligne a ligne
+			// (famille `enplace/`) : mais elle est aujourd'hui PLUS LENTE sur une
 			// edition locale : x1,16 a x1,40, mesure en normalisant par un temoin du
 			// meme lancement. Elle ne gagne (x1,25) que lorsque la region couvre tout
 			// le maillage.
 			// La raison est entierement connue : quatre passes de remise en etat
-			// heritees du chemin par la soupe de polygones restent en O(MAILLAGE) —
+			// heritees du chemin par la soupe de polygones restent en O(MAILLAGE)
 			// reconstruction globale de `Vert::hedge`, `CompactDead`, `LinkTwins`,
 			// `RecomputeNormals`. Sonde a 65 536 faces : les desactiver toutes fait
 			// tomber l'operation de 35,9 a 13,9 ms, et les 13,9 restants sont la
@@ -798,7 +798,7 @@ namespace nkentseu {
 		// EXTRUDE SOMMETS (mode VERTEX) : chaque sommet sélectionné est DUPLIQUÉ et relié à
 		// son original par une ARÊTE FIL (« face » à 2 sommets : pas de surface, mais une
 		// vraie arête de la topologie, affichée dans la cage et éditable). La sélection passe
-		// sur les NOUVEAUX sommets — à offset 0 ils sont confondus avec les originaux, comme
+		// sur les NOUVEAUX sommets : à offset 0 ils sont confondus avec les originaux, comme
 		// dans Blender : c'est l'utilisateur qui les déplace ensuite.
 		bool NkEditMesh::ExtrudeSelectedVertices(const NkExtrudeParams &p) {
 			NkVector<NkVertex3D> pv;
@@ -863,7 +863,7 @@ namespace nkentseu {
 			NkVector<NkVertex3D> pv;
 			NkVector<uint32> fs, fv;
 			// ATTRIBUTS PAR FACE : les faces EXISTANTES gardent les leurs. Sans ce
-			// `&fa`, cette operation les remettait toutes a zero — une extrusion
+			// `&fa`, cette operation les remettait toutes a zero : une extrusion
 			// d'arete repeignait le maillage entier en slot 0 et le rendait FLAT.
 			NkVector<NkEditMesh::FaceAttrib> fa;
 			ToPolygons(pv, fs, fv, &fa);
@@ -926,7 +926,7 @@ namespace nkentseu {
 				fv.PushBack(na);
 				fs.PushBack((uint32)fv.Size());
 				// LE QUAD CREE N'A PAS DE MERE : il herite de ses VOISINES, celles qui
-				// touchent l'arete (a,b). Poids = longueur de contour partage — ici la
+				// touchent l'arete (a,b). Poids = longueur de contour partage : ici la
 				// meme pour les deux, puisque c'est le MEME segment. L'egalite tranche
 				// donc toujours, par l'indice le plus bas ; on passe quand meme par la
 				// regle commune plutot que d'ecrire « prends le plus petit index », qui

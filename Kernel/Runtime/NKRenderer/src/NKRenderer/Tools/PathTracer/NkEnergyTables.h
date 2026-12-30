@@ -17,6 +17,8 @@
 
 namespace nkentseu {
 	namespace renderer {
+		/// @brief Table précalculée d'énergie directionnelle (16 x 16), pour compenser la perte par diffusion multiple.
+		/// @note À vérifier : l'ordre des axes (angle et rugosité).
 		inline constexpr float32 kNkEnergyE[256] = {
 			0.9897f, 0.9993f, 0.9997f, 0.9999f, 1.0000f, 1.0000f, 1.0000f, 1.0000f, 1.0000f, 1.0000f, 1.0000f, 1.0000f,
 			1.0000f, 1.0000f, 1.0000f, 1.0000f, 0.8931f, 0.9839f, 0.9948f, 0.9974f, 0.9984f, 0.9989f, 0.9993f, 0.9994f,
@@ -40,6 +42,7 @@ namespace nkentseu {
 			0.5345f, 0.5126f, 0.4929f, 0.4749f, 0.4585f, 0.4435f, 0.4298f, 0.4172f, 0.4056f, 0.3948f, 0.3849f, 0.3757f,
 			0.6019f, 0.5655f, 0.5334f, 0.5047f, 0.4790f, 0.4557f, 0.4347f, 0.4154f, 0.3978f, 0.3817f, 0.3668f, 0.3530f,
 			0.3402f, 0.3283f, 0.3172f, 0.3069f};
+		/// @brief Seconde table précalculée (16 x 16), terme complémentaire de la précédente.
 		inline constexpr float32 kNkEnergyB[256] = {
 			0.8901f, 0.6396f, 0.4422f, 0.2964f, 0.1918f, 0.1193f, 0.0705f, 0.0391f, 0.0201f, 0.0093f, 0.0038f, 0.0012f,
 			0.0003f, 0.0000f, 0.0000f, 0.0000f, 0.7375f, 0.6133f, 0.4338f, 0.2932f, 0.1907f, 0.1191f, 0.0706f, 0.0393f,
@@ -63,12 +66,16 @@ namespace nkentseu {
 			0.0088f, 0.0067f, 0.0050f, 0.0037f, 0.0027f, 0.0019f, 0.0013f, 0.0008f, 0.0005f, 0.0003f, 0.0001f, 0.0000f,
 			0.0183f, 0.0143f, 0.0111f, 0.0086f, 0.0066f, 0.0050f, 0.0037f, 0.0027f, 0.0020f, 0.0014f, 0.0010f, 0.0006f,
 			0.0004f, 0.0002f, 0.0001f, 0.0000f};
+		/// @brief Moyenne hémisphérique de la table d'énergie, par pas de rugosité.
 		inline constexpr float32 kNkEnergyEavg[16] = {1.0000f, 0.9992f, 0.9961f, 0.9887f, 0.9752f, 0.9539f,
 													  0.9237f, 0.8841f, 0.8353f, 0.7782f, 0.7145f, 0.6464f,
 													  0.5762f, 0.5064f, 0.4394f, 0.3766f};
+		/// @brief Moyenne hémisphérique de la seconde table, par pas de rugosité.
 		inline constexpr float32 kNkEnergyBavg[16] = {0.0475f, 0.0467f, 0.0443f, 0.0402f, 0.0349f, 0.0291f,
 													  0.0235f, 0.0185f, 0.0144f, 0.0110f, 0.0083f, 0.0063f,
 													  0.0047f, 0.0035f, 0.0026f, 0.0020f};
+		/// @brief Table précalculée (8 x 16) du lobe complémentaire.
+		/// @note À vérifier : la signification de ses axes.
 		inline constexpr float32 kNkEnergyL[128] = {
 			1.0000f, 0.9044f, 0.6520f, 0.4757f, 0.3470f, 0.2514f, 0.1796f, 0.1258f, 0.0861f, 0.0570f, 0.0362f, 0.0216f,
 			0.0119f, 0.0058f, 0.0022f, 0.0004f, 0.8989f, 0.7031f, 0.5751f, 0.4772f, 0.3980f, 0.3323f, 0.2765f, 0.2286f,

@@ -41,52 +41,60 @@ namespace nkentseu {
 		class NkMaterialSystem;
 		class NkMaterialInstance;
 
+		/// @brief Le style de rendu d'un matériau.
 		enum class NkRenderStyle : uint8 {
-			NK_RenderStyle_Realiste = 0,
-			NK_RenderStyle_Cartoon = 1,
-			NK_RenderStyle_Rihen = 2,
+			NK_RenderStyle_Realiste = 0, ///< Rendu réaliste.
+			NK_RenderStyle_Cartoon = 1, ///< Rendu dessin animé.
+			NK_RenderStyle_Rihen = 2, ///< Style Rihen.
 		};
 
+		/// @brief Les matières toutes faites.
 		enum class NkProcMaterial : uint8 {
-			NK_ProcMaterial_Plastic = 0,
-			NK_ProcMaterial_Metal = 1,
-			NK_ProcMaterial_Skin = 2,
-			NK_ProcMaterial_Fabric = 3,
+			NK_ProcMaterial_Plastic = 0, ///< Plastique.
+			NK_ProcMaterial_Metal = 1, ///< Métal.
+			NK_ProcMaterial_Skin = 2, ///< Peau.
+			NK_ProcMaterial_Fabric = 3, ///< Tissu.
 		};
 
 		// Ce que l'appelant décrit : la matière et sa couleur. La rugosité < 0
 		// prend celle de la matière (plastique 0,45 ; métal 0,3 ; peau 0,5 ;
 		// tissu 0,75).
+		/// @brief La demande d'un matériau stylé : matière, couleur et rugosité.
 		struct NkStyledMaterialDesc {
-				NkProcMaterial matiere = NkProcMaterial::NK_ProcMaterial_Plastic;
-				NkVec3f color = {0.8f, 0.8f, 0.8f};
-				float32 rugosite = -1.f;
+				NkProcMaterial matiere = NkProcMaterial::NK_ProcMaterial_Plastic; ///< La matière.
+				NkVec3f color = {0.8f, 0.8f, 0.8f}; ///< La couleur.
+				float32 rugosite = -1.f; ///< Rugosité (-1 : celle de la matière).
 		};
 
-		// Ce que le style rend : l'instance de matériau ET les paramètres
-		// d'OBJET que le nuanceur lit dans le bloc objet (rugosité, métal,
-		// diffusion : NkDrawCall3D, pas l'instance -- cf. NkRender3D, bloc objet
-		// statique). ApplyTo pose les deux sur un appel de dessin.
+		/// @brief Ce que le style rend : l'instance de matériau ET les paramètres
+		/// d'OBJET que le nuanceur lit dans le bloc objet (rugosité, métal,
+		/// diffusion : NkDrawCall3D, pas l'instance -- cf. NkRender3D, bloc objet
+		/// statique). ApplyTo pose les deux sur un appel de dessin.
 		struct NkStyledMaterial {
-				NkMaterialInstance *instance = nullptr;
-				NkVec3f tint = {1.f, 1.f, 1.f};
-				float32 metallic = 0.f;
-				float32 roughness = 0.5f;
-				float32 subsurface = 0.f;
-				NkVec3f subsurfaceColor = {1.f, 1.f, 1.f};
+				NkMaterialInstance *instance = nullptr; ///< L'instance de matériau.
+				NkVec3f tint = {1.f, 1.f, 1.f}; ///< Teinte appliquée.
+				float32 metallic = 0.f; ///< Métallicité.
+				float32 roughness = 0.5f; ///< Rugosité.
+				float32 subsurface = 0.f; ///< Force de la diffusion sous la surface.
+				NkVec3f subsurfaceColor = {1.f, 1.f, 1.f}; ///< Couleur de la diffusion sous la surface.
 
+				/// @brief Applique le matériau à une commande de dessin.
+				/// @param dc La commande à remplir.
 				void ApplyTo(NkDrawCall3D &dc) const;
 		};
 
+		/// @brief Le nom d'un style.
+		/// @param s Le style.
+		/// @return Le nom affichable.
 		const char *NkRenderStyleName(NkRenderStyle s);
 
-		// Réglages d'image du style. Les champs lus à chaque image (saturation)
-		// valent aussi à chaud (NkPostProcessStack::GetConfig()) ; bloom et SSAO
-		// ne valent qu'à l'initialisation.
+		/// @brief Réglages d'image du style. Les champs lus à chaque image (saturation)
+		/// valent aussi à chaud (NkPostProcessStack::GetConfig()) ; bloom et SSAO
+		/// ne valent qu'à l'initialisation.
 		void NkApplyRenderStyle(NkPostConfig &pp, NkRenderStyle s);
 
-		// Crée l'instance de matériau du style pour cette matière. nullptr si
-		// le système de matériaux est absent.
+		/// @brief Crée l'instance de matériau du style pour cette matière. nullptr si
+		/// le système de matériaux est absent.
 		NkStyledMaterial NkCreateStyledMaterial(NkMaterialSystem *mats, NkRenderStyle s, const NkStyledMaterialDesc &d);
 
 	} // namespace renderer

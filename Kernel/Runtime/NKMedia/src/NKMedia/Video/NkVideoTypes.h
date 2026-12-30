@@ -23,9 +23,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		enum class NkVideoInputFormat {
-			NK_VideoInputFormat_RGB24,	// 3 octets/pixel R,G,B, haut-en-bas
-			NK_VideoInputFormat_RGBA32, // 4 octets/pixel R,G,B,A, haut-en-bas
-			NK_VideoInputFormat_BGR24,	// 3 octets/pixel B,G,R, haut-en-bas
+			NK_VideoInputFormat_RGB24,	///< 3 octets/pixel R,G,B, haut-en-bas
+			NK_VideoInputFormat_RGBA32, ///< 4 octets/pixel R,G,B,A, haut-en-bas
+			NK_VideoInputFormat_BGR24,	///< 3 octets/pixel B,G,R, haut-en-bas
 		};
 
 	} // namespace media

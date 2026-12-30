@@ -6,10 +6,10 @@
  *
  *          Accumule les "dabs" (tampons) le long d'un trace et maintient le DIRTY RECT :
  *          l'union des tuiles touchees depuis le dernier dispatch. C'est ce rectangle,
- *          borne par l'ecran, qui sera dispatche en compute — d'ou le cout constant en
+ *          borne par l'ecran, qui sera dispatche en compute : d'ou le cout constant en
  *          resolution (et non en nombre de polys). C'est l'idee centrale "ZBrush-like".
  *
- *          ⚠️ SQUELETTE — interpolation/espacement des dabs et calcul du dirty rect
+ *          ⚠️ SQUELETTE : interpolation/espacement des dabs et calcul du dirty rect
  *             a implementer.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -30,42 +30,50 @@ namespace nkentseu {
 
 		using namespace math;
 
+		/// @brief Un tracé de sculpture : les échantillons du stylet deviennent des touches à envoyer au calcul.
 		class NkSculptStroke {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkSculptStroke() noexcept = default;
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				~NkSculptStroke() noexcept = default;
 
-				// Demarre un trace avec la brosse courante.
+				/// @brief Demarre un trace avec la brosse courante.
 				void Begin(const NkPixolBrush &brush) noexcept;
 
-				// Ajoute un echantillon (position souris/stylet). Interpole et
-				// genere les dabs espaces de brush.dabSpacing * radius.
+				/// @brief Ajoute un echantillon (position souris/stylet). Interpole et
+				/// genere les dabs espaces de brush.dabSpacing * radius.
 				void AddSample(const NkVec2f &screenPos, float32 pressure) noexcept;
 
-				// Termine le trace courant.
+				/// @brief Termine le trace courant.
 				void End() noexcept;
 
+				/// @brief Dit si un tracé est en cours.
+				/// @return Vrai entre le début et la fin du tracé.
 				[[nodiscard]] bool IsActive() const noexcept {
 					return mActive;
 				}
 
-				// Dabs en attente de dispatch (consommes par le systeme chaque frame).
+				/// @brief Dabs en attente de dispatch (consommes par le systeme chaque frame).
 				[[nodiscard]] const NkVector<NkPixolDab> &PendingDabs() const noexcept {
 					return mPending;
 				}
 
-				// Rectangle de tuiles a dispatcher cette frame (working set borne).
+				/// @brief Rectangle de tuiles a dispatcher cette frame (working set borne).
 				[[nodiscard]] NkSculptRect DirtyRect() const noexcept {
 					return mDirty;
 				}
 
+				/// @brief La brosse du tracé.
+				/// @return La brosse donnée au début.
 				[[nodiscard]] const NkPixolBrush &Brush() const noexcept {
 					return mBrush;
 				}
 
-				// Appele par le systeme APRES avoir dispatche les dabs en attente.
+				/// @brief Appele par le systeme APRES avoir dispatche les dabs en attente.
 				void ClearPending() noexcept;
 
+				/// @brief Remet le tracé à zéro.
 				void Reset() noexcept;
 
 			private:

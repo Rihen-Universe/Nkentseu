@@ -41,24 +41,46 @@ namespace nkentseu {
 		 */
 		class NkParticleStoreGPU final : public NkIParticleStore {
 			public:
+				/// @brief Crée les tampons des particules.
+				/// @param device Le périphérique.
+				/// @param desc L'émetteur.
+				/// @return Faux en cas d'échec.
 				bool Init(NkIDevice *device, const NkEmitterDesc &desc) override;
+				/// @brief Libère les tampons.
+				/// @param device Le périphérique.
 				void Shutdown(NkIDevice *device) override;
+				/// @brief Ajoute des particules.
+				/// @param births Les naissances.
+				/// @param n Leur nombre.
 				void Spawn(const NkParticleBirth *births, uint32 n) override;
+				/// @brief Avance la simulation d'un pas.
+				/// @param cmd Le tampon de commandes.
+				/// @param desc L'émetteur.
+				/// @param dt Temps écoulé.
+				/// @param stats Reçoit les mesures.
 				void Step(NkICommandBuffer *cmd, const NkEmitterDesc &desc, float32 dt,
 						  NkParticleStepStats &stats) override;
 
+				/// @brief Le tampon des instances à dessiner.
+				/// @return Sa poignée.
 				NkBufferHandle InstanceBuffer() const override {
 					return mInstances;
 				}
 
+				/// @brief Le nombre d'instances à dessiner.
+				/// @return Le compte.
 				uint32 DrawCount() const override {
 					return mCapacity; // les mortes ont une taille 0
 				}
 
+				/// @brief Le nombre de particules vivantes.
+				/// @return Le compte.
 				uint32 AliveCount() const override {
 					return mAliveCount; // exact : le CPU tient l'horloge des vies
 				}
 
+				/// @brief Dit si ce magasin calcule sur la carte graphique.
+				/// @return Vrai.
 				bool IsGPU() const override {
 					return true;
 				}

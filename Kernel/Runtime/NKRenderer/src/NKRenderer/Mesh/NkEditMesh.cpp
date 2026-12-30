@@ -1,6 +1,6 @@
 /**
  * @file NkEditMesh.cpp
- * @brief NKRenderer — maillage éditable demi-arête (n-gon)
+ * @brief NKRenderer : maillage éditable demi-arête (n-gon)
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -26,7 +26,7 @@ namespace nkentseu {
 		// T - dot(T,N)*N  == VECTEUR NUL  -> normalize(0) = NaN -> TBN NaN -> N NaN.
 		// En mode d'affichage NORMAL (viewMode 2) la couleur vaut N*0.5+0.5, donc NaN,
 		// et le NaN se propage dans la chaîne de bloom (down/up) : il ressort en un
-		// gros RECTANGLE BLANC aligné écran qui masque l'objet — identique sur TOUS
+		// gros RECTANGLE BLANC aligné écran qui masque l'objet : identique sur TOUS
 		// les backends (c'est de l'arithmétique flottante, pas du RHI).
 		// On génère donc une tangente réellement perpendiculaire à la normale.
 		NkVec3f NkEmOrthoTangent(const NkVec3f &n) {
@@ -53,7 +53,7 @@ namespace nkentseu {
 				verts[i].uv = v[i].uv;
 				// Attributs TRANSPORTES tels quels : ils ne servent pas a l'edition
 				// topologique, mais sans eux l'aller-retour n'est pas une identite
-				// (le repere tangent serait reinvente a la sortie) — cf. struct Vert.
+				// (le repere tangent serait reinvente a la sortie) : cf. struct Vert.
 				verts[i].tangent = v[i].tangent;
 				verts[i].uv2 = v[i].uv2;
 				verts[i].color = v[i].color;
@@ -89,13 +89,13 @@ namespace nkentseu {
 				// parce que Face::smooth valait 0 pour toutes les faces reconstruites.
 				//
 				// Critere : une face est FLAT si ses coins portent la MEME normale dans la
-				// source — c'est la definition meme du plat (une normale par face, donc des
+				// source : c'est la definition meme du plat (une normale par face, donc des
 				// coins dedoubles). Des qu'ils different, la source portait des normales
 				// moyennees, donc SMOOTH.
 				//
 				// Seuil serre a 0.99999 (~0,26 degre) : plus laxiste, une surface lissee tres
-				// dense — dont les coins voisins ne different que de quelques dixiemes de
-				// degre — passerait pour plate. LIMITE ASSUMEE : au-dela de la densite ou
+				// dense : dont les coins voisins ne different que de quelques dixiemes de
+				// degre : passerait pour plate. LIMITE ASSUMEE : au-dela de la densite ou
 				// l'ecart tombe sous 0,26 degre la deduction bascule sur FLAT, mais a cette
 				// densite plat et lisse sont visuellement indiscernables.
 				{
@@ -104,7 +104,7 @@ namespace nkentseu {
 					fc.smooth = (na.Dot(nb) >= kFlatDot && nb.Dot(nc) >= kFlatDot && nc.Dot(na) >= kFlatDot) ? 0 : 1;
 				}
 				// MATERIAU PAR FACE : TRANSPORTE, jamais deduit. Contrairement a
-				// `smooth` juste au-dessus, aucune donnee geometrique ne le porte —
+				// `smooth` juste au-dessus, aucune donnee geometrique ne le porte
 				// s'il n'est pas fourni ici, il est perdu et toutes les faces
 				// retombent sur le slot 0 sans qu'aucune erreur ne se declenche.
 				if (triMaterial)
@@ -132,7 +132,7 @@ namespace nkentseu {
 			// RecomputeNormals() (ci-dessus, et de nouveau depuis Quadify) recalcule
 			// chaque normale de sommet comme la moyenne, ponderee par l'aire, des faces
 			// incidentes. C'est indispensable pour les FACES (Face::normal sert aux
-			// operations topologiques) et pour la geometrie CREEE par l'edition — mais
+			// operations topologiques) et pour la geometrie CREEE par l'edition : mais
 			// c'est FAUX pour une primitive dont les normales sont ANALYTIQUES : sur une
 			// sphere UV, la moyenne des facettes n'est pas la normale exacte de la sphere.
 			// Mesure : 1040 sommets sur 1089 changeaient au simple fait d'entrer en mode
@@ -174,7 +174,7 @@ namespace nkentseu {
 			if (start == NK_EM_INVALID)
 				return 0.f;
 			// NEWELL : somme des produits vectoriels le long du cycle. Vaut pour un
-			// n-gon quelconque, la ou 0.5*|AB x AC| ne vaut que pour un triangle —
+			// n-gon quelconque, la ou 0.5*|AB x AC| ne vaut que pour un triangle
 			// et une face fusionnee est justement un n-gon.
 			NkVec3f acc{0.f, 0.f, 0.f};
 			NkEmId h = start;
@@ -264,7 +264,7 @@ namespace nkentseu {
 		// que le materiau, donc par la MEME table de parente.
 		//
 		// ⚠ POURQUOI DEUX REGLES D'AGREGATION ET NON UNE. La table de parente est
-		// unique — c'est elle qui devait l'etre — mais les deux attributs n'ont pas
+		// unique : c'est elle qui devait l'etre, mais les deux attributs n'ont pas
 		// la meme nature : `smooth` est un BOOLEEN dont la reunion a un sens (« au
 		// moins un contributeur etait lisse »), un index de materiau n'en a pas
 		// (l'union de deux couleurs n'est pas une couleur). Appliquer la dominance
@@ -283,7 +283,7 @@ namespace nkentseu {
 		}
 
 		// Nombre de contributeurs dont le materiau N'EST PAS celui retenu. C'est la
-		// PERTE, et elle se compte — elle ne se suppose pas nulle.
+		// PERTE, et elle se compte : elle ne se suppose pas nulle.
 		uint32 EMMaterialLost(const uint16 *mats, uint32 n, uint16 kept) {
 			uint32 k = 0;
 			for (uint32 i = 0; i < n; ++i)
@@ -295,14 +295,14 @@ namespace nkentseu {
 		// ATTRIBUT D'UNE FACE CREEE (sans mere) : elle herite de ses faces VOISINES.
 		// `poids[i]` = longueur de contour que la face creee partage avec la voisine i.
 		// Accumule dans `outLost` le nombre de voisines dont le materiau n'a pas ete
-		// retenu — la perte, comptee et non supposee. Le compteur est ACCUMULATIF :
+		// retenu : la perte, comptee et non supposee. Le compteur est ACCUMULATIF :
 		// une operation cree plusieurs faces, et c'est leur total qui interesse.
 		NkEditMesh::FaceAttrib EMAttribFromNeighbours(const uint16 *mats, const uint8 *smooths,
 															  const uint8 *traits, const float32 *weights, uint32 n,
 															  uint32 *outLost) {
 			NkEditMesh::FaceAttrib a;
 			if (n == 0)
-				return a; // aucune voisine : slot 0 et FLAT, faute de mieux — et rien de perdu
+				return a; // aucune voisine : slot 0 et FLAT, faute de mieux, et rien de perdu
 			a.material = EMMaterialDominant(mats, weights, n);
 			a.smooth = EMSmoothMerged(smooths, n);
 			// Unanimite : en cas de doute le trait ne s'etend pas (voir EMUnanimousStroke).
@@ -346,7 +346,7 @@ namespace nkentseu {
 					continue; // triangles non adjacents
 				// AIRES MESUREES AVANT LA COUTURE : apres, f2 est morte (aire 0) et
 				// f1 porte deja le quad. Les lire trop tard ferait gagner f1 a tous
-				// les coups — c'est-a-dire une regle qui ne peut pas departager.
+				// les coups : c'est-a-dire une regle qui ne peut pas departager.
 				const float32 aires[2] = {FaceArea((NkEmId)f1), FaceArea((NkEmId)f2)};
 				const uint16 mats[2] = {faces[f1].material, faces[f2].material};
 				const NkEmId tw = hedges[h].twin;
@@ -369,7 +369,7 @@ namespace nkentseu {
 					faces[f1].smooth = EMSmoothMerged(sm, 2u);
 				}
 				// MATERIAU : contributeur dominant par l'aire, egalite tranchee par
-				// l'indice le plus bas. Un materiau ne se re-derive pas — contrairement
+				// l'indice le plus bas. Un materiau ne se re-derive pas : contrairement
 				// a `smooth` juste au-dessus, qu'un OU suffit a conserver parce qu'il
 				// n'a que deux etats. Ici, ne rien faire equivaudrait a « f1 gagne
 				// toujours », c'est-a-dire a laisser l'ORDRE DE PARCOURS decider.
@@ -503,7 +503,7 @@ namespace nkentseu {
 			} while (h != start && h != NK_EM_INVALID);
 		}
 
-		// CONVENTION DE WINDING — le moteur rend en FRONT = HORAIRE (cf. primitives
+		// CONVENTION DE WINDING : le moteur rend en FRONT = HORAIRE (cf. primitives
 		// NkMeshSystem : le cube déclare n[4]={0,1,0} pour la face du dessus dont la
 		// boucle {3,7,6,2} donne (p1-p0)x(p2-p0) = -Y). Le produit vectoriel « CCW »
 		// standard sort donc des normales INVERSÉES : on prend l'opposé (p2-p0)x(p1-p0).
@@ -575,7 +575,7 @@ namespace nkentseu {
 				if (faces[f].smooth)
 					anySmooth = true;
 			}
-			// 2) Accumulation FLAT (par index de sommet) — chemin historique, aucun coût
+			// 2) Accumulation FLAT (par index de sommet) : chemin historique, aucun coût
 			//    supplémentaire tant qu'aucune face n'est lissée.
 			NkVector<NkVec3f> flatAcc;
 			flatAcc.Resize(nv);
@@ -631,7 +631,7 @@ namespace nkentseu {
 				}
 			}
 			// 4) Normale finale du sommet. Un sommet touché À LA FOIS par des faces flat et
-			//    des faces smooth (possible seulement si l'index est PARTAGÉ entre faces —
+			//    des faces smooth (possible seulement si l'index est PARTAGÉ entre faces
 			//    les primitives, elles, dupliquent les coins) mélange les deux contributions :
 			//    limite assumée de la structure, qui porte UNE normale par SOMMET et non par
 			//    COIN (comme Blender le ferait avec des « loops »).
@@ -971,7 +971,7 @@ namespace nkentseu {
 			outPairs.Clear();
 			// Aretes FILAIRES d'abord : elles n'ont AUCUNE demi-arete, donc la boucle
 			// ci-dessous ne peut pas les trouver. Sans ce premier passage, un segment
-			// cree avec F serait invisible en fil de fer — il existerait dans la
+			// cree avec F serait invisible en fil de fer : il existerait dans la
 			// structure sans jamais etre dessine.
 			for (uint32 e = 0; e < (uint32)edges.Size(); ++e) {
 				if (!edges[e].alive || edges[e].faceCount != 0)

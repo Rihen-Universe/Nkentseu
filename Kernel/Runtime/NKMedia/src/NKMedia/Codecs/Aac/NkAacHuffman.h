@@ -29,8 +29,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAacHcbEntry {
-				uint8 len; // longueur du codeword en bits (1..19)
-				uint32 cw; // codeword (MSB-first), jusqu'à 19 bits (cb11)
+				uint8 len; ///< longueur du codeword en bits (1..19)
+				uint32 cw; ///< codeword (MSB-first), jusqu'à 19 bits (cb11)
+				/// @brief Les quatre valeurs décodées par ce mot de code (deux seulement pour les livres par paires).
 				int8 v[4];
 		};
 
@@ -43,9 +44,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAacHcbBook {
-				const NkAacHcbEntry *entries;
-				int32 count;
-				int32 dim;
+				const NkAacHcbEntry *entries; ///< Les entrées du livre de codes.
+				int32 count; ///< Le nombre d'entrées.
+				int32 dim; ///< Le nombre de valeurs par mot de code (2 ou 4).
 		};
 
 		// Index 0 = codebook des facteurs d'échelle ; 1..11 = codebooks spectraux.

@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -62,11 +62,11 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// COMMANDE D'ÉDITION SÉRIALISABLE — pose la sélection puis dispatch l'op.
+		// COMMANDE D'ÉDITION SÉRIALISABLE : pose la sélection puis dispatch l'op.
 		// C'est ce qui rend la couche de commandes SCRIPTABLE (modificateurs + IA).
 		// =====================================================================
 		// =====================================================================
-		// TO SPHERE / SHRINK-FATTEN — deformations RADIALES (façon Blender)
+		// TO SPHERE / SHRINK-FATTEN : deformations RADIALES (façon Blender)
 		// =====================================================================
 		// Toutes deux operent sur l'IDENTITE SOUDEE (BuildVertexMerge) : les copies
 		// coincidentes d'un meme coin recoivent EXACTEMENT le meme deplacement, sinon
@@ -418,7 +418,7 @@ namespace nkentseu {
 					// comportement de Blender, pas une commodite : avec deux sommets il
 					// n'y a pas de face a creer, il y a un segment.
 					// C'est ce que l'ancienne structure ne savait pas faire (une arete
-					// n'existait qu'a travers ses faces) — cf. Edge / AddWireEdge.
+					// n'existait qu'a travers ses faces) : cf. Edge / AddWireEdge.
 					if (m.MakeEdgeFromSelected())
 						return true;
 					return m.MakeFaceFromSelected();

@@ -16,7 +16,7 @@ namespace nkentseu {
 
 		namespace {
 			// Cle de cellule spatiale. Meme schema que BuildVertexMerge : 21 bits par
-			// axe, ce qui borne la grille a 2^21 cellules par axe — largement au-dela
+			// axe, ce qui borne la grille a 2^21 cellules par axe : largement au-dela
 			// de tout maillage editable.
 			inline uint64 CellKey(int64 x, int64 y, int64 z) {
 				return ((uint64)(x & 0x1FFFFF)) | (((uint64)(y & 0x1FFFFF)) << 21) | (((uint64)(z & 0x1FFFFF)) << 42);
@@ -32,7 +32,7 @@ namespace nkentseu {
 			// COPIE puis RebuildEdges : l'analyse a besoin des cycles radial et
 			// disque, que seule une reconstruction garantit a jour. Analyser un
 			// maillage dont les aretes seraient perimees donnerait des chiffres faux
-			// sans le dire — exactement ce qu'on veut eviter d'un module de mesure.
+			// sans le dire : exactement ce qu'on veut eviter d'un module de mesure.
 			// Le cout d'une copie est acceptable : on n'analyse pas par frame.
 			NkEditMesh m = src;
 			m.RebuildEdges();
@@ -158,7 +158,7 @@ namespace nkentseu {
 				const uint32 val = m.VertEdges(i, disk);
 				if (val == 0) {
 					// Sommet ISOLE : aucune arete. Invisible au rendu, mais il fausse
-					// tout comptage et empeche certaines operations — d'ou son propre
+					// tout comptage et empeche certaines operations : d'ou son propre
 					// compteur plutot qu'un silence.
 					st.looseVerts++;
 					continue;
@@ -190,7 +190,7 @@ namespace nkentseu {
 			// ── Symetrie par axe ──────────────────────────────────────────────
 			// Grille spatiale sur les sommets REPRESENTANTS : pour chaque sommet, on
 			// cherche l'image miroir de sa position. Le ratio obtenu est une MESURE,
-			// pas un verdict — la symetrie parfaite n'existe pas sur un modele
+			// pas un verdict : la symetrie parfaite n'existe pas sur un modele
 			// importe, et un seuil code ici imposerait un jugement a tous.
 			{
 				const float32 eps = (diag > 1e-9f) ? diag * symEps : 1e-4f;
@@ -217,7 +217,7 @@ namespace nkentseu {
 				// Le plan de symetrie passe par le CENTRE de la boite englobante, non
 				// par l'origine : un modele importe est rarement centre, et tester
 				// autour de l'origine declarerait asymetrique un modele qui ne l'est
-				// pas — erreur silencieuse classique.
+				// pas : erreur silencieuse classique.
 				const NkVec3f c = (st.bboxMin + st.bboxMax) * 0.5f;
 				for (int32 axis = 0; axis < 3; ++axis) {
 					uint32 tested = 0, matched = 0;

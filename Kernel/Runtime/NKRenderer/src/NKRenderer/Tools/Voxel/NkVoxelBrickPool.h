@@ -4,7 +4,7 @@
  *        grille dense.
  * @details NKRenderer v5.0  (Tools/Voxel/)
  *
- *          ⚠️⚠️ FUTUR / HORS-MVP — squelette de reflexion uniquement.
+ *          ⚠️⚠️ FUTUR / HORS-MVP : squelette de reflexion uniquement.
  *
  *          Le MVP voxel utilise UNE grille dense (image3D dimX*dimY*dimZ) : simple, mais
  *          512^3 * 4 octets = 512 Mo. Pour des volumes plus gros sans exploser la VRAM,
@@ -38,7 +38,7 @@ namespace nkentseu {
 
 		using namespace math;
 
-		static constexpr uint32 kNkBrickSize = 16; // 16^3 voxels par brique
+		static constexpr uint32 kNkBrickSize = 16; ///< 16^3 voxels par brique
 
 		// Une brique : un bloc local de voxels, potentiellement non-resident.
 		/**
@@ -46,9 +46,9 @@ namespace nkentseu {
 		 */
 		struct NkVoxelBrick {
 				uint32 poolSlot = 0xFFFFFFFFu; ///< Slot dans l'atlas/pool (0xFFFFFFFF = vide).
-				bool resident = false;
-				bool dirty = false;
-				uint8 _pad[2] = {};
+				bool resident = false; ///< Vrai si la brique est en mémoire.
+				bool dirty = false; ///< Vrai si la brique a été modifiée.
+				uint8 _pad[2] = {}; ///< Bourrage d'alignement.
 		};
 
 		// Pool de briques epars. NON IMPLEMENTE.
@@ -57,7 +57,9 @@ namespace nkentseu {
 		 */
 		class NkVoxelBrickPool {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkVoxelBrickPool() noexcept = default;
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				~NkVoxelBrickPool() noexcept = default;
 
 				// bool Init(NkIDevice* device, uint32 gridBricksX, uint32 y, uint32 z,

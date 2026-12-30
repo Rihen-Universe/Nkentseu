@@ -42,7 +42,7 @@ namespace nkentseu {
 			return configField > 0 ? configField : 0;
 		}
 
-		/// (02/12/2026) Le bit des variantes qui demande LE TAA DU FEUILLAGE (une demande
+		/// @brief (02/12/2026) Le bit des variantes qui demande LE TAA DU FEUILLAGE (une demande
 		/// de Noge) : le masque du feuillage dans la cible du mouvement (MotionMasque, RGBA16F) et le nuanceur PP_TAAF.
 		constexpr int32 kNkTaaFoliageBit = 8192;
 

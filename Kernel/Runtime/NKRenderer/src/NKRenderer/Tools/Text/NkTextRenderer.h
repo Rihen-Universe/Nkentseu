@@ -4,11 +4,11 @@
  * @details NKRenderer v4.0  (Tools/Text/)
  *
  *          Backends de texte disponibles (extensibles via callback) :
- *            1. NKFont (défaut) — TTF/OTF/WOFF, atlas bitmap + SDF, extrusion 3D
- *            2. Custom (NkTextFontLoaderDesc) — tout autre système (FreeType, etc.)
+ *            1. NKFont (défaut) : TTF/OTF/WOFF, atlas bitmap + SDF, extrusion 3D
+ *            2. Custom (NkTextFontLoaderDesc) : tout autre système (FreeType, etc.)
  *
  *          Backend UI :
- *            3. NKUI (NkUIFontBridge) — pour le rendu UI immédiat mode
+ *            3. NKUI (NkUIFontBridge) : pour le rendu UI immédiat mode
  *
  *          Fonctionnalités :
  *            • Rendu 2D batché via NkRender2D
@@ -65,9 +65,9 @@ namespace nkentseu {
 				}
 		};
 
-		// =========================================================================
-		// NkFontEntry — police chargée (NKFont ou custom)
-		// =========================================================================
+		/**
+		 * @brief police chargée (NKFont ou custom)
+		 */
 		struct NkFontEntry {
 				NkFontHandle handle;
 				NkTexHandle atlasTexture;
@@ -78,11 +78,11 @@ namespace nkentseu {
 				float32 descent = 0.f;
 				float32 lineH = 0.f;
 
-				// NKFont backend
+				/// @brief NKFont backend
 				NkFont *nkfFont = nullptr;
 				NkFontAtlas *nkfAtlas = nullptr;
 
-				// Custom backend
+				/// @brief Custom backend
 				void *mHandle = nullptr;
 				NkTextFontLoaderDesc mCustom;
 		};
@@ -99,13 +99,13 @@ namespace nkentseu {
 				void Shutdown();
 
 				// ── Chargement de polices ─────────────────────────────────────────────
-				// Backend NKFont (défaut)
+				/// @brief Backend NKFont (défaut)
 				NkFontHandle LoadFont(const char *path, float32 sizePx, bool sdf = false);
 				NkFontHandle LoadFontFromMemory(const uint8 *data, uint32 size, float32 sizePx, bool sdf = false);
-				// Police embarquée (NKFont default font)
+				/// @brief Police embarquée (NKFont default font)
 				NkFontHandle GetDefaultFont();
 
-				// Backend custom
+				/// @brief Backend custom
 				NkFontHandle LoadFontCustom(const char *path, float32 sizePx, const NkTextFontLoaderDesc &desc);
 
 				void UnloadFont(NkFontHandle &handle);
@@ -123,7 +123,7 @@ namespace nkentseu {
 				float32 CalcTextWidth(const char *text, NkFontHandle font, float32 size) const;
 
 				// ── Extrusion 3D (via NKFont) ─────────────────────────────────────────
-				// Retourne un handle de mesh utilisable dans NkRender3D
+				/// @brief Retourne un handle de mesh utilisable dans NkRender3D
 				NkMeshHandle ExtrudeText3D(const char *text, NkFontHandle font, float32 scale, float32 depth,
 										   NkMeshSystem *meshSys, const NkMat4f &transform = NkMat4f::Identity());
 

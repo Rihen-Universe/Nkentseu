@@ -38,7 +38,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkExcitation {
-				static constexpr int32 kShellFrameLen = 16;
+				static constexpr int32 kShellFrameLen = 16; ///< Longueur d'une trame coquille.
 
 				// Décode le signal d'excitation (pulses signés) d'une trame SILK.
 				/**

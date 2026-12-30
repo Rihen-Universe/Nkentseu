@@ -597,7 +597,7 @@ namespace nkentseu {
 			int32 hdc[16], dcLvl[16];
 			NkH264Transform::HadamardForward4x4(dc4, hdc);
 			NkH264Transform::QuantDC(hdc, dcLvl, 16, mQp, true);
-			// reconstruction du DC — ordre standard décodeur (§8.5.10) : Hadamard inverse des
+			// reconstruction du DC : ordre standard décodeur (§8.5.10) : Hadamard inverse des
 			// NIVEAUX puis mise à l'échelle (×16). Donne le coeff (0,0) de chaque bloc 4×4.
 			int32 gDc[16], dcRec[16];
 			NkH264Transform::HadamardInverse4x4(dcLvl, gDc);

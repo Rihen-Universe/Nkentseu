@@ -25,8 +25,10 @@ namespace nkentseu {
 		 */
 		struct NkAacBitReader {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkAacBitReader() = default;
 
+				/// @brief Prépare la lecture d'un tampon, bit de poids fort en premier. Le tampon n'est pas copié.
 				NkAacBitReader(const uint8 *data, usize sizeBytes) {
 					Init(data, sizeBytes);
 				}

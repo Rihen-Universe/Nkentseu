@@ -116,7 +116,7 @@ namespace nkentseu {
 					// image dont les 60 pixels valent 60 nombres différents, donc
 					// toute permutation d'indices (lignes retournées, transposée,
 					// colonnes à l'envers) rougit. On ne la défend pas par un
-					// raisonnement — le dépôt a déjà payé « sept flips, une cause ».
+					// raisonnement : le dépôt a déjà payé « sept flips, une cause ».
 					s.pos.x = x0 + (float32)i * p.pasX;
 					s.pos.y = NkTerrainHeightFromLevel(p, levels[k]);
 					s.pos.z = z0 + (float32)j * p.pasZ;
@@ -140,7 +140,7 @@ namespace nkentseu {
 			// b = (i,j+1). Le quad ci-dessous, éventaillé par `Triangulate`,
 			// produit le MÊME sens d'enroulement.
 			// Et il donne bien +Y sous la convention de `NkEditMesh` :
-			// `NkEmFaceCross(p0,p1,p2) = (p2-p0) x (p1-p0)` — qui est l'OPPOSÉE
+			// `NkEmFaceCross(p0,p1,p2) = (p2-p0) x (p1-p0)` : qui est l'OPPOSÉE
 			// de la convention usuelle. Les deux se recoupent ; c'est pour ça
 			// qu'on les a confrontées au lieu d'en croire une.
 			NkVector<uint32> faceStart;
@@ -180,12 +180,12 @@ namespace nkentseu {
 			// ⚠️ CE QUE `RecomputeNormals` FAIT VRAIMENT, ET SA LIMITE.
 			// La normale d'une face est prise sur ses TROIS PREMIERS coins
 			// (NkEditMesh.cpp:631-632), pas par un Newell sur les quatre. Sur un
-			// quad NON PLAN — c'est-à-dire le cas général d'un terrain — les deux
+			// quad NON PLAN : c'est-à-dire le cas général d'un terrain, les deux
 			// diffèrent. Sur un plan incliné exact ils coïncident, et c'est
 			// précisément pour ça que le banc mesure les normales SUR LE PLAN
 			// EXACT : là, l'attendu est calculable à la main. Le cas non plan est
 			// nommé, pas mesuré ; le corriger voudrait dire toucher
-			// `RecomputeNormals`, qui sert 16 opérateurs d'édition — hors lot.
+			// `RecomputeNormals`, qui sert 16 opérateurs d'édition : hors lot.
 			//
 			// ⚠️ ET UN PIÈGE DE `SetShadeSmooth(true)` : l'accumulation lissée
 			// passe par `BuildVertexMerge`, qui SOUDE les sommets distants de

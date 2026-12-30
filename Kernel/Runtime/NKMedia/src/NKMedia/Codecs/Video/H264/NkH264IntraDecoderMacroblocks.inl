@@ -210,7 +210,7 @@
 					if (c.TsBypass()) {
 						// Lossless §8.5.15 : les niveaux SONT les résidus (ni déquant ni IDCT) ; en mode
 						// vertical (0) / horizontal (1), le résidu se CUMULE dans la direction de prédiction
-						// (chaque ligne/colonne est prédite de la précédente RECONSTRUITE — DPCM).
+						// (chaque ligne/colonne est prédite de la précédente RECONSTRUITE : DPCM).
 						for (int32 i = 0; i < 16; ++i)
 							resRec[i] = raster[i];
 						if (mode4[blk] == 0) {
@@ -240,7 +240,7 @@
 			// transform_size_8x8_flag a DÉJÀ été décodé et vaut 1 (par l'appelant DecodeMbCabacINxN).
 			bool DecodeMbCabacI8x8(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY) {
 				if (c.TsBypass())
-					return false; // lossless 8x8 (cumul DPCM 8x8) non géré — échec propre
+					return false; // lossless 8x8 (cumul DPCM 8x8) non géré : échec propre
 				const int32 px = mbX * 16, py = mbY * 16;
 				const bool availTop = mbY > 0, availLeft = mbX > 0;
 				const bool availTrMb = (mbY > 0) && (mbX < c.mbW - 1);
@@ -336,10 +336,10 @@
 			// Macrobloc I_PCM en CABAC (§7.3.5 + §9.3.1) : échantillons BRUTS non compressés.
 			// Le bin terminate (déjà décodé par DecodeMbTypeIntraCabac) laisse bytePos/bitPos de notre
 			// moteur bit-à-bit EXACTEMENT après le flush arithmétique de l'encodeur (NOTE §9.3.3.2.4 :
-			// le dernier bit inséré dans codIOffset est le dernier bit du codeword — pas de lookahead à
+			// le dernier bit inséré dans codIOffset est le dernier bit du codeword : pas de lookahead à
 			// compenser, contrairement à ffmpeg qui recule son pointeur selon l'état de `low`).
 			// On aligne à l'octet (pcm_alignment_zero_bit), on copie 256+64+64 octets, puis on
-			// RÉ-INITIALISE le moteur CABAC à l'octet suivant (§9.3.1.2) — les contextes, eux, survivent.
+			// RÉ-INITIALISE le moteur CABAC à l'octet suivant (§9.3.1.2) : les contextes, eux, survivent.
 			bool DecodeMbCabacIPcm(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY) {
 				NkCabacEngine &e = cab.e;
 				usize pos = e.bytePos;
@@ -361,7 +361,7 @@
 						c.Cr[(usize)(cy + y) * c.chromaW + cx + x] = *p++;
 				pos += 384;
 				e.InitEngine(e.data, e.size, pos);
-				// Grilles voisines — conventions de la référence : TOUT est "codé" (nnz=16, cbp plein),
+				// Grilles voisines : conventions de la référence : TOUT est "codé" (nnz=16, cbp plein),
 				// pas I_NxN (classe 1), mode chroma 0, transformée 4x4.
 				const int32 mbIdx = mbY * cab.mbW + mbX;
 				cab.mbTypeClass[(uint64)mbIdx] = 1;
@@ -596,8 +596,8 @@
 			// (bi-prediction). (bx4,by4) = coin en blocs 4x4 dans le MB ; pw4/ph4 = taille en 4x4.
 			// Regles de ponderation (§8.4.2.3, verifiees sur la reference) :
 			//   - mono-liste : ponderation EXPLICITE seulement (l'implicite ne s'applique pas) ;
-			//   - bi-predite : UNE formule combinant les deux poids — jamais deux ponderations
-			//     successives — d'ou le passage de applyWeight=false a la MC.
+			//   - bi-predite : UNE formule combinant les deux poids, jamais deux ponderations
+			//     successives : d'ou le passage de applyWeight=false a la MC.
 			void McPartB(const NkDecCtx &c, int32 mbX, int32 mbY, int32 bx4, int32 by4, int32 pw4, int32 ph4, bool useL0,
 						 bool useL1, int32 ri0, int32 ri1, int32 mvx0, int32 mvy0, int32 mvx1, int32 mvy1,
 						 uint8 predY[256], uint8 cPred[2][64]) {
@@ -981,7 +981,7 @@
 								for (int32 x = 0; x < 2; ++x)
 									c.direct4[(gby + sby + y) * c.nzW + (gbx + sbx + x)] = si[b].direct ? 1 : 0;
 						}
-					// Tous les ref_idx (L0 puis L1) AVANT tous les mvd — ordre de la reference.
+					// Tous les ref_idx (L0 puis L1) AVANT tous les mvd : ordre de la reference.
 					// Sous-blocs Direct calcules + stockes + compenses ICI, AVANT ref/mvd (comme la reference
 					// ff_h264_pred_direct_motion qui precede les ref_idx). Sinon un sous-bloc CODE ayant un
 					// voisin Direct dans le meme MB predirait sa MV sur un champ de mouvement encore vide.
@@ -1093,7 +1093,7 @@
 							StoreRef4(c, c.L[l], gbx + ox, gby + oy, info.pw, info.ph, ri[l][p]);
 						}
 					// ⚠️ ORDRE : les mvd se lisent LISTE-EXTERNE (toute la L0 puis toute la L1), comme la
-					// reference — PAS partition-externe. Sinon desync des que 2 partitions/listes ont un
+					// reference : PAS partition-externe. Sinon desync des que 2 partitions/listes ont un
 					// mvd non nul. La MV de chaque partition est stockee des sa lecture (prediction des
 					// suivantes de la MEME liste), la compensation se fait dans un 2e passage.
 					int32 mvPart[2][2][2] = {{{0, 0}, {0, 0}}, {{0, 0}, {0, 0}}}; // [list][part][xy]

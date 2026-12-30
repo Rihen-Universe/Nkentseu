@@ -46,7 +46,8 @@ namespace nkentseu {
 				bool soleil;	   ///< faux : la nuit
 				float32 key;	   ///< cle de l'exposition automatique
 				float32 contraste, saturation, chaleur; ///< l'etalonnage (NkFinish)
-				/// (13/11) le MINIMUM d'echantillons par pixel du traceur (0 : celui de la liste). La nuit, toute la
+				/// @brief (13/11) le MINIMUM d'echantillons par pixel du traceur (0 : celui de la liste). La nuit,
+				///        toute la
 				/// lumiere vient de petites lampes : mesure (sejour, 960x540, contre 2048 ech.) erreur basse frequence
 				/// 128 ech. 0,079 ; 256 : 0,052 ; 512 : 0,026 -- 32 candidates de lampes au lieu de 8 n'y gagnaient
 				/// rien (0,083 a 128 ech., trois fois plus lent : les lampes tirees sont surtout dans d'autres pieces)

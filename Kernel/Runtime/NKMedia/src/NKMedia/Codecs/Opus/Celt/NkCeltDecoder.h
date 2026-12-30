@@ -30,11 +30,11 @@ namespace nkentseu {
 		 */
 		struct NkCeltDecoder {
 			public:
-				static constexpr int32 kNumBands = 21;
-				static constexpr int32 kShortMdctSize = 120; // à 48 kHz
-				static constexpr int32 kOverlap = 120;
-				static constexpr int32 kMaxChannels = 2;
-				static constexpr int32 kDecBufSize = 2048; // tampon de synthèse par canal (overlap-add MDCT)
+				static constexpr int32 kNumBands = 21; ///< Nombre de bandes CELT.
+				static constexpr int32 kShortMdctSize = 120; ///< à 48 kHz
+				static constexpr int32 kOverlap = 120; ///< Recouvrement de la MDCT, en échantillons à 48 kHz.
+				static constexpr int32 kMaxChannels = 2; ///< Nombre maximal de canaux.
+				static constexpr int32 kDecBufSize = 2048; ///< tampon de synthèse par canal (overlap-add MDCT)
 
 				// Résultat du décodage d'une trame.
 				/**
@@ -42,9 +42,9 @@ namespace nkentseu {
 				 * @brief Ce que le décodage d'une trame signale : silence, transitoire, trame intra.
 				 */
 				struct NkFrameFlags {
-						bool silence = false;
-						bool transient = false;
-						bool intra = false;
+						bool silence = false; ///< Trame de silence.
+						bool transient = false; ///< Trame transitoire (blocs courts).
+						bool intra = false; ///< Trame codée sans référence aux précédentes.
 				};
 
 				// (Ré)initialise l'état pour `C` canaux.
@@ -58,7 +58,7 @@ namespace nkentseu {
 				// Décode UNE trame CELT (données range-codées `data/len`, facteur `LM`) → `pcm` (N*C samples
 				// interleaved, N = (1<<LM)*shortMdctSize). Renvoie true si OK. Met à jour l'état interne.
 				// `endBand` = dernière bande codée selon la bande passante du TOC (CELT-only :
-				// NB→13, WB→17, SWB→19, FB→21 — opus_decoder.c). Décoder 21 bandes sur un
+				// NB→13, WB→17, SWB→19, FB→21 : opus_decoder.c). Décoder 21 bandes sur un
 				// paquet WB désynchronise tout le bitstream (bits lus en trop).
 				/**
 				 * @fn DecodeFrame

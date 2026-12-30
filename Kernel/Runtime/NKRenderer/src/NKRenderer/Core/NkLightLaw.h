@@ -31,12 +31,13 @@ namespace nkentseu {
 		constexpr int32 kNkPhysicalLaw =
 			1; ///< 1/d² fenêtrée par la portée ; l'intensité est une puissance (watts, ou kilolumens
 			   ///< quand le soleil est en kilolux : l'unité de la description et du traceur)
-		/// La lumière qu'un objet ÉMISSIF envoie dans la grille et les sondes, jamais dans l'image directe :
+		/// @brief La lumière qu'un objet ÉMISSIF envoie dans la grille et les sondes, jamais dans l'image directe :
 		/// (1-d/portée)²/(1+d²), sa force réglée à l'œil avec cette loi (les luminaires de NkRrGrid). Posée par qui les
 		/// ajoute aux lumières.
 		constexpr int32 kNkLoiLuminaire = 2;
 
-		/// La puissance devient une intensité radiante selon la géométrie de l'émetteur (déplacé de NkRender3D) :
+		/// @brief La puissance devient une intensité radiante selon la géométrie de l'émetteur (déplacé de NkRender3D)
+		///        :
 		///   ponctuelle : P / 4π ; projecteur : P / (2π(1-cos θext)) ; panneau : la RADIANCE, P / (π x aire).
 		inline float32 NkLightIntensity(const NkLightDesc &l) {
 			if (l.attenuationMode != kNkPhysicalLaw)
@@ -53,7 +54,8 @@ namespace nkentseu {
 			return l.intensity;
 		}
 
-		/// `dMin` : la distance sous laquelle 1/d² ne monte plus (1 cm au point, comme le nuanceur ; une face de la
+		/// @brief `dMin` : la distance sous laquelle 1/d² ne monte plus (1 cm au point, comme le nuanceur ; une face de
+		///        la
 		/// grille, qui est grande, passe la sienne : sinon une seule face touchant la lampe renverrait plus que la
 		/// lampe n'émet).
 		inline float32 NkLightAttenuation(const NkLightDesc &l, float32 d, float32 dMin = 0.01f) {
@@ -67,13 +69,15 @@ namespace nkentseu {
 			return l.attenuationMode == kNkLoiLuminaire ? (t * t) / (1.f + d * d) : t * t;
 		}
 
-		/// Le panneau, vu de loin : le nuanceur intègre le rectangle ; une face de la grille prend son centre. L'aire
+		/// @brief Le panneau, vu de loin : le nuanceur intègre le rectangle ; une face de la grille prend son centre.
+		///        L'aire
 		/// et le cosinus au panneau (un seul côté : rien derrière lui). `cosPanel` : entre son avant et la face.
 		inline float32 NkLightPanel(const NkLightDesc &l, float32 cosPanel) {
 			return cosPanel > 0.f ? cosPanel * l.areaWidth * l.areaHeight : 0.f;
 		}
 
-		/// Les luminaires d'une grille, ajoutés aux lumières de la scène avec LEUR loi : le seul endroit qui la pose.
+		/// @brief Les luminaires d'une grille, ajoutés aux lumières de la scène avec LEUR loi : le seul endroit qui la
+		///        pose.
 		inline void NkLightsAddLuminaires(const NkVector<NkLightDesc> &luminaires, NkVector<NkLightDesc> &lumieres) {
 			for (usize k = 0; k < luminaires.Size(); ++k) {
 				NkLightDesc l = luminaires[k];
@@ -87,11 +91,13 @@ namespace nkentseu {
 		// arbitrage du coordinateur : son émissif reste pour l'aspect, il reçoit EN PLUS une vraie lumière). Avant, il
 		// n'allait que dans la grille et les sondes (kNkLoiLuminaire) : son rebond seul, ni direct ni ombre ; le
 		// traceur, lui, en reçoit les deux.
-		/// Au-delà de ce rayon (m), la source est trop grande pour une ombre nette (un ruban, un plafond lumineux) :
+		/// @brief Au-delà de ce rayon (m), la source est trop grande pour une ombre nette (un ruban, un plafond
+		///        lumineux) :
 		/// pas de carte.
 		constexpr float32 kNkLuminaireMaxShadowRadius = 0.5f;
 
-		/// La vraie lumière d'un luminaire, de SA forme (ponctuelle, projecteur, panneau : le type que son créateur a
+		/// @brief La vraie lumière d'un luminaire, de SA forme (ponctuelle, projecteur, panneau : le type que son
+		///        créateur a
 		/// posé) : la loi physique, d'une puissance dont l'intensité (NkLightIntensity) vaut celle du luminaire,
 		/// celle que la grille reçoit déjà (au loin, (1-d/portée)²/(1+d²) et 1/d² se rejoignent : le direct et le
 		/// rebond parlent de la même lampe). Elle porte son ombre ; son rayon (`sourceRadius`, la taille de l'émetteur)
@@ -114,7 +120,8 @@ namespace nkentseu {
 			return l;
 		}
 
-		/// LE BUDGET D'OMBRES (22/12/2026) : seules les `n` lumières qui comptent le plus pour la vue gardent leur
+		/// @brief LE BUDGET D'OMBRES (22/12/2026) : seules les `n` lumières qui comptent le plus pour la vue gardent
+		///        leur
 		/// carte ; les autres éclairent sans ombre. Le soleil (une directionnelle) passe toujours d'abord ; une lampe
 		/// vaut son intensité (NkLightIntensity) par la luminance de sa couleur, sur le carré de sa distance à l'œil
 		/// (borné à 0,5 m). Rien ne change tant qu'il y a `n` ombres au plus. Rend le nombre de lumières privées de

@@ -141,7 +141,7 @@ namespace nkentseu {
 					tr.pcmBigEndian = Tag4(fourcc, "twos");	 // "sowt"/"lpcm" = little-endian
 					// ⚠️ "mp4a" NE VEUT PAS DIRE AAC : le vrai codec est dans la boite enfant
 					// `esds` (objectTypeIndication du DecoderConfigDescriptor). Un MP3 encapsulé
-					// en MP4 (ex. ffmpeg -c:a mp3 -f mp4) utilise ENCORE le fourcc "mp4a" — sans
+					// en MP4 (ex. ffmpeg -c:a mp3 -f mp4) utilise ENCORE le fourcc "mp4a" : sans
 					// ce test il serait pris pour de l'AAC et décodé n'importe comment.
 					if (Tag4(fourcc, "mp4a") && bodyLen > 28) {
 						const int32 objType = FindEsdsObjectType(body + 28, body + bodyLen);

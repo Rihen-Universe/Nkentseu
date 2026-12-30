@@ -5,7 +5,7 @@
  * @details État courant D.4b : tonemap ACES wire bout-en-bout (shader compile via
  *          NkShaderLibrary, pipeline avec descriptor set, RunTonemap bind input HDR
  *          et drawe un fullscreen quad). Bloom/SSAO/FXAA pipelines existent mais leur
- *          shader n'est pas encore wire — ils tomberont a no-op tant que la config
+ *          shader n'est pas encore wire : ils tomberont a no-op tant que la config
  *          les active.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -36,7 +36,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		// =========================================================================
-		// SHADERS GLSL EMBARQUÉS — référence complète pour intégration future
+		// SHADERS GLSL EMBARQUÉS : référence complète pour intégration future
 		// =========================================================================
 
 		// Vertex shader fullscreen OpenGL-natif. NkMeshSystem::GetQuad() fournit
@@ -288,7 +288,7 @@ void main() {
 
 			// ── Auto-exposure V1 : layout dedie (uHDR + uPrevLuma) + pool de sets ──
 			// binding 2 = uBloom : la mesure doit porter sur la COMPOSITION
-			// (scene + halo), pas sur la scene seule — sinon elle ne voit jamais
+			// (scene + halo), pas sur la scene seule : sinon elle ne voit jamais
 			// le halo qu'elle amplifie ensuite.
 			NkDescriptorSetLayoutDesc aelay;
 			aelay.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
@@ -423,7 +423,7 @@ void main() {
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   64); // PC[0]=(exposure,gamma,vignette,sat) PC[1]=(bloomStr,lutStr,yFlipUV,lutSize)
 										// PC[2]=(autoExpStr,autoExpKey,bloomYFlip,hdrClamp)
-										// PC[3]=(expMin,expMax,_,_) — VS+FS
+										// PC[3]=(expMin,expMax,_,_) : VS+FS
 										// 64 o : sous la garantie Vulkan (128) et sous les root constants
 										// DX12 (32 DWORDs depuis le fix 269207c9).
 				// Phase H.2 : utilise le layout 2-bindings (uHDR + uBloom)
@@ -460,7 +460,7 @@ void main() {
 				pd.debugName = "PP_BloomDown";
 				pd.renderPass = mBloomRT[0].GetRenderPass();
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
-								   16); // (srcInvW, srcInvH, threshold, yFlipUV) — VS+FS
+								   16); // (srcInvW, srcInvH, threshold, yFlipUV) : VS+FS
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
 				// Fullscreen triangle : pas de vertex layout.
@@ -486,7 +486,7 @@ void main() {
 				pd.debugName = "PP_BloomUp";
 				pd.renderPass = mBloomRT[0].GetRenderPass();
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
-								   16); // (srcInvW, srcInvH, strength, yFlipUV) — VS+FS
+								   16); // (srcInvW, srcInvH, strength, yFlipUV) : VS+FS
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
 				// Fullscreen triangle : pas de vertex layout.
@@ -509,7 +509,7 @@ void main() {
 				pd.renderPass = mSSAORT.GetRenderPass();
 				// 128 octets : mat4 invViewProj (64) + camPos (16) + camFwd (16)
 				// + p0 (16) + p1 (16). Exactement la garantie Vulkan et les 32
-				// DWORDs de root constants DX12 — ne plus rien y ajouter.
+				// DWORDs de root constants DX12 : ne plus rien y ajouter.
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, 128);
 				if (mInputTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mInputTexLayout);
@@ -559,7 +559,7 @@ void main() {
 				pd.renderPass = mLumaRT[0].GetRenderPass();
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
 								   32); // PC[0]=(dtSeconds, adaptSpeed, minLuma, maxLuma)
-										// PC[1]=(bloomStrength, hasBloom, _, _) — VS+FS
+										// PC[1]=(bloomStrength, hasBloom, _, _) : VS+FS
 				if (mAutoExpLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mAutoExpLayout);
 				mPipeAutoExp = mDevice->CreateGraphicsPipeline(pd);
@@ -760,7 +760,7 @@ void main() {
 			}
 			mLumaWrite = -1;
 			// Anneau de releve : les cases sont creees paresseusement, donc
-			// certaines peuvent etre invalides — les detruire toutes serait faux.
+			// certaines peuvent etre invalides : les detruire toutes serait faux.
 			for (int i = 0; i < kLumaReadRing; i++) {
 				if (mLumaReadBuf[i].IsValid())
 					mDevice->DestroyBuffer(mLumaReadBuf[i]);
@@ -876,7 +876,7 @@ void main() {
 				mLumaRT[i].Init(mDevice, mTex, rtd);
 			}
 
-			// NB : l'historique ping-pong du TAA n'est PAS cree ici — ce sont deux
+			// NB : l'historique ping-pong du TAA n'est PAS cree ici, ce sont deux
 			// transients du RenderGraph (cf. RunTAAInPass pour le pourquoi). Un
 			// OnResize reconstruit le graph, donc les recree a la bonne taille et
 			// repart sans historique : exactement le comportement voulu.

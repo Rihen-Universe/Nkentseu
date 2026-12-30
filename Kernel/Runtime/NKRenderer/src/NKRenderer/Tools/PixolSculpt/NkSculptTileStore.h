@@ -4,7 +4,7 @@
  *        tuiles et par écarts (NkSculptTile, NkSculptDelta).
  * @details NKRenderer v5.0  (Tools/PixolSculpt/)
  *
- *          ⚠️⚠️ FUTUR / HORS-MVP — squelette de reflexion uniquement.
+ *          ⚠️⚠️ FUTUR / HORS-MVP : squelette de reflexion uniquement.
  *
  *          Le MVP PixolSculpt sculpte en ESPACE-ECRAN (cout borne par la resolution).
  *          Ce fichier decrit la voie "VRAIE GEOMETRIE multiresolution", calquee sur la
@@ -13,7 +13,7 @@
  *            1) On ne stocke PAS N maillages pleins, mais : cage de base + un champ de
  *               DELTAS quantifies (16 bits) par niveau de subdivision.
  *            2) On ne materialise en triangles que la FENETRE ACTIVE (zone sous l'outil)
- *               — analogie "Sculpt HD" / HD Geometry de ZBrush. Le reste reste compact.
+ *               analogie "Sculpt HD" / HD Geometry de ZBrush. Le reste reste compact.
  *            3) Working set borne par la zone de travail, pas par la taille de l'asset.
  *
  *          Aucune de ces classes n'est utilisee par le MVP. A reprendre plus tard.
@@ -42,8 +42,8 @@ namespace nkentseu {
 		 *        lissée.
 		 */
 		struct NkSculptDelta {
-				int16 dx = 0, dy = 0, dz = 0;
-				uint16 _pad = 0;
+				int16 dx = 0, dy = 0, dz = 0; ///< Écart de position quantifié, par composante.
+				uint16 _pad = 0; ///< Bourrage d'alignement.
 		};
 
 		// Une tuile de geometrie HD : un patch local subdivise, potentiellement
@@ -54,11 +54,11 @@ namespace nkentseu {
 		 */
 		struct NkSculptTile {
 				uint32 baseVertex = 0; ///< Premier sommet dans le store.
-				uint32 vertexCount = 0;
+				uint32 vertexCount = 0; ///< Nombre de sommets de la tuile.
 				uint8 lod = 0;		   ///< Niveau de subdivision de la tuile.
 				bool resident = false; ///< Triangles materialises en RAM/VRAM ?
 				bool dirty = false;	   ///< Deltas modifies depuis le dernier "bake".
-				uint8 _pad = 0;
+				uint8 _pad = 0; ///< Bourrage d'alignement.
 		};
 
 		// Store multiresolution streame. NON IMPLEMENTE.
@@ -68,7 +68,9 @@ namespace nkentseu {
 		 */
 		class NkSculptTileStore {
 			public:
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkSculptTileStore() noexcept = default;
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				~NkSculptTileStore() noexcept = default;
 
 				// bool Init(NkIDevice* device, uint32 baseVertexCount, uint8 maxLod) noexcept;

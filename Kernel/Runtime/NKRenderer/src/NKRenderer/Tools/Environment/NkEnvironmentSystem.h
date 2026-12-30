@@ -33,20 +33,20 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// Source de l'environnement IBL choisie au Init par l'application.
+		/// @brief Source de l'environnement IBL choisie au Init par l'application.
 		enum class NkEnvSource : uint8 {
-			NK_EnvSource_Procedural = 0, // gradient sky parametrable (default)
-			NK_EnvSource_HDR_File = 1,	 // charge un .hdr equirect 360 depuis hdrPath
-			NK_EnvSource_None = 2,		 // pas d'auto-load (textures creées mais vides)
+			NK_EnvSource_Procedural = 0, ///< gradient sky parametrable (default)
+			NK_EnvSource_HDR_File = 1,	 ///< charge un .hdr equirect 360 depuis hdrPath
+			NK_EnvSource_None = 2,		 ///< pas d'auto-load (textures creées mais vides)
 		};
 
 		struct NkEnvironmentConfig {
-				uint32 irradianceSize = 32; // taille du cubemap irradiance (D.2b : 32-64)
-				uint32 prefilterSize = 128; // taille du cubemap specular (D.2b : 128-512)
-				uint32 prefilterMips = 5;	// niveaux de mips du specular cubemap
-				uint32 brdfLUTSize = 256;	// taille du LUT 2D (D.2b : 256x256)
-				// Cache disque : active par defaut, fichiers dans le repertoire courant.
-				// Mettre cacheDir = "" ou enableCache = false pour desactiver.
+				uint32 irradianceSize = 32; ///< taille du cubemap irradiance (D.2b : 32-64)
+				uint32 prefilterSize = 128; ///< taille du cubemap specular (D.2b : 128-512)
+				uint32 prefilterMips = 5;	///< niveaux de mips du specular cubemap
+				uint32 brdfLUTSize = 256;	///< taille du LUT 2D (D.2b : 256x256)
+				/// @brief Cache disque : active par defaut, fichiers dans le repertoire courant.
+				/// Mettre cacheDir = "" ou enableCache = false pour desactiver.
 				bool enableCache = true;
 				const char *cacheDir = ""; // "" = repertoire courant
 
@@ -58,90 +58,90 @@ namespace nkentseu {
 				bool gpuConvolution = true;
 
 				// ── Source IBL (Phase N v0) ─────────────────────────────────────
-				// L'app choisit comment Init() initialise l'IBL. Retro-compat :
-				// default = PROCEDURAL avec les couleurs ci-dessous.
+				/// @brief L'app choisit comment Init() initialise l'IBL. Retro-compat :
+				/// default = PROCEDURAL avec les couleurs ci-dessous.
 				NkEnvSource source = NkEnvSource::NK_EnvSource_Procedural;
 
-				// Parametres du gradient sky (utilises si source == PROCEDURAL).
+				/// @brief Parametres du gradient sky (utilises si source == PROCEDURAL).
 				NkVec3f skyTop = {0.40f, 0.55f, 0.80f};
 				NkVec3f horizon = {0.45f, 0.48f, 0.52f};
 				NkVec3f ground = {0.10f, 0.08f, 0.06f};
 
-				// Chemin du .hdr equirect (utilise si source == HDR_FILE).
-				// Le fichier doit etre une projection equirectangulaire 360 RGB96F.
-				// Ex: "Resources/HDRI/studio.hdr" (PolyHaven ou similaire).
+				/// @brief Chemin du .hdr equirect (utilise si source == HDR_FILE).
+				/// Le fichier doit etre une projection equirectangulaire 360 RGB96F.
+				/// Ex: "Resources/HDRI/studio.hdr" (PolyHaven ou similaire).
 				NkString hdrPath = "";
 		};
 
 		// ── MODELES DE CIEL PROCEDURAL ──────────────────────────────────────────
-		// Le degrade a trois couleurs etait le SEUL ciel disponible : pas de
-		// soleil, pas de diffusion, pas de nuage. Ce n'etait pas casse, ce
-		// n'etait pas implemente -- Rihen a demande les trois, au choix.
+		/// @brief Le degrade a trois couleurs etait le SEUL ciel disponible : pas de
+		/// soleil, pas de diffusion, pas de nuage. Ce n'etait pas casse, ce
+		/// n'etait pas implemente -- Rihen a demande les trois, au choix.
 		enum class NkSkyModel : uint8 {
-			// Degrade zenith -> horizon -> sol selon la hauteur du rayon.
-			// C'est l'ancien comportement, et il reste le DEFAUT : les scenes
-			// existantes ne doivent pas changer d'aspect sans qu'on le demande.
+			/// @brief Degrade zenith -> horizon -> sol selon la hauteur du rayon.
+			/// C'est l'ancien comportement, et il reste le DEFAUT : les scenes
+			/// existantes ne doivent pas changer d'aspect sans qu'on le demande.
 			NK_SkyModel_Gradient = 0,
-			// Ciel physique analytique (Preetham et al., 1999). Un vrai modele
-			// de diffusion atmospherique : la couleur depend de la position du
-			// soleil et de la turbidite de l'air. C'est lui qui donne le bleu
-			// profond au zenith, le blanchiment vers l'horizon et les teintes
-			// chaudes au couchant -- gratuitement, parce qu'elles sortent du
-			// modele et non d'un reglage.
+			/// @brief Ciel physique analytique (Preetham et al., 1999). Un vrai modele
+			/// de diffusion atmospherique : la couleur depend de la position du
+			/// soleil et de la turbidite de l'air. C'est lui qui donne le bleu
+			/// profond au zenith, le blanchiment vers l'horizon et les teintes
+			/// chaudes au couchant -- gratuitement, parce qu'elles sortent du
+			/// modele et non d'un reglage.
 			NK_SkyModel_Physical = 1,
-			// Diffusion simple Rayleigh + Mie, integree le long du rayon. Ecrite
-			// DEPUIS LA PHYSIQUE et non depuis une table de coefficients : chaque
-			// terme se verifie, ce qui n'est pas le cas d'un modele tabule.
-			//
-			// Ce qu'elle apporte de plus que Preetham : le soleil SOUS L'HORIZON.
-			// Preetham n'est pas defini pour un soleil couche (son terme en
-			// exp(B/cos theta) diverge) ; ici l'integration continue de
-			// fonctionner et donne le crepuscule, puis la nuit. C'est exactement
-			// ce dont un cycle jour/nuit a besoin.
+			/// @brief Diffusion simple Rayleigh + Mie, integree le long du rayon. Ecrite
+			/// DEPUIS LA PHYSIQUE et non depuis une table de coefficients : chaque
+			/// terme se verifie, ce qui n'est pas le cas d'un modele tabule.
+			///
+			/// Ce qu'elle apporte de plus que Preetham : le soleil SOUS L'HORIZON.
+			/// Preetham n'est pas defini pour un soleil couche (son terme en
+			/// exp(B/cos theta) diverge) ; ici l'integration continue de
+			/// fonctionner et donne le crepuscule, puis la nuit. C'est exactement
+			/// ce dont un cycle jour/nuit a besoin.
 			NK_SkyModel_Atmosphere = 2,
-			// Hosek & Wilkie, SIGGRAPH 2012 — le modele MESURE. Ses tables de
-			// coefficients (BSD 3-clauses, copie VERBATIM verifiee par empreinte
-			// SHA-256 depuis la distribution officielle 1.4a) sont cuites cote
-			// CPU en 9 coefficients par canal ; le shader n'evalue que la
-			// formule. C'est le plus fidele des quatre en plein jour ; comme
-			// Preetham, il n'est pas defini sous l'horizon (l'atmosphere
-			// Rayleigh + Mie reste le modele des crepuscules).
+			/// @brief Hosek & Wilkie, SIGGRAPH 2012 : le modele MESURE. Ses tables de
+			/// coefficients (BSD 3-clauses, copie VERBATIM verifiee par empreinte
+			/// SHA-256 depuis la distribution officielle 1.4a) sont cuites cote
+			/// CPU en 9 coefficients par canal ; le shader n'evalue que la
+			/// formule. C'est le plus fidele des quatre en plein jour ; comme
+			/// Preetham, il n'est pas defini sous l'horizon (l'atmosphere
+			/// Rayleigh + Mie reste le modele des crepuscules).
 			NK_SkyModel_Hosek = 3,
-			// Modele de PRAGUE (« A Fitted Radiance and Attenuation Model for
-			// Realistic Atmospheres », SIGGRAPH 2021) — variante sol/XYZ, BSD
-			// 3-clauses, jeu de donnees de 18,4 Mo copie verbatim (SHA-256
-			// verifiee) dans Resources/NKRenderer/Sky/SkyModelDataset.dat.
-			// C'est le successeur MESURE de Hosek par la meme equipe, et il est
-			// defini jusqu'a -4,2 DEGRES SOUS L'HORIZON : les couchants mesures.
-			// Trop couteux pour un pixel shader : il est CUIT en cubemap a la
-			// regeneration (le shader l'affiche via le chemin cubemap, avec les
-			// surcouches etoiles/lunes/nuages par-dessus).
+			/// @brief Modele de PRAGUE (« A Fitted Radiance and Attenuation Model for
+			/// Realistic Atmospheres », SIGGRAPH 2021) : variante sol/XYZ, BSD
+			/// 3-clauses, jeu de donnees de 18,4 Mo copie verbatim (SHA-256
+			/// verifiee) dans Resources/NKRenderer/Sky/SkyModelDataset.dat.
+			/// C'est le successeur MESURE de Hosek par la meme equipe, et il est
+			/// defini jusqu'a -4,2 DEGRES SOUS L'HORIZON : les couchants mesures.
+			/// Trop couteux pour un pixel shader : il est CUIT en cubemap a la
+			/// regeneration (le shader l'affiche via le chemin cubemap, avec les
+			/// surcouches etoiles/lunes/nuages par-dessus).
 			NK_SkyModel_Prague = 4,
-			// SOLEIL ALIEN — la fonctionnalite « Alien World » du code Hosek
-			// officiel (cuisson SPECTRALE + corps noir a la temperature
-			// demandee). Un soleil de 3 000 K rougit LE CIEL ENTIER, pas
-			// seulement son disque : c'est le monde qui change d'etoile.
-			// Cuit en cubemap comme Prague, memes surcouches animees.
+			/// @brief SOLEIL ALIEN : la fonctionnalite « Alien World » du code Hosek
+			/// officiel (cuisson SPECTRALE + corps noir a la temperature
+			/// demandee). Un soleil de 3 000 K rougit LE CIEL ENTIER, pas
+			/// seulement son disque : c'est le monde qui change d'etoile.
+			/// Cuit en cubemap comme Prague, memes surcouches animees.
 			NK_SkyModel_Alien = 5,
 		};
 
 		// ── Coefficients cuits du modele Hosek-Wilkie ───────────────────────
-		// Resultat de l'interpolation des tables pour UN triplet (turbidite,
-		// albedo, elevation du soleil). C'est CE qui descend au GPU — dix vec4
-		// — et non les tables elles-memes (65 Ko).
+		/// @brief Resultat de l'interpolation des tables pour UN triplet (turbidite,
+		/// albedo, elevation du soleil). C'est CE qui descend au GPU : dix vec4
+		/// et non les tables elles-memes (65 Ko).
 		struct NkHosekSkyCoeffs {
-				NkVec3f coef[9];  // A..I de la formule etendue, par canal RGB
-				NkVec3f radiance; // facteur de radiance par canal
+				NkVec3f coef[9];  ///< A..I de la formule etendue, par canal RGB
+				NkVec3f radiance; ///< facteur de radiance par canal
 		};
 
-		// Cuisson : interpolation de Bezier quintique sur l'elevation, lineaire
-		// sur la turbidite et l'albedo — adaptee du code officiel BSD (v1.4a,
-		// ArHosekSkyModel.c), tables incluses telles quelles. L'elevation est
-		// attendue >= 0 : le modele n'est pas defini sous l'horizon.
+		/// @brief Cuisson : interpolation de Bezier quintique sur l'elevation, lineaire
+		/// sur la turbidite et l'albedo : adaptee du code officiel BSD (v1.4a,
+		/// ArHosekSkyModel.c), tables incluses telles quelles. L'elevation est
+		/// attendue >= 0 : le modele n'est pas defini sous l'horizon.
 		void NkHosekCookRGB(float32 turbidity, const NkVec3f &albedo, float32 sunElevRad, NkHosekSkyCoeffs &out);
-		// Evaluation CPU de la formule (meme calcul que le shader). Sert a la
-		// NORMALISATION : on evalue une reference pour caler l'exposition sans
-		// avoir a regler un facteur a l'oeil.
+		/// @brief Evaluation CPU de la formule (meme calcul que le shader). Sert a la
+		/// NORMALISATION : on evalue une reference pour caler l'exposition sans
+		/// avoir a regler un facteur a l'oeil.
 		NkVec3f NkHosekEvalRGB(const NkHosekSkyCoeffs &c, float32 cosTheta, float32 gamma);
 
 		// ── (10/11/2026) LE CIEL HOSEK-WILKIE SUR LE PROCESSEUR, TEL QUE LE NUANCEUR LE MONTRE ──
@@ -160,21 +160,22 @@ namespace nkentseu {
 		};
 
 		void NkHosekSkyPrepare(const NkSkyParams &P, NkHosekSky &c);
-		/// radiance du ciel dans la direction (dx, dy, dz) unitaire, Y en haut
+		/// @brief radiance du ciel dans la direction (dx, dy, dz) unitaire, Y en haut
 		NkVec3f NkHosekCielEval(const NkHosekSky &c, float32 dx, float32 dy, float32 dz);
-		/// La table lat-long (W x H, RGB a plat) de la radiance x `facteur` : texel (i, j) =
+		/// @brief La table lat-long (W x H, RGB a plat) de la radiance x `facteur` : texel (i, j) =
 		/// theta = pi (j + 0,5) / H depuis le zenith, phi = 2 pi (i + 0,5) / W ;
 		/// direction = (sin theta cos phi, cos theta, sin theta sin phi).
 		void NkHosekCielTable(const NkSkyParams &P, float32 factor, int32 W, int32 H, NkVector<float32> &rgb);
-		/// (13/11/2026, Rodolf : « pour le ciel, ajouter les nuages et tout, c'est déjà possible sur NKCraft ») LA
+		/// @brief (13/11/2026, Rodolf : « pour le ciel, ajouter les nuages et tout, c'est déjà possible sur NKCraft »)
+		///        LA
 		/// COUCHE DE NUAGES du ciel procedural, exposee telle quelle : c'est la fonction du point d'entree unique
 		/// (SampleSkyModel, le ciel du temps reel), pas une copie. Le traceur la recoit en table (NkSceneArchviz).
 		/// Rend `ciel` inchange si P.clouds est faux, sous l'horizon ou a couverture nulle.
 		NkVec3f NkSkyNuages(NkVec3f ciel, float32 dx, float32 dy, float32 dz, const NkSkyParams &P);
 
-		// Parametres complets du ciel procedural. La COUCHE DE NUAGES est
-		// independante du modele de base : on peut couvrir aussi bien un degrade
-		// stylise qu'un ciel physique.
+		/// @brief Parametres complets du ciel procedural. La COUCHE DE NUAGES est
+		/// independante du modele de base : on peut couvrir aussi bien un degrade
+		/// stylise qu'un ciel physique.
 		struct NkSkyParams {
 				NkSkyModel model = NkSkyModel::NK_SkyModel_Gradient;
 
@@ -184,42 +185,42 @@ namespace nkentseu {
 				NkVec3f ground = {0.10f, 0.08f, 0.06f};
 
 				// ── Soleil ──────────────────────────────────────────────────
-				// DIRECTION DE PROPAGATION, comme pour les lumieres du moteur :
-				// un soleil au zenith descend, donc (0,-1,0). Garder la meme
-				// convention que NkLightDesc::direction evite d'avoir a se
-				// demander laquelle s'applique quand on branchera le ciel sur
-				// le soleil de la scene.
+				/// @brief DIRECTION DE PROPAGATION, comme pour les lumieres du moteur :
+				/// un soleil au zenith descend, donc (0,-1,0). Garder la meme
+				/// convention que NkLightDesc::direction evite d'avoir a se
+				/// demander laquelle s'applique quand on branchera le ciel sur
+				/// le soleil de la scene.
 				NkVec3f sunDirection = {0.35f, -0.65f, 0.35f};
-				// Turbidite : 1 = air de haute montagne, 2-3 = ciel clair,
-				// 6-10 = atmosphere chargee/brumeuse. Au-dela le modele perd
-				// son sens physique.
+				/// @brief Turbidite : 1 = air de haute montagne, 2-3 = ciel clair,
+				/// 6-10 = atmosphere chargee/brumeuse. Au-dela le modele perd
+				/// son sens physique.
 				float32 turbidity = 2.5f;
-				// Le DISQUE solaire lui-meme. Sans lui le ciel physique n'a pas
-				// de source visible, ce qui se remarque immediatement.
+				/// @brief Le DISQUE solaire lui-meme. Sans lui le ciel physique n'a pas
+				/// de source visible, ce qui se remarque immediatement.
 				bool sunDisc = true;
 				float32 sunIntensity = 1.f;
-				// TEINTE du soleil. Le modele physique deduit deja la couleur du
-				// ciel de la position du soleil et de la turbidite ; celle-ci
-				// s'applique au DISQUE, pour un soleil volontairement chaud ou
-				// froid sans avoir a mentir sur la turbidite. Blanc = neutre.
+				/// @brief TEINTE du soleil. Le modele physique deduit deja la couleur du
+				/// ciel de la position du soleil et de la turbidite ; celle-ci
+				/// s'applique au DISQUE, pour un soleil volontairement chaud ou
+				/// froid sans avoir a mentir sur la turbidite. Blanc = neutre.
 				NkVec3f sunColor = {1.f, 1.f, 1.f};
 
 				// ── Couche de nuages (optionnelle, par-dessus le modele) ────
 				bool clouds = false;
-				// Couverture : 0 = ciel degage, 1 = entierement couvert. C'est
-				// un SEUIL sur le bruit, pas une opacite -- d'ou son nom.
+				/// @brief Couverture : 0 = ciel degage, 1 = entierement couvert. C'est
+				/// un SEUIL sur le bruit, pas une opacite -- d'ou son nom.
 				float32 cloudCoverage = 0.5f;
-				// Densite : opacite des nuages une fois formes.
+				/// @brief Densite : opacite des nuages une fois formes.
 				float32 cloudDensity = 1.f;
-				// Echelle : taille des motifs. Petit = gros nuages.
+				/// @brief Echelle : taille des motifs. Petit = gros nuages.
 				float32 cloudScale = 2.f;
 				NkVec3f cloudColor = {1.f, 1.f, 1.f};
-				// VITESSE DE DEFILEMENT des nuages, en unites de bruit par seconde.
-				// Sans effet sur la cuisson CPU (une cubemap est une image fixe) :
-				// elle n'a de sens que pour le ciel evalue EN TEMPS REEL dans le
-				// shader. Elle vit ici quand meme, parce que « ce qu'est ce ciel »
-				// doit se decrire a UN seul endroit -- sinon les deux chemins
-				// finissent par decrire deux ciels differents.
+				/// @brief VITESSE DE DEFILEMENT des nuages, en unites de bruit par seconde.
+				/// Sans effet sur la cuisson CPU (une cubemap est une image fixe) :
+				/// elle n'a de sens que pour le ciel evalue EN TEMPS REEL dans le
+				/// shader. Elle vit ici quand meme, parce que « ce qu'est ce ciel »
+				/// doit se decrire a UN seul endroit -- sinon les deux chemins
+				/// finissent par decrire deux ciels differents.
 				float32 cloudSpeed = 0.02f;
 
 				// ── Etoiles ─────────────────────────────────────────────────
@@ -228,78 +229,81 @@ namespace nkentseu {
 				// jour/nuit les fera donc apparaitre et disparaitre sans qu'on
 				// ait a les piloter. Comme cloudSpeed, elles n'ont de sens que
 				// pour le ciel evalue en temps reel.
-				float32 starIntensity = 0.f; // 0 = aucune
-				float32 starDensity = 200.f; // plus grand = plus fines et nombreuses
-				// Temperature de surface de l'etoile (modele SOLEIL ALIEN).
-				// 5 778 K = notre soleil ; 3 000 K = naine rouge ; 15 000 K =
-				// etoile bleue. La teinte du MONDE entier en decoule.
+				float32 starIntensity = 0.f; ///< 0 = aucune
+				float32 starDensity = 200.f; ///< plus grand = plus fines et nombreuses
+				/// @brief Temperature de surface de l'etoile (modele SOLEIL ALIEN).
+				/// 5 778 K = notre soleil ; 3 000 K = naine rouge ; 15 000 K =
+				/// etoile bleue. La teinte du MONDE entier en decoule.
 				float32 alienTempK = 5778.f;
-				// (03/12/2026) L'ECHELLE DE STOCKAGE DE L'IBL. Les cubes d'irradiance et de prefiltre sont
-				// en 8 bits, bornes a [0, 1] ; le ciel physique (Hosek) a une radiance proportionnelle a sunIntensity
-				// (45 pour un soleil de 45 klux) : son irradiance y etait ECRETEE a 1, et le temps reel de la cour
-				// avait des ombres trente fois trop noires. Les cubes stockent la valeur x storageScale ; Render3D
-				// divise la force de l'IBL par l'echelle des cubes envoyes (GetStorageScale). 1 : rien ne change (le
-				// defaut, au bit).
+				/// @brief (03/12/2026) L'ECHELLE DE STOCKAGE DE L'IBL. Les cubes d'irradiance et de prefiltre sont
+				/// en 8 bits, bornes a [0, 1] ; le ciel physique (Hosek) a une radiance proportionnelle a sunIntensity
+				/// (45 pour un soleil de 45 klux) : son irradiance y etait ECRETEE a 1, et le temps reel de la cour
+				/// avait des ombres trente fois trop noires. Les cubes stockent la valeur x storageScale ; Render3D
+				/// divise la force de l'IBL par l'echelle des cubes envoyes (GetStorageScale). 1 : rien ne change (le
+				/// defaut, au bit).
 				float32 storageScale = 1.f;
-				// (06/12/2026) LE SOL ECLAIRE SOUS L'HORIZON (ciel de Hosek). Le ciel y est multiplie par
-				// son echelle (sunIntensity / luminance de reference, ~45) mais le sol prenait `ground` TEL QUEL (0,25)
-				// : 180 fois plus sombre que le ciel, et un chrome qui regarde vers le bas (l'echelle de la piscine)
-				// refletait du noir. Vrai : sous l'horizon, la radiance d'un sol lambertien d'albedo `ground` (le meme
-				// albedo que Hosek recoit) eclaire par ce ciel et par le soleil : ground x (E ciel horizontal +
-				// solEclairementSoleil x sin(hauteur du soleil) x sunColor) / pi. Faux (le defaut) : rien ne change, au
-				// bit (ni le cube, ni sa cle).
+				/// @brief (06/12/2026) LE SOL ECLAIRE SOUS L'HORIZON (ciel de Hosek). Le ciel y est multiplie par
+				/// son echelle (sunIntensity / luminance de reference, ~45) mais le sol prenait `ground` TEL QUEL
+				/// (0,25)
+				/// : 180 fois plus sombre que le ciel, et un chrome qui regarde vers le bas (l'echelle de la piscine)
+				/// refletait du noir. Vrai : sous l'horizon, la radiance d'un sol lambertien d'albedo `ground` (le meme
+				/// albedo que Hosek recoit) eclaire par ce ciel et par le soleil : ground x (E ciel horizontal +
+				/// solEclairementSoleil x sin(hauteur du soleil) x sunColor) / pi. Faux (le defaut) : rien ne change,
+				/// au
+				/// bit (ni le cube, ni sa cle).
 				bool solEclaire = false;
-				// L'eclairement du soleil sur un plan qui lui fait face, dans les unites de la radiance du ciel (celles
-				// de la directionnelle : sa force). 0 : le sol n'est eclaire que par le ciel.
+				/// @brief L'eclairement du soleil sur un plan qui lui fait face, dans les unites de la radiance du ciel
+				///        (celles
+				/// de la directionnelle : sa force). 0 : le sol n'est eclaire que par le ciel.
 				float32 solEclairementSoleil = 0.f;
-				// ROTATION CELESTE, en radians par seconde. Le champ d'etoiles
-				// tourne lentement, comme la voute vue du sol. A 0 il est fige.
-				// Une valeur realiste est minuscule (2*PI / 86164 s) ; pour un
-				// film on l'accelere sans complexe, c'est le but d'un reglage.
+				/// @brief ROTATION CELESTE, en radians par seconde. Le champ d'etoiles
+				/// tourne lentement, comme la voute vue du sol. A 0 il est fige.
+				/// Une valeur realiste est minuscule (2*PI / 86164 s) ; pour un
+				/// film on l'accelere sans complexe, c'est le but d'un reglage.
 				float32 starRotation = 0.f;
-				// ETOILES FILANTES : nombre d'apparitions par minute, en moyenne.
-				// 0 = aucune. Elles sont TIREES DU TEMPS, pas d'un generateur
-				// aleatoire : chaque creneau horaire produit toujours la meme
-				// etoile filante, donc une capture se rejoue a l'identique.
+				/// @brief ETOILES FILANTES : nombre d'apparitions par minute, en moyenne.
+				/// 0 = aucune. Elles sont TIREES DU TEMPS, pas d'un generateur
+				/// aleatoire : chaque creneau horaire produit toujours la meme
+				/// etoile filante, donc une capture se rejoue a l'identique.
 				float32 shootingRate = 0.f;
 
 				// ── Lunes ───────────────────────────────────────────────────
-				// PLUSIEURS sont possibles : c'est un tableau, pas un cas
-				// particulier. Une lune de plus ne coute qu'une iteration.
-				//
-				// LEUR PHASE N'EST PAS UN REGLAGE : elle se DEDUIT de la position
-				// du soleil. Une lune est une sphere eclairee par lui ; le
-				// croissant sort donc du calcul, et il change tout seul quand le
-				// soleil descend. Un curseur de phase aurait permis d'afficher un
-				// croissant incoherent avec l'eclairage de la scene -- exactement
-				// le genre d'etat affiche sans rapport avec l'etat effectif qu'on
-				// a passe la soiree a supprimer.
+				/// @brief PLUSIEURS sont possibles : c'est un tableau, pas un cas
+				/// particulier. Une lune de plus ne coute qu'une iteration.
+				///
+				/// LEUR PHASE N'EST PAS UN REGLAGE : elle se DEDUIT de la position
+				/// du soleil. Une lune est une sphere eclairee par lui ; le
+				/// croissant sort donc du calcul, et il change tout seul quand le
+				/// soleil descend. Un curseur de phase aurait permis d'afficher un
+				/// croissant incoherent avec l'eclairage de la scene -- exactement
+				/// le genre d'etat affiche sans rapport avec l'etat effectif qu'on
+				/// a passe la soiree a supprimer.
 				static constexpr int32 kMaxMoons = 2;
 
 				struct NkSkyMoon {
-						// Direction VERS la lune (et non de propagation, contrairement
-						// au soleil) : c'est « ou elle est dans le ciel », qui est la
-						// facon dont on y pense.
+						/// @brief Direction VERS la lune (et non de propagation, contrairement
+						/// au soleil) : c'est « ou elle est dans le ciel », qui est la
+						/// facon dont on y pense.
 						NkVec3f direction = {0.4f, 0.5f, -0.75f};
-						float32 angularSize = 0.03f; // rayon apparent, en radians
+						float32 angularSize = 0.03f; ///< rayon apparent, en radians
 						NkVec3f color = {1.f, 0.97f, 0.92f};
 						float32 brightness = 1.f;
-						// PHASE FORCEE, en option. Par defaut la phase se DEDUIT du
-						// soleil : la lune est une sphere qu'il eclaire, le croissant
-						// sort du calcul et change tout seul. C'est ce qu'on veut
-						// quand on cherche la coherence.
-						//
-						// Mais un film n'a pas toujours ce besoin : forcer un
-						// croissant est un CHOIX DE MISE EN SCENE legitime. On
-						// l'autorise donc, explicitement -- ce n'est plus un etat
-						// affiche par accident, c'est une intention declaree.
+						/// @brief PHASE FORCEE, en option. Par defaut la phase se DEDUIT du
+						/// soleil : la lune est une sphere qu'il eclaire, le croissant
+						/// sort du calcul et change tout seul. C'est ce qu'on veut
+						/// quand on cherche la coherence.
+						///
+						/// Mais un film n'a pas toujours ce besoin : forcer un
+						/// croissant est un CHOIX DE MISE EN SCENE legitime. On
+						/// l'autorise donc, explicitement -- ce n'est plus un etat
+						/// affiche par accident, c'est une intention declaree.
 						bool manualPhase = false;
-						// -1 = nouvelle lune a gauche, 0 = pleine, +1 = nouvelle a
-						// droite. L'angle du terminateur, en somme.
+						/// @brief -1 = nouvelle lune a gauche, 0 = pleine, +1 = nouvelle a
+						/// droite. L'angle du terminateur, en somme.
 						float32 phase = 0.25f;
 				};
 
-				int32 moonCount = 0; // 0 = aucune
+				int32 moonCount = 0; ///< 0 = aucune
 				NkSkyMoon moons[kMaxMoons];
 		};
 
@@ -311,35 +315,35 @@ namespace nkentseu {
 				bool Init(NkIDevice *device, const NkEnvironmentConfig &cfg = {});
 				void Shutdown();
 
-				// Genere une cubemap procedurale gradient sky -> horizon -> ground
-				// et l'upload dans mIrradiance + mPrefilter. Utile comme placeholder
-				// ou pour des scenes stylisees sans HDR realiste.
+				/// @brief Genere une cubemap procedurale gradient sky -> horizon -> ground
+				/// et l'upload dans mIrradiance + mPrefilter. Utile comme placeholder
+				/// ou pour des scenes stylisees sans HDR realiste.
 				void LoadProcedural(const NkVec3f &skyTop, const NkVec3f &horizon, const NkVec3f &ground);
 
-				// Version COMPLETE : modele de ciel au choix (degrade ou physique),
-				// disque solaire et couche de nuages. LoadProcedural ci-dessus s'y
-				// ramene avec model = GRADIENT — les appels existants sont donc
-				// inchanges, y compris le contenu genere.
+				/// @brief Version COMPLETE : modele de ciel au choix (degrade ou physique),
+				/// disque solaire et couche de nuages. LoadProcedural ci-dessus s'y
+				/// ramene avec model = GRADIENT : les appels existants sont donc
+				/// inchanges, y compris le contenu genere.
 				void LoadProceduralEx(const NkSkyParams &params);
 
-				// ── MODELES CUITS EN QUASI TEMPS REEL (Prague, soleil alien) ─
-				// Recuit la table du modele (mesure : ~11 ms pour Prague) et
-				// reecrit la SEULE cubemap visible — sans les convolutions
-				// d'eclairage, qui restent sur la regeneration complete. C'est
-				// ce qui permet au ciel MESURE de suivre le soleil en continu :
-				// la partie lente n'a jamais ete le modele, c'etait
-				// l'irradiance. Rend faux si le modele n'est pas cuit ou si ses
-				// donnees manquent.
+				/// @brief ── MODELES CUITS EN QUASI TEMPS REEL (Prague, soleil alien) ─
+				/// Recuit la table du modele (mesure : ~11 ms pour Prague) et
+				/// reecrit la SEULE cubemap visible : sans les convolutions
+				/// d'eclairage, qui restent sur la regeneration complete. C'est
+				/// ce qui permet au ciel MESURE de suivre le soleil en continu :
+				/// la partie lente n'a jamais ete le modele, c'etait
+				/// l'irradiance. Rend faux si le modele n'est pas cuit ou si ses
+				/// donnees manquent.
 				bool RefreshBakedSkyVisual(const NkSkyParams &params);
 
-				// Phase N v0 : charge un .hdr equirectangulaire (360 RGB96F) et
-				// l'utilise comme source pour les convolutions irradiance +
-				// prefilter. CPU-side (tout comme LoadProcedural) ; future v1
-				// portera la conversion en compute shader GPU. Retourne true
-				// si le chargement et la convolution ont reussi.
+				/// @brief Phase N v0 : charge un .hdr equirectangulaire (360 RGB96F) et
+				/// l'utilise comme source pour les convolutions irradiance +
+				/// prefilter. CPU-side (tout comme LoadProcedural) ; future v1
+				/// portera la conversion en compute shader GPU. Retourne true
+				/// si le chargement et la convolution ont reussi.
 				bool LoadFromHDR(const NkString &path);
 
-				// Accesseurs RHI pour Render3D / NkMaterialSystem (binding 8/9/10 du shader PBR).
+				/// @brief Accesseurs RHI pour Render3D / NkMaterialSystem (binding 8/9/10 du shader PBR).
 				NkTextureHandle GetIrradianceCubemap() const {
 					return mIrradiance;
 				}
@@ -352,13 +356,13 @@ namespace nkentseu {
 					return mBrdfLUT;
 				}
 
-				// (09/12/2026) LA TABLE (A, B) DU TRACEUR : vrai, la table integre ce que le traceur de
-				// chemins integre (NkPathTracerCore.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick
-				// F(v.h)), 256 echantillons, arrondie ; faux, la table d'avant (Karis, k = a/2, 32 echantillons,
-				// tronquee), au bit. Mesure (outils/table_ab.py) : la table d'avant rend F0 x A +
-				// B de 6 a 22 % SOUS ce que le traceur integre aux angles rasants (parquet, n.v 0,2 a 0,35 : 0,88 a
-				// 0,93 ; murs rugueux : 0,78 a 0,86). La table est reecrite tout de suite si elle existe ; la cle du
-				// cache disque la distingue.
+				/// @brief (09/12/2026) LA TABLE (A, B) DU TRACEUR : vrai, la table integre ce que le traceur de
+				/// chemins integre (NkPathTracerCore.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick
+				/// F(v.h)), 256 echantillons, arrondie ; faux, la table d'avant (Karis, k = a/2, 32 echantillons,
+				/// tronquee), au bit. Mesure (outils/table_ab.py) : la table d'avant rend F0 x A +
+				/// B de 6 a 22 % SOUS ce que le traceur integre aux angles rasants (parquet, n.v 0,2 a 0,35 : 0,88 a
+				/// 0,93 ; murs rugueux : 0,78 a 0,86). La table est reecrite tout de suite si elle existe ; la cle du
+				/// cache disque la distingue.
 				void SetTracerBrdfTable(bool tracer);
 
 				bool GetTracerBrdfTable() const {
@@ -373,19 +377,19 @@ namespace nkentseu {
 					return mLutSampler;
 				}
 
-				// (03/12/2026) l'echelle de stockage des cubes d'IBL ENVOYES a la carte
-				// (NkSkyParams::storageScale) ; 1 sans echelle.
+				/// @brief (03/12/2026) l'echelle de stockage des cubes d'IBL ENVOYES a la carte
+				/// (NkSkyParams::storageScale) ; 1 sans echelle.
 				float32 GetStorageScale() const {
 					return mStorageScale;
 				}
 
-				// Phase N v1 : cubemap dedie au skybox (RGBA32F, mip 0, sans
-				// Reinhard tonemap) pour preserver le vrai dynamic range HDR
-				// dans le background. Le tEnvPrefilter (binding=9) reste
-				// utilise par le shader PBR pour l'IBL specular (avec tonemap
-				// necessaire pour eviter le clamp blanc des reflexions).
-				// En source PROCEDURAL, ce cubemap est rempli avec le gradient
-				// sky pour que le skybox reste utilisable sans HDR.
+				/// @brief Phase N v1 : cubemap dedie au skybox (RGBA32F, mip 0, sans
+				/// Reinhard tonemap) pour preserver le vrai dynamic range HDR
+				/// dans le background. Le tEnvPrefilter (binding=9) reste
+				/// utilise par le shader PBR pour l'IBL specular (avec tonemap
+				/// necessaire pour eviter le clamp blanc des reflexions).
+				/// En source PROCEDURAL, ce cubemap est rempli avec le gradient
+				/// sky pour que le skybox reste utilisable sans HDR.
 				NkTextureHandle GetSkyEnvCube() const {
 					return mSkyEnvCube;
 				}

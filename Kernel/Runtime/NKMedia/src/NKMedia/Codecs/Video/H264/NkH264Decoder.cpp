@@ -59,7 +59,7 @@ namespace nkentseu {
 										12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,	7,	14, 21, 28,
 										35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
 										58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63};
-			// Listes PAR DÉFAUT (Tables 7-3/7-4), en RASTER — extraites de ffmpeg h264_ps.c.
+			// Listes PAR DÉFAUT (Tables 7-3/7-4), en RASTER : extraites de ffmpeg h264_ps.c.
 			const nk_uint8 kDefScaling4[2][16] = {
 				{6, 13, 20, 28, 13, 20, 28, 32, 20, 28, 32, 37, 28, 32, 37, 42},   // Intra
 				{10, 14, 20, 24, 14, 20, 24, 27, 20, 24, 27, 30, 24, 27, 30, 34}}; // Inter
@@ -270,7 +270,7 @@ namespace nkentseu {
 				cropT = (int32)br.UE();
 				cropB = (int32)br.UE();
 			}
-			// (vui_parameters_present_flag suit — non nécessaire pour les dimensions.)
+			// (vui_parameters_present_flag suit : non nécessaire pour les dimensions.)
 			// (10/12/2026) La VUI porte pourtant la PLAGE des échantillons : on la lit jusqu'à
 			// video_signal_type (§E.1.1). Sans elle, nos propres mp4 (pleine plage, NkH264Encoder) se
 			// relisaient assombris. Le reste de la VUI (timing, HRD) n'est pas lu : rien ne s'en sert ici.

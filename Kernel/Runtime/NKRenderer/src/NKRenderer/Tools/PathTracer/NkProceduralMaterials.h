@@ -65,7 +65,7 @@ namespace nkentseu {
 			NK_MaterialClass_Velvet, ///< velours : poil fin, moire d'ecrasement ; le lustre fait le reste
 			NK_MaterialClass_Veneer, ///< grands panneaux : fil continu sur 2,4 m, lies assortis en livre, sans lames ni
 									 ///< damier
-			NK_MaterialClass_Count
+			NK_MaterialClass_Count ///< Nombre de classes de matières.
 		};
 
 		/**
@@ -73,7 +73,7 @@ namespace nkentseu {
 		 *        elle a des cartes.
 		 */
 		struct NkProcMaterialParams {
-				const char *name;
+				const char *name; ///< Nom de la matière.
 				float32 tileM;	  ///< taille de la tuile en metres (UV = metres / tuileM)
 				float32 rugosite; ///< rugosite moyenne (0 miroir, 1 mat)
 				float32 metal;	  ///< 0 dielectrique, 1 metal

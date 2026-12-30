@@ -477,7 +477,7 @@ void main() {
 
 	// =============================================================================
 	// Shaders shadow pass (D.3b) : depth-only render depuis la perspective de la
-	// lumiere directionnelle. Reutilise ObjectUBO (binding=1) pour le model — meme
+	// lumiere directionnelle. Reutilise ObjectUBO (binding=1) pour le model : meme
 	// layout que le shader PBR principal. La lightVP est passee en push constant.
 	// =============================================================================
 	static const char *kShadow_VS = R"GLSL(

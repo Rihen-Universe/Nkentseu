@@ -47,7 +47,7 @@ namespace nkentseu {
 				NkRendererImpl(NkIDevice *device, const NkRendererConfig &cfg);
 				~NkRendererImpl() override;
 
-				// NkRenderer interface
+				/// @brief NkRenderer interface
 				bool Initialize() override;
 				void Shutdown() override;
 
@@ -140,8 +140,8 @@ namespace nkentseu {
 				void SetRenderSizeOverride(uint32 w, uint32 h) override;
 				void SetBackgroundColor(NkVec4f rgba) override;
 
-				// Callback UI applicatif (NKUI & co) exécuté en fin de passe
-				// Overlay2D — cf. NkRenderer.h. [AJOUT 2026-07-25]
+				/// @brief Callback UI applicatif (NKUI & co) exécuté en fin de passe
+				/// Overlay2D : cf. NkRenderer.h. [AJOUT 2026-07-25]
 				void SetUIOverlayCallback(const NkUIOverlayCallback &cb) override;
 
 				class NkPlanarReflectionSystem *GetPlanarReflection() override {
@@ -155,8 +155,8 @@ namespace nkentseu {
 				void SetVSync(bool e) override;
 				void SetPostConfig(const NkPostConfig &pp) override;
 
-				// (08/12/2026) l'historique du TAA oublie : meme effet que la reconstruction du graphe
-				// sur l'accumulation (NkRendererImpl.cpp, mTAAHasPrev = false), sans reconstruire le graphe.
+				/// @brief (08/12/2026) l'historique du TAA oublie : meme effet que la reconstruction du graphe
+				/// sur l'accumulation (NkRendererImpl.cpp, mTAAHasPrev = false), sans reconstruire le graphe.
 				void ResetTAAHistory() override {
 					mTAAHasPrev = false;
 				}
@@ -168,7 +168,7 @@ namespace nkentseu {
 					return mSsrToToggle ? mSsrPlanned : mSsrActive;
 				}
 
-				// Runtime subsystem toggle
+				/// @brief Runtime subsystem toggle
 				bool EnableSubsystem(NkSubsystemFlags flags) override;
 				void DisableSubsystem(NkSubsystemFlags flags) override;
 				bool IsSubsystemActive(NkSubsystemFlags flags) const override;
@@ -206,7 +206,7 @@ namespace nkentseu {
 					return mCfg;
 				}
 
-				// (28/11/2026) l'origine flottante : l'historique recale (NkRenderer.h)
+				/// @brief (28/11/2026) l'origine flottante : l'historique recale (NkRenderer.h)
 				void ShiftHistory(const math::NkVec3f &d) override;
 
 			private:
@@ -240,7 +240,7 @@ namespace nkentseu {
 				bool mDbgTonePending = false, mDbgToneDone = false;
 				uint32 mDbgToneW = 0, mDbgToneH = 0;
 
-				// ── ETAT DE FRAME — garde G1 (2026-08-27) ────────────────────────
+				// ── ETAT DE FRAME : garde G1 (2026-08-27) ────────────────────────
 				// Present() et EndFrame() portent des noms qui disent l'INVERSE de ce
 				// qu'ils font : Present() execute le graphe, ferme le command buffer
 				// et SOUMET ; EndFrame() ne fait que clore la frame device. Appeles

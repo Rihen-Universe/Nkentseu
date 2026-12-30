@@ -328,7 +328,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// PublishContact — le fluide DIT où il touche (2026-09-06, §6.6 palier 1).
+		// PublishContact : le fluide DIT où il touche (2026-09-06, §6.6 palier 1).
 		//
 		// Les parois de ce solveur sont deux couches de particules fantômes (Akinci)
 		// posées autour de la boîte `boundsMin..boundsMax` ; le clamp de boîte n'est

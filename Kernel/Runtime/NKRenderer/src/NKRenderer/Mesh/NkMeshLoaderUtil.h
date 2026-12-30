@@ -28,7 +28,7 @@ namespace nkentseu {
 	namespace renderer {
 		namespace meshutil {
 
-			// RGBA8 packe (a<<24|b<<16|g<<8|r) — meme convention que NkMeshSystem.
+			/// @brief RGBA8 packe (a<<24|b<<16|g<<8|r) : meme convention que NkMeshSystem.
 			inline uint32 PackRGBA(uint8 r, uint8 g, uint8 b, uint8 a = 255) {
 				return ((uint32)a << 24) | ((uint32)b << 16) | ((uint32)g << 8) | (uint32)r;
 			}
@@ -57,8 +57,8 @@ namespace nkentseu {
 					++p;
 			}
 
-			// Parse un float (signe, partie entiere, fraction, exposant e/E).
-			// Saute les espaces horizontaux en tete. Avance p. 0 si rien.
+			/// @brief Parse un float (signe, partie entiere, fraction, exposant e/E).
+			/// Saute les espaces horizontaux en tete. Avance p. 0 si rien.
 			inline float64 ParseDouble(const char *&p, const char *end) {
 				SkipHSpace(p, end);
 				bool neg = false;
@@ -126,9 +126,9 @@ namespace nkentseu {
 				return (int32)ParseInt64(p, end);
 			}
 
-			// Variantes "free-form" : sautent TOUT blanc (y compris '\n') avant la
-			// valeur. Pour les formats ou les nombres traversent les lignes (PLY
-			// ascii). NE PAS utiliser pour OBJ (oriente ligne, faces sur 1 ligne).
+			/// @brief Variantes "free-form" : sautent TOUT blanc (y compris '\n') avant la
+			/// valeur. Pour les formats ou les nombres traversent les lignes (PLY
+			/// ascii). NE PAS utiliser pour OBJ (oriente ligne, faces sur 1 ligne).
 			inline float64 ParseDoubleWS(const char *&p, const char *end) {
 				SkipWS(p, end);
 				return ParseDouble(p, end);
@@ -139,7 +139,7 @@ namespace nkentseu {
 				return ParseInt64(p, end);
 			}
 
-			// Lit un "mot" (jusqu'au prochain whitespace) dans out. Avance p.
+			/// @brief Lit un "mot" (jusqu'au prochain whitespace) dans out. Avance p.
 			inline void ReadToken(const char *&p, const char *end, NkString &out) {
 				SkipHSpace(p, end);
 				const char *s = p;
@@ -242,9 +242,9 @@ namespace nkentseu {
 				}
 			}
 
-			// Recalcule des normales LISSES par accumulation de normales de face
-			// (utilise quand le format ne fournit pas de normales). Triangles
-			// uniquement (indices par 3). Remet les normales a 0 avant accumulation.
+			/// @brief Recalcule des normales LISSES par accumulation de normales de face
+			/// (utilise quand le format ne fournit pas de normales). Triangles
+			/// uniquement (indices par 3). Remet les normales a 0 avant accumulation.
 			inline void GenerateSmoothNormals(NkGLTFMeshData &m) {
 				for (uint32 i = 0; i < (uint32)m.vertices.Size(); ++i)
 					m.vertices[i].normal = {0.f, 0.f, 0.f};

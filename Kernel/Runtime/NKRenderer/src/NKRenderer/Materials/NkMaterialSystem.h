@@ -25,7 +25,7 @@ namespace nkentseu {
 		// Type de matériau
 		// =========================================================================
 		enum class NkMaterialType : uint16 {
-			// Réaliste
+			/// @brief Réaliste
 			NK_MaterialType_PBR_Metallic = 0,
 			NK_MaterialType_PBR_Specular,
 			NK_MaterialType_Archiviz,
@@ -39,8 +39,8 @@ namespace nkentseu {
 			NK_MaterialType_Terrain,
 			NK_MaterialType_Emissive,
 			NK_MaterialType_Volume,
-			NK_MaterialType_Refl_Floor, // sol réfléchissant planaire (screen-space RT lookup)
-			// Stylisé / NPR
+			NK_MaterialType_Refl_Floor, ///< sol réfléchissant planaire (screen-space RT lookup)
+			/// @brief Stylisé / NPR
 			NK_MaterialType_Toon = 20,
 			NK_MaterialType_Toon_Ink,
 			NK_MaterialType_Anime,
@@ -49,32 +49,32 @@ namespace nkentseu {
 			NK_MaterialType_Pixel_Art,
 			NK_MaterialType_Flat,
 			NK_MaterialType_Upbge_Eevee,
-			// Debug
+			/// @brief Debug
 			NK_MaterialType_Unlit = 60,
 			NK_MaterialType_Debug_Normals,
 			NK_MaterialType_Debug_UV,
 			NK_MaterialType_Wireframe_Mat,
 			NK_MaterialType_Debug_Depth,
 			NK_MaterialType_Debug_AO,
-			// M.1 Material Layering — N couches PBR superposees avec masques.
-			// v0 = 2 layers (base + top), masque via vertex color.R.
-			// v1 = 8 layers (PBR simplifie : albedo+metallic+roughness) avec
-			//      sources de masque variees (vColor.rgba, vUV.xy, constant,
-			//      layer.albedo.a). Voir NkLayeredV1Params.
+			/// @brief M.1 Material Layering : N couches PBR superposees avec masques.
+			/// v0 = 2 layers (base + top), masque via vertex color.R.
+			/// v1 = 8 layers (PBR simplifie : albedo+metallic+roughness) avec
+			///      sources de masque variees (vColor.rgba, vUV.xy, constant,
+			///      layer.albedo.a). Voir NkLayeredV1Params.
 			NK_MaterialType_Layered = 80,
 			NK_MaterialType_Layered_V1 = 81,
-			// Custom
+			/// @brief Custom
 			NK_MaterialType_Custom = 100,
-			// Phase E : Materials 2D — meme NkMaterialSystem, vertex layout
-			// different (Vert2D : pos+uv+color+flags). Templates utilises par
-			// NkRender2D::DrawSpriteMat. Pas de CamUBO/ObjectUBO 3D ; au lieu :
-			// push constant ortho matrix + set=2 material UBO + set=0 tex.
+			/// @brief Phase E : Materials 2D, meme NkMaterialSystem, vertex layout
+			/// different (Vert2D : pos+uv+color+flags). Templates utilises par
+			/// NkRender2D::DrawSpriteMat. Pas de CamUBO/ObjectUBO 3D ; au lieu :
+			/// push constant ortho matrix + set=2 material UBO + set=0 tex.
 			NK_MaterialType_Sprite_2D = 120,
 			NK_MaterialType_Glow_2D = 121,
 		};
 
-		// Helper : type 2D ou 3D ? Determine quel vertex layout / pipeline
-		// layout utiliser dans NkMaterialSystem::CompilePipeline.
+		/// @brief Helper : type 2D ou 3D ? Determine quel vertex layout / pipeline
+		/// layout utiliser dans NkMaterialSystem::CompilePipeline.
 		inline bool NkMaterialIsType2D(NkMaterialType t) {
 			return (uint16)t >= 120 && (uint16)t < 200;
 		}
@@ -128,41 +128,41 @@ namespace nkentseu {
 				NkVec4f subsurfaceColor = {1.f, 0.5f, 0.3f, 1.f};
 				float32 anisotropy = 0.f;
 				float32 sheen = 0.f;
-				// Champ specifique au sol miroir (NkPlanarReflectionSystem) :
-				//   0.0 = NK_PlanarFaceMode_Front_Only (face arriere = discard)
-				//   1.0 = NK_PlanarFaceMode_Back_Only  (face avant   = discard)
-				//   2.0 = BOTH       (les deux faces avec leur RT respectif)
-				// Reutilise _pad[0] pour eviter de casser le layout std140 du UBO PBR
-				// (96 bytes total). Ignore par les autres shaders PBR/Toon/Anime.
+				/// @brief Champ specifique au sol miroir (NkPlanarReflectionSystem) :
+				///   0.0 = NK_PlanarFaceMode_Front_Only (face arriere = discard)
+				///   1.0 = NK_PlanarFaceMode_Back_Only  (face avant   = discard)
+				///   2.0 = BOTH       (les deux faces avec leur RT respectif)
+				/// Reutilise _pad[0] pour eviter de casser le layout std140 du UBO PBR
+				/// (96 bytes total). Ignore par les autres shaders PBR/Toon/Anime.
 				float32 reflFloorFaceMode = 0.f;
-				// Modele de reflexion du sol miroir (shader ReflFloor) :
-				//   -1        = FRESNEL PHYSIQUE (reflet ~4% de face -> 100% rasant,
-				//               style UE5 ; le litBase garde le complement d'energie)
-				//   [0..1]    = STYLISE (miroir ~90% a tout angle) avec INTENSITE DU
-				//               VOILE litBase : 1 = voile plein (look historique),
-				//               0 = reflet pur sans voile gris.
-				// Defaut 1.0 = comportement d'origine. Ignore par les autres shaders.
+				/// @brief Modele de reflexion du sol miroir (shader ReflFloor) :
+				///   -1        = FRESNEL PHYSIQUE (reflet ~4% de face -> 100% rasant,
+				///               style UE5 ; le litBase garde le complement d'energie)
+				///   [0..1]    = STYLISE (miroir ~90% a tout angle) avec INTENSITE DU
+				///               VOILE litBase : 1 = voile plein (look historique),
+				///               0 = reflet pur sans voile gris.
+				/// Defaut 1.0 = comportement d'origine. Ignore par les autres shaders.
 				float32 reflBlend = 1.f;
 		};
 
-		// M.1 v0 : 2 layers PBR superposes avec masque vertex-color.
-		// Layout std140 doit matcher EXACTEMENT le UBO LayeredUBO du shader
-		// layered.frag.vk.glsl (set=2 binding=8). Taille = 2 x 96 + 16 = 208 B.
+		/// @brief M.1 v0 : 2 layers PBR superposes avec masque vertex-color.
+		/// Layout std140 doit matcher EXACTEMENT le UBO LayeredUBO du shader
+		/// layered.frag.vk.glsl (set=2 binding=8). Taille = 2 x 96 + 16 = 208 B.
 		struct alignas(16) NkLayeredParams {
-				NkPBRParams base; // layer 0 (mask=0)
-				NkPBRParams top;  // layer 1 (mask=1)
-				// Source du masque dans vColor : 0=R, 1=G, 2=B, 3=A.
-				// Roadmap v1 : 4=texture (necessitera un slot tMask supplementaire).
+				NkPBRParams base; ///< layer 0 (mask=0)
+				NkPBRParams top;  ///< layer 1 (mask=1)
+				/// @brief Source du masque dans vColor : 0=R, 1=G, 2=B, 3=A.
+				/// Roadmap v1 : 4=texture (necessitera un slot tMask supplementaire).
 				int32 maskSource = 0;
 				int32 _pad[3] = {};
 		};
 
-		// M.1 v1 : 8 layers PBR-simplifies (albedo+metallic+roughness) avec
-		// masks parametriques. Sources de masque possibles (NkLayerMaskSource) :
-		//   0=vColor.r 1=.g 2=.b 3=.a 4=vUV.x 5=vUV.y 6=constant 7=layer.albedo.a
-		// Layout std140 doit matcher LayeredV1UBO du shader layeredv1.frag.vk.glsl.
+		/// @brief M.1 v1 : 8 layers PBR-simplifies (albedo+metallic+roughness) avec
+		/// masks parametriques. Sources de masque possibles (NkLayerMaskSource) :
+		///   0=vColor.r 1=.g 2=.b 3=.a 4=vUV.x 5=vUV.y 6=constant 7=layer.albedo.a
+		/// Layout std140 doit matcher LayeredV1UBO du shader layeredv1.frag.vk.glsl.
 		struct alignas(16) NkPBRLayer {
-				NkVec4f albedo = {1.f, 1.f, 1.f, 1.f}; // A : usage masque interne
+				NkVec4f albedo = {1.f, 1.f, 1.f, 1.f}; ///< A : usage masque interne
 				float32 metallic = 0.f;
 				float32 roughness = 0.5f;
 				float32 _pad0 = 0.f;
@@ -179,42 +179,42 @@ namespace nkentseu {
 			NK_LayerMaskSource_Constant = 6,
 			NK_LayerMaskSource_Layer_Alpha = 7,
 			// ── MASQUE PAR TEXTURE (2026-08-22) ──────────────────────────────
-			// C'est le cas le PLUS COURANT chez Blender, et il manquait : les
-			// huit sources ci-dessus sont toutes procedurales ou par sommet.
-			// La carte se pose par `SetLayerV1MaskMap(t)` (alias de
-			// SetTexture("mask", t)) et se lit au binding 9 du set materiau.
-			//
-			// Quatre canaux = quatre masques dans UNE seule texture : c'est
-			// ainsi qu'on empile huit couches sans huit chargements. Une couche
-			// designe son canal, pas sa texture.
-			//
-			// ⚠️ Sans carte posee, le repli est le BLANC 1x1 — donc un masque a
-			// 1.0, donc la couche RECOUVRE tout. Ce n'est pas le neutre qu'on
-			// attendrait, et c'est voulu : le repli d'un slot MULTIPLIE est le
-			// blanc partout ailleurs dans ce fichier, et une couche qu'on a
-			// explicitement reglee sur « masque par texture » sans fournir de
-			// texture est une erreur d'auteur — mieux vaut qu'elle se VOIE.
+			/// @brief C'est le cas le PLUS COURANT chez Blender, et il manquait : les
+			/// huit sources ci-dessus sont toutes procedurales ou par sommet.
+			/// La carte se pose par `SetLayerV1MaskMap(t)` (alias de
+			/// SetTexture("mask", t)) et se lit au binding 9 du set materiau.
+			///
+			/// Quatre canaux = quatre masques dans UNE seule texture : c'est
+			/// ainsi qu'on empile huit couches sans huit chargements. Une couche
+			/// designe son canal, pas sa texture.
+			///
+			/// ⚠️ Sans carte posee, le repli est le BLANC 1x1 : donc un masque a
+			/// 1.0, donc la couche RECOUVRE tout. Ce n'est pas le neutre qu'on
+			/// attendrait, et c'est voulu : le repli d'un slot MULTIPLIE est le
+			/// blanc partout ailleurs dans ce fichier, et une couche qu'on a
+			/// explicitement reglee sur « masque par texture » sans fournir de
+			/// texture est une erreur d'auteur : mieux vaut qu'elle se VOIE.
 			NK_LayerMaskSource_Tex_R = 8,
 			NK_LayerMaskSource_Tex_G = 9,
 			NK_LayerMaskSource_Tex_B = 10,
 			NK_LayerMaskSource_Tex_A = 11,
 		};
 
-		// Total : 8*32 + 4*16 + 16 = 336 bytes. Bien sous 16 KiB UBO limit.
+		/// @brief Total : 8*32 + 4*16 + 16 = 336 bytes. Bien sous 16 KiB UBO limit.
 		struct alignas(16) NkLayeredV1Params {
 				NkPBRLayer layers[8];
 				// Packed en ivec4/vec4 pour respecter std140 (arrays scalaires
 				// gaspilleraient 12 bytes par element).
-				int32 maskSources0[4] = {0, 0, 0, 0};	  // layers 0..3 (0 ignore)
-				int32 maskSources1[4] = {0, 0, 0, 0};	  // layers 4..7
-				float32 maskConstants0[4] = {0, 0, 0, 0}; // si source==CONSTANT
+				int32 maskSources0[4] = {0, 0, 0, 0};	  ///< layers 0..3 (0 ignore)
+				int32 maskSources1[4] = {0, 0, 0, 0};	  ///< layers 4..7
+				float32 maskConstants0[4] = {0, 0, 0, 0}; ///< si source==CONSTANT
 				float32 maskConstants1[4] = {0, 0, 0, 0};
 				int32 numLayers = 1;
 				int32 _pad[3] = {};
 		};
 
 		struct alignas(16) NkToonParams {
-				NkVec4f albedoColor = {1.f, 1.f, 1.f, 1.f}; // couleur de base (SetAlbedo)
+				NkVec4f albedoColor = {1.f, 1.f, 1.f, 1.f}; ///< couleur de base (SetAlbedo)
 				NkVec4f shadowColor = {0.2f, 0.1f, 0.3f, 1.f};
 				float32 shadowThreshold = 0.3f;
 				float32 shadowSmooth = 0.05f;
@@ -223,13 +223,13 @@ namespace nkentseu {
 				NkVec4f outlineColor = {0, 0, 0, 1};
 				NkVec4f rimColor = {1, 1, 1, 1};
 				float32 specHardness = 32.f;
-				float32 metallic = 0.f;		  // teinte spéculaire : 0=blanc, 1=albedo (effet métal cel)
-				float32 matcapStrength = 0.f; // 0=aucun, 1=full matcap (binding=4)
-				// Nombre de TONS de la rampe cel (14/10/2026) : 0 a 2 = deux tons
-				// (ombre / lumiere, l'ancien comportement exact) ; n > 2 = une ombre
-				// et n-1 paliers de lumiere entre shadowThreshold et N.L = 1, chacun
-				// adouci par shadowSmooth. Occupe l'ancien bourrage : la taille du
-				// bloc (et son pas std140) ne change pas.
+				float32 metallic = 0.f;		  ///< teinte spéculaire : 0=blanc, 1=albedo (effet métal cel)
+				float32 matcapStrength = 0.f; ///< 0=aucun, 1=full matcap (binding=4)
+				/// @brief Nombre de TONS de la rampe cel (14/10/2026) : 0 a 2 = deux tons
+				/// (ombre / lumiere, l'ancien comportement exact) ; n > 2 = une ombre
+				/// et n-1 paliers de lumiere entre shadowThreshold et N.L = 1, chacun
+				/// adouci par shadowSmooth. Occupe l'ancien bourrage : la taille du
+				/// bloc (et son pas std140) ne change pas.
 				float32 bands = 0.f;
 				// ── RENDU DESSINE (07/12/2026) ─────────────────
 				// Membres AJOUTES EN QUEUE : les blocs ToonUBO de toonink.frag et
@@ -242,13 +242,13 @@ namespace nkentseu {
 				// dessin.z = largeur du trait d'ENCRE en pixels (0 = pas d'encre) ;
 				// dessin.w = largeur des traits INTERIEURS en pixels (0 = aucun).
 				NkVec4f drawing = {0.f, 0.f, 0.f, 0.f};
-				// rgb = couleur de l'encre (lineaire), a = options (07/12/2026,
-				// rendu dessine) : 1 = rien, 2 = COULEURS EXACTES (SetExactColors).
+				/// @brief rgb = couleur de l'encre (lineaire), a = options (07/12/2026,
+				/// rendu dessine) : 1 = rien, 2 = COULEURS EXACTES (SetExactColors).
 				NkVec4f ink = {0.f, 0.f, 0.f, 1.f};
-				// Bande k : rgb = couleur (lineaire), a = seuil de LUMIERE RECUE
-				// (0..1, croissant). La couleur d'un point est celle du plus haut
-				// seuil <= lumiere recue, calculee a chaque image depuis les
-				// lumieres de la scene (rien n'est cuit).
+				/// @brief Bande k : rgb = couleur (lineaire), a = seuil de LUMIERE RECUE
+				/// (0..1, croissant). La couleur d'un point est celle du plus haut
+				/// seuil <= lumiere recue, calculee a chaque image depuis les
+				/// lumieres de la scene (rien n'est cuit).
 				NkVec4f palette[8] = {};
 				// ── LUMIERE INDIRECTE DES APLATS (26/12/2026) : palette seulement ──
 				// AJOUTE EN QUEUE, comme le rendu dessine : les blocs plus courts
@@ -325,7 +325,7 @@ namespace nkentseu {
 				bool depthTest = true;
 				bool doubleSided = false;
 				NkString name;
-				// Custom shaders (si type == NK_CUSTOM)
+				/// @brief Custom shaders (si type == NK_CUSTOM)
 				NkString vertSrcGL, fragSrcGL;
 				NkString vertSrcVK, fragSrcVK;
 				NkString vertSrcDX11, fragSrcDX11;
@@ -335,13 +335,13 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// M.4 Hierarchical Instances — bitfields des champs overridés
+		// M.4 Hierarchical Instances : bitfields des champs overridés
 		// =========================================================================
-		// Quand un enfant override un champ, le bit correspondant est set dans
-		// mPBROverrideMask / mToonOverrideMask. Les setters parents propagent
-		// alors uniquement aux enfants dont le bit n'est PAS set (live link).
-		// Pour les params nommés (SetFloat/SetVec/SetTexture), on utilise un
-		// mOverrideParamNames (linear scan, set petit).
+		/// @brief Quand un enfant override un champ, le bit correspondant est set dans
+		/// mPBROverrideMask / mToonOverrideMask. Les setters parents propagent
+		/// alors uniquement aux enfants dont le bit n'est PAS set (live link).
+		/// Pour les params nommés (SetFloat/SetVec/SetTexture), on utilise un
+		/// mOverrideParamNames (linear scan, set petit).
 		enum NkPBROverrideBit : uint32 {
 			NK_PBROverrideBit_Albedo = 1u << 0,
 			NK_PBROverrideBit_Emissive = 1u << 1,
@@ -366,10 +366,10 @@ namespace nkentseu {
 			NK_ToonOverrideBit_Spec = 1u << 6,
 			NK_ToonOverrideBit_Matcap = 1u << 7,
 			NK_ToonOverrideBit_Bands = 1u << 8,
-			// (07/12/2026) palette, encre et decoupe : un seul bit,
-			// ils se reglent ensemble (le « rendu dessine » d'un materiau).
+			/// @brief (07/12/2026) palette, encre et decoupe : un seul bit,
+			/// ils se reglent ensemble (le « rendu dessine » d'un materiau).
 			NK_ToonOverrideBit_Dessin = 1u << 9,
-			// (26/12/2026) la lumiere indirecte des aplats (SetToonIndirect).
+			/// @brief (26/12/2026) la lumiere indirecte des aplats (SetToonIndirect).
 			NK_ToonOverrideBit_Indirect = 1u << 10,
 		};
 
@@ -406,7 +406,7 @@ namespace nkentseu {
 
 		class NkMaterialInstance {
 			public:
-				/// (16/10/2026) Les zones de l'atlas de peau (voir NkSkinZones).
+				/// @brief (16/10/2026) Les zones de l'atlas de peau (voir NkSkinZones).
 				NkMaterialInstance *SetSkinZones(const NkSkinZones &z) {
 					mSkinZones = z;
 					return this;
@@ -441,38 +441,38 @@ namespace nkentseu {
 				NkMaterialInstance *SetSpecHardness(float32 v);
 				NkMaterialInstance *SetMatcapMap(NkTexHandle t);
 				NkMaterialInstance *SetMatcapStrength(float32 v);
-				// Contour par COQUE INVERSEE, pour tout materiau (PBR, peau, tissu,
-				// Toon) : largeur en unites du contour toon, couleur du trait.
-				// w <= 0 retire la coque.
+				/// @brief Contour par COQUE INVERSEE, pour tout materiau (PBR, peau, tissu,
+				/// Toon) : largeur en unites du contour toon, couleur du trait.
+				/// w <= 0 retire la coque.
 				NkMaterialInstance *SetHullOutline(float32 w, NkVec3f c);
-				// (06/12/2026) L'EAU EN DEUX PASSES : une instance d'un gabarit en file
-				// TRANSPARENTE (le Verre) est dessinee par EauTransmission (fusion multiplicative : fond x teinte^2 x
-				// 0,96 x (1 - F)) puis EauSurface (additive : F x ciel + soleil), au lieu du melange alpha du Verre.
-				// Faux (le defaut) : le dessin d'avant, au bit (les deux pipelines ne sont meme pas compiles).
+				/// @brief (06/12/2026) L'EAU EN DEUX PASSES : une instance d'un gabarit en file
+				/// TRANSPARENTE (le Verre) est dessinee par EauTransmission (fusion multiplicative : fond x teinte^2 x
+				/// 0,96 x (1 - F)) puis EauSurface (additive : F x ciel + soleil), au lieu du melange alpha du Verre.
+				/// Faux (le defaut) : le dessin d'avant, au bit (les deux pipelines ne sont meme pas compiles).
 				NkMaterialInstance *SetWaterTwoPasses(bool b);
-				// Rampe cel a n tons (Toon) : 2 = ombre/lumiere ; 3 a 5 = paliers.
+				/// @brief Rampe cel a n tons (Toon) : 2 = ombre/lumiere ; 3 a 5 = paliers.
 				NkMaterialInstance *SetToonBands(float32 n);
-				// ── RENDU DESSINE (07/12/2026) : Toon seulement ──
-				// Palette d'aplats : n bandes (seuil de lumiere recue croissant,
-				// couleur LINEAIRE). n = 0 retire la palette (rampe d'avant).
+				/// @brief ── RENDU DESSINE (07/12/2026) : Toon seulement ──
+				/// Palette d'aplats : n bandes (seuil de lumiere recue croissant,
+				/// couleur LINEAIRE). n = 0 retire la palette (rampe d'avant).
 				NkMaterialInstance *SetToonPalette(const float32 *seuils, const NkVec3f *colors, uint32 n);
-				// Trait d'ENCRE d'ecran (passes DessinMasque + DessinEncre) : largeur
-				// du contour en pixels, couleur lineaire, largeur des traits
-				// interieurs en pixels (0 = aucun). widthPx <= 0 retire l'encre.
+				/// @brief Trait d'ENCRE d'ecran (passes DessinMasque + DessinEncre) : largeur
+				/// du contour en pixels, couleur lineaire, largeur des traits
+				/// interieurs en pixels (0 = aucun). widthPx <= 0 retire l'encre.
 				NkMaterialInstance *SetInk(float32 widthPx, NkVec3f color, float32 innerPx = 0.f);
-				// Decoupe alpha (feuilles en plaques) : texel d'albedo d'alpha < seuil
-				// ecarte, dans le rendu ET dans le masque d'encre. 0 = aucune.
+				/// @brief Decoupe alpha (feuilles en plaques) : texel d'albedo d'alpha < seuil
+				/// ecarte, dans le rendu ET dans le masque d'encre. 0 = aucune.
 				NkMaterialInstance *SetAlphaCutout(float32 threshold);
-				// (07/12/2026) COULEURS EXACTES (Toon a palette) : les aplats de ce materiau sortent
-				// tels quels a l'ecran meme dans une scene realiste (ni courbe, ni exposition, ni halo, ni SSAO :
-				// pp_tonemap reconnait ses pixels a l'alpha HDR + 1). Sans palette, sans effet. encre.a = 2.
+				/// @brief (07/12/2026) COULEURS EXACTES (Toon a palette) : les aplats de ce materiau sortent
+				/// tels quels a l'ecran meme dans une scene realiste (ni courbe, ni exposition, ni halo, ni SSAO :
+				/// pp_tonemap reconnait ses pixels a l'alpha HDR + 1). Sans palette, sans effet. encre.a = 2.
 				NkMaterialInstance *SetExactColors(bool enabled);
-				// (26/12/2026) LUMIERE INDIRECTE DES APLATS (Toon a palette ; sans palette, sans effet) :
-				// mode 0 = aucune (le defaut, le rendu d'avant au bit), 1 = AVANT les bandes (elle s'ajoute a
-				// la lumiere recue avant le choix de la bande), 2 = APRES les bandes (indirect x albedo ajoute
-				// sous les bandes). L'indirect est l'eclairement des sondes cuites x `gainSondes` quand des
-				// sondes sont liees (NkRender3D::SetSondes), sinon `constantLevel` (blanc, en part de la
-				// lumiere recue). Mode hors de 0..2 : ramene a 0.
+				/// @brief (26/12/2026) LUMIERE INDIRECTE DES APLATS (Toon a palette ; sans palette, sans effet) :
+				/// mode 0 = aucune (le defaut, le rendu d'avant au bit), 1 = AVANT les bandes (elle s'ajoute a
+				/// la lumiere recue avant le choix de la bande), 2 = APRES les bandes (indirect x albedo ajoute
+				/// sous les bandes). L'indirect est l'eclairement des sondes cuites x `gainSondes` quand des
+				/// sondes sont liees (NkRender3D::SetSondes), sinon `constantLevel` (blanc, en part de la
+				/// lumiere recue). Mode hors de 0..2 : ramene a 0.
 				NkMaterialInstance *SetToonIndirect(int32 mode, float32 gainSondes, float32 constantLevel);
 				NkMaterialInstance *SetFloat(const NkString &n, float32 v);
 				NkMaterialInstance *SetVec2(const NkString &n, NkVec2f v);
@@ -483,27 +483,27 @@ namespace nkentseu {
 				NkMaterialInstance *SetBool(const NkString &n, bool v);
 				NkMaterialInstance *SetTexture(const NkString &n, NkTexHandle t);
 
-				// Sol miroir : mode d'affichage des faces (0=FrontOnly, 1=BackOnly,
-				// 2=Both). Lu par le shader ReflFloor via uFloor.reflFloorFaceMode.
+				/// @brief Sol miroir : mode d'affichage des faces (0=FrontOnly, 1=BackOnly,
+				/// 2=Both). Lu par le shader ReflFloor via uFloor.reflFloorFaceMode.
 				NkMaterialInstance *SetReflFloorFaceMode(int32 mode);
 
-				// Sol miroir : modele de reflexion (cf. NkPBRParams::reflBlend).
-				//   -1 = Fresnel physique ; [0..1] = stylise avec intensite du
-				//   voile litBase (1 = look historique, 0 = reflet pur).
+				/// @brief Sol miroir : modele de reflexion (cf. NkPBRParams::reflBlend).
+				///   -1 = Fresnel physique ; [0..1] = stylise avec intensite du
+				///   voile litBase (1 = look historique, 0 = reflet pur).
 				NkMaterialInstance *SetReflFloorBlend(float32 blend);
 
-				// M.1 v0 : Layered material setters
+				/// @brief M.1 v0 : Layered material setters
 				NkMaterialInstance *SetLayerBase(const NkPBRParams &p);
 				NkMaterialInstance *SetLayerTop(const NkPBRParams &p);
 				NkMaterialInstance *SetLayerMaskSource(int32 src); // 0=R 1=G 2=B 3=A
 				NkMaterialInstance *SetLayered(const NkLayeredParams &l);
 
-				// M.1 v1 : Layered N=8 setters
+				/// @brief M.1 v1 : Layered N=8 setters
 				NkMaterialInstance *SetLayeredV1(const NkLayeredV1Params &l);
 				NkMaterialInstance *SetLayerV1(int32 idx, const NkPBRLayer &layer);
 				NkMaterialInstance *SetLayerV1Mask(int32 idx, NkLayerMaskSource src, float32 k = 0.f);
-				// Carte de masque partagee par toutes les couches qui choisissent
-				// une source NK_LAYER_MASK_TEX_*. Un seul slot, quatre canaux.
+				/// @brief Carte de masque partagee par toutes les couches qui choisissent
+				/// une source NK_LAYER_MASK_TEX_*. Un seul slot, quatre canaux.
 				NkMaterialInstance *SetLayerV1MaskMap(NkTexHandle t);
 				NkMaterialInstance *SetLayerV1Count(int32 n);
 
@@ -550,12 +550,12 @@ namespace nkentseu {
 					return (uint32)mChildren.Size();
 				}
 
-				// Retire l'override sur un champ PBR/Toon (re-link au parent pour
-				// ce champ). No-op si pas de parent ou si bit non set.
+				/// @brief Retire l'override sur un champ PBR/Toon (re-link au parent pour
+				/// ce champ). No-op si pas de parent ou si bit non set.
 				NkMaterialInstance *ResetPBROverride(NkPBROverrideBit bit);
 				NkMaterialInstance *ResetToonOverride(NkToonOverrideBit bit);
-				// Retire l'override sur un param nomme (Float/Vec/Tex/etc.). Le param
-				// est synchronise depuis le parent au prochain BindInstance.
+				/// @brief Retire l'override sur un param nomme (Float/Vec/Tex/etc.). Le param
+				/// est synchronise depuis le parent au prochain BindInstance.
 				NkMaterialInstance *ResetNamedOverride(const NkString &name);
 
 			private:
@@ -616,13 +616,13 @@ namespace nkentseu {
 				NkSkinZones mSkinZones; // (16/10/2026) voir NkSkinZones
 				// OMBRE D'UN OBJET TRANSPARENT (12 aout, demande de Rihen : « on
 				// peut construire tout ca comme option de l'opacite ») :
-				//   0 = PLEINE          — l'ombre ignore l'opacite (etat historique)
-				//   1 = PROPORTIONNELLE — tramage dans la passe d'ombre, la densite
+				//   0 = PLEINE : l'ombre ignore l'opacite (etat historique)
+				//   1 = PROPORTIONNELLE : tramage dans la passe d'ombre, la densite
 				//                         suit l'opacite : un objet a 0.35 ne bloque
 				//                         que 35 % de la lumiere (« Hashed » de
 				//                         Blender, dither d'Unity). Le filtrage PCF
 				//                         lisse le bruit, aucun tampon en plus.
-				//   2 = AUCUNE          — l'objet ne projette rien.
+				//   2 = AUCUNE : l'objet ne projette rien.
 				// La 4e voie, l'ombre COLOREE (un verre rouge tache le sol en
 				// rouge), demande un tampon d'ombre en couleur : chantier a part.
 				uint32 mTransShadowMode = 1;
@@ -643,7 +643,7 @@ namespace nkentseu {
 				// propager dans ObjBlock.triplanarParams.
 				float32 mTriplanarTileSize = 0.0f;
 				// Echelle du PARALLAX (0 = coupe). Voyage dans la reserve
-				// triplanarParams.w de l'ObjBlock — aucun layout UBO ne change.
+				// triplanarParams.w de l'ObjBlock : aucun layout UBO ne change.
 				// La carte de hauteur, elle, passe par SetTexture("height", t).
 				float32 mParallaxScale = 0.0f;
 
@@ -700,25 +700,25 @@ namespace nkentseu {
 				NkMatHandle FindTemplate(const NkString &name) const;
 
 				NkMaterialInstance *CreateInstance(NkMatHandle tmpl);
-				// M.4 Hierarchical Instances : cree un enfant heritant du parent.
-				// L'enfant utilise le meme template + descSet/UBO independants, et
-				// copie les params initiaux du parent. Tout setter sur l'enfant
-				// marque l'override sur le champ touche ; tout setter sur le parent
-				// propage aux enfants dont le champ n'est PAS overridé.
+				/// @brief M.4 Hierarchical Instances : cree un enfant heritant du parent.
+				/// L'enfant utilise le meme template + descSet/UBO independants, et
+				/// copie les params initiaux du parent. Tout setter sur l'enfant
+				/// marque l'override sur le champ touche ; tout setter sur le parent
+				/// propage aux enfants dont le champ n'est PAS overridé.
 				NkMaterialInstance *CreateChildInstance(NkMaterialInstance *parent);
 				void DestroyInstance(NkMaterialInstance *&inst);
 
-				// Fournit les layouts partagés de NkRender3D (set 0 + set 1 + vertex layout).
-				// Doit être appelé après Init de NkRender3D, avant tout BindInstance.
-				// Le renderPass peut être mis à jour plus tard via UpdateRenderPass()
-				// (nécessaire sur Vulkan quand le RP change au resize).
+				/// @brief Fournit les layouts partagés de NkRender3D (set 0 + set 1 + vertex layout).
+				/// Doit être appelé après Init de NkRender3D, avant tout BindInstance.
+				/// Le renderPass peut être mis à jour plus tard via UpdateRenderPass()
+				/// (nécessaire sur Vulkan quand le RP change au resize).
 				void SetSharedContext(NkDescSetHandle globalLayout, NkDescSetHandle objectLayout,
 									  const NkVertexLayout &vertexLayout, NkRenderPassHandle rp = {});
 				void UpdateRenderPass(NkRenderPassHandle rp);
 
-				// (20/11/2026) la passe Geometry porte une SECONDE cible (les reflets dans l'ecran,
-				// NK_SSR=1) : les pipelines opaques des gabarits PBR et archviz la declarent ecrite
-				// (NkRender3D::SetSsrMrt). A poser avant la premiere compilation ; faux : les pipelines d'avant.
+				/// @brief (20/11/2026) la passe Geometry porte une SECONDE cible (les reflets dans l'ecran,
+				/// NK_SSR=1) : les pipelines opaques des gabarits PBR et archviz la declarent ecrite
+				/// (NkRender3D::SetSsrMrt). A poser avant la premiere compilation ; faux : les pipelines d'avant.
 				void SetSsrMrt(bool active) {
 					mSsrMrt = active;
 				}
@@ -733,49 +733,51 @@ namespace nkentseu {
 				 */
 				void ResetPipelines();
 
-				// (28/11/2026) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits NK_MaterialType_Foliage
-				// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
-				// multi-echantillonnee ; le nuanceur doit sortir sa couverture en alpha : la variante FoliageNogeA2C).
-				// A poser avant la premiere compilation ; faux : les pipelines d'avant (NKCraft, le film, PV3DE).
+				/// @brief (28/11/2026) LA COUVERTURE ALPHA DU FEUILLAGE : les pipelines des gabarits
+				///        NK_MaterialType_Foliage
+				/// prennent alphaToCoverage (le bord d'une feuille couvre une part des echantillons d'une passe
+				/// multi-echantillonnee ; le nuanceur doit sortir sa couverture en alpha : la variante FoliageNogeA2C).
+				/// A poser avant la premiere compilation ; faux : les pipelines d'avant (NKCraft, le film, PV3DE).
 				void SetFoliageCoverage(bool active) {
 					mFoliageCoverage = active;
 				}
 
-				// Bind avant draw (met à jour descset si dirty, utilise mTexLib interne).
-				// Set materiau SEUL (descripteurs a jour, AUCUN pipeline) : pour la
-				// passe transparente qui impose son pipeline blende (11 aout).
+				/// @brief Bind avant draw (met à jour descset si dirty, utilise mTexLib interne).
+				/// Set materiau SEUL (descripteurs a jour, AUCUN pipeline) : pour la
+				/// passe transparente qui impose son pipeline blende (11 aout).
 				bool BindInstanceSetOnly(NkICommandBuffer *cmd, NkMaterialInstance *inst);
-				// Le gabarit de cette instance est-il en file TRANSPARENTE ?
-				// Si oui, son pipeline porte deja la fusion alpha : le rendu
-				// des transparents doit le binder au lieu du PBR_Blend generique
-				// (sans quoi un materiau Verre etait dessine par le shader PBR).
+				/// @brief Le gabarit de cette instance est-il en file TRANSPARENTE ?
+				/// Si oui, son pipeline porte deja la fusion alpha : le rendu
+				/// des transparents doit le binder au lieu du PBR_Blend generique
+				/// (sans quoi un materiau Verre etait dessine par le shader PBR).
 				bool InstanceWantsOwnBlend(NkMaterialInstance *inst);
-				// (06/12/2026) L'EAU EN DEUX PASSES (NkMaterialInstance::SetWaterTwoPasses) :
-				// vrai si l'instance la demande ET que son gabarit porte sa propre fusion (file transparente).
+				/// @brief (06/12/2026) L'EAU EN DEUX PASSES (NkMaterialInstance::SetWaterTwoPasses) :
+				/// vrai si l'instance la demande ET que son gabarit porte sa propre fusion (file transparente).
 				bool InstanceWaterTwoPasses(NkMaterialInstance *inst);
-				// Binde le pipeline de la passe `passe` de l'eau (0 : EauTransmission, 1 : EauSurface ; compiles a
-				// la premiere demande, gardes par gabarit) et le jeu 2 de l'instance. Faux si le pipeline manque :
-				// l'appelant dessine alors comme avant.
+				/// @brief Binde le pipeline de la passe `passe` de l'eau (0 : EauTransmission, 1 : EauSurface ;
+				///        compiles a
+				/// la premiere demande, gardes par gabarit) et le jeu 2 de l'instance. Faux si le pipeline manque :
+				/// l'appelant dessine alors comme avant.
 				bool BindWaterPass(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe);
-				// CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
-				// couleur. Filtre sur le TYPE — le defaut de NkToonParams est 2,
-				// donc lire le champ sans verifier le gabarit entourerait TOUS
-				// les objets, PBR compris.
+				/// @brief CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
+				/// couleur. Filtre sur le TYPE : le defaut de NkToonParams est 2,
+				/// donc lire le champ sans verifier le gabarit entourerait TOUS
+				/// les objets, PBR compris.
 				float32 InstanceOutlineWidth(NkMaterialInstance *inst);
 				NkVec3f InstanceOutlineColor(NkMaterialInstance *inst);
-				// (07/12/2026) Largeur du trait d'ENCRE d'ecran (px) d'une
-				// instance du gabarit Toon (SetInk) ; 0 pour tout autre gabarit : le masque
-				// d'encre lie le jeu 2 du Toon (ToonUBO, tAlbedo), il n'accepte que lui.
+				/// @brief (07/12/2026) Largeur du trait d'ENCRE d'ecran (px) d'une
+				/// instance du gabarit Toon (SetInk) ; 0 pour tout autre gabarit : le masque
+				/// d'encre lie le jeu 2 du Toon (ToonUBO, tAlbedo), il n'accepte que lui.
 				float32 InstanceInkPx(NkMaterialInstance *inst);
 				bool BindInstance(NkICommandBuffer *cmd, NkMaterialInstance *inst);
 
-				// Upload UBO + textures de l'instance SI dirty, SANS binder le
-				// pipeline materiau. Pour les chemins qui bindent GetDescSet()
-				// directement (passe G-buffer du deferred, ombre alpha-testee).
+				/// @brief Upload UBO + textures de l'instance SI dirty, SANS binder le
+				/// pipeline materiau. Pour les chemins qui bindent GetDescSet()
+				/// directement (passe G-buffer du deferred, ombre alpha-testee).
 				void UpdateInstanceDescriptors(NkMaterialInstance *inst);
 
-				// Mode d'affichage WIREFRAME : quand actif, BindInstance binde une variante
-				// fil-de-fer (lazy) de chaque template au lieu du pipeline plein.
+				/// @brief Mode d'affichage WIREFRAME : quand actif, BindInstance binde une variante
+				/// fil-de-fer (lazy) de chaque template au lieu du pipeline plein.
 				void SetWireframe(bool e) {
 					mWireframe = e;
 				}
@@ -784,20 +786,20 @@ namespace nkentseu {
 					return mWireframe;
 				}
 
-				// Accès instance depuis handle (draw call)
+				/// @brief Accès instance depuis handle (draw call)
 				NkMaterialInstance *GetInstance(NkMatInstHandle h) const;
 
-				// Accès pipeline du template (lazy compile).
-				// currentRP : render pass courant (pour Vulkan RP compat).
+				/// @brief Accès pipeline du template (lazy compile).
+				/// currentRP : render pass courant (pour Vulkan RP compat).
 				NkPipelineHandle GetPipeline(NkMatHandle tmpl, NkRenderPassHandle currentRP = {});
 
 				void FlushCompilations();
 
-				// Accès interne utilisé par NkMaterial
+				/// @brief Accès interne utilisé par NkMaterial
 				const NkString *GetTemplateName(NkMatHandle h) const;
 				NkMaterialType GetTemplateType(NkMatHandle h) const;
 
-				// Templates built-in
+				/// @brief Templates built-in
 				NkMatHandle DefaultPBR() const {
 					return mTmplPBR;
 				}
@@ -842,8 +844,8 @@ namespace nkentseu {
 					return mTmplArchviz;
 				}
 
-				// Famille realiste : gabarits ajoutes le 11 aout (leurs shaders
-				// existaient, le registre les ignorait).
+				/// @brief Famille realiste : gabarits ajoutes le 11 aout (leurs shaders
+				/// existaient, le registre les ignorait).
 				NkMatHandle DefaultGlass() const {
 					return mTmplGlass;
 				}
@@ -868,9 +870,9 @@ namespace nkentseu {
 					return mTmplLayered;
 				} // M.1
 
-				// Phase G : NkMaterialLibrary (sous-systeme integre).
-				// Charge / cache / hot-reload des materiaux .nkasset.
-				// Initialise par NkRendererImpl apres NkMaterialSystem::Init.
+				/// @brief Phase G : NkMaterialLibrary (sous-systeme integre).
+				/// Charge / cache / hot-reload des materiaux .nkasset.
+				/// Initialise par NkRendererImpl apres NkMaterialSystem::Init.
 				class NkMaterialLibrary *GetLibrary() const {
 					return mLibrary;
 				}
@@ -879,11 +881,11 @@ namespace nkentseu {
 					mLibrary = lib;
 				}
 
-				// Layout du descriptor set per-instance materiau (set=2). Expose
-				// pour que les pipelines crees hors NkMaterialSystem (PBR canonical
-				// dans NkRender3D notamment) puissent le declarer dans leur
-				// descriptorSetLayouts[2] — sinon le shader sample des set=2 non
-				// declares -> validation errors + comportement non defini.
+				/// @brief Layout du descriptor set per-instance materiau (set=2). Expose
+				/// pour que les pipelines crees hors NkMaterialSystem (PBR canonical
+				/// dans NkRender3D notamment) puissent le declarer dans leur
+				/// descriptorSetLayouts[2] : sinon le shader sample des set=2 non
+				/// declares -> validation errors + comportement non defini.
 				NkDescSetHandle GetInstanceLayout() const {
 					return mInstDescLayout;
 				}
@@ -930,7 +932,7 @@ namespace nkentseu {
 				NkMatHandle mTmplLayeredV1; // M.1 v1 (N=8 layers)
 
 				// Pipelines orphelins par UpdateRenderPass : detruits au Shutdown.
-				// Cf. UpdateRenderPass — DestroyPipeline immediat invalide les
+				// Cf. UpdateRenderPass : DestroyPipeline immediat invalide les
 				// cmd buffers en cours de recording.
 				NkVector<NkPipelineHandle> mPendingDestroy;
 

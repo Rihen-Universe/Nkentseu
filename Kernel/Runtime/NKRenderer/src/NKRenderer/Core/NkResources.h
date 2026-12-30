@@ -48,17 +48,17 @@ namespace nkentseu {
 		// Convention sets (numerotation UE-style)
 		// =====================================================================
 		enum NkDescSetIndex : uint32 {
-			NK_DescSetIndex_Frame = 0,		 // camera, lights, IBL, shadow
-			NK_DescSetIndex_Object = 1,		 // model, bones, instance data
-			NK_DescSetIndex_Material = 2,	 // PBR params + textures
-			NK_DescSetIndex_Postprocess = 3, // input image + sampler
+			NK_DescSetIndex_Frame = 0,		 ///< camera, lights, IBL, shadow
+			NK_DescSetIndex_Object = 1,		 ///< model, bones, instance data
+			NK_DescSetIndex_Material = 2,	 ///< PBR params + textures
+			NK_DescSetIndex_Postprocess = 3, ///< input image + sampler
 		};
 
-		// Bindings dans le set Frame (set=0)
+		/// @brief Bindings dans le set Frame (set=0)
 		enum NkFrameBinding : uint32 {
 			NK_FrameBinding_Camera_UBO = 0,
 			NK_FrameBinding_Lights_UBO = 1,
-			NK_FrameBinding_Lights_SSBO = 2, // forward+ light-list
+			NK_FrameBinding_Lights_SSBO = 2, ///< forward+ light-list
 			NK_FrameBinding_Clusters_SSBO = 3,
 			NK_FrameBinding_Shadow_Atlas = 4,
 			NK_FrameBinding_IBL_Irradiance = 5,
@@ -66,68 +66,68 @@ namespace nkentseu {
 			NK_FrameBinding_BRDF_LUT = 7,
 		};
 
-		// Bindings dans le set Object (set=1)
+		/// @brief Bindings dans le set Object (set=1)
 		enum NkObjectBinding : uint32 {
 			NK_ObjectBinding_Object_UBO = 0,
 			NK_ObjectBinding_Bones_SSBO = 1,
 			NK_ObjectBinding_Instance_SSBO = 2,
 		};
 
-		// Bindings dans le set Material (set=2)
+		/// @brief Bindings dans le set Material (set=2)
 		enum NkMaterialBinding : uint32 {
-			NK_MaterialBinding_PBR_Params = 0, // UBO
+			NK_MaterialBinding_PBR_Params = 0, ///< UBO
 			NK_MaterialBinding_Tex_Albedo = 1,
 			NK_MaterialBinding_Tex_Normal = 2,
-			NK_MaterialBinding_Tex_Orm = 3, // O=AO, R=Roughness, M=Metallic
+			NK_MaterialBinding_Tex_Orm = 3, ///< O=AO, R=Roughness, M=Metallic
 			NK_MaterialBinding_Tex_Emissive = 4,
-			NK_MaterialBinding_Tex_AO = 5, // AO separe (override de l'ORM si fourni)
+			NK_MaterialBinding_Tex_AO = 5, ///< AO separe (override de l'ORM si fourni)
 		};
 
-		// Bindings dans le set PostProcess (set=3)
+		/// @brief Bindings dans le set PostProcess (set=3)
 		enum NkPostProcessBinding : uint32 {
-			NK_PostProcessBinding_PP_Input = 0, // image d'entree du passe plein ecran
+			NK_PostProcessBinding_PP_Input = 0, ///< image d'entree du passe plein ecran
 		};
 
 		// =====================================================================
-		// LA TABLE DES BINDINGS STANDARD — set + binding, DANS UNE DECLARATION
+		// LA TABLE DES BINDINGS STANDARD : set + binding, DANS UNE DECLARATION
 		// =====================================================================
-		// POURQUOI CETTE TABLE EXISTE (2026-08-22)
-		//
-		// Jusqu'ici, l'appartenance d'un binding a un set ne vivait QUE dans un
-		// commentaire (« Bindings dans le set Frame (set=0) ») et dans un nom de
-		// membre (mFrameLayout). AUCUNE DECLARATION NE LA PORTAIT.
-		//
-		// Consequence mesuree : un meme numero de binding existe dans plusieurs
-		// sets a la fois — sans son set, un numero ne veut rien dire. Aucun outil
-		// ne pouvait donc confronter ce que le C++ LIE a ce que les shaders
-		// ECHANTILLONNENT (layout(set=S, binding=N)) : il aurait fallu DEVINER
-		// l'appariement enum -> set. Un detecteur qui devine fabrique des faux
-		// positifs, et un detecteur qui fabrique des faux positifs se desactive.
-		//
-		// Un commentaire ne peut pas se tromper : il peut seulement etre faux sans
-		// que rien ne le dise. Cette table, elle, est LUE par le code —
-		// CreateStandardLayouts() la parcourt. Si elle ment, les layouts mentent
-		// avec elle, et ca se voit.
-		//
-		// AJOUTER UN BINDING = AJOUTER UNE LIGNE ICI. Un NK_BIND_* declare dans un
-		// enum ci-dessus mais absent de cette table est signale par
-		// ./verif_capacites.sh (detecteur D3). Ce controle est une RELATION
-		// (« tout enum est dans la table »), jamais un compte fige : la table est
-		// censee grandir, et un nombre en dur serait une dette a echeance.
-		// ATTENTION AU NOM QUI EXISTE DEUX FOIS. Deux types NkShaderStage sont
-		// visibles depuis cet en-tete :
-		//   nkentseu::NkShaderStage           (= NkSLStage, celui du RHI, qui
-		//                                       porte NK_SLStage_All_Graphics)
-		//   nkentseu::renderer::NkShaderStage (NkShaderBackend.h, un enum a lui)
-		// Non qualifie, le SECOND gagne dans tout .cpp qui inclut les deux — et
-		// l'erreur ne sort pas ici, elle sort chez l'includeur. Mesure du 22/08 :
-		// NkResources.cpp compilait, NkRender3D.cpp non. Tout est qualifie.
+		/// @brief POURQUOI CETTE TABLE EXISTE (2026-08-22)
+		///
+		/// Jusqu'ici, l'appartenance d'un binding a un set ne vivait QUE dans un
+		/// commentaire (« Bindings dans le set Frame (set=0) ») et dans un nom de
+		/// membre (mFrameLayout). AUCUNE DECLARATION NE LA PORTAIT.
+		///
+		/// Consequence mesuree : un meme numero de binding existe dans plusieurs
+		/// sets a la fois : sans son set, un numero ne veut rien dire. Aucun outil
+		/// ne pouvait donc confronter ce que le C++ LIE a ce que les shaders
+		/// ECHANTILLONNENT (layout(set=S, binding=N)) : il aurait fallu DEVINER
+		/// l'appariement enum -> set. Un detecteur qui devine fabrique des faux
+		/// positifs, et un detecteur qui fabrique des faux positifs se desactive.
+		///
+		/// Un commentaire ne peut pas se tromper : il peut seulement etre faux sans
+		/// que rien ne le dise. Cette table, elle, est LUE par le code
+		/// CreateStandardLayouts() la parcourt. Si elle ment, les layouts mentent
+		/// avec elle, et ca se voit.
+		///
+		/// AJOUTER UN BINDING = AJOUTER UNE LIGNE ICI. Un NK_BIND_* declare dans un
+		/// enum ci-dessus mais absent de cette table est signale par
+		/// ./verif_capacites.sh (detecteur D3). Ce controle est une RELATION
+		/// (« tout enum est dans la table »), jamais un compte fige : la table est
+		/// censee grandir, et un nombre en dur serait une dette a echeance.
+		/// ATTENTION AU NOM QUI EXISTE DEUX FOIS. Deux types NkShaderStage sont
+		/// visibles depuis cet en-tete :
+		///   nkentseu::NkShaderStage           (= NkSLStage, celui du RHI, qui
+		///                                       porte NK_SLStage_All_Graphics)
+		///   nkentseu::renderer::NkShaderStage (NkShaderBackend.h, un enum a lui)
+		/// Non qualifie, le SECOND gagne dans tout .cpp qui inclut les deux : et
+		/// l'erreur ne sort pas ici, elle sort chez l'includeur. Mesure du 22/08 :
+		/// NkResources.cpp compilait, NkRender3D.cpp non. Tout est qualifie.
 		struct NkStandardBinding {
 				NkDescSetIndex set;
 				uint32 binding;
 				NkDescriptorType type;
-				::nkentseu::NkShaderStage stages; // QUALIFIE : voir la note ci-dessous
-				const char *name;				  // le nom de la constante, pour les outils et les journaux
+				::nkentseu::NkShaderStage stages; ///< QUALIFIE : voir la note ci-dessous
+				const char *name;				  ///< le nom de la constante, pour les outils et les journaux
 		};
 
 		static constexpr NkStandardBinding kStandardBindings[] = {
@@ -206,7 +206,7 @@ namespace nkentseu {
 				}
 
 				// ── Default textures (1x1) ────────────────────────────────────
-				// Utiles comme fallback quand un slot de material est vide.
+				/// @brief Utiles comme fallback quand un slot de material est vide.
 				NkTextureHandle GetWhiteTex() const noexcept {
 					return mTexWhite;
 				}
@@ -278,7 +278,7 @@ namespace nkentseu {
 				}
 
 				// ── Buffer factories ──────────────────────────────────────────
-				// Tous renvoient NkBufferHandle::Null si echec.
+				/// @brief Tous renvoient NkBufferHandle::Null si echec.
 				NkBufferHandle CreateUBO(uint64 sizeBytes, const char *debugName = nullptr);
 				NkBufferHandle CreateSSBO(uint64 sizeBytes, const char *debugName = nullptr);
 				NkBufferHandle CreateVertexDynamic(uint64 sizeBytes, const char *debugName = nullptr);

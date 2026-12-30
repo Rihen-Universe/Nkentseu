@@ -7,7 +7,7 @@
  *          le bloc push-constant pousse au kernel ; son layout DOIT matcher le bloc du
  *          shader voxel_edit (std430).
  *
- *          ⚠️ SQUELETTE — structures de donnees uniquement.
+ *          ⚠️ SQUELETTE : structures de donnees uniquement.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -30,8 +30,8 @@ namespace nkentseu {
 		 * @brief Les réglages d'une brosse de voxels, côté outil : mode, profil, rayon, intensité, couleur.
 		 */
 		struct NkVoxelBrush {
-				NkVoxelBrushMode mode = NkVoxelBrushMode::NK_VoxelBrushMode_Add;
-				NkVoxelFalloff falloff = NkVoxelFalloff::NK_VoxelFalloff_Smooth;
+				NkVoxelBrushMode mode = NkVoxelBrushMode::NK_VoxelBrushMode_Add; ///< Action de la brosse.
+				NkVoxelFalloff falloff = NkVoxelFalloff::NK_VoxelFalloff_Smooth; ///< Profil d'atténuation.
 				float32 radiusVox = 8.f;	  ///< Rayon en voxels.
 				float32 strength = 0.5f;	  ///< Intensite [0..1].
 				NkVec4f color = {1, 1, 1, 1}; ///< Pour NK_PAINT.
@@ -43,7 +43,7 @@ namespace nkentseu {
 		 */
 		struct NkVoxelDab {
 				NkVec3f centerVox = {0, 0, 0}; ///< Centre en voxels (peut etre fractionnaire).
-				float32 radiusVox = 8.f;
+				float32 radiusVox = 8.f; ///< Rayon de la touche, en voxels.
 				float32 pressure = 1.f; ///< Pression stylet [0..1].
 		};
 
@@ -55,17 +55,17 @@ namespace nkentseu {
 		 * @brief Le bloc de constantes poussé au noyau voxel_edit (64 octets, disposition std430).
 		 */
 		struct NkVoxelBrushGPU {
-				NkVec3f center;	  // offset 0   — centre en voxels
-				float32 radius;	  // offset 12
-				NkVec4f color;	  // offset 16  — albedo (paint)
-				uint32 mode;	  // offset 32  — NkVoxelBrushMode
-				uint32 falloff;	  // offset 36  — NkVoxelFalloff
-				float32 strength; // offset 40
-				float32 _pad0;	  // offset 44
-				int32 boxOffsetX; // offset 48  — origine de la boite dispatchee
-				int32 boxOffsetY; // offset 52
-				int32 boxOffsetZ; // offset 56
-				uint32 _pad1;	  // offset 60  (taille 64, align 16)
+				NkVec3f center;	  ///< offset 0 : centre en voxels
+				float32 radius;	  ///< offset 12
+				NkVec4f color;	  ///< offset 16 : albedo (paint)
+				uint32 mode;	  ///< offset 32 : NkVoxelBrushMode
+				uint32 falloff;	  ///< offset 36 : NkVoxelFalloff
+				float32 strength; ///< offset 40
+				float32 _pad0;	  ///< offset 44
+				int32 boxOffsetX; ///< offset 48 : origine de la boite dispatchee
+				int32 boxOffsetY; ///< offset 52
+				int32 boxOffsetZ; ///< offset 56
+				uint32 _pad1;	  ///< offset 60  (taille 64, align 16)
 		};
 
 		// Remplit le bloc push-constant a partir de la brosse + du dab + de

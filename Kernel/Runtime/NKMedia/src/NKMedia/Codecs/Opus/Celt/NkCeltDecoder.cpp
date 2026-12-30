@@ -104,7 +104,7 @@ namespace nkentseu {
 			const uint8 kLog2FracTable[24] = {0,  8,  13, 16, 19, 21, 23, 24, 26, 27, 28, 29,
 											  30, 31, 32, 32, 33, 34, 34, 35, 36, 36, 37, 37};
 
-			// --- compute_allocation (décodage, rate.c interp_bits2pulses) — mono + stéréo. ---
+			// --- compute_allocation (décodage, rate.c interp_bits2pulses) : mono + stéréo. ---
 			// Renvoie codedBands ; remplit pulses (budget PVQ frac), fineQuant, finePriority ; met à jour
 			// balance ; en stéréo (C==2) décode aussi intensity et dualStereo.
 			int32 ComputeAllocation(NkOpusRangeDecoder &dec, int32 start, int32 end, const int32 *offsets,
@@ -639,7 +639,7 @@ namespace nkentseu {
 				if (antiCollapseOn) {
 					// Ordre normatif : bandes en boucle externe, canaux en interne (le LCG mRng
 					// est séquentiel). Pour C==1, libopus prend le MAX de l'historique des deux
-					// canaux (trace d'un éventuel passé stéréo) — notre canal 1 vaut -28 constant,
+					// canaux (trace d'un éventuel passé stéréo) : notre canal 1 vaut -28 constant,
 					// le max avec lui plafonne l'historique par le bas exactement pareil.
 					for (int32 i = start; i < end; ++i) {
 						const int32 N0 = (int32)eBands[i + 1] - (int32)eBands[i];

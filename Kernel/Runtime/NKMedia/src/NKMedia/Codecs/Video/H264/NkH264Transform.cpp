@@ -314,7 +314,7 @@ namespace nkentseu {
 					ok = false; // borne large tous QP (résidu ±32, variance ~340)
 			}
 
-			// 2) Hadamard : matrice orthogonale correcte — un DC constant reste concentré en (0,0).
+			// 2) Hadamard : matrice orthogonale correcte, un DC constant reste concentré en (0,0).
 			{
 				int32 in[16], f[16];
 				for (int32 i = 0; i < 16; ++i)

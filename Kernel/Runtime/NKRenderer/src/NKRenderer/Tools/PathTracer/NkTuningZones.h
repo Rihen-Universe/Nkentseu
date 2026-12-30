@@ -43,7 +43,7 @@ namespace nkentseu {
 		struct NkTcSettings;
 
 		// ── A. LE GRAIN PAR PAQUETS ────────────────────────────────────────────────
-		/// L'etat d'un pixel : 16 octets, a zero au debut d'une image.
+		/// @brief L'etat d'un pixel : 16 octets, a zero au debut d'une image.
 		struct NkAdPixel {
 				float32 n = 0.f;  ///< echantillons
 				float32 s1 = 0.f; ///< somme des luminances
@@ -51,14 +51,14 @@ namespace nkentseu {
 				float32 k = 0.f;  ///< paquets
 		};
 
-		/// Ajoute un paquet de `b` echantillons dont la somme des luminances vaut `luminanceSum`.
+		/// @brief Ajoute un paquet de `b` echantillons dont la somme des luminances vaut `luminanceSum`.
 		void NkAdAddPacket(NkAdPixel &p, float32 luminanceSum, int32 b);
-		/// La variance d'UN echantillon estimee par les paquets ; < 0 tant qu'il y a moins de 2 paquets.
+		/// @brief La variance d'UN echantillon estimee par les paquets ; < 0 tant qu'il y a moins de 2 paquets.
 		float32 NkAdSampleVariance(const NkAdPixel &p);
-		/// Le grain : l'erreur type de la moyenne (luminance) ; < 0 tant qu'il y a moins de 2 paquets.
+		/// @brief Le grain : l'erreur type de la moyenne (luminance) ; < 0 tant qu'il y a moins de 2 paquets.
 		float32 NkAdStandardError(const NkAdPixel &p);
 
-		/// B. Le critere d'arret d'un pixel.
+		/// @brief B. Le critere d'arret d'un pixel.
 		struct NkAdCriterion {
 				float32 threshold = 0.02f; ///< grain tolere, relatif a la luminance du pixel (0,02 = 2 %)
 				int32 minimum = 32;		   ///< echantillons avant de juger (et 2 paquets au moins)
@@ -68,16 +68,17 @@ namespace nkentseu {
 
 		enum : int32 { kNkAdActive = 0, kNkAdConverge = 1, kNkAdPlafond = 2 };
 
-		/// actif, converge ou au plafond
+		/// @brief actif, converge ou au plafond
 		int32 NkAdState(const NkAdPixel &p, const NkAdCriterion &c);
-		/// LE MASQUE des pixels encore actifs d'une image (1 actif, 0 arrete), calcule ENTRE deux paquets (jamais
+		/// @brief LE MASQUE des pixels encore actifs d'une image (1 actif, 0 arrete), calcule ENTRE deux paquets
+		///        (jamais
 		/// pendant : le meme resultat quel que soit l'ordre des fils) : l'etat de chaque pixel, puis un pixel reste
 		/// actif si l'un de ses 8 voisins l'est -- un pixel qui n'a encore rien vu d'un evenement rare, entoure de
 		/// pixels bruites, ne s'arrete pas seul ; un pixel au plafond ne l'est jamais. Rend le nombre de pixels actifs.
 		int32 NkAdMask(const NkAdPixel *px, int32 L, int32 H, const NkAdCriterion &c, uint8 *active);
 
 		// ── C. LA ZONE DE REGLAGE ──────────────────────────────────────────────────
-		/// Les noms du debruitage (-1 herite, 0 aucun, 1 ancien, 2 svgf, 3 oidn), comme NkTcSettings.debruiteur.
+		/// @brief Les noms du debruitage (-1 herite, 0 aucun, 1 ancien, 2 svgf, 3 oidn), comme NkTcSettings.debruiteur.
 		const char *NkZrDenoiseName(int32 d);
 
 		struct NkZrZone {
@@ -93,17 +94,17 @@ namespace nkentseu {
 				int32 debruitage = -1;	///< -1 herite, 0 aucun, 1 ancien, 2 svgf, 3 oidn
 		};
 
-		/// Vrai si deux zones sont identiques champ par champ (au bit pour les reels).
+		/// @brief Vrai si deux zones sont identiques champ par champ (au bit pour les reels).
 		bool NkZrEqual(const NkZrZone &a, const NkZrZone &b);
-		/// La distance signee du point `p` a la boite, POSITIVE DEDANS (m).
+		/// @brief La distance signee du point `p` a la boite, POSITIVE DEDANS (m).
 		float32 NkZrDistanceInterieure(const NkZrZone &z, const float32 p[3]);
-		/// (18/12/2026) Les 8 coins de la boite en repere MONDE (x, y, z a la suite), pour son volume
+		/// @brief (18/12/2026) Les 8 coins de la boite en repere MONDE (x, y, z a la suite), pour son volume
 		/// dans la vue : le coin k a +demi sur l'axe a si le bit a de k est pose (la meme rotation que le rendu).
 		void NkZrCorners(const NkZrZone &z, float32 corners[24]);
-		/// Le poids de la zone au point `p` : 1 dedans, 0 dehors ; avec un fondu, lisse de -fondu/2 a +fondu/2.
+		/// @brief Le poids de la zone au point `p` : 1 dedans, 0 dehors ; avec un fondu, lisse de -fondu/2 a +fondu/2.
 		float32 NkZrWeights(const NkZrZone &z, const float32 p[3]);
 
-		/// Les reglages d'une image apres les zones. `...Pose` : une zone (poids > 0) a touche ce reglage.
+		/// @brief Les reglages d'une image apres les zones. `...Pose` : une zone (poids > 0) a touche ce reglage.
 		struct NkZrEffect {
 				int32 plafond = 0;
 				float32 quality = 0.f;
@@ -113,31 +114,36 @@ namespace nkentseu {
 				int32 dominante = -1; ///< l'indice de la zone du dessus (la derniere empilee, poids > 0) ; -1 : aucune
 		};
 
-		/// Empile les zones au point `p` sur les valeurs de base. `evBase` < -100 : inconnue (l'ev d'une zone est
+		/// @brief Empile les zones au point `p` sur les valeurs de base. `evBase` < -100 : inconnue (l'ev d'une zone
+		///        est
 		/// alors prise si son poids >= 0,5, sans melange).
 		NkZrEffect NkZrSolve(const NkZrZone *zones, int32 n, const float32 p[3], int32 plafondBase, float32 baseQuality,
 							 float32 evBase, int32 debruitageBase);
-		/// Applique les zones a l'oeil `oeil` sur `r` (spp = plafond, adaptSeuil = qualite, evManuel et expoAuto,
+		/// @brief Applique les zones a l'oeil `oeil` sur `r` (spp = plafond, adaptSeuil = qualite, evManuel et
+		///        expoAuto,
 		/// debruiter et debruiteur ; une qualite imposee se juge par paquets de 4). `evScene` : l'EV de la scene quand
 		/// r.evManuel ne la donne pas (< -100 : inconnue). Rend l'indice de la zone du dessus, -1 si aucune zone ne
 		/// touche l'image ; alors `r` n'est PAS ecrit.
 		int32 NkZrApply(const NkZrZone *zones, int32 n, const float32 eye[3], NkTcSettings &r, float32 evScene);
 
 		// ── D. LE FORMAT ───────────────────────────────────────────────────────────
-		/// La ligne `zone ...` de l'assemblage texte (sans fin de ligne) ; rend sa longueur, -1 si `cap` ne suffit pas.
+		/// @brief La ligne `zone ...` de l'assemblage texte (sans fin de ligne) ; rend sa longueur, -1 si `cap` ne
+		///        suffit pas.
 		int32 NkZrWriteLine(const NkZrZone &z, char *buf, int32 cap);
-		/// Lit une ligne `zone <nom> centre x y z demi x y z [rotation rx ry rz] [fondu f] [priorite p] [qualite q]
+		/// @brief Lit une ligne `zone <nom> centre x y z demi x y z [rotation rx ry rz] [fondu f] [priorite p] [qualite
+		///        q]
 		/// [plafond n] [ev e] [debruitage aucun|ancien|svgf|oidn]`. Faux (et `erreur` dit pourquoi) si elle est fausse.
 		bool NkZrReadLine(const char *line, NkZrZone &z, const char **error);
-		/// Toutes les lignes `zone` d'un texte d'assemblage (les autres lignes sont ignorees) ; `zones` est vide
+		/// @brief Toutes les lignes `zone` d'un texte d'assemblage (les autres lignes sont ignorees) ; `zones` est vide
 		/// d'abord. Rend le nombre de zones lues ; une ligne `zone` fausse est ecrite au journal et sautee.
 		int32 NkZrReadText(const char *text, NkVector<NkZrZone> &zones);
-		/// Le document JSON : l'objet `zonesReglage` dans `rendu`, SEULEMENT si n > 0.
+		/// @brief Le document JSON : l'objet `zonesReglage` dans `rendu`, SEULEMENT si n > 0.
 		void NkZrCapture(const NkZrZone *zones, int32 n, NkArchive &rendered);
-		/// Relit l'objet `zonesReglage` de `rendu` ; absent : aucune zone. Rend le nombre de zones.
+		/// @brief Relit l'objet `zonesReglage` de `rendu` ; absent : aucune zone. Rend le nombre de zones.
 		int32 NkZrRestore(const NkArchive &rendered, NkVector<NkZrZone> &zones);
 
-		/// Le banc (processeur, sans fenetre ni carte) : donnees synthetiques a variance connue, zones, formats, et le
+		/// @brief Le banc (processeur, sans fenetre ni carte) : donnees synthetiques a variance connue, zones, formats,
+		///        et le
 		/// traceur du processeur sur une petite scene programmee (images ecrites dans `dossier`). Rend le nombre
 		/// d'echecs. NK_ADAPTATIF_MUTATION=seuil|zone|format : la contre-epreuve (ROUGE attendu).
 		int32 NkZrBench(const char *folder);

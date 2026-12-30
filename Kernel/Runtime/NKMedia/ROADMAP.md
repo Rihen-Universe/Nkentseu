@@ -1,5 +1,7 @@
 # NKMedia — conteneurs & codecs média (audio / vidéo / documents) — ROADMAP
 
+> **30/12/2026** : documentation des en-têtes complète (aucune déclaration publique sans commentaire).
+>
 > Module Runtime **from-scratch, zero-STL** (`namespace nkentseu::media`) pour **lire et écrire** des
 > formats conteneurs (MP4/ISOBMFF, WebM/Matroska, …) et, à terme, décoder/encoder leurs **codecs**
 > (audio : AAC, Opus, Vorbis ; vidéo : VP8/VP9, H.264…). Motivé par un besoin réel : le corpus vocal

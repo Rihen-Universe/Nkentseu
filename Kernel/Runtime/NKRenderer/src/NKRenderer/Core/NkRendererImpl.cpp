@@ -175,13 +175,13 @@ namespace nkentseu {
 			if (!InitRHI())
 				return false;
 
-			// 1. NkResources (toujours actif — default tex/samplers/layouts)
+			// 1. NkResources (toujours actif : default tex/samplers/layouts)
 			logger.Info("[NkRendererImpl]  step 1: NkResources::Init\n");
 			mResources.Reset(AllocOwned<NkResources>());
 			if (!NkROk(mResources->Init(mDevice)))
 				return false;
 
-			// 2. NkShaderLibrary (toujours actif — compile et cache des shaders GLSL/HLSL/MSL)
+			// 2. NkShaderLibrary (toujours actif : compile et cache des shaders GLSL/HLSL/MSL)
 			logger.Info("[NkRendererImpl]  step 2: NkShaderLibrary::Init\n");
 			mShaders.Reset(AllocOwned<NkShaderLibrary>());
 			if (!mShaders->Init(mDevice, mCfg.api, /*useNkSL=*/false)) {
@@ -230,23 +230,23 @@ namespace nkentseu {
 				DecideReflections();
 			}
 
-			// 3. RenderGraph (toujours actif — orchestre les sous-systemes)
+			// 3. RenderGraph (toujours actif : orchestre les sous-systemes)
 			logger.Info("[NkRendererImpl]  step 3: NkRenderGraph::ctor\n");
 			mRenderGraph.Reset(AllocOwned<NkRenderGraph>(mDevice));
 
-			// 4. Texture library (toujours actif — partage avec NkResources defaults)
+			// 4. Texture library (toujours actif : partage avec NkResources defaults)
 			logger.Info("[NkRendererImpl]  step 4: NkTextureLibrary::Init\n");
 			mTextures.Reset(AllocOwned<NkTextureLibrary>());
 			if (!NkROk(mTextures->Init(mDevice, mResources.Get())))
 				return false;
 
-			// 4. Mesh system (toujours actif — primitives utilisees par toutes les passes)
+			// 4. Mesh system (toujours actif : primitives utilisees par toutes les passes)
 			logger.Info("[NkRendererImpl]  step 5: NkMeshSystem::Init\n");
 			mMeshSystem.Reset(AllocOwned<NkMeshSystem>());
 			if (!mMeshSystem->Init(mDevice))
 				return false;
 
-			// 5. Material system (toujours actif — fournit les templates PBR/Unlit)
+			// 5. Material system (toujours actif : fournit les templates PBR/Unlit)
 			logger.Info("[NkRendererImpl]  step 6: NkMaterialSystem::Init\n");
 			mMaterials.Reset(AllocOwned<NkMaterialSystem>());
 			if (!mMaterials->Init(mDevice, mTextures.Get(), mShaders.Get(), mCfg.api))
@@ -271,7 +271,7 @@ namespace nkentseu {
 			}
 
 			// ─────────────────────────────────────────────────────────────────
-			// Sous-systemes opt-in (NkSubsystemFlags) — declenchent les helpers
+			// Sous-systemes opt-in (NkSubsystemFlags) : declenchent les helpers
 			// partages avec EnableSubsystem.
 			// ─────────────────────────────────────────────────────────────────
 			// Render2D (requis indirect par TEXT/UI/OVERLAY)
@@ -443,14 +443,14 @@ namespace nkentseu {
 			// OnResize n'est appelé QUE sur un vrai changement de taille (cf. BeginFrame
 			// auto-resize) ; si la fenêtre s'ouvre pile à la taille config, mW/mH
 			// resteraient à 0. Or CompositeSelectionOutline dérive la taille du pixel
-			// (1/w, 1/h) de mW/mH pour l'edge-detect du liseré de sélection — à 0, les
+			// (1/w, 1/h) de mW/mH pour l'edge-detect du liseré de sélection : à 0, les
 			// offsets d'échantillonnage explosent (1.0 en UV) et le liseré disparaît.
 			mRender3D->OnResize(mCfg.width, mCfg.height);
 			// NK_OVERLAY_IN_BLOOM=1 : ancien chemin (overlays emis dans la passe
 			// Geometry, donc soumis au bloom). Sert a comparer, et de filet si un
 			// backend se comportait mal avec la passe supplementaire. Lu ICI, avant la
 			// construction du graphe, parce que la presence de la passe Overlay3D en
-			// depend — le graphe n'est reconstruit que sur changement de config.
+			// depend : le graphe n'est reconstruit que sur changement de config.
 			{
 				const char *ob = getenv("NK_OVERLAY_IN_BLOOM");
 				if (ob && ob[0] && ob[0] != '0') {
@@ -605,7 +605,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// SetUIOverlayCallback — overlay UI applicatif (cf. NkRenderer.h).
+		// SetUIOverlayCallback : overlay UI applicatif (cf. NkRenderer.h).
 		// Reconstruit le graph : la passe Overlay2D dépend de la présence du
 		// callback quand ni Render2D ni OverlayRenderer ne sont actifs.
 		// [AJOUT 2026-07-25]
@@ -855,7 +855,7 @@ namespace nkentseu {
 		//
 		// LA CIRCULARITE, ET SA SORTIE : le blanc depend de l'exposition, or
 		// l'exposition se mesure a partir d'une image qui contient le bloom. On prend
-		// donc l'exposition RESOLUE la plus fraiche disponible — celle relevee par
+		// donc l'exposition RESOLUE la plus fraiche disponible : celle relevee par
 		// l'anneau du post-traitement. Gratuit : 2 frames a 60 ips = 33 ms contre
 		// ~500 ms de constante d'adaptation, soit 15x plus rapide que la grandeur
 		// suivie. (Les passes de bloom sont enregistrees AVANT la passe
@@ -866,7 +866,7 @@ namespace nkentseu {
 		// le calcul vivait dans BuildDefaultRenderGraph et les lambdas des 6 passes
 		// le capturaient PAR VALEUR. Le graphe ne se reconstruisant presque jamais,
 		// le seuil restait fige sur l'exposition d'AVANT la premiere mesure
-		// d'auto-exposition — pas un retard qui se resorbe, un ancrage permanent sur
+		// d'auto-exposition : pas un retard qui se resorbe, un ancrage permanent sur
 		// la seule valeur qui ne signifie rien. Mesure du 2026-08-15 (Demo4 +
 		// NK_AUTOEXP=1, orbite) : seuil applique 7,24 contre 144,8 reclame,
 		// rapport 0,05 STABLE sur 841 frames. Sous auto active, le bloom captait
@@ -894,7 +894,7 @@ namespace nkentseu {
 							  (mCfg.postProcess.tracerBloomRadius > 0.f ? 1.f : renderer::kNkAcesWhitePoint) /
 							  aeExposure;
 
-			// [MESURE cas4 — TEMPORAIRE, a retirer apres le run de Rodolf]
+			// [MESURE cas4 : TEMPORAIRE, a retirer apres le run de Rodolf]
 			// On ne trace QUE les transitions (>1 % d'ecart) : la fonction est
 			// appelee a chaque frame, et ce sont les basculements de cases qui
 			// interessent, pas le regime etabli.

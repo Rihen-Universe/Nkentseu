@@ -57,7 +57,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Actif CUIT — ce que le four produit et que le moteur televerse tel quel
+		// Actif CUIT : ce que le four produit et que le moteur televerse tel quel
 		// =====================================================================
 		bool NkTextureAssetIO::SaveBaked(const nk_uint8 *payload, nk_size payloadSize, const NkString &outDiskPath,
 										 const NkString &logicalPath, const NkString &sourceFilePath,
@@ -107,7 +107,7 @@ namespace nkentseu {
 			return texLib->CreateFromBaked(view, opts);
 		}
 
-		// Compteur du message de repli — voir `ReportedFallbackCount`.
+		// Compteur du message de repli : voir `ReportedFallbackCount`.
 		static nk_uint32 sFallbackReported = 0u;
 
 		nk_uint32 NkTextureAssetIO::ReportedFallbackCount() noexcept {
@@ -126,7 +126,7 @@ namespace nkentseu {
 			}
 
 			// Repli : l'actif ne porte que des REGLAGES d'import, il faut decoder
-			// l'image source. On le DIT UNE FOIS par execution — repete a chaque
+			// l'image source. On le DIT UNE FOIS par execution : repete a chaque
 			// texture, le message deviendrait du bruit que personne ne lit.
 			if (sFallbackReported == 0u) {
 				++sFallbackReported;

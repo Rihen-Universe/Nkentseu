@@ -214,12 +214,12 @@ namespace nkentseu {
 
 			// Meme aplomb pour un SetPostConfig qui change le jeu de passes
 			// (SSAO/bloom/FXAA/TAA actives ou non) : cf. le commentaire de
-			// SetPostConfig — reconstruire en pleine frame est le piege du resize.
+			// SetPostConfig : reconstruire en pleine frame est le piege du resize.
 			FlushGraphRebuilds();
 
 			// FlushCompilations() retire de BeginFrame : il compilait tous les
 			// pipelines avec mCurrentRP={} (avant le 1er Flush qui le set), donc
-			// fallback swapchain RP — incompatible avec Geometry HDR. La compilation
+			// fallback swapchain RP : incompatible avec Geometry HDR. La compilation
 			// est desormais 100% lazy au 1er BindInstance, ce qui garantit un
 			// mCurrentRP valide. Hitch initial acceptable (5 templates compiles
 			// au 1er drawcall) car amorti sur 1 frame.
@@ -352,7 +352,7 @@ namespace nkentseu {
 				mPlanarReflection->RenderReflections(mCmd, mRender3D.Get());
 
 			mRenderGraph->Execute(mCmd);
-			// NB : pas de Reset() ici — le graph persiste entre frames.
+			// NB : pas de Reset() ici, le graph persiste entre frames.
 			// RebuildRenderGraph() le reset+rebuilds quand les sous-systemes
 			// changent (Enable/Disable). Le destructor du graph fait le clean final.
 			mCmd->End();
@@ -454,7 +454,7 @@ namespace nkentseu {
 			// Reset + rebuild du RenderGraph : les ressources transitoires (HDR target,
 			// depth buffer) sont dimensionnees via mCfg.width/height au moment du build,
 			// donc on doit les recreer apres un changement de taille. RebuildRenderGraph()
-			// appelle Reset() puis BuildDefaultRenderGraph() — ne PAS appeler le second
+			// appelle Reset() puis BuildDefaultRenderGraph() : ne PAS appeler le second
 			// tout seul (ca empile des passes au lieu de les remplacer).
 			RebuildRenderGraph();
 		}
@@ -467,10 +467,10 @@ namespace nkentseu {
 		void NkRendererImpl::SetPostConfig(const NkPostConfig &pp) {
 			// Le JEU DE PASSES du graphe depend de ces booleens (hasSSAO, bloom,
 			// FXAA... dans BuildDefaultRenderGraph) : les changer sans reconstruire
-			// laissait l'ancienne passe en place — activer la SSAO depuis un panneau
+			// laissait l'ancienne passe en place : activer la SSAO depuis un panneau
 			// ne faisait RIEN jusqu'au prochain redimensionnement. On ne reconstruit
 			// pas ICI (l'appel arrive en pleine frame, pendant que des ressources
-			// transitoires sont encore en vol — le piege documente du resize) : on
+			// transitoires sont encore en vol : le piege documente du resize) : on
 			// pose un drapeau consomme a l'aplomb de la frame suivante, exactement
 			// comme l'outline de selection (ConsumeSelOutlineGraphDirty).
 			const NkPostConfig &old = mCfg.postProcess;

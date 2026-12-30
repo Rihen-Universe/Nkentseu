@@ -50,10 +50,10 @@ namespace nkentseu {
 	namespace renderer {
 		class NkRenderer;
 
-		/// le plus grand nombre de sondes d'une scene (au-dela, le pas de la grille s'elargit)
+		/// @brief le plus grand nombre de sondes d'une scene (au-dela, le pas de la grille s'elargit)
 		constexpr int32 kNkLaBudgetSondes = 24000;
 
-		/// LES CHOIX DU NUANCEUR DES SONDES ; tous vrais : le rendu. Un faux : la contre-epreuve du meme nom.
+		/// @brief LES CHOIX DU NUANCEUR DES SONDES ; tous vrais : le rendu. Un faux : la contre-epreuve du meme nom.
 		struct NkRrProbeChoice {
 				bool visibilite = true; ///< la visibilite des sondes (sans elle, la lumiere traverse les murs)
 				bool fade = true;		///< le fondu vers le ciel, dehors
@@ -63,16 +63,18 @@ namespace nkentseu {
 				bool loi = true; ///< (15/12/2026) la loi des sondes du 15/12 ; faux : celle d'avant, au bit
 		};
 
-		/// Le mode lu par pbr.frag et NkSondes.glsli (partie entiere : 2 a 5 ; fraction : 0,125 la loi du 15/12, 0,25
+		/// @brief Le mode lu par pbr.frag et NkSondes.glsli (partie entiere : 2 a 5 ; fraction : 0,125 la loi du 15/12,
+		///        0,25
 		/// le fondu d'avant). ATTENTION : NkSondes.glsli lit de 2,5 a 3,5 « sans visibilite » ; une fraction ne vaut
 		/// jamais 0,5.
 		float32 NkRrModeDesSondes(const NkRrProbeChoice &c = NkRrProbeChoice{});
 
-		/// La grille des sondes sur la boite [bmn, bmx] (le batiment, ou la scene) plus la marge : la facade et le sol
+		/// @brief La grille des sondes sur la boite [bmn, bmx] (le batiment, ou la scene) plus la marge : la facade et
+		///        le sol
 		/// voisin ont leurs sondes. La carte et les sondes doivent placer la MEME grille : une seule ecriture.
 		bool NkRrPlaceProbeGrid(const float32 *bmn, const float32 *bmx, float32 pas, int32 budget, NkSdGrid &g);
 
-		/// UNE SURFACE DE LA SCENE (un maillage du monde a une matiere). `sommets` et `indices` sont ceux que
+		/// @brief UNE SURFACE DE LA SCENE (un maillage du monde a une matiere). `sommets` et `indices` sont ceux que
 		/// l'application donnera a la carte graphique APRES le placement : les grandes faces y sont coupees, uv2 y est
 		/// ecrit. Les sommets ne doivent pas etre partages entre triangles (NkRrSplitVertices).
 		struct NkRrSurface {
@@ -83,7 +85,7 @@ namespace nkentseu {
 					false; ///< verre, emissif, feuillage, terrain : garde les sondes. Le placement peut le poser.
 		};
 
-		/// Un sommet par coin de triangle, dans l'ordre des indices (la carte de lumiere l'exige).
+		/// @brief Un sommet par coin de triangle, dans l'ordre des indices (la carte de lumiere l'exige).
 		void NkRrSplitVertices(NkVector<NkVertex3D> &vertices, NkVector<uint32> &indices);
 
 		struct NkRrPlacementSummary {
@@ -93,12 +95,13 @@ namespace nkentseu {
 				float64 ms = 0.0;
 		};
 
-		/// Range les surfaces dans l'atlas (uv2). `r.yeux` : les vues, si `r.parMetre` fait suivre le texel a la
+		/// @brief Range les surfaces dans l'atlas (uv2). `r.yeux` : les vues, si `r.parMetre` fait suivre le texel a la
 		/// distance.
 		bool NkRrPlaceLightMap(NkRrSurface *s, usize n, const NkSdGrid &g, const NkClSettings &r, NkClAtlas &a,
 							   NkRrPlacementSummary &b);
 
-		/// Le fichier d'une cuisson, sous sa cle : dossier/carte.nkcl -> dossier/carte.<16 chiffres>.nkcl<suffixe>.
+		/// @brief Le fichier d'une cuisson, sous sa cle : dossier/carte.nkcl -> dossier/carte.<16
+		///        chiffres>.nkcl<suffixe>.
 		/// Faux (et `sortie` vide) si le nom manque, si la cle est nulle ou si le chemin ne tient pas.
 		bool NkRrKeyPath(const char *name, uint64 key, const char *suffixe, char *output, usize size);
 
@@ -118,17 +121,18 @@ namespace nkentseu {
 				NkSrStats reflets;	  ///< NkRrBakeReflectionProbes
 		};
 
-		/// La carte ajoutee au volume des sondes : le fichier `nom` sous la cle, puis `nom` tel quel, sinon la cuisson
+		/// @brief La carte ajoutee au volume des sondes : le fichier `nom` sous la cle, puis `nom` tel quel, sinon la
+		///        cuisson
 		/// (sur la carte graphique si `graphicsCard`), gardee sous la cle. `refaire` : jamais relue.
 		bool NkRrBakeLightMap(const NkClAtlas &a, const NkClSettings &r, const NkSdSettings &rg, bool graphicsCard,
 							  const char *name, uint64 key, bool redo, NkSdVolume &v, threading::NkThreadPool *group,
 							  NkRrBakeSummary &b);
-		/// Idem pour les sondes de reflet, APRES la carte (`nom` + « .reflets », la meme cle).
+		/// @brief Idem pour les sondes de reflet, APRES la carte (`nom` + « .reflets », la meme cle).
 		bool NkRrBakeReflectionProbes(const NkSrSettings &r, const NkSdSettings &rg, bool graphicsCard,
 									  const char *name, uint64 key, bool redo, NkSdVolume &v,
 									  threading::NkThreadPool *group, NkRrBakeSummary &b);
 
-		/// LA LUMIERE PRECALCULEE D'UNE SCENE, prete a s'appliquer
+		/// @brief LA LUMIERE PRECALCULEE D'UNE SCENE, prete a s'appliquer
 		struct NkRrPrecomputeApplied {
 				NkSdVolume volume;	///< sondes, puis carte, puis reflets ; `volume.grille` est la grille
 				float32 mode = 0.f; ///< NkRrModeDesSondes ; 0 : celui par defaut a l'application
@@ -141,7 +145,8 @@ namespace nkentseu {
 		/// Le temps reel pur : plus aucune sonde liee. La texture reste a `p` (reutilisee a la prochaine application).
 		void NkRrRemovePrecompute(NkRenderer *r, NkRrPrecomputeApplied *p = nullptr);
 
-		/// CE QUI IDENTIFIE LES SURFACES D'UN ATLAS : la disposition des rectangles (au bit) et le milieu de ses points
+		/// @brief CE QUI IDENTIFIE LES SURFACES D'UN ATLAS : la disposition des rectangles (au bit) et le milieu de ses
+		///        points
 		/// (au millimetre : deux applications ne passent pas par les memes multiplications).
 		struct NkRrFingerprint {
 				uint64 disposition = 0; ///< 0 : pas de carte (les sondes seules)
@@ -160,12 +165,12 @@ namespace nkentseu {
 				5 ///< (24/12/2026) le bloc demande des sondes de reflet, le fichier n'en porte aucune
 		};
 		const char *NkRrReadName(NkRrRead l);
-		/// Le .nklp d'un .nkcl (ou de la scene) : la meme base, une autre extension.
+		/// @brief Le .nklp d'un .nkcl (ou de la scene) : la meme base, une autre extension.
 		void NkRrFullLightPath(const char *mapPath, char *dst, usize cap);
 		bool NkRrWriteLight(const char *path, const NkClAtlas &a, const NkSdVolume &v, float32 mode);
-		/// Relit la lumiere entiere pour les surfaces de `a` (vide : les sondes seules) et la grille `g`.
+		/// @brief Relit la lumiere entiere pour les surfaces de `a` (vide : les sondes seules) et la grille `g`.
 		NkRrRead NkRrReadBackLight(const char *path, const NkClAtlas &a, const NkSdGrid &g, NkRrPrecomputeApplied &p);
-		/// (24/12/2026) LES SONDES DE REFLET QUE LE BLOC DEMANDE. Un fichier lu (`l` = Lue) qui ne porte AUCUNE
+		/// @brief (24/12/2026) LES SONDES DE REFLET QUE LE BLOC DEMANDE. Un fichier lu (`l` = Lue) qui ne porte AUCUNE
 		/// sonde de reflet (`inFile` = 0) alors que la qualite du bloc en demande (`demandees` > 0) est INCOMPLET :
 		/// SansReflets, il est refuse comme celui d'une autre scene, et l'application le dit. Sans cela, un metal ne
 		/// reflete plus la piece : la boule d'or de la piece A4 etait mate dans Noge (piece_a4_s20.nklp, cuit le 21/12
@@ -174,7 +179,8 @@ namespace nkentseu {
 		/// NK_LUMIERE_APPLIQUEE_MUTATION=reflets (le fichier incomplet est accepte, comme avant).
 		NkRrRead NkRrReadByReflections(NkRrRead l, int32 requested, int32 inFile);
 
-		/// LE CHARGEMENT D'UNE SCENE, pour un jeu (Noge, Unkeny) : le bloc `lumiere_precalculee` lu, la grille et la
+		/// @brief LE CHARGEMENT D'UNE SCENE, pour un jeu (Noge, Unkeny) : le bloc `lumiere_precalculee` lu, la grille
+		///        et la
 		/// carte placees sur `s` (AVANT la creation des maillages : uv2), le .nklp relu. Rien n'est cuit. Rendu : ce
 		/// qui s'est passe.
 		struct NkRrLoadSummary {
@@ -184,13 +190,13 @@ namespace nkentseu {
 				NkRrPlacementSummary placement;
 		};
 
-		/// `scenePath` : le .nkscene. `bmn`, `bmx` : la boite du batiment. Vrai : `p` est pret pour
+		/// @brief `scenePath` : le .nkscene. `bmn`, `bmx` : la boite du batiment. Vrai : `p` est pret pour
 		/// NkRrApplyPrecompute ; faux : le temps reel pur (bloc absent ou eteint, fichier absent ou d'une autre
 		/// scene : `b` le dit).
 		bool NkRrLoadBakedLight(const char *scenePath, NkRrSurface *s, usize n, const float32 *bmn,
 										   const float32 *bmx, NkRrPrecomputeApplied &p, NkRrLoadSummary &b);
 
-		/// LE BANC (sans fenetre, sans carte graphique, sans traceur) : rend le nombre d'echecs.
+		/// @brief LE BANC (sans fenetre, sans carte graphique, sans traceur) : rend le nombre d'echecs.
 		int32 NkRrAppliedLightBench();
 
 	} // namespace renderer

@@ -67,7 +67,7 @@ namespace nkentseu {
 					PutBits(b ? 1u : 0u, 1);
 				}
 
-				// ue(v) — Exp-Golomb non signé (§9.1) : size = ilog2(val+1)+1 ; émet 2*size-1 bits de val+1.
+				// ue(v) : Exp-Golomb non signé (§9.1) : size = ilog2(val+1)+1 ; émet 2*size-1 bits de val+1.
 				/**
 				 * @fn Ue
 				 * @brief Écrit un Exp-Golomb non signé, ue(v) (§ 9.1) : 2 x size - 1 bits de val + 1.
@@ -86,7 +86,7 @@ namespace nkentseu {
 					PutBits(v, 2 * size - 1);
 				}
 
-				// se(v) — Exp-Golomb signé : 0→0, 1→1, -1→2, 2→3, -2→4…
+				// se(v) : Exp-Golomb signé : 0→0, 1→1, -1→2, 2→3, -2→4…
 				/**
 				 * @fn Se
 				 * @brief Écrit un Exp-Golomb signé, se(v) : 0 donne 0, 1 donne 1, -1 donne 2, 2 donne 3, etc.
@@ -98,7 +98,7 @@ namespace nkentseu {
 				}
 
 				// Copie les octets bruts (bit-packés MSB-first, dernier octet aligné à gauche) SANS
-				// encapsulation NAL ni anti-émulation — utile pour tester/relire directement les bits.
+				// encapsulation NAL ni anti-émulation : utile pour tester/relire directement les bits.
 				/**
 				 * @fn Finalize
 				 * @brief Copie les octets écrits, dernier octet complété par des 0, sans NAL ni anti-émulation ;

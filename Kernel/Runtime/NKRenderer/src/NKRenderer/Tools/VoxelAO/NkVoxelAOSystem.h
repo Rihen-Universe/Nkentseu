@@ -20,16 +20,16 @@
  *          Limitation v0 :
  *            - Voxelization static seulement (au boot, pas update per-frame)
  *            - Bounds + resolution hardcodés pour MVP (à exposer en config plus tard)
- *            - AABB-based voxelize (pas mesh-precise) — suffisant pour primitives
+ *            - AABB-based voxelize (pas mesh-precise) : suffisant pour primitives
  *
- *          GI À UN REBOND — v1 (2026-07-30)
+ *          GI À UN REBOND : v1 (2026-07-30)
  *
  *          La même grille porte désormais, en plus de l'opacité, la RADIANCE réémise par
  *          chaque voxel : c'est l'éclairage indirect (« un rebond »). Structure canonique
  *          du voxel cone tracing (Crassin) dans une seule texture RGBA :
  *              RGB = radiance PRÉMULTIPLIÉE par l'opacité   A = opacité
  *          Ce format permet au shader d'accumuler radiance et occlusion dans UN SEUL
- *          parcours front-to-back — l'AO devient un produit dérivé du GI, sans coût
+ *          parcours front-to-back : l'AO devient un produit dérivé du GI, sans coût
  *          supplémentaire (cf. Include/NkVoxelAO.glsli).
  *
  *          Chaîne : Build() voxelise opacité + albédo (état gardé en RAM) →
@@ -67,54 +67,55 @@ namespace nkentseu {
 namespace nkentseu {
 	namespace renderer {
 
-		// AABB occluder en world space. Opacity 0..1 (1 = totalement opaque).
+		/// @brief AABB occluder en world space. Opacity 0..1 (1 = totalement opaque).
 		struct NkVoxelOccluder {
 				math::NkVec3f minWorld;
 				math::NkVec3f maxWorld;
-				float32 opacity; // 1.0 = opaque, 0.5 = semi-transparent
-				// Couleur diffuse de la surface, utilisee par l'injection GI : c'est
-				// elle qui donne sa teinte a l'eclairage indirect (un mur rouge
-				// colore en rouge le sol voisin). 0.5 gris = neutre.
+				float32 opacity; ///< 1.0 = opaque, 0.5 = semi-transparent
+				/// @brief Couleur diffuse de la surface, utilisee par l'injection GI : c'est
+				/// elle qui donne sa teinte a l'eclairage indirect (un mur rouge
+				/// colore en rouge le sol voisin). 0.5 gris = neutre.
 				math::NkVec3f albedo = {0.5f, 0.5f, 0.5f};
-				// (02/12/2026) LA FORME (NkVoxelShape) : NK_VoxelForme_Boite (défaut) marque tout voxel
-				// qui recouvre la boîte, comme avant, au bit ; NK_VoxelForme_Ellipsoide l'ellipsoïde inscrit dans la
-				// boîte, `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpacityAtPoint). Une
-				// couronne d'arbre en boîte faisait au sol des taches à angles droits.
+				/// @brief (02/12/2026) LA FORME (NkVoxelShape) : NK_VoxelForme_Boite (défaut) marque tout voxel
+				/// qui recouvre la boîte, comme avant, au bit ; NK_VoxelForme_Ellipsoide l'ellipsoïde inscrit dans la
+				/// boîte, `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpacityAtPoint). Une
+				/// couronne d'arbre en boîte faisait au sol des taches à angles droits.
 				uint8 shape = 0;
 				float32 softEdge = 0.35f;
 		};
 
-		/// (02/12/2026) la forme d'un NkVoxelOccluder
+		/// @brief (02/12/2026) la forme d'un NkVoxelOccluder
 		enum NkVoxelShape : uint8 {
 			NK_VoxelShape_Box = 0,		///< la boîte pleine (tout voxel qui la recouvre)
 			NK_VoxelShape_Ellipsoid = 1 ///< l'ellipsoïde inscrit, au bord doux
 		};
 
 		struct NkVoxelAOConfig {
-				// Bounds world-space couverts par le voxel grid.
+				/// @brief Bounds world-space couverts par le voxel grid.
 				math::NkVec3f minBounds = {-10.f, -5.f, -10.f};
 				math::NkVec3f maxBounds = {10.f, 5.f, 10.f};
-				// Résolution : 64×32×64 = 131072 voxels = 128 KB R8.
+				/// @brief Résolution : 64×32×64 = 131072 voxels = 128 KB R8.
 				uint32 resX = 64;
 				uint32 resY = 32;
 				uint32 resZ = 64;
 
 				// ── GI à un rebond ───────────────────────────────────────────────
-				// Échelle de quantification de la radiance stockée en RGBA8 : la
-				// valeur écrite est radiance/giScale. Monter cette valeur si
-				// l'indirect sature (bandes plates dans les zones très éclairées),
-				// la baisser pour gagner en précision sur une scène sombre.
-				// ⚠️ DOIT rester égale à NK_VOXEL_GI_SCALE (Include/NkVoxelAO.glsli).
+				/// @brief Échelle de quantification de la radiance stockée en RGBA8 : la
+				/// valeur écrite est radiance/giScale. Monter cette valeur si
+				/// l'indirect sature (bandes plates dans les zones très éclairées),
+				/// la baisser pour gagner en précision sur une scène sombre.
+				/// ⚠️ DOIT rester égale à NK_VOXEL_GI_SCALE (Include/NkVoxelAO.glsli).
 				float32 giScale = 4.f;
-				// Nombre de pas du ray-march de visibilité vers chaque lumière. 0
-				// désactive le test : l'indirect devient uniforme (pas d'ombres
-				// portées dans le rebond), mais l'injection est ~8× plus rapide.
+				/// @brief Nombre de pas du ray-march de visibilité vers chaque lumière. 0
+				/// désactive le test : l'indirect devient uniforme (pas d'ombres
+				/// portées dans le rebond), mais l'injection est ~8× plus rapide.
 				uint32 giShadowSteps = 12;
-				// (03/12/2026) LES CONES A NIVEAUX. 0 (le defaut) : la grille d'avant, une seule
-				// resolution, au bit. n > 0 : la texture devient un ATLAS de largeur 2 x resX ou se rangent, le long de
-				// x, la grille puis n niveaux reduits de moitie (resX, resY, resZ multiples de 2^n) ; le nuanceur
-				// (chemin uCam.voxelMax.w >= 2, qui porte alors giScale) y lit des cones qui s'elargissent avec la
-				// distance. Voir Televerser() et Include/NkVoxelAO.glsli.
+				/// @brief (03/12/2026) LES CONES A NIVEAUX. 0 (le defaut) : la grille d'avant, une seule
+				/// resolution, au bit. n > 0 : la texture devient un ATLAS de largeur 2 x resX ou se rangent, le long
+				/// de
+				/// x, la grille puis n niveaux reduits de moitie (resX, resY, resZ multiples de 2^n) ; le nuanceur
+				/// (chemin uCam.voxelMax.w >= 2, qui porte alors giScale) y lit des cones qui s'elargissent avec la
+				/// distance. Voir Televerser() et Include/NkVoxelAO.glsli.
 				uint32 levels = 0;
 		};
 
@@ -130,15 +131,15 @@ namespace nkentseu {
 					return mVoxelTex.IsValid();
 				}
 
-				// L'app appelle ça pour chaque occluder static (sol, gros mur,
-				// gros obstacle). Doit être suivi de Build() pour voxelize +
-				// upload GPU.
+				/// @brief L'app appelle ça pour chaque occluder static (sol, gros mur,
+				/// gros obstacle). Doit être suivi de Build() pour voxelize +
+				/// upload GPU.
 				void RegisterOccluder(const NkVoxelOccluder &occ) {
 					mOccluders.PushBack(occ);
 					mDirty = true;
 				}
 
-				// Helper : enregistre depuis une AABB sans préciser opacity (=1).
+				/// @brief Helper : enregistre depuis une AABB sans préciser opacity (=1).
 				void RegisterAABB(const math::NkVec3f &mn, const math::NkVec3f &mx, float32 opacity = 1.f) {
 					RegisterOccluder({mn, mx, opacity});
 				}
@@ -178,18 +179,18 @@ namespace nkentseu {
 				}
 
 				// ── (09/11/2026) LA GRILLE SUIT LA SCENE ────────────
-				// Les bornes etaient FIXES ([-10,10]x[-5,5]x[-10,10], ici ET dans le
-				// nuanceur) : une maison posee a x = 32..52 etait entierement hors
-				// grille, la GI et l'occlusion ne pouvaient rien pour elle. Reconfigure
-				// pose de nouvelles bornes, une nouvelle resolution et la longueur du
-				// trajet d'ombre de l'injection. Si la resolution change, la texture est
-				// RECREEE : l'appelant la rebranche (NkRender3D::SetVoxelAO). Le nuanceur
-				// PBR ne lit les bornes du bloc camera (voxelMin / voxelMax) que si
-				// HasCustomBounds() : sans appel a Reconfigure, rien ne change, ni ici ni
-				// a l'ecran (temoin au pixel des autres applications).
+				/// @brief Les bornes etaient FIXES ([-10,10]x[-5,5]x[-10,10], ici ET dans le
+				/// nuanceur) : une maison posee a x = 32..52 etait entierement hors
+				/// grille, la GI et l'occlusion ne pouvaient rien pour elle. Reconfigure
+				/// pose de nouvelles bornes, une nouvelle resolution et la longueur du
+				/// trajet d'ombre de l'injection. Si la resolution change, la texture est
+				/// RECREEE : l'appelant la rebranche (NkRender3D::SetVoxelAO). Le nuanceur
+				/// PBR ne lit les bornes du bloc camera (voxelMin / voxelMax) que si
+				/// HasCustomBounds() : sans appel a Reconfigure, rien ne change, ni ici ni
+				/// a l'ecran (temoin au pixel des autres applications).
 				bool Reconfigure(const math::NkVec3f &mn, const math::NkVec3f &mx, uint32 resX, uint32 resY,
 								 uint32 resZ, uint32 giShadowSteps);
-				// Retour aux bornes, a la resolution et au trajet d'ombre d'Init.
+				/// @brief Retour aux bornes, a la resolution et au trajet d'ombre d'Init.
 				bool ResetBounds();
 
 				bool HasCustomBounds() const {
@@ -209,24 +210,24 @@ namespace nkentseu {
 				 */
 				float32 OcclusionConesCPU(const math::NkVec3f &p, const math::NkVec3f &n) const;
 
-				/// (02/12/2026) l'opacité de la grille telle que Build l'a écrite (indice (z resY + y) resX
+				/// @brief (02/12/2026) l'opacité de la grille telle que Build l'a écrite (indice (z resY + y) resX
 				/// + x, 0 à 255), pour les bancs qui la vident sur disque ; vide avant le premier Build.
 				const NkVector<uint8> &CPUOpacity() const {
 					return mOpacity;
 				}
 
 				// ── (09/11/2026) LA VOXELISATION PAR TRIANGLE ─────────────────────
-				// Une boite par objet faisait d'une facade entiere un bloc plein. Un
-				// triangle ne marque que les voxels qu'il TRAVERSE (recouvrement
-				// triangle-boite par axes separateurs, Akenine-Moller 2001), et y laisse
-				// sa normale : l'injection eclaire alors la face, pas un gradient.
-				// (08/12/2026) bothWays : une face mince ouverte (une feuille) ; lue seulement par
-				// la couverture par axe « F » (NK_VOXEL_COUV_AXES=F), qui compte sa part dans les deux sens de chaque
-				// axe. (08/12/2026) oldCoverage : les voxels que ce triangle couvre gardent l'ancien calcul de la
-				// couverture (le plus grand des deux sens) ; lu seulement par « P » (NK_VOXEL_COUV_AXES=P). void
-				// RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
-				//					  const math::NkVec3f &albedo, float32 opacity = 1.f, bool bothWays = false); //
-				//(avant -40)
+				/// @brief Une boite par objet faisait d'une facade entiere un bloc plein. Un
+				/// triangle ne marque que les voxels qu'il TRAVERSE (recouvrement
+				/// triangle-boite par axes separateurs, Akenine-Moller 2001), et y laisse
+				/// sa normale : l'injection eclaire alors la face, pas un gradient.
+				/// (08/12/2026) bothWays : une face mince ouverte (une feuille) ; lue seulement par
+				/// la couverture par axe « F » (NK_VOXEL_COUV_AXES=F), qui compte sa part dans les deux sens de chaque
+				/// axe. (08/12/2026) oldCoverage : les voxels que ce triangle couvre gardent l'ancien calcul de la
+				/// couverture (le plus grand des deux sens) ; lu seulement par « P » (NK_VOXEL_COUV_AXES=P). void
+				/// RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
+				///					  const math::NkVec3f &albedo, float32 opacity = 1.f, bool bothWays = false); //
+				///(avant -40)
 				void RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
 									  const math::NkVec3f &albedo, float32 opacity = 1.f, bool bothWays = false,
 									  bool oldCoverage = false);
@@ -235,49 +236,52 @@ namespace nkentseu {
 					return (uint32)mTriangles.Size();
 				}
 
-				// (09/11/2026) PRE-FILTRAGE de la grille televersee : flou en boite separable
-				// de rayon `rayon` voxels sur rgba (radiance premultipliee et opacite). Sans
-				// pyramide de niveaux, un cone n'est qu'un rayon : au loin son pas depasse
-				// l'epaisseur d'un mur, qu'il touche ou saute selon le pixel -- des bandes.
-				// Le flou donne a chaque mur une epaisseur que le pas ne saute plus. 0 (le
-				// defaut) : rien ne change.
+				/// @brief (09/11/2026) PRE-FILTRAGE de la grille televersee : flou en boite separable
+				/// de rayon `rayon` voxels sur rgba (radiance premultipliee et opacite). Sans
+				/// pyramide de niveaux, un cone n'est qu'un rayon : au loin son pas depasse
+				/// l'epaisseur d'un mur, qu'il touche ou saute selon le pixel -- des bandes.
+				/// Le flou donne a chaque mur une epaisseur que le pas ne saute plus. 0 (le
+				/// defaut) : rien ne change.
 				void SetFilter(uint32 radius) {
 					mFilter = radius;
 				}
 
-				// (03/12/2026) Les cones a niveaux (NkVoxelAOConfig::niveaux) et l'echelle de la
-				// radiance qui va avec, appliques au PROCHAIN Reconfigure (ResetBounds rend la grille d'origine, sans
-				// niveaux). niveaux 0 : la grille d'avant, giScale d'origine.
+				/// @brief (03/12/2026) Les cones a niveaux (NkVoxelAOConfig::niveaux) et l'echelle de la
+				/// radiance qui va avec, appliques au PROCHAIN Reconfigure (ResetBounds rend la grille d'origine, sans
+				/// niveaux). niveaux 0 : la grille d'avant, giScale d'origine.
 				void SetLevels(uint32 levels, float32 giScale) {
 					mWantedLevels = levels;
 					mWantedScale = giScale;
 				}
 
-				// (03/12/2026) LA COUVERTURE des petits triangles, appliquee au PROCHAIN Build. false (le
-				// defaut) : tout voxel touche par un triangle est plein (son opacite), au bit. true : un triangle qui
-				// ne depasse pas deux voxels sur deux axes au moins est echantillonne (pas d'un quart de voxel) et ne
-				// remplit chaque voxel qu'a la part de sa face qu'il couvre (aire x composante dominante de la normale
-				// / face du voxel) ; les faces sont sommees par sens de la normale (dessus, dessous), l'opacite est le
-				// plus grand des deux sens (une lame fermee compte une fois, un plan decoupe en petits triangles compte
-				// plein). Les lames de 3,5 cm tous les 13 cm d'une pergola faisaient un toit plein (banc o de la cour,
-				// mesures\vox) ; ici ~27 %. Les grands triangles (murs, sols) restent pleins : la grille reste etanche.
-				// Voir VoxelizeTriangles().
+				/// @brief (03/12/2026) LA COUVERTURE des petits triangles, appliquee au PROCHAIN Build. false (le
+				/// defaut) : tout voxel touche par un triangle est plein (son opacite), au bit. true : un triangle qui
+				/// ne depasse pas deux voxels sur deux axes au moins est echantillonne (pas d'un quart de voxel) et ne
+				/// remplit chaque voxel qu'a la part de sa face qu'il couvre (aire x composante dominante de la normale
+				/// / face du voxel) ; les faces sont sommees par sens de la normale (dessus, dessous), l'opacite est le
+				/// plus grand des deux sens (une lame fermee compte une fois, un plan decoupe en petits triangles
+				/// compte
+				/// plein). Les lames de 3,5 cm tous les 13 cm d'une pergola faisaient un toit plein (banc o de la cour,
+				/// mesures\vox) ; ici ~27 %. Les grands triangles (murs, sols) restent pleins : la grille reste
+				/// etanche.
+				/// Voir VoxelizeTriangles().
 				void SetCoverage(bool enabled) {
 					mCoverage = enabled;
 				}
 
-				/// Le nombre de petits triangles echantillonnes au dernier Build (0 sans la couverture).
+				/// @brief Le nombre de petits triangles echantillonnes au dernier Build (0 sans la couverture).
 				uint32 GetTriangleCoverage() const {
 					return mCouvTriangles;
 				}
 
-				// (06/12/2026) LE REBOND MULTIPLE, avec les cones a niveaux seulement (niveaux > 0). L'injection
-				// donne UN rebond (chaque voxel renvoie la lumiere directe et le ciel qu'il voit) ; le traceur de la
-				// cour en fait douze. Ici, apres l'injection, `n` passes au processeur : chaque voxel de surface
-				// (occupe, un voisin vide) lit les six cones de NkComputeVoxelGINiveaux (Include/NkVoxelAO.glsli) sur
-				// l'atlas de la passe precedente et ajoute a sa radiance directe albedo x ce qu'il recoit (surface
-				// lambertienne : albedo / pi x E, E = pi x la moyenne ponderee des cones). n passes = n + 1 rebonds
-				// (iteration de Jacobi). 0 (le defaut) : un rebond, au bit. Voir Rebondir().
+				/// @brief (06/12/2026) LE REBOND MULTIPLE, avec les cones a niveaux seulement (niveaux > 0).
+				///        L'injection
+				/// donne UN rebond (chaque voxel renvoie la lumiere directe et le ciel qu'il voit) ; le traceur de la
+				/// cour en fait douze. Ici, apres l'injection, `n` passes au processeur : chaque voxel de surface
+				/// (occupe, un voisin vide) lit les six cones de NkComputeVoxelGINiveaux (Include/NkVoxelAO.glsli) sur
+				/// l'atlas de la passe precedente et ajoute a sa radiance directe albedo x ce qu'il recoit (surface
+				/// lambertienne : albedo / pi x E, E = pi x la moyenne ponderee des cones). n passes = n + 1 rebonds
+				/// (iteration de Jacobi). 0 (le defaut) : un rebond, au bit. Voir Rebondir().
 				void SetRebonds(uint32 n) {
 					mRebonds = n;
 				}
@@ -286,7 +290,8 @@ namespace nkentseu {
 					return mRebonds;
 				}
 
-				/// Le cout des passes du dernier InjectLighting (ms ; 0 sans rebond) et les voxels de surface relus.
+				/// @brief Le cout des passes du dernier InjectLighting (ms ; 0 sans rebond) et les voxels de surface
+				///        relus.
 				float32 GetLastRebondsMs() const {
 					return mLastRebondsMs;
 				}
@@ -295,62 +300,62 @@ namespace nkentseu {
 					return mRebondsVoxels;
 				}
 
-				/// (06/12/2026) L'EMPREINTE de la grille apres le rebond (FNV-1a 32 bits sur ses octets,
+				/// @brief (06/12/2026) L'EMPREINTE de la grille apres le rebond (FNV-1a 32 bits sur ses octets,
 				/// calculee hors du chronometre ; 0 sans rebond) : le temoin qui dit si deux calculs du rebond donnent
 				/// le meme resultat au bit (banc t, NK_VOXEL_REBONDS_ANCIEN=1 contre le chemin rapide).
 				uint32 GetLastBouncesFingerprint() const {
 					return mBouncesFingerprint;
 				}
 
-				/// La part du temps du rebond passee a construire l'atlas et ses plans (ms).
+				/// @brief La part du temps du rebond passee a construire l'atlas et ses plans (ms).
 				float32 GetLastRebondsAtlasMs() const {
 					return mRebondsAtlasMs;
 				}
 
-				// (09/11/2026) LA LUMIERE DU CIEL DANS LE REBOND (opt-in). Le rebond ne portait
-				// que les lumieres (soleil, ponctuelles) : une piece eclairee par sa fenetre
-				// -- le ciel entre, frappe les murs, les murs eclairent la piece -- restait
-				// noire hors des taches de soleil. Ici chaque voxel occupe tire `rayons`
-				// directions (cosinus, autour de sa normale) dans la grille d'opacite : un
-				// rayon qui sort par le haut voit le ciel de radiance `radiance`. Irradiance du
-				// ciel = pi x radiance x (part des rayons qui le voient). 0 rayon (defaut) :
-				// rien ne change.
+				/// @brief (09/11/2026) LA LUMIERE DU CIEL DANS LE REBOND (opt-in). Le rebond ne portait
+				/// que les lumieres (soleil, ponctuelles) : une piece eclairee par sa fenetre
+				/// -- le ciel entre, frappe les murs, les murs eclairent la piece -- restait
+				/// noire hors des taches de soleil. Ici chaque voxel occupe tire `rayons`
+				/// directions (cosinus, autour de sa normale) dans la grille d'opacite : un
+				/// rayon qui sort par le haut voit le ciel de radiance `radiance`. Irradiance du
+				/// ciel = pi x radiance x (part des rayons qui le voient). 0 rayon (defaut) :
+				/// rien ne change.
 				void SetCielInjecte(const math::NkVec3f &radiance, uint32 rays) {
 					mCielRad = radiance;
 					mSkyRays = rays;
 				}
 
-				// Voxelize les occluders enregistrés en CPU et upload dans la
-				// texture 3D R8_UNORM. À appeler une fois après tous les
-				// RegisterOccluder() (typiquement à la fin du setup app).
-				// Retourne false si pas d'occluders ou texture invalide.
+				/// @brief Voxelize les occluders enregistrés en CPU et upload dans la
+				/// texture 3D R8_UNORM. À appeler une fois après tous les
+				/// RegisterOccluder() (typiquement à la fin du setup app).
+				/// Retourne false si pas d'occluders ou texture invalide.
 				bool Build();
 
 				// ── GI à un rebond ───────────────────────────────────────────────
-				// Calcule la radiance réémise par chaque voxel occupé sous
-				// l'éclairage donné, et l'upload dans la grille. À appeler après
-				// Build() (qui fournit opacité + albédo), puis à chaque fois que les
-				// lumières changent — c'est ce qui rend l'indirect DYNAMIQUE.
-				// Coût mesuré en interne et loggé au premier appel : l'appeler à
-				// chaque frame sur une grosse grille coûterait cher, d'où
-				// InjectLightingIfDirty() qui ne recalcule que si l'éclairage a
-				// réellement bougé.
+				/// @brief Calcule la radiance réémise par chaque voxel occupé sous
+				/// l'éclairage donné, et l'upload dans la grille. À appeler après
+				/// Build() (qui fournit opacité + albédo), puis à chaque fois que les
+				/// lumières changent : c'est ce qui rend l'indirect DYNAMIQUE.
+				/// Coût mesuré en interne et loggé au premier appel : l'appeler à
+				/// chaque frame sur une grosse grille coûterait cher, d'où
+				/// InjectLightingIfDirty() qui ne recalcule que si l'éclairage a
+				/// réellement bougé.
 				bool InjectLighting(const NkVector<NkLightDesc> &lights);
 
-				// Variante à appeler sans crainte chaque frame : ne recalcule que si
-				// la liste de lumières diffère de celle du dernier calcul (ou si la
-				// géométrie a été re-bakée). Retourne true si un calcul a eu lieu.
+				/// @brief Variante à appeler sans crainte chaque frame : ne recalcule que si
+				/// la liste de lumières diffère de celle du dernier calcul (ou si la
+				/// géométrie a été re-bakée). Retourne true si un calcul a eu lieu.
 				bool InjectLightingIfDirty(const NkVector<NkLightDesc> &lights);
 
-				// (21/12/2026) L'INJECTION EN FOND (NkLiveLight.h) : le calcul seul, sur un autre fil que celui
-				// de l'image, puis la montee par tranches. Entre-temps Clear, Build, Reconfigure, ResetBounds,
-				// InjectLighting et Shutdown appellent d'abord la fonction de SetPending : elle attend la fin du
-				// calcul.
+				/// @brief (21/12/2026) L'INJECTION EN FOND (NkLiveLight.h) : le calcul seul, sur un autre fil que celui
+				/// de l'image, puis la montee par tranches. Entre-temps Clear, Build, Reconfigure, ResetBounds,
+				/// InjectLighting et Shutdown appellent d'abord la fonction de SetPending : elle attend la fin du
+				/// calcul.
 				bool InjecterCalcul(const NkVector<NkLightDesc> &lights);
 				bool UploadSlices(uint32 z0, uint32 nb);
 				usize SliceBytes() const noexcept;
 
-				/// Le groupe de fils des boucles ; nul : le groupe global.
+				/// @brief Le groupe de fils des boucles ; nul : le groupe global.
 				void SetGroup(threading::NkThreadPool *g) noexcept {
 					mGroup = g;
 				}
@@ -360,13 +365,13 @@ namespace nkentseu {
 					mWaitingCtx = ctx;
 				}
 
-				/// Vrai : les memes lumieres pour l'injection (ombres et cookies a part).
+				/// @brief Vrai : les memes lumieres pour l'injection (ombres et cookies a part).
 				static bool SameLight(const NkLightDesc &a, const NkLightDesc &b);
 				static bool SameLights(const NkVector<NkLightDesc> &before, const NkVector<NkLightDesc> &lights);
 
-				// Intensité de l'indirect appliquée par les shaders (0 = GI éteint,
-				// le rendu retombe sur l'ambiant uniforme + AO seul). Sert de
-				// contrôle artistique et de A/B de validation.
+				/// @brief Intensité de l'indirect appliquée par les shaders (0 = GI éteint,
+				/// le rendu retombe sur l'ambiant uniforme + AO seul). Sert de
+				/// contrôle artistique et de A/B de validation.
 				void SetGIIntensity(float32 v) {
 					mGIIntensity = v < 0.f ? 0.f : v;
 				}
@@ -375,14 +380,14 @@ namespace nkentseu {
 					return mGIIntensity;
 				}
 
-				// Vrai si la grille contient une radiance injectée exploitable.
+				/// @brief Vrai si la grille contient une radiance injectée exploitable.
 				bool HasGI() const {
 					return mHasGI;
 				}
 
-				// Coût CPU du dernier Build() / de la dernière injection, en ms.
-				// Exposé parce que c'est LUI qui décide si le GI peut suivre une
-				// géométrie qui bouge à chaque frame ou seulement à la demande.
+				/// @brief Coût CPU du dernier Build() / de la dernière injection, en ms.
+				/// Exposé parce que c'est LUI qui décide si le GI peut suivre une
+				/// géométrie qui bouge à chaque frame ou seulement à la demande.
 				float32 GetLastBuildMs() const {
 					return mLastBuildMs;
 				}
@@ -391,7 +396,7 @@ namespace nkentseu {
 					return mLastInjectMs;
 				}
 
-				// Accesseurs GPU pour le pipeline PBR.
+				/// @brief Accesseurs GPU pour le pipeline PBR.
 				NkTextureHandle GetVoxelTexture() const {
 					return mVoxelTex;
 				}
@@ -404,7 +409,7 @@ namespace nkentseu {
 					return mCfg;
 				}
 
-				/// (21/12/2026) Le sens, l'attenuation et la distance d'une lumiere vue de `c` ; faux : elle ne
+				/// @brief (21/12/2026) Le sens, l'attenuation et la distance d'une lumiere vue de `c` ; faux : elle ne
 				/// l'eclaire pas. La loi de l'injection, partagee avec NkVoxelSondes : CELLE DE L'IMAGE DIRECTE
 				/// (NkLightLaw.h). `dMin` : la distance sous laquelle 1/d^2 ne monte plus. Une face de cote s : 0,4 s
 				/// (I x l'angle solide au plus 2 pi, reparti sur s^2 : une face ne recoit jamais plus que la moitie de

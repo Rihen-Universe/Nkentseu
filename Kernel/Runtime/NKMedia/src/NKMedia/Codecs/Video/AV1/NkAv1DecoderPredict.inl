@@ -627,7 +627,7 @@
 			}
 
 			// =========================================================================
-			// transform_tree (§5.11.37) — parcours des blocs de transformee inter (luma).
+			// transform_tree (§5.11.37) : parcours des blocs de transformee inter (luma).
 			// =========================================================================
 			void TransformTree(NkAv1Ctx &ctx, int32 startX, int32 startY, int32 w, int32 h) {
 				const int32 maxX = ctx.miCols * 4;
@@ -659,7 +659,7 @@
 			}
 
 			// =========================================================================
-			// Compensation de mouvement (§7.11.3) — single ref + compound
+			// Compensation de mouvement (§7.11.3) : single ref + compound
 			// average/distance. Warp (local/global), OBMC, interintra, masques : refuses
 			// en amont.
 			// =========================================================================
@@ -786,7 +786,7 @@
 				return true;
 			}
 
-			// Warp estimation process (§7.11.3.8) — moindres carres sur CandList.
+			// Warp estimation process (§7.11.3.8) : moindres carres sur CandList.
 			void WarpEstimation(NkAv1Ctx &ctx) {
 				int64 A[2][2] = {{0, 0}, {0, 0}};
 				int64 Bx[2] = {0, 0};
@@ -854,7 +854,7 @@
 				ctx.localWarpParams[1] = (int32)NkAv1Clip3(-(1 << 23), (1 << 23) - 1, (int32)vy);
 			}
 
-			// Block warp process (§7.11.3.5) — remplit un pave 8x8 (clippe) de mcPreds[refList].
+			// Block warp process (§7.11.3.5) : remplit un pave 8x8 (clippe) de mcPreds[refList].
 			void BlockWarp(NkAv1Ctx &ctx, int32 useWarp, int32 plane, int32 refList, int32 x, int32 y, int32 i8,
 						   int32 j8, int32 w, int32 h, int32 interRound0, int32 interRound1) {
 				NkAv1BlockScratch &bs = *ctx.scratch;
@@ -908,7 +908,7 @@
 			}
 
 			// =========================================================================
-			// OBMC — compensation de mouvement chevauchee (§7.11.3.9) + melange (§7.11.3.10).
+			// OBMC : compensation de mouvement chevauchee (§7.11.3.9) + melange (§7.11.3.10).
 			// =========================================================================
 			inline const int32 *GetObmcMask(int32 length) {
 				static const int32 kObmcMask2[2] = {45, 64};
@@ -1022,7 +1022,7 @@
 			// §7.11.3.14 mask blend).
 			// =========================================================================
 			constexpr int32 kMaskMasterSize = 64;
-			// MasterMask[dir][i][j] — construit une fois (initialise_wedge_mask_table, 1re partie).
+			// MasterMask[dir][i][j] : construit une fois (initialise_wedge_mask_table, 1re partie).
 			static uint8 gWedgeMasterMask[6][kMaskMasterSize][kMaskMasterSize];
 			static bool gWedgeMasterInit = false;
 
@@ -1072,7 +1072,7 @@
 				const int32 dir = kWedgeCodebook[shape][ctx.wedgeIndexBlk][0];
 				const int32 xoff = kMaskMasterSize / 2 - ((kWedgeCodebook[shape][ctx.wedgeIndexBlk][1] * w) >> 3);
 				const int32 yoff = kMaskMasterSize / 2 - ((kWedgeCodebook[shape][ctx.wedgeIndexBlk][2] * h) >> 3);
-				// flipSign (initialise_wedge_mask_table, 2e partie) — calcule a la volee.
+				// flipSign (initialise_wedge_mask_table, 2e partie) : calcule a la volee.
 				int32 sum = 0;
 				for (int32 i = 0; i < w; ++i)
 					sum += gWedgeMasterMask[dir][yoff][xoff + i];
@@ -1087,7 +1087,7 @@
 					}
 			}
 
-			// Difference weight mask process (§7.11.3.12) — depuis les preds LUMA.
+			// Difference weight mask process (§7.11.3.12) : depuis les preds LUMA.
 			void DiffWtdMaskProcess(NkAv1Ctx &ctx, int32 w, int32 h, int32 interPostRound) {
 				NkAv1BlockScratch &bs = *ctx.scratch;
 				for (int32 i = 0; i < h; ++i)
@@ -1099,7 +1099,7 @@
 					}
 			}
 
-			// Intra mode variant mask process (§7.11.3.13) — dims du PLAN courant.
+			// Intra mode variant mask process (§7.11.3.13) : dims du PLAN courant.
 			void IntraVariantMask(NkAv1Ctx &ctx, int32 w, int32 h) {
 				NkAv1BlockScratch &bs = *ctx.scratch;
 				const int32 sizeScale = 128 /*MAX_SB_SIZE*/ / NkAv1Max(h, w);
@@ -1118,7 +1118,7 @@
 					}
 			}
 
-			// Mask blend process (§7.11.3.14) — compound masque ET inter-intra.
+			// Mask blend process (§7.11.3.14) : compound masque ET inter-intra.
 			void MaskBlend(NkAv1Ctx &ctx, int32 plane, int32 dstX, int32 dstY, int32 w, int32 h, int32 interPostRound,
 						   bool interIntra) {
 				NkAv1BlockScratch &bs = *ctx.scratch;
@@ -1284,7 +1284,7 @@
 					OverlappedMotionCompensation(ctx, plane, w, h);
 			}
 
-			// compute_prediction (§5.11.33) — chemin inter, y compris inter-intra.
+			// compute_prediction (§5.11.33) : chemin inter, y compris inter-intra.
 			void ComputePrediction(NkAv1Ctx &ctx) {
 				const int32 sbMask = ctx.seq->use128x128Superblock ? 31 : 15;
 				const int32 subBlockMiRow = ctx.MiRow & sbMask;

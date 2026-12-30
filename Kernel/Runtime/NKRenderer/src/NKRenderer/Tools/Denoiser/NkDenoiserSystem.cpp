@@ -140,7 +140,7 @@ namespace nkentseu {
 		}
 
 		bool NkDenoiserSystem::InitSpatial() {
-			// Bilateral / TAA filter — always available
+			// Bilateral / TAA filter : always available
 			return true;
 		}
 

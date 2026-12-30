@@ -117,7 +117,7 @@ namespace nkentseu {
 			}
 
 			// Trim : la granulepos finale = nombre total de TRAMES (pre-skip inclus)
-			// — coupe le padding du dernier paquet.
+			// coupe le padding du dernier paquet.
 			if (lastGranule > 0) {
 				const int64 valid = (lastGranule - (int64)preSkip) * channels;
 				if (valid > 0 && (usize)valid < outPcm.Size())

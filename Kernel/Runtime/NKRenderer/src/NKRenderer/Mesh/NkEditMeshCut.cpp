@@ -13,14 +13,14 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
 	namespace renderer {
 
 		// =====================================================================
-		// EDGE SPLIT (V) — dé-soudure locale le long des arêtes sélectionnées
+		// EDGE SPLIT (V) : dé-soudure locale le long des arêtes sélectionnées
 		// ---------------------------------------------------------------------
 		// Autour de chaque sommet touché, on parcourt le VENTILATEUR de faces
 		// (rot(h) = twin(h).next). Chaque traversée d'une arête SÉLECTIONNÉE ouvre un
@@ -101,7 +101,7 @@ namespace nkentseu {
 			touched.Resize(NV);
 			for (uint32 i = 0; i < NV; ++i)
 				touched[i] = 0;
-			// ── DESIGNATION DES ARETES A COUPER — LE SEUL POINT OU LES DEUX PORTES
+			// ── DESIGNATION DES ARETES A COUPER : LE SEUL POINT OU LES DEUX PORTES
 			//    DIFFERENT. Tout ce qui suit ne lit plus que `selE` et `touched`.
 			if (edgeList == nullptr) {
 				// PORTE HISTORIQUE, mot pour mot ce qu'elle etait : une arete est
@@ -143,7 +143,7 @@ namespace nkentseu {
 			if (gap <= 0.f)
 				gap = EMBBoxDiag(wv) * 0.01f;
 			// ⚠ APRES la regle existante, et deliberement : `gap <= 0` signifie ici
-			// « ecart AUTOMATIQUE de 1 % de la diagonale », pas « ecart nul » — une
+			// « ecart AUTOMATIQUE de 1 % de la diagonale », pas « ecart nul » : une
 			// convention qui contredit celle du meme fichier (NkExtrudeParams : « < 0
 			// => AUTO, == 0 => la geometrie nait EXACTEMENT sur l'originale »). On ne
 			// corrige PAS ce defaut ici : un defaut qui change de sens casse
@@ -249,7 +249,7 @@ namespace nkentseu {
 					// `pos + EMNorm(gN[q]) * 0.f` semble inoffensif, mais `gN[q]` peut
 					// etre le vecteur NUL (normales de groupe qui s'annulent) : sa
 					// normalisation donnerait un NaN, et NaN * 0 reste NaN. La geometrie
-					// serait alors detruite par la ligne censee ne rien faire — et le
+					// serait alors detruite par la ligne censee ne rien faire : et le
 					// controle « identique au bit » aurait eu raison de rougir.
 					if (!keepGeometry) {
 						for (uint32 q = 0; q < (uint32)gIdx.Size(); ++q) {
@@ -285,7 +285,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// SPIN / RÉVOLUTION (J) — le profil sélectionné tourne autour d'un axe
+		// SPIN / RÉVOLUTION (J) : le profil sélectionné tourne autour d'un axe
 		// ---------------------------------------------------------------------
 		// Le centre et l'axe arrivent dans l'espace du CURSEUR 3D (monde éditeur) : on les
 		// ramène en local par l'inverse de `localToSpin` (l'axe est une DIRECTION : on le
@@ -554,14 +554,14 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// DISSOLVE (Ctrl+X) — retire des éléments SANS trouer : les faces voisines
+		// DISSOLVE (Ctrl+X) : retire des éléments SANS trouer : les faces voisines
 		// fusionnent en n-gon. C'est l'opposé de « supprimer » (X).
 		// ---------------------------------------------------------------------
 		// UN SEUL algorithme pour les trois modes : on marque les arêtes à RETIRER, puis
 		// on reparcourt les contours. Pour une demi-arête de contour h, la suivante est
 		// obtenue en avançant dans la face et, TANT QUE l'arête rencontrée est retirée, en
 		// passant chez le voisin par le jumeau :  x = next(h) ; while(retiree(x)) x = next(twin(x)).
-		// Ce parcours saute naturellement les sommets devenus intérieurs à la région —
+		// Ce parcours saute naturellement les sommets devenus intérieurs à la région
 		// c'est ce qui rend le dissolve de SOMMET et de FACE identiques à celui d'ARÊTE.
 		// =====================================================================
 		bool NkEditMesh::DissolveSelected(const NkDissolveParams &p, uint32 *outMaterialChanged) {
@@ -574,7 +574,7 @@ namespace nkentseu {
 			NkVector<uint32> wmap;
 			// MATERIAU PAR FACE : recupere DES la soudure, donc dans le meme ordre
 			// que les faces de `W`. Le lire plus tard supposerait que cet ordre est
-			// conserve — une hypothese qu'on n'a pas a prendre.
+			// conserve : une hypothese qu'on n'a pas a prendre.
 			NkVector<NkEditMesh::FaceAttrib> wfm;
 			EMToWeldedPolygons(*this, wv, wfs, wfv, wsel, wmap, &wfm);
 			const uint32 wfc = (wfs.Size() > 0) ? (uint32)wfs.Size() - 1 : 0;

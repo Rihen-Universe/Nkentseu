@@ -30,10 +30,10 @@ namespace nkentseu {
 	namespace renderer {
 
 		// =====================================================================
-		// Phase L V1 — AUTO-EXPOSURE (2026-07-30)
+		// Phase L V1 : AUTO-EXPOSURE (2026-07-30)
 		// =====================================================================
 		// Force d'auto-exposure effective : config, ou override d'environnement
-		// NK_AUTOEXP (pratique pour un A/B sans recompiler ni modifier une app —
+		// NK_AUTOEXP (pratique pour un A/B sans recompiler ni modifier une app
 		// meme motif que NK_HDR_CLAMP dans ExecuteRHI). Lu une seule fois.
 		// Sans « static » : NkPostProcessPasses.cpp l'appelle aussi.
 		float32 NkAutoExpStrength(float32 fromConfig) {
@@ -184,7 +184,7 @@ namespace nkentseu {
 			// render pass ici (meme modele que la passe d'ombres).
 			// clear a 0 UNIQUEMENT au premier passage : sinon on effacerait l'etat
 			// precedent... qui est justement dans l'AUTRE cible, donc le clear est
-			// inoffensif — on le garde a 0 pour un demarrage deterministe.
+			// inoffensif : on le garde a 0 pour un demarrage deterministe.
 			mLumaRT[write].BeginRender(cmd, NkVec4f{0.f, 0.f, 0.f, 1.f}, false);
 			cmd->BindGraphicsPipeline(mPipeAutoExp);
 			cmd->BindDescriptorSet(set, 0);
@@ -440,7 +440,7 @@ namespace nkentseu {
 					bd.usage = NkResourceUsage::NK_ResourceUsage_Readback;
 					mLumaReadBuf[i] = mDevice->CreateBuffer(bd);
 					// Une creation qui echoue ne doit pas etre retentee a chaque
-					// frame : on cesse d'essayer et l'affichage reste a « — »,
+					// frame : on cesse d'essayer et l'affichage reste a «, »,
 					// plutot que d'inonder le journal en boucle.
 					if (!mLumaReadBuf[i].IsValid()) {
 						mLumaReadDisabled = true;

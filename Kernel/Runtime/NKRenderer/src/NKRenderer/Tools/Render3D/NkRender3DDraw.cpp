@@ -60,7 +60,7 @@ namespace nkentseu {
 					NkVec4f subsurfaceColor;
 					NkVec4f shadowOverrides;
 					NkVec4f triplanarParams;
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -307,7 +307,7 @@ namespace nkentseu {
 					NkVec4f subsurfaceColor;
 					NkVec4f shadowOverrides;
 					NkVec4f triplanarParams;
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -427,7 +427,7 @@ namespace nkentseu {
 				} else if (!ownBlend) {
 					// Pas de double passe : le pipeline generique peut avoir ete
 					// remplace par celui d'un materiau a fusion propre au tour
-					// precedent — on le remet.
+					// precedent : on le remet.
 					cmd->BindGraphicsPipeline(mPBRBlendPipeline);
 					if (os.IsValid())
 						cmd->BindDescriptorSet(os, 1);
@@ -463,12 +463,12 @@ namespace nkentseu {
 		// Le maillage est redessine avec les faces AVANT ecartees (cull FRONT)
 		// et les sommets pousses le long de leur normale : seule la bordure
 		// depasse de l'objet et forme un trait d'epaisseur constante autour de
-		// la silhouette — cube comme sphere. Technique de Guilty Gear / du
+		// la silhouette : cube comme sphere. Technique de Guilty Gear / du
 		// modificateur Solidify de Blender.
 		//
 		// Pourquoi pas dans le fragment : un trait EPAIS n'est pas une donnee
 		// disponible au fragment. Les trois formules essayees le 12 aout
-		// echouaient (cf. toon.frag.nksl) — « 1 - N.V > seuil » noircit une
+		// echouaient (cf. toon.frag.nksl) : « 1 - N.V > seuil » noircit une
 		// face entiere d'un cube vue de biais, la derivee de normale ne donne
 		// qu'un trait d'un pixel qu'on ne peut pas epaissir.
 		bool NkRender3D::EnsureToonOutlinePipeline(NkRenderPassHandle currentRP) {
@@ -490,7 +490,7 @@ namespace nkentseu {
 			pd.depthStencil = NkDepthStencilDesc::Default(); // ecrit la profondeur
 			pd.rasterizer = NkRasterizerDesc::Default();
 			// CULL FRONT : on ne garde que l'interieur de la coque, donc rien
-			// n'est visible la ou l'objet lui-meme se dessine — seul le
+			// n'est visible la ou l'objet lui-meme se dessine : seul le
 			// debordement apparait.
 			pd.rasterizer.cullMode = ::nkentseu::NkCullMode::NK_CullMode_Front;
 			pd.blend = NkBlendDesc::Opaque();
@@ -559,7 +559,7 @@ namespace nkentseu {
 						NkVec4f subsurfaceColor;
 						NkVec4f shadowOverrides;
 						NkVec4f triplanarParams;
-						// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+						// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 						// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 						// raccourci : la formule ne depend de la porosite et du mouillage que
 						// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -601,7 +601,7 @@ namespace nkentseu {
 		}
 
 		void NkRender3D::FlushInstanced(NkICommandBuffer *cmd) {
-			// ObjBlock std140 (224 octets) — layout commun aux deux chemins (binding 1).
+			// ObjBlock std140 (224 octets) : layout commun aux deux chemins (binding 1).
 			struct ObjBlock {
 					NkMat4f model;
 					NkMat4f normalMatrix;
@@ -617,7 +617,7 @@ namespace nkentseu {
 					NkVec4f subsurfaceColor;
 					NkVec4f shadowOverrides;
 					NkVec4f triplanarParams;
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -668,7 +668,7 @@ namespace nkentseu {
 					const uint32 total = (uint32)dc.transforms.Size();
 					if (total == 0)
 						continue;
-					// Frustum cull par BATCH — mêmes règles que le chemin
+					// Frustum cull par BATCH : mêmes règles que le chemin
 					// fallback ci-dessous (pas en miroir, shadow non affectée).
 					if (!mPendingMirrorActive) {
 						mCullStats.instancedBatches++;
@@ -1065,7 +1065,7 @@ namespace nkentseu {
 				// Note skinne : le PIPELINE reste TOUJOURS mSkinPipeline (vertex
 				// layout NkVertexSkinned + program skin) ; seul le descriptor
 				// set=2 (materiau : factors + textures) change par sous-mesh. On
-				// ne bind donc pas le pipeline PBR du materiau ici — uniquement
+				// ne bind donc pas le pipeline PBR du materiau ici : uniquement
 				// BindInstance (upload UBO/textures si dirty) + re-bind du
 				// skin/sets dans l'ordre DX12 (set0 global, set2 mat, set1 objet).
 				const bool multiMat = !dc.materialSlots.Empty() && mMesh;

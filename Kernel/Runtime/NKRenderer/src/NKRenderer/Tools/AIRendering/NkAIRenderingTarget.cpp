@@ -102,7 +102,7 @@ namespace nkentseu {
 			// Issue GPU copy: src texture → slot.stagingBuf
 			// Allocate staging buffer if not already done
 			// Map the buffer and store pointer in slot.ptrs[chanIdx]
-			// (Backend specific — stub)
+			// (Backend specific : stub)
 		}
 
 		void NkAIRenderingTarget::TriggerCallback(const RingSlot &slot) {
@@ -122,7 +122,7 @@ namespace nkentseu {
 			frame.motionData = slot.ptrs[4];
 			frame.instanceIdData = slot.ptrs[5];
 			frame.customData = slot.ptrs[6];
-			frame.strideBytes = mDesc.width * 4; // RGBA8/FP32 — adjust per format
+			frame.strideBytes = mDesc.width * 4; // RGBA8/FP32 : adjust per format
 			mDesc.callback(frame);
 		}
 

@@ -130,6 +130,7 @@ namespace nkentseu {
 			return LatexToText(src, FolderOf(path), depth);
 		}
 
+		/// @brief Convertit du LaTeX en texte, en suivant les inclusions depuis folder jusqu'à la profondeur depth.
 		inline NkString LatexToText(const NkString &src, const NkString &folder, int32 depth) {
 			NkString out;
 			out.Reserve(src.Size());

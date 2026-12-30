@@ -10,7 +10,7 @@
  *          on mute un volume 3D (image3D borne a une boite de voxels). Le cout est borne
  *          par le VOLUME TOUCHE, pas par la taille totale de la grille.
  *
- *          ⚠️ SQUELETTE — a implementer / tester plus tard. Voir DESIGN.md.
+ *          ⚠️ SQUELETTE : a implementer / tester plus tard. Voir DESIGN.md.
  *          Depend de : NkSL image3D + local_size 3D (desormais supportes dans NKRHI/SL),
  *          et de NkTextureDesc::Tex3D (storage 3D, NK_UNORDERED_ACCESS) cote RHI.
  * @ingroup RendererModule
@@ -34,7 +34,7 @@ namespace nkentseu {
 		static constexpr uint32 kNkVoxelVersion = 1;
 
 		// Taille de tuile compute 3D par defaut (local_size_x/y/z).
-		static constexpr uint32 kNkVoxelTileSize = 4; // 4x4x4 = 64 threads/groupe
+		static constexpr uint32 kNkVoxelTileSize = 4; ///< 4x4x4 = 64 threads/groupe
 
 		// ─────────────────────────────────────────────────────────────────────
 		// Mode de brosse 3D. Chaque mode = un kernel compute distinct.
@@ -48,7 +48,7 @@ namespace nkentseu {
 			NK_VoxelBrushMode_Count
 		};
 
-		// Profil d'attenuation radiale (centre -> bord, en 3D).
+		/// @brief Profil d'attenuation radiale (centre -> bord, en 3D).
 		enum class NkVoxelFalloff : uint8 {
 			NK_VoxelFalloff_Smooth = 0,
 			NK_VoxelFalloff_Linear = 1,
@@ -57,14 +57,14 @@ namespace nkentseu {
 			NK_VoxelFalloff_Count
 		};
 
-		// Formats des cibles du volume (storage images 3D, NK_UNORDERED_ACCESS).
+		/// @brief Formats des cibles du volume (storage images 3D, NK_UNORDERED_ACCESS).
 		struct NkVoxelFormat {
 				NkGPUFormat density = NkGPUFormat::NK_GPUFormat_R16_Float; ///< Densite signee (SDF-like) ou occupation.
 				NkGPUFormat material = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm; ///< id mat / roughness / metallic.
 				NkGPUFormat color = NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;	  ///< Albedo peint.
 		};
 
-		// Config a la creation du sous-systeme.
+		/// @brief Config a la creation du sous-systeme.
 		struct NkVoxelConfig {
 				uint32 dimX = 256, dimY = 256, dimZ = 256; ///< Resolution de la grille.
 				float32 voxelSize = 0.05f;				   ///< Unites monde par voxel.
@@ -76,7 +76,7 @@ namespace nkentseu {
 				float32 dabSpacing = 0.35f;	  ///< Espacement des tampons le long du trace (x rayon).
 		};
 
-		// Statistiques d'une frame.
+		/// @brief Statistiques d'une frame.
 		struct NkVoxelStats {
 				uint32 dabsDispatched = 0;
 				uint32 bricksDispatched = 0; ///< Tuiles 3D reellement touchees.
@@ -88,9 +88,9 @@ namespace nkentseu {
 				}
 		};
 
-		// Boite de voxels en espace-grille : le "dirty region" 3D = working set
-		// borne d'une frame. C'est ce qui garantit le cout proportionnel au volume
-		// touche, et non a la grille entiere.
+		/// @brief Boite de voxels en espace-grille : le "dirty region" 3D = working set
+		/// borne d'une frame. C'est ce qui garantit le cout proportionnel au volume
+		/// touche, et non a la grille entiere.
 		struct NkVoxelBox {
 				int32 minX = 0, minY = 0, minZ = 0;
 				int32 maxX = 0, maxY = 0, maxZ = 0;

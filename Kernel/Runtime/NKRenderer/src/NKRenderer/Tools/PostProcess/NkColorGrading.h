@@ -8,7 +8,7 @@
  */
 
 // =============================================================================
-// NkColorGrading.h — (02/12/2026 ; Rodolf : « gere bien un etalonnage des couleurs dans NKCraft,
+// NkColorGrading.h : (02/12/2026 ; Rodolf : « gere bien un etalonnage des couleurs dans NKCraft,
 // applique apres le rendu ») L'ETALONNAGE DES COULEURS, comme celui des studios d'archviz (le cadre de V-Ray, celui de
 // Corona) : exposition, balance des blancs (temperature, teinte), contraste, saturation et vibrance, releve / gamma /
 // gain (lift, gamma, gain), courbe de tons et courbes par canal, puis une table de couleurs .cube chargee.
@@ -92,7 +92,7 @@ namespace nkentseu {
 				float32 contraste = 1.f;   ///< 1 : inchange ; > 1 plus contraste (autour du gris moyen 0,18)
 				float32 saturation = 1.f;  ///< 0 : gris ; 1 : inchangee
 				float32 vibrance = 0.f;	   ///< -1 a +1 : la saturation des couleurs ternes seulement
-				/// (02/12/2026) les gains de la balance par canal, en lumiere LINEAIRE (une balance mesuree ;
+				/// @brief (02/12/2026) les gains de la balance par canal, en lumiere LINEAIRE (une balance mesuree ;
 				/// les gains de l'argile de NKCraft s'y composent), appliques avec la temperature et la teinte (etape
 				/// 2).
 				float32 balance[3] = {1.f, 1.f, 1.f};
@@ -104,12 +104,14 @@ namespace nkentseu {
 				float32 lutForce = 0.f;				 ///< 0 a 1 : le melange de la table .cube (si elle est chargee)
 
 				// (03/12/2026) LE STYLE CINEMA (voir l'en-tete) : 0 coupe l'element.
-				/// le releve des ombres, en diaphragmes (0 a 1,9) : la couleur lineaire x 2^(ombres w), w = 1 sous
+				/// @brief le releve des ombres, en diaphragmes (0 a 1,9) : la couleur lineaire x 2^(ombres w), w = 1
+				///        sous
 				/// shadowsThreshold / 8 et 0 au-dessus de shadowsThreshold (lisse en logarithme : la courbe monte
 				/// toujours)
 				float32 shadows = 0.f;
 				float32 shadowsThreshold = 0.3f; ///< la luminance lineaire ou le releve s'eteint
-				/// 0 a 1 : l'epaule filmique (valeurs affichees, au-dessus de 0,7 : k + t / (1 + 3,33 e t) ; le blanc
+				/// @brief 0 a 1 : l'epaule filmique (valeurs affichees, au-dessus de 0,7 : k + t / (1 + 3,33 e t) ; le
+				///        blanc
 				/// descend a 0,7 + 0,3 / (1 + e) ; pente 1 au genou)
 				float32 shoulder = 0.f;
 				float32 sCurve = 0.f; ///< 0 a 1 : la courbe en S (valeurs affichees, pivot 0,5 : x + s (lisse(x) - x))
@@ -163,7 +165,8 @@ namespace nkentseu {
 		/// @brief La taille des tables que cuisent NKCraft et le traceur final (33^3 : celle des fichiers .cube
 		/// courants).
 		static constexpr uint32 kNkGradingSize = 33u;
-		/// (15/12/2026, A1-bis) « gamma » = cette valeur : la VRAIE courbe sRGB par morceaux (celle du traceur), pas
+		/// @brief (15/12/2026, A1-bis) « gamma » = cette valeur : la VRAIE courbe sRGB par morceaux (celle du traceur),
+		///        pas
 		/// une puissance. Positive et sous 10 : p0.y = gamma + 10 x code de courbe (NkPostProcessStack) la garde
 		/// entiere.
 		static constexpr float32 kNkOutputGammaSrgb = 9.f;

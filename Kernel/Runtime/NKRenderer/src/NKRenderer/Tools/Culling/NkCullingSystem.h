@@ -51,7 +51,7 @@ namespace nkentseu {
 				bool alwaysVisible = false;
 		};
 
-		// (NkFrustum est defini dans Core/NkRendererTypes.h —
+		// (NkFrustum est defini dans Core/NkRendererTypes.h
 		//  on le consomme directement ici.)
 
 		// =========================================================================
@@ -59,7 +59,7 @@ namespace nkentseu {
 		// =========================================================================
 		struct NkCullingConfig {
 				bool frustumCulling = true;
-				bool occlusionCulling = false; // HZB — nécessite passe depth
+				bool occlusionCulling = false; ///< HZB : nécessite passe depth
 				bool distanceCulling = true;
 				float32 maxDistance = 1000.f;
 				float32 lodDistances[4] = {0.f, 50.f, 150.f, 400.f};

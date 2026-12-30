@@ -56,10 +56,10 @@ namespace nkentseu {
 		 */
 		class NkBrushRegistry {
 			public:
-				// ⚠️ PAS DE PLAFOND FIXE. Celui du kit (64) a deja coute une fois :
-				//    « supprimer le doublon aurait remis le plafond de 64 imports ».
-				//    Un catalogue de brosses est exactement ce qui grandit quand
-				//    l'outil sert.
+				/// @brief ⚠️ PAS DE PLAFOND FIXE. Celui du kit (64) a deja coute une fois :
+				///    « supprimer le doublon aurait remis le plafond de 64 imports ».
+				///    Un catalogue de brosses est exactement ce qui grandit quand
+				///    l'outil sert.
 				NkBrushRegistry() noexcept = default;
 
 				// Ajoute ou REMPLACE (idempotent sur `name`). Rend l'index, ou -1

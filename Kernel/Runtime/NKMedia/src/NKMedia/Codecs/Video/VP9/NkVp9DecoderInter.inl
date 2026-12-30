@@ -10,7 +10,7 @@
  */
 
 			// =================================================================
-			// BRIQUE 6c — COMPENSATION DE MOUVEMENT (port fidèle vpx_convolve.c +
+			// BRIQUE 6c : COMPENSATION DE MOUVEMENT (port fidèle vpx_convolve.c +
 			// vp9_reconinter.c, cas NON-SCALÉ uniquement : x_step_q4=y_step_q4=16).
 			// =================================================================
 
@@ -96,11 +96,11 @@
 				const bool isCompound = mi.HasSecondRef();
 				const int32 ssx = plane ? st.hdr->subsamplingX : 0;
 				const int32 ssy = plane ? st.hdr->subsamplingY : 0;
-				// Origine GLOBALE (dans le plan) du bloc courant — `x,y` ci-dessus ne sont
+				// Origine GLOBALE (dans le plan) du bloc courant : `x,y` ci-dessus ne sont
 				// que des offsets LOCAUX au bloc (0 pour un bloc entier, 4*sous-bloc pour
 				// sbType<8x8). Sans cette addition, la lecture référence restait bloquée
 				// à l'origine (0,0) du plan de référence pour TOUT bloc (fonctionnait par
-				// coïncidence en (0,0), corrompait tout le reste — bug diagnostiqué en
+				// coïncidence en (0,0), corrompait tout le reste : bug diagnostiqué en
 				// comparant la prédiction MV=0 au pixel de la trame clé référencée).
 				const int32 blockX = (-st.mbToLeftEdge) >> (3 + ssx);
 				const int32 blockY = (-st.mbToTopEdge) >> (3 + ssy);
@@ -184,7 +184,7 @@
 				} else {
 					// --- read_intra_frame_mode_info (trame clé) ---
 					// Segment id (prédiction temporelle depuis la carte précédente possible
-					// même sur une trame clé si segUpdateMap est faux — read_intra_segment_id).
+					// même sur une trame clé si segUpdateMap est faux : read_intra_segment_id).
 					cell.segId = (uint8)ReadIntraSegmentId(bd, st, miRow, miCol, xMis, yMis);
 					// Skip.
 					const bool segSkip = hdr.segEnabled && hdr.segFeatureEnabled[cell.segId][3];
@@ -261,7 +261,7 @@
 				const int64 eobBefore = st.stats->eobTotal;
 				if (cell.IsInter()) {
 					// Compensation de mouvement : une fois par plan (pas par bloc de
-					// transformée), AVANT le résidu — contrairement à l'intra.
+					// transformée), AVANT le résidu : contrairement à l'intra.
 					if (st.planes[0] != nullptr) {
 						for (int32 p = 0; p < 3; ++p) {
 							const int32 ssx = p ? hdr.subsamplingX : 0;
@@ -275,7 +275,7 @@
 					DecodeBlockTokens(bd, st, cell.skip != 0, true);
 					// decode_block (vp9_decodeframe.c) : un bloc inter NON-skip >=8x8 dont
 					// TOUS les résidus sont nuls (eobtotal==0) devient skip=1 A POSTERIORI
-					// — pas pour l'entropie (déjà lue), mais pour le LOOP FILTER et surtout
+					// pas pour l'entropie (déjà lue), mais pour le LOOP FILTER et surtout
 					// pour le CONTEXTE skip des voisins SUIVANTS (vp9_get_skip_context lit
 					// mi.skip depuis la grille). Sans cette mise à jour, le contexte skip
 					// diverge dès le premier bloc concerné et désynchronise tout le reste
@@ -293,7 +293,7 @@
 			}
 
 			// =================================================================
-			// BRIQUE 6 — MODES INTER + VECTEURS DE MOUVEMENT (port fidèle de
+			// BRIQUE 6 : MODES INTER + VECTEURS DE MOUVEMENT (port fidèle de
 			// vp9_decodemv.c + vp9_mvref_common.c + vp9_pred_common.c).
 			// =================================================================
 
@@ -501,7 +501,7 @@
 			// --- Segmentation temporelle (§ carte de segments persistante inter-trames) ---
 
 			// vp9_get_pred_context_seg_id : somme des flags seg_id_predicted des voisins
-			// above/left (0, 1 ou 2) — contexte de la proba de réutilisation temporelle.
+			// above/left (0, 1 ou 2) : contexte de la proba de réutilisation temporelle.
 			int32 GetPredContextSegId(const NkMiCell *above, const NkMiCell *left) {
 				const int32 a = above ? above->segIdPredicted : 0;
 				const int32 l = left ? left->segIdPredicted : 0;
@@ -530,7 +530,7 @@
 			}
 
 			// copy_segment_id (cas !update_map) : recopie last→current cellule par cellule
-			// sur l'emprise (0 si last indisponible) — AUCUN bit lu dans le bitstream.
+			// sur l'emprise (0 si last indisponible) : AUCUN bit lu dans le bitstream.
 			void CopySegmentId(NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis) {
 				if (!st.currentSegMap)
 					return;
@@ -542,7 +542,7 @@
 				}
 			}
 
-			// read_intra_segment_id : trame clé/intra-only — pas de prédiction temporelle
+			// read_intra_segment_id : trame clé/intra-only, pas de prédiction temporelle
 			// (toujours 0 si !update_map, sinon lecture directe de l'arbre).
 			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
 									 int32 yMis) {
@@ -558,7 +558,7 @@
 				return segId;
 			}
 
-			// read_inter_segment_id : trame inter — prédiction temporelle optionnelle
+			// read_inter_segment_id : trame inter, prédiction temporelle optionnelle
 			// (1 bit "réutiliser le segment prédit" avant de retomber sur l'arbre complet).
 			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, NkMiCell &mi, int32 miRow, int32 miCol,
 									 int32 xMis, int32 yMis) {

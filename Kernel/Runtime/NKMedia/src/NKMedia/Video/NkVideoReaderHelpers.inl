@@ -11,7 +11,7 @@
 		namespace {
 
 			// =================================================================
-			// Parallel-for local (même pattern que NkHevcCtu) — conversion
+			// Parallel-for local (même pattern que NkHevcCtu) : conversion
 			// YUV→RGBA par BANDES de lignes : chaque bande écrit des lignes de
 			// sortie DISJOINTES à partir d'une entrée en lecture seule → le
 			// résultat est identique quel que soit l'ordonnancement (bit-exact,
@@ -239,7 +239,7 @@
 				return 0.0;
 			}
 
-			// ── Ogg — parse minimal d'une page (pour compter les paquets Theora + lire le
+			// ── Ogg : parse minimal d'une page (pour compter les paquets Theora + lire le
 			// fps de l'en-tête d'identification ; le DÉCODAGE passe par NkTheoraDecoder qui
 			// a son propre parseur Ogg complet). En-tête fixe 27 octets + table de lacing.
 			struct NkOggPageView {
@@ -271,11 +271,11 @@
 			}
 
 			// Détecte un flux élémentaire HEVC Annex-B brut (.265/.hevc) : start code
-			// (00 00 01 / 00 00 00 01) suivi d'un en-tête NAL HEVC (2 octets) — on exige la
+			// (00 00 01 / 00 00 00 01) suivi d'un en-tête NAL HEVC (2 octets) : on exige la
 			// présence d'un VPS (type 32) ou d'un SPS (type 33) en couche de base pour
 			// distinguer d'un ES H.264 (dont les octets d'en-tête NAL, 1 seul, ne donnent
 			// jamais ces types HEVC), et de tout autre format. nal_unit_type = (byte0>>1)&0x3F,
-			// nuh_layer_id = ((byte0&1)<<5)|(byte1>>3) — on n'accepte que la couche 0.
+			// nuh_layer_id = ((byte0&1)<<5)|(byte1>>3) : on n'accepte que la couche 0.
 			bool LooksLikeHevcAnnexB(const uint8 *d, usize n) {
 				usize p = 0;
 				int32 checked = 0;
@@ -307,7 +307,7 @@
 					usize size = 0;
 			};
 
-			// ── EBML (Matroska/WebM) — primitives et parseurs de PISTE VIDÉO ──────────────
+			// ── EBML (Matroska/WebM) : primitives et parseurs de PISTE VIDÉO ──────────────
 			// Dupliquées ici (pas partagées avec NkMediaProbe/NkMediaDemux qui ont les leurs) par
 			// cohérence avec le reste du fichier : NkVideoReader ne dépend d'aucun autre parseur.
 			int32 EbmlReadVint(const uint8 *p, usize avail, uint64 &value, bool keepMarker) {
@@ -405,7 +405,7 @@
 			// Parcourt les Clusters et sort les SimpleBlock/Block de la piste vidéo (offset+taille
 			// dans `outFrames`, horodatage réel en ms dans `outTs`, requis pour dériver `info.fps`
 			// puisqu'EBML ne fournit pas d'équivalent direct à `stts` de l'ISOBMFF). Miroir de
-			// `NkMediaDemux::WalkClusters` (audio) — pas de lacing géré (quasi jamais utilisé pour
+			// `NkMediaDemux::WalkClusters` (audio) : pas de lacing géré (quasi jamais utilisé pour
 			// la vidéo, c'est une optimisation de petits paquets audio).
 			void WalkWebmVideoClusters(const uint8 *base, usize start, usize end, int64 videoNum, uint64 clusterTs,
 									   NkVector<NkFrameRef> &outFrames, NkVector<int64> &outTs, int32 depth) {
@@ -452,9 +452,9 @@
 				}
 			}
 
-			// ── MPEG Transport Stream (TS/M2TS) — découverte des PID ──────────────────────
+			// ── MPEG Transport Stream (TS/M2TS) : découverte des PID ──────────────────────
 			// Paquets fixes 188 octets (sync byte 0x47). M2TS/BDAV ajoute un préfixe de 4 octets
-			// avant chaque paquet (192 octets de foulée) — détecté en cherchant le plus petit
+			// avant chaque paquet (192 octets de foulée) : détecté en cherchant le plus petit
 			// stride pour lequel le sync byte retombe pile sur plusieurs paquets consécutifs.
 			int32 DetectTsPacketSize(const uint8 *d, usize n) {
 				const int32 strides[2] = {188, 192};
@@ -521,7 +521,7 @@
 			}
 
 			// Cherche le PID vidéo en parsant le PMT du programme trouvé ci-dessus :
-			// stream_type 0x1B (H.264/AVC) ou 0x02 (MPEG-2 Video) — le type trouvé est rendu
+			// stream_type 0x1B (H.264/AVC) ou 0x02 (MPEG-2 Video) : le type trouvé est rendu
 			// via `outStreamType` pour router vers le bon décodeur. Autres stream_types
 			// (HEVC 0x24…) ignorés (pas branchés en TS).
 			int32 FindVideoPid(const uint8 *d, usize n, int32 pktSize, int32 syncOff, int32 pmtPid,

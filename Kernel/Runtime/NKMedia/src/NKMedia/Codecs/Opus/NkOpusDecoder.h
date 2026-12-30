@@ -31,16 +31,16 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkOpusDecoder {
-				NkSilkTop Silk;
-				NkSilkResampler Resampler;	   // canal gauche (ou mono)
-				NkSilkResampler ResamplerSide; // canal droit (stéréo)
-				NkCeltDecoder Celt;
-				int16 SMid[2] = {0, 0};
-				int32 SilkFsKHz = 0; // 0 = SILK pas encore configuré
-				int32 SilkNbSubfr = 0;
-				int32 SilkInternalCh = 0; // canaux internes SILK du dernier paquet (TOC)
-				int32 Channels = 1;
-				int32 PrevMode = -1; // mode de la trame précédente (reset CELT au changement)
+				NkSilkTop Silk; ///< Le décodeur SILK.
+				NkSilkResampler Resampler;	   ///< canal gauche (ou mono)
+				NkSilkResampler ResamplerSide; ///< canal droit (stéréo)
+				NkCeltDecoder Celt; ///< Le décodeur CELT.
+				int16 SMid[2] = {0, 0}; ///< Les deux derniers échantillons mono de SILK, pour le rééchantillonnage.
+				int32 SilkFsKHz = 0; ///< 0 = SILK pas encore configuré
+				int32 SilkNbSubfr = 0; ///< Nombre de sous-trames SILK de la trame courante.
+				int32 SilkInternalCh = 0; ///< canaux internes SILK du dernier paquet (TOC)
+				int32 Channels = 1; ///< Nombre de canaux décodés.
+				int32 PrevMode = -1; ///< mode de la trame précédente (reset CELT au changement)
 
 				/**
 				 * @fn Init

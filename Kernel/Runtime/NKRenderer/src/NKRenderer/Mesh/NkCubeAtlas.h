@@ -34,7 +34,7 @@ namespace nkentseu {
 		static constexpr uint32 NK_CUBE_FACES = 6;			///< faces du cube
 		static constexpr uint32 NK_CUBE_ATLAS_COLUMNS = 3; ///< colonnes de l'atlas de uv2
 		static constexpr uint32 NK_CUBE_ATLAS_ROWS = 2;		///< lignes de l'atlas de uv2
-		/// La resolution de reference de l'atlas : la marge entre deux cases y vaut un texel.
+		/// @brief La resolution de reference de l'atlas : la marge entre deux cases y vaut un texel.
 		static constexpr uint32 NK_CUBE_ATLAS_TEXELS = 1024;
 
 		/**

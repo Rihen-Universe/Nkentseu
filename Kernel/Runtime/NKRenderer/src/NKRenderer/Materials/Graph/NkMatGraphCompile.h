@@ -9,11 +9,11 @@
  *            GLSL a la main creerait un second generateur de shaders a maintenir en
  *            parallele, et il divergerait. **Le graphe est un frontend de plus pour NkSL.**
  *
- *          ⚠️ CE QU'UN RASTERISEUR PEUT ET NE PEUT PAS FAIRE — la question de Rodolf
+ *          ⚠️ CE QU'UN RASTERISEUR PEUT ET NE PEUT PAS FAIRE : la question de Rodolf
  *            « mixer les shader BSDF » n'a pas le meme sens selon le moteur :
- *              Cycles (tracage de chemins) melange des CLOSURES — il tire une lobe au
+ *              Cycles (tracage de chemins) melange des CLOSURES : il tire une lobe au
  *                hasard par rayon, ponderee par le facteur ;
- *              EEVEE (rasteriseur)        APPROXIME — il melange les parametres avant
+ *              EEVEE (rasteriseur)        APPROXIME : il melange les parametres avant
  *                ombrage, ou les resultats apres.
  *            NKRenderer est un rasteriseur. `Mix Shader` melange donc ici les PARAMETRES,
  *            composante par composante. Ce n'est pas un renoncement : c'est ce que font
@@ -27,12 +27,12 @@
  *                 vectorielles (albedo, metallic, roughness, emission). C'est exactement
  *                 le motif de l'accumulateur de LayeredV1.
  *              2. PAS de retour de struct depuis un helper.
- *              3. JAMAIS de varying referencee dans un helper — elle se passe en
+ *              3. JAMAIS de varying referencee dans un helper : elle se passe en
  *                 parametre, sinon le generateur HLSL sort un `input.xxx` hors de l'entree
  *                 et DX refuse le shader (X3004). Ce compilateur n'emet aucun helper : il
  *                 met tout dans l'entree, ce qui rend la contrainte 3 sans objet.
  *
- *          EN-TETE PUR, sans cible de build — comme NkNodeGraph et NkMatGraphTypes.h. Le
+ *          EN-TETE PUR, sans cible de build : comme NkNodeGraph et NkMatGraphTypes.h. Le
  *            banc l'exerce sans lier NKRenderer.
  *
  *          ZERO-STL : NkString / NkVector, aucun `std::`.
@@ -46,7 +46,7 @@
 #include "NKRenderer/Materials/Graph/NkMatGraphTypes.h"
 // ⚠️ LE PLAFOND DE TEXTURES ET LES SLOTS VIENNENT D'ICI, ET DE NULLE PART
 // AILLEURS. Un compilateur qui autoriserait 8 slots quand le layout en
-// declare 6 ecrirait sur deux bindings inexistants — sans erreur, sans
+// declare 6 ecrirait sur deux bindings inexistants : sans erreur, sans
 // journal, sans difference d'image. C'est la panne mesuree le 22/08.
 #include "NKRenderer/Materials/NkMaterialBindings.h"
 
@@ -57,82 +57,82 @@ namespace nkentseu {
 	namespace renderer {
 		namespace matgraph {
 
-			// Un parametre expose, tel que le MOTEUR doit le voir.
-			//
-			// ⚠️ IL PORTE SON DECALAGE, PAS SON RANG. En `std140` un `vec3`
-			// s'aligne sur 16 octets et en occupe 12 : trois reels a la suite
-			// n'occupent PAS trois emplacements contigus. Un moteur qui deduirait
-			// les positions de l'ordre de declaration ecrirait a cote des le
-			// premier `vec3` — sans erreur, avec une valeur credible.
+			/// @brief Un parametre expose, tel que le MOTEUR doit le voir.
+			///
+			/// ⚠️ IL PORTE SON DECALAGE, PAS SON RANG. En `std140` un `vec3`
+			/// s'aligne sur 16 octets et en occupe 12 : trois reels a la suite
+			/// n'occupent PAS trois emplacements contigus. Un moteur qui deduirait
+			/// les positions de l'ordre de declaration ecrirait a cote des le
+			/// premier `vec3` : sans erreur, avec une valeur credible.
 			struct NkMatParamExpose {
 					NkString name; ///< le nom PUBLIC, celui qu'emploie le code du jeu
 					NkTypeId type = NK_TYPE_INVALID;
 					uint32 offset = 0; ///< en octets, depuis le debut du bloc
-					// ⚠️ REMPLISSAGE A EMETTRE AVANT CE MEMBRE, en nombre de reels.
-					//
-					// Il est RANGE ici et non recalcule a l emission. Deux calculs d une
-					// meme disposition finissent toujours par diverger, et celle-ci est
-					// precisement celle dont le desaccord ne se voit pas : le shader lirait
-					// a un endroit, le moteur ecrirait a un autre, et le pixel resterait
-					// parfaitement plausible.
+					/// @brief ⚠️ REMPLISSAGE A EMETTRE AVANT CE MEMBRE, en nombre de reels.
+					///
+					/// Il est RANGE ici et non recalcule a l emission. Deux calculs d une
+					/// meme disposition finissent toujours par diverger, et celle-ci est
+					/// precisement celle dont le desaccord ne se voit pas : le shader lirait
+					/// a un endroit, le moteur ecrirait a un autre, et le pixel resterait
+					/// parfaitement plausible.
 					uint32 fillBefore = 0;
 					uint32 size = 0; ///< en octets
-					// ⚠️ LE DEFAUT EST CELUI DE LA PRISE, recopie ici pour que le
-					// moteur n'ait pas a retraverser le graphe. Il n'existe PAS de
-					// seconde valeur : deux sources pour une meme chose divergent,
-					// et c'est alors l'editeur qui montre l'une pendant que le
-					// moteur envoie l'autre.
+					/// @brief ⚠️ LE DEFAUT EST CELUI DE LA PRISE, recopie ici pour que le
+					/// moteur n'ait pas a retraverser le graphe. Il n'existe PAS de
+					/// seconde valeur : deux sources pour une meme chose divergent,
+					/// et c'est alors l'editeur qui montre l'une pendant que le
+					/// moteur envoie l'autre.
 					NkGraphValue fallback;
 					bool bornes = false;
 					float32 minBound = 0.f, maxBound = 0.f;
-					// D'ou il vient, pour qu'un message d'erreur puisse le designer.
+					/// @brief D'ou il vient, pour qu'un message d'erreur puisse le designer.
 					NkNodeId node = NK_NODE_INVALID;
 					NkString socket;
 			};
 
 			// ── (a) UNE SORTIE NOMMEE, PAR MATERIAU, COTE PROCESSEUR ─────────
 			//
-			// Ce que le code de jeu recupere : un nom, un nombre de composantes,
-			// une valeur. Rien d'autre — pas de handle, pas de pointeur dans le
-			// graphe, parce que le graphe peut etre recompile et cette valeur doit
-			// survivre.
+			/// @brief Ce que le code de jeu recupere : un nom, un nombre de composantes,
+			/// une valeur. Rien d'autre : pas de handle, pas de pointeur dans le
+			/// graphe, parce que le graphe peut etre recompile et cette valeur doit
+			/// survivre.
 			struct NkMatMaterialOutput {
 					NkString name;		   ///< le nom PUBLIC, celui qu'emploie le code de jeu
 					NkString etage;		   ///< le MOT choisi par l'auteur, recopie tel quel
 					uint32 components = 0; ///< 1 (un reel) ou 3 (une couleur)
 					float32 value[3] = {0.f, 0.f, 0.f};
 
-					// ⚠️ LA VALEUR CI-DESSUS N'EXISTE QUE POUR L'ETAGE (a).
-					//
-					// Une sortie « par_pixel_cible » n'a AUCUNE valeur cote
-					// processeur : la sienne est calculee dans le shader, pixel
-					// par pixel, et se lit dans la seconde cible de rendu. Le
-					// tableau reste alors a zero -- et ce zero est exactement le
-					// mensonge qu'on refuse partout ailleurs : il se lit comme
-					// « la valeur vaut zero » alors qu'il veut dire « il n'y a pas
-					// de valeur ici ».
-					//
-					// C'est le MEME piege que le canal alpha de la seconde cible,
-					// un etage plus haut, et il se repare de la meme facon : par
-					// un drapeau qui dit si la valeur veut dire quelque chose.
-					// `etage` permettrait de le deduire ; ce drapeau evite d'avoir
-					// a le savoir, et un lecteur qui l'ignore ne peut pas se
-					// tromper en silence -- il lira `false` et devra s'en occuper.
+					/// @brief ⚠️ LA VALEUR CI-DESSUS N'EXISTE QUE POUR L'ETAGE (a).
+					///
+					/// Une sortie « par_pixel_cible » n'a AUCUNE valeur cote
+					/// processeur : la sienne est calculee dans le shader, pixel
+					/// par pixel, et se lit dans la seconde cible de rendu. Le
+					/// tableau reste alors a zero -- et ce zero est exactement le
+					/// mensonge qu'on refuse partout ailleurs : il se lit comme
+					/// « la valeur vaut zero » alors qu'il veut dire « il n'y a pas
+					/// de valeur ici ».
+					///
+					/// C'est le MEME piege que le canal alpha de la seconde cible,
+					/// un etage plus haut, et il se repare de la meme facon : par
+					/// un drapeau qui dit si la valeur veut dire quelque chose.
+					/// `etage` permettrait de le deduire ; ce drapeau evite d'avoir
+					/// a le savoir, et un lecteur qui l'ignore ne peut pas se
+					/// tromper en silence -- il lira `false` et devra s'en occuper.
 					bool knownValue = false;
 
-					// ⚠️ CE DONT LA VALEUR DEPEND, ET POURQUOI CE CHAMP EXISTE.
-					//
-					// L'etage (a) est « evalue une fois a la compilation OU AU
-					// CHANGEMENT DE PARAMETRE ». Sans cette liste, la seconde
-					// moitie de la phrase est inapplicable : le moteur ne saurait
-					// pas QUAND reevaluer, et devrait soit tout recalculer a
-					// chaque image — ce qui detruit l'argument « cout quasi nul »
-					// — soit ne jamais recalculer, et la sortie se figerait sur la
-					// valeur du jour de la compilation pendant que le parametre
-					// bouge sous elle. Le second defaut est silencieux : la valeur
-					// reste PLAUSIBLE, simplement perimee.
-					//
-					// Vide = constante pour toujours, aucune reevaluation.
+					/// @brief ⚠️ CE DONT LA VALEUR DEPEND, ET POURQUOI CE CHAMP EXISTE.
+					///
+					/// L'etage (a) est « evalue une fois a la compilation OU AU
+					/// CHANGEMENT DE PARAMETRE ». Sans cette liste, la seconde
+					/// moitie de la phrase est inapplicable : le moteur ne saurait
+					/// pas QUAND reevaluer, et devrait soit tout recalculer a
+					/// chaque image : ce qui detruit l'argument « cout quasi nul »
+					/// soit ne jamais recalculer, et la sortie se figerait sur la
+					/// valeur du jour de la compilation pendant que le parametre
+					/// bouge sous elle. Le second defaut est silencieux : la valeur
+					/// reste PLAUSIBLE, simplement perimee.
+					///
+					/// Vide = constante pour toujours, aucune reevaluation.
 					NkVector<NkString> dependDe;
 
 					NkNodeId node = NK_NODE_INVALID; ///< pour qu'un message puisse la designer
@@ -144,23 +144,23 @@ namespace nkentseu {
 					NkString error;	 ///< renseigne SEULEMENT si ok == false
 
 					// ── L'API PUBLIQUE ───────────────────────────────────────
-					// La disposition du bloc uniforme, decrite ICI et NULLE PART
-					// AILLEURS. A deux endroits, le moteur ecrirait a un decalage
-					// et le shader lirait a un autre : ni erreur, ni journal, et
-					// une valeur credible.
+					/// @brief La disposition du bloc uniforme, decrite ICI et NULLE PART
+					/// AILLEURS. A deux endroits, le moteur ecrirait a un decalage
+					/// et le shader lirait a un autre : ni erreur, ni journal, et
+					/// une valeur credible.
 					NkVector<NkMatParamExpose> params;
 					uint32 sizeParams = 0; ///< taille totale du bloc, en octets
 
-					// ⚠️ JETON DE COMPILATION. Recompiler un graphe EDITE peut
-					// reordonner le bloc ; du code de jeu ayant retenu un decalage
-					// ecrirait alors dans le mauvais parametre — sans erreur, avec
-					// une valeur credible. **L'API du moteur est par NOM**, et tout
-					// cache de decalage doit porter ce jeton et se jeter quand il
-					// change.
+					/// @brief ⚠️ JETON DE COMPILATION. Recompiler un graphe EDITE peut
+					/// reordonner le bloc ; du code de jeu ayant retenu un decalage
+					/// ecrirait alors dans le mauvais parametre : sans erreur, avec
+					/// une valeur credible. **L'API du moteur est par NOM**, et tout
+					/// cache de decalage doit porter ce jeton et se jeter quand il
+					/// change.
 					uint64 token = 0;
 
-					// Les sorties nommees d'etage (a). Vide quand le graphe n'en
-					// declare aucune — le cas de tous les graphes existants.
+					/// @brief Les sorties nommees d'etage (a). Vide quand le graphe n'en
+					/// declare aucune : le cas de tous les graphes existants.
 					NkVector<NkMatMaterialOutput> outputs;
 
 					const NkMatParamExpose *FindParam(const char *name) const;

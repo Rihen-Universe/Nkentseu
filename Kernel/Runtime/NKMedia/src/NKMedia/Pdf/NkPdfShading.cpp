@@ -139,7 +139,7 @@ namespace nkentseu {
 					return !mSamples.Empty();
 				}
 
-				// Type 4 : petit langage PostScript. Non interprete — l'appelant le
+				// Type 4 : petit langage PostScript. Non interprete, l'appelant le
 				// signale plutot que d'inventer une couleur.
 				mType = -1;
 				return false;

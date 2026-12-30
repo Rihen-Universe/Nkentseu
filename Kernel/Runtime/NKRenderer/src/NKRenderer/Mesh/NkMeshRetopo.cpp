@@ -38,7 +38,7 @@ namespace nkentseu {
 			}
 
 			// Topologie de travail : triangles sur sommets SOUDES. La soudure est la
-			// meme obligation que dans la decimation — sans elle, les primitives
+			// meme obligation que dans la decimation : sans elle, les primitives
 			// dupliquent les sommets par face et aucune arete n'est partagee.
 			struct NkTopo {
 					NkVector<NkVec3f> pos;
@@ -59,7 +59,7 @@ namespace nkentseu {
 					}
 			};
 
-			// Grille de hachage lineaire pour retrouver une arete en O(1) — le
+			// Grille de hachage lineaire pour retrouver une arete en O(1) : le
 			// FindEdge lineaire ci-dessus servirait de secours, mais sur quelques
 			// milliers d'aretes le balayage par table est necessaire pour rester
 			// dans des temps de harnais raisonnables.
@@ -95,7 +95,7 @@ namespace nkentseu {
 
 					void Insert(NkTopo &t, uint32 idx) {
 						const uint32 h = Hash(t.ea[idx], t.eb[idx]) & mask;
-						next.PushBack(head[h]); // next[idx] — insere dans l'ordre
+						next.PushBack(head[h]); // next[idx] : insere dans l'ordre
 						head[h] = idx;
 					}
 			};
@@ -258,7 +258,7 @@ namespace nkentseu {
 			}
 
 			// Faces libres : initialisation par l'arete LA PLUS LONGUE. Sur une
-			// triangulation de quads c'est la diagonale — un depart volontairement
+			// triangulation de quads c'est la diagonale : un depart volontairement
 			// oblique, pour que le lissage ait quelque chose a corriger et que les
 			// tests le voient travailler.
 			for (uint32 f = 0; f < nTri; ++f) {

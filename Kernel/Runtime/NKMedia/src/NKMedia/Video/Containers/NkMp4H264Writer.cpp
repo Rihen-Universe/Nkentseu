@@ -491,7 +491,7 @@ namespace nkentseu {
 				ahdlr.U8v(0);
 				NkByteBuf amdia;
 				Box(amdia, 'm', 'd', 'h', 'd', amdhd);
-				if (a.langStr[0]) { // elng : tag de langue complet (BCP-47) — sans restriction
+				if (a.langStr[0]) { // elng : tag de langue complet (BCP-47), sans restriction
 					NkByteBuf elng;
 					elng.U32(0);
 					for (int32 i = 0; a.langStr[i]; ++i)
@@ -633,7 +633,7 @@ namespace nkentseu {
 				shdlr.U8v(0);
 				NkByteBuf smdia;
 				Box(smdia, 'm', 'd', 'h', 'd', smdhd);
-				if (s.langStr[0]) { // elng : tag de langue complet (BCP-47) — sans restriction
+				if (s.langStr[0]) { // elng : tag de langue complet (BCP-47), sans restriction
 					NkByteBuf elng;
 					elng.U32(0);
 					for (int32 i = 0; s.langStr[i]; ++i)

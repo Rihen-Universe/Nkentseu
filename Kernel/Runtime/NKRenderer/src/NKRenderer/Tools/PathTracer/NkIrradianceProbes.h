@@ -56,24 +56,26 @@ namespace nkentseu {
 				int32 rays = 768;			   ///< rayons par sonde
 				float32 backThreshold = 0.25f; ///< au-dela de cette part de rayons « de dos », la sonde est eteinte
 				NkTcSettings tracer;		   ///< rebonds, ecretage, contre-epreuves du traceur
-				// (18/11/2026) LA CUISSON PROGRESSIVE (plan, etape 5, brique 1). Tout a nul : la
-				// cuisson d'avant, au bit. `prio` : les sondes les plus proches de ce point (l'oeil) sont cuites
-				// d'abord. `depart` : le volume d'avant (memes W, H, D) ; les sondes pas encore recuites le gardent
-				// (sinon zero). `publication` : a la frontiere des lots, si le fil de l'image a pose 1, la cuisson pose
-				// 2 (le volume est coherent) ; le fil de l'image prend 2 -> 3 (CompareExchange), monte le volume, remet
-				// 0. Sans reponse en 0,5 s, la cuisson reprend 2 -> 0 (jamais de blocage a la fermeture). Une autre
-				// valeur (-1) : plus rien.
+				/// @brief (18/11/2026) LA CUISSON PROGRESSIVE (plan, etape 5, brique 1). Tout a nul : la
+				/// cuisson d'avant, au bit. `prio` : les sondes les plus proches de ce point (l'oeil) sont cuites
+				/// d'abord. `depart` : le volume d'avant (memes W, H, D) ; les sondes pas encore recuites le gardent
+				/// (sinon zero). `publication` : a la frontiere des lots, si le fil de l'image a pose 1, la cuisson
+				/// pose
+				/// 2 (le volume est coherent) ; le fil de l'image prend 2 -> 3 (CompareExchange), monte le volume,
+				/// remet
+				/// 0. Sans reponse en 0,5 s, la cuisson reprend 2 -> 0 (jamais de blocage a la fermeture). Une autre
+				/// valeur (-1) : plus rien.
 				const float32 *prio = nullptr;
 				const NkVector<uint16> *start = nullptr;
 				NkAtomic<int32> *publication = nullptr;
 				int32 *faites = nullptr; ///< ecrit avant chaque publication : le nombre de sondes deja recuites
-				/// (19/11/2026) ETAPE 5, BRIQUE 3 : les rayons d'un LOT de sondes par un autre traceur
+				/// @brief (19/11/2026) ETAPE 5, BRIQUE 3 : les rayons d'un LOT de sondes par un autre traceur
 				/// (la carte : renderer::NkTcSondesGPU) ; la reduction en texels reste celle du processeur. Nul : le
 				/// processeur, le chemin d'avant au bit. Un refus : le processeur fait la suite de la cuisson.
 				bool (*batchRays)(const float32 *orig3, int32 m, const float32 *dirs, int32 n, const uint64 *graines,
 								  float32 dmax, const NkTcSettings &r, float32 *rad3, float32 *dist, uint8 *dos,
 								  uint64 *rays) = nullptr;
-				/// (19/11/2026) BRIQUE 3, SUITE : le LOT ENTIER sur la carte -- directions, rayons ET
+				/// @brief (19/11/2026) BRIQUE 3, SUITE : le LOT ENTIER sur la carte -- directions, rayons ET
 				/// reduction en texels (renderer::NkTcSondesLotGPU) ; par sonde : origine, dmax, la rotation de ses
 				/// directions (quaternion) et sa graine ; en retour kSdTexels^2 x 8 flottants. Passe avant batchRays ;
 				/// un refus : batchRays ou le processeur font la suite. Nul : rien ne change (au bit).
@@ -91,36 +93,37 @@ namespace nkentseu {
 				NkSdGrid grid;
 				int32 W = 0, H = 0, D = 0;
 				NkVector<uint16> texels; ///< W x H x D x 4 demi-flottants (RGBA16F)
-				/// (09/12/2026) les sondes de REFLET rangees en fin de volume, 2 tranches chacune (NkReflectionProbes.h) ;
+				/// @brief (09/12/2026) les sondes de REFLET rangees en fin de volume, 2 tranches chacune
+				///        (NkReflectionProbes.h) ;
 				/// 0 : aucune
 				int32 reflets = 0;
 		};
 
-		/// Pose une grille reguliere sur la boite [mn, mx] : un pas d'au moins `pasMin`, elargi
+		/// @brief Pose une grille reguliere sur la boite [mn, mx] : un pas d'au moins `pasMin`, elargi
 		/// jusqu'a tenir dans `budget` sondes et dans les bornes d'une texture 3D (2048).
 		bool NkSdPlace(const float32 mn[3], const float32 mx[3], float32 pasMin, int32 budget, NkSdGrid &g);
 
-		/// Les dimensions du volume de cette grille (W, H, D), celles que NkSdBake remplit.
+		/// @brief Les dimensions du volume de cette grille (W, H, D), celles que NkSdBake remplit.
 		void NkSdDimensions(const NkSdGrid &g, NkSdVolume &v);
 
-		/// Cuit le volume sur la scene PREPAREE du traceur (NkTcPrepare), en parallele sur `groupe`
+		/// @brief Cuit le volume sur la scene PREPAREE du traceur (NkTcPrepare), en parallele sur `groupe`
 		/// (nullptr : le groupe global ; un groupe a part pour une cuisson en tache de fond).
 		bool NkSdBake(const NkSdGrid &g, const NkSdSettings &r, NkSdVolume &v, NkSdStats *st,
 					  threading::NkThreadPool *group = nullptr);
 
-		/// Lecture d'un texel (convertie en flottants) : `tranche` 0 irradiance, 1 visibilite.
+		/// @brief Lecture d'un texel (convertie en flottants) : `tranche` 0 irradiance, 1 visibilite.
 		void NkSdTexel(const NkSdVolume &v, int32 ix, int32 iy, int32 iz, int32 slice, int32 tx, int32 ty,
 					   float32 out[4]);
 
-		/// L'octaedre (replie sur Y, plan (x, z)) : direction -> [-1, 1]^2 et retour.
+		/// @brief L'octaedre (replie sur Y, plan (x, z)) : direction -> [-1, 1]^2 et retour.
 		void NkSdOctEncoder(const float32 d[3], float32 p[2]);
 		void NkSdOctDecoder(const float32 p[2], float32 d[3]);
 
-		/// Conversion flottant -> demi-flottant (arrondi au plus proche) et retour.
+		/// @brief Conversion flottant -> demi-flottant (arrondi au plus proche) et retour.
 		uint16 NkSdToHalf(float32 f);
 		float32 NkSdFromHalf(uint16 h);
 
-		/// Banc sans scene externe (octaedre, demi-flottants, four blanc, mur) ; rend le nombre
+		/// @brief Banc sans scene externe (octaedre, demi-flottants, four blanc, mur) ; rend le nombre
 		/// d'echecs. ATTENTION : il remplace la scene preparee du traceur.
 		int32 NkSdBench();
 

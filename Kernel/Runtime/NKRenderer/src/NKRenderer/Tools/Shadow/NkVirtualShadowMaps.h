@@ -40,7 +40,7 @@ namespace nkentseu {
 		class NkMaterialSystem;
 		class NkRender3D;
 
-		// Modes PCF/PCSS, identique a NkPCFMode dans NkShadowSystem.
+		/// @brief Modes PCF/PCSS, identique a NkPCFMode dans NkShadowSystem.
 		enum class NkVSMShadowQuality : uint8 {
 			NK_VSMShadowQuality_None = 0,
 			NK_VSMShadowQuality_PCF3_X3 = 1,
@@ -49,184 +49,188 @@ namespace nkentseu {
 			NK_VSMShadowQuality_PCSS = 4,
 		};
 
-		// Type de slot, doit matcher l'enum cote shader.
+		/// @brief Type de slot, doit matcher l'enum cote shader.
 		enum class NkVSMSlotType : int32 {
 			NK_VSMSlotType_Dir_Cascade = 0,
 			NK_VSMSlotType_Spot = 1,
 			NK_VSMSlotType_Point_Face = 2,
 		};
 
-		// Limite hard codee, doit matcher kMaxShadowSlots cote shader.
+		/// @brief Limite hard codee, doit matcher kMaxShadowSlots cote shader.
 		constexpr uint32 kMaxShadowSlots = 256;
-		constexpr uint32 kMaxLightsShadow = 32; // doit matcher uLights array
+		constexpr uint32 kMaxLightsShadow = 32; ///< doit matcher uLights array
 		constexpr uint32 kMaxCascades = 4;
 		constexpr uint32 kInvalidSlotIdx = 0xFFFFFFFFu;
 
 		struct NkVirtualShadowMapsConfig {
-				// Taille atlas (carre, D32_FLOAT). 4096 par defaut = 64 MB VRAM.
-				// Reduire a 2048 pour econome en VRAM, augmenter a 8192 pour qualite.
+				/// @brief Taille atlas (carre, D32_FLOAT). 4096 par defaut = 64 MB VRAM.
+				/// Reduire a 2048 pour econome en VRAM, augmenter a 8192 pour qualite.
 				uint32 atlasSize = 4096;
-				// Nb de cascades pour les directional. Max kMaxCascades.
+				/// @brief Nb de cascades pour les directional. Max kMaxCascades.
 				uint32 numCascades = 4;
-				// Mode pour tout le sampling. PCSS PAR DEFAUT (decision de Rihen,
-				// 10 aout) : contact net, penombre qui grandit avec la distance
-				// au bloqueur — le comportement d'une vraie source.
+				/// @brief Mode pour tout le sampling. PCSS PAR DEFAUT (decision de Rihen,
+				/// 10 aout) : contact net, penombre qui grandit avec la distance
+				/// au bloqueur : le comportement d'une vraie source.
 				NkVSMShadowQuality quality = NkVSMShadowQuality::NK_VSMShadowQuality_PCSS;
-				// Cascade splits log+uniform blend factor (CSM Practical Cascaded Shadow).
+				/// @brief Cascade splits log+uniform blend factor (CSM Practical Cascaded Shadow).
 				float32 cascadeLambda = 0.75f;
 				float32 cascadeNear = 0.1f;
 				float32 cascadeFar = 200.f;
-				// Bias depth en NDC space (apres mapping [0,1]). Scale par 1/(N.L)
-				// cote shader (slope bias). Anti-acne FIN uniquement : c'est le
-				// normal bias en texels (ci-dessous) qui porte l'essentiel.
-				//
-				// Reduit de 0.0005 a 0.00015 : dans la profondeur NON LINEAIRE
-				// d'une omni/spot (et multiplie par la croissance en distance cote
-				// shader), 0.0005 valait plusieurs CENTIMETRES au recepteur -- il
-				// poussait le sol vers la lumiere, et l'ombre RECULAIT du point de
-				// contact : l'objet semblait flotter meme avec un normal bias
-				// juste (constate par Rihen, cube au sol).
-				// ZERO PAR DEFAUT (decision de Rihen, 10 aout) : l'anti-acne est
-				// porte par le biais rasterizer du caster et le plan recepteur —
-				// le biais du panneau reste un levier de secours, a zero tant
-				// qu'aucun defaut ne le reclame.
+				/// @brief Bias depth en NDC space (apres mapping [0,1]). Scale par 1/(N.L)
+				/// cote shader (slope bias). Anti-acne FIN uniquement : c'est le
+				/// normal bias en texels (ci-dessous) qui porte l'essentiel.
+				///
+				/// Reduit de 0.0005 a 0.00015 : dans la profondeur NON LINEAIRE
+				/// d'une omni/spot (et multiplie par la croissance en distance cote
+				/// shader), 0.0005 valait plusieurs CENTIMETRES au recepteur -- il
+				/// poussait le sol vers la lumiere, et l'ombre RECULAIT du point de
+				/// contact : l'objet semblait flotter meme avec un normal bias
+				/// juste (constate par Rihen, cube au sol).
+				/// ZERO PAR DEFAUT (decision de Rihen, 10 aout) : l'anti-acne est
+				/// porte par le biais rasterizer du caster et le plan recepteur
+				/// le biais du panneau reste un levier de secours, a zero tant
+				/// qu'aucun defaut ne le reclame.
 				float32 shadowBias = 0.f;
-				// Normal bias en TEXELS du tile echantillonne (le shader le
-				// convertit en unites monde via la taille reelle du texel de la
-				// cascade/face choisie -- cf. NkShadowTexelWorld, glsli).
-				//
-				// ANCIENNEMENT en unites monde (0.05 = 5 cm), calibre sur la
-				// cascade lointaine : sur la cascade proche, ou le texel vaut
-				// quelques millimetres, le meme decalage etait 10 a 100 fois trop
-				// grand. Applique a la normale verticale d'un sol, il testait
-				// chaque point du sol 5 cm au-dessus de lui-meme : le contact des
-				// ombres au pied des objets disparaissait (« cube qui flotte »,
-				// constate par Rihen). En texels, l'echelle est la BONNE partout,
-				// parce que c'est l'erreur de quantification de la shadow map --
-				// ~1 texel par construction -- que ce biais compense.
-				//
-				// 0.15 : le PCF extrapole le PLAN DU RECEPTEUR a chaque tap (cf.
-				// NkShadowAtlas.glsli) -- l'ecart structurel centre/voisins, qui
-				// imposait le gros du biais, est corrige a la source ; l'acne du
-				// tap central est tenue par le slope bias. Et le texel n'est PAS
-				// petit partout : sur une face de point light 512 px vue a 5 m, il
-				// vaut ~2 cm -- le demi-texel d'avant soulevait donc l'ombre d'UN
-				// CENTIMETRE, tres exactement le decollement mesure par Rihen a
-				// l'oeil sur le sol infini. 0.15 texel = ~3 mm dans ce meme cas.
-				// ZERO PAR DEFAUT (meme decision) : le plan recepteur du PCF tient
-				// les taps, le biais rasterizer tient le tap central.
+				/// @brief Normal bias en TEXELS du tile echantillonne (le shader le
+				/// convertit en unites monde via la taille reelle du texel de la
+				/// cascade/face choisie -- cf. NkShadowTexelWorld, glsli).
+				///
+				/// ANCIENNEMENT en unites monde (0.05 = 5 cm), calibre sur la
+				/// cascade lointaine : sur la cascade proche, ou le texel vaut
+				/// quelques millimetres, le meme decalage etait 10 a 100 fois trop
+				/// grand. Applique a la normale verticale d'un sol, il testait
+				/// chaque point du sol 5 cm au-dessus de lui-meme : le contact des
+				/// ombres au pied des objets disparaissait (« cube qui flotte »,
+				/// constate par Rihen). En texels, l'echelle est la BONNE partout,
+				/// parce que c'est l'erreur de quantification de la shadow map --
+				/// ~1 texel par construction -- que ce biais compense.
+				///
+				/// 0.15 : le PCF extrapole le PLAN DU RECEPTEUR a chaque tap (cf.
+				/// NkShadowAtlas.glsli) -- l'ecart structurel centre/voisins, qui
+				/// imposait le gros du biais, est corrige a la source ; l'acne du
+				/// tap central est tenue par le slope bias. Et le texel n'est PAS
+				/// petit partout : sur une face de point light 512 px vue a 5 m, il
+				/// vaut ~2 cm -- le demi-texel d'avant soulevait donc l'ombre d'UN
+				/// CENTIMETRE, tres exactement le decollement mesure par Rihen a
+				/// l'oeil sur le sol infini. 0.15 texel = ~3 mm dans ce meme cas.
+				/// ZERO PAR DEFAUT (meme decision) : le plan recepteur du PCF tient
+				/// les taps, le biais rasterizer tient le tap central.
 				float32 normalBias = 0.f;
-				// Softness UV space pour PCF/PCSS. 0.0015 et non 0.003 : le noyau
-				// PCF vaut softness * largeurAtlas * 0.25 texels, soit 3 texels a
-				// 0.003 sur un atlas de 4096. Sur une face de point light, 3 texels
-				// font une penombre enorme rapportee a sa resolution -- l'ombre
-				// devenait une tache floue sans contour lisible.
-				// 0.005 PAR DEFAUT (Rihen, 10 aout — corrige de 0.05, trop large),
-				// pense pour le PCSS : c'est la TAILLE DE SOURCE (rayon de
-				// recherche des bloqueurs et penombre maximale, ~5 texels sur
-				// 4096) — le contact, lui, reste net par construction.
+				/// @brief Softness UV space pour PCF/PCSS. 0.0015 et non 0.003 : le noyau
+				/// PCF vaut softness * largeurAtlas * 0.25 texels, soit 3 texels a
+				/// 0.003 sur un atlas de 4096. Sur une face de point light, 3 texels
+				/// font une penombre enorme rapportee a sa resolution -- l'ombre
+				/// devenait une tache floue sans contour lisible.
+				/// 0.005 PAR DEFAUT (Rihen, 10 aout : corrige de 0.05, trop large),
+				/// pense pour le PCSS : c'est la TAILLE DE SOURCE (rayon de
+				/// recherche des bloqueurs et penombre maximale, ~5 texels sur
+				/// 4096) : le contact, lui, reste net par construction.
 				float32 softness = 0.005f;
-				// Stratification tile size pour cascades : tile[i] = baseTile / (1 << i).
+				/// @brief Stratification tile size pour cascades : tile[i] = baseTile / (1 << i).
 				uint32 cascadeBaseTile = 1024;
-				// Tile size pour spot (constant V0, pourra etre adaptatif distance V1).
+				/// @brief Tile size pour spot (constant V0, pourra etre adaptatif distance V1).
 				uint32 spotTile = 1024;
-				// Tile size pour 1 face de cubemap point (6 tiles par point caster).
-				//
-				// 1024 et non 256 : une omni doit couvrir 90 deg dans CHAQUE
-				// direction, la ou une cascade directionnelle cadre une tranche
-				// serree de la vue. A 256 px, un cube de 2 m vu a 5 m n'occupait
-				// qu'une poignee de texels : son ombre sortait en escalier, floue et
-				// sans contour franc -- « mal faite, ni jolie ni coherente »
-				// (Rihen). Seize fois plus de texels par face, pour ~6 Mpx d'atlas
-				// sur les 16 disponibles : le cout tient, le gain est immediat.
+				/// @brief Tile size pour 1 face de cubemap point (6 tiles par point caster).
+				///
+				/// 1024 et non 256 : une omni doit couvrir 90 deg dans CHAQUE
+				/// direction, la ou une cascade directionnelle cadre une tranche
+				/// serree de la vue. A 256 px, un cube de 2 m vu a 5 m n'occupait
+				/// qu'une poignee de texels : son ombre sortait en escalier, floue et
+				/// sans contour franc -- « mal faite, ni jolie ni coherente »
+				/// (Rihen). Seize fois plus de texels par face, pour ~6 Mpx d'atlas
+				/// sur les 16 disponibles : le cout tient, le gain est immediat.
 				uint32 pointFaceTile = 1024;
-				// Stable shadows : snap au texel pour eviter shadow swimming.
+				/// @brief Stable shadows : snap au texel pour eviter shadow swimming.
 				bool stable = true;
-				// Mode FIXE radius par cascade (V0 stable, anti-flickering total).
-				// Si true : radius par cascade = cascadeFixedRadius[i] (en world units).
-				// Si false : sphere-fit du sub-frustum camera (qualite adaptive mais
-				// potentiel shadow swimming si la cam bouge).
+				/// @brief Mode FIXE radius par cascade (V0 stable, anti-flickering total).
+				/// Si true : radius par cascade = cascadeFixedRadius[i] (en world units).
+				/// Si false : sphere-fit du sub-frustum camera (qualite adaptive mais
+				/// potentiel shadow swimming si la cam bouge).
 				bool useFixedCascadeRadius = true;
-				// Radius fixes par cascade (8/16/32/64 par defaut, croissant en
-				// distance pour couvrir near a far autour de la cam). Ignores si
-				// useFixedCascadeRadius=false.
+				/// @brief Radius fixes par cascade (8/16/32/64 par defaut, croissant en
+				/// distance pour couvrir near a far autour de la cam). Ignores si
+				/// useFixedCascadeRadius=false.
 				float32 cascadeFixedRadius[kMaxCascades] = {8.f, 16.f, 32.f, 64.f};
-				// Center monde FIXE pour les cascades (anti shadow swimming total).
-				// Par defaut false : le centre de chaque cascade suit la position de
-				// la camera (les texels suivent le joueur -> bon pour de grands mondes
-				// ouverts, mais l'ombre d'un caster fixe glisse par marches de texel
-				// quand la camera translate). Si true : le centre est ancre a
-				// cascadeWorldCenter (monde), peu importe la camera. A utiliser quand
-				// UNE cascade de grand radius couvre toute une scene close (ex : arene
-				// FPS) : l'ombre reste alors parfaitement ancree au sol. N'a de sens
-				// qu'avec useFixedCascadeRadius=true (radius constant requis pour que
-				// le centre fixe couvre toujours la meme region).
+				/// @brief Center monde FIXE pour les cascades (anti shadow swimming total).
+				/// Par defaut false : le centre de chaque cascade suit la position de
+				/// la camera (les texels suivent le joueur -> bon pour de grands mondes
+				/// ouverts, mais l'ombre d'un caster fixe glisse par marches de texel
+				/// quand la camera translate). Si true : le centre est ancre a
+				/// cascadeWorldCenter (monde), peu importe la camera. A utiliser quand
+				/// UNE cascade de grand radius couvre toute une scene close (ex : arene
+				/// FPS) : l'ombre reste alors parfaitement ancree au sol. N'a de sens
+				/// qu'avec useFixedCascadeRadius=true (radius constant requis pour que
+				/// le centre fixe couvre toujours la meme region).
 				bool useFixedCascadeCenter = false;
 				NkVec3f cascadeWorldCenter = {0.f, 0.f, 0.f};
 
-				// AUTO-FIT directionnel (scene close) : si true, la cascade est ajustee
-				// CHAQUE frame aux bornes reelles des casters (NkRender3D::GetShadowCasterBounds).
-				// Centre = centre des bornes (ancre monde -> pas de swimming), rayon = demi-
-				// diagonale (couverture complete -> pas de clipping), au plus serre (resolution
-				// OPTIMALE, contrairement a un rayon fixe trop grand qui perd les petites ombres).
-				// Prioritaire sur useFixedCascadeCenter/useFixedCascadeRadius quand actif.
-				// A laisser false pour les grands mondes ouverts (cascade qui suit la camera).
+				/// @brief AUTO-FIT directionnel (scene close) : si true, la cascade est ajustee
+				/// CHAQUE frame aux bornes reelles des casters (NkRender3D::GetShadowCasterBounds).
+				/// Centre = centre des bornes (ancre monde -> pas de swimming), rayon = demi-
+				/// diagonale (couverture complete -> pas de clipping), au plus serre (resolution
+				/// OPTIMALE, contrairement a un rayon fixe trop grand qui perd les petites ombres).
+				/// Prioritaire sur useFixedCascadeCenter/useFixedCascadeRadius quand actif.
+				/// A laisser false pour les grands mondes ouverts (cascade qui suit la camera).
 				bool autoFitDirectional = false;
-				// (18/11/2026) AUTO-FIT SERRE (avec autoFitDirectional) : l'ombre ne s'etend
-				// que du cote oppose au soleil (H x L.xz / |L.y|, pas +- H / |L.y| en x ET en z), et le rayon est la
-				// demi-etendue de la boite VUE DU SOLEIL (plan de la lumiere), pas sa demi-diagonale 3D. Sejour
-				// archviz : texel 6,1 -> ~3 cm a 2048 (listes\critere_t_tache.txt, T6). False : l'ajustement d'avant.
+				/// @brief (18/11/2026) AUTO-FIT SERRE (avec autoFitDirectional) : l'ombre ne s'etend
+				/// que du cote oppose au soleil (H x L.xz / |L.y|, pas +- H / |L.y| en x ET en z), et le rayon est la
+				/// demi-etendue de la boite VUE DU SOLEIL (plan de la lumiere), pas sa demi-diagonale 3D. Sejour
+				/// archviz : texel 6,1 -> ~3 cm a 2048 (listes\critere_t_tache.txt, T6). False : l'ajustement d'avant.
 				bool tightAutoFit = false;
-				// (19/11/2026) LES BORNES IMPOSEES (avec autoFitDirectional) : la boite des
-				// porteurs est coupee a [autoFitMin, autoFitMax]. La maison assemblee de l'archviz : un paysage de 4 km
-				// porte ombre, la cascade s'ajustait a 4 km (texel de plusieurs metres) et la tache de soleil du sejour
-				// disparaissait. Une intersection vide garde la boite des porteurs. False : l'ajustement d'avant.
+				/// @brief (19/11/2026) LES BORNES IMPOSEES (avec autoFitDirectional) : la boite des
+				/// porteurs est coupee a [autoFitMin, autoFitMax]. La maison assemblee de l'archviz : un paysage de 4
+				/// km
+				/// porte ombre, la cascade s'ajustait a 4 km (texel de plusieurs metres) et la tache de soleil du
+				/// sejour
+				/// disparaissait. Une intersection vide garde la boite des porteurs. False : l'ajustement d'avant.
 				bool autoFitBornes = false;
 				NkVec3f autoFitMin = {0.f, 0.f, 0.f};
 				NkVec3f autoFitMax = {0.f, 0.f, 0.f};
-				// (28/11/2026) LA SPHERE STABLE (mondes ouverts ; la configuration de Noge,
-				// Noge/Rendu/NkRenduNoge.h). Chaque cascade est la sphere qui englobe SA tranche de vue
-				// [decoupe c-1, decoupe c] : son rayon ne depend que des decoupes, du champ et du rapport d'aspect (ni
-				// de la position ni de l'orientation de la camera), donc le texel est constant et l'accroche au texel
-				// le fixe dans le monde ; son centre est sur l'axe de vue. Avant (rayons fixes 8/16/32/64 m centres sur
-				// la camera, tranches 8/19/48/200 m) : un point de la tranche hors du rayon sortait ECLAIRE (le
-				// nuanceur rend 1 hors de la carte), l'ombre apparaissait en s'approchant. Apres autoFitDirectional,
-				// avant useFixedCascadeRadius. False : rien ne change.
+				/// @brief (28/11/2026) LA SPHERE STABLE (mondes ouverts ; la configuration de Noge,
+				/// Noge/Rendu/NkRenduNoge.h). Chaque cascade est la sphere qui englobe SA tranche de vue
+				/// [decoupe c-1, decoupe c] : son rayon ne depend que des decoupes, du champ et du rapport d'aspect (ni
+				/// de la position ni de l'orientation de la camera), donc le texel est constant et l'accroche au texel
+				/// le fixe dans le monde ; son centre est sur l'axe de vue. Avant (rayons fixes 8/16/32/64 m centres
+				/// sur
+				/// la camera, tranches 8/19/48/200 m) : un point de la tranche hors du rayon sortait ECLAIRE (le
+				/// nuanceur rend 1 hors de la carte), l'ombre apparaissait en s'approchant. Apres autoFitDirectional,
+				/// avant useFixedCascadeRadius. False : rien ne change.
 				bool stableSphereFit = false;
-				// (28/11/2026) toutes les cascades a cascadeBaseTile pixels (false : base, base/2, base/4, base/8 ; la
-				// cascade 3 de 200 m avait des texels de plusieurs metres).
+				/// @brief (28/11/2026) toutes les cascades a cascadeBaseTile pixels (false : base, base/2, base/4,
+				///        base/8 ; la
+				/// cascade 3 de 200 m avait des texels de plusieurs metres).
 				bool uniformCascadeTiles = false;
 		};
 
-		// Slot CPU (info de quoi rendre et ou).
+		/// @brief Slot CPU (info de quoi rendre et ou).
 		struct NkShadowSlot {
-				NkMat4f shadowMatrix = NkMat4f::Identity(); // T * lightProj * lightView
-				NkMat4f renderMatrix = NkMat4f::Identity(); // lightProj * lightView (pour render)
-				NkShadowTileRect tileRect;					// pixel rect dans l'atlas
-				NkVec4f tileUV = {0, 0, 0, 0};				// version UV [0,1]
-				NkVec4f lightPosOrDir = {0, 0, 0, 0};		// pos (POINT/SPOT) ou dir (DIR), .w = range/split
-				uint32 lightIdx = 0;						// index dans uLights
+				NkMat4f shadowMatrix = NkMat4f::Identity(); ///< T * lightProj * lightView
+				NkMat4f renderMatrix = NkMat4f::Identity(); ///< lightProj * lightView (pour render)
+				NkShadowTileRect tileRect;					///< pixel rect dans l'atlas
+				NkVec4f tileUV = {0, 0, 0, 0};				///< version UV [0,1]
+				NkVec4f lightPosOrDir = {0, 0, 0, 0};		///< pos (POINT/SPOT) ou dir (DIR), .w = range/split
+				uint32 lightIdx = 0;						///< index dans uLights
 				NkVSMSlotType slotType = NkVSMSlotType::NK_VSMSlotType_Dir_Cascade;
-				uint32 subIdx = 0;	 // cascade idx (DIR) ou face idx (POINT)
-				uint32 tileSize = 0; // pixels (viewport/scissor)
-				// Multiplicateur de DOUCEUR par lumiere (packedIds.w cote GPU) :
-				// 1 partout, > 1 pour les surfaciques (penombre ~ taille du panneau).
+				uint32 subIdx = 0;	 ///< cascade idx (DIR) ou face idx (POINT)
+				uint32 tileSize = 0; ///< pixels (viewport/scissor)
+				/// @brief Multiplicateur de DOUCEUR par lumiere (packedIds.w cote GPU) :
+				/// 1 partout, > 1 pour les surfaciques (penombre ~ taille du panneau).
 				float32 softMul = 1.f;
-				// NkVSM v1 caching : si true, le tile est deja a jour dans l'atlas
-				// (rendu lors d'une frame precedente) et on peut skip son re-render
-				// pendant la passe Shadow. Set par AllocSlotsForLights en comparant
-				// l'etat de la light vs le cache mLightCache.
+				/// @brief NkVSM v1 caching : si true, le tile est deja a jour dans l'atlas
+				/// (rendu lors d'une frame precedente) et on peut skip son re-render
+				/// pendant la passe Shadow. Set par AllocSlotsForLights en comparant
+				/// l'etat de la light vs le cache mLightCache.
 				bool cached = false;
 		};
 
-		// NkVSM v1 caching : etat persistant per-light (survit BeginFrame).
-		// Compare avec l'etat actuel pour detecter les changements pos/dir/range.
+		/// @brief NkVSM v1 caching : etat persistant per-light (survit BeginFrame).
+		/// Compare avec l'etat actuel pour detecter les changements pos/dir/range.
 		struct NkLightShadowCache {
 				NkVec3f lastPosition = {0, 0, 0};
 				NkVec3f lastDirection = {0, 0, 0};
 				float32 lastRange = 0.f;
-				// Empreinte de la geometrie au dernier RENDU : sert a detecter,
-				// en mode statique, qu'un recalcul serait utile (bouton bleu).
+				/// @brief Empreinte de la geometrie au dernier RENDU : sert a detecter,
+				/// en mode statique, qu'un recalcul serait utile (bouton bleu).
 				uint64 casterStamp = 0;
 				bool renderedOnce = false;
 				bool wasStatic = false;
@@ -238,7 +242,7 @@ namespace nkentseu {
 						  const NkVirtualShadowMapsConfig &cfg = {}, uint32 framesInFlight = 3);
 				void Shutdown();
 
-				// Setter config (live tweakable sauf atlasSize qui necessite re-init).
+				/// @brief Setter config (live tweakable sauf atlasSize qui necessite re-init).
 				void SetConfig(const NkVirtualShadowMapsConfig &c) {
 					mCfg = c;
 				}
@@ -251,35 +255,35 @@ namespace nkentseu {
 					return mCfg;
 				}
 
-				// RenderAllShadows : entry-point unique par frame. Lit le scene
-				// context via mRender3D, alloue les slots, upload UBO, rend tous
-				// les tiles. Appele par la passe 'Shadows' du RenderGraph.
+				/// @brief RenderAllShadows : entry-point unique par frame. Lit le scene
+				/// context via mRender3D, alloue les slots, upload UBO, rend tous
+				/// les tiles. Appele par la passe 'Shadows' du RenderGraph.
 				void RenderAllShadows(NkICommandBuffer *cmd);
 
-				// RECALCUL FORCE (bouton « Recalculer » du panneau Rendu) : oublie
-				// l'etat « deja rendu » de chaque lumiere, donc la prochaine frame
-				// re-rend TOUTES les ombres, meme en mode statique. C'est le
-				// complement voulu du mode statique : on fige, on compose sa
-				// scene, on recalcule QUAND ON LE DECIDE.
+				/// @brief RECALCUL FORCE (bouton « Recalculer » du panneau Rendu) : oublie
+				/// l'etat « deja rendu » de chaque lumiere, donc la prochaine frame
+				/// re-rend TOUTES les ombres, meme en mode statique. C'est le
+				/// complement voulu du mode statique : on fige, on compose sa
+				/// scene, on recalcule QUAND ON LE DECIDE.
 				void InvalidateShadowCache() noexcept {
 					for (uint32 i = 0; i < kMaxLightsShadow; i++)
 						mLightCache[i].renderedOnce = false;
 				}
 
-				// UN RECALCUL SERAIT-IL UTILE ? Vrai quand au moins une ombre
-				// FIGEE (mode statique) ne correspond plus a la scene : lumiere
-				// deplacee ou geometrie modifiee depuis le gel. Le panneau Rendu
-				// s'en sert pour colorer le bouton « Recalculer l'ombre ».
+				/// @brief UN RECALCUL SERAIT-IL UTILE ? Vrai quand au moins une ombre
+				/// FIGEE (mode statique) ne correspond plus a la scene : lumiere
+				/// deplacee ou geometrie modifiee depuis le gel. Le panneau Rendu
+				/// s'en sert pour colorer le bouton « Recalculer l'ombre ».
 				bool HasPendingRecalc() const noexcept {
 					return mPendingRecalc;
 				}
 
-				// Wirage avec NkRender3D pour iterer les drawcalls opaques.
+				/// @brief Wirage avec NkRender3D pour iterer les drawcalls opaques.
 				void SetRenderer3D(NkRender3D *r) noexcept {
 					mRender3D = r;
 				}
 
-				// Accesseurs RHI pour le binding par NkRender3D :
+				/// @brief Accesseurs RHI pour le binding par NkRender3D :
 				NkTextureHandle GetAtlasTexture() const {
 					return mAtlasRhi;
 				}
@@ -292,15 +296,15 @@ namespace nkentseu {
 					return mShadowRawSampler;
 				} // PCSS blocker
 
-				// Buffer du slot courant pour le bind. NkRender3D::preBindGlobalSet
-				// bind chaque slot du ring sur son descriptor set respectif (cf.
-				// SetMultiFrameBuffers ci-dessous).
+				/// @brief Buffer du slot courant pour le bind. NkRender3D::preBindGlobalSet
+				/// bind chaque slot du ring sur son descriptor set respectif (cf.
+				/// SetMultiFrameBuffers ci-dessous).
 				NkBufferHandle GetShadowSlotsUBO() const {
 					return (mCurFrameSlot < mUBOSlotsRing.Size()) ? mUBOSlotsRing[mCurFrameSlot] : NkBufferHandle{};
 				}
 
-				// Accesseurs pour le pre-bind ring (NkRender3D bind chaque buffer
-				// du ring sur le descriptor set correspondant).
+				/// @brief Accesseurs pour le pre-bind ring (NkRender3D bind chaque buffer
+				/// du ring sur le descriptor set correspondant).
 				uint32 GetRingSize() const {
 					return (uint32)mUBOSlotsRing.Size();
 				}
@@ -313,7 +317,7 @@ namespace nkentseu {
 					return mShadowRP;
 				}
 
-				// Diagnostics.
+				/// @brief Diagnostics.
 				uint32 GetActiveSlotCount() const {
 					return mActiveSlotCount;
 				}
@@ -409,8 +413,8 @@ namespace nkentseu {
 				uint32 mCachedSlotsCount = 0;
 
 			public:
-				// Diag : nb de slots qui ont reellement rendered cette frame
-				// (les autres ont ete cached). Indique l'efficacite du caching.
+				/// @brief Diag : nb de slots qui ont reellement rendered cette frame
+				/// (les autres ont ete cached). Indique l'efficacite du caching.
 				uint32 GetRenderedSlotsCount() const {
 					return mRenderedSlotsCount;
 				}

@@ -177,9 +177,10 @@ namespace nkentseu {
 						float64 residualMs = 0.0;	///< P code : compensation, residu, CAVLC, reconstruction
 						float64 deblockingMs = 0.0; ///< filtre de deblocage
 						float64 plansMs = 0.0;		///< plans demi-pel de la reference (une fois par image P)
+						/// @brief Temps total passé sur les images I et P, en millisecondes.
 						float64 totalIMs = 0.0, totalPMs = 0.0;
-						int32 imagesI = 0, imagesP = 0;
-						int64 mbSkipped = 0, mbCodes = 0;
+						int32 imagesI = 0, imagesP = 0; ///< Nombre d'images I et P.
+						int64 mbSkipped = 0, mbCodes = 0; ///< Macroblocs sautés et macroblocs codés.
 						int64 integerPositions = 0; ///< positions entieres evaluees par la recherche
 				};
 

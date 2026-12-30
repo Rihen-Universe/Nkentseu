@@ -39,8 +39,8 @@ namespace nkentseu {
 			NK_VertexFmt_F2,
 			NK_VertexFmt_F3,
 			NK_VertexFmt_F4,
-			NK_VertexFmt_U8_X4_Norm, // color
-			NK_VertexFmt_U16_X4,	 // joints
+			NK_VertexFmt_U8_X4_Norm, ///< color
+			NK_VertexFmt_U16_X4,	 ///< joints
 		};
 
 		struct NkVertexElement {
@@ -146,7 +146,7 @@ namespace nkentseu {
 				bool SetSubMeshMaterial(NkMeshHandle h, uint32 idx, NkMatHandle m);
 				const NkAABB &GetBounds(NkMeshHandle h) const;
 
-				// Primitives built-in
+				/// @brief Primitives built-in
 				NkMeshHandle GetCube();
 				NkMeshHandle GetSphere(uint32 stacks = 32, uint32 slices = 32);
 				NkMeshHandle GetIcosphere(uint32 subdivisions = 3);
@@ -156,8 +156,8 @@ namespace nkentseu {
 				NkMeshHandle GetCone(uint32 segs = 32);
 				NkMeshHandle GetCapsule(uint32 segs = 32);
 
-				// Generateurs PARAMETRIQUES (menu Ajouter du modeleur) : un mesh
-				// NEUF par appel, l'appelant garde le handle. Solides FERMES.
+				/// @brief Generateurs PARAMETRIQUES (menu Ajouter du modeleur) : un mesh
+				/// NEUF par appel, l'appelant garde le handle. Solides FERMES.
 				NkMeshHandle CreateSphereMesh(uint32 stacks, uint32 slices);
 				NkMeshHandle CreateIcosphereMesh(uint32 subdivisions);
 				NkMeshHandle CreatePlaneMesh(uint32 divX, uint32 divY);
@@ -166,7 +166,7 @@ namespace nkentseu {
 				NkMeshHandle CreateTorusMesh(uint32 majorSegs, uint32 minorSegs, float32 minorRadius = 0.15f);
 				NkMeshHandle CreateCapsuleMesh(uint32 segs, uint32 rings);
 
-				// Draw (appelé par NkRender3D)
+				/// @brief Draw (appelé par NkRender3D)
 				void BindMesh(NkICommandBuffer *cmd, NkMeshHandle h);
 				void DrawSubMesh(NkICommandBuffer *cmd, NkMeshHandle h, uint32 subIdx, uint32 instances = 1);
 				void DrawAll(NkICommandBuffer *cmd, NkMeshHandle h, uint32 instances = 1);
@@ -175,15 +175,15 @@ namespace nkentseu {
 				NkBufferHandle GetIBO(NkMeshHandle h) const;
 
 				// ── Acces CPU (modele Blender : le mesh CPU est l'autorite) ─────────
-				// Disponible uniquement si le mesh a ete cree avec keepCPU=true.
-				// Retourne nullptr / 0 sinon. Ne fait AUCUN readback GPU.
+				/// @brief Disponible uniquement si le mesh a ete cree avec keepCPU=true.
+				/// Retourne nullptr / 0 sinon. Ne fait AUCUN readback GPU.
 				const void *GetVertices(NkMeshHandle h) const; // pointeur vers NkVertex3D[...]
 				uint32 GetVertexCount(NkMeshHandle h) const;
 				uint32 GetVertexStride(NkMeshHandle h) const;
 				const uint32 *GetIndices(NkMeshHandle h) const;
 				uint32 GetIndexCount(NkMeshHandle h) const;
 				bool HasCPUData(NkMeshHandle h) const;
-				/// (19/11/2026) LA REVISION de la copie CPU : un numero UNIQUE (tous maillages
+				/// @brief (19/11/2026) LA REVISION de la copie CPU : un numero UNIQUE (tous maillages
 				/// confondus) pose a la creation et a chaque UpdateVertices / UpdateVerticesRange ; 0 sans copie CPU.
 				/// Un appelant qui deduit quelque chose des sommets (une boite) le garde tant que la revision ne bouge
 				/// pas : la vue 3D de NKCraft relisait chaque image les 22 millions de sommets de la maison assemblee

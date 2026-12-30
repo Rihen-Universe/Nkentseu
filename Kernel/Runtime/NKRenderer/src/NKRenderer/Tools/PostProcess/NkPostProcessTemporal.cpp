@@ -30,7 +30,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		// =====================================================================
-		// Phase L — TAA (Temporal Anti-Aliasing, 2026-07-30)
+		// Phase L : TAA (Temporal Anti-Aliasing, 2026-07-30)
 		// =====================================================================
 		// Active par la config (postProcess.taa) ou l'override NK_TAA (A/B sans
 		// recompiler, meme motif que NK_AUTOEXP / NK_HDR_CLAMP).
@@ -491,7 +491,7 @@ namespace nkentseu {
 			// blend=0` : a la premiere image `mTAAHasPrev` est faux PAR
 			// CONSTRUCTION, l'accumulation n'ayant pas encore d'image -1. Elle
 			// disait donc toujours la meme chose, quel que soit l'etat du moteur,
-			// et ne pouvait PAS repondre a la seule question qui compte — « le
+			// et ne pouvait PAS repondre a la seule question qui compte : « le
 			// melange demarre-t-il a l'image suivante ? ». Un instrument qui ne
 			// peut rendre qu'une valeur ne distingue rien.
 			static int sDiag = 0;

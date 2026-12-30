@@ -1,6 +1,6 @@
 /**
  * @file NkUSDALoader.cpp
- * @brief NKRenderer (Mesh/) — USD ASCII (.usda), zero-STL.
+ * @brief NKRenderer (Mesh/) : USD ASCII (.usda), zero-STL.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

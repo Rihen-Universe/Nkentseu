@@ -30,11 +30,11 @@ namespace nkentseu {
 		 *       tant que rien n'a été lu.
 		 */
 		struct NkVideoFrame {
-				NkVector<nk_uint8> rgba;
-				int32 width = 0;
-				int32 height = 0;
-				int64 timestampMs = 0;
-				int32 index = -1;
+				NkVector<nk_uint8> rgba; ///< Les pixels RVBA.
+				int32 width = 0; ///< Largeur.
+				int32 height = 0; ///< Hauteur.
+				int64 timestampMs = 0; ///< Instant de l'image, en millisecondes.
+				int32 index = -1; ///< Indice de l'image (-1 : aucune).
 		};
 
 		/**
@@ -44,12 +44,12 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkVideoReaderInfo {
-				int32 width = 0;
-				int32 height = 0;
-				int32 frameCount = -1; // -1 = inconnu
-				double fps = 0.0;
-				NkString codec;		// "mjpeg" | "rawrgb" | "h264" | "image"
-				NkString container; // "avi" | "mov" | "mp4" | "sequence"
+				int32 width = 0; ///< Largeur.
+				int32 height = 0; ///< Hauteur.
+				int32 frameCount = -1; ///< -1 = inconnu
+				double fps = 0.0; ///< Images par seconde.
+				NkString codec;		///< "mjpeg" | "rawrgb" | "h264" | "image"
+				NkString container; ///< "avi" | "mov" | "mp4" | "sequence"
 				// (14/12/2026, unkeny-video, V1) LA COULEUR QUE DIT LE FLUX, et que suit la conversion en RGBA (H.264 :
 				// VUI matrix_coefficients et video_full_range_flag ; VP9 : color_space et color_range ; les autres
 				// codecs : BT.601 plage limitée, comme avant). Connue dès Open pour H.264 (avcC) et VP9.
@@ -172,9 +172,10 @@ namespace nkentseu {
 				 */
 				static int32 SelfTestColors(const char *folder, NkString &rapport);
 
-				// (14/12/2026, unkeny-video, V1) Contre-épreuves du banc des couleurs : 0 aucune ; 1 « video-bt601 »
-				// (la matrice du flux est ignorée : BT.601) ; 2 « video-plage-ignoree » (la plage du flux est
-				// ignorée : limitée). Posée par le banc seulement.
+				/// @brief (14/12/2026, unkeny-video, V1) Contre-épreuves du banc des couleurs : 0 aucune ; 1 «
+				///        video-bt601 »
+				/// (la matrice du flux est ignorée : BT.601) ; 2 « video-plage-ignoree » (la plage du flux est
+				/// ignorée : limitée). Posée par le banc seulement.
 				static int32 sColorsMutation;
 
 			private:

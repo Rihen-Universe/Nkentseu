@@ -3,7 +3,7 @@
 //            Tous droits réservés.
 #include "pch.h"
 // =============================================================================
-// NkSculptPipelines.cpp  — NKRenderer v5.0  (Tools/PixolSculpt/)
+// NkSculptPipelines.cpp : NKRenderer v5.0  (Tools/PixolSculpt/)
 // Pipelines compute via NkComputeContext::GetOrCompileGLSL (cache interne).
 // Kernels embarques = reflet de shaders/VK/*.comp.vk.glsl.
 // =============================================================================

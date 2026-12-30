@@ -3,7 +3,7 @@
  * @brief briques 5+6 : slice_segment_data()
  *        INTRA, du CABAC jusqu'aux PIXELS.
  * @details Brique 5 (parse) : sao() (§7.3.8.3), coding_quadtree (§7.3.8.4), coding_unit
- *          intra (§7.3.8.5, modes luma via MPM §8.4.2 — le SCAN des résidus dépend du
+ *          intra (§7.3.8.5, modes luma via MPM §8.4.2 : le SCAN des résidus dépend du
  *          mode), transform_tree (§7.3.8.8), cu_qp_delta (§7.3.8.10), residual_coding
  *          (§7.3.8.11 complet), WPP (§9.3.1). Validation structurelle type tiles VP9.
  *
@@ -59,7 +59,7 @@ namespace nkentseu {
 
 			// ---- Filtres d'interpolation MC (§8.5.4.2.2, Tableaux 8-12/8-13) -------
 			// Luma : 1/4-pel (4 positions), 8 taps. Chroma 4:2:0 : 1/8-pel (8 positions,
-			// même valeur en x/y — hshift=vshift=1 -> pas de mise à l'échelle
+			// même valeur en x/y : hshift=vshift=1 -> pas de mise à l'échelle
 			// supplémentaire, cf. dérivation ff_hevc_hevcdec.c chroma_mc_uni), 4 taps.
 			const int8 kHevcQpelFilters[4][8] = {
 				{0, 0, 0, 64, 0, 0, 0, 0},
@@ -73,11 +73,11 @@ namespace nkentseu {
 			};
 
 			// =====================================================================
-			// SIMD SSE2 (x86/x86-64 uniquement, repli scalaire ailleurs — ARM/etc.)
+			// SIMD SSE2 (x86/x86-64 uniquement, repli scalaire ailleurs : ARM/etc.)
 			// pour la SOMMATION des filtres separables MC (§8.5.4.2, qpel luma 8 taps
 			// / epel chroma 4 taps). Utilise UNIQUEMENT sur la fenetre INTERIEURE
 			// (deja garantie dans les bornes du plan par l'appelant, cf. `interior`
-			// dans ComputeInterp/ApplyMotionCompensation) — le bord (clamp) reste
+			// dans ComputeInterp/ApplyMotionCompensation) : le bord (clamp) reste
 			// scalaire (volume negligeable). BIT-EXACT : l'addition entiere est
 			// associative/commutative sans arrondi -> accumuler les `taps` termes
 			// dans un ordre different (vectorise par colonne plutot que somme par
@@ -102,7 +102,7 @@ namespace nkentseu {
 			enum { kMcMaxDim = 64 }; // PU luma max 64x64 ; chroma max 32x32 (sous-ensemble).
 
 #ifdef NK_HEVC_MC_SIMD_X86
-			// Détection AVX2 en cache (1 seul CPUID, cf. NKPlatform/NkCPUFeatures) — SSE2
+			// Détection AVX2 en cache (1 seul CPUID, cf. NKPlatform/NkCPUFeatures) : SSE2
 			// est TOUJOURS disponible sur x86-64 (ABI de base), donc jamais testé ici ;
 			// seul AVX2 (optionnel) déclenche un dispatch runtime.
 			inline bool McHasAvx2() {
@@ -117,7 +117,7 @@ namespace nkentseu {
 			// vrai produit 32 bits signé, reconstruit par unpacklo/unpackhi. Valide
 			// car les échantillons HEVC (<= 14 bits, ici <=12) et les coeffs (<=64 en
 			// valeur absolue) sont very largement dans la plage int16 utilisée comme
-			// opérande — aucun repliement (wrap) possible sur l'un ou l'autre facteur.
+			// opérande : aucun repliement (wrap) possible sur l'un ou l'autre facteur.
 			inline void SimdMacRowU16Sse2(const nk_uint16 *rowPtr, int32 w, int32 coeff, int32 *acc) {
 				const __m128i b = _mm_set1_epi16((int16)coeff);
 				int32 i = 0;
@@ -139,7 +139,7 @@ namespace nkentseu {
 			}
 
 			// Variante source int32 DÉJÀ élargie (passe verticale de la diagonale H+V,
-			// lit le tampon intermédiaire `tmp`). Multiplie 32×32→32 signé (bits bas —
+			// lit le tampon intermédiaire `tmp`). Multiplie 32×32→32 signé (bits bas
 			// exact car la vraie somme tient dans int32, §8.5.4.2) via l'émulation SSE2
 			// standard pré-SSE4.1 de `_mm_mullo_epi32` (mul_epu32 + shuffle/unpack ;
 			// les bits bas d'un produit 32×32 mod 2^32 sont identiques en non-signé et
@@ -162,13 +162,13 @@ namespace nkentseu {
 			}
 
 #ifdef NK_HEVC_MC_AVX2_TARGET
-			// Variantes AVX2 (16/8 voies) — même algorithme, largeur double. Utilisées
+			// Variantes AVX2 (16/8 voies) : même algorithme, largeur double. Utilisées
 			// UNIQUEMENT si `McHasAvx2()` ET w multiple de la largeur vectorielle (les
 			// dimensions HEVC sont des puissances de 2 >= 4, donc w>=16 => w%16==0, et
 			// w>=8 => w%8==0 : jamais de reste partiel à gérer dans ce chemin). Widen
 			// 16->32 EXACT via VPMOVZXWD (extension non signée native, pas d'astuce
 			// requise) ; multiplie 32x32->32 EXACT via VPMULLD (natif AVX2, pas
-			// d'émulation) — mêmes valeurs entières que le scalaire/SSE2.
+			// d'émulation) : mêmes valeurs entières que le scalaire/SSE2.
 			NK_HEVC_MC_AVX2_TARGET
 			inline void SimdMacRowU16Avx2(const nk_uint16 *rowPtr, int32 w, int32 coeff, int32 *acc) {
 				const __m256i cvec = _mm256_set1_epi32(coeff);
@@ -240,9 +240,9 @@ namespace nkentseu {
 #endif
 
 			// =====================================================================
-			// MULTITHREAD (SAO / déblocage / WPP) — décodage DÉTERMINISTE.
+			// MULTITHREAD (SAO / déblocage / WPP) : décodage DÉTERMINISTE.
 			// Contrat ABSOLU : le multithread ne change AUCUN pixel et le résultat
-			// est identique quel que soit le nombre de threads/l'ordonnancement —
+			// est identique quel que soit le nombre de threads/l'ordonnancement
 			// chaque tâche opère sur des données DISJOINTES (ou gâtées par une
 			// porte de progression explicite, cf. WPP), jamais de réduction dont
 			// l'ordre importerait. Pool DÉDIÉ au décodage HEVC (un Join du pool
@@ -274,7 +274,7 @@ namespace nkentseu {
 
 			// Exécute fn(0..count-1) sur au plus `threadsTotal` threads (l'appelant
 			// participe). ⚠ DÉTERMINISME : fn(i) doit produire un résultat
-			// indépendant de l'ordre d'exécution des indices (tâches disjointes) —
+			// indépendant de l'ordre d'exécution des indices (tâches disjointes)
 			// c'est le contrat de toutes les utilisations ici. Les helpers capturent
 			// la pile de cet appel PAR RÉFÉRENCE : on attend leur SORTIE (`exited`),
 			// pas seulement la fin des items, avant de quitter la fonction.
@@ -311,7 +311,7 @@ namespace nkentseu {
 			}
 
 			// Filtre horizontal SEUL (yFrac==0, xFrac!=0), fenêtre INTÉRIEURE (aucun
-			// clamp — accès direct garanti dans les bornes par l'appelant). Écrit dans
+			// clamp : accès direct garanti dans les bornes par l'appelant). Écrit dans
 			// `sums[j*w+i]` la valeur `(Σ_k filt[k]*S(xBase+i+k-ctr, yBase+j)) >>
 			// shift1`, identique bit-exact à la boucle scalaire correspondante.
 			void McFilterHInterior(const nk_uint16 *srcBase, int32 srcStride, int32 xBase, int32 yBase, int32 w,
@@ -345,7 +345,7 @@ namespace nkentseu {
 				}
 			}
 
-			// Diagonal (xFrac!=0 ET yFrac!=0), fenêtre INTÉRIEURE — deux passes
+			// Diagonal (xFrac!=0 ET yFrac!=0), fenêtre INTÉRIEURE : deux passes
 			// (§8.5.4.2) : horizontale -> tampon intermédiaire (déjà >>shift1), puis
 			// verticale sur ce tampon -> `sums` (>>6 fixe, indépendant du bit depth,
 			// identique au scalaire). Tampon local dimensionné au pire cas luma
@@ -376,7 +376,7 @@ namespace nkentseu {
 			}
 
 			// Ordre de génération des candidats de fusion bi combinés (§8.5.3.2.4,
-			// ffmpeg mvs.c l0_l1_cand_idx) — [comb_idx] -> {idx candidat L0, idx candidat L1}.
+			// ffmpeg mvs.c l0_l1_cand_idx) : [comb_idx] -> {idx candidat L0, idx candidat L1}.
 			const uint8 kHevcL0L1CandIdx[12][2] = {
 				{0, 1}, {1, 0}, {0, 2}, {2, 0}, {1, 2}, {2, 1}, {0, 3}, {3, 0}, {1, 3}, {3, 1}, {2, 3}, {3, 2},
 			};
@@ -438,12 +438,12 @@ namespace nkentseu {
 			}
 
 			// Index composé du scan horizontal sur 8x8 (sous-bloc raster puis intérieur
-			// raster) — sert à num_coeff pour les scans horizontal/vertical (trafo 4 et 8).
+			// raster) : sert à num_coeff pour les scans horizontal/vertical (trafo 4 et 8).
 			int32 HorizComposedIdx(int32 y, int32 x) {
 				return (((y >> 2) * 2 + (x >> 2)) << 4) + (y & 3) * 4 + (x & 3);
 			}
 
-			// Carte de contexte sig_coeff_flag (§9.3.4.2.5, composée avec le scan —
+			// Carte de contexte sig_coeff_flag (§9.3.4.2.5, composée avec le scan
 			// disposition identique à la référence ffmpeg). [scanIdx][5*16].
 			const uint8 kSigCtxIdxMap[3][5 * 16] = {
 				{
@@ -470,7 +470,7 @@ namespace nkentseu {
 
 			enum { kScanDiag = 0, kScanHoriz = 1, kScanVert = 2 };
 
-			// part_mode (Table 7-10) — valeurs locales, ordre sans importance (pas de
+			// part_mode (Table 7-10) : valeurs locales, ordre sans importance (pas de
 			// table indexée dessus, juste des comparaisons).
 			enum {
 				kPart2Nx2N = 0,
@@ -554,7 +554,7 @@ namespace nkentseu {
 				 90, -90, 88, -85, 82, -78, 73, -67, 61, -54, 46, -38, 31, -22, 13, -4},
 			};
 
-			// Matrice DST-VII 4×4 (luma intra 4×4, §8.6.4.1) — r[i] = Σ_k S[k][i]·c[k]
+			// Matrice DST-VII 4×4 (luma intra 4×4, §8.6.4.1) : r[i] = Σ_k S[k][i]·c[k]
 			// (ligne k = contributions du coefficient k ; vérifiée contre les papillons
 			// TR_4x4_LUMA de la référence ffmpeg : r0 = 29c0+74c1+84c2+55c3, etc.).
 			const int8 kDst4[4][4] = {
@@ -569,7 +569,7 @@ namespace nkentseu {
 			const uint8 kQpC[14] = {29, 30, 31, 32, 33, 33, 34, 34, 35, 35, 36, 36, 37, 37};
 
 			// Déblocage (§8.7.2) : tables normatives tC (Table 8-12, idx 0..53) et
-			// β (idx 0..51) — identiques à la référence ffmpeg.
+			// β (idx 0..51) : identiques à la référence ffmpeg.
 			const uint8 kTcTable[54] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  0,  0,  0,  0,  0,  0,  0,  0,
 										1, 1, 1, 1, 1, 1, 1, 1, 1, 2,  2,  2,  2,  3,  3,  3,  3,  4,
 										4, 4, 5, 5, 6, 6, 7, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22, 24};
@@ -639,7 +639,7 @@ namespace nkentseu {
 					// filtres) sont des POINTEURS vers un stockage possédé par
 					// RunSliceIntra (NkSliceMaps) : en WPP multithread, chaque rangée a SON
 					// NkCtuParser (état CABAC/QP/CU privés) mais toutes partagent les mêmes
-					// cartes — les accès croisés sont gâtés par la porte de progression.
+					// cartes : les accès croisés sont gâtés par la porte de progression.
 					uint8 *ctDepth = nullptr;	   // par min-CB
 					uint8 *intraModeY = nullptr;   // par bloc 4x4
 					uint8 *skipFlagMap = nullptr;  // par min-CB (P/B, brique 8)
@@ -652,14 +652,14 @@ namespace nkentseu {
 					int32 curIntraModeY[4] = {1, 1, 1, 1};
 					int32 curIntraModeC = 1;
 					int32 curCuX = 0, curCuY = 0, curCuLog2 = 3;
-					int32 curPartMode = 0; // kPart2Nx2N — nécessaire au split forcé inter (§7.4.9.8)
+					int32 curPartMode = 0; // kPart2Nx2N : nécessaire au split forcé inter (§7.4.9.8)
 					int32 maxTrafoDepthInter = 0;
 
-					// ---- Inter P (briques 10-12) — multi-référence L0 + candidat temporel
+					// ---- Inter P (briques 10-12) : multi-référence L0 + candidat temporel
 					// (§8.5.3.2.8/9, brique 12 : champ de MV persistant via NkHevcFrame).
 					const NkHevcFrame *const *refsL0 = nullptr; // .poc DOIT être renseigné par l'appelant
 					int32 numRefsL0 = 0;
-					const NkHevcFrame *const *refsL1 = nullptr; // RefPicList1 (slices B) — nullptr en P
+					const NkHevcFrame *const *refsL1 = nullptr; // RefPicList1 (slices B) : nullptr en P
 					int32 numRefsL1 = 0;
 					int16 *mvL0x = nullptr, *mvL0y = nullptr; // MV L0 par bloc 4x4 (grille minPuWidth x minPuHeight)
 					int16 *mvL1x = nullptr, *mvL1y = nullptr; // MV L1 par bloc 4x4 (bi-prédiction)
@@ -668,7 +668,7 @@ namespace nkentseu {
 					uint8 *predFlag = nullptr;				  // bit0=L0, bit1=L1 par bloc 4x4 (0=intra)
 					uint8 *mvValid = nullptr;				  // 1 si le bloc 4x4 est INTER (predFlag != 0)
 
-					// ---- Reconstruction (brique 6) — active si frame != nullptr ------
+					// ---- Reconstruction (brique 6) : active si frame != nullptr ------
 					NkHevcFrame *frame = nullptr;
 					int32 bitDepth = 8, maxVal = 255;
 					int32 qpBdOffsetY = 0, qpBdOffsetC = 0;
@@ -679,7 +679,7 @@ namespace nkentseu {
 					// segment 4×4 LUMA (0=aucune, 1=résidu/MV, 2=intra) + carte cbf_luma par
 					// min-TU 4×4 (dérivation BS inter). Le déblocage CHROMA réutilise ces
 					// mêmes cartes luma (filtré uniquement si BS==2, §8.7.2.5.5), comme la
-					// référence ffmpeg — pas de cartes chroma distinctes. + paramètres SAO/CTB.
+					// référence ffmpeg : pas de cartes chroma distinctes. + paramètres SAO/CTB.
 					uint8 *bsVert = nullptr, *bsHoriz = nullptr; // BS de l'arête gauche/haute du 4×4 [y4*w4L + x4]
 					uint8 *cbfLuma4 = nullptr;					 // cbf_luma par min-TU 4×4 luma [y4*w4L + x4]
 					NkSaoCtb *saoCtb = nullptr;					 // par CTB (rx + ry*picWidthInCtbs)
@@ -697,7 +697,7 @@ namespace nkentseu {
 					// ---- Tuiles (§6.5.1) : bornes de colonnes/rangées en CTB + carte
 					// d'appartenance par CTB. La disponibilité de TOUT voisin spatial
 					// (prédiction intra, fusion/AMVP, contextes CABAC, fusion SAO) exige la
-					// MÊME tuile (§6.4.1) — indépendamment de loop_filter_across_tiles, qui
+					// MÊME tuile (§6.4.1) : indépendamment de loop_filter_across_tiles, qui
 					// ne gate que le déblocage/SAO.
 					bool tilesOn = false;
 					bool lfAcrossTiles = true;
@@ -719,7 +719,7 @@ namespace nkentseu {
 						return TileIdAtLuma(xA, yA) == TileIdAtLuma(xB, yB);
 					}
 
-					// Frontière de tuile en pixels luma (x = début d'une colonne k>0) —
+					// Frontière de tuile en pixels luma (x = début d'une colonne k>0)
 					// consultée par le déblocage quand loop_filter_across_tiles=0.
 					bool IsTileColBoundaryLuma(int32 x) const {
 						for (int32 k = 1; k < numTileCols; ++k)
@@ -755,7 +755,7 @@ namespace nkentseu {
 						return eng.DecodeTerminate();
 					}
 
-					// ---- sao() (§7.3.8.3) — parse ET stocke les paramètres par CTB -----
+					// ---- sao() (§7.3.8.3) : parse ET stocke les paramètres par CTB -----
 					void ParseSao(int32 rx, int32 ry) {
 						NkSaoCtb *cur = frame ? &saoCtb[(usize)(ry * picWidthInCtbs + rx)] : nullptr;
 						bool mergeLeft = false, mergeUp = false;
@@ -854,7 +854,7 @@ namespace nkentseu {
 					}
 
 					int32 DeriveIntraMode(int32 xPb, int32 yPb, bool prevFlag, int32 mpmIdx, int32 rem) {
-						// candA (gauche) / candB (dessus) — DC si indisponible ; le voisin du
+						// candA (gauche) / candB (dessus) : DC si indisponible ; le voisin du
 						// dessus hors de la rangée de CTB courante est remplacé par DC (§8.4.2).
 						int32 candA = 1, candB = 1;
 						if (xPb > 0 && SameTileLuma(xPb, yPb, xPb - 1, yPb))
@@ -915,7 +915,7 @@ namespace nkentseu {
 						// `qpMap` n'est alloué que si `frame` (reconstruction) : en parse
 						// structurel seul (brique 8, P/B), qgQpYPred n'affecte AUCUN bit
 						// consommé (seule sa VALEUR servirait à CurrentQpY(), lui-même non
-						// lu hors reconstruction) — sans danger de rester à qPY_PREV ici.
+						// lu hors reconstruction) : sans danger de rester à qPY_PREV ici.
 						if (frame) {
 							// Disponible seulement dans le MÊME CTB (sinon qPY_PREV).
 							if (xQg > 0 && ((xQg - 1) >> ctbLog2) == (xQg >> ctbLog2))
@@ -954,7 +954,7 @@ namespace nkentseu {
 			};
 
 			// Stockage POSSÉDÉ des cartes partagées entre les NkCtuParser (cf. membres
-			// pointeurs de NkCtuParser) — vit sur la pile de RunSliceIntra, survit donc
+			// pointeurs de NkCtuParser) : vit sur la pile de RunSliceIntra, survit donc
 			// à tous les threads de rangée WPP (joints avant le retour).
 			struct NkSliceMaps {
 					NkVector<uint8> ctDepth, intraModeY, skipFlagMap;
@@ -988,17 +988,17 @@ namespace nkentseu {
 					if (sh.sliceType == NK_HevcSliceType_B && (!refsL1 || numRefsL1 < sh.numRefIdxL1Active))
 						return false;
 					// log2_parallel_merge_level > 2 : géré (liste de fusion partagée des CU
-					// 8x8 §8.5.3.2.1 + exclusion MER des 5 voisins §8.5.3.2.3) — validé
+					// 8x8 §8.5.3.2.1 + exclusion MER des 5 voisins §8.5.3.2.3) : validé
 					// bit-exact sur le flux de conformance JCT-VC PMERGE_B_TI_3.
 				}
 				// PCM (I_PCM) : chemin ACTIVÉ et validé bit-exact sur les flux de
 				// conformance JCT-VC ipcm_A/ipcm_B_NEC_3 (2026-07-28). Seul reste refusé
 				// pcm_loop_filter_disabled_flag=1 (il faudrait exclure les échantillons PCM
-				// du déblocage/SAO — aucun flux de test ne l'exerce ici).
+				// du déblocage/SAO : aucun flux de test ne l'exerce ici).
 				if (sps.pcmEnabled && sps.pcmLoopFilterDisabled)
 					return false;
 				// Tuiles : gérées (balayage tile-scan, réinit CABAC par tuile, disponibilité
-				// §6.4.1, filtres gatés par loop_filter_across_tiles) — validé sur TILES_A.
+				// §6.4.1, filtres gatés par loop_filter_across_tiles) : validé sur TILES_A.
 				if (sps.chromaFormatIdc != 1 || sps.separateColourPlane)
 					return false;
 
@@ -1040,7 +1040,7 @@ namespace nkentseu {
 				};
 
 				// Pré-chauffe les tables de scan (lazy-init NON atomique dans Scans())
-				// AVANT tout travail multithread — évite une construction concurrente.
+				// AVANT tout travail multithread : évite une construction concurrente.
 				(void)Scans();
 
 				NkSliceMaps maps;
@@ -1212,7 +1212,7 @@ namespace nkentseu {
 				}
 
 				// ============================================================
-				// WPP MULTITHREAD — front d'onde (§9.3.1). Un thread par rangée de
+				// WPP MULTITHREAD : front d'onde (§9.3.1). Un thread par rangée de
 				// CTB : chaque rangée démarre son moteur CABAC à SON point d'entrée
 				// (déjà signalé par x265) et hérite l'état des contextes sauvegardé
 				// par la rangée du dessus après son 2e CTB. La rangée ry ne décode
@@ -1220,7 +1220,7 @@ namespace nkentseu {
 				// (compteur de progression atomique) : toutes les dépendances
 				// spatiales (référence intra jusqu'à x0+2·nTbS−1 ⊆ CTB rx+1 du
 				// dessus, MV merge/AMVP B0/B2, contextes split/skip du voisin haut,
-				// fusion SAO, cartes BS/cbf) sont alors satisfaites — EXACTEMENT
+				// fusion SAO, cartes BS/cbf) sont alors satisfaites : EXACTEMENT
 				// les mêmes valeurs qu'en décodage raster séquentiel, quel que soit
 				// l'ordonnancement → bit-exact et déterministe par construction.
 				// L'état PRIVÉ par rangée (CABAC, QP de rangée, CU courant) vit dans
@@ -1268,7 +1268,7 @@ namespace nkentseu {
 							rp.st.Init(sh.sliceQp, NkHevcCabacState::InitTypeFor(sh.sliceType, sh.cabacInit));
 						} else {
 							// Hérite l'état des contextes de la rangée du dessus (après
-							// son 2e CTB) — publié par son FetchAdd de progression.
+							// son 2e CTB) : publié par son FetchAdd de progression.
 							const int32 needInit = Min32(saveAt + 1, W);
 							while (progress[ry - 1].Load() < needInit) {
 								if (rowFail.Load() != 0)
@@ -1421,19 +1421,19 @@ namespace nkentseu {
 				// Filtres en boucle (brique 14) : déblocage (2 passes image entière,
 				// Boundary Strength §8.7.2.4 dérivée pendant le parse pour I ET P/B via
 				// DeriveDeblockBs) PUIS SAO. Appliqué à I, P et B ; gaté UNIQUEMENT par les
-				// drapeaux normatifs (deblockingFilterDisabled / saoLuma / saoChroma) — les
+				// drapeaux normatifs (deblockingFilterDisabled / saoLuma / saoChroma) : les
 				// flux sans filtres portent ces drapeaux à 0, donc rien n''est filtré chez eux.
 				if (frame) {
 					// Threads pour les filtres en boucle. ⚠ `Scans()` (tables lazy-init
 					// non atomiques) est déjà construit à ce stade (le parse ci-dessus y
-					// a forcément accédé en séquentiel) — aucun risque d'init concurrente.
+					// a forcément accédé en séquentiel) : aucun risque d'init concurrente.
 					const int32 lfThreads = HevcResolvedThreads();
 					if (!sh.deblockingFilterDisabled)
 						p.DeblockPicture(lfThreads);
 					if (sh.saoLuma || sh.saoChroma) {
 						// SAO lit les échantillons PRÉ-SAO (déblocés) et écrit `frame`. On en fait
 						// un instantané. Le copy-ctor de NkVector copie ÉLÉMENT PAR ÉLÉMENT
-						// (PushBack) — ~35 % du temps de décodage sur un flux avec SAO. Ici :
+						// (PushBack) : ~35 % du temps de décodage sur un flux avec SAO. Ici :
 						// tampons SOURCE réutilisés (thread_local) + NkCopy bloc (memcpy AVX2).
 						// Sémantique identique : `frame` conserve ses valeurs pré-SAO, ApplySao
 						// n'écrase que les CTB effectivement filtrés en lisant la source.
@@ -1447,7 +1447,7 @@ namespace nkentseu {
 						p.ApplySao(saoSrcY, saoSrcCb, saoSrcCr, lfThreads);
 					}
 				}
-				// Persistance du champ de MV bi-liste (§8.5.3.2.8/9) — cette trame devient
+				// Persistance du champ de MV bi-liste (§8.5.3.2.8/9) : cette trame devient
 				// une "collocated picture" possible pour le décodage de la SUIVANTE. Pour
 				// une trame I, p.predFlag reste entièrement à 0 (aucun bloc inter) : le
 				// candidat temporel y est authentiquement indisponible, sans cas particulier.

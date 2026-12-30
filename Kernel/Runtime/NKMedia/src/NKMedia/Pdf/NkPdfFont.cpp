@@ -152,7 +152,7 @@ namespace nkentseu {
 				if (doc.NameIs(subtype, "Type0")) {
 					mTwoByte = true;
 					// /Encoding Identity-H (ou -V) : le code du flux EST le CID. Les
-					// CMap nommees autres qu'Identity ne sont pas gerees — elles sont
+					// CMap nommees autres qu'Identity ne sont pas gerees : elles sont
 					// rares et demandent d'embarquer les tables d'Adobe.
 					const NkPdfVal enc = doc.DictGet(fontDict, "Encoding");
 					mIdentityCid = doc.NameIs(enc, "Identity-H") || doc.NameIs(enc, "Identity-V");
@@ -248,7 +248,7 @@ namespace nkentseu {
 
 				// Type 1 brut : ses charstrings ne sont toujours pas interpretes,
 				// mais sa table d'encodage (code -> nom de glyphe) vit dans la
-				// partie CLAIRE du programme (« dup N /nom put », avant eexec) — et
+				// partie CLAIRE du programme (« dup N /nom put », avant eexec) : et
 				// jointe a la liste de noms d'Adobe, elle suffit a LIRE le texte.
 				// C'est le cas des PDF dvips/LaTeX sans /ToUnicode (arXiv, notes
 				// Eberly), refuses en bloc avant ce repli. On ne le fait que si
@@ -271,8 +271,8 @@ namespace nkentseu {
 				//
 				// ⚠️ NE PAS ECHOUER ICI. Une police dont on ne sait pas DESSINER les
 				// glyphes reste parfaitement utilisable pour LIRE : /ToUnicode, les
-				// largeurs et l'encodage sont deja lus plus haut, et ce sont eux — et
-				// non les contours — qui donnent le texte. Echouer jetait tout, et le
+				// largeurs et l'encodage sont deja lus plus haut, et ce sont eux : et
+				// non les contours : qui donnent le texte. Echouer jetait tout, et le
 				// texte avec.
 				//
 				// Ce que ca coutait, mesure sur un cours produit par LaTeX : 64 pages,
@@ -403,7 +403,7 @@ namespace nkentseu {
 				// Police simple : on tente la table de caracteres avec le code tel
 				// quel, puis (06/10) les cmaps SYMBOLIQUES (3,0) et (1,0) d'un sous-
 				// ensemble sans Unicode. Si rien ne repond, le code COMME identifiant
-				// de glyphe — le comportement des polices a encodage sur mesure,
+				// de glyphe : le comportement des polices a encodage sur mesure,
 				// tres frequentes dans les PDF generes.
 				NkGlyphId g = nkfont::NkFindGlyphIndex(&mFace, static_cast<NkFontCodepoint>(code));
 				if (g == 0)
@@ -565,7 +565,7 @@ namespace nkentseu {
 				const NkPdfVal tu = doc.DictGet(fontDict, "ToUnicode");
 				if (tu.kind != NK_PdfKind_Stream)
 					return;
-				// La table est DECLAREE. Ce qui suit peut encore echouer — et le
+				// La table est DECLAREE. Ce qui suit peut encore echouer : et le
 				// noter ici est ce qui permettra de distinguer « le document ne dit
 				// rien » de « nous ne savons pas le lire ».
 				mHadToUnicode = true;
@@ -630,7 +630,7 @@ namespace nkentseu {
 				// saute les blancs, et refusent d'avancer si le prochain caractere
 				// n'est pas « < ». Sans ces deux gardes, le test « endbfchar » ne
 				// matchait jamais (i pointait sur l'espace davant) et readHex sautait
-				// PAR-DESSUS la fin de section jusqu'au « < » suivant — devorant la
+				// PAR-DESSUS la fin de section jusqu'au « < » suivant : devorant la
 				// section bfrange d'apres comme des paires bfchar. Un CMap a section
 				// unique passait ; un CMap multi-sections (bfchar + bfrange + bfchar,
 				// courant chez les generateurs d'ebooks) etait mutile en silence.
@@ -728,7 +728,7 @@ namespace nkentseu {
 
 			// ── Encodages de base de la spec PDF (ISO 32000-1, annexe D) ──
 			// Tables code -> point Unicode (BMP), GENEREES par script depuis les
-			// codecs cp1252 / mac_roman de Python — jamais retapees a la main
+			// codecs cp1252 / mac_roman de Python : jamais retapees a la main
 			// (une transcription manuelle a deja produit un decalage d'indexation
 			// ailleurs dans ce depot). WinAnsiEncoding coincide avec Windows-1252 ;
 			// les codes que la spec laisse indefinis valent 0 (aucun texte rendu).
@@ -869,7 +869,7 @@ namespace nkentseu {
 			// Table d'encodage en CLAIR d'un programme Type 1 : la partie avant
 			// « eexec » est du PostScript lisible, et l'encodage s'y ecrit
 			// « dup <code> /<nom> put », une ligne par caractere. On ne lit QUE
-			// cela — aucun charstring, aucun dechiffrement.
+			// cela : aucun charstring, aucun dechiffrement.
 			void NkPdfFont::ParseType1Encoding(const NkVector<uint8> &prog) {
 				const uint8 *p = prog.Data();
 				usize n = prog.Size();
@@ -967,7 +967,7 @@ namespace nkentseu {
 					}
 				// Repli : police simple SANS entree /ToUnicode pour ce code, mais
 				// dont le document declare l'encodage de base. La spec publie le
-				// sens de chaque code — rien n'est devine. StandardEncoding n'est
+				// sens de chaque code : rien n'est devine. StandardEncoding n'est
 				// rendu que sur sa zone ASCII, ou il coincide avec les autres ;
 				// au-dela il diverge et il vaut mieux se taire que se tromper.
 				if (!mTwoByte && code < 256u && mBaseEnc != NK_BaseEnc_None) {
@@ -1020,7 +1020,7 @@ namespace nkentseu {
 				// le /F4 du contenu principal. Un cache par nom rendait alors la
 				// premiere : les codes du flux etaient cherches dans la table d'une
 				// police etrangere, et tout ressortait vide. L'identite d'un objet
-				// dictionnaire est (kind, a) — `a` indexe sa premiere entree dans
+				// dictionnaire est (kind, a) : `a` indexe sa premiere entree dans
 				// l'arene du document, unique par objet.
 				const NkPdfVal fonts = doc.DictGet(resources, "Font");
 				const NkPdfVal fd = doc.DictGet(fonts, key.CStr());

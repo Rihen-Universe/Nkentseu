@@ -44,7 +44,7 @@ namespace nkentseu {
 
 		/** @brief Un muscle M1 : un ellipsoïde « fondu » accroché à un os. */
 		struct NkCreatureVolume {
-				char name[NK_R32_NAME_MAX] = {0};
+				char name[NK_R32_NAME_MAX] = {0}; ///< Nom du volume.
 				/** @brief L'os porteur (son repère et sa section donnent les unités). */
 				char os[NK_R32_NAME_MAX] = {0};
 				/** @brief Centre le long de l'os, en fraction de sa longueur. */
@@ -68,8 +68,8 @@ namespace nkentseu {
 
 		/** @brief Ce que la pose a fait (affiché par le banc, jugé ailleurs). */
 		struct NkCreatureVolumesReport {
-				uint32 movedVertices = 0u;
-				float32 maxDisplacement = 0.f;
+				uint32 movedVertices = 0u; ///< Nombre de sommets déplacés.
+				float32 maxDisplacement = 0.f; ///< Plus grand déplacement.
 		};
 
 		/**

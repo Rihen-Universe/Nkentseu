@@ -112,14 +112,14 @@ namespace nkentseu {
 				NkOpusRangeEncoder enc;
 				enc.Init(buf, sizeof(buf));
 
-				// (1) type — table VAD/non-VAD comme NkSilkFrameType.
+				// (1) type : table VAD/non-VAD comme NkSilkFrameType.
 				{
 					static const uint8 kVAD[4] = {232, 158, 10, 0};
 					static const uint8 kNoVAD[2] = {230, 0};
 					const int32 Ix = (st << 1) | qot;
 					enc.EncodeIcdf(vad ? (Ix - 2) : Ix, vad ? kVAD : kNoVAD, 8);
 				}
-				// (2) gains — indépendant : MSB (table signalType) + LSB uniforme, puis deltas.
+				// (2) gains : indépendant : MSB (table signalType) + LSB uniforme, puis deltas.
 				{
 					static const uint8 kGainICDF[3][8] = {{224, 112, 44, 15, 3, 2, 1, 0},
 														  {254, 237, 192, 132, 70, 23, 4, 0},
@@ -138,7 +138,7 @@ namespace nkentseu {
 						enc.EncodeIcdf(d, kDelta, 8);
 					}
 				}
-				// (3) NLSF — CB1 + résidus (plage sans extension).
+				// (3) NLSF : CB1 + résidus (plage sans extension).
 				{
 					const int32 c1 = (st * 5 + c) % cfg.nlsfCB->nVectors;
 					truth.NLSFIndices[0] = (int8)c1;

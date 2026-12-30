@@ -99,7 +99,7 @@ namespace nkentseu {
 
 		// Hash du ciel COMPLET. Tout parametre qui change l'image DOIT entrer
 		// ici : le cache disque est indexe par ce nombre, et un parametre oublie
-		// ferait resservir un ciel perime en silence — le pire des defauts,
+		// ferait resservir un ciel perime en silence : le pire des defauts,
 		// puisque le reglage semble simplement « sans effet ».
 		static uint32 IBLHashSky(const NkSkyParams &P, uint32 irrSz, uint32 prefSz, uint32 prefM, uint32 lutSz) {
 			uint32 h = IBLHash(P.skyTop, P.horizon, P.ground, irrSz, prefSz, prefM, lutSz);
@@ -360,11 +360,11 @@ namespace nkentseu {
 			return v < a ? a : (v > b ? b : v);
 		}
 
-		// ── CIEL PHYSIQUE — Preetham, Shirley & Smits (1999) ────────────────────
+		// ── CIEL PHYSIQUE : Preetham, Shirley & Smits (1999) ────────────────────
 		// « A Practical Analytic Model for Daylight ». Modele ANALYTIQUE de
 		// diffusion atmospherique : pas de simulation, une formule fermee. Il
 		// donne le bleu profond au zenith, le blanchiment vers l'horizon et les
-		// teintes chaudes au couchant SANS qu'on ait a les regler — elles sortent
+		// teintes chaudes au couchant SANS qu'on ait a les regler : elles sortent
 		// de la position du soleil et de la turbidite de l'air.
 		//
 		// Fonction de Perez : F(theta, gamma) = (1 + A e^(B/cos theta))
@@ -557,7 +557,7 @@ namespace nkentseu {
 
 		// ── HOSEK-WILKIE : cuisson des tables officielles ───────────────────────
 		// Les tables (BSD 3-clauses, Lukas Hosek & Alexander Wilkie 2012-2013)
-		// sont incluses TELLES QUELLES — copie verifiee par empreinte SHA-256
+		// sont incluses TELLES QUELLES : copie verifiee par empreinte SHA-256
 		// depuis la distribution officielle 1.4a. Le namespace evite de deverser
 		// six tableaux globaux dans l'unite de compilation.
 		// La cuisson est ADAPTEE de ArHosekSkyModel.c (meme licence) : Bezier
@@ -565,7 +565,7 @@ namespace nkentseu {
 		// fractionnaire de la turbidite et sur l'albedo.
 		// Le .inl est le ArHosekSkyModel.c OFFICIEL, verbatim (SHA-256 verifiee) :
 		// il inclut lui-meme les QUATRE jeux de donnees (spectral, CIEXYZ, RGB)
-		// et porte, en plus de la cuisson RGB, les fonctions « Alien World » —
+		// et porte, en plus de la cuisson RGB, les fonctions « Alien World »
 		// soleils d'autres temperatures. Un seul point d'entree pour tout Hosek.
 		namespace hosekfull {
 #include "ArHosekSkyModel.inl"
@@ -587,7 +587,7 @@ namespace nkentseu {
 			int32 it = (int32)T;
 			double rem = T - (double)it;
 			double elev = sunElevRad < 0.f ? 0.0 : (double)sunElevRad;
-			// La table est parametree en elevation^(1/3) — c'est le choix des
+			// La table est parametree en elevation^(1/3) : c'est le choix des
 			// auteurs, pas le notre : il densifie les echantillons pres de
 			// l'horizon, la ou le ciel change le plus vite.
 			double se = math::NkPow(elev / (3.14159265358979 / 2.0), 1.0 / 3.0);
@@ -620,7 +620,7 @@ namespace nkentseu {
 		}
 
 		NkVec3f NkHosekEvalRGB(const NkHosekSkyCoeffs &c, float32 cosTheta, float32 gamma) {
-			// Formule etendue de Perez (9 coefficients), identique au shader —
+			// Formule etendue de Perez (9 coefficients), identique au shader
 			// les deux DOIVENT rester d'accord, c'est la condition pour que la
 			// normalisation calculee ici vaille pour l'image rendue la-bas.
 			const float32 ct = cosTheta < 0.f ? 0.f : cosTheta;
@@ -734,12 +734,12 @@ namespace nkentseu {
 
 		// ── MODELE DE PRAGUE : code officiel VERBATIM + liaison ─────────────────
 		// « A Fitted Radiance and Attenuation Model for Realistic Atmospheres »
-		// (SIGGRAPH 2021), variante sol/XYZ. BSD 3-clauses — voir
+		// (SIGGRAPH 2021), variante sol/XYZ. BSD 3-clauses : voir
 		// ArPragueSkyModelGroundXYZ_LICENSE.txt et THIRD_PARTY_LICENSES.md.
 		//
 		// Le .inl est la copie A L'OCTET PRES du .c officiel (SHA-256 verifiee) :
 		// on ne le modifie JAMAIS. Il vit dans son propre namespace et gere sa
-		// memoire lui-meme — ses malloc/free sont apparies A L'INTERIEUR du
+		// memoire lui-meme : ses malloc/free sont apparies A L'INTERIEUR du
 		// fichier, il n'y a donc aucun melange d'allocateurs avec NKMemory.
 		// Les en-tetes C qu'il inclut sont deja charges au sommet de ce fichier :
 		// leurs gardes font que l'inclusion interne ne redeclare rien dans le
@@ -757,18 +757,18 @@ namespace nkentseu {
 			// L'evaluation officielle interpole des splines dans 18 Mo de
 			// donnees : la laisser dans la boucle de cuisson, c'etait des
 			// MILLIONS d'appels (cubemap + convolutions d'irradiance et de
-			// reflets) — la regeneration prenait un temps serieux, constate par
+			// reflets) : la regeneration prenait un temps serieux, constate par
 			// Rihen. On evalue donc le modele UNE fois dans cette table
 			// (8 192 directions), et la cuisson lit en bilineaire : le ciel est
 			// lisse, la perte est invisible, la regeneration redevient du meme
 			// ordre que les modeles analytiques.
-			// Statique : 96 Ko, pas d'allocation — regle NKMemory respectee par
+			// Statique : 96 Ko, pas d'allocation, regle NKMemory respectee par
 			// absence d'allocation plutot que par allocation bien rangee.
 			constexpr int32 kPragueLutW = 128; // azimut, 0..2pi (boucle)
 			constexpr int32 kPragueLutH = 64;  // theta, 0..pi (borne)
 			NkVec3f sPragueLut[kPragueLutW * kPragueLutH];
 
-			// XYZ (CIE) -> RGB lineaire, primaires sRGB / blanc D65 — la meme
+			// XYZ (CIE) -> RGB lineaire, primaires sRGB / blanc D65 : la meme
 			// matrice que NkxyYToRGB plus haut, appliquee a un triplet XYZ direct.
 			NkVec3f NkPragueXYZToRGB(double cx, double cy, double cz) {
 				NkVec3f c;
@@ -798,7 +798,7 @@ namespace nkentseu {
 					tz = 0.f;
 				}
 				elev = (double)math::NkAsin(ty < -1.f ? -1.f : (ty > 1.f ? 1.f : ty));
-				// Le modele est defini de -4,2 a +90 degres — c'est justement son
+				// Le modele est defini de -4,2 a +90 degres : c'est justement son
 				// interet : les couchants MESURES.
 				if (elev < -0.0733)
 					elev = -0.0733;
@@ -807,7 +807,7 @@ namespace nkentseu {
 				// Le repere du modele met Z vers le haut, le notre Y : l'azimut se
 				// lit donc sur (x, z).
 				azim = (double)math::NkAtan2(tz, tx);
-				// Visibilite depuis la turbidite — formule DONNEE par les auteurs
+				// Visibilite depuis la turbidite : formule DONNEE par les auteurs
 				// dans leur en-tete : pas de reglage de plus dans le panneau.
 				const float64 T = P.turbidity < 1.f ? 1.0 : (P.turbidity > 10.f ? 10.0 : (float64)P.turbidity);
 				vis = 7487.0 * math::NkExp(-3.41 * T) + 117.1 * math::NkExp(-0.4768 * T);
@@ -831,7 +831,7 @@ namespace nkentseu {
 				// Chemin suivant la regle du depot (lancement depuis la racine).
 				// Le code officiel lit par le CRT (fopen) : suffisant sur les
 				// plateformes de bureau ; le passage par NkFile viendra avec les
-				// plateformes a assets empaquetes — meme reserve que ReadFile.
+				// plateformes a assets empaquetes : meme reserve que ReadFile.
 				// (2026-10-01) RESOLU : repertoire courant, puis la racine trouvee en
 				// remontant depuis l'executable (NkRendererResourcePath.h).
 				const NkString praguePath = NkRendererResolvePath("Resources/NKRenderer/Sky/SkyModelDataset.dat");
@@ -852,7 +852,7 @@ namespace nkentseu {
 			// ── Normalisation SANS OEIL, comme Hosek : luminance (canal Y du
 			// XYZ) au zenith pour une elevation de REFERENCE fixe (47 deg).
 			// L'exposition des cinq modeles reste comparable, et le cycle du
-			// jour garde sa dynamique — la reference ne bouge pas, le ciel
+			// jour garde sa dynamique : la reference ne bouge pas, le ciel
 			// courant varie autour.
 			sPragueState->elevation = 0.82;
 			double vd[3] = {0.0, 0.0, 1.0};
@@ -900,7 +900,7 @@ namespace nkentseu {
 
 		// Lecture BILINEAIRE d'une table azimut x theta (partagee entre les
 		// modeles CUITS : Prague et soleil alien). Toute la cuisson passe par
-		// la — des millions d'appels, d'ou les tables.
+		// la : des millions d'appels, d'ou les tables.
 		static NkVec3f NkSkyLutSample(const NkVec3f *lut, float32 scale, float dx, float dy, float dz);
 
 		// Echantillon du ciel de Prague dans NOTRE repere (Y vers le haut).
@@ -931,7 +931,7 @@ namespace nkentseu {
 			const int32 v1 = v0 + 1 < kPragueLutH ? v0 + 1 : v0;
 			const float32 tu = fu - (float32)(int32)fu;
 			const float32 tv = fv - (float32)v0;
-			// LA table recue en parametre — PAS sPragueLut en dur : ce sampler
+			// LA table recue en parametre : PAS sPragueLut en dur : ce sampler
 			// sert aussi au soleil alien, qui lisait la table de Prague (jamais
 			// cuite => zeros => ciel noir, seul le disque du shader survivait).
 			const NkVec3f &a = lut[v0 * kPragueLutW + u0];
@@ -948,14 +948,14 @@ namespace nkentseu {
 		// ── SOLEIL ALIEN : Hosek SPECTRAL + corps noir ──────────────────────────
 		// La fonctionnalite « Alien World » du code officiel : la cuisson RGB ne
 		// sait pas changer d'etoile, mais la cuisson SPECTRALE (11 bandes,
-		// 320..720 nm) accepte une temperature de surface — le spectre du soleil
+		// 320..720 nm) accepte une temperature de surface : le spectre du soleil
 		// est remplace par un corps noir a cette temperature, et TOUT le ciel en
 		// decoule (un soleil de 3 000 K rougit le ciel entier, pas seulement son
 		// disque). C'est la science-fiction demandee par Rihen, appuyee sur le
 		// meme modele mesure que le reste.
 		namespace {
 			// CIE 1931 (observateur 2 degres), echantillonnee aux 11 bandes du
-			// modele. Donnees de REFERENCE du standard — verifiees par le test
+			// modele. Donnees de REFERENCE du standard : verifiees par le test
 			// de la sonde : un soleil a 5 778 K (le notre) doit redonner un ciel
 			// terrestre, et la teinte doit glisser continument vers le rouge a
 			// 3 000 K, vers le bleu a 15 000 K.
@@ -996,7 +996,7 @@ namespace nkentseu {
 				tz = 0.f;
 			}
 			const double trueElev = (double)math::NkAsin(ty < -1.f ? -1.f : (ty > 1.f ? 1.f : ty));
-			// Comme Hosek RGB : pas defini sous l'horizon, on cuit au ras — et le
+			// Comme Hosek RGB : pas defini sous l'horizon, on cuit au ras, et le
 			// FONDU CREPUSCULAIRE ci-dessous fait la nuit. Sans lui, un soleil a
 			// -10 degres laissait un crepuscule fige au lieu de s'eteindre
 			// (constate par Rihen : il testait la temperature dans un ciel a 4 %
@@ -1015,7 +1015,7 @@ namespace nkentseu {
 			// Les DEUX etats sont cuits a intensite 1 : la Puissance est portee
 			// par la normalisation. La passer aussi au modele la compterait deux
 			// fois. Et la reference partage la TEMPERATURE : changer d'etoile
-			// change la TEINTE du monde, pas son exposition — c'est le controle
+			// change la TEINTE du monde, pas son exposition : c'est le controle
 			// artistique voulu pour un film.
 			hosekfull::ArHosekSkyModelState *cur =
 				hosekfull::arhosekskymodelstate_alienworld_alloc_init(elev, 1.0, tempK, T, alb);
@@ -1045,7 +1045,7 @@ namespace nkentseu {
 				const double ctheta = math::NkCos((float64)theta);
 				for (int32 i = 0; i < kPragueLutW; i++) {
 					const double phi = (((double)i + 0.5) / (double)kPragueLutW) * 6.28318530717959;
-					// Direction dans NOTRE repere (Y vers le haut) — le modele
+					// Direction dans NOTRE repere (Y vers le haut) : le modele
 					// spectral n'a pas besoin d'azimut absolu, seulement de
 					// l'angle au soleil.
 					const double ddx = stheta * math::NkCos((float64)phi);
@@ -1077,7 +1077,7 @@ namespace nkentseu {
 
 		// Point d'entree UNIQUE du ciel procedural : modele de base puis nuages.
 		// Les quatre sites d'echantillonnage (cubemap visible, irradiance et les
-		// deux du prefilter) passent par ici — sans quoi le ciel qu'on VOIT et
+		// deux du prefilter) passent par ici : sans quoi le ciel qu'on VOIT et
 		// celui qui ECLAIRE finiraient par diverger.
 		// (10/11/2026) HOSEK : la cubemap d'eclairage retombait sur le DEGRADE (seul PHYSICAL etait
 		// traite ici) pendant que le nuanceur du ciel montrait Hosek -- le ciel vu et le ciel qui
@@ -1088,7 +1088,7 @@ namespace nkentseu {
 		static inline NkVec3f SampleSkyModel(float dx, float dy, float dz, const NkSkyParams &P) {
 			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
 				return ApplyClouds(NkHosekCielEval(sHosekIBL, dx, dy, dz), dx, dy, dz, P);
-			// PRAGUE et ALIEN : mesures, cuits SANS meler les nuages — ils
+			// PRAGUE et ALIEN : mesures, cuits SANS meler les nuages, ils
 			// restent une surcouche du shader, donc ANIMES par-dessus. Prix
 			// assume : les reflets miroirs de ces modeles n'ont pas de nuages.
 			if (P.model == NkSkyModel::NK_SkyModel_Prague)
@@ -1552,7 +1552,7 @@ namespace nkentseu {
 			}
 			// Phase N v1 : cubemap dedie skybox HDR brut (RGBA32F, mip 0).
 			// Format full-float pour preserver les valeurs > 1.0 (sans
-			// Reinhard tonemap) — c'est ce qui rend le sky HDR "vivant".
+			// Reinhard tonemap) : c'est ce qui rend le sky HDR "vivant".
 			{
 				auto td = NkTextureDesc::Cubemap(prefSize, NkGPUFormat::NK_GPUFormat_RGBA32_Float, 1);
 				td.debugName = "SkyEnvCube";
@@ -1612,7 +1612,7 @@ namespace nkentseu {
 			// alien moins encore (formule, pas splines) ; reecrire la cubemap
 			// visible ~2 ms de lectures bilineaires. Ce qui rendait la
 			// regeneration longue n'a jamais ete le modele : c'etaient les
-			// convolutions d'eclairage — qui restent sur la regeneration
+			// convolutions d'eclairage : qui restent sur la regeneration
 			// complete. Le ciel peut donc suivre le soleil en continu,
 			// l'eclairage rattrape sur demande.
 			if (!mDevice || !mSkyEnvCube.IsValid())
@@ -1856,7 +1856,7 @@ namespace nkentseu {
 			const NkVec3f &horizon = P.horizon;
 			const NkVec3f &ground = P.ground;
 			// PRAGUE / ALIEN : preparer la table AVANT le premier echantillon.
-			// En cas d'echec, le sampler retombe sur le degrade — la cuisson
+			// En cas d'echec, le sampler retombe sur le degrade : la cuisson
 			// aboutit quand meme.
 			if (P.model == NkSkyModel::NK_SkyModel_Prague)
 				NkPragueEnsure(P);
@@ -1922,7 +1922,7 @@ namespace nkentseu {
 							 : ::nkentseu::threading::NkThreadPool::GetGlobal(); // le fond a son groupe
 
 			// ── Phase N v1 : skybox cubemap procedural (gradient direct) ────
-			// En mode PROCEDURAL on n'a pas de "vrai HDR" — on sample le
+			// En mode PROCEDURAL on n'a pas de "vrai HDR" : on sample le
 			// gradient sky directement sans tonemap (les valeurs sont deja
 			// dans [0,1]). Genere TOUJOURS avant le cache check IBL.
 			if (mSkyEnvCube.IsValid()) {
@@ -2222,7 +2222,7 @@ namespace nkentseu {
 		// Charge un .hdr equirect 360 et l'utilise comme source pour les
 		// convolutions irradiance + prefilter. CPU-side (future v1 = compute
 		// shader GPU). Hash de cache = path + tailles config (pas le mtime
-		// pour cette v0 — clear cache manuel si on swap le .hdr).
+		// pour cette v0 : clear cache manuel si on swap le .hdr).
 		bool NkEnvironmentSystem::LoadFromHDR(const NkString &path) {
 			// (08/12/2026) REPLI EXPLICITE : sous NK_IBL_DEMI_FLOTTANT=1 les cubes sont en RGBA16F, et ce
 			// chemin (octets RGBA8, noyaux GPU, cache disque) n'est pas converti : il refuse au lieu d'ecrire des
@@ -2354,7 +2354,7 @@ namespace nkentseu {
 				}
 			}
 
-			// ── BRDF LUT (identique a LoadProcedural — universel) ───────────
+			// ── BRDF LUT (identique a LoadProcedural : universel) ───────────
 			// (rendu-tr-socle, A1) etait lutSize * lutSize * 2 : 4 octets par texel (RG16F) sous le contrat demi
 			const uint32 lutBytes = NkLutBytesFor(mDevice);
 			std::vector<uint8_t> lutData(lutSize * lutSize * lutBytes);
@@ -2411,7 +2411,7 @@ namespace nkentseu {
 
 			const char *envGpu = std::getenv("NK_IBL_GPU");
 			// DX11 : NK_IBL_VERIFY montre maxDiff=175/255 sur ~0.8% des texels
-			// (fxc cs_5_0 ; GL/VK/DX12 sont a 5/255 pres) — comme le resultat
+			// (fxc cs_5_0 ; GL/VK/DX12 sont a 5/255 pres) : comme le resultat
 			// alimente le cache disque, DX11 reste sur le CPU par defaut.
 			// NK_IBL_GPU=1 force le GPU (debug), NK_IBL_GPU=0 force le CPU.
 			const bool dx11 = mDevice->GetApi() == NkGraphicsApi::NK_GraphicsApi_DX11;

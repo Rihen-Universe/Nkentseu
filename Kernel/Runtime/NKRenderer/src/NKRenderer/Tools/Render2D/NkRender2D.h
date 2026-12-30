@@ -19,47 +19,47 @@
 namespace nkentseu {
 	namespace renderer {
 
-		class NkShaderLibrary; // forward — pour wirer les shaders compiles
+		class NkShaderLibrary; // forward : pour wirer les shaders compiles
 
 		class NkRender2D {
 			public:
 				NkRender2D() = default;
 				~NkRender2D();
 
-				// shaderLib peut etre nullptr : dans ce cas les pipelines sont crees
-				// sans programme et le rendu ne produira rien (mode degrade).
+				/// @brief shaderLib peut etre nullptr : dans ce cas les pipelines sont crees
+				/// sans programme et le rendu ne produira rien (mode degrade).
 				bool Init(NkIDevice *device, NkTextureLibrary *texLib, NkShaderLibrary *shaderLib = nullptr,
 						  uint32 maxVerts = 65536);
 				void Shutdown();
 
-				// Notification de redimensionnement (propage par NkRendererImpl).
-				// Render2D ne possede pas de RT propre — on cache juste la taille
-				// courante pour les futurs Begin() sans arguments.
+				/// @brief Notification de redimensionnement (propage par NkRendererImpl).
+				/// Render2D ne possede pas de RT propre : on cache juste la taille
+				/// courante pour les futurs Begin() sans arguments.
 				void OnResize(uint32 w, uint32 h) {
 					mW = w;
 					mH = h;
 				}
 
 				// ── Frame ──────────────────────────────────────────────────────────────
-				// Begin() pose la projection (coordonnees en pixels, origine en haut a gauche) et le
-				// command buffer. Il est FACULTATIF depuis le 11/12/2026 : NkRenderer::BeginFrame pose
-				// a chaque image la projection par defaut (SetViewSize, taille de la cible) ; Begin()
-				// ne sert plus qu'a une camera 2D (cX, cY, zoom).
+				/// @brief Begin() pose la projection (coordonnees en pixels, origine en haut a gauche) et le
+				/// command buffer. Il est FACULTATIF depuis le 11/12/2026 : NkRenderer::BeginFrame pose
+				/// a chaque image la projection par defaut (SetViewSize, taille de la cible) ; Begin()
+				/// ne sert plus qu'a une camera 2D (cX, cY, zoom).
 				void Begin(NkICommandBuffer *cmd, uint32 w, uint32 h, float32 cX = 0, float32 cY = 0,
 						   float32 zoom = 1.f, float32 rotDeg = 0.f);
-				// (11/12/2026) La projection par defaut, en pixels de la cible (w x h),
-				// SANS toucher au command buffer. Avant, un appelant qui dessinait sans Begin() (le cours
-				// « Ma salle », etapes 3 et 5) gardait une projection NULLE : tous les sommets en (0,0,0,0),
-				// rien de dessine, et une fenetre « noire » (seule la couleur d'effacement) sur toutes les API.
+				/// @brief (11/12/2026) La projection par defaut, en pixels de la cible (w x h),
+				/// SANS toucher au command buffer. Avant, un appelant qui dessinait sans Begin() (le cours
+				/// « Ma salle », etapes 3 et 5) gardait une projection NULLE : tous les sommets en (0,0,0,0),
+				/// rien de dessine, et une fenetre « noire » (seule la couleur d'effacement) sur toutes les API.
 				void SetViewSize(uint32 w, uint32 h);
 				void End();
 				void FlushPending(NkICommandBuffer *cmd);
 
 				// ── Lighting 2D (Phase E) ──────────────────────────────────────────────
-				// Active/desactive le lit mode pour les draws SUIVANTS. Un drawcall
-				// emis avec mLitMode=true verra son fragment colore par les lumieres
-				// courantes (cf SetLights2D + ambient). Mettre a false pour les UI
-				// overlay et autres elements non-eclaires.
+				/// @brief Active/desactive le lit mode pour les draws SUIVANTS. Un drawcall
+				/// emis avec mLitMode=true verra son fragment colore par les lumieres
+				/// courantes (cf SetLights2D + ambient). Mettre a false pour les UI
+				/// overlay et autres elements non-eclaires.
 				void SetLit(bool lit) {
 					mLitMode = lit;
 				}
@@ -68,10 +68,10 @@ namespace nkentseu {
 					return mLitMode;
 				}
 
-				// E.7b : layer mask pour les SHAPES suivantes. Une light n'affecte
-				// une shape que si (light.layerMask & shape.layerMask) != 0.
-				// Default 0xFF (toutes les layers, light visible). Permet de
-				// separer foreground/background ou world/HUD.
+				/// @brief E.7b : layer mask pour les SHAPES suivantes. Une light n'affecte
+				/// une shape que si (light.layerMask & shape.layerMask) != 0.
+				/// Default 0xFF (toutes les layers, light visible). Permet de
+				/// separer foreground/background ou world/HUD.
 				void SetLayerMask(uint32 mask) {
 					mLayerMask = mask & 0xFFu;
 				}
@@ -80,47 +80,47 @@ namespace nkentseu {
 					return mLayerMask;
 				}
 
-				// Upload jusqu'a kMaxLights2D point lights + ambient. Doit etre
-				// appele entre Begin() et End(), avant tout draw lit. Apres c'est
-				// l'UBO bindé a chaque flush qui fournit les valeurs au shader.
+				/// @brief Upload jusqu'a kMaxLights2D point lights + ambient. Doit etre
+				/// appele entre Begin() et End(), avant tout draw lit. Apres c'est
+				/// l'UBO bindé a chaque flush qui fournit les valeurs au shader.
 				static constexpr uint32 kMaxLights2D = 16;
 				static constexpr uint32 kMaxCookies2D = 8;
 				static constexpr uint32 kMaxOccluders2D = 32;
 				static constexpr uint32 kMaxAABBs2D = 32;
 				void SetLights2D(const NkLight2DDesc *lights, uint32 count, NkVec3f ambient = {0.1f, 0.1f, 0.1f});
 
-				// Bind une texture comme cookie au slot [0..7]. Le `cookieIdx`
-				// dans NkLight2DDesc reference ce slot. Doit etre appele avant
-				// SetLights2D pour que le binding soit visible.
+				/// @brief Bind une texture comme cookie au slot [0..7]. Le `cookieIdx`
+				/// dans NkLight2DDesc reference ce slot. Doit etre appele avant
+				/// SetLights2D pour que le binding soit visible.
 				void SetLightCookie(uint32 slot, NkTexHandle tex);
 
-				// E.7c : bind une normal map au binding 12. Quand le user dessine
-				// avec mNormalMode=true (cf SetNormalMap), le bit 8 du flags est
-				// mis et le shader sample tnNormal pour faire un fake N.L 3D.
+				/// @brief E.7c : bind une normal map au binding 12. Quand le user dessine
+				/// avec mNormalMode=true (cf SetNormalMap), le bit 8 du flags est
+				/// mis et le shader sample tnNormal pour faire un fake N.L 3D.
 				void SetNormalMap(NkTexHandle tex);
 
 				void SetNormalMode(bool e) {
 					mNormalMode = e;
 				}
 
-				// E.5 : enregistre les casters d'ombre 2D (cercles uniquement
-				// dans cette version, jusqu'a 32 max). Pour chaque fragment LIT,
-				// le shader test si la ligne fragment->light est bloquee par un
-				// de ces cercles -> ombre. Doit etre appele entre Begin/End.
+				/// @brief E.5 : enregistre les casters d'ombre 2D (cercles uniquement
+				/// dans cette version, jusqu'a 32 max). Pour chaque fragment LIT,
+				/// le shader test si la ligne fragment->light est bloquee par un
+				/// de ces cercles -> ombre. Doit etre appele entre Begin/End.
 				void SetShadowCasters2D(const NkShadowCaster2D *casters, uint32 count);
 
-				// E.7 : enregistre des AABB casters d'ombre (32 max). Walls,
-				// plateformes, coffres typiques de platformer. Le shader fait
-				// un ray-AABB slab test en plus du ray-circle.
+				/// @brief E.7 : enregistre des AABB casters d'ombre (32 max). Walls,
+				/// plateformes, coffres typiques de platformer. Le shader fait
+				/// un ray-AABB slab test en plus du ray-circle.
 				void SetShadowCastersAABB2D(const NkShadowCasterAABB2D *aabbs, uint32 count);
 
-				// E.7d : transform iso optionnel applique aux positions avant le
-				// ray test. Permet d'avoir des ombres correctes en jeux iso 2:1
-				// ou avec sol incline. La matrice est appliquee a fragPos +
-				// lightPos + occluder.pos avant l'intersection. Default identity
-				// (1,0,0,1) = pas de transform.
-				//   m00 m01     ex pour iso 2:1 (Y compresse a 50%) :
-				//   m10 m11        SetIsoTransform(1, 0, 0, 2);   // undo Y compression
+				/// @brief E.7d : transform iso optionnel applique aux positions avant le
+				/// ray test. Permet d'avoir des ombres correctes en jeux iso 2:1
+				/// ou avec sol incline. La matrice est appliquee a fragPos +
+				/// lightPos + occluder.pos avant l'intersection. Default identity
+				/// (1,0,0,1) = pas de transform.
+				///   m00 m01     ex pour iso 2:1 (Y compresse a 50%) :
+				///   m10 m11        SetIsoTransform(1, 0, 0, 2);   // undo Y compression
 				void SetIsoTransform(float32 m00, float32 m01, float32 m10, float32 m11);
 
 				void SetIsoTransformIdentity() {
@@ -128,46 +128,46 @@ namespace nkentseu {
 				}
 
 				// ── Phase E Materials 2D : Glow sprite ─────────────────────────────────
-				// SetGlowParams() configure la couleur + intensite + power du
-				// halo radial (rim) ajoute en additive sur les DrawSpriteGlow
-				// suivants. Appliques jusqu'au prochain SetGlowParams.
-				//   color     : couleur RGB du halo (multiplie par intensity)
-				//   intensity : 0..4+ (combien le halo "brille")
-				//   power     : 0.5..8 (concentration au bord ; haut = bord fin)
+				/// @brief SetGlowParams() configure la couleur + intensite + power du
+				/// halo radial (rim) ajoute en additive sur les DrawSpriteGlow
+				/// suivants. Appliques jusqu'au prochain SetGlowParams.
+				///   color     : couleur RGB du halo (multiplie par intensity)
+				///   intensity : 0..4+ (combien le halo "brille")
+				///   power     : 0.5..8 (concentration au bord ; haut = bord fin)
 				void SetGlowParams(NkVec3f color, float32 intensity = 1.f, float32 power = 3.f);
-				// Dessine un sprite avec le pipeline Glow2D (halo radial additif).
-				// Integre au batching mais chaque DrawSpriteGlow cree son propre
-				// batch (1 draw) — reserver aux objets clefs comme power-ups /
-				// projectiles / UI accent. Le tint multiplie la texture comme un
-				// DrawSprite standard ; les params viennent du dernier SetGlowParams
-				// (snapshot par sprite : deux glows avec des params differents dans
-				// la meme frame sont corrects).
+				/// @brief Dessine un sprite avec le pipeline Glow2D (halo radial additif).
+				/// Integre au batching mais chaque DrawSpriteGlow cree son propre
+				/// batch (1 draw) : reserver aux objets clefs comme power-ups /
+				/// projectiles / UI accent. Le tint multiplie la texture comme un
+				/// DrawSprite standard ; les params viennent du dernier SetGlowParams
+				/// (snapshot par sprite : deux glows avec des params differents dans
+				/// la meme frame sont corrects).
 				void DrawSpriteGlow(NkRectF dst, NkTexHandle tex, NkVec4f tint = {1, 1, 1, 1},
 									NkRectF uv = {0, 0, 1, 1});
 
 				// ── Sprites ────────────────────────────────────────────────────────────
 				void DrawSprite(NkRectF dst, NkTexHandle tex, NkVec4f tint = {1, 1, 1, 1}, NkRectF uv = {0, 0, 1, 1});
 
-				// DESSINE UNE CIBLE HORS ECRAN, et non une texture ordinaire.
-				//
-				// ⚠️ POURQUOI CETTE ENTREE EXISTE. Le contenu d'une cible hors ecran
-				// n'a pas la meme orientation selon le dorsal qui l'a ecrite : sur
-				// OpenGL la premiere rangee stockee est celle du BAS. Les RELECTEURS
-				// appliquent cette convention depuis toujours (NkOffscreenTarget.h,
-				// NkOffscreenStoredIsBottomUp) ; les ECHANTILLONNEURS l'ignoraient.
-				// Mesure absolue, banc d'ombre sous NK_BANC_HORSECRAN, une marque
-				// opaque posee en haut a gauche puis echantillonnee par DrawSprite :
-				//     opengl  marque a y=695.5 sur 720   RETOURNEE
-				//     dx11    marque a y= 23.5           droite
-				//     dx12    marque a y= 23.5           droite
-				//
-				// Ce n'est donc pas une compensation neuve : c'est la convention du
-				// relecteur portee a son second consommateur. La regle est lue ICI,
-				// une fois, et l'appelant n'a rien a retenir -- il dit seulement
-				// qu'il dessine une CIBLE, ce que lui seul sait.
-				//
-				// ⚠️ NE PAS L'UTILISER pour une texture chargee d'un fichier : elle
-				// est deja haut-bas sur tous les dorsaux, et ceci la retournerait.
+				/// @brief DESSINE UNE CIBLE HORS ECRAN, et non une texture ordinaire.
+				///
+				/// ⚠️ POURQUOI CETTE ENTREE EXISTE. Le contenu d'une cible hors ecran
+				/// n'a pas la meme orientation selon le dorsal qui l'a ecrite : sur
+				/// OpenGL la premiere rangee stockee est celle du BAS. Les RELECTEURS
+				/// appliquent cette convention depuis toujours (NkOffscreenTarget.h,
+				/// NkOffscreenStoredIsBottomUp) ; les ECHANTILLONNEURS l'ignoraient.
+				/// Mesure absolue, banc d'ombre sous NK_BANC_HORSECRAN, une marque
+				/// opaque posee en haut a gauche puis echantillonnee par DrawSprite :
+				///     opengl  marque a y=695.5 sur 720   RETOURNEE
+				///     dx11    marque a y= 23.5           droite
+				///     dx12    marque a y= 23.5           droite
+				///
+				/// Ce n'est donc pas une compensation neuve : c'est la convention du
+				/// relecteur portee a son second consommateur. La regle est lue ICI,
+				/// une fois, et l'appelant n'a rien a retenir -- il dit seulement
+				/// qu'il dessine une CIBLE, ce que lui seul sait.
+				///
+				/// ⚠️ NE PAS L'UTILISER pour une texture chargee d'un fichier : elle
+				/// est deja haut-bas sur tous les dorsaux, et ceci la retournerait.
 				void DrawOffscreen(NkRectF dst, NkTexHandle tex, NkVec4f tint = {1, 1, 1, 1});
 				void DrawSpriteRotated(NkRectF dst, NkTexHandle tex, float32 angleDeg, NkVec2f pivot = {0.5f, 0.5f},
 									   NkVec4f tint = {1, 1, 1, 1}, NkRectF uv = {0, 0, 1, 1});
@@ -226,7 +226,7 @@ namespace nkentseu {
 						uint8 layer;
 						uint32 vStart;
 						uint32 vCount;
-						// Phase E Materials 2D : batch glow — rendu avec mPipeGlow +
+						// Phase E Materials 2D : batch glow, rendu avec mPipeGlow +
 						// push constant etendu (ortho + glowColor + glowParams,
 						// snapshot au moment du draw). Jamais fusionne.
 						bool glow = false;
@@ -245,7 +245,7 @@ namespace nkentseu {
 				NkBufferHandle mUBOShadows2D;	  // Phase E.5 : circle shadow casters
 				NkBufferHandle mUBOShadowsAABB2D; // Phase E.7a : AABB shadow casters
 				NkPipelineHandle mPipeAlpha, mPipeAdd, mPipeOpaque;
-				// Phase E Materials 2D — pipeline Glow (integre au batching : un
+				// Phase E Materials 2D : pipeline Glow (integre au batching : un
 				// DrawSpriteGlow = un batch dedie rendu avec ce pipeline).
 				NkPipelineHandle mPipeGlow;
 				NkVec4f mGlowColor = {1.f, 0.5f, 0.1f, 1.f};

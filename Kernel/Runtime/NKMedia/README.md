@@ -35,7 +35,8 @@ d'environnement par `NKPlatform`. Les types au niveau d'un espace de noms porten
 
 **Documentation.** Chaque type et chaque fonction publics portent un bloc `/** @brief @param @return @note */` dans
 leur en-tête ; le format est contrôlé par `Tools/EnglishNaming/nk_doc_format.py check`. Les limites connues et les
-passages périmés sont datés dans les `@note`.
+passages périmés sont datés dans les `@note`. Au 30/12/2026, les membres, valeurs d'énumération et constantes des
+en-têtes ont tous leur commentaire ; les champs des en-têtes de codecs portent une ligne `///<`.
 
 **Exemple compilé.** `Docs/exemples/Runtime/NKMedia/exp_golomb.cpp` écrit des codes Exp-Golomb de H.264, les relit,
 puis encapsule un RBSP en unité NAL Annex-B. Il est compilé, lié et exécuté avec la documentation ; sa sortie est

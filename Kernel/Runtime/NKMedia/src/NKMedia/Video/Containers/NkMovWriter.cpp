@@ -123,7 +123,7 @@ namespace nkentseu {
 				return false; // SetAudio non appelé
 
 			const nk_int64 off = mFile.Tell();
-			// PCM s16 little-endian ('sowt') — sérialisation explicite, indépendante de l'hôte.
+			// PCM s16 little-endian ('sowt') : sérialisation explicite, indépendante de l'hôte.
 			const uint32 n = frames * (uint32)mAudioChannels;
 			NkVector<uint8> bytes;
 			bytes.Reserve((uint64)n * 2);
@@ -336,7 +336,7 @@ namespace nkentseu {
 				astts.U32((uint32)mAudioFrames);
 				astts.U32(1);
 
-				// stsc : trames par chunk — une entrée par CHANGEMENT (runs compactés).
+				// stsc : trames par chunk, une entrée par CHANGEMENT (runs compactés).
 				NkByteBuf astscEntries;
 				uint32 nStscEntries = 0;
 				for (uint32 i = 0; i < nChunks; ++i) {

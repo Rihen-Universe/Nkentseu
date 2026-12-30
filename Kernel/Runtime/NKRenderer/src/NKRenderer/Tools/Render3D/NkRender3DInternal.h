@@ -35,19 +35,19 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// Taille du bloc CAMERA reellement ecrit par UploadUBOs (PBRCamUBO), et
-		// donc taille a allouer. A NE PAS confondre avec sizeof(NkCameraUBO), qui
-		// est une AUTRE disposition (528 octets, avec invView/invProj separes) que
-		// ce chemin n'utilise pas. Allouer d'apres elle tronquait silencieusement
-		// la fin du bloc.
-		// Un static_assert dans UploadUBOs verifie l'accord : agrandir PBRCamUBO
-		// sans toucher a cette constante casse la COMPILATION, au lieu de perdre
-		// les derniers champs sans un mot.
-		// 864 depuis l'ajout du BROUILLARD AU SOL (un vec4 en fin de bloc) :
-		// 848 auparavant. Le static_assert d'UploadUBOs verifie l'accord.
-		// (09/11/2026) 896 : les BORNES DE LA GRILLE VOXEL (deux vec4 en fin de bloc).
-		// (20/11/2026) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
-		// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant : sans giFlags)
+		/// @brief Taille du bloc CAMERA reellement ecrit par UploadUBOs (PBRCamUBO), et
+		/// donc taille a allouer. A NE PAS confondre avec sizeof(NkCameraUBO), qui
+		/// est une AUTRE disposition (528 octets, avec invView/invProj separes) que
+		/// ce chemin n'utilise pas. Allouer d'apres elle tronquait silencieusement
+		/// la fin du bloc.
+		/// Un static_assert dans UploadUBOs verifie l'accord : agrandir PBRCamUBO
+		/// sans toucher a cette constante casse la COMPILATION, au lieu de perdre
+		/// les derniers champs sans un mot.
+		/// 864 depuis l'ajout du BROUILLARD AU SOL (un vec4 en fin de bloc) :
+		/// 848 auparavant. Le static_assert d'UploadUBOs verifie l'accord.
+		/// (09/11/2026) 896 : les BORNES DE LA GRILLE VOXEL (deux vec4 en fin de bloc).
+		/// (20/11/2026) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
+		/// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant : sans giFlags)
 		static constexpr uint32 kPBRCamUBOSize =
 			1040; // (10/11/2026) + probeMin, probeMax ; (20/11) + ssr ; (08/12) + giFlags
 

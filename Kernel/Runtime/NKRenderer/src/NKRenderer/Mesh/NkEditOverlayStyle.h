@@ -2,7 +2,7 @@
  * @file NkEditOverlayStyle.h
  * @brief L'apparence du mode édition (couleurs, tailles du calque d'édition) écrite en un seul endroit pour
  *        tous ses lecteurs.
- * @details L'APPARENCE DU MODE EDITION — UNE SEULE AUTORITE, PLUSIEURS LECTEURS
+ * @details L'APPARENCE DU MODE EDITION : UNE SEULE AUTORITE, PLUSIEURS LECTEURS
  *
  *          Tailles, couleurs et biais de profondeur des marqueurs de sommet, de face et
  *          des aretes du mode Edition.
@@ -44,7 +44,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// L'APPARENCE DES MARQUEURS ET DES ARETES DU MODE EDITION.
+		/// @brief L'APPARENCE DES MARQUEURS ET DES ARETES DU MODE EDITION.
 		/// Les demi-cotes sont en PIXELS ECRAN : le marqueur garde la meme taille
 		/// apparente quelle que soit la distance, comme dans Blender.
 		struct NkEditOverlayStyle {
@@ -67,12 +67,12 @@ namespace nkentseu {
 				///    c'est un CHOIX assume, pas un releve.
 				static constexpr float32 kHalfVertexActive = 2.4f; ///< actif (NON MESURE)
 
-				// ── CENTRES DE FACE : memes etats, un cran plus discret au repos
+				/// @brief ── CENTRES DE FACE : memes etats, un cran plus discret au repos
 				static constexpr float32 kHalfFace = 1.4f;
 				static constexpr float32 kHalfFaceSel = 1.8f;
 				static constexpr float32 kHalfFaceActive = 2.0f;
 
-				/// ⚠️ ZERO : BLENDER N'EN DESSINE PAS. Mesure du 18/09 sur 053421 et
+				/// @brief ⚠️ ZERO : BLENDER N'EN DESSINE PAS. Mesure du 18/09 sur 053421 et
 				///    054024 -- le sommet est un carre PLEIN, noir ou orange, et rien
 				///    autour. Notre lisere sombre (alpha 0,9, 0,7 px de plus de chaque
 				///    cote) etait une invention maison. Elle avait sa raison -- rester
@@ -134,12 +134,12 @@ namespace nkentseu {
 				// ── COULEURS ───────────────────────────────────────────────────
 				// Palette Blender Edit Mode : cage quasi NOIRE, selection ORANGE
 				// VIF, actif BLANC.
-				/// NOIR PUR, mesure : (0,0,0) dans 053421. Nous avions (5,5,8).
+				/// @brief NOIR PUR, mesure : (0,0,0) dans 053421. Nous avions (5,5,8).
 				static NkVec4f Vertex() {
 					return NkVec4f{0.f, 0.f, 0.f, 1.f};
 				}
 
-				/// ⚠️ CE NOMBRE EST UNE CALIBRATION MESUREE, PAS LA COULEUR DE BLENDER.
+				/// @brief ⚠️ CE NOMBRE EST UNE CALIBRATION MESUREE, PAS LA COULEUR DE BLENDER.
 				///    La cible relevee dans Blender est (255, 121, 0) A L'ECRAN. On ne
 				///    peut PAS la poser telle quelle : ce qu'on ecrit ici traverse
 				///    l'encodage et le post-traitement, et ne sort pas tel quel.
@@ -176,7 +176,7 @@ namespace nkentseu {
 					return NkVec4f{0.f, 0.f, 0.f, 1.f};
 				}
 
-				/// ⚠️ EXACTEMENT LA MEME QUE `SelectedVertex()`, ET C'EST LE POINT.
+				/// @brief ⚠️ EXACTEMENT LA MEME QUE `SelectedVertex()`, ET C'EST LE POINT.
 				///    Blender emploie UNE SEULE couleur de selection pour le sommet et
 				///    pour l'arete. Nous en avions DEUX -- (255,140,13) et (255,178,33) --
 				///    sans qu'aucune ligne n'explique pourquoi. Deux teintes proches et
@@ -188,7 +188,7 @@ namespace nkentseu {
 					return SelectedVertex();
 				}
 
-				/// L'ALPHA DU REMPLISSAGE DE FACE.
+				/// @brief L'ALPHA DU REMPLISSAGE DE FACE.
 				/// ⚠️ IL REPOND A UN ECART MESURE, ET L'ECART ETAIT ENORME. Sur la
 				///    surface, l'ecart entre le gris nu et le gris teinte vaut :
 				///        Blender  (+35, +7, -12)      -- un rechauffement DISCRET
@@ -222,7 +222,7 @@ namespace nkentseu {
 				///    choix de mode de melange, et il n'est pas pris ici.
 				static constexpr float32 kFaceAlpha = 0.03f;
 
-				/// Le remplissage DELEGUE sa teinte a la couleur de selection, et ne
+				/// @brief Le remplissage DELEGUE sa teinte a la couleur de selection, et ne
 				/// porte que son alpha.
 				/// ⚠️ C'EST LA MEME RAISON QUE POUR L'ARETE : deux literals egaux
 				///    aujourd'hui divergeraient au premier reglage. Blender teinte la
@@ -234,7 +234,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				/// La demi-taille MONDE d'un marqueur, a la profondeur `d`, pour
+				/// @brief La demi-taille MONDE d'un marqueur, a la profondeur `d`, pour
 				/// une demi-taille ECRAN `halfPx`. `thY` est la demi-tangente du
 				/// champ vertical, `targetHeight` la hauteur de la cible EN
 				/// PIXELS.

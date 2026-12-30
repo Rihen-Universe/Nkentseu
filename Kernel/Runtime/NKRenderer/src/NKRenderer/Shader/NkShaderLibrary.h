@@ -24,8 +24,8 @@ namespace nkentseu {
 				// dans le .cpp consommateur (peut etre soit le RHI, soit le renderer-side
 				// wrapper). Pour eviter ce piege, on force explicitement les types
 				// qualifies (::nkentseu::NkShaderHandle = RHI) :
-				::nkentseu::NkShaderHandle handle;	  // Renderer-side ID (cache lookup, hot-reload key)
-				::nkentseu::NkShaderHandle rhiHandle; // RHI shader handle (a passer aux pipelines)
+				::nkentseu::NkShaderHandle handle;	  ///< Renderer-side ID (cache lookup, hot-reload key)
+				::nkentseu::NkShaderHandle rhiHandle; ///< RHI shader handle (a passer aux pipelines)
 				NkString name;
 				NkString vertPath, fragPath, geomPath, compPath;
 				NkVector<uint8> vertBytecode, fragBytecode, geomBytecode;
@@ -53,26 +53,26 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle LoadCompute(const NkString &compPath, const NkString &name = "");
 
 				// ── Chargement depuis source ─────────────────────────────────────────
-				// backendOverride : si non-null, compile via ce backend au lieu de
-				// mBackend (utilisé pour le chemin NkSL par-shader, opt-in).
+				/// @brief backendOverride : si non-null, compile via ce backend au lieu de
+				/// mBackend (utilisé pour le chemin NkSL par-shader, opt-in).
 				::nkentseu::NkShaderHandle CompileVF(const NkString &vertSrc, const NkString &fragSrc,
 													 const NkString &name = "",
 													 NkShaderBackend *backendOverride = nullptr);
 
 				// ── User-override / fallback ─────────────────────────────────────────
-				// Cherche d'abord un fichier shader user-fourni dans
-				//   Resources/NKRenderer/Shaders/<materialName>/<Backend>/<material>.<stage>.<ext>
-				// Si trouve, le compile depuis le disque (permet override sans recompilation).
-				// Sinon, fallback aux sources embarquees (raw string passees en parametre).
-				// L'extension/backend depend de l'api (GL -> .gl.glsl, VK -> .vk.glsl, etc).
+				/// @brief Cherche d'abord un fichier shader user-fourni dans
+				///   Resources/NKRenderer/Shaders/<materialName>/<Backend>/<material>.<stage>.<ext>
+				/// Si trouve, le compile depuis le disque (permet override sans recompilation).
+				/// Sinon, fallback aux sources embarquees (raw string passees en parametre).
+				/// L'extension/backend depend de l'api (GL -> .gl.glsl, VK -> .vk.glsl, etc).
 				::nkentseu::NkShaderHandle LoadOrCompileVF(const NkString &materialName, const NkString &fallbackVS,
 														   const NkString &fallbackFS);
 
-				// (20/11/2026) UNE VARIANTE a la place d'un nuanceur : apres
-				// SetVariant("PBR", "PBRSsr"), LoadOrCompileVF("PBR") charge PBRSsr (la variante des reflets
-				// dans l'ecran) ; si la variante ne se compile pas, le nuanceur d'origine, comme avant. A poser
-				// AVANT le premier chargement (NkRender3D et le systeme de materiaux demandent « PBR » a l'Init).
-				// Sans appel : rien ne change. Un nom vide retire la variante.
+				/// @brief (20/11/2026) UNE VARIANTE a la place d'un nuanceur : apres
+				/// SetVariant("PBR", "PBRSsr"), LoadOrCompileVF("PBR") charge PBRSsr (la variante des reflets
+				/// dans l'ecran) ; si la variante ne se compile pas, le nuanceur d'origine, comme avant. A poser
+				/// AVANT le premier chargement (NkRender3D et le systeme de materiaux demandent « PBR » a l'Init).
+				/// Sans appel : rien ne change. Un nom vide retire la variante.
 				void SetVariant(const NkString &name, const NkString &variant);
 
 				// ── Hot-reload (polling en développement) ────────────────────────────
@@ -86,30 +86,30 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle Find(const NkString &name) const;
 				const NkShaderProgram *Get(::nkentseu::NkShaderHandle h) const;
 
-				// Retourne le handle RHI shader stocke par Recompile/CompileVF.
-				// C'est ce handle qu'on passe aux NkGraphicsPipelineDesc::shader.
-				// Si le program est invalide, renvoie un handle null.
+				/// @brief Retourne le handle RHI shader stocke par Recompile/CompileVF.
+				/// C'est ce handle qu'on passe aux NkGraphicsPipelineDesc::shader.
+				/// Si le program est invalide, renvoie un handle null.
 				::nkentseu::NkShaderHandle GetRHIHandle(::nkentseu::NkShaderHandle h) const;
 
-				// ── Santé des programmes — de quoi afficher « shaders 4/21 » ─────────
-				// Demandé par l'agent Noge : dans Nogee, les échecs de création RHI
-				// ne se voient qu'en `fprintf(stderr)` (NkShaderLibrary.cpp, branche
-				// `if (!prog.valid)`). Un échec qu'on ne peut que lire dans un flot
-				// n'est pas un état ; ces deux compteurs en font un nombre, que le
-				// shell d'éditeur peut poser dans une pastille de barre d'état.
-				//
-				// PÉRIMÈTRE — et il compte, parce qu'il décide si le rapport est
-				// honnête : on compte les programmes ENREGISTRÉS DANS CETTE
-				// bibliothèque, échecs INCLUS. `Alloc()` est appelé
-				// inconditionnellement, y compris quand `prog.valid == false` : un
-				// programme dont `CreateShader` a échoué reste donc dans `mPrograms`.
-				// C'est ce qui permet à `GetProgramCount()` de valoir 21 et non 4 —
-				// sans cette propriété, le couple rapporterait « 4/4 » et serait un
-				// voyant qui donne le feu vert à la panne qu'il doit signaler.
-				//
-				// Ce que ces compteurs NE disent PAS : rien sur les shaders jamais
-				// demandés. Un shader qui n'a pas été chargé n'est ni valide ni en
-				// échec — il est absent des deux nombres.
+				// ── Santé des programmes : de quoi afficher « shaders 4/21 » ─────────
+				/// @brief Demandé par l'agent Noge : dans Nogee, les échecs de création RHI
+				/// ne se voient qu'en `fprintf(stderr)` (NkShaderLibrary.cpp, branche
+				/// `if (!prog.valid)`). Un échec qu'on ne peut que lire dans un flot
+				/// n'est pas un état ; ces deux compteurs en font un nombre, que le
+				/// shell d'éditeur peut poser dans une pastille de barre d'état.
+				///
+				/// PÉRIMÈTRE : et il compte, parce qu'il décide si le rapport est
+				/// honnête : on compte les programmes ENREGISTRÉS DANS CETTE
+				/// bibliothèque, échecs INCLUS. `Alloc()` est appelé
+				/// inconditionnellement, y compris quand `prog.valid == false` : un
+				/// programme dont `CreateShader` a échoué reste donc dans `mPrograms`.
+				/// C'est ce qui permet à `GetProgramCount()` de valoir 21 et non 4
+				/// sans cette propriété, le couple rapporterait « 4/4 » et serait un
+				/// voyant qui donne le feu vert à la panne qu'il doit signaler.
+				///
+				/// Ce que ces compteurs NE disent PAS : rien sur les shaders jamais
+				/// demandés. Un shader qui n'a pas été chargé n'est ni valide ni en
+				/// échec : il est absent des deux nombres.
 				uint32 GetValidProgramCount() const;
 				uint32 GetProgramCount() const;
 

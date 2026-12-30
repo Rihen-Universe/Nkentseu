@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — from-scratch depuis "AV1 Bitstream & Decoding Process Spec".
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen, from-scratch depuis "AV1 Bitstream & Decoding Process Spec".
 // =============================================================================
 
 /**
@@ -45,7 +45,7 @@ namespace nkentseu {
 
 		// =====================================================================
 		// Lecteur de bits big-endian pour les en-têtes (descripteurs f(n), uvlc,
-		// le(n), leb128, su(n), ns(n) — §4, §8.1). MSB d'abord.
+		// le(n), leb128, su(n), ns(n) : §4, §8.1). MSB d'abord.
 		// =====================================================================
 		/**
 		 * @struct NkAv1BitReader
@@ -54,13 +54,15 @@ namespace nkentseu {
 		 * @note error passe à vrai si la lecture dépasse la fin.
 		 */
 		struct NkAv1BitReader {
-				const uint8 *data = nullptr;
-				usize size = 0;
-				usize bitPos = 0;
-				bool error = false;
+				const uint8 *data = nullptr; ///< Les octets lus.
+				usize size = 0; ///< Taille en octets.
+				usize bitPos = 0; ///< Position en bits.
+				bool error = false; ///< Vrai si la lecture a dépassé la fin.
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkAv1BitReader() = default;
 
+				/// @brief Prépare la lecture d'un tampon, qui n'est pas copié.
 				NkAv1BitReader(const uint8 *d, usize s) : data(d), size(s) {
 				}
 
@@ -95,7 +97,7 @@ namespace nkentseu {
 					return (int32)F(1);
 				}
 
-				// su(n) : entier signé — magnitude sur n bits puis complément (§4.10.6).
+				// su(n) : entier signé, magnitude sur n bits puis complément (§4.10.6).
 				/**
 				 * @fn Su
 				 * @brief su(n) : un entier signé sur n bits en complément à deux (§4.10.6).
@@ -235,17 +237,18 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAv1SymbolDecoder {
+				/// @brief Décalage appliqué aux probabilités pour le calcul des sous-intervalles.
 				static constexpr int32 kEcProbShift = 6;
-				static constexpr int32 kEcMinProb = 4;
+				static constexpr int32 kEcMinProb = 4; ///< Probabilité minimale d'un symbole.
 
-				const uint8 *data = nullptr;
-				usize size = 0;	  // taille de la donnée de tile (en octets)
-				usize bitPos = 0; // position de lecture en BITS (pour f(n))
-				uint32 symbolValue = 0;
-				uint32 symbolRange = 0;
-				int32 symbolMaxBits = 0;
-				bool disableCdfUpdate = false;
-				bool error = false;
+				const uint8 *data = nullptr; ///< Les données d'une tuile.
+				usize size = 0;	  ///< taille de la donnée de tile (en octets)
+				usize bitPos = 0; ///< position de lecture en BITS (pour f(n))
+				uint32 symbolValue = 0; ///< Valeur du décodeur arithmétique.
+				uint32 symbolRange = 0; ///< Taille de l'intervalle courant.
+				int32 symbolMaxBits = 0; ///< Bits encore disponibles dans la tuile.
+				bool disableCdfUpdate = false; ///< Vrai si les probabilités ne s'adaptent pas.
+				bool error = false; ///< Vrai si une erreur de décodage est apparue.
 
 				// f(n) : lit n bits MSB-first depuis la donnée de tile.
 				/**
@@ -269,7 +272,7 @@ namespace nkentseu {
 					return v;
 				}
 
-				// init_symbol( sz ) — §8.2.2.
+				// init_symbol( sz ) : §8.2.2.
 				/**
 				 * @fn Init
 				 * @brief init_symbol (§8.2.2) : démarre le décodage d'une donnée de tuile.
@@ -309,7 +312,7 @@ namespace nkentseu {
 					symbolMaxBits -= bits;
 				}
 
-				// decode_symbol( cdf, nsymbs ) — §8.2.4. cdf a nsymbs+1 entrées (dernière =
+				// decode_symbol( cdf, nsymbs ) : §8.2.4. cdf a nsymbs+1 entrées (dernière =
 				// compteur d'adaptation). Renvoie le symbole [0, nsymbs-1] et adapte la CDF.
 				/**
 				 * @fn DecodeSymbol
@@ -339,7 +342,7 @@ namespace nkentseu {
 					return symbol;
 				}
 
-				// decode_symbol non adaptatif (CDF constante — §8.2.4 sans update).
+				// decode_symbol non adaptatif (CDF constante : §8.2.4 sans update).
 				/**
 				 * @fn DecodeSymbolNoAdapt
 				 * @brief decode_symbol sur une CDF constante, sans adaptation.
@@ -368,7 +371,7 @@ namespace nkentseu {
 				// read_bit équiprobable : lit 1 bit via le décodeur de symboles avec une CDF
 				// uniforme NON adaptative {1<<14, 1<<15} (read_literal, §8.2 / §8.3). On passe
 				// par EXACTEMENT le même chemin arithmétique que DecodeSymbol (mêmes formules,
-				// EC_MIN_PROB inclus) pour garantir la cohérence interne — le bit renvoyé est
+				// EC_MIN_PROB inclus) pour garantir la cohérence interne : le bit renvoyé est
 				// l'indice de symbole (0 = valeur haute, 1 = valeur basse), MSB d'abord.
 				/**
 				 * @fn ReadBit
@@ -395,9 +398,9 @@ namespace nkentseu {
 				}
 
 				// NS(n) équiprobable dans le domaine symbole (decode_unsigned_subexp helpers
-				// utilisent ReadLiteral — voir NkAv1Decoder.cpp).
+				// utilisent ReadLiteral : voir NkAv1Decoder.cpp).
 
-				// Adaptation de CDF (§8.3.2 "Symbol decoding process" — update_cdf).
+				// Adaptation de CDF (§8.3.2 "Symbol decoding process" : update_cdf).
 				// BUG CORRIGE (audit 2026-07-28) : la version précédente inversait le sens
 				// de l'adaptation (if (i<symbol) incrémentait au lieu de décrémenter, et
 				// vice versa). Transcrit ICI mot-à-mot depuis la spec :

@@ -10,7 +10,7 @@
  */
 
 			// =================================================================
-			// BRIQUE 3 — contenu de trame clé (partitions, modes, tokens).
+			// BRIQUE 3 : contenu de trame clé (partitions, modes, tokens).
 			// =================================================================
 
 			int32 IMin(int32 a, int32 b) {
@@ -23,8 +23,8 @@
 
 			// Une cellule de la grille MODE_INFO (par unité mi 8x8). Les blocs plus
 			// grands COPIENT leur cellule sur toute leur emprise (équivalent de la
-			// propagation de pointeurs de libvpx) — les voisins la consultent.
-			// MV entier (1/8 pel) — pas de int_mv 32 bits packé, deux int16 explicites.
+			// propagation de pointeurs de libvpx) : les voisins la consultent.
+			// MV entier (1/8 pel) : pas de int_mv 32 bits packé, deux int16 explicites.
 			struct NkSimpleMv {
 					int16 row = 0, col = 0;
 
@@ -68,9 +68,9 @@
 					int32 miCols = 0, miRows = 0;
 					int32 sbCols = 0;			  // superblocs (alignement des contextes above)
 					NkMiCell *mi = nullptr;		  // grille miRows × miCols
-					uint8 *aboveSegCtx = nullptr; // par colonne mi (alignée sb) — contexte de PARTITION
-					uint8 leftSegCtx[8] = {0};	  // par rangée mi dans le SB — contexte de PARTITION
-					// Carte de SEGMENTATION (segment_id par unité mi, miRows*miCols) — sans
+					uint8 *aboveSegCtx = nullptr; // par colonne mi (alignée sb) : contexte de PARTITION
+					uint8 leftSegCtx[8] = {0};	  // par rangée mi dans le SB : contexte de PARTITION
+					// Carte de SEGMENTATION (segment_id par unité mi, miRows*miCols) : sans
 					// rapport avec aboveSegCtx/leftSegCtx ci-dessus (contexte de partition).
 					uint8 *currentSegMap = nullptr; // écrite pendant CETTE trame (set_segment_id)
 					const uint8 *lastSegMap =
@@ -80,7 +80,7 @@
 					// Tile courante.
 					int32 tileMiColStart = 0, tileMiColEnd = 0;
 					int32 txMode = 0; // du header compressé (TX_MODE_SELECT = 4)
-					// Reconstruction (brique 4) — nullptr = parse seul (brique 3).
+					// Reconstruction (brique 4) : nullptr = parse seul (brique 3).
 					uint8 *planes[3] = {nullptr, nullptr, nullptr};
 					int32 planeStride[3] = {0, 0, 0};
 					int32 planeW[3] = {0, 0, 0}, planeH[3] = {0, 0, 0};
@@ -352,8 +352,8 @@
 
 			// Blocs de transformée d'un bloc de prédiction : prédiction intra (si
 			// reconstruction active) + tokens + transformée inverse ajoutée.
-			// `skip` : pas de résidus — prédiction seule. `isInter` : le bloc est déjà
-			// prédit par compensation de mouvement (appelant) — ne pas appeler
+			// `skip` : pas de résidus, prédiction seule. `isInter` : le bloc est déjà
+			// prédit par compensation de mouvement (appelant) : ne pas appeler
 			// PredictIntra ; tx_type toujours DCT_DCT ; coefProbs[ref=1].
 			void DecodeBlockTokens(NkVp8BoolDecoder &bd, NkFrameParseState &st, bool skip, bool isInter = false) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
@@ -447,7 +447,7 @@
 				}
 			}
 
-			// Déclarations anticipées (définies plus bas, brique 6 modes/MV) — utilisées
+			// Déclarations anticipées (définies plus bas, brique 6 modes/MV) : utilisées
 			// par ReadInterFrameModeInfo/PredictInterRegion définis avant dans le fichier.
 			int32 ClampI(int32 v, int32 lo, int32 hi);
 			int32 ReadIsInterBlock(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 segId);
@@ -457,7 +457,7 @@
 			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, NkMiCell &mi, int32 miRow, int32 miCol,
 									 int32 xMis, int32 yMis);
 
-			// read_intra_block_mode_info (non-kf) : modes intra dans une trame INTER —
+			// read_intra_block_mode_info (non-kf) : modes intra dans une trame INTER
 			// contexte size_group_lookup (pas d'arbre à voisins comme en kf).
 			void ReadIntraBlockModeInfoNonKf(NkVp8BoolDecoder &bd, NkFrameParseState &st) {
 				NkMiCell &mi = st.cur;
@@ -511,7 +511,7 @@
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				NkMiCell &mi = st.cur;
 				// Segment id : prédiction temporelle depuis la carte de la trame précédente
-				// (read_inter_segment_id — voir ReadInterSegmentId).
+				// (read_inter_segment_id : voir ReadInterSegmentId).
 				mi.segId = (uint8)ReadInterSegmentId(bd, st, mi, miRow, miCol, xMis, yMis);
 				// Skip.
 				const bool segSkip = hdr.segEnabled && hdr.segFeatureEnabled[mi.segId][3];

@@ -36,7 +36,7 @@ namespace nkentseu {
 		void NkRender3D::UploadUBOs(NkICommandBuffer *cmd) {
 			(void)cmd;
 
-			// Camera UBO — layout std140 qui matche EXACTEMENT le shader PBR (binding=0).
+			// Camera UBO : layout std140 qui matche EXACTEMENT le shader PBR (binding=0).
 			// NB : NkCameraUBO (NkRendererTypes.h) a une layout differente (avec invView/
 			// invProj separes) ; on ne peut pas l'utiliser directement.
 			struct PBRCamUBO {
@@ -128,7 +128,7 @@ namespace nkentseu {
 					NkVec4f skyStars2;
 					// HOSEK-WILKIE, cuit cote CPU : 9 coefficients A..I (xyz = RGB)
 					// puis la radiance. Les 65 Ko de tables ne quittent JAMAIS le
-					// CPU — seuls ces dix vec4 descendent.
+					// CPU : seuls ces dix vec4 descendent.
 					// coef[0].w = normalisation d'exposition, radiance.w = fondu
 					// crepusculaire (le modele n'est pas defini sous l'horizon).
 					NkVec4f skyHosekCoef[9];
@@ -188,7 +188,7 @@ namespace nkentseu {
 			cb.viewProj = mCtx.camera.GetViewProj();
 
 			// Correction clip-space Z : la projection NkCamera produit un NDC Z dans
-			// [-1, 1] (convention OpenGL). Vulkan ET DirectX 11/12 attendent [0, 1] —
+			// [-1, 1] (convention OpenGL). Vulkan ET DirectX 11/12 attendent [0, 1]
 			// sans correction, la moitie pres de la camera est silencieusement clippee
 			// (Z<0) -> ecran noir (DX12) ou geometrie partiellement clippee + reflets
 			// fantomes (DX11, car la proj de REFLEXION corrige deja DX, pas la principale).
@@ -451,7 +451,7 @@ namespace nkentseu {
 				// Valeur volontairement ELOIGNEE des identifiants de modele : ils
 				// se numerotent 0, 1, 2... et continueront de grandir. Garder le
 				// cubemap a 2 aurait force a le renumeroter a chaque modele
-				// ajoute — et une renumerotation muette entre le C++ et un shader
+				// ajoute : et une renumerotation muette entre le C++ et un shader
 				// ne se signale pas, elle se constate a l'ecran, trop tard.
 				const float32 modelId = mSkyFromCubemap ? 9.f : (float32)(int32)SP.model;
 				cb.skyP0 = {modelId, SP.turbidity, SP.sunIntensity, SP.sunDisc ? 1.f : 0.f};
@@ -502,7 +502,7 @@ namespace nkentseu {
 						// Le facteur d'exposition n'est PAS regle a la main : on cuit
 						// une REFERENCE (soleil a 47 deg, meme turbidite, meme albedo)
 						// et on evalue sa luminance au zenith. L'echelle amene cette
-						// reference a 1,0 — comme Preetham et l'atmosphere — donc
+						// reference a 1,0 : comme Preetham et l'atmosphere, donc
 						// changer de modele ne fait pas sauter l'exposition, et le
 						// cycle du jour garde sa dynamique (la reference est FIXE, le
 						// ciel courant varie autour).
@@ -575,7 +575,7 @@ namespace nkentseu {
 				// vs VK) ; AVEC, le reflet correspond EXACTEMENT à VK (diff ~0.1). Le RT de
 				// réflexion est rendu par le pipeline 3D (VS HLSL Y-négaté → RT Y-down) ; la
 				// coord projetée du sol doit donc être re-flippée en Y pour adresser la bonne
-				// ligne. (Le retrait précédent — commit b0d81291 — était une mauvaise
+				// ligne. (Le retrait précédent : commit b0d81291, était une mauvaise
 				// correction du symptôme "reflet dans l'espace", en réalité dû au HDR/skybox
 				// inversé, depuis corrigé par yFlipNDC ; on rétablit donc ce flip Y.)
 				NkMat4f dxClip = NkMat4f::Identity();
@@ -619,13 +619,13 @@ namespace nkentseu {
 
 			// Lights UBO
 			// ── EXTENSION DU BLOC (2026-08-09), et POURQUOI cette forme ────────
-			// `extra` est ajoute EN QUEUE, apres count/_p — jamais avant : les
+			// `extra` est ajoute EN QUEUE, apres count/_p : jamais avant : les
 			// AUTRES shaders (Skin, Layered, CarPaint...) declarent l'ancien bloc
 			// et liront toujours `count` au meme decalage ; un bloc plus court
 			// ignore simplement les octets qui suivent. Cote pbr.frag, les trois
 			// remplisseurs sont des SCALAIRES (`_pad0.._pad2`), pas un tableau :
 			// en std140 un tableau d'int a un pas de 16 octets (48 au lieu de 12)
-			// et `extras` aurait ete lu 48 octets trop loin — le piege exact qui
+			// et `extras` aurait ete lu 48 octets trop loin : le piege exact qui
 			// a fait echouer (et reverter) la tentative precedente.
 			struct LightsBlock {
 					NkVec4f pos[32], color[32], dir[32], angles[32];
@@ -647,7 +647,7 @@ namespace nkentseu {
 				// Blender) : convertie ICI en intensite radiante selon la geometrie
 				// de l'emetteur, pour que « 1000 W » eclaire pareil dans les deux
 				// logiciels. Sans cette normalisation, la loi 1/d² etait juste mais
-				// inutilisable — une intensite reglee a l'oeil pour la loi heritee
+				// inutilisable : une intensite reglee a l'oeil pour la loi heritee
 				// (~8) ne represente presque aucune energie en 1/d² (mesure par
 				// capture : scene quasi noire).
 				//   ponctuelle : I = P / 4π   (toute la sphere)
@@ -676,7 +676,7 @@ namespace nkentseu {
 								(float32)castsShadow, (float32)l.cookieIdx};
 				// Enfin televersees : la loi d'attenuation choisie ET les dimensions
 				// de la surfacique (le panneau les exposait, le fichier les gardait,
-				// le GPU ne les voyait jamais — defaut n°3 du carnet).
+				// le GPU ne les voyait jamais : defaut n°3 du carnet).
 				// .w = TAILLE DE LA SOURCE pour le lobe speculaire (T31) : rayon
 				// angulaire (rad) pour la directionnelle, rayon (m) pour la
 				// ponctuelle et le projecteur ; 0 pour la surfacique, dont le

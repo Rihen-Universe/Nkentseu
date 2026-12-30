@@ -58,7 +58,7 @@ namespace nkentseu {
 			// renderer::NkShaderStage. Qualification explicite pour eviter l'ambiguite.
 			using RHIStage = ::nkentseu::NkShaderStage;
 			// Binding 8 pour l'UBO materiau : binding=4 collide avec texNormal
-			// (COMBINED_IMAGE_SAMPLER au binding=4) dans le tableau descriptor GL —
+			// (COMBINED_IMAGE_SAMPLER au binding=4) dans le tableau descriptor GL
 			// le second Add(4,SAMPLER) ecrasait le premier Add(4,UBO).
 			// Bindings libres : 0=Camera, 1=Object, 2=Lights, 3=Shadow UBO ;
 			//                   3=albedo, 4=normal, 5=ORM, 6=emissive texture.
@@ -84,7 +84,7 @@ namespace nkentseu {
 				// binding-la ne sert qu'a LayeredV1, mais il s'ajoute au set de
 				// TOUTES les instances, y compris les 16 autres gabarits qui n'ont
 				// rien demande. C'est le seul endroit du fichier ou un ajout local
-				// a une portee globale — d'ou le temoin de non-regression
+				// a une portee globale : d'ou le temoin de non-regression
 				// Demo4..Demo8 (scripts/matgraph_temoin_demos.sh) passe AVANT et
 				// APRES ce changement, avec cinq signatures identiques.
 				//
@@ -189,7 +189,7 @@ namespace nkentseu {
 		//   Resources/NKRenderer/Shaders/<shaderDir>/VK/<shaderdir>.vert.vk.glsl
 		//   Resources/NKRenderer/Shaders/<shaderDir>/VK/<shaderdir>.frag.vk.glsl
 		// Si le fichier est absent, le fallback embedded (source vide ici) laisse
-		// le shader invalide — c'est intentionnel : les templates sans shader sur
+		// le shader invalide : c'est intentionnel : les templates sans shader sur
 		// disque ne rendent pas de pipeline jusqu'a ce que le fichier soit cree.
 		void NkMaterialSystem::RegisterBuiltins() {
 			// Enregistrement PUR (sans compilation shader).
@@ -221,7 +221,7 @@ namespace nkentseu {
 			mTmplPBR = reg(NkMaterialType::NK_MaterialType_PBR_Metallic, "Default_PBR", "PBR");
 			mTmplToon = reg(NkMaterialType::NK_MaterialType_Toon, "Default_Toon", "Toon");
 			// Toon ENCRE et EMISSIF : leurs shaders existaient, le registre les
-			// oubliait — Create() retombait sur Toon/PBR (constate par Rihen).
+			// oubliait : Create() retombait sur Toon/PBR (constate par Rihen).
 			mTmplToonInk = reg(NkMaterialType::NK_MaterialType_Toon_Ink, "Default_ToonInk", "ToonInk");
 			mTmplEmissive = reg(NkMaterialType::NK_MaterialType_Emissive, "Default_Emissive", "Emissive");
 			mTmplUnlit = reg(NkMaterialType::NK_MaterialType_Unlit, "Default_Unlit", "Unlit");
@@ -233,7 +233,7 @@ namespace nkentseu {
 							NkRenderQueue::NK_RenderQueue_Alpha_Test);
 			mTmplAnime = reg(NkMaterialType::NK_MaterialType_Anime, "Default_Anime", "Anime");
 			// Famille REALISTE (11 aout) : leurs shaders existaient depuis
-			// toujours mais aucun gabarit ne les nommait — Create() retombait
+			// toujours mais aucun gabarit ne les nommait : Create() retombait
 			// sur PBR et les types etaient indiscernables. Chacun a desormais
 			// sa paire NkSL moderne (MaterialUBO set=2 binding=8).
 			// Le VERRE va dans la file TRANSPARENTE : une vitre opaque n'est
@@ -254,7 +254,7 @@ namespace nkentseu {
 			// le chemin GLSL→SPIRV→SPIRV-Cross→HLSL "Invalid SPIRV"). LoadOrCompileVF
 			// prefere automatiquement le .nksl s'il existe, fallback .vk.glsl sinon.
 			// L'instance Layered ecrit un NkLayeredParams (208B) dans son UBO
-			// au lieu du NkPBRParams (96B) standard — cf. BindInstance branch.
+			// au lieu du NkPBRParams (96B) standard : cf. BindInstance branch.
 			mTmplLayered = reg(NkMaterialType::NK_MaterialType_Layered, "Default_Layered", "Layered");
 			// M.1 v1 : 8 layers PBR simplifies (albedo+metallic+roughness) avec
 			// masks parametriques. Shader Resources/.../Shaders/LayeredV1/VK/.
@@ -688,7 +688,7 @@ namespace nkentseu {
 		}
 
 		// ── Bind ─────────────────────────────────────────────────────────────────
-		// Upload des descriptors/UBO d'une instance SI dirty — extrait de
+		// Upload des descriptors/UBO d'une instance SI dirty : extrait de
 		// BindInstance pour les chemins qui bindent le set SANS le pipeline
 		// materiau (ex. passe G-buffer du DEFERRED : un seul pipeline pour tous
 		// les materiaux, mais chaque set d'instance doit etre a jour, sinon les
@@ -1013,7 +1013,7 @@ namespace nkentseu {
 			pd.shader = sh;
 
 			// Rasterizer
-			// D.1 : NoCull par defaut — meme raison que PBR pipeline (NkRender3D::EnsurePBRPipeline) :
+			// D.1 : NoCull par defaut, meme raison que PBR pipeline (NkRender3D::EnsurePBRPipeline) :
 			// les meshes primitifs (icosphere, etc.) n'ont pas de winding CCW garanti.
 			pd.rasterizer = NkRasterizerDesc::NoCull();
 			if (t.desc.cullMode == NkCullMode::NK_CullMode_Back)
@@ -1062,12 +1062,12 @@ namespace nkentseu {
 			// NoCull par defaut laissait l'ORDRE DU BUFFER D'INDICES decider
 			// quelle paroi gagne : selon l'angle, le meme cube de verre
 			// montrait tantot son interieur (volume correct), tantot un simple
-			// quadrilatere PLAT — deux images pour un seul reglage (captures de
+			// quadrilatere PLAT : deux images pour un seul reglage (captures de
 			// Rihen, 12 aout 10h49). Ne garder que les faces AVANT donne un
 			// resultat STABLE quel que soit le point de vue ; c'est aussi ce
 			// que fait EEVEE, dont le mode fondu elimine les faces arriere par
 			// defaut. Le volume interne reviendra avec la double passe
-			// arriere/avant, comme PBR_Blend — mais elle demande DEUX pipelines
+			// arriere/avant, comme PBR_Blend : mais elle demande DEUX pipelines
 			// par gabarit, chantier a part.
 			if (queueTrans)
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_Back;
@@ -1103,7 +1103,7 @@ namespace nkentseu {
 
 			// LA PROFONDEUR RESTE ECRITE, meme en file transparente. Couper
 			// l'ecriture semblait juste (ne pas masquer ce qui est derriere)
-			// mais ce pipeline sert AUSSI aux objets opaques de la famille —
+			// mais ce pipeline sert AUSSI aux objets opaques de la famille
 			// un verre a opacite 1 ne s'inscrivait alors pas dans le tampon, et
 			// les axes du plan se voyaient AU TRAVERS (Rihen, 12 aout). Un
 			// pipeline est un etat FIGE : il ne peut pas decider au cas par cas.
@@ -1111,9 +1111,9 @@ namespace nkentseu {
 			// deja en profondeur LECTURE SEULE.
 
 			// Descriptor set layouts (doivent matcher NkRender3D) :
-			//   set 0 = global (camera, lights, shadow, IBL) — fourni par SetSharedContext
-			//   set 1 = per-object (model matrix, bones)    — fourni par SetSharedContext
-			//   set 2 = per-instance (PBR UBO + textures)   — propre a NkMaterialSystem
+			//   set 0 = global (camera, lights, shadow, IBL) : fourni par SetSharedContext
+			//   set 1 = per-object (model matrix, bones) : fourni par SetSharedContext
+			//   set 2 = per-instance (PBR UBO + textures) : propre a NkMaterialSystem
 			if (mSharedGlobalLayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mSharedGlobalLayout);
 			if (mSharedObjectLayout.IsValid())
@@ -1121,7 +1121,7 @@ namespace nkentseu {
 			if (mInstDescLayout.IsValid())
 				pd.descriptorSetLayouts.PushBack(mInstDescLayout);
 
-			// Vertex layout NkVertex3D — identical au layout de NkRender3D.
+			// Vertex layout NkVertex3D : identical au layout de NkRender3D.
 			// Reconstruit ici car stocker un NkVertexLayout (qui contient un NkVector)
 			// comme membre crashe lors de l'operator= (allocateur null au moment de
 			// SetSharedContext). La structure NkVertex3D est {pos12,normal12,tangent12,
@@ -1176,7 +1176,7 @@ namespace nkentseu {
 			mPBR.metallic = v;
 			mToon.metallic = v; // teinte spec Toon/Anime : 0=blanc, 1=albedo
 			MarkPBRChanged(NK_PBROverrideBit_Metallic);
-			// Pas de bit Toon dédié pour metallic (partage de la valeur — accept
+			// Pas de bit Toon dédié pour metallic (partage de la valeur : accept
 			// que le metallic Toon suit le PBR via le meme setter, override
 			// groupe sur le bit PBR_METALLIC seul).
 			return this;
@@ -1204,7 +1204,7 @@ namespace nkentseu {
 
 		// Anisotropie et sheen : les CHAMPS et les drapeaux existaient depuis le
 		// debut, seuls les setters manquaient (exposition du panneau materiau
-		// complet, 11 aout — demande de Rihen : « tout ce qui est public »).
+		// complet, 11 aout : demande de Rihen : « tout ce qui est public »).
 		NkMaterialInstance *NkMaterialInstance::SetAnisotropy(float32 v) {
 			mPBR.anisotropy = v;
 			MarkPBRChanged(NK_PBROverrideBit_Anisotropy);
@@ -1385,7 +1385,7 @@ namespace nkentseu {
 		NkMaterialInstance *NkMaterialInstance::SetLayeredV1(const NkLayeredV1Params &l) {
 			mLayeredV1 = l;
 			mDirty = true;
-			// Pas de propagation M.4 fine sur LayeredV1 v0 — copie en bloc.
+			// Pas de propagation M.4 fine sur LayeredV1 v0 : copie en bloc.
 			return this;
 		}
 

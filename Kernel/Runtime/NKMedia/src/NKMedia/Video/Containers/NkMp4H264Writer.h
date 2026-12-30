@@ -152,7 +152,7 @@ namespace nkentseu {
 				struct AudioTrk {
 						int32 rate = 0, channels = 0;
 						uint16 lang = 0x55C4;  // code compact mdhd (best-effort ISO-639-2)
-						char langStr[24] = {}; // tag BCP-47 complet (elng) — sans restriction
+						char langStr[24] = {}; // tag BCP-47 complet (elng) : sans restriction
 						NkVector<uint8> pcm;
 						uint32 offset = 0, frames = 0; // remplis à Close()
 				};
@@ -176,8 +176,8 @@ namespace nkentseu {
 				int32 mWidth = 0, mHeight = 0, mFpsNum = 30, mFpsDen = 1;
 				nk_int64 mMdatSizePos = 0;
 				nk_int64 mMdatStart = 0;
-				NkVector<AudioTrk> mAudio; // pistes audio (langues) — nombre illimité
-				NkVector<SubTrk> mSubs;	   // pistes sous-titres (langues) — nombre illimité
+				NkVector<AudioTrk> mAudio; // pistes audio (langues) : nombre illimité
+				NkVector<SubTrk> mSubs;	   // pistes sous-titres (langues) : nombre illimité
 		};
 
 	} // namespace media

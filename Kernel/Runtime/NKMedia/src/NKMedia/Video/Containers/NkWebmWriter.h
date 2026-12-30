@@ -46,19 +46,19 @@ namespace nkentseu {
 		 * @note audioCodecPrivate n'est lu que pendant Open : il peut être libéré ensuite.
 		 */
 		struct NkWebmConfig {
-				// --- Vidéo (obligatoire) ---
+				/// @brief --- Vidéo (obligatoire) ---
 				NkWebmVideoCodec videoCodec = NkWebmVideoCodec::NK_WebmVideoCodec_VP9;
-				int32 width = 0;
-				int32 height = 0;
+				int32 width = 0; ///< Largeur en pixels.
+				int32 height = 0; ///< Hauteur en pixels.
 
-				// --- Audio Opus (optionnel) ---
+				/// @brief --- Audio Opus (optionnel) ---
 				NkWebmAudioCodec audioCodec = NkWebmAudioCodec::NK_WebmAudioCodec_None;
-				int32 audioSampleRate = 48000;
-				int32 audioChannels = 2;
-				// CodecPrivate = en-tête « OpusHead » (magic "OpusHead" + version +
-				// canaux + pre-skip + samplerate + gain + mapping). Requis si Opus.
+				int32 audioSampleRate = 48000; ///< Fréquence d'échantillonnage du son.
+				int32 audioChannels = 2; ///< Nombre de canaux du son.
+				/// @brief CodecPrivate = en-tête « OpusHead » (magic "OpusHead" + version +
+				/// canaux + pre-skip + samplerate + gain + mapping). Requis si Opus.
 				const uint8 *audioCodecPrivate = nullptr;
-				usize audioCodecPrivateSize = 0;
+				usize audioCodecPrivateSize = 0; ///< Taille des données d'initialisation du codec audio.
 		};
 
 		/**

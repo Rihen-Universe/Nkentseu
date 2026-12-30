@@ -80,7 +80,7 @@ namespace nkentseu {
 				// -> on le memorise dans une entry orpheline. Plus simple :
 				//    chaque entry a son propre sampler (ownsSampler flag).
 				// Pour cette branche fallback, on owne le sampler via les 4 entries.
-				// NB: Release detruira le sampler 4 fois — race possible.
+				// NB: Release detruira le sampler 4 fois : race possible.
 				// Solution : marquer ownsSampler=true sur la premiere seulement.
 				if (auto *eW = mTextures.Find(mWhite.id))
 					eW->ownsSampler = true;
@@ -426,7 +426,7 @@ namespace nkentseu {
 
 			// 🔴 CE QUE LE DORSAL ACCEPTE, DEMANDE AU DORSAL.
 			// `NkDeviceCaps::textureCompressionBC` existe depuis toujours et
-			// personne ne le lisait — c'etait l'une des trois capacites annoncees
+			// personne ne le lisait : c'etait l'une des trois capacites annoncees
 			// que ce lot reprochait au depot. Sans cette lecture, le moteur cuit
 			// en BC1 pour un dorsal qui refuse les blocs (le logiciel), obtient un
 			// handle nul, retombe sur le codec, et RECOMMENCE au lancement
@@ -504,7 +504,7 @@ namespace nkentseu {
 			}
 			NkTextureCache::AddUploadMs(chronoUpload.Elapsed().ToMilliseconds());
 			// Le manque se paie UNE fois : on cuit MAINTENANT, depuis les pixels
-			// deja decodes — jamais un second decodage — puis on libere.
+			// deja decodes : jamais un second decodage, puis on libere.
 			if (out.IsValid() && fingerprint != 0u && !bakedPath.Empty())
 				BakeIntoCache(path, bakedPath, img, bakeSettings);
 
@@ -669,7 +669,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Actif deja cuit — televersement sans decodage
+		// Actif deja cuit : televersement sans decodage
 		// =====================================================================
 		NkGPUFormat NkTextureLibrary::GpuFormatFromCode(uint32 code) {
 			switch (code) {

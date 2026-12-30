@@ -80,10 +80,10 @@ namespace nkentseu {
 		}
 
 		NkMat4f NkRenderTarget::ObliqueProjection(NkMat4f proj, const NkMat4f &view, NkVec4f worldPlane) {
-			// Algorithme : Eric Lengyel — "Oblique View Frustum Depth Projection and Clipping"
+			// Algorithme : Eric Lengyel, "Oblique View Frustum Depth Projection and Clipping"
 			// GPU Gems, 2005.
 			//
-			// Convention NkMat4f : COLUMN-MAJOR — mat[col][row].
+			// Convention NkMat4f : COLUMN-MAJOR, mat[col][row].
 			// mat[0..2][0..2] = rotation, mat[3][0..2] = translation.
 			//
 			// 1. Transformer le plan monde → espace œil (eye space).
@@ -124,7 +124,7 @@ namespace nkentseu {
 			// 3. Calcule scale = 2 / (c · q)
 			float c_dot_q = cx * qx + cy * qy + cz * qz + cw * qw;
 			if (fabsf(c_dot_q) < 1e-7f)
-				return proj; // plan parallèle au near — pas d'oblique
+				return proj; // plan parallèle au near : pas d'oblique
 
 			float scale = 2.f / c_dot_q;
 

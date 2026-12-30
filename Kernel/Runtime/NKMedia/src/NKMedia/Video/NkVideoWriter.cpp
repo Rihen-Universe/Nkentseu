@@ -58,7 +58,7 @@ namespace nkentseu {
 			mCfg = cfg;
 
 			const bool wantAudio = (cfg.audioSampleRate > 0 && cfg.audioChannels > 0);
-			// L'audio n'a de sens que muxé dans un conteneur (AVI/MOV) — pas en flux élémentaire.
+			// L'audio n'a de sens que muxé dans un conteneur (AVI/MOV) : pas en flux élémentaire.
 			if (wantAudio && (cfg.codec == NkVideoCodec::NK_VideoCodec_MPEG1 ||
 							  cfg.container == NkVideoContainer::NK_VideoContainer_Elementary))
 				return false;

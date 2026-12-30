@@ -30,14 +30,14 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkTop {
-				NkSilkDecoder dec;	   // canal mid (ou mono) — état persistant (inter-paquets)
-				NkSilkDecoder decSide; // canal side (stéréo seulement)
-				// État stéréo (stereo_dec_state de libopus).
+				NkSilkDecoder dec;	   ///< canal mid (ou mono) : état persistant (inter-paquets)
+				NkSilkDecoder decSide; ///< canal side (stéréo seulement)
+				/// @brief État stéréo (stereo_dec_state de libopus).
 				int32 predPrevQ13[2] = {0, 0};
-				int16 sMid[2] = {0, 0};
-				int16 sSide[2] = {0, 0};
-				int32 prevDecodeOnlyMiddle = 0;
-				int32 stereo = 0;
+				int16 sMid[2] = {0, 0}; ///< Deux derniers échantillons de la voie milieu, pour la séparation stéréo.
+				int16 sSide[2] = {0, 0}; ///< Deux derniers échantillons de la voie côté.
+				int32 prevDecodeOnlyMiddle = 0; ///< Vrai si la trame précédente n'avait que la voie milieu.
+				int32 stereo = 0; ///< Vrai si le flux précédent était stéréo.
 
 				/**
 				 * @fn Init
@@ -63,7 +63,7 @@ namespace nkentseu {
 				// MONO : out = trames concaténées (frame_length échantillons chacune) ;
 				// renvoie le nombre d'échantillons écrits.
 				// STÉRÉO : out = par trame, (frame_length+2) échantillons GAUCHE puis
-				// (frame_length+2) DROITE — les 2 premiers de chaque bloc sont le tampon
+				// (frame_length+2) DROITE : les 2 premiers de chaque bloc sont le tampon
 				// inter-trames (convention libopus : le resampler amont lit &x[1]) ;
 				// renvoie le nombre total d'int16 écrits.
 				// ⚠️ Suppose un flux SANS FEC (LBRR = 0).

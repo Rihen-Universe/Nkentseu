@@ -1,7 +1,7 @@
 /**
  * @file NkShadowSystem.cpp
  * @brief NKRenderer v5.0
- * @details Etat actuel : D.3b minimal — 1 cascade directional shadow map.
+ * @details Etat actuel : D.3b minimal, 1 cascade directional shadow map.
  *          - Atlas : NK_GPUFormat_D32_Float 1024x1024.
  *          - RenderShadowPasses calcule une lightVP orthographique fittee a une
  *            bounding sphere fixe de la scene (rayon 8 unites autour de l'origine,
@@ -146,7 +146,7 @@ namespace nkentseu {
 			}
 			b.cascadeCount = (int32)mActiveCascades;
 			// Bias en depth-NDC space (apres mapping [0,1]). Modifiable a runtime
-			// via GetConfig().shadowBias. Default 0.005 — adapter selon le
+			// via GetConfig().shadowBias. Default 0.005 : adapter selon le
 			// ratio (atlas resolution) / (sceneRadius) pour eviter shadow acne /
 			// peter-panning.
 			b.shadowBias = mCfg.shadowBias;
@@ -257,7 +257,7 @@ namespace nkentseu {
 
 			// 3. Pour chaque cascade : sphere-fit du sub-frustum en world-space.
 			//    Mode N=1 : fallback sur sceneRadius fixe centre origine (D.3b
-			//    legacy) — evite un sphere fit sur TOUT le frustum camera qui
+			//    legacy) : evite un sphere fit sur TOUT le frustum camera qui
 			//    donne un radius enorme et une precision depth catastrophique.
 			NkVec3f lightDir = sun->direction.Normalized();
 			NkVec3f up = (lightDir.y * lightDir.y > 0.9025f) ? NkVec3f{1, 0, 0} : NkVec3f{0, 1, 0};

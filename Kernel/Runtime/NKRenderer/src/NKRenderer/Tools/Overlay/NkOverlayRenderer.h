@@ -33,8 +33,8 @@ namespace nkentseu {
 				void EndOverlay();
 				void FlushPending(NkICommandBuffer *cmd);
 
-				// Notification de resize : Overlay ne possede pas de RT propre,
-				// on cache juste la taille pour les futurs BeginOverlay() sans args.
+				/// @brief Notification de resize : Overlay ne possede pas de RT propre,
+				/// on cache juste la taille pour les futurs BeginOverlay() sans args.
 				void OnResize(uint32 w, uint32 h) {
 					mW = w;
 					mH = h;

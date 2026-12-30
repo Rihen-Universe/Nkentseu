@@ -125,7 +125,7 @@ namespace nkentseu {
 
 			// setup_loopfilter (§6.2.8). ⚠ lfRefDeltas/lfModeDeltas PERSISTENT entre trames
 			// (comme les features de segmentation) : chaque entrée n'est réécrite QUE si son
-			// propre bit de mise à jour est à 1 (imbriqué sous le bit `delta_update`) — sinon
+			// propre bit de mise à jour est à 1 (imbriqué sous le bit `delta_update`) : sinon
 			// elle doit garder la valeur de la DERNIÈRE trame qui l'a signalée, PAS revenir au
 			// défaut struct. `lfRefDeltaUpdated`/`lfModeDeltaUpdated` trace QUELLES entrées
 			// viennent d'être (re)lues cette trame ; DecodeKeyFrame/DecodeInterFrame
@@ -386,7 +386,7 @@ namespace nkentseu {
 						out.refFrameSignBias[i] = rb.Bit() != 0;
 					}
 					// frame_size_with_refs : flag par référence (taille héritée), sinon
-					// taille explicite. La taille héritée = celle du slot référencé —
+					// taille explicite. La taille héritée = celle du slot référencé
 					// fournie par l'appelant (`refW/refH`) ; sans elle, sentinelle
 					// négative (tile_info/headerSize non fiables).
 					bool found = false;
@@ -432,7 +432,7 @@ namespace nkentseu {
 			ReadQuantization(rb, out);
 			ReadSegmentation(rb, out);
 			// tile_info dépend de la largeur : indisponible pour une taille héritée
-			// d'une référence (sentinelle) — le harnais s'arrête proprement avant.
+			// d'une référence (sentinelle) : le harnais s'arrête proprement avant.
 			if (out.width > 0)
 				ReadTileInfo(rb, out);
 
@@ -507,7 +507,7 @@ namespace nkentseu {
 				return false;
 			NkVp8BoolDecoder bd(data, size);
 			// ⚠ VP9 (vpx_reader_init) : UN BIT MARQUEUR est lu à l'init et doit valoir 0
-			// — c'est LA différence d'amorçage avec le bool decoder VP8 (aucun marqueur).
+			// c'est LA différence d'amorçage avec le bool decoder VP8 (aucun marqueur).
 			if (bd.GetFlag() != 0)
 				return false;
 
@@ -534,7 +534,7 @@ namespace nkentseu {
 			}
 
 			// coef probs (§6.3.2) : pour chaque taille de transformée ≤ max(txMode), un
-			// flag de mise à jour puis les deltas ([plane][ref][bande][ctx][3 nœuds] —
+			// flag de mise à jour puis les deltas ([plane][ref][bande][ctx][3 nœuds]
 			// la bande 0 n'a que 3 contextes).
 			static const int32 kTxModeToBiggestTxSize[5] = {0, 1, 2, 3, 3};
 			const int32 maxTxSize = kTxModeToBiggestTxSize[txMode];
@@ -629,11 +629,11 @@ namespace nkentseu {
 
 		namespace {
 			// =============================================================
-			// ADAPTATION BACKWARD DES PROBABILITÉS (§8.4) — vp9_adapt_coef_probs /
+			// ADAPTATION BACKWARD DES PROBABILITÉS (§8.4) : vp9_adapt_coef_probs /
 			// vp9_adapt_mode_probs / vp9_adapt_mv_probs + vp9_setup_past_independence.
 			// Sans ceci, chaque trame INTER repart des probabilités PAR DÉFAUT au lieu
 			// d'hériter de celles adaptées sur la trame précédente (persistées dans
-			// NkVp9EntropyState::frameContexts[frame_context_idx]) — bug diagnostiqué
+			// NkVp9EntropyState::frameContexts[frame_context_idx]) : bug diagnostiqué
 			// par trace croisée avec vpxdec instrumenté (désync bitstream dès la 1re
 			// trame inter, sur un token de coefficient dont la proba n'était PAS
 			// re-mise à jour par l'en-tête de CETTE trame).
@@ -829,7 +829,7 @@ namespace nkentseu {
 				}
 			}
 
-			// vp9_setup_past_independence (partie contexte d'entropie seulement — les
+			// vp9_setup_past_independence (partie contexte d'entropie seulement : les
 			// deltas de loop filter/segmentation sont déjà relus intégralement depuis
 			// l'en-tête à chaque trame, cf. ReadLoopFilter/ReadSegmentation). Appelé
 			// SEULEMENT si intra-only || error-resilient (sinon reset_frame_context
@@ -846,7 +846,7 @@ namespace nkentseu {
 				}
 				// La carte de segmentation (last_frame_seg_map/current_frame_seg_map côté
 				// libvpx) est remise à zéro INCONDITIONNELLEMENT dès que cette fonction
-				// s'exécute (intra-only || error-resilient) — PAS soumise à resetFrameContext,
+				// s'exécute (intra-only || error-resilient) : PAS soumise à resetFrameContext,
 				// contrairement aux frame_contexts ci-dessus. Un vecteur vide = « indisponible »
 				// pour DecGetSegmentId/CopySegmentId (fallback 0), équivalent au memset(0).
 				if (intraOnly || hdr.errorResilient) {
@@ -868,7 +868,7 @@ namespace nkentseu {
 			}
 
 			// setup_segmentation ne réécrit segAbsDelta/segFeatureEnabled/segFeatureData QUE
-			// si segUpdateData est vrai — sinon ces champs restent aux valeurs par défaut du
+			// si segUpdateData est vrai : sinon ces champs restent aux valeurs par défaut du
 			// struct fraîchement construit (0/faux), alors qu'ils doivent PERSISTER depuis la
 			// dernière trame qui les a signalés (comme lfRefDeltas mais pour les features de
 			// segment). À appeler après ParseUncompressedHeader + SetupPastIndependence, avant
@@ -893,7 +893,7 @@ namespace nkentseu {
 				}
 			}
 
-			// Symétrique de SyncSegmentFeatures pour les deltas de loop filter — granularité
+			// Symétrique de SyncSegmentFeatures pour les deltas de loop filter : granularité
 			// PAR ENTRÉE (contrairement à segUpdateData qui est global) : chaque delta lu
 			// cette trame (lfXxxDeltaUpdated[i]) écrase l'état persistant ; chaque delta NON
 			// lu restaure depuis l'état persistant (au lieu de rester au défaut struct).
@@ -937,7 +937,7 @@ namespace nkentseu {
 				if (img != nullptr) {
 					// Buffers de sortie I420 + tables de déquantification par segment.
 					// ⚠ MARGE de 64 px à droite et en bas : les blocs PARTIELS des bords
-					// écrivent leur emprise COMPLÈTE (prédiction pleine taille, normatif —
+					// écrivent leur emprise COMPLÈTE (prédiction pleine taille, normatif
 					// libvpx alloue pareil des bordures) ; sans marge, un bloc du bord
 					// droit déborde du stride et écrase la bande gauche de la rangée
 					// suivante. La marge n'est jamais LUE (les chemins de bord répliquent
@@ -1256,7 +1256,7 @@ namespace nkentseu {
 						// Sur trame INTER, contrairement à une trame clé, l'encodeur peut
 						// laisser un reliquat d'octets NON consommés en fin de tile (le
 						// range coder n'a pas besoin de lire les derniers bits de bourrage
-						// une fois tous les symboles décodés sans ambiguïté) — libvpx ne
+						// une fois tous les symboles décodés sans ambiguïté) : libvpx ne
 						// valide d'ailleurs JAMAIS une consommation exacte par tile
 						// (seul vpx_reader_has_error, équivalent à notre overreadBytes,
 						// détecte une vraie corruption). Un sous-remplissage n'est donc
@@ -1352,7 +1352,7 @@ namespace nkentseu {
 				// vp9_adapt_coef_probs s'applique MÊME sur les trames intra-only ; PAS
 				// mode/mv (frame_is_intra_only == true ici, toujours). `preFc` = valeur
 				// PERSISTÉE du slot (celle d'AVANT cette trame, inchangée par `fc` qui
-				// est une copie locale) — la formule de merge ignore les mises à jour
+				// est une copie locale) : la formule de merge ignore les mises à jour
 				// forward de l'en-tête de CETTE trame (mêmes principes que libvpx).
 				const NkVp9FrameContext preFc = entropy.frameContexts[hdr.frameContextIdx];
 				AdaptCoefProbs(fc, preFc, counts, /*intraOnly=*/true, entropy.lastFrameWasKey);
@@ -1415,7 +1415,7 @@ namespace nkentseu {
 											bool applyLoopFilter, bool usePrevFrameMvs, const NkVp9MvRef *prevMvs,
 											NkVector<NkVp9MvRef> *outMvGrid) {
 			// Dimensions héritées d'une réf (frame_size_with_refs) : on suppose que les 3
-			// références partagent la même résolution (cas courant — un flux qui change
+			// références partagent la même résolution (cas courant : un flux qui change
 			// de résolution par référence est une fonctionnalité avancée non gérée) et
 			// on fournit celle de LAST (refImages[0]) comme candidate d'héritage.
 			const int32 guessW = refImages[0] ? refImages[0]->width : 0;
@@ -1432,7 +1432,7 @@ namespace nkentseu {
 				return false;
 
 			// vp9_setup_past_independence : une trame INTER normale (ni intra-only, ni
-			// error-resilient) ne déclenche AUCUN reset — le slot garde son adaptation.
+			// error-resilient) ne déclenche AUCUN reset : le slot garde son adaptation.
 			SetupPastIndependence(entropy, hdr);
 			SyncSegmentFeatures(hdr, entropy);
 			SyncLoopFilterDeltas(hdr, entropy);
@@ -1491,7 +1491,7 @@ namespace nkentseu {
 				entropy.lastFrameSegMap = outSegMap;
 
 			if (ok && !hdr.errorResilient && !hdr.frameParallelDecoding) {
-				// `preFc` = valeur PERSISTÉE du slot (avant cette trame) — `fc` local
+				// `preFc` = valeur PERSISTÉE du slot (avant cette trame) : `fc` local
 				// reste une copie mutée par les updates forward de l'en-tête, jamais
 				// écrite dans `entropy` avant cette adaptation (mêmes principes que
 				// libvpx : la formule de merge ignore les updates forward de CETTE trame).

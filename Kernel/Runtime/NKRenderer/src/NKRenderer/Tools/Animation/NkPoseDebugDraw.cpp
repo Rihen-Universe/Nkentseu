@@ -47,7 +47,7 @@ namespace nkentseu {
 			const NkVec4f yellow{1.0f, 0.85f, 0.15f, 1.0f};
 			const NkVec4f white{0.9f, 0.9f, 0.9f, 1.0f};
 			// ⚠ TROIS états, pas deux. « Aucun appui » ne veut pas dire « équilibré » :
-			// ça veut dire INDÉTERMINÉ — le polygone de support est vide, l'évaluation
+			// ça veut dire INDÉTERMINÉ : le polygone de support est vide, l'évaluation
 			// n'a pas eu lieu. L'ancien code (`haveBal && !bal.balanced ? red : green`)
 			// colorait ce cas en VERT : un verdict qui n'en est pas un, et qui
 			// ressemble à une réponse. Neutre (blanc) quand il n'y a rien à évaluer ;

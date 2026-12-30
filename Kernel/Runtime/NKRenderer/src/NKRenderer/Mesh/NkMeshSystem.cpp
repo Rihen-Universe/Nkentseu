@@ -545,7 +545,7 @@ namespace nkentseu {
 			}
 
 			// ── CAPSULE = CYLINDRE + 2 demi-sphères ───────────────────────────────
-			// (simplifié — utilise un cylindre pour l'instant)
+			// (simplifié : utilise un cylindre pour l'instant)
 			// Primitives FERMEES : le cylindre etait un tube sans chapeaux, le
 			// cone n'avait pas de base (constate dans le modeleur), la capsule
 			// devient une vraie capsule.

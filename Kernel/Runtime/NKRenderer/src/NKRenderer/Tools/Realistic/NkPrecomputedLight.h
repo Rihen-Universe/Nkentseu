@@ -57,17 +57,21 @@
 namespace nkentseu {
 	namespace renderer {
 
+		/// @brief Qualité brouillon.
 		constexpr int32 kNkLpBrouillon = 0;
+		/// @brief Qualité normale.
 		constexpr int32 kNkLpNormal = 1;
+		/// @brief Qualité maximale.
 		constexpr int32 kNkLpTop = 2;
 
-		/// LE BLOC « LUMIERE PRECALCULEE » D'UNE SCENE, tel qu'il est ecrit (les surcharges a zero : celles de la
+		/// @brief LE BLOC « LUMIERE PRECALCULEE » D'UNE SCENE, tel qu'il est ecrit (les surcharges a zero : celles de
+		///        la
 		/// qualite)
 		struct NkRrBakedLight {
 				bool present = false; ///< un bloc a ete lu dans la scene
 				int32 blocks = 0;	  ///< blocs lus (plus d'un : le dernier l'emporte, mot par mot ; a signaler)
 				bool active = false;  ///< faux : le temps reel pur (rien n'est cuit, rien ne change)
-				int32 quality = kNkLpNormal;
+				int32 quality = kNkLpNormal; ///< Qualité du calcul.
 				bool redo =
 					false;			 ///< la cuisson se refait meme si le fichier de sa cle existe (puis il est reecrit)
 				float32 texel = 0.f; ///< metres par texel de la carte ; 0 : celui de la qualite
@@ -79,41 +83,46 @@ namespace nkentseu {
 				int32 inconnus = 0;		 ///< mots du bloc non reconnus (a signaler, jamais une erreur)
 		};
 
-		/// CE QU'UN BLOC ACTIF DEMANDE A LA CUISSON, qualite et surcharges resolues
+		/// @brief CE QU'UN BLOC ACTIF DEMANDE A LA CUISSON, qualite et surcharges resolues
 		struct NkRrPrecomputeSettings {
-				float32 pasSondes = 0.5f;
+				float32 pasSondes = 0.5f; ///< Écartement des sondes.
 				int32 rebonds = 8; ///< ceux du traceur (NkTcSettings::rebonds, 8 par defaut)
-				float32 texel = 0.04f;
-				int32 rays = 128;
-				int32 tranchesMax = 96;
-				float32 lisse = 5.f;
-				float32 lisseParDistance = 0.3f;
-				bool murs = false;
+				float32 texel = 0.04f; ///< Taille d'un texel de la carte de lumière.
+				int32 rays = 128; ///< Rayons par texel.
+				int32 tranchesMax = 96; ///< Nombre maximal de tranches de calcul.
+				float32 lisse = 5.f; ///< Force du lissage.
+				float32 lisseParDistance = 0.3f; ///< Lissage ajouté selon la distance.
+				bool murs = false; ///< Vrai pour traiter les murs.
 				bool aretes =
 					false; ///< (21/12/2026) le lissage le long des joints (NkClSettings::aretes) : normale et haute
 				int32 reflets = 0; ///< 0 : pas de sondes de reflet
-				int32 reflectionRays = 64;
-				bool refletsEnergie = false;
+				int32 reflectionRays = 64; ///< Rayons par réflexion.
+				bool refletsEnergie = false; ///< Vrai pour calculer les reflets en énergie.
 		};
 
-		/// Lit le bloc dans le TEXTE d'une scene (.nkscene texte ou JSON). Rend `b.present` ; sans bloc, `b` reste au
+		/// @brief Lit le bloc dans le TEXTE d'une scene (.nkscene texte ou JSON). Rend `b.present` ; sans bloc, `b`
+		///        reste au
 		/// defaut (inactif). Tout mot inconnu est compte dans `b.inconnus`, jamais une erreur.
 		bool NkRrReadPrecomputedLight(const char *text, NkRrBakedLight &b);
-		/// Idem depuis le fichier de la scene ; faux s'il ne se lit pas ou n'a pas de bloc.
+		/// @brief Idem depuis le fichier de la scene ; faux s'il ne se lit pas ou n'a pas de bloc.
 		bool NkRrReadPrecomputedLightFile(const char *scenePath, NkRrBakedLight &b);
-		/// Ecrit le bloc (texte du .nkscene ou membre JSON, sans virgule finale) ; rend la longueur ecrite (0 : trop
+		/// @brief Ecrit le bloc (texte du .nkscene ou membre JSON, sans virgule finale) ; rend la longueur ecrite (0 :
+		///        trop
 		/// court).
 		usize NkRrWritePrecomputedLight(const NkRrBakedLight &b, bool json, char *dst, usize cap);
-		/// La qualite du bloc et ses surcharges resolues en reglages de cuisson.
+		/// @brief La qualite du bloc et ses surcharges resolues en reglages de cuisson.
 		void NkRrQualitySettings(const NkRrBakedLight &b, NkRrPrecomputeSettings &r);
-		/// Pose les reglages resolus dans ceux de la carte et des sondes de reflet (les autres champs ne bougent pas).
+		/// @brief Pose les reglages resolus dans ceux de la carte et des sondes de reflet (les autres champs ne bougent
+		///        pas).
 		void NkRrSetPrecompute(const NkRrPrecomputeSettings &p, NkClSettings &map, NkSrSettings &reflets);
-		/// « brouillon », « normale », « haute » (« ? » hors bornes)
+		/// @brief « brouillon », « normale », « haute » (« ? » hors bornes)
 		const char *NkRrQualityName(int32 quality);
-		/// Le fichier de la carte : celui du bloc, sinon la scene dont l'extension .nkscene (ou .json) devient .nkcl.
+		/// @brief Le fichier de la carte : celui du bloc, sinon la scene dont l'extension .nkscene (ou .json) devient
+		///        .nkcl.
 		void NkRrPrecomputedMapPath(const NkRrBakedLight &b, const char *scenePath, char *dst, usize cap);
 
-		/// LE BANC (sans fenetre, sans carte graphique, sans cuisson) : lecture des deux formes, bloc absent et eteint
+		/// @brief LE BANC (sans fenetre, sans carte graphique, sans cuisson) : lecture des deux formes, bloc absent et
+		///        eteint
 		/// (aucun effet), qualites, surcharges, aller-retour ecriture -> lecture, mots inconnus, chemin du fichier.
 		/// Rend le nombre d'echecs. Contre-epreuve : NK_LUMIERE_PRECALCULEE_MUTATION=1, le banc doit etre ROUGE. Appele
 		/// par Nogee

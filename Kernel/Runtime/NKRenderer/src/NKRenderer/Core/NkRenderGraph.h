@@ -55,14 +55,14 @@ namespace nkentseu {
 		// Types de passe
 		// =====================================================================
 		enum class NkPassType : uint8 {
-			NK_PassType_Shadow,		  // depth-only (CSM cascades)
-			NK_PassType_Geometry,	  // GBuffer / Forward+ opaque
-			NK_PassType_Transparent,  // alpha-blend, back-to-front
-			NK_PassType_Lighting,	  // deferred lighting / clustered light cull
-			NK_PassType_Compute,	  // pure compute (no render targets)
-			NK_PassType_Post_Process, // fullscreen ops on color buffer
-			NK_PassType_UI_Overlay,	  // 2D UI on top
-			NK_PassType_Present,	  // copy to swapchain
+			NK_PassType_Shadow,		  ///< depth-only (CSM cascades)
+			NK_PassType_Geometry,	  ///< GBuffer / Forward+ opaque
+			NK_PassType_Transparent,  ///< alpha-blend, back-to-front
+			NK_PassType_Lighting,	  ///< deferred lighting / clustered light cull
+			NK_PassType_Compute,	  ///< pure compute (no render targets)
+			NK_PassType_Post_Process, ///< fullscreen ops on color buffer
+			NK_PassType_UI_Overlay,	  ///< 2D UI on top
+			NK_PassType_Present,	  ///< copy to swapchain
 			NK_PassType_Custom,
 		};
 
@@ -94,37 +94,39 @@ namespace nkentseu {
 				NkPassType type = NkPassType::NK_PassType_Custom;
 				NkPassCallback execute;
 
-				// Reads (inputs : sampled textures, UBOs, SSBOs)
+				/// @brief Reads (inputs : sampled textures, UBOs, SSBOs)
 				NkVector<NkGraphResId> reads;
 
-				// Writes (outputs non-render-target : compute storage)
+				/// @brief Writes (outputs non-render-target : compute storage)
 				NkVector<NkGraphResId> storageWrites;
 
-				// (19/12/2026) A2 : LES ECRITURES FAITES PAR LE RAPPEL LUI-MEME (WritesExterne). Le
-				// sous-systeme garde sa propre passe de rendu et ses barrieres (ex : l'atlas d'ombres, son FBO interne)
-				// ; le graphe n'ajoute AUCUNE barriere avant, mais il sait qui ecrit : l'arete vers les lecteurs (tri),
-				// la passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme
-				// indice).
+				/// @brief (19/12/2026) A2 : LES ECRITURES FAITES PAR LE RAPPEL LUI-MEME (WritesExterne). Le
+				/// sous-systeme garde sa propre passe de rendu et ses barrieres (ex : l'atlas d'ombres, son FBO
+				/// interne)
+				/// ; le graphe n'ajoute AUCUNE barriere avant, mais il sait qui ecrit : l'arete vers les lecteurs
+				/// (tri),
+				/// la passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme
+				/// indice).
 				NkVector<NkGraphResId> externalWrites;
 				NkVector<NkResourceState> externalFinal;
 
-				// Color attachments (jusqu'a 8 slots — MRT)
+				/// @brief Color attachments (jusqu'a 8 slots : MRT)
 				NkVector<NkPassColorAttachment> colors;
 
-				// Depth attachment (au plus 1)
+				/// @brief Depth attachment (au plus 1)
 				bool hasDepth = false;
 				NkPassDepthAttachment depth;
 
-				// Flags
+				/// @brief Flags
 				bool enabled = true;
 				bool asyncCompute = false;
-				// Si true, CullDeadPasses ne tue pas cette passe meme si elle n'a
-				// aucun attachment ecrit dans le graph. Utile pour les passes
-				// "callback-only" (ex : Shadow, Compute setup) qui produisent leurs
-				// outputs hors-graph (FBO custom interne au sous-systeme).
+				/// @brief Si true, CullDeadPasses ne tue pas cette passe meme si elle n'a
+				/// aucun attachment ecrit dans le graph. Utile pour les passes
+				/// "callback-only" (ex : Shadow, Compute setup) qui produisent leurs
+				/// outputs hors-graph (FBO custom interne au sous-systeme).
 				bool alwaysExecute = false;
 
-				// Stats (mises a jour par Execute)
+				/// @brief Stats (mises a jour par Execute)
 				float32 gpuTimeMs = 0.f;
 				float32 cpuTimeMs = 0.f;
 
@@ -158,7 +160,7 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// Raccourci : ajoute un slot color avec load=CLEAR, valeur fournie
+				/// @brief Raccourci : ajoute un slot color avec load=CLEAR, valeur fournie
 				NkPassBuilder &ClearColor(NkGraphResId res, NkVec4f rgba = {0.05f, 0.05f, 0.07f, 1.f}) {
 					return SetColor((uint32)colors.Size(), res, NkLoadOp::NK_LoadOp_Clear, rgba);
 				}
@@ -179,8 +181,8 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// (19/12/2026) A2 : la ressource est ecrite par le rappel, qui la laisse dans
-				// `finalState` (voir externalWrites). Aucune barriere n'est posee par le graphe pour cette ecriture.
+				/// @brief (19/12/2026) A2 : la ressource est ecrite par le rappel, qui la laisse dans
+				/// `finalState` (voir externalWrites). Aucune barriere n'est posee par le graphe pour cette ecriture.
 				NkPassBuilder &WritesExterne(NkGraphResId r, NkResourceState finalState) {
 					externalWrites.PushBack(r);
 					externalFinal.PushBack(finalState);
@@ -270,29 +272,29 @@ namespace nkentseu {
 				NkRenderGraph &operator=(const NkRenderGraph &) = delete;
 
 				// ── Declaration des ressources ──────────────────────────────────
-				// `desc` (optionnel) : format/taille de la texture importee. Requis
-				// SEULEMENT si l'import sert d'attachement couleur d'une pass (FBO/RP
-				// custom) — ex. redirection swapchain -> offscreen editeur. Laisse vide
-				// pour un import swapchain classique (handle null).
+				/// @brief `desc` (optionnel) : format/taille de la texture importee. Requis
+				/// SEULEMENT si l'import sert d'attachement couleur d'une pass (FBO/RP
+				/// custom) : ex. redirection swapchain -> offscreen editeur. Laisse vide
+				/// pour un import swapchain classique (handle null).
 				NkGraphResId ImportTexture(const NkString &name, NkTextureHandle tex, NkResourceState initialState,
 										   const NkTextureDesc &desc = {});
 				NkGraphResId ImportBuffer(const NkString &name, NkBufferHandle buf, NkResourceState initialState);
 				NkGraphResId CreateTransient(const NkString &name, const NkTextureDesc &desc);
 				NkGraphResId FindByName(const NkString &name) const;
 
-				// Resoud un NkGraphResId vers le NkTextureHandle RHI sous-jacent.
-				// Utile aux passes PostProcess qui ont besoin du handle pour binder
-				// un transient comme input shader (ex : HDR -> tonemap).
-				// Retourne un handle invalide si l'id ne correspond a rien ou si
-				// la ressource est un buffer ou n'a pas encore ete allouee.
+				/// @brief Resoud un NkGraphResId vers le NkTextureHandle RHI sous-jacent.
+				/// Utile aux passes PostProcess qui ont besoin du handle pour binder
+				/// un transient comme input shader (ex : HDR -> tonemap).
+				/// Retourne un handle invalide si l'id ne correspond a rien ou si
+				/// la ressource est un buffer ou n'a pas encore ete allouee.
 				NkTextureHandle GetResourceTexture(NkGraphResId id) const;
 
-				// Recupere le RenderPass handle associe au framebuffer cache d'une
-				// passe (par nom). Utile pour le lazy create de pipelines qui
-				// doivent etre RP-compatibles avec le fb cible (Vulkan/DX12).
-				// Retourne un handle invalide si la pass n'a pas encore execute,
-				// si elle n'a pas de FB custom (= utilise le swapchain) ou si le
-				// backend ne fournit pas de RP (ex : OpenGL renvoie {}).
+				/// @brief Recupere le RenderPass handle associe au framebuffer cache d'une
+				/// passe (par nom). Utile pour le lazy create de pipelines qui
+				/// doivent etre RP-compatibles avec le fb cible (Vulkan/DX12).
+				/// Retourne un handle invalide si la pass n'a pas encore execute,
+				/// si elle n'a pas de FB custom (= utilise le swapchain) ou si le
+				/// backend ne fournit pas de RP (ex : OpenGL renvoie {}).
 				NkRenderPassHandle GetPassRenderPass(const NkString &passName) const;
 
 				// ── Declaration des passes ──────────────────────────────────────
@@ -309,12 +311,12 @@ namespace nkentseu {
 				NkString DumpDOT() const;
 				NkString DumpTimings() const;
 
-				// (09/12/2026) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
-				// que les passes du graphe, rapportee avec elles par « [CHRONO-GPU] ») : la passe miroir des reflets
-				// plans, rendue avant le graphe, dans le meme cmd. ChronoBeginOutside rend l'indice du chrono, -1 sans
-				// la variable ; avec NK_CHRONO_PASSES_MUTATION, le chrono est ferme aussitot (passe VIDE, la
-				// contre-epreuve) et rend -1. ChronoEndOutside(cmd, -1) ne fait rien. Sans la variable : rien n'est
-				// ecrit.
+				/// @brief (09/12/2026) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
+				/// que les passes du graphe, rapportee avec elles par « [CHRONO-GPU] ») : la passe miroir des reflets
+				/// plans, rendue avant le graphe, dans le meme cmd. ChronoBeginOutside rend l'indice du chrono, -1 sans
+				/// la variable ; avec NK_CHRONO_PASSES_MUTATION, le chrono est ferme aussitot (passe VIDE, la
+				/// contre-epreuve) et rend -1. ChronoEndOutside(cmd, -1) ne fait rien. Sans la variable : rien n'est
+				/// ecrit.
 				static int32 ChronoBeginOutside(NkICommandBuffer *cmd, const char *name);
 				static void ChronoEndOutside(NkICommandBuffer *cmd, int32 chrono);
 
@@ -361,7 +363,7 @@ namespace nkentseu {
 				uint32 mNextResId = 1;
 
 				// Cache de framebuffers crees a partir des color/depth attachments
-				// de chaque pass — evite la recreation a chaque frame. La key est
+				// de chaque pass : evite la recreation a chaque frame. La key est
 				// le nom du pass (suppose stable entre frames). Reset() les libere.
 				NkHashMap<NkString, NkFramebufferHandle> mFBCache;
 

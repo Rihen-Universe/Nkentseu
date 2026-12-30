@@ -697,7 +697,7 @@ namespace nkentseu {
 						AllocSlotsPoint(lights[i], i);
 						break;
 					case NkLightType::NK_LightType_Area: {
-						// SURFACIQUE (V1) : traitee comme un SPOT LARGE — une seule
+						// SURFACIQUE (V1) : traitee comme un SPOT LARGE, une seule
 						// tuile. Un panneau n'emet que d'un cote (cf. le terme en
 						// cosinus ajoute dans pbr.frag.nksl), donc un tronc
 						// perspectif large decrit correctement ce qu'il occulte.
@@ -711,7 +711,7 @@ namespace nkentseu {
 						NkLightDesc wide = lights[i];
 						// 65 deg et non 45 : le shader eclaire tout l'hemisphere
 						// devant le panneau (facteur de forme, sans cone) tandis
-						// que l'ombre tenait dans un tronc etroit — elle se
+						// que l'ombre tenait dans un tronc etroit : elle se
 						// coupait net en pleine zone eclairee (Rihen : « l'ombre
 						// doit s'allonger jusqu'a entrer dans l'obscurite »).
 						// Le bord restant est FONDU cote shader.
@@ -719,7 +719,7 @@ namespace nkentseu {
 							wide.outerAngle = 65.f;
 						AllocSlotsSpot(wide, i);
 						// DOUCEUR ~ TAILLE DU PANNEAU : une source etendue fait une
-						// penombre large — la douceur globale seule laissait l'ombre
+						// penombre large : la douceur globale seule laissait l'ombre
 						// d'une surfacique aussi dure qu'un spot (« RenderDemo
 						// presentait mieux les ombres », Rihen). Plancher 1 (petit
 						// panneau = spot), plafond 5 : au-dela, meme avec 24 taps
@@ -904,14 +904,14 @@ namespace nkentseu {
 					NkVec4f{float32(mSlotCountPerLight[i * 4 + 0]), float32(mSlotCountPerLight[i * 4 + 1]),
 							float32(mSlotCountPerLight[i * 4 + 2]), float32(mSlotCountPerLight[i * 4 + 3])};
 			}
-			// globalCfg.y = le MODE DE QUALITE, l'enum TEL QUEL — plus le repli
+			// globalCfg.y = le MODE DE QUALITE, l'enum TEL QUEL : plus le repli
 			// 0/1/2 d'avant, qui rendait PCF3/PCF5/Poisson indistinguables : le
 			// shader recevait le meme code pour les trois et n'avait donc AUCUN
 			// moyen de varier son noyau (constate par Rihen : « toutes les
 			// qualites fournissent la meme chose »).
 			//   1 = PCF 3x3   2 = PCF 5x5   3 = Poisson 12   4 = PCSS
 			// PCSS (2026-08-09) : l'echantillonnage non comparatif manquant est
-			// arrive (tShadowAtlasRaw, binding 12) — le mode part tel quel.
+			// arrive (tShadowAtlasRaw, binding 12) : le mode part tel quel.
 			// (NONE (0) n'arrive pas ici : aucune tuile n'est allouee.)
 			int32 softMode = int32(mCfg.quality);
 			// globalCfg.z = depthRemap : 1.0 si la matrice d'ombre produit un Z en [-1,1]

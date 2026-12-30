@@ -8,14 +8,14 @@
  *          OU CE FICHIER SE SITUE, ET POURQUOI CA COMPTE
  *            Decision d'architecture du 2026-07-09 (cf. Kernel/Runtime/NKGraph/ROADMAP.md) :
  *            UN SEUL systeme de graphe pour tout l'ecosysteme, en trois couches.
- *              couche 1 — le coeur, Kernel/Runtime/NKGraph : modele pur, AUCUN type metier ;
- *              couche 2 — le canevas d'edition, Engine/NKEditorKit, partage ;
- *              couche 3 — CE FICHIER : la semantique MATERIAU, et rien d'autre.
+ *              couche 1 : le coeur, Kernel/Runtime/NKGraph : modele pur, AUCUN type metier ;
+ *              couche 2 : le canevas d'edition, Engine/NKEditorKit, partage ;
+ *              couche 3 : CE FICHIER : la semantique MATERIAU, et rien d'autre.
  *            Le mot « couleur », le mot « shader » et le mot « Principled » n'ont le droit
- *            d'exister qu'ICI. Les mettre dans le coeur tuerait l'architecture — c'est le
+ *            d'exister qu'ICI. Les mettre dans le coeur tuerait l'architecture : c'est le
  *            garde-fou n°1 du module, ecrit dans l'en-tete de NkNodeGraph.h.
  *
- *          EN-TETE PUR, SANS CIBLE DE BUILD — meme raison que NkNodeGraph et
+ *          EN-TETE PUR, SANS CIBLE DE BUILD : meme raison que NkNodeGraph et
  *            NkShortcutTable : le banc console peut l'exercer sans lier NKRenderer, donc
  *            sans GPU, sans fenetre et sans les trente secondes de liaison qui vont avec.
  *            La cible deviendra legitime le jour ou un consommateur reel (le systeme de
@@ -28,7 +28,7 @@
  *            format `.nkgraph` aucune directive pour les ecrire. La question est posee en
  *            Q14 dans echanges/nkrenderer.questions.md et se decide au niveau du coeur,
  *            pas ici. Tant qu'elle n'est pas tranchee, les prototypes ci-dessous
- *            declarent la FORME d'un noeud — ses prises, leurs noms, leurs types — ce qui
+ *            declarent la FORME d'un noeud : ses prises, leurs noms, leurs types, ce qui
  *            est deja ce dont le compilateur a besoin pour parcourir un graphe.
  *
  *          ZERO-STL : NkVector / NkString, aucun `std::`.
@@ -63,66 +63,66 @@ namespace nkentseu {
 			// clang-format on
 
 			// ── LES TYPES DE PRISES D'UN GRAPHE DE MATERIAU ──────────────────
-			// Ce sont des NOMS que le coeur enregistre et compare sans jamais
-			// savoir ce qu'ils designent. Le decoupage suit celui de Blender, qui
-			// est le modele demande — et il n'est pas arbitraire :
-			//
-			//   reel / vecteur / couleur  se convertissent entre eux dans un SENS
-			//                             precis (un reel alimente un vecteur : il
-			//                             se diffuse sur les trois composantes).
-			//   shader                    ne se convertit avec RIEN. C'est ce qui
-			//                             empeche de brancher une couleur la ou le
-			//                             moteur attend une surface ombree — et
-			//                             c'est la moitie des erreurs qu'un auteur
-			//                             commet dans l'editeur de Blender.
+			/// @brief Ce sont des NOMS que le coeur enregistre et compare sans jamais
+			/// savoir ce qu'ils designent. Le decoupage suit celui de Blender, qui
+			/// est le modele demande : et il n'est pas arbitraire :
+			///
+			///   reel / vecteur / couleur  se convertissent entre eux dans un SENS
+			///                             precis (un reel alimente un vecteur : il
+			///                             se diffuse sur les trois composantes).
+			///   shader                    ne se convertit avec RIEN. C'est ce qui
+			///                             empeche de brancher une couleur la ou le
+			///                             moteur attend une surface ombree : et
+			///                             c'est la moitie des erreurs qu'un auteur
+			///                             commet dans l'editeur de Blender.
 			static const char *const NK_MT_REAL = "mat.reel";
 			static const char *const NK_MT_VECTOR = "mat.vecteur";
 			static const char *const NK_MT_COLOR = "mat.couleur";
 			static const char *const NK_MT_SHADER = "mat.shader";
-			// ⚠️ UN TYPE DE VALEUR QUI N'EST LE TYPE D'AUCUNE PRISE, et c'est
-			// legitime. La condition posee sur les proprietes est que leur
-			// `NkTypeId` vienne DU REGISTRE — pas qu'il soit porte par une prise.
-			// Une rampe ne se branche pas : elle se REGLE. Elle a pourtant besoin
-			// d'un type, sans quoi le coeur ne pourrait ni la comparer ni la
-			// valider, et on aurait rouvert la porte de derriere du garde-fou n°1.
+			/// @brief ⚠️ UN TYPE DE VALEUR QUI N'EST LE TYPE D'AUCUNE PRISE, et c'est
+			/// legitime. La condition posee sur les proprietes est que leur
+			/// `NkTypeId` vienne DU REGISTRE : pas qu'il soit porte par une prise.
+			/// Une rampe ne se branche pas : elle se REGLE. Elle a pourtant besoin
+			/// d'un type, sans quoi le coeur ne pourrait ni la comparer ni la
+			/// valider, et on aurait rouvert la porte de derriere du garde-fou n°1.
 			static const char *const NK_MT_RAMP = "mat.rampe";
-			// ⚠️ ET UN TYPE DISTINCT POUR LA COURBE, PAS `mat.rampe` REEMPLOYE.
-			// Les deux charges sont des reels tries par position, mais elles n ont
-			// ni le meme pas ni le meme sens : reemployer le type de la rampe
-			// laisserait le coeur accepter une rampe la ou une courbe est
-			// attendue -- 4 reels par element lus comme 2, donc une courbe a
-			// deux fois trop de points, parfaitement plausible et jamais signalee.
+			/// @brief ⚠️ ET UN TYPE DISTINCT POUR LA COURBE, PAS `mat.rampe` REEMPLOYE.
+			/// Les deux charges sont des reels tries par position, mais elles n ont
+			/// ni le meme pas ni le meme sens : reemployer le type de la rampe
+			/// laisserait le coeur accepter une rampe la ou une courbe est
+			/// attendue -- 4 reels par element lus comme 2, donc une courbe a
+			/// deux fois trop de points, parfaitement plausible et jamais signalee.
 			static const char *const NK_MT_CURVE = "mat.courbe";
 
-			// Quatre reels par arret : c'est ecrit ici parce que le compilateur,
-			// le banc et l'interface doivent decouper le tableau de la MEME
-			// facon. Un decoupage suppose a trois endroits est un decoupage qui
-			// divergera.
+			/// @brief Quatre reels par arret : c'est ecrit ici parce que le compilateur,
+			/// le banc et l'interface doivent decouper le tableau de la MEME
+			/// facon. Un decoupage suppose a trois endroits est un decoupage qui
+			/// divergera.
 			static const uint32 NK_RAMP_FLOATS_PER_STOP = 4;
-			// ⚠️ PLAFOND. Une charge variable sans borne est une invitation : un
-			// fichier annoncant dix mille arrets deroulerait dix mille `mix` dans
-			// le shader, qui ne compilerait plus — et l'erreur accuserait le
-			// backend. On borne ici, et le refus dira le compte.
+			/// @brief ⚠️ PLAFOND. Une charge variable sans borne est une invitation : un
+			/// fichier annoncant dix mille arrets deroulerait dix mille `mix` dans
+			/// le shader, qui ne compilerait plus : et l'erreur accuserait le
+			/// backend. On borne ici, et le refus dira le compte.
 			static const uint32 NK_RAMP_STOPS_MAX = 32;
-			// ⚠️ UN arret suffit a une rampe : elle rend cette couleur partout, et
-			// c est un resultat DEFINI, pas un piege. Le minimum n est donc pas le
-			// meme pour tout le monde -- voir la courbe juste en dessous.
+			/// @brief ⚠️ UN arret suffit a une rampe : elle rend cette couleur partout, et
+			/// c est un resultat DEFINI, pas un piege. Le minimum n est donc pas le
+			/// meme pour tout le monde -- voir la courbe juste en dessous.
 			static const uint32 NK_RAMP_STOPS_MIN = 1;
 
 			// ── LA COURBE REELLE : LA MEME FAMILLE DE CHARGE, UN AUTRE PAS ────
-			// Deux reels par point -- position, valeur. La rampe en met quatre
-			// (position, r, v, b). C est la SEULE difference de forme, et c est
-			// exactement pourquoi la lecture ci-dessous est PARAMETREE par le pas
-			// au lieu d etre recopiee : deux lectures d un meme genre de tableau
-			// finissent par ne plus lire la meme chose.
+			/// @brief Deux reels par point -- position, valeur. La rampe en met quatre
+			/// (position, r, v, b). C est la SEULE difference de forme, et c est
+			/// exactement pourquoi la lecture ci-dessous est PARAMETREE par le pas
+			/// au lieu d etre recopiee : deux lectures d un meme genre de tableau
+			/// finissent par ne plus lire la meme chose.
 			static const uint32 NK_CURVE_FLOATS_PER_POINT = 2;
 			static const uint32 NK_CURVE_POINTS_MAX = 32;
-			// ⚠️ DEUX POINTS AU MINIMUM, et c est une VRAIE difference avec la
-			// rampe, pas un alignement par gout. Une courbe a un seul point rend
-			// sa valeur partout : l auteur a dessine une courbe et obtient une
-			// constante. Ca compile, ca rend, et rien ne dit que le noeud n a
-			// servi a rien. La rampe a un arret, elle, ANNONCE une couleur unie --
-			// on voit tout de suite ce qu on a demande.
+			/// @brief ⚠️ DEUX POINTS AU MINIMUM, et c est une VRAIE difference avec la
+			/// rampe, pas un alignement par gout. Une courbe a un seul point rend
+			/// sa valeur partout : l auteur a dessine une courbe et obtient une
+			/// constante. Ca compile, ca rend, et rien ne dit que le noeud n a
+			/// servi a rien. La rampe a un arret, elle, ANNONCE une couleur unie --
+			/// on voit tout de suite ce qu on a demande.
 			static const uint32 NK_CURVE_POINTS_MIN = 2;
 
 			struct NkMatTypes {
@@ -138,21 +138,21 @@ namespace nkentseu {
 					}
 			};
 
-			// Enregistre les quatre types et les conversions AUTORISEES.
-			//
-			// ⚠️ LES CONVERSIONS SONT DIRIGEES, ET C'EST TOUT L'INTERET. Le coeur
-			// ne devine jamais : il applique ce qu'on declare. On declare donc
-			// exactement ce que fait Blender, et rien de plus :
-			//   reel -> vecteur   : la valeur se diffuse en (v, v, v)
-			//   reel -> couleur   : niveau de gris (v, v, v)
-			//   vecteur <-> couleur : les deux sens, ce sont trois flottants dans
-			//                        les deux cas et Blender les echange librement
-			// Ce qu'on NE declare PAS, volontairement :
-			//   couleur -> reel   : il faudrait choisir entre la luminance, la
-			//                       moyenne et le canal rouge. Trois reponses
-			//                       plausibles, donc aucune par defaut : l'auteur
-			//                       pose un noeud qui DIT laquelle il veut.
-			//   shader -> quoi que ce soit, et l'inverse.
+			/// @brief Enregistre les quatre types et les conversions AUTORISEES.
+			///
+			/// ⚠️ LES CONVERSIONS SONT DIRIGEES, ET C'EST TOUT L'INTERET. Le coeur
+			/// ne devine jamais : il applique ce qu'on declare. On declare donc
+			/// exactement ce que fait Blender, et rien de plus :
+			///   reel -> vecteur   : la valeur se diffuse en (v, v, v)
+			///   reel -> couleur   : niveau de gris (v, v, v)
+			///   vecteur <-> couleur : les deux sens, ce sont trois flottants dans
+			///                        les deux cas et Blender les echange librement
+			/// Ce qu'on NE declare PAS, volontairement :
+			///   couleur -> reel   : il faudrait choisir entre la luminance, la
+			///                       moyenne et le canal rouge. Trois reponses
+			///                       plausibles, donc aucune par defaut : l'auteur
+			///                       pose un noeud qui DIT laquelle il veut.
+			///   shader -> quoi que ce soit, et l'inverse.
 			inline NkMatTypes NkMatRegisterTypes(NkNodeGraph &g) {
 				NkMatTypes t;
 				t.real = g.RegisterType(NK_MT_REAL);
@@ -169,13 +169,13 @@ namespace nkentseu {
 			}
 
 			// ── LES OPERATIONS RECONNUES ─────────────────────────────────────
-			// UN SEUL endroit. Le compilateur les lit, le banc les enumere, et
-			// l'interface les proposera. Trois listes finiraient par diverger, et
-			// c'est le compilateur qui aurait raison sans que personne le sache.
-			//
-			// ⚠️ Ce sont des MOTS, jamais des numeros. Un numero d'enumeration se
-			// decale des qu'on insere une valeur au milieu, et les graphes deja
-			// enregistres se mettent alors a calculer autre chose EN SILENCE.
+			/// @brief UN SEUL endroit. Le compilateur les lit, le banc les enumere, et
+			/// l'interface les proposera. Trois listes finiraient par diverger, et
+			/// c'est le compilateur qui aurait raison sans que personne le sache.
+			///
+			/// ⚠️ Ce sont des MOTS, jamais des numeros. Un numero d'enumeration se
+			/// decale des qu'on insere une valeur au milieu, et les graphes deja
+			/// enregistres se mettent alors a calculer autre chose EN SILENCE.
 			struct NkMatOperation {
 					const char *key;	 ///< ce qui s'ecrit dans le fichier
 					const char *label; ///< ce qui s'affiche, traduisible
@@ -189,10 +189,10 @@ namespace nkentseu {
 				};
 				static const uint32 kOpsMathCount = 7;
 
-				// Types de degrade. Ceux de Blender qui ont un sens sans
-				// coordonnee d'objet : les autres demanderaient des varyings que
-				// le vertex engendre ne fournit pas, et une prise qui rendrait
-				// zero serait le repli plausible qu'on refuse partout.
+				/// @brief Types de degrade. Ceux de Blender qui ont un sens sans
+				/// coordonnee d'objet : les autres demanderaient des varyings que
+				/// le vertex engendre ne fournit pas, et une prise qui rendrait
+				/// zero serait le repli plausible qu'on refuse partout.
 				static const NkMatOperation kTypesDegrade[] = {
 					{"lineaire", "Linear"},
 					{"quadratique", "Quadratic"},
@@ -201,48 +201,48 @@ namespace nkentseu {
 				};
 				static const uint32 kTypesDegradeCount = 4;
 
-				// Types d'onde. `bandes` suit une coordonnee, `anneaux` la
-				// distance a l'origine : c'est la meme difference qu'entre un
-				// degrade lineaire et un degrade spherique.
+				/// @brief Types d'onde. `bandes` suit une coordonnee, `anneaux` la
+				/// distance a l'origine : c'est la meme difference qu'entre un
+				/// degrade lineaire et un degrade spherique.
 				static const NkMatOperation kTypesOnde[] = {
 					{"bandes", "Bands"},
 					{"anneaux", "Rings"},
 				};
 				static const uint32 kTypesOndeCount = 2;
 
-				// Conventions de carte de normales. Des MOTS, une seule table, et
-				// une convention inconnue est REFUSEE : un repli sur OpenGL
-				// donnerait un relief inverse sur la moitie des fichiers, et
-				// l'image resterait plausible.
+				/// @brief Conventions de carte de normales. Des MOTS, une seule table, et
+				/// une convention inconnue est REFUSEE : un repli sur OpenGL
+				/// donnerait un relief inverse sur la moitie des fichiers, et
+				/// l'image resterait plausible.
 				static const NkMatOperation kNormalConv[] = {
 					{"opengl", "OpenGL (+Y vers le haut)"},
 					{"directx", "DirectX (-Y vers le haut)"},
 				};
 				static const uint32 kNormalConvCount = 2;
 
-				// Interpolations de rampe. Meme discipline que les operations :
-				// des MOTS, une seule table, et un mode inconnu est REFUSE.
+				/// @brief Interpolations de rampe. Meme discipline que les operations :
+				/// des MOTS, une seule table, et un mode inconnu est REFUSE.
 				static const NkMatOperation kInterps[] = {
 					{"lineaire", "Linear"},
 					{"constante", "Constant"},
 				};
 				static const uint32 kInterpsCount = 2;
 
-				// Modes de bornage. `serre` ramene dans la plage de sortie, `libre`
-				// laisse extrapoler. Le defaut de Blender est SERRE pour `Map Range`
-				// et on le suit : une valeur qui sort de sa plage sans prevenir donne
-				// des couleurs que personne n a choisies.
+				/// @brief Modes de bornage. `serre` ramene dans la plage de sortie, `libre`
+				/// laisse extrapoler. Le defaut de Blender est SERRE pour `Map Range`
+				/// et on le suit : une valeur qui sort de sa plage sans prevenir donne
+				/// des couleurs que personne n a choisies.
 				static const NkMatOperation kBornages[] = {
 					{"serre", "Clamp"},
 					{"libre", "Unclamped"},
 				};
 				static const uint32 kBornagesCount = 2;
 
-				// Operations vectorielles. ⚠️ TROIS D ENTRE ELLES RENDENT UN SCALAIRE
-				// et non un vecteur -- produit scalaire, longueur, distance. C est
-				// pourquoi `Vector Math` porte DEUX prises de sortie comme chez Blender,
-				// et pourquoi le compilateur doit refuser de lire la mauvaise : brancher
-				// `vector` apres un produit scalaire rendrait un vecteur invente.
+				/// @brief Operations vectorielles. ⚠️ TROIS D ENTRE ELLES RENDENT UN SCALAIRE
+				/// et non un vecteur -- produit scalaire, longueur, distance. C est
+				/// pourquoi `Vector Math` porte DEUX prises de sortie comme chez Blender,
+				/// et pourquoi le compilateur doit refuser de lire la mauvaise : brancher
+				/// `vector` apres un produit scalaire rendrait un vecteur invente.
 				static const NkMatOperation kVectorOps[] = {
 					{"ajouter", "Add"},
 					{"soustraire", "Subtract"},
@@ -259,9 +259,9 @@ namespace nkentseu {
 					{"distance", "Distance"},
 				};
 				static const uint32 kVectorOpsCount = 12;
-				// Rang, dans la table ci-dessus, a partir duquel la sortie est SCALAIRE.
-				// Range ici et non deduit d une liste de noms recopiee ailleurs : deux
-				// listes de la meme chose divergent des qu on ajoute une operation.
+				/// @brief Rang, dans la table ci-dessus, a partir duquel la sortie est SCALAIRE.
+				/// Range ici et non deduit d une liste de noms recopiee ailleurs : deux
+				/// listes de la meme chose divergent des qu on ajoute une operation.
 				static const uint32 kVectorOpsFirstScalar = 9;
 
 				static const NkMatOperation kOpsMix[] = {
@@ -319,10 +319,10 @@ namespace nkentseu {
 				return -1;
 			}
 
-			// ⚠️ LA SEULE SOURCE de « cette operation rend-elle un scalaire ? ».
-			// Le compilateur ET le banc l interrogent ici. Une seconde liste de noms
-			// recopiee ailleurs divergerait a la premiere operation ajoutee, et le
-			// shader lirait alors un vecteur la ou il y a un reel.
+			/// @brief ⚠️ LA SEULE SOURCE de « cette operation rend-elle un scalaire ? ».
+			/// Le compilateur ET le banc l interrogent ici. Une seconde liste de noms
+			/// recopiee ailleurs divergerait a la premiere operation ajoutee, et le
+			/// shader lirait alors un vecteur la ou il y a un reel.
 			inline bool NkMatVectorOpReturnsScalar(uint32 rank) {
 				return rank >= detail::kVectorOpsFirstScalar && rank < detail::kVectorOpsCount;
 			}
@@ -424,18 +424,18 @@ namespace nkentseu {
 			}
 
 			// ── DES POINTS TRIES, LUS ET VALIDES AU MEME ENDROIT ─────────────
-			// Le compilateur ET le banc passent par ici, pour la rampe COMME pour
-			// la courbe : un decoupage duplique finirait par diverger, et c est le
-			// compilateur qui aurait raison sans que personne le sache.
-			//
-			// ⚠️ POURQUOI UNE SEULE LECTURE POUR DEUX NOEUDS. La rampe range
-			// quatre reels par arret, la courbe deux par point ; tout le RESTE est
-			// identique -- multiple du pas, compte non nul, plafond, positions
-			// strictement croissantes. Recopier la fonction en changeant le 4 en 2
-			// aurait marche le premier jour ; le defaut arrive au TROISIEME
-			// noeud a charge variable, quand une regle ajoutee d un cote ne l est
-			// pas de l autre. Le pas, le plancher et le plafond sont donc des
-			// PARAMETRES, et il n existe qu une lecture.
+			/// @brief Le compilateur ET le banc passent par ici, pour la rampe COMME pour
+			/// la courbe : un decoupage duplique finirait par diverger, et c est le
+			/// compilateur qui aurait raison sans que personne le sache.
+			///
+			/// ⚠️ POURQUOI UNE SEULE LECTURE POUR DEUX NOEUDS. La rampe range
+			/// quatre reels par arret, la courbe deux par point ; tout le RESTE est
+			/// identique -- multiple du pas, compte non nul, plafond, positions
+			/// strictement croissantes. Recopier la fonction en changeant le 4 en 2
+			/// aurait marche le premier jour ; le defaut arrive au TROISIEME
+			/// noeud a charge variable, quand une regle ajoutee d un cote ne l est
+			/// pas de l autre. Le pas, le plancher et le plafond sont donc des
+			/// PARAMETRES, et il n existe qu une lecture.
 			enum class NkMatPointsError : uint8 {
 				NK_MatPointsError_OK = 0,
 				NK_MatPointsError_Missing,			 ///< pas de propriete : cas LEGITIME, valeur par defaut
@@ -444,11 +444,11 @@ namespace nkentseu {
 				NK_MatPointsError_Not_Enough,		 ///< au moins un, mais sous le plancher du noeud
 				NK_MatPointsError_Too_Many_Elements, ///< au-dela du plafond
 				NK_MatPointsError_Unsorted,			 ///< positions dans le DESORDRE : il faut les reordonner
-				// ⚠️ DEUX ELEMENTS A LA MEME POSITION EST UN AUTRE DEFAUT, et il se
-				// repare autrement : le desordre se corrige en reordonnant, une
-				// egalite en DEPLACANT un element. Un message commun obligerait
-				// l auteur a comprendre lui-meme lequel des deux il a sous les
-				// yeux. Separe apres qu un cas de banc l a exige.
+				/// @brief ⚠️ DEUX ELEMENTS A LA MEME POSITION EST UN AUTRE DEFAUT, et il se
+				/// repare autrement : le desordre se corrige en reordonnant, une
+				/// egalite en DEPLACANT un element. Un message commun obligerait
+				/// l auteur a comprendre lui-meme lequel des deux il a sous les
+				/// yeux. Separe apres qu un cas de banc l a exige.
 				NK_MatPointsError_Equal_Positions,
 			};
 
@@ -489,8 +489,8 @@ namespace nkentseu {
 				return NkMatPointsError::NK_MatPointsError_OK;
 			}
 
-			// Les deux appels nommes. Ils ne REFONT rien : ils fixent le pas, le
-			// plancher et le plafond de leur noeud, une seule fois chacun.
+			/// @brief Les deux appels nommes. Ils ne REFONT rien : ils fixent le pas, le
+			/// plancher et le plafond de leur noeud, une seule fois chacun.
 			inline NkMatPointsError NkMatLisRampe(const NkGraphValue *v, uint32 *outStops) {
 				return NkMatLisPointsTries(v, NK_RAMP_FLOATS_PER_STOP, NK_RAMP_STOPS_MIN, NK_RAMP_STOPS_MAX,
 										   outStops);
@@ -501,11 +501,11 @@ namespace nkentseu {
 										   outPoints);
 			}
 
-			// ⚠️ DEUX VOCABULAIRES, UNE SEULE CLASSIFICATION. Ce qui ne doit pas
-			// etre duplique, c est la REGLE ; les mots que l auteur lit, eux,
-			// doivent parler de SON noeud. « deux arrets a la meme position » ne
-			// veut rien dire devant une courbe, et « elements » ne veut rien dire
-			// tout court.
+			/// @brief ⚠️ DEUX VOCABULAIRES, UNE SEULE CLASSIFICATION. Ce qui ne doit pas
+			/// etre duplique, c est la REGLE ; les mots que l auteur lit, eux,
+			/// doivent parler de SON noeud. « deux arrets a la meme position » ne
+			/// veut rien dire devant une courbe, et « elements » ne veut rien dire
+			/// tout court.
 			inline const char *NkMatRampErrorName(NkMatPointsError e) {
 				switch (e) {
 					case NkMatPointsError::NK_MatPointsError_OK:
@@ -565,10 +565,10 @@ namespace nkentseu {
 				return forColorBlend ? &detail::kOpsMix[i] : &detail::kOpsMath[i];
 			}
 
-			// Rend -1 si la cle est inconnue. ⚠️ L'appelant doit REFUSER dans ce
-			// cas, jamais retomber sur la premiere operation : une operation
-			// inconnue traitee comme « ajouter » produit un materiau qui compile,
-			// qui rend, et qui calcule autre chose que ce que le fichier disait.
+			/// @brief Rend -1 si la cle est inconnue. ⚠️ L'appelant doit REFUSER dans ce
+			/// cas, jamais retomber sur la premiere operation : une operation
+			/// inconnue traitee comme « ajouter » produit un materiau qui compile,
+			/// qui rend, et qui calcule autre chose que ce que le fichier disait.
 			inline int32 NkMatFindOperation(bool forColorBlend, const char *key) {
 				if (!key)
 					return -1;
@@ -587,33 +587,33 @@ namespace nkentseu {
 			}
 
 			// ── PROTOTYPES DE NOEUDS ─────────────────────────────────────────
-			// Un prototype decrit la FORME d'un noeud : sa cle de type, son
-			// libelle, et ses prises NOMMEES. Les noms sont des CLES stables :
-			// renommer le libelle affiche ne doit jamais casser un graphe
-			// enregistre, et c'est pour ca que le lien porte un nom et pas un
-			// numero de colonne.
+			/// @brief Un prototype decrit la FORME d'un noeud : sa cle de type, son
+			/// libelle, et ses prises NOMMEES. Les noms sont des CLES stables :
+			/// renommer le libelle affiche ne doit jamais casser un graphe
+			/// enregistre, et c'est pour ca que le lien porte un nom et pas un
+			/// numero de colonne.
 			struct NkMatSocketDecl {
 					const char *name;
 					const char *type; ///< un des NK_MT_*
 					NkSocketDir dir;
-					// ⚠️ CERTAINES PRISES NE PEUVENT PAS RECEVOIR D'EXPRESSION.
-					// Un parametre qui alimente l'ETAT DU PIPELINE — mode de
-					// melange, mode d'ombre — ne peut pas varier par pixel a
-					// moindre cout. Blender a la meme limite : certaines entrees
-					// refusent un lien.
-					//
-					// L'interface doit alors NE PAS AFFICHER le point de
-					// connexion, plutot qu'ouvrir un menu vide : un menu vide
-					// laisse croire a une panne, une prise sans point dit « ce
-					// parametre est une constante », ce qui est la verite.
-					//
-					// C'est declare ICI, en couche 3, et pas dans le coeur : le
-					// coeur ne sait pas ce qu'est un etat de pipeline. La
-					// consequence est que `Connect` ne le REFUSE pas — c'est la
-					// requete de bibliotheque qui rend une liste vide, et une
-					// passe de validation qui pourra le signaler. Conforme au
-					// principe : la validation est une passe, jamais une
-					// precondition de structure.
+					/// @brief ⚠️ CERTAINES PRISES NE PEUVENT PAS RECEVOIR D'EXPRESSION.
+					/// Un parametre qui alimente l'ETAT DU PIPELINE : mode de
+					/// melange, mode d'ombre : ne peut pas varier par pixel a
+					/// moindre cout. Blender a la meme limite : certaines entrees
+					/// refusent un lien.
+					///
+					/// L'interface doit alors NE PAS AFFICHER le point de
+					/// connexion, plutot qu'ouvrir un menu vide : un menu vide
+					/// laisse croire a une panne, une prise sans point dit « ce
+					/// parametre est une constante », ce qui est la verite.
+					///
+					/// C'est declare ICI, en couche 3, et pas dans le coeur : le
+					/// coeur ne sait pas ce qu'est un etat de pipeline. La
+					/// consequence est que `Connect` ne le REFUSE pas : c'est la
+					/// requete de bibliotheque qui rend une liste vide, et une
+					/// passe de validation qui pourra le signaler. Conforme au
+					/// principe : la validation est une passe, jamais une
+					/// precondition de structure.
 					bool constantOnly = false;
 			};
 
@@ -623,78 +623,78 @@ namespace nkentseu {
 					const NkMatSocketDecl *sockets;
 					uint32 socketCount;
 
-					// ⚠️ SOURCE INTRINSEQUEMENT PAR PIXEL.
-					//
-					// Vrai quand le noeud produit une valeur qui CHANGE d'un pixel
-					// a l'autre meme si aucune de ses entrees n'est connectee :
-					// il lit une coordonnee interpolee, echantillonne une texture,
-					// ou derive (`dFdx`). Faux quand le noeud n'est par pixel que
-					// PAR CONTAGION, c'est-a-dire si l'une de ses entrees l'est.
-					//
-					// A quoi ca sert : une sortie « par materiau » promet une
-					// valeur unique pour tout le materiau. Si son calcul descend
-					// jusqu'a un de ces noeuds, cette promesse est fausse — on
-					// rendrait la valeur d'UN pixel arbitraire en la faisant
-					// passer pour celle du materiau. Elle serait parfaitement
-					// PLAUSIBLE, et c'est precisement ce qui la rend dangereuse.
-					//
-					// La distinction n'est PAS « noeud de texture ou non » :
-					// `Mapping` transforme une coordonnee sans en fabriquer une,
-					// il est donc faux ici et devient par pixel uniquement si on
-					// lui branche une source qui l'est. Le classer a vue aurait
-					// donne l'inverse.
+					/// @brief ⚠️ SOURCE INTRINSEQUEMENT PAR PIXEL.
+					///
+					/// Vrai quand le noeud produit une valeur qui CHANGE d'un pixel
+					/// a l'autre meme si aucune de ses entrees n'est connectee :
+					/// il lit une coordonnee interpolee, echantillonne une texture,
+					/// ou derive (`dFdx`). Faux quand le noeud n'est par pixel que
+					/// PAR CONTAGION, c'est-a-dire si l'une de ses entrees l'est.
+					///
+					/// A quoi ca sert : une sortie « par materiau » promet une
+					/// valeur unique pour tout le materiau. Si son calcul descend
+					/// jusqu'a un de ces noeuds, cette promesse est fausse : on
+					/// rendrait la valeur d'UN pixel arbitraire en la faisant
+					/// passer pour celle du materiau. Elle serait parfaitement
+					/// PLAUSIBLE, et c'est precisement ce qui la rend dangereuse.
+					///
+					/// La distinction n'est PAS « noeud de texture ou non » :
+					/// `Mapping` transforme une coordonnee sans en fabriquer une,
+					/// il est donc faux ici et devient par pixel uniquement si on
+					/// lui branche une source qui l'est. Le classer a vue aurait
+					/// donne l'inverse.
 					bool parPixel = false;
 			};
 
-			// Cles des noeuds de cette premiere tranche. On n'en declare que ce
-			// qu'on sait deja compiler ou refuser : une bibliotheque de 150
-			// noeuds dont trois marchent ne rend service a personne.
+			/// @brief Cles des noeuds de cette premiere tranche. On n'en declare que ce
+			/// qu'on sait deja compiler ou refuser : une bibliotheque de 150
+			/// noeuds dont trois marchent ne rend service a personne.
 			static const char *const NK_MN_PRINCIPLED = "mat.principled";
 			static const char *const NK_MN_DIFFUSE = "mat.diffuse";
 			static const char *const NK_MN_EMISSION = "mat.emission";
 			static const char *const NK_MN_MIX_SHADER = "mat.melange_shader";
 			static const char *const NK_MN_OUTPUT = "mat.sortie";
-			// Les deux noeuds SOURCES de Blender : `Value` et `RGB`. Ils ne
-			// prennent aucune entree et produisent une valeur constante, portee
-			// par une PROPRIETE DE NOEUD. Ce sont eux qui donnent une reponse
-			// non vide a « que puis-je brancher sur une prise de type couleur ? »
-			// — et ce sont les premiers noeuds du depot a exercer `NkNode::props`
-			// jusque dans le shader.
+			/// @brief Les deux noeuds SOURCES de Blender : `Value` et `RGB`. Ils ne
+			/// prennent aucune entree et produisent une valeur constante, portee
+			/// par une PROPRIETE DE NOEUD. Ce sont eux qui donnent une reponse
+			/// non vide a « que puis-je brancher sur une prise de type couleur ? »
+			/// et ce sont les premiers noeuds du depot a exercer `NkNode::props`
+			/// jusque dans le shader.
 			static const char *const NK_MN_VALUE = "mat.valeur";
 			static const char *const NK_MN_RGB = "mat.rgb";
-			// Cles des proprietes qu'ils portent. Ce sont des CLES stables : le
-			// compilateur les lit par ce nom, l'interface les ecrit par ce nom.
+			/// @brief Cles des proprietes qu'ils portent. Ce sont des CLES stables : le
+			/// compilateur les lit par ce nom, l'interface les ecrit par ce nom.
 			static const char *const NK_MPROP_VALUE = "valeur";
 			static const char *const NK_MPROP_COLOR = "couleur";
 
-			// `Math` et `Mix Color` : les deux premiers noeuds dont le CALCUL lui
-			// meme est choisi par une propriete. Jusqu'ici une propriete portait
-			// une valeur ; celles-ci portent une DECISION.
+			/// @brief `Math` et `Mix Color` : les deux premiers noeuds dont le CALCUL lui
+			/// meme est choisi par une propriete. Jusqu'ici une propriete portait
+			/// une valeur ; celles-ci portent une DECISION.
 			static const char *const NK_MN_MATH = "mat.math";
 			static const char *const NK_MN_MIX_COLOR = "mat.melange_couleur";
-			// La cle de l'operation, commune aux deux : le consommateur lit un
-			// mot, jamais un numero. Un numero d'enumeration se decale des qu'on
-			// insere une valeur au milieu, et les graphes enregistres se mettent
-			// alors a calculer autre chose SANS que rien ne le dise.
+			/// @brief La cle de l'operation, commune aux deux : le consommateur lit un
+			/// mot, jamais un numero. Un numero d'enumeration se decale des qu'on
+			/// insere une valeur au milieu, et les graphes enregistres se mettent
+			/// alors a calculer autre chose SANS que rien ne le dise.
 			static const char *const NK_MPROP_OPERATION = "operation";
 
-			// ColorRamp : la PREMIERE propriete a charge utile VARIABLE. Ses
-			// arrets sont N groupes de quatre reels — position, r, v, b — dans un
-			// seul `NkGraphValue`. Jusqu'ici toutes les charges etaient de taille
-			// fixe (un reel, trois, quatre) ; celle-ci est ce qui eprouve
-			// vraiment le sac de proprietes.
+			/// @brief ColorRamp : la PREMIERE propriete a charge utile VARIABLE. Ses
+			/// arrets sont N groupes de quatre reels : position, r, v, b, dans un
+			/// seul `NkGraphValue`. Jusqu'ici toutes les charges etaient de taille
+			/// fixe (un reel, trois, quatre) ; celle-ci est ce qui eprouve
+			/// vraiment le sac de proprietes.
 			static const char *const NK_MN_COLOR_RAMP = "mat.rampe_couleur";
 
-			// `Image Texture` et ses deux compagnons de rang 1. `Texture
-			// Coordinate` et `Mapping` existent pour que l'auteur puisse dire OU
-			// echantillonner ; sans eux une texture ne saurait que lire l'UV brut.
+			/// @brief `Image Texture` et ses deux compagnons de rang 1. `Texture
+			/// Coordinate` et `Mapping` existent pour que l'auteur puisse dire OU
+			/// echantillonner ; sans eux une texture ne saurait que lire l'UV brut.
 			static const char *const NK_MN_IMAGE_TEXTURE = "mat.texture_image";
 			static const char *const NK_MN_TEX_COORD = "mat.coord_texture";
 			static const char *const NK_MN_MAPPING = "mat.mappage";
-			// Le chemin de l'image : une charge utile VARIABLE elle aussi, mais
-			// textuelle cette fois. C'est le second usage du sac de proprietes
-			// apres les arrets de rampe, et il valide l'autre moitie de
-			// `NkGraphValue` — le texte, la ou la rampe validait les reels.
+			/// @brief Le chemin de l'image : une charge utile VARIABLE elle aussi, mais
+			/// textuelle cette fois. C'est le second usage du sac de proprietes
+			/// apres les arrets de rampe, et il valide l'autre moitie de
+			/// `NkGraphValue` : le texte, la ou la rampe validait les reels.
 			static const char *const NK_MPROP_IMAGE = "image";
 
 			// ⚠️ LA CONVENTION D'UNE CARTE DE NORMALES EST UNE DONNEE DE
@@ -714,37 +714,37 @@ namespace nkentseu {
 			//
 			// Le drapeau existe DES MAINTENANT, meme si rien ne le consomme
 			// encore : l'ajouter apres coup obligerait a DEVINER la convention
-			// des textures deja importees — et les deux hypotheses donnent une
+			// des textures deja importees : et les deux hypotheses donnent une
 			// image plausible, donc le doute serait indecidable.
 			static const char *const NK_MPROP_NORMAL_CONV = "convention_normale";
 
 			// ─────────────────────────────────────────────────────────────────
-			// LES PARAMETRES EXPOSES — l'endroit ou ce chantier devient une API
+			// LES PARAMETRES EXPOSES : l'endroit ou ce chantier devient une API
 			// publique du moteur.
 			// ─────────────────────────────────────────────────────────────────
-			// Une propriete `expose.<prise>` porte le NOM PUBLIC du parametre.
-			// Presente = expose ; absente = constante.
-			//
-			// ⚠️ POURQUOI LE NOM EST LA DONNEE, ET PAS UN BOOLEEN A COTE : c'est
-			// ce nom que le code du jeu emploiera — `SetFloat("usure", 0.7f)`. Un
-			// booleen obligerait a inventer le nom ailleurs, donc a le maintenir
-			// a deux endroits. Et quinze proprietes `expose.*` sont verbeuses
-			// mais SE REGROUPENT le jour ou l'on voudra un objet dedie ; quinze
-			// booleens ne se regroupent pas.
-			//
-			// ⚠️ ET « EXPOSE » N'EST PAS LE DEFAUT. Une constante se REPLIE dans
-			// le code emis — `x * 0` disparait, les branches mortes s'effacent —
-			// tandis qu'une variable exposee vit dans un bloc uniforme et
-			// qu'AUCUNE optimisation n'est plus possible sur elle. Tout exposer
-			// donnerait un materiau pilotable et lent. C'est donc un choix par
-			// parametre, pose par l'AUTEUR sur SON noeud : `roughness` est
-			// exposable dans un materiau et pas dans un autre.
+			/// @brief Une propriete `expose.<prise>` porte le NOM PUBLIC du parametre.
+			/// Presente = expose ; absente = constante.
+			///
+			/// ⚠️ POURQUOI LE NOM EST LA DONNEE, ET PAS UN BOOLEEN A COTE : c'est
+			/// ce nom que le code du jeu emploiera : `SetFloat("usure", 0.7f)`. Un
+			/// booleen obligerait a inventer le nom ailleurs, donc a le maintenir
+			/// a deux endroits. Et quinze proprietes `expose.*` sont verbeuses
+			/// mais SE REGROUPENT le jour ou l'on voudra un objet dedie ; quinze
+			/// booleens ne se regroupent pas.
+			///
+			/// ⚠️ ET « EXPOSE » N'EST PAS LE DEFAUT. Une constante se REPLIE dans
+			/// le code emis : `x * 0` disparait, les branches mortes s'effacent
+			/// tandis qu'une variable exposee vit dans un bloc uniforme et
+			/// qu'AUCUNE optimisation n'est plus possible sur elle. Tout exposer
+			/// donnerait un materiau pilotable et lent. C'est donc un choix par
+			/// parametre, pose par l'AUTEUR sur SON noeud : `roughness` est
+			/// exposable dans un materiau et pas dans un autre.
 			static const char *const NK_MPROP_EXPOSE_PREFIX = "expose.";
 
-			// La charge utile de cette propriete : le nom public dans `text`, et
-			// DEUX reels optionnels dans `numbers` — les bornes. Elles ne sont pas
-			// de la coquetterie : elles disent a un editeur quel curseur afficher,
-			// et elles empechent un script d'ecrire une valeur absurde.
+			/// @brief La charge utile de cette propriete : le nom public dans `text`, et
+			/// DEUX reels optionnels dans `numbers` : les bornes. Elles ne sont pas
+			/// de la coquetterie : elles disent a un editeur quel curseur afficher,
+			/// et elles empechent un script d'ecrire une valeur absurde.
 			static const uint32 NK_EXPOSE_BOUNDS_FLOATS = 2;
 
 			// ⚠️ LE DEFAUT D'UN PARAMETRE EXPOSE **EST** LE `defaultValue` DE SA
@@ -752,10 +752,10 @@ namespace nkentseu {
 			// une meme chose divergent, et c'est alors l'editeur qui montre l'une
 			// pendant que le moteur envoie l'autre.
 
-			// Un nom public doit etre un IDENTIFIANT : le shader en fait un membre
-			// de bloc uniforme, et le code du jeu une cle. Un nom a espaces ou
-			// commencant par un chiffre produirait un shader invalide, et l'erreur
-			// accuserait le generateur au lieu du nom.
+			/// @brief Un nom public doit etre un IDENTIFIANT : le shader en fait un membre
+			/// de bloc uniforme, et le code du jeu une cle. Un nom a espaces ou
+			/// commencant par un chiffre produirait un shader invalide, et l'erreur
+			/// accuserait le generateur au lieu du nom.
 			inline bool NkMatValidPublicName(const char *n) {
 				if (!n || !*n)
 					return false;
@@ -772,11 +772,11 @@ namespace nkentseu {
 			}
 
 			// ── DISPOSITION std140 ───────────────────────────────────────────
-			// ⚠️ LA DISPOSITION PORTE DES DECALAGES, JAMAIS UN ORDRE. En `std140`
-			// un `vec3` s'aligne sur 16 octets et en occupe 12 : trois reels a la
-			// suite n'occupent PAS trois emplacements contigus. Un moteur qui
-			// deduirait les positions de l'ordre de declaration ecrirait a cote
-			// des le premier `vec3` — sans erreur, avec une valeur credible.
+			/// @brief ⚠️ LA DISPOSITION PORTE DES DECALAGES, JAMAIS UN ORDRE. En `std140`
+			/// un `vec3` s'aligne sur 16 octets et en occupe 12 : trois reels a la
+			/// suite n'occupent PAS trois emplacements contigus. Un moteur qui
+			/// deduirait les positions de l'ordre de declaration ecrirait a cote
+			/// des le premier `vec3` : sans erreur, avec une valeur credible.
 			inline uint32 NkMatStd140Align(NkTypeId t, const NkMatTypes &types) {
 				if (t == types.real)
 					return 4u;
@@ -796,16 +796,16 @@ namespace nkentseu {
 			// Les noeuds de relief. `Normal Map` decode une carte tangente ;
 			// `Bump` derive une normale d'un champ de hauteur. Et `Separate XYZ`
 			// vient avec eux parce que sans lui aucun scalaire VARIABLE n'est
-			// disponible pour alimenter une hauteur — un banc ne pourrait alors
+			// disponible pour alimenter une hauteur : un banc ne pourrait alors
 			// mesurer que l'absence d'effet.
 			static const char *const NK_MN_NORMAL_MAP = "mat.carte_normales";
 			static const char *const NK_MN_BUMP = "mat.relief";
 			static const char *const NK_MN_SEPARATE_XYZ = "mat.separer_xyz";
 
 			// ── RANG 2 : LE PROCEDURAL ───────────────────────────────────────
-			// Des motifs calcules, sans aucune texture — donc sans consommer un
-			// seul slot du plafond. C'est ce qui les rend precieux : un materiau
-			// entierement procedural ne coute aucune ressource.
+			/// @brief Des motifs calcules, sans aucune texture : donc sans consommer un
+			/// seul slot du plafond. C'est ce qui les rend precieux : un materiau
+			/// entierement procedural ne coute aucune ressource.
 			static const char *const NK_MN_NOISE = "mat.bruit";
 			static const char *const NK_MN_GRADIENT = "mat.degrade";
 			static const char *const NK_MN_CHECKER = "mat.damier";
@@ -814,39 +814,39 @@ namespace nkentseu {
 			static const char *const NK_MN_BRICK = "mat.briques";
 			// ── LES SORTIES NOMMEES : (a) PAR MATERIAU, COTE PROCESSEUR ──────
 			//
-			// Un graphe ne produit pas qu'une apparence. Il peut aussi repondre a
-			// une question que le code de jeu se pose : « ce materiau est-il
-			// transparent ? », « quelle est sa teinte dominante ? ». C'est une
-			// SORTIE NOMMEE, et l'auteur choisit son ETAGE sur le noeud, comme il
-			// choisit `expose` sur une prise.
-			//
-			// ⚠️ TROIS ETAGES, ET LE SECOND EST CELUI QU'ON OUBLIE (22/08/2026) :
-			//
-			//   (a)  par materiau, cote processeur — la valeur ne depend pas du
-			//        pixel. Cout quasi nul : evaluee une fois, a la compilation
-			//        ou au changement de parametre. **SEUL ETAGE IMPLEMENTE.**
-			//
-			//   (b1) par pixel, mais qui RESTE sur la carte — une cible de rendu
-			//        de plus, consommee par une autre passe (masque de bloom,
-			//        post-traitement). Cout MODERE : memoire et bande passante.
-			//        Ce n'est PAS l'etage cher, et c'est l'erreur a ne pas
-			//        refaire : tout moteur fait cela pour ses masques.
-			//
-			//   (b2) par pixel, RELU par le processeur — la meme, rapatriee en
-			//        memoire centrale. 🔴 C'est CELUI-LA qui coute, et il ne coute
-			//        pas en calcul : la relecture SYNCHRONISE, le processeur
-			//        attend la carte, et tout le pipelinage s'effondre. Le
-			//        symptome est « le jeu rame », jamais « la relecture est
-			//        lente » — on met des semaines a l'imputer. S'il existe un
-			//        jour, ce sera une relecture DIFFEREE de plusieurs images,
-			//        jamais synchrone.
-			//
-			// Ce qui coute n'est donc pas le calcul par pixel, c'est le RETOUR
-			// vers le processeur.
+			/// @brief Un graphe ne produit pas qu'une apparence. Il peut aussi repondre a
+			/// une question que le code de jeu se pose : « ce materiau est-il
+			/// transparent ? », « quelle est sa teinte dominante ? ». C'est une
+			/// SORTIE NOMMEE, et l'auteur choisit son ETAGE sur le noeud, comme il
+			/// choisit `expose` sur une prise.
+			///
+			/// ⚠️ TROIS ETAGES, ET LE SECOND EST CELUI QU'ON OUBLIE (22/08/2026) :
+			///
+			///   (a)  par materiau, cote processeur : la valeur ne depend pas du
+			///        pixel. Cout quasi nul : evaluee une fois, a la compilation
+			///        ou au changement de parametre. **SEUL ETAGE IMPLEMENTE.**
+			///
+			///   (b1) par pixel, mais qui RESTE sur la carte : une cible de rendu
+			///        de plus, consommee par une autre passe (masque de bloom,
+			///        post-traitement). Cout MODERE : memoire et bande passante.
+			///        Ce n'est PAS l'etage cher, et c'est l'erreur a ne pas
+			///        refaire : tout moteur fait cela pour ses masques.
+			///
+			///   (b2) par pixel, RELU par le processeur : la meme, rapatriee en
+			///        memoire centrale. 🔴 C'est CELUI-LA qui coute, et il ne coute
+			///        pas en calcul : la relecture SYNCHRONISE, le processeur
+			///        attend la carte, et tout le pipelinage s'effondre. Le
+			///        symptome est « le jeu rame », jamais « la relecture est
+			///        lente » : on met des semaines a l'imputer. S'il existe un
+			///        jour, ce sera une relecture DIFFEREE de plusieurs images,
+			///        jamais synchrone.
+			///
+			/// Ce qui coute n'est donc pas le calcul par pixel, c'est le RETOUR
+			/// vers le processeur.
 			static const char *const NK_MN_OUTPUT_VALUE = "mat.sortie_valeur";
 
-			// Comparaison de cles, definie ICI parce que le rang 4 en a besoin
-			// plus haut que le registre, qui l'employait seul jusque-la.
+			/// @brief Comparaison de cles, definie ICI parce que le rang 4 en a besoin
+			/// plus haut que le registre, qui l'employait seul jusque-la.
 			inline bool NkMatKeyEquals(const char *a, const char *b) {
 				if (!a || !b)
 					return false;
@@ -858,15 +858,15 @@ namespace nkentseu {
 			}
 
 			// ── RANG 4 : CE QUE LE PIXEL SAIT DE LUI-MEME ────────────────────
-			// Quatre noeuds qui lisent la geometrie, et deux qui nomment une
-			// donnee du maillage. La difference entre les deux familles n'est pas
-			// cosmetique -- voir la note sur les canaux plus bas.
+			/// @brief Quatre noeuds qui lisent la geometrie, et deux qui nomment une
+			/// donnee du maillage. La difference entre les deux familles n'est pas
+			/// cosmetique -- voir la note sur les canaux plus bas.
 			static const char *const NK_MN_FRESNEL = "mat.fresnel";
 			static const char *const NK_MN_LAYER_WEIGHT = "mat.poids_couche";
 			static const char *const NK_MN_GEOMETRY = "mat.geometrie";
 			static const char *const NK_MN_UV_MAP = "mat.carte_uv";
 			static const char *const NK_MN_ATTRIBUTE = "mat.attribut";
-			// Declare pour etre REFUSE en se nommant -- il n'a rien a lire.
+			/// @brief Declare pour etre REFUSE en se nommant -- il n'a rien a lire.
 			static const char *const NK_MN_OBJECT_INFO = "mat.info_objet";
 
 			// ── SELECTIONNER : LA CONDITION DE VALEUR ────────────────────────
@@ -894,7 +894,7 @@ namespace nkentseu {
 			//     materiel execute alors LES DEUX branches en masquant. C'est
 			//     LA le cout, et il ne vient pas du branchement en soi.
 			//
-			// ⚠️ ET CE QUE CE NOEUD N'ECONOMISE PAS AUJOURD'HUI — mesure, pas
+			// ⚠️ ET CE QUE CE NOEUD N'ECONOMISE PAS AUJOURD'HUI : mesure, pas
 			// suppose. Ce compilateur emet chaque noeud comme une locale, dans
 			// l'ordre topologique : les DEUX cotes sont calcules AVANT la
 			// selection, quel que soit le resultat. Poser un `Selectionner`
@@ -912,54 +912,54 @@ namespace nkentseu {
 			// personne ne vienne le demander a ce noeud.
 			//
 			// ── DEUX NOEUDS ET NON UN, ET C'EST UNE REGLE DE LA MAISON ───────
-			// `Math` est reel, `Mix Color` est couleur : le depot a deja tranche
-			// que la valeur et la couleur ne se melangent pas dans un seul
-			// noeud. On suit. Un noeud unique a deux sorties aurait oblige
-			// l'auteur qui n'en branche qu'une a lire ZERO sur l'autre -- « rien »
-			// rendu comme « zero », la regle 3, sur un noeud tout neuf.
+			/// @brief `Math` est reel, `Mix Color` est couleur : le depot a deja tranche
+			/// que la valeur et la couleur ne se melangent pas dans un seul
+			/// noeud. On suit. Un noeud unique a deux sorties aurait oblige
+			/// l'auteur qui n'en branche qu'une a lire ZERO sur l'autre -- « rien »
+			/// rendu comme « zero », la regle 3, sur un noeud tout neuf.
 			static const char *const NK_MN_SELECT = "mat.selectionner";
 			static const char *const NK_MN_SELECT_COLOR = "mat.selectionner_couleur";
 
-			// ⚠️ LE SEUIL EST 0.5, ET CE N'EST PAS ARBITRAIRE. Il n'existe pas de
-			// type booleen : la condition est un REEL, et le gameplay y ecrira 0
-			// ou 1. Un seuil a `!= 0.0` ferait basculer sur `1e-30` -- le residu
-			// d'un calcul qui a sous-deborde -- et l'auteur lirait une valeur
-			// parfaitement credible. 0.5 est le seul seuil equidistant des deux
-			// valeurs attendues : aucune imprecision de flottant ne le franchit.
+			/// @brief ⚠️ LE SEUIL EST 0.5, ET CE N'EST PAS ARBITRAIRE. Il n'existe pas de
+			/// type booleen : la condition est un REEL, et le gameplay y ecrira 0
+			/// ou 1. Un seuil a `!= 0.0` ferait basculer sur `1e-30` -- le residu
+			/// d'un calcul qui a sous-deborde -- et l'auteur lirait une valeur
+			/// parfaitement credible. 0.5 est le seul seuil equidistant des deux
+			/// valeurs attendues : aucune imprecision de flottant ne le franchit.
 			static const float32 NK_SELECT_THRESHOLD = 0.5f;
 
 			static const char *const NK_MPROP_UV_CHANNEL = "canal";
 			static const char *const NK_MPROP_ATTRIBUT = "nom";
 
 			// ═════════════════════════════════════════════════════════════════
-			// ⚠️ « RIEN » CONTRE « ZERO », A L'ETAGE DE LA GEOMETRIE
-			//
-			// `UV Map` et `Attribute` nomment une donnee qui peut ne pas exister.
-			// La pente naturelle est de rendre (0,0) quand le nom ne correspond a
-			// rien -- et c'est EXACTEMENT « rien » rendu comme « zero ». Un
-			// auteur brancherait le noeud, obtiendrait une image noire, et
-			// chercherait une heure du cote de son materiau.
-			//
-			// DECISION, prise AVANT d'implanter et apres avoir mesure ce qui
-			// existe REELLEMENT en dessous :
-			//
-			//   Le shader engendre ne dispose que de QUATRE varyings :
-			//   `vWorldPos`, `vNormal`, `vUV`, `vColor`. C'est tout. Le nom d'un
-			//   canal est donc verifiable A LA COMPILATION, contre une liste
-			//   CLOSE derivee de ces varyings -- et un nom absent est REFUSE EN
-			//   SE NOMMANT, jamais rabattu sur zero.
-			//
-			// ⚠️ ET LE PIEGE QUE LA MESURE A ATTRAPE : `NkVertex3D` porte bien
-			// `uv2`, et `NkVertexLayout::Default3D()` declare `NK_VertexAttr_Texcoord_1`. La
-			// tentation etait donc d'ouvrir un canal « uv1 ». MAIS AUCUN VARYING
-			// NE LE TRANSPORTE jusqu'au fragment : le declarer aurait ete une
-			// promesse que le compilateur ne peut pas tenir. La liste se derive
-			// de CE QUE LE SHADER LIT, jamais de ce que le sommet contient --
-			// c'est la meme faute que « le nom est la, l'usage non », prise du
-			// bon cote pour une fois.
-			//
-			// Le jour ou un second canal traverse, il s'ajoute ICI et nulle part
-			// ailleurs.
+			/// @brief ⚠️ « RIEN » CONTRE « ZERO », A L'ETAGE DE LA GEOMETRIE
+			///
+			/// `UV Map` et `Attribute` nomment une donnee qui peut ne pas exister.
+			/// La pente naturelle est de rendre (0,0) quand le nom ne correspond a
+			/// rien -- et c'est EXACTEMENT « rien » rendu comme « zero ». Un
+			/// auteur brancherait le noeud, obtiendrait une image noire, et
+			/// chercherait une heure du cote de son materiau.
+			///
+			/// DECISION, prise AVANT d'implanter et apres avoir mesure ce qui
+			/// existe REELLEMENT en dessous :
+			///
+			///   Le shader engendre ne dispose que de QUATRE varyings :
+			///   `vWorldPos`, `vNormal`, `vUV`, `vColor`. C'est tout. Le nom d'un
+			///   canal est donc verifiable A LA COMPILATION, contre une liste
+			///   CLOSE derivee de ces varyings -- et un nom absent est REFUSE EN
+			///   SE NOMMANT, jamais rabattu sur zero.
+			///
+			/// ⚠️ ET LE PIEGE QUE LA MESURE A ATTRAPE : `NkVertex3D` porte bien
+			/// `uv2`, et `NkVertexLayout::Default3D()` declare `NK_VertexAttr_Texcoord_1`. La
+			/// tentation etait donc d'ouvrir un canal « uv1 ». MAIS AUCUN VARYING
+			/// NE LE TRANSPORTE jusqu'au fragment : le declarer aurait ete une
+			/// promesse que le compilateur ne peut pas tenir. La liste se derive
+			/// de CE QUE LE SHADER LIT, jamais de ce que le sommet contient --
+			/// c'est la meme faute que « le nom est la, l'usage non », prise du
+			/// bon cote pour une fois.
+			///
+			/// Le jour ou un second canal traverse, il s'ajoute ICI et nulle part
+			/// ailleurs.
 			struct NkMatChannel {
 					const char *key;
 					const char *varying; ///< l'expression NkSL qui le lit
@@ -972,22 +972,22 @@ namespace nkentseu {
 				};
 				static const uint32 kUVChannelsCount = 1;
 
-				// `Attribute` ne rend QU'UNE couleur, et c'est deliberé. Blender
-				// lui donne aussi un `Fac`, moyenne des composantes -- mais ce
-				// module REFUSE deja la conversion couleur -> reel, parce que
-				// « luminance ? moyenne ? canal rouge ? » sont trois reponses
-				// plausibles et qu'aucune ne s'impose. Offrir un `Fac` ici
-				// reintroduirait par la porte de derriere la conversion qu'on
-				// refuse par la porte principale.
+				/// @brief `Attribute` ne rend QU'UNE couleur, et c'est deliberé. Blender
+				/// lui donne aussi un `Fac`, moyenne des composantes -- mais ce
+				/// module REFUSE deja la conversion couleur -> reel, parce que
+				/// « luminance ? moyenne ? canal rouge ? » sont trois reponses
+				/// plausibles et qu'aucune ne s'impose. Offrir un `Fac` ici
+				/// reintroduirait par la porte de derriere la conversion qu'on
+				/// refuse par la porte principale.
 				static const NkMatChannel kAttributs[] = {
 					{"color", "vColor", "couleur de sommet"},
 				};
 				static const uint32 kAttributsCount = 1;
 
-				// Un noeud DECLARE mais INDISPONIBLE, avec sa raison. Meme
-				// dispositif que `NkMatOutputStage::whyNot` : un refus sec
-				// laisserait croire a un oubli ; ici l'auteur apprend ce qui
-				// manque et pourquoi.
+				/// @brief Un noeud DECLARE mais INDISPONIBLE, avec sa raison. Meme
+				/// dispositif que `NkMatOutputStage::whyNot` : un refus sec
+				/// laisserait croire a un oubli ; ici l'auteur apprend ce qui
+				/// manque et pourquoi.
 				struct NkMatUnavailableNode {
 						const char *key;
 						const char *whyNot;
@@ -1032,9 +1032,9 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			// Rend la RAISON de l'indisponibilite, ou nullptr si la cle n'est pas
-			// dans la liste. Sert a distinguer « je ne connais pas ce noeud » de
-			// « je le connais et voici ce qui manque ».
+			/// @brief Rend la RAISON de l'indisponibilite, ou nullptr si la cle n'est pas
+			/// dans la liste. Sert a distinguer « je ne connais pas ce noeud » de
+			/// « je le connais et voici ce qui manque ».
 			inline const char *NkMatWhyUnavailable(const char *key) {
 				for (uint32 i = 0; i < detail::kIndisponiblesCount; ++i)
 					if (NkMatKeyEquals(detail::kIndisponibles[i].key, key))
@@ -1042,13 +1042,13 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			// Le nom public de la sortie : meme grammaire qu'un parametre expose,
-			// et pour la meme raison — c'est une cle que du code de jeu ecrira.
+			/// @brief Le nom public de la sortie : meme grammaire qu'un parametre expose,
+			/// et pour la meme raison : c'est une cle que du code de jeu ecrira.
 			static const char *const NK_MPROP_OUTPUT_NAME = "nom";
-			// L'etage, porte par un MOT. Meme discipline que les operations : un
-			// numero d'enumeration se decale des qu'on insere une valeur au
-			// milieu, et les graphes enregistres se mettent alors a promettre un
-			// autre etage SANS que rien ne le dise.
+			/// @brief L'etage, porte par un MOT. Meme discipline que les operations : un
+			/// numero d'enumeration se decale des qu'on insere une valeur au
+			/// milieu, et les graphes enregistres se mettent alors a promettre un
+			/// autre etage SANS que rien ne le dise.
 			static const char *const NK_MPROP_OUTPUT_STAGE = "etage";
 
 			namespace detail {
@@ -1102,42 +1102,42 @@ namespace nkentseu {
 
 			// ── RANG 3 : L OUTILLAGE ─────────────────────────────────────────
 			//
-			// Ces noeuds ne fabriquent aucune apparence : ils REMODELENT une valeur
-			// qui existe deja. C est ce qui rend un graphe reellement utilisable --
-			// sans eux, la sortie d un bruit ou d une texture arrive telle quelle et
-			// l auteur n a aucun moyen de la recadrer sans passer par trois `Math`.
+			/// @brief Ces noeuds ne fabriquent aucune apparence : ils REMODELENT une valeur
+			/// qui existe deja. C est ce qui rend un graphe reellement utilisable --
+			/// sans eux, la sortie d un bruit ou d une texture arrive telle quelle et
+			/// l auteur n a aucun moyen de la recadrer sans passer par trois `Math`.
 			static const char *const NK_MN_MAP_RANGE = "mat.plage";
 			static const char *const NK_MN_CLAMP = "mat.borner";
 			static const char *const NK_MN_COMBINE_XYZ = "mat.combiner_xyz";
 			static const char *const NK_MN_VECTOR_MATH = "mat.math_vecteur";
-			// ⚠️ LE SEUL DU RANG A PORTER UNE CHARGE VARIABLE, comme ColorRamp.
-			// Les quatre autres se reglent avec un mot ou rien ; celui-ci porte N
-			// points venus du fichier. C est pour ca qu il ferme le rang plutot
-			// que de l ouvrir : il eprouve le sac de proprietes une seconde fois,
-			// avec un PAS different -- et c est cette difference de pas qui a
-			// force la lecture a devenir parametree au lieu d etre recopiee.
+			/// @brief ⚠️ LE SEUL DU RANG A PORTER UNE CHARGE VARIABLE, comme ColorRamp.
+			/// Les quatre autres se reglent avec un mot ou rien ; celui-ci porte N
+			/// points venus du fichier. C est pour ca qu il ferme le rang plutot
+			/// que de l ouvrir : il eprouve le sac de proprietes une seconde fois,
+			/// avec un PAS different -- et c est cette difference de pas qui a
+			/// force la lecture a devenir parametree au lieu d etre recopiee.
 			static const char *const NK_MN_FLOAT_CURVE = "mat.courbe_reelle";
-			// Les points : N groupes de deux reels -- position, valeur.
+			/// @brief Les points : N groupes de deux reels -- position, valeur.
 			static const char *const NK_MPROP_POINTS = "points";
-			// Le mode de bornage de `Map Range` et de `Clamp`. Un MOT, comme partout :
-			// un booleen aurait suffi pour deux etats, mais Blender en a quatre pour
-			// `Clamp` (min/max, plage) et le jour ou on en ajoutera un, un booleen
-			// devrait etre remplace -- pas etendu.
+			/// @brief Le mode de bornage de `Map Range` et de `Clamp`. Un MOT, comme partout :
+			/// un booleen aurait suffi pour deux etats, mais Blender en a quatre pour
+			/// `Clamp` (min/max, plage) et le jour ou on en ajoutera un, un booleen
+			/// devrait etre remplace -- pas etendu.
 			static const char *const NK_MPROP_BORNAGE = "bornage";
 
-			// Le type de degrade, meme discipline que les operations : un MOT.
+			/// @brief Le type de degrade, meme discipline que les operations : un MOT.
 			static const char *const NK_MPROP_TYPE = "type";
 			static const char *const NK_MPROP_STOPS = "arrets";
 			static const char *const NK_MPROP_INTERP = "interpolation";
 
 			namespace detail {
 
-				// Principled REDUIT a ce qui a un sens dans un rasteriseur, et
-				// nomme comme chez Blender. Le Principled complet en a une
-				// vingtaine ; les entrees absentes ici (subsurface, sheen,
-				// clearcoat, transmission) ne sont pas oubliees, elles attendent
-				// d'avoir une reponse cote rendu — une prise qui existe et que
-				// personne n'honore est pire qu'une prise absente.
+				/// @brief Principled REDUIT a ce qui a un sens dans un rasteriseur, et
+				/// nomme comme chez Blender. Le Principled complet en a une
+				/// vingtaine ; les entrees absentes ici (subsurface, sheen,
+				/// clearcoat, transmission) ne sont pas oubliees, elles attendent
+				/// d'avoir une reponse cote rendu : une prise qui existe et que
+				/// personne n'honore est pire qu'une prise absente.
 				static const NkMatSocketDecl kPrincipled[] = {
 					{"base_color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input},
 					{"metallic", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
@@ -1160,11 +1160,11 @@ namespace nkentseu {
 					{"emission", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
-				// Mix Shader : DEUX entrees shader et un facteur. Sur un
-				// rasteriseur on melange les resultats d'ombrage, pas des
-				// closures a la Cycles — c'est ce que fait EEVEE, et Unreal, et
-				// Unity. La FORME du noeud est la meme ; seule son execution
-				// differe, et l'execution n'est pas l'affaire du graphe.
+				/// @brief Mix Shader : DEUX entrees shader et un facteur. Sur un
+				/// rasteriseur on melange les resultats d'ombrage, pas des
+				/// closures a la Cycles : c'est ce que fait EEVEE, et Unreal, et
+				/// Unity. La FORME du noeud est la meme ; seule son execution
+				/// differe, et l'execution n'est pas l'affaire du graphe.
 				static const NkMatSocketDecl kMixShader[] = {
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input},
 					{"shader1", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Input},
@@ -1172,15 +1172,15 @@ namespace nkentseu {
 					{"shader", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Output},
 				};
 
-				// Material Output : le puits. AUCUNE sortie — c'est ce qui le rend
-				// reconnaissable sans un `if` sur son nom au moment du parcours.
+				/// @brief Material Output : le puits. AUCUNE sortie, c'est ce qui le rend
+				/// reconnaissable sans un `if` sur son nom au moment du parcours.
 				static const NkMatSocketDecl kOutput[] = {
 					{"surface", NK_MT_SHADER, NkSocketDir::NK_SocketDir_Input},
 				};
 
-				// `Value` : un reel constant. `RGB` : une couleur constante. Leur
-				// valeur vit dans une propriete de noeud, pas dans une prise : il
-				// n'y a rien a y brancher, c'est le point de depart d'une chaine.
+				/// @brief `Value` : un reel constant. `RGB` : une couleur constante. Leur
+				/// valeur vit dans une propriete de noeud, pas dans une prise : il
+				/// n'y a rien a y brancher, c'est le point de depart d'une chaine.
 				static const NkMatSocketDecl kValue[] = {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
@@ -1188,29 +1188,29 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Image Texture : DEUX sorties. C'est le premier noeud du depot
-				// dans ce cas, et c'est ce qui a impose de nommer les locales
-				// engendrees d'apres le NOM DE LA PRISE et non par un « val »
-				// unique — un noeud a deux sorties n'a pas « une » valeur.
+				/// @brief Image Texture : DEUX sorties. C'est le premier noeud du depot
+				/// dans ce cas, et c'est ce qui a impose de nommer les locales
+				/// engendrees d'apres le NOM DE LA PRISE et non par un « val »
+				/// unique : un noeud a deux sorties n'a pas « une » valeur.
 				static const NkMatSocketDecl kImageTexture[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 					{"alpha", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Texture Coordinate : les coordonnees disponibles sans calcul.
-				// On n'expose que `uv` pour l'instant — `generated`, `object` et
-				// `camera` demandent des varyings que le vertex engendre ne
-				// fournit pas encore, et une prise qui rendrait zero serait
-				// exactement le repli plausible qu'on refuse partout ailleurs.
+				/// @brief Texture Coordinate : les coordonnees disponibles sans calcul.
+				/// On n'expose que `uv` pour l'instant : `generated`, `object` et
+				/// `camera` demandent des varyings que le vertex engendre ne
+				/// fournit pas encore, et une prise qui rendrait zero serait
+				/// exactement le repli plausible qu'on refuse partout ailleurs.
 				static const NkMatSocketDecl kTexCoord[] = {
 					{"uv", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Mapping : deplace, tourne, met a l'echelle une coordonnee.
-				// La rotation est volontairement absente de cette premiere
-				// tranche : elle demande une convention d'axes qu'il vaut mieux
-				// poser avec `Normal Map` et `Bump`, qui en dependent aussi.
+				/// @brief Mapping : deplace, tourne, met a l'echelle une coordonnee.
+				/// La rotation est volontairement absente de cette premiere
+				/// tranche : elle demande une convention d'axes qu'il vaut mieux
+				/// poser avec `Normal Map` et `Bump`, qui en dependent aussi.
 				static const NkMatSocketDecl kMapping[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"location", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1218,16 +1218,16 @@ namespace nkentseu {
 					{"vector_out", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Normal Map : decode une carte tangente. `strength` melange entre
-				// la normale geometrique et la normale decodee, comme Blender.
+				/// @brief Normal Map : decode une carte tangente. `strength` melange entre
+				/// la normale geometrique et la normale decodee, comme Blender.
 				static const NkMatSocketDecl kNormalMap[] = {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"strength", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Bump : derive une normale d'un CHAMP DE HAUTEUR par derivees
-				// d'ecran. `distance` est l'amplitude du relief en unites monde.
+				/// @brief Bump : derive une normale d'un CHAMP DE HAUTEUR par derivees
+				/// d'ecran. `distance` est l'amplitude du relief en unites monde.
 				static const NkMatSocketDecl kBump[] = {
 					{"height", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"strength", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1235,9 +1235,9 @@ namespace nkentseu {
 					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Separate XYZ : trois sorties reelles. Sans lui, aucun scalaire
-				// VARIABLE n'existe dans un graphe, et `Bump` ne pourrait etre
-				// mesure que sur son absence d'effet.
+				/// @brief Separate XYZ : trois sorties reelles. Sans lui, aucun scalaire
+				/// VARIABLE n'existe dans un graphe, et `Bump` ne pourrait etre
+				/// mesure que sur son absence d'effet.
 				static const NkMatSocketDecl kSeparateXYZ[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"x", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
@@ -1246,7 +1246,7 @@ namespace nkentseu {
 				};
 
 				// ── RANG 3 ────────────────────────────────────────────────────
-				// Map Range : recadre une valeur d une plage vers une autre.
+				/// @brief Map Range : recadre une valeur d une plage vers une autre.
 				static const NkMatSocketDecl kMapRange[] = {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"from_min", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1256,8 +1256,8 @@ namespace nkentseu {
 					{"result", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Clamp : borne une valeur. Trivial, et c est justement pour ca qu il
-				// existe -- l ecrire a la main demande deux `Math` imbriques.
+				/// @brief Clamp : borne une valeur. Trivial, et c est justement pour ca qu il
+				/// existe -- l ecrire a la main demande deux `Math` imbriques.
 				static const NkMatSocketDecl kClamp[] = {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"min", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1265,9 +1265,9 @@ namespace nkentseu {
 					{"result", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Combine XYZ : le pendant de Separate XYZ. Sans lui, trois scalaires
-				// calcules separement ne peuvent JAMAIS redevenir un vecteur, et la
-				// moitie des montages de Blender sont impossibles.
+				/// @brief Combine XYZ : le pendant de Separate XYZ. Sans lui, trois scalaires
+				/// calcules separement ne peuvent JAMAIS redevenir un vecteur, et la
+				/// moitie des montages de Blender sont impossibles.
 				static const NkMatSocketDecl kCombineXYZ[] = {
 					{"x", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"y", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1275,24 +1275,24 @@ namespace nkentseu {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Float Curve : remodele une valeur en la faisant passer par une
-				// courbe DESSINEE. `fac` melange l entree et le resultat, comme
-				// chez Blender -- a 0 le noeud est transparent, a 1 la courbe
-				// s applique entierement.
-				//
-				// Deux prises nommees `value`, une par direction : c est le nom de
-				// Blender des deux cotes, et les rendre differentes obligerait un
-				// futur import a traduire un nom sur deux.
+				/// @brief Float Curve : remodele une valeur en la faisant passer par une
+				/// courbe DESSINEE. `fac` melange l entree et le resultat, comme
+				/// chez Blender -- a 0 le noeud est transparent, a 1 la courbe
+				/// s applique entierement.
+				///
+				/// Deux prises nommees `value`, une par direction : c est le nom de
+				/// Blender des deux cotes, et les rendre differentes obligerait un
+				/// futur import a traduire un nom sur deux.
 				static const NkMatSocketDecl kFloatCurve[] = {
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// ⚠️ Vector Math a DEUX sorties, et ce n est pas un confort : trois de
-				// ses douze operations rendent un SCALAIRE (produit scalaire, longueur,
-				// distance). Une seule prise vectorielle obligerait a inventer un
-				// vecteur pour ces trois-la, et l auteur lirait une valeur credible.
+				/// @brief ⚠️ Vector Math a DEUX sorties, et ce n est pas un confort : trois de
+				/// ses douze operations rendent un SCALAIRE (produit scalaire, longueur,
+				/// distance). Une seule prise vectorielle obligerait a inventer un
+				/// vecteur pour ces trois-la, et l auteur lirait une valeur credible.
 				static const NkMatSocketDecl kVectorMath[] = {
 					{"a", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"b", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1300,8 +1300,8 @@ namespace nkentseu {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Noise : `detail` pilote le nombre d'octaves. DEUX sorties, comme
-				// chez Blender — la valeur scalaire et sa version en gris.
+				/// @brief Noise : `detail` pilote le nombre d'octaves. DEUX sorties, comme
+				/// chez Blender : la valeur scalaire et sa version en gris.
 				static const NkMatSocketDecl kNoise[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1325,8 +1325,8 @@ namespace nkentseu {
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Voronoi : la distance a la cellule la plus proche. Reutilise
-				// `NkHash22`, deja recopiee et deja gardee par le banc.
+				/// @brief Voronoi : la distance a la cellule la plus proche. Reutilise
+				/// `NkHash22`, deja recopiee et deja gardee par le banc.
 				static const NkMatSocketDecl kVoronoi[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"scale", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1341,7 +1341,7 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Brick : un appareillage a joints decales une rangee sur deux.
+				/// @brief Brick : un appareillage a joints decales une rangee sur deux.
 				static const NkMatSocketDecl kBrick[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"color1", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1352,19 +1352,19 @@ namespace nkentseu {
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// La sortie nommee, sur la forme du noeud AOV Output de Blender :
-				// DEUX prises d'entree, un reel et une couleur. Une seule prise
-				// typee reel aurait refuse une source couleur, car les conversions
-				// sont DIRIGEES : reel -> couleur est permis, couleur -> reel ne
-				// l'est pas (elle perdrait deux composantes en silence).
-				//
-				// Exactement une des deux doit etre alimentee. Aucune : la sortie
-				// ne promet rien. Les deux : on ne saurait pas laquelle rendre, et
-				// choisir la premiere donnerait une valeur PLAUSIBLE.
-				//
-				// Aucune prise de SORTIE : ce noeud est un puits. Il ne se branche
-				// pas dans l'apparence, il repond a une question posee par le code
-				// de jeu.
+				/// @brief La sortie nommee, sur la forme du noeud AOV Output de Blender :
+				/// DEUX prises d'entree, un reel et une couleur. Une seule prise
+				/// typee reel aurait refuse une source couleur, car les conversions
+				/// sont DIRIGEES : reel -> couleur est permis, couleur -> reel ne
+				/// l'est pas (elle perdrait deux composantes en silence).
+				///
+				/// Exactement une des deux doit etre alimentee. Aucune : la sortie
+				/// ne promet rien. Les deux : on ne saurait pas laquelle rendre, et
+				/// choisir la premiere donnerait une valeur PLAUSIBLE.
+				///
+				/// Aucune prise de SORTIE : ce noeud est un puits. Il ne se branche
+				/// pas dans l'apparence, il repond a une question posee par le code
+				/// de jeu.
 				static const NkMatSocketDecl kOutputValue[] = {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1375,8 +1375,8 @@ namespace nkentseu {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// `condition` D'ABORD, comme `fac` chez Mix Color : l'ordre des
-				// prises EST leur index, et les liens s'y referent.
+				/// @brief `condition` D'ABORD, comme `fac` chez Mix Color : l'ordre des
+				/// prises EST leur index, et les liens s'y referent.
 				static const NkMatSocketDecl kSelect[] = {
 					{"condition", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"si_vrai", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
@@ -1397,9 +1397,9 @@ namespace nkentseu {
 					{"value", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Mix Color : le `fac` d'abord, comme chez Blender, puis les deux
-				// couleurs. L'ordre des prises EST leur index, et les liens s'y
-				// referent : le changer casserait les graphes enregistres.
+				/// @brief Mix Color : le `fac` d'abord, comme chez Blender, puis les deux
+				/// couleurs. L'ordre des prises EST leur index, et les liens s'y
+				/// referent : le changer casserait les graphes enregistres.
 				static const NkMatSocketDecl kMixColor[] = {
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"color1", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1408,19 +1408,19 @@ namespace nkentseu {
 				};
 
 				// ── RANG 4 ───────────────────────────────────────────────
-				// Fresnel : le reflet rasant. Une seule entree, l'indice de
-				// refraction ; la vue et la normale viennent du pixel.
+				/// @brief Fresnel : le reflet rasant. Une seule entree, l'indice de
+				/// refraction ; la vue et la normale viennent du pixel.
 				static const NkMatSocketDecl kFresnel[] = {
 					{"ior", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
 					{"fac", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Layer Weight : DEUX sorties, et elles ne disent pas la meme
-				// chose. `fresnel` suit l'angle rasant, `facing` mesure
-				// simplement a quel point la surface fait face. Les confondre
-				// donne un resultat credible et faux -- c'est pour ca qu'elles
-				// sont separees chez Blender aussi.
+				/// @brief Layer Weight : DEUX sorties, et elles ne disent pas la meme
+				/// chose. `fresnel` suit l'angle rasant, `facing` mesure
+				/// simplement a quel point la surface fait face. Les confondre
+				/// donne un resultat credible et faux -- c'est pour ca qu'elles
+				/// sont separees chez Blender aussi.
 				static const NkMatSocketDecl kLayerWeight[] = {
 					{"blend", NK_MT_REAL, NkSocketDir::NK_SocketDir_Input, false},
 					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Input, false},
@@ -1428,31 +1428,31 @@ namespace nkentseu {
 					{"facing", NK_MT_REAL, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Geometry : ce que le pixel sait de sa place. On ne declare QUE
-				// ce que les varyings portent -- `backfacing` et `pointiness`
-				// demanderaient respectivement gl_FrontFacing et une analyse de
-				// courbure, et les declarer sans pouvoir les calculer serait une
-				// promesse non tenue.
+				/// @brief Geometry : ce que le pixel sait de sa place. On ne declare QUE
+				/// ce que les varyings portent -- `backfacing` et `pointiness`
+				/// demanderaient respectivement gl_FrontFacing et une analyse de
+				/// courbure, et les declarer sans pouvoir les calculer serait une
+				/// promesse non tenue.
 				static const NkMatSocketDecl kGeometry[] = {
 					{"position", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 					{"normal", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 					{"incoming", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// UV Map : le canal se NOMME (propriete), il ne se branche pas.
+				/// @brief UV Map : le canal se NOMME (propriete), il ne se branche pas.
 				static const NkMatSocketDecl kUVMap[] = {
 					{"vector", NK_MT_VECTOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
-				// Attribute : une seule sortie, couleur. Pas de `Fac` -- voir la
-				// note sur kAttributs : ce serait la conversion couleur -> reel
-				// que ce module refuse par ailleurs.
+				/// @brief Attribute : une seule sortie, couleur. Pas de `Fac` -- voir la
+				/// note sur kAttributs : ce serait la conversion couleur -> reel
+				/// que ce module refuse par ailleurs.
 				static const NkMatSocketDecl kAttribute[] = {
 					{"color", NK_MT_COLOR, NkSocketDir::NK_SocketDir_Output, false},
 				};
 
 				static const NkMatNodeProto kProtos[] = {
-					// Le cinquieme champ est `parPixel` — voir la note longue sur
+					// Le cinquieme champ est `parPixel` : voir la note longue sur
 					// NkMatNodeProto. Il n'est PAS deductible du nom : `Mapping`
 					// transforme une coordonnee sans en fabriquer une.
 					{NK_MN_PRINCIPLED, "Principled BSDF", kPrincipled, 6, false},
@@ -1473,7 +1473,7 @@ namespace nkentseu {
 					{NK_MN_COLOR_RAMP, "ColorRamp", kColorRamp, 2, false},
 					// echantillonne a une coordonnee interpolee
 					{NK_MN_IMAGE_TEXTURE, "Image Texture", kImageTexture, 3, true},
-					// REND une coordonnee interpolee — c'est la source meme
+					// REND une coordonnee interpolee : c'est la source meme
 					{NK_MN_TEX_COORD, "Texture Coordinate", kTexCoord, 1, true},
 					// TRANSFORME une coordonnee sans en fabriquer : par contagion seulement
 					{NK_MN_MAPPING, "Mapping", kMapping, 4, false},
@@ -1510,10 +1510,10 @@ namespace nkentseu {
 					// Un puits, jamais une source : il ne fabrique aucune valeur.
 					{NK_MN_OUTPUT_VALUE, "Named Output", kOutputValue, 2, false},
 				};
-				// ⚠️ COMPTE DERIVE DU TABLEAU, jamais recopie a cote. Cette
-				// collection GRANDIT par conception : un compte tenu a la main
-				// serait corrige un jour sans regarder, et le dernier prototype
-				// ajoute deviendrait invisible en silence.
+				/// @brief ⚠️ COMPTE DERIVE DU TABLEAU, jamais recopie a cote. Cette
+				/// collection GRANDIT par conception : un compte tenu a la main
+				/// serait corrige un jour sans regarder, et le dernier prototype
+				/// ajoute deviendrait invisible en silence.
 				static const uint32 kProtoCount = (uint32)(sizeof(kProtos) / sizeof(kProtos[0]));
 
 			} // namespace detail
@@ -1575,9 +1575,9 @@ namespace nkentseu {
 					return n;
 				}
 
-				// Un prototype ne du regroupement. Il POSSEDE toutes ses chaines :
-				// rien ici ne pointe vers l'exterieur, donc rien ne peut se
-				// perimer sous lui quand le graphe d'origine est modifie ou detruit.
+				/// @brief Un prototype ne du regroupement. Il POSSEDE toutes ses chaines :
+				/// rien ici ne pointe vers l'exterieur, donc rien ne peut se
+				/// perimer sous lui quand le graphe d'origine est modifie ou detruit.
 				struct NkMatProtoDyn {
 						char key[NK_MAT_NAME_MAX];
 						char label[NK_MAT_NAME_MAX];
@@ -1589,7 +1589,7 @@ namespace nkentseu {
 
 			} // namespace detail
 
-			// Les refus se NOMMENT, comme partout ailleurs dans ce module.
+			/// @brief Les refus se NOMMENT, comme partout ailleurs dans ce module.
 			enum class NkMatRegistryError : uint8 {
 				NK_MatRegistryError_OK = 0,
 				NK_MatRegistryError_Name_Empty,
@@ -1624,7 +1624,7 @@ namespace nkentseu {
 			}
 
 			// ═════════════════════════════════════════════════════════════════
-			// ✅ DEFAUT CORRIGE LE 2026-08-23 — il etait declare ici depuis la
+			// ✅ DEFAUT CORRIGE LE 2026-08-23 : il etait declare ici depuis la
 			//    veille, et voici ce qu'il disait :
 			//
 			//   « LE REGISTRE DE GROUPES EST UNIQUE POUR LE PROCESSUS.
@@ -1659,8 +1659,8 @@ namespace nkentseu {
 			// porte sur deux choses a la fois.
 			// ═════════════════════════════════════════════════════════════════
 			//
-			// La source d'execution. Voir plus haut pourquoi elle est a capacite
-			// fixe et pourquoi la collision de noms est refusee ICI.
+			/// @brief La source d'execution. Voir plus haut pourquoi elle est a capacite
+			/// fixe et pourquoi la collision de noms est refusee ICI.
 			class NkMatProtoRegistry {
 				public:
 					NkMatRegistryError Recorded(const char *key, const char *label, const NkMatSocketDecl *sockets,
@@ -1681,10 +1681,10 @@ namespace nkentseu {
 						return i < mN ? &mEntries[i].proto : nullptr;
 					}
 
-					// Remet le registre a vide. Il n'y a plus rien a avouer ici :
-					// depuis que le registre est un parametre, un registre local a
-					// une portee suffit a isoler ce qu'on y met, et deux
-					// registres distincts s'ignorent par construction.
+					/// @brief Remet le registre a vide. Il n'y a plus rien a avouer ici :
+					/// depuis que le registre est un parametre, un registre local a
+					/// une portee suffit a isoler ce qu'on y met, et deux
+					/// registres distincts s'ignorent par construction.
 					void Empty() {
 						mN = 0;
 					}
@@ -1805,15 +1805,15 @@ namespace nkentseu {
 
 			// ── LE PONT : UN SOUS-GRAPHE DEVIENT UN PROTOTYPE ───────────────
 			//
-			// L'interface du groupe SE DEDUIT de ses noeuds frontiere -- elle ne
-			// se declare pas (R9). Le noeud `graph.entree` porte des prises de
-			// SORTIE (il alimente l'interieur) : ce sont les ENTREES du groupe vu
-			// du dehors. Symetriquement pour `graph.sortie`.
-			//
-			// LES TYPES SONT PRIS PAR LEUR NOM, jamais par leur identifiant :
-			// chaque graphe tient son propre registre, et le numero 3 peut
-			// designer « couleur » ici et « vecteur » la. C'est la meme regle que
-			// le controle d'interface de NkGraphDocument, et pour la meme raison.
+			/// @brief L'interface du groupe SE DEDUIT de ses noeuds frontiere -- elle ne
+			/// se declare pas (R9). Le noeud `graph.entree` porte des prises de
+			/// SORTIE (il alimente l'interieur) : ce sont les ENTREES du groupe vu
+			/// du dehors. Symetriquement pour `graph.sortie`.
+			///
+			/// LES TYPES SONT PRIS PAR LEUR NOM, jamais par leur identifiant :
+			/// chaque graphe tient son propre registre, et le numero 3 peut
+			/// designer « couleur » ici et « vecteur » la. C'est la meme regle que
+			/// le controle d'interface de NkGraphDocument, et pour la meme raison.
 			inline NkMatRegistryError NkMatRegisterGroup(NkMatProtoRegistry &reg, const graph::NkNodeGraph &subGraph,
 														 const char *key, const char *label = nullptr) {
 				NkMatSocketDecl decls[NK_MAT_GROUP_SOCKETS_MAX];
@@ -1881,13 +1881,13 @@ namespace nkentseu {
 				return reg.Recorded(key, label && label[0] ? label : key, decls, n, parPixel);
 			}
 
-			// Instancie un prototype DANS le graphe : cree le noeud puis ajoute
-			// ses prises, dans l'ordre declare.
-			//
-			// Rend NK_NODE_INVALID si la cle est inconnue ou si les types n'ont
-			// pas ete enregistres. On ne cree PAS un noeud a moitie forme : un
-			// noeud sans ses prises se relierait mal et l'erreur se verrait trois
-			// manipulations plus loin, loin de sa cause.
+			/// @brief Instancie un prototype DANS le graphe : cree le noeud puis ajoute
+			/// ses prises, dans l'ordre declare.
+			///
+			/// Rend NK_NODE_INVALID si la cle est inconnue ou si les types n'ont
+			/// pas ete enregistres. On ne cree PAS un noeud a moitie forme : un
+			/// noeud sans ses prises se relierait mal et l'erreur se verrait trois
+			/// manipulations plus loin, loin de sa cause.
 			inline NkNodeId NkMatAddNode(const NkMatProtoRegistry &reg, NkNodeGraph &g, const char *protoKey) {
 				const NkMatNodeProto *p = NkMatFindProto(reg, protoKey);
 				if (!p)
@@ -1895,7 +1895,7 @@ namespace nkentseu {
 				// Les types doivent DEJA etre enregistres : les chercher, jamais
 				// les creer ici. Un RegisterType() implicite masquerait un appel
 				// oublie a NkMatRegisterTypes et priverait le graphe de ses
-				// conversions — il refuserait alors des liens parfaitement bons.
+				// conversions : il refuserait alors des liens parfaitement bons.
 				for (uint32 i = 0; i < p->socketCount; ++i)
 					if (g.FindType(p->sockets[i].type) == graph::NK_TYPE_INVALID)
 						return graph::NK_NODE_INVALID;
@@ -1910,33 +1910,33 @@ namespace nkentseu {
 				return n;
 			}
 
-			// Une prise accepte-t-elle un lien ? Isole en une fonction pour que la
-			// requete ET le banc jugent par le MEME chemin : un drapeau lu a deux
-			// endroits differents finit par etre lu differemment.
+			/// @brief Une prise accepte-t-elle un lien ? Isole en une fonction pour que la
+			/// requete ET le banc jugent par le MEME chemin : un drapeau lu a deux
+			/// endroits differents finit par etre lu differemment.
 			inline bool NkMatSocketAcceptsLink(const NkMatSocketDecl &sd) {
 				return !sd.constantOnly;
 			}
 
 			// ── « QUE PUIS-JE BRANCHER ICI ? » ───────────────────────────────
-			// La demande de Rodolf (2026-08-22) : dans Blender, chaque parametre
-			// porte un point, et cliquer ce point ouvre un menu de sources
-			// FILTRE PAR LE TYPE DE LA PRISE — le menu de `Base Color` et celui
-			// de `Roughness` n'ont pas le meme contenu.
-			//
-			// ⚠️ LA REPONSE SE CALCULE, ELLE NE S'ECRIT PAS. Une liste tenue a la
-			// main par famille se perimerait au premier noeud ajoute, et
-			// divergerait de ce que le graphe accepte VRAIMENT — on aurait alors
-			// un menu qui propose ce que `Connect` refuse. Ici la question est
-			// posee au registre : un prototype est proposable si l'une de ses
-			// SORTIES est acceptee par la prise, conversions dirigees comprises.
-			//
-			// Consequence directe, et c'est le principe que Rodolf a formule :
-			// **un parametre n'est pas une valeur, c'est une EXPRESSION d'un type
-			// donne.** Une constante en est une forme, un echantillonnage une
-			// autre. Ce qui les rend interchangeables est le TYPE.
-			//
-			// Rend le nombre de prototypes proposables ; remplit `out` jusqu'a
-			// `maxOut`. `out` peut etre nul pour ne compter que.
+			/// @brief La demande de Rodolf (2026-08-22) : dans Blender, chaque parametre
+			/// porte un point, et cliquer ce point ouvre un menu de sources
+			/// FILTRE PAR LE TYPE DE LA PRISE : le menu de `Base Color` et celui
+			/// de `Roughness` n'ont pas le meme contenu.
+			///
+			/// ⚠️ LA REPONSE SE CALCULE, ELLE NE S'ECRIT PAS. Une liste tenue a la
+			/// main par famille se perimerait au premier noeud ajoute, et
+			/// divergerait de ce que le graphe accepte VRAIMENT : on aurait alors
+			/// un menu qui propose ce que `Connect` refuse. Ici la question est
+			/// posee au registre : un prototype est proposable si l'une de ses
+			/// SORTIES est acceptee par la prise, conversions dirigees comprises.
+			///
+			/// Consequence directe, et c'est le principe que Rodolf a formule :
+			/// **un parametre n'est pas une valeur, c'est une EXPRESSION d'un type
+			/// donne.** Une constante en est une forme, un echantillonnage une
+			/// autre. Ce qui les rend interchangeables est le TYPE.
+			///
+			/// Rend le nombre de prototypes proposables ; remplit `out` jusqu'a
+			/// `maxOut`. `out` peut etre nul pour ne compter que.
 			inline uint32 NkMatNodesForSocket(const NkMatProtoRegistry &reg, const NkNodeGraph &g, NkTypeId socketType,
 											  const NkMatNodeProto **out = nullptr, uint32 maxOut = 0) {
 				if (socketType == NK_TYPE_INVALID)
@@ -1958,7 +1958,7 @@ namespace nkentseu {
 							break;
 						}
 					}
-					// Un noeud SANS AUCUNE SORTIE — le Material Output — n'est
+					// Un noeud SANS AUCUNE SORTIE : le Material Output, n'est
 					// jamais proposable. Rien ne peut sortir de lui : c'est un
 					// puits. Il tombe naturellement, sans cas particulier.
 					if (!proposable)
@@ -1970,8 +1970,8 @@ namespace nkentseu {
 				return n;
 			}
 
-			// La meme question, posee comme l'interface la pose : « sur CETTE
-			// prise de CE noeud ». Rend 0 si la prise est declaree constante.
+			/// @brief La meme question, posee comme l'interface la pose : « sur CETTE
+			/// prise de CE noeud ». Rend 0 si la prise est declaree constante.
 			inline uint32 NkMatNodesForSocketOf(const NkMatProtoRegistry &reg, const NkNodeGraph &g,
 												const char *protoKey, const char *socket,
 												const NkMatNodeProto **out = nullptr, uint32 maxOut = 0) {
@@ -1998,22 +1998,22 @@ namespace nkentseu {
 			}
 
 			// ── VALIDATION PROPRE AU DOMAINE ─────────────────────────────────
-			// Elle est une PASSE, jamais une precondition : un graphe en cours
-			// d'edition passe son temps invalide — zero sortie pendant qu'on la
-			// pose, deux sorties pendant qu'on remplace la premiere. Le refuser a
-			// la construction rendrait le graphe chargeable mais pas editable.
+			/// @brief Elle est une PASSE, jamais une precondition : un graphe en cours
+			/// d'edition passe son temps invalide : zero sortie pendant qu'on la
+			/// pose, deux sorties pendant qu'on remplace la premiere. Le refuser a
+			/// la construction rendrait le graphe chargeable mais pas editable.
 			enum class NkMatGraphError : uint8 {
 				NK_MatGraphError_OK = 0,
 				NK_MatGraphError_No_Output,		  ///< aucun Material Output
 				NK_MatGraphError_Multiple_Output, ///< plusieurs Material Output
 				NK_MatGraphError_Output_Unlinked, ///< la sortie existe mais rien n'y entre
 				NK_MatGraphError_Cycle,
-				// ⚠️ CORRECTION du 2026-08-22, demandee par Rodolf, et c'est une
-				// REPARATION et non une fonctionnalite. La validation de domaine
-				// rendait `ok` sur un graphe portant un type de noeud absent du
-				// catalogue : elle n'y frappait pas. Seul l'emetteur l'arretait,
-				// tres loin de la cause. Maintenant qu'il existe UNE PORTE
-				// (NkMatFindProto, deux sources), elle y frappe comme les autres.
+				/// @brief ⚠️ CORRECTION du 2026-08-22, demandee par Rodolf, et c'est une
+				/// REPARATION et non une fonctionnalite. La validation de domaine
+				/// rendait `ok` sur un graphe portant un type de noeud absent du
+				/// catalogue : elle n'y frappait pas. Seul l'emetteur l'arretait,
+				/// tres loin de la cause. Maintenant qu'il existe UNE PORTE
+				/// (NkMatFindProto, deux sources), elle y frappe comme les autres.
 				NK_MatGraphError_Unknown_Node_Type,
 			};
 
@@ -2035,10 +2035,10 @@ namespace nkentseu {
 				return "?";
 			}
 
-			// `outOutput` recoit le noeud de sortie quand il y en a exactement un.
-			// `outDetail`, quand il est fourni, recoit le TYPE coupable pour les
-			// diagnostics qui en designent un -- « type-de-noeud-inconnu » sans
-			// dire lequel obligerait a fouiller un graphe de cent noeuds.
+			/// @brief `outOutput` recoit le noeud de sortie quand il y en a exactement un.
+			/// `outDetail`, quand il est fourni, recoit le TYPE coupable pour les
+			/// diagnostics qui en designent un -- « type-de-noeud-inconnu » sans
+			/// dire lequel obligerait a fouiller un graphe de cent noeuds.
 			inline NkMatGraphError NkMatValidate(const NkMatProtoRegistry &reg, const NkNodeGraph &g,
 												 NkNodeId *outOutput = nullptr, NkString *outDetail = nullptr) {
 				NkNodeId found = graph::NK_NODE_INVALID;

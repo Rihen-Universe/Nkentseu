@@ -14,14 +14,14 @@
  *            C'est la difference entre « alleger » et « alleger en gardant la silhouette ».
  *
  *          TROIS REFUS, ET CHACUN CORRIGE UN DEFAUT QU'ON NE VOIT PAS AU COMPTE DE FACES
- *            1. CONDITION DE LIEN — une contraction peut rendre le maillage non manifold
+ *            1. CONDITION DE LIEN : une contraction peut rendre le maillage non manifold
  *               (deux nappes se touchant par un sommet). Le compte de faces serait juste,
  *               la topologie ruinee, et l'anomalie n'apparaitrait qu'a la subdivision ou
  *               au depliage UV.
- *            2. RETOURNEMENT DE FACE — deplacer un sommet peut inverser une face voisine.
+ *            2. RETOURNEMENT DE FACE : deplacer un sommet peut inverser une face voisine.
  *               La surface se replie sur elle-meme : trous noirs au rendu, normales
  *               inversees. Le cout QEM seul ne l'interdit pas.
- *            3. BORD — sans contrainte, un bord ouvert se retracte vers l'interieur, la
+ *            3. BORD : sans contrainte, un bord ouvert se retracte vers l'interieur, la
  *               silhouette rentre. On ajoute des plans virtuels perpendiculaires le long
  *               des bords pour les retenir.
  *
@@ -51,28 +51,28 @@ namespace nkentseu {
 	namespace renderer {
 
 		struct NkDecimateParams {
-				// Cible. `targetFaces` l'emporte s'il est non nul ; sinon on garde
-				// `targetRatio` des triangles de depart.
+				/// @brief Cible. `targetFaces` l'emporte s'il est non nul ; sinon on garde
+				/// `targetRatio` des triangles de depart.
 				float32 targetRatio = 0.5f;
 				uint32 targetFaces = 0;
 
-				// Retient les bords ouverts par des plans virtuels. A laisser vrai :
-				// sans cela, la silhouette d'un maillage ouvert se retracte.
+				/// @brief Retient les bords ouverts par des plans virtuels. A laisser vrai :
+				/// sans cela, la silhouette d'un maillage ouvert se retracte.
 				bool preserveBoundary = true;
 
-				// Refuse toute contraction qui ferait tourner une face de plus que cet
-				// angle. 90 degres = on refuse le retournement franc sans interdire les
-				// reorientations legitimes.
+				/// @brief Refuse toute contraction qui ferait tourner une face de plus que cet
+				/// angle. 90 degres = on refuse le retournement franc sans interdire les
+				/// reorientations legitimes.
 				float32 maxNormalFlipDeg = 90.f;
 
-				// Refuse les contractions qui rendraient le maillage non manifold
-				// (condition de lien). A ne desactiver que pour etudier son effet.
+				/// @brief Refuse les contractions qui rendraient le maillage non manifold
+				/// (condition de lien). A ne desactiver que pour etudier son effet.
 				bool preserveTopology = true;
 
-				// Plafond d'erreur : une contraction plus couteuse n'est jamais faite,
-				// meme si la cible n'est pas atteinte. 0 = pas de plafond. C'est ce qui
-				// permet de dire « allege tant que tu ne deformes pas » plutot que
-				// « atteins ce compte coute que coute ».
+				/// @brief Plafond d'erreur : une contraction plus couteuse n'est jamais faite,
+				/// meme si la cible n'est pas atteinte. 0 = pas de plafond. C'est ce qui
+				/// permet de dire « allege tant que tu ne deformes pas » plutot que
+				/// « atteins ce compte coute que coute ».
 				float32 maxError = 0.f;
 		};
 
@@ -91,7 +91,7 @@ namespace nkentseu {
 				// ── CE QUE LA DECIMATION FAIT AU MATERIAU PAR FACE ───────────────
 				// Le materiau est TRANSPORTE : chaque triangle garde celui de la face
 				// dont il est issu. Contrairement a `smooth`, il ne se re-derive de
-				// rien — aucune donnee geometrique ne le porte. Sans transport
+				// rien : aucune donnee geometrique ne le porte. Sans transport
 				// explicite, une decimation ramenait TOUTES les faces au slot 0 sans
 				// qu'aucun compteur ne le signale.
 				//
@@ -104,20 +104,20 @@ namespace nkentseu {
 				uint32 matSlotsAfter = 0;		 ///< ... apres. Plus petit = une couleur a disparu.
 				uint32 facesMaterialChanged = 0; ///< faces dont le materiau n'a pas survecu a une FUSION
 												 ///< (0 ici : QEM supprime des faces, il n'en fusionne
-												 ///< aucune — mesure, pas hypothese ; la valeur remonte
+												 ///< aucune : mesure, pas hypothese ; la valeur remonte
 												 ///< de BuildFromIndexed, elle n'est pas ecrite en dur)
 		};
 
 		class NkMeshDecimate {
 			public:
-				// Decime `m` EN PLACE. Le maillage est triangule puis reconstruit ; les
-				// n-gons d'entree sont donc perdus (une contraction d'arete n'a pas de
-				// definition simple sur un n-gon quelconque).
+				/// @brief Decime `m` EN PLACE. Le maillage est triangule puis reconstruit ; les
+				/// n-gons d'entree sont donc perdus (une contraction d'arete n'a pas de
+				/// definition simple sur un n-gon quelconque).
 				static bool DecimateQEM(NkEditMesh &m, const NkDecimateParams &p, NkDecimateStats *out = nullptr);
 
-				// Erreur de forme : distance moyenne et maximale des sommets de `ref`
-				// a la surface de `m`. Sert a COMPARER deux decimations -- un compte de
-				// triangles ne dit rien de ce qui a ete perdu.
+				/// @brief Erreur de forme : distance moyenne et maximale des sommets de `ref`
+				/// a la surface de `m`. Sert a COMPARER deux decimations -- un compte de
+				/// triangles ne dit rien de ce qui a ete perdu.
 				static void ShapeError(const NkEditMesh &m, const NkEditMesh &ref, float32 &outMean, float32 &outMax);
 		};
 

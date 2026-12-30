@@ -316,7 +316,7 @@
 			}
 
 			// =========================================================================
-			// CDEF (§7.15) — filtrage directionnel par blocs 8x8, from-scratch.
+			// CDEF (§7.15) : filtrage directionnel par blocs 8x8, from-scratch.
 			// =========================================================================
 			struct NkAv1CdefRegion {
 					int32 rowStart, rowEnd, colStart, colEnd;
@@ -358,7 +358,7 @@
 				return (*src[plane])[(usize)y * (usize)stride + (usize)x];
 			}
 
-			// CDEF direction process (§7.15.2) — sur les plans luma NON filtres.
+			// CDEF direction process (§7.15.2) : sur les plans luma NON filtres.
 			void CdefDirection(NkAv1Ctx &ctx, const NkVector<uint8> &srcY, int32 r, int32 c, int32 &yDir, int32 &var) {
 				static const int32 kCdefDivTable[9] = {0, 840, 420, 280, 210, 168, 140, 120, 105};
 				int32 cost[8];
@@ -416,7 +416,7 @@
 				var = (bestCost - cost[(yDir + 4) & 7]) >> 10;
 			}
 
-			// CDEF filter process (§7.15.3) — lit src (non filtre), ecrit dst.
+			// CDEF filter process (§7.15.3) : lit src (non filtre), ecrit dst.
 			void CdefFilterPlane(NkAv1Ctx &ctx, const NkVector<uint8> *src[3], NkVector<uint8> *dst[3], int32 plane,
 								 int32 r, int32 c, int32 priStr, int32 secStr, int32 damping, int32 dir) {
 				static const int32 kCdefPriTaps[2][2] = {{4, 2}, {3, 3}};

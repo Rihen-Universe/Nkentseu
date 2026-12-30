@@ -54,7 +54,7 @@ namespace nkentseu {
 
 			void IdctRow(int32 *row) {
 				// Cas « DC seul » : une ligne sans coefficient AC vaut exactement dc*8
-				// (raccourci du même IDCT de référence — W4/2^11 = 7,9995… ; sans ce cas,
+				// (raccourci du même IDCT de référence : W4/2^11 = 7,9995… ; sans ce cas,
 				// les grands |dc| dérivent d'une unité par rapport à l'oracle).
 				if ((row[1] | row[2] | row[3] | row[4] | row[5] | row[6] | row[7]) == 0) {
 					const int32 dc = row[0] * 8;
@@ -101,12 +101,12 @@ namespace nkentseu {
 				row[4] = (a3 - b3) >> ROW_SHIFT;
 			}
 
-			// Colonne : produit les résidus (pas de clamp — la reconstruction clampe).
+			// Colonne : produit les résidus (pas de clamp, la reconstruction clampe).
 			void IdctCol(int32 *blk, int32 col, int32 *out /*8 valeurs, stride 8*/) {
 				int32 a0, a1, a2, a3, b0, b1, b2, b3;
 				int32 *c = blk + col;
 				// L'arrondi de la passe colonne est REPLIÉ DANS le produit W4 (dc + r) avec
-				// r = (1<<19)/W4 — et non ajouté après coup : l'écart de 32 dans
+				// r = (1<<19)/W4 : et non ajouté après coup : l'écart de 32 dans
 				// l'accumulateur décale sinon certains pixels d'une unité vs l'oracle.
 				a0 = W4 * (c[8 * 0] + (1 << (COL_SHIFT - 1)) / W4);
 				a1 = a0;
@@ -166,7 +166,7 @@ namespace nkentseu {
 					int32 value;
 			};
 
-			// Table B-1 — macroblock_address_increment (valeur 1..33). L'escape (0000 0001 000)
+			// Table B-1 : macroblock_address_increment (valeur 1..33). L'escape (0000 0001 000)
 			// et le stuffing (0000 0001 111) sont gérés séparément.
 			const NkVlcEntry kMbAddrInc[] = {
 				{0b1, 1, 1},
@@ -207,12 +207,12 @@ namespace nkentseu {
 			// Masques de flags pour macroblock_type.
 			enum { MB_INTRA = 1, MB_FWD = 2, MB_BWD = 4, MB_PAT = 8, MB_QUANT = 16 };
 
-			// Table B-2 — I pictures.
+			// Table B-2 : I pictures.
 			const NkVlcEntry kMbTypeI[] = {
 				{0b1, 1, MB_INTRA},
 				{0b01, 2, MB_INTRA | MB_QUANT},
 			};
-			// Table B-3 — P pictures.
+			// Table B-3 : P pictures.
 			const NkVlcEntry kMbTypeP[] = {
 				{0b1, 1, MB_FWD | MB_PAT},
 				{0b01, 2, MB_PAT},
@@ -222,7 +222,7 @@ namespace nkentseu {
 				{0b00001, 5, MB_QUANT | MB_PAT},
 				{0b000001, 6, MB_QUANT | MB_INTRA},
 			};
-			// Table B-4 — B pictures.
+			// Table B-4 : B pictures.
 			const NkVlcEntry kMbTypeB[] = {
 				{0b10, 2, MB_FWD | MB_BWD},
 				{0b11, 2, MB_FWD | MB_BWD | MB_PAT},
@@ -256,7 +256,7 @@ namespace nkentseu {
 										 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,	 2,	 1,
 										 2,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1,	 1};
 
-			// Table B-15 — DCT coefficients Table one (intra_vlc_format=1). Transcrite du
+			// Table B-15 : DCT coefficients Table one (intra_vlc_format=1). Transcrite du
 			// TEXTE d'ISO/IEC 13818-2:1995 (Annexe B, Table B-15, pages 166-169) : chaque
 			// entrée = {code MSB-first, nb de bits, run, level} ; le bit de signe « s » est
 			// lu séparément. End of Block = « 0110 » (4 bits) et Escape = « 0000 01 »
@@ -337,7 +337,7 @@ namespace nkentseu {
 				{0b0000000011101, 13, 24, 1},
 				{0b0000000011100, 13, 25, 1},
 				{0b0000000011011, 13, 26, 1},
-				// --- page 168 (continued — identique à B-14 sur ces longueurs)
+				// --- page 168 (continued : identique à B-14 sur ces longueurs)
 				{0b00000000011111, 14, 0, 16},
 				{0b00000000011110, 14, 0, 17},
 				{0b00000000011101, 14, 0, 18},
@@ -370,7 +370,7 @@ namespace nkentseu {
 				{0b000000000011011, 15, 1, 12},
 				{0b000000000011010, 15, 1, 13},
 				{0b000000000011001, 15, 1, 14},
-				// --- page 169 (concluded — identique à B-14 sur ces longueurs)
+				// --- page 169 (concluded : identique à B-14 sur ces longueurs)
 				{0b0000000000010011, 16, 1, 15},
 				{0b0000000000010010, 16, 1, 16},
 				{0b0000000000010001, 16, 1, 17},
@@ -422,7 +422,7 @@ namespace nkentseu {
 				}
 			}
 
-			// Table B-9 — coded_block_pattern (réutilise la table encodeur MPEG-1, identique).
+			// Table B-9 : coded_block_pattern (réutilise la table encodeur MPEG-1, identique).
 			int32 DecodeCbp(NkH264BitReader &br) {
 				const uint8(*cbpv)[2] = NkMpeg1Tables::CbpVlc();
 				for (int32 cbp = 1; cbp < 64; ++cbp) {
@@ -435,7 +435,7 @@ namespace nkentseu {
 				return -1;
 			}
 
-			// Table B-12/B-13 — dct_dc_size (réutilise la table encodeur MPEG-1, identique).
+			// Table B-12/B-13 : dct_dc_size (réutilise la table encodeur MPEG-1, identique).
 			int32 DecodeDcSize(NkH264BitReader &br, bool luma) {
 				const uint16 *code = luma ? NkMpeg1Tables::DcLumCode() : NkMpeg1Tables::DcChromaCode();
 				const uint8 *bits = luma ? NkMpeg1Tables::DcLumBits() : NkMpeg1Tables::DcChromaBits();
@@ -448,7 +448,7 @@ namespace nkentseu {
 				return -1;
 			}
 
-			// Table B-10 — motion_code (magnitude via table encodeur MPEG-1 + bit de signe).
+			// Table B-10 : motion_code (magnitude via table encodeur MPEG-1 + bit de signe).
 			int32 DecodeMotionCode(NkH264BitReader &br) {
 				const uint8(*mv)[2] = NkMpeg1Tables::MotionVlc();
 				for (int32 mag = 0; mag <= 16; ++mag) {
@@ -463,7 +463,7 @@ namespace nkentseu {
 				return 0x7fffffff;
 			}
 
-			// Table B-14 — coefficients DCT (run/level). Renvoie true si un coefficient est lu,
+			// Table B-14 : coefficients DCT (run/level). Renvoie true si un coefficient est lu,
 			// false sur EOB. `first` = premier coefficient d'un bloc NON-intra.
 			bool DecodeAcCoeff(NkH264BitReader &br, bool first, int32 &run, int32 &level) {
 				if (first) {
@@ -504,7 +504,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Table B-15 — coefficients DCT « Table one » (blocs intra quand
+			// Table B-15 : coefficients DCT « Table one » (blocs intra quand
 			// intra_vlc_format=1). Renvoie true si un coefficient est lu, false sur EOB.
 			// Pas de contexte « premier coefficient » (contrairement à B-14).
 			bool DecodeAcCoeffB15(NkH264BitReader &br, int32 &run, int32 &level) {
@@ -679,7 +679,7 @@ namespace nkentseu {
 					}
 
 					// Échantillonne un CHAMP (parité `par` : 0=haut, 1=bas) d'un plan de
-					// référence — coordonnées et clamp en espace CHAMP (les lignes du champ
+					// référence : coordonnées et clamp en espace CHAMP (les lignes du champ
 					// sont les lignes par, par+2, par+4… du plan). Demi-pel bilinéaire (7.6.4).
 					static int32 SampleFieldPlane(const uint8 *p, int32 w, int32 h, int32 par, int32 x, int32 y,
 												  int32 hx, int32 hy) {
@@ -706,7 +706,7 @@ namespace nkentseu {
 
 					// Prédiction de CHAMP dans une image FRAME (7.6.2.1) : bloc bw x bhField
 					// pris dans le champ `refPar` de la référence (vecteur en coordonnées
-					// champ), écrit ENTRELACÉ dans le buffer de prédiction du MB — la ligne
+					// champ), écrit ENTRELACÉ dans le buffer de prédiction du MB : la ligne
 					// champ j va à la ligne (dstPar + 2*j) du bloc (organisation trame).
 					void PredictFieldBlock(const uint8 *ref, int32 rw, int32 rh, int32 refPar, int32 dstPar, int32 bx,
 										   int32 byField, int32 bw, int32 bhField, int32 mvx, int32 mvy, int32 *pred,
@@ -763,7 +763,7 @@ namespace nkentseu {
 							++pos;
 							// NE PAS sortir ici quand pos atteint 64 : même un bloc « plein »
 							// (64 coefficients) se termine par un code End of block (2 bits) dans la
-							// syntaxe MPEG-2 — il faut le consommer via un DecodeAcCoeff supplémentaire
+							// syntaxe MPEG-2 : il faut le consommer via un DecodeAcCoeff supplémentaire
 							// (sinon désynchronisation de 2 bits après chaque bloc plein).
 						}
 
@@ -912,7 +912,7 @@ namespace nkentseu {
 						}
 					}
 
-					// Écrit un macrobloc prédit (sans résidu — pour les blocs non codés / skip).
+					// Écrit un macrobloc prédit (sans résidu : pour les blocs non codés / skip).
 					void WritePredMb(int32 mbx, int32 mby, const int32 *predY, const int32 *predCb,
 									 const int32 *predCr) {
 						const int32 lx = mbx * 16, ly = mby * 16;
@@ -937,10 +937,10 @@ namespace nkentseu {
 					// -------------------------------------------------------------
 					bool DecodeSlice(const uint8 *data, usize len, int32 sliceRow) {
 						// Périmètre : images FRAME uniquement (progressives, ou entrelacées avec
-						// DCT de champ / prédiction de champ / alternate_scan — 7.6.1/7.6.2.1).
+						// DCT de champ / prédiction de champ / alternate_scan : 7.6.1/7.6.2.1).
 						// Les FIELD PICTURES (picture_structure 1/2 : deux passes de décodage par
 						// trame, sélection de champs de référence inter-trame) restent refusées
-						// proprement — non émises par l'encodeur mpeg2video de ffmpeg.
+						// proprement : non émises par l'encodeur mpeg2video de ffmpeg.
 						if (pic.pictureStructure != 3) {
 							SetErr("field pictures (picture_structure != frame) non supporte "
 								   "- images frame uniquement (progressives ou entrelacees)");
@@ -1045,7 +1045,7 @@ namespace nkentseu {
 					// (7.6.3.1). `fieldInFrame` = vecteur de CHAMP dans une image frame
 					// (mv_format == field) : le prédicteur vertical est PMV DIV 2 (division
 					// entière vers -inf, réalisée par >> 1 arithmétique) et le PMV mis à jour
-					// vaut vector*2 — le vecteur vertical décodé est en coordonnées champ.
+					// vaut vector*2 : le vecteur vertical décodé est en coordonnées champ.
 					void DecodeMotionVector(NkH264BitReader &br, int32 r, int32 s, bool fieldInFrame, int32 &mvx,
 											int32 &mvy) {
 						for (int32 t = 0; t < 2; ++t) {
@@ -1104,7 +1104,7 @@ namespace nkentseu {
 						const bool hasPattern = (flags & MB_PAT) != 0;
 						const bool quant = (flags & MB_QUANT) != 0;
 
-						// frame_motion_type (6.2.5.1, Table 6-17) — présent si mouvement et
+						// frame_motion_type (6.2.5.1, Table 6-17) : présent si mouvement et
 						// frame_pred_frame_dct == 0. 10 = frame-based (1 vecteur/direction),
 						// 01 = field-based (2 vecteurs/direction, un par champ),
 						// 11 = dual-prime (refusé : jamais émis par l'encodeur ffmpeg, et
@@ -1216,7 +1216,7 @@ namespace nkentseu {
 
 						// Blocs. Avec dct_type=1 (DCT de champ, 6.3.17.1), les 4 blocs luma
 						// sont organisés par champ : blocs 0/1 = champ haut (lignes paires),
-						// blocs 2/3 = champ bas (lignes impaires), chacun gauche/droite —
+						// blocs 2/3 = champ bas (lignes impaires), chacun gauche/droite
 						// la ligne yy du bloc tombe sur la ligne de trame (b>>1) + 2*yy.
 						// Les blocs chroma 4:2:0 restent organisés trame.
 						const int32 lx = mbx * 16, ly = mby * 16;
@@ -1465,7 +1465,7 @@ namespace nkentseu {
 						}
 					}
 				} else if (code == 0xB8) {
-					// GOP header — rien à faire (temporal_reference gère l'affichage).
+					// GOP header : rien à faire (temporal_reference gère l'affichage).
 				} else if (code == 0x00) {
 					// Nouvelle image : finaliser la précédente.
 					dec.FinalizePicture();

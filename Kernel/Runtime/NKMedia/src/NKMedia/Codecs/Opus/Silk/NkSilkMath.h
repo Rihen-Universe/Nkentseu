@@ -29,7 +29,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkMath {
-				static constexpr int32 kInt32Max = 0x7FFFFFFF;
+				static constexpr int32 kInt32Max = 0x7FFFFFFF; ///< Plus grand entier signé de 32 bits.
 
 				/**
 				 * @fn LSHIFT
@@ -157,7 +157,7 @@ namespace nkentseu {
 					return a < b ? a : b;
 				}
 
-				// silk_LIMIT_int(a, lo, hi) — cas lo <= hi (clamp).
+				// silk_LIMIT_int(a, lo, hi) : cas lo <= hi (clamp).
 				/**
 				 * @fn LIMIT_int
 				 * @brief silk_LIMIT_int : borne a dans [lo, hi], pour lo <= hi.
@@ -170,10 +170,10 @@ namespace nkentseu {
 					return MaxInt(MinInt(a, hi), lo);
 				}
 
-				// ── Primitives supplémentaires (NLSF/LPC) — port fidèle SigProc_FIX.h ──
+				/// @brief ── Primitives supplémentaires (NLSF/LPC) : port fidèle SigProc_FIX.h ──
 				static constexpr int32 kInt32Min = (int32)(-2147483647 - 1);
-				static constexpr int32 kInt16Max = 32767;
-				static constexpr int32 kInt16Min = -32768;
+				static constexpr int32 kInt16Max = 32767; ///< Plus grand entier signé de 16 bits.
+				static constexpr int32 kInt16Min = -32768; ///< Plus petit entier signé de 16 bits.
 
 				// SILK_FIX_CONST(C, Q) = round(C * 2^Q). Constante à virgule fixe.
 				/**

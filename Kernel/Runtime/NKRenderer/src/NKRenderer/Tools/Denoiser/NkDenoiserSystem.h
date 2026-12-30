@@ -6,7 +6,7 @@
  *
  *          Backends disponibles :
  *            NK_DenoiserBackend_OIDN    : Intel Open Image Denoise (CPU/GPU, offline/interactive)
- *            NK_DenoiserBackend_NRD     : NVIDIA RealTime Denoising (ReLAX / ReBLUR — Vulkan/DX12)
+ *            NK_DenoiserBackend_NRD     : NVIDIA RealTime Denoising (ReLAX / ReBLUR, Vulkan/DX12)
  *            NK_DenoiserBackend_Spatial : filtre bilatéral spatial (fallback universel)
  *            NK_DenoiserBackend_TAA     : accumulation temporelle uniquement (très léger)
  *
@@ -45,20 +45,20 @@ namespace nkentseu {
 		// Backend de débruitage
 		// =========================================================================
 		enum class NkDenoiserBackend : uint8 {
-			NK_DenoiserBackend_OIDN = 0,	// Intel OIDN
-			NK_DenoiserBackend_NRD = 1,		// NVIDIA NRD (ReLAX / ReBLUR)
-			NK_DenoiserBackend_Spatial = 2, // Bilatéral CPU/GPU (universel)
-			NK_DenoiserBackend_TAA = 3,		// Accumulation temporelle seule
-			NK_DenoiserBackend_Auto = 4,	// Sélection automatique selon le device
+			NK_DenoiserBackend_OIDN = 0,	///< Intel OIDN
+			NK_DenoiserBackend_NRD = 1,		///< NVIDIA NRD (ReLAX / ReBLUR)
+			NK_DenoiserBackend_Spatial = 2, ///< Bilatéral CPU/GPU (universel)
+			NK_DenoiserBackend_TAA = 3,		///< Accumulation temporelle seule
+			NK_DenoiserBackend_Auto = 4,	///< Sélection automatique selon le device
 		};
 
 		// =========================================================================
 		// Mode NRD (si backend = NK_DenoiserBackend_NRD)
 		// =========================================================================
 		enum class NkNRDMode : uint8 {
-			NK_NRDMode_Reblur = 0, // Diffuse + Specular — path-tracing stochastique
-			NK_NRDMode_Relax = 1,  // Spécialisé pour lumières directes/indirectes
-			NK_NRDMode_Sigma = 2,  // Ombres
+			NK_NRDMode_Reblur = 0, ///< Diffuse + Specular : path-tracing stochastique
+			NK_NRDMode_Relax = 1,  ///< Spécialisé pour lumières directes/indirectes
+			NK_NRDMode_Sigma = 2,  ///< Ombres
 		};
 
 		// =========================================================================
@@ -67,29 +67,29 @@ namespace nkentseu {
 		struct NkDenoiserConfig {
 				NkDenoiserBackend backend = NkDenoiserBackend::NK_DenoiserBackend_Auto;
 				NkNRDMode nrdMode = NkNRDMode::NK_NRDMode_Reblur;
-				bool temporal = true;		  // accumulation temporelle
-				uint32 historyFrames = 8;	  // frames à accumuler (TAA/NRD)
-				float32 spatialRadius = 1.5f; // rayon filtre bilatéral
+				bool temporal = true;		  ///< accumulation temporelle
+				uint32 historyFrames = 8;	  ///< frames à accumuler (TAA/NRD)
+				float32 spatialRadius = 1.5f; ///< rayon filtre bilatéral
 				uint32 spatialPasses = 3;
-				float32 blendFactor = 0.1f; // 0=full history, 1=no history
-				bool hdr = true;			// entrée en HDR
-				bool useAlbedo = true;		// guide albedo (qualité++)
-				bool useNormal = true;		// guide normal (qualité++)
-				bool useMotion = true;		// reprojection motion
+				float32 blendFactor = 0.1f; ///< 0=full history, 1=no history
+				bool hdr = true;			///< entrée en HDR
+				bool useAlbedo = true;		///< guide albedo (qualité++)
+				bool useNormal = true;		///< guide normal (qualité++)
+				bool useMotion = true;		///< reprojection motion
 		};
 
 		// =========================================================================
 		// Descripteur d'un appel Denoise()
 		// =========================================================================
 		struct NkDenoiseRequest {
-				NkTexHandle colorIn;  // image bruitée (HDR RGBA16F)
-				NkTexHandle albedoIn; // G-buffer albedo (optionnel)
-				NkTexHandle normalIn; // G-buffer normal (optionnel)
-				NkTexHandle depthIn;  // G-buffer depth  (optionnel, pour reprojection)
-				NkTexHandle motionIn; // motion vectors  (optionnel, pour TAA)
-				NkTexHandle colorOut; // résultat débruité (doit être alloué)
+				NkTexHandle colorIn;  ///< image bruitée (HDR RGBA16F)
+				NkTexHandle albedoIn; ///< G-buffer albedo (optionnel)
+				NkTexHandle normalIn; ///< G-buffer normal (optionnel)
+				NkTexHandle depthIn;  ///< G-buffer depth  (optionnel, pour reprojection)
+				NkTexHandle motionIn; ///< motion vectors  (optionnel, pour TAA)
+				NkTexHandle colorOut; ///< résultat débruité (doit être alloué)
 				float32 exposure = 1.f;
-				bool resetHistory = false; // forcer reset (cut camera)
+				bool resetHistory = false; ///< forcer reset (cut camera)
 		};
 
 		// =========================================================================
@@ -107,7 +107,8 @@ namespace nkentseu {
 				float32 *output = nullptr;		 ///< L x H x 3 ; peut etre `couleur`
 				int32 width = 0, height = 0;
 				bool hdr = true;
-				/// les auxiliaires sont DEBRUITES d'abord (un filtre a part pour l'albedo, un pour la normale), puis
+				/// @brief les auxiliaires sont DEBRUITES d'abord (un filtre a part pour l'albedo, un pour la normale),
+				///        puis
 				/// annonces propres au filtre de la couleur (cleanAux) : la voie conseillee par Intel pour le rendu
 				/// final
 				bool prefiltrerAux = false;
@@ -136,16 +137,17 @@ namespace nkentseu {
 				~NkDenoiserSystem();
 
 				// ── (24/11/2026, oidn) Une image en memoire, par OIDN ────────────────
-				/// Debruite `img` (filtre « RT » d'OIDN) ; vrai si `img.sortie` est ecrite. Faux, sans rien ecrire, si
+				/// @brief Debruite `img` (filtre « RT » d'OIDN) ; vrai si `img.sortie` est ecrite. Faux, sans rien
+				///        ecrire, si
 				/// la bibliotheque est absente ou refuse (la raison dans `bilan`) : l'appelant le DIT, jamais de faux
 				/// signal. Le peripherique : NK_OIDN_PERIPH = cpu (defaut) | cuda | sycl | hip | auto ; une carte
 				/// refusee retombe sur le processeur. Les bibliotheques : NK_OIDN_DOSSIER, sinon <dossier de
 				/// l'exe>/oidn, sinon celui de l'exe. Peripherique, filtres et tampons sont GARDES d'un appel a l'autre
 				/// (meme taille, memes entrees).
 				static bool DebruiterImage(const NkDenoiseImage &img, NkDenoiseSummary *summary = nullptr);
-				/// Vrai si OIDN se charge (sans creer de peripherique) ; `raison` sinon.
+				/// @brief Vrai si OIDN se charge (sans creer de peripherique) ; `raison` sinon.
 				static bool OIDNAvailable(const char **reason = nullptr);
-				/// Libere le peripherique, les filtres et les tampons gardes (la bibliotheque reste chargee).
+				/// @brief Libere le peripherique, les filtres et les tampons gardes (la bibliotheque reste chargee).
 				static void ReleaseOIDN();
 
 				// ── Cycle de vie ──────────────────────────────────────────────────────
@@ -155,15 +157,15 @@ namespace nkentseu {
 				void Shutdown();
 
 				// ── Débruitage ────────────────────────────────────────────────────────
-				// Tous les handles doivent être valides (sauf ceux marqués optionnels).
-				// Exécuté sur le command buffer fourni (compute ou transfer).
+				/// @brief Tous les handles doivent être valides (sauf ceux marqués optionnels).
+				/// Exécuté sur le command buffer fourni (compute ou transfer).
 				void Denoise(NkICommandBuffer *cmd, const NkDenoiseRequest &req);
 
-				// Version rapide sans auxiliaires (color uniquement)
+				/// @brief Version rapide sans auxiliaires (color uniquement)
 				void DenoiseFast(NkICommandBuffer *cmd, NkTexHandle colorIn, NkTexHandle colorOut,
 								 bool resetHistory = false);
 
-				// Invalide l'historique temporel (après cut de caméra)
+				/// @brief Invalide l'historique temporel (après cut de caméra)
 				void ResetHistory();
 
 				// ── Config ────────────────────────────────────────────────────────────

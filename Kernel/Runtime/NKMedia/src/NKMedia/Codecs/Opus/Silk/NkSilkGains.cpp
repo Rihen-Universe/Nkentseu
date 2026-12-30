@@ -12,7 +12,7 @@ namespace nkentseu {
 	namespace media {
 
 		// ── Tables (libopus silk/tables_gain.c + tables_other.c) ─────────────────
-		// iCDF (inverse CDF, se terminent par 0) — lues avec ftb = 8.
+		// iCDF (inverse CDF, se terminent par 0) : lues avec ftb = 8.
 		static const uint8 kGainICDF[3][8] = {
 			{224, 112, 44, 15, 3, 2, 1, 0},
 			{254, 237, 192, 132, 70, 23, 4, 0},

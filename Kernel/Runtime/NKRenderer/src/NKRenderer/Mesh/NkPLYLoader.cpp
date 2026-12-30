@@ -1,6 +1,6 @@
 /**
  * @file NkPLYLoader.cpp
- * @brief NKRenderer (Mesh/) — PLY ascii + binary_little_endian.
+ * @brief NKRenderer (Mesh/) : PLY ascii + binary_little_endian.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

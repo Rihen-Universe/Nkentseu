@@ -42,7 +42,7 @@ namespace nkentseu {
 			EvaluateGLTFWorldJoints(data, -1, 0.f, bindGlobalUnused, out.jointParent);
 			out.jointInverseBind = data.inverseBind;
 			// Noms des joints : joint j = node skinJoints[j], son "name" glTF si le
-			// fichier en porte (vide sinon — le clip reste valide, les consommateurs
+			// fichier en porte (vide sinon : le clip reste valide, les consommateurs
 			// retombent sur la masse uniforme). Ajout 2026-08-17, additif.
 			out.jointNames.Clear();
 			out.jointNames.Resize(jc);

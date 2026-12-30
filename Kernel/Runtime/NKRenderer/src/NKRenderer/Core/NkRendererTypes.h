@@ -42,7 +42,7 @@ namespace nkentseu {
 		using namespace math;
 
 		// =====================================================================
-		// SECTION A — Handles renderer (haut niveau)
+		// SECTION A : Handles renderer (haut niveau)
 		// =====================================================================
 		template <typename Tag> struct NkRenderHandle {
 				uint64 id = 0;
@@ -78,9 +78,9 @@ namespace nkentseu {
 
 		struct NkTagRTarget {};
 
-		struct NkTagREnvMap {}; // env cubemap (HDR -> radiance)
+		struct NkTagREnvMap {}; ///< env cubemap (HDR -> radiance)
 
-		struct NkTagRIBL {}; // jeu prefiltre (irradiance + specular + BRDF)
+		struct NkTagRIBL {}; ///< jeu prefiltre (irradiance + specular + BRDF)
 
 		struct NkTagRSkeleton {};
 
@@ -99,29 +99,29 @@ namespace nkentseu {
 		using NkAnimClipHandle = NkRenderHandle<NkTagRAnimClip>;
 
 		// =====================================================================
-		// SECTION B — Blend / Render queue
+		// SECTION B : Blend / Render queue
 		// =====================================================================
 		enum class NkBlendMode : uint8 {
 			NK_BlendMode_Opaque = 0,
-			NK_BlendMode_Alpha = 1,	   // src.a * src + (1-src.a) * dst
-			NK_BlendMode_Additive = 2, // src + dst
-			NK_BlendMode_Multiply = 3, // src * dst
-			NK_BlendMode_Premult = 4,  // src + (1-src.a) * dst
-			NK_BlendMode_Screen = 5,   // 1 - (1-src) * (1-dst)
+			NK_BlendMode_Alpha = 1,	   ///< src.a * src + (1-src.a) * dst
+			NK_BlendMode_Additive = 2, ///< src + dst
+			NK_BlendMode_Multiply = 3, ///< src * dst
+			NK_BlendMode_Premult = 4,  ///< src + (1-src.a) * dst
+			NK_BlendMode_Screen = 5,   ///< 1 - (1-src) * (1-dst)
 		};
 
-		// Render queue — controle le tri et l'ordre de submission.
-		// Utilise par Render3D (tri opaque/transparent), Materials (template),
-		// Culling (filtrage), VFX (overlay).
+		/// @brief Render queue : controle le tri et l'ordre de submission.
+		/// Utilise par Render3D (tri opaque/transparent), Materials (template),
+		/// Culling (filtrage), VFX (overlay).
 		enum class NkRenderQueue : uint8 {
-			NK_RenderQueue_Background = 0,	  // skybox, env (premier)
-			NK_RenderQueue_Opaque = 100,	  // PBR opaque (front-to-back)
-			NK_RenderQueue_Alpha_Test = 150,  // alpha cutout / foliage
-			NK_RenderQueue_Transparent = 200, // glass, particles (back-to-front)
-			NK_RenderQueue_Overlay = 250,	  // UI, debug (dernier)
+			NK_RenderQueue_Background = 0,	  ///< skybox, env (premier)
+			NK_RenderQueue_Opaque = 100,	  ///< PBR opaque (front-to-back)
+			NK_RenderQueue_Alpha_Test = 150,  ///< alpha cutout / foliage
+			NK_RenderQueue_Transparent = 200, ///< glass, particles (back-to-front)
+			NK_RenderQueue_Overlay = 250,	  ///< UI, debug (dernier)
 		};
 
-		// ViewMode — debug renderer (consomme par NkRender3D & overlay).
+		/// @brief ViewMode : debug renderer (consomme par NkRender3D & overlay).
 		enum class NkViewMode : uint8 {
 			NK_ViewMode_Solid = 0,
 			NK_ViewMode_Wireframe,
@@ -133,12 +133,12 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// SECTION C — Vertex layouts
+		// SECTION C : Vertex layouts
 		// =====================================================================
 		struct NkVertex2D {
 				NkVec2f pos;
 				NkVec2f uv;
-				uint32 color; // RGBA8 packed
+				uint32 color; ///< RGBA8 packed
 		};
 
 		static_assert(sizeof(NkVertex2D) == 20, "NkVertex2D layout");
@@ -146,18 +146,18 @@ namespace nkentseu {
 		struct NkVertex3D {
 				NkVec3f pos;
 				NkVec3f normal;
-				NkVec3f tangent; // .w (signe bitangent) en vec4 si besoin
+				NkVec3f tangent; ///< .w (signe bitangent) en vec4 si besoin
 				NkVec2f uv;
 				NkVec2f uv2;
 				uint32 color;
 		};
 
-		// Skinning GPU : 4 influences par vertex. Les indices de bones sont
-		// stockes en float32 (et non uint8) pour rester PORTABLE sur tous les
-		// backends : le format vertex entier x4 (RGBA8_UINT / RGBA16_UINT /
-		// RGBA32_UINT) n'est pas mappe par DX11 (et partiellement ailleurs),
-		// alors que RGBA32_FLOAT l'est partout. Le shader skin lit aBoneIdx en
-		// vec4 et indexe bones[int(aBoneIdx.x + 0.5)]. Stride = 56 + 16 + 16 = 88.
+		/// @brief Skinning GPU : 4 influences par vertex. Les indices de bones sont
+		/// stockes en float32 (et non uint8) pour rester PORTABLE sur tous les
+		/// backends : le format vertex entier x4 (RGBA8_UINT / RGBA16_UINT /
+		/// RGBA32_UINT) n'est pas mappe par DX11 (et partiellement ailleurs),
+		/// alors que RGBA32_FLOAT l'est partout. Le shader skin lit aBoneIdx en
+		/// vec4 et indexe bones[int(aBoneIdx.x + 0.5)]. Stride = 56 + 16 + 16 = 88.
 		struct NkVertexSkinned : NkVertex3D {
 				float32 boneIdx[4] = {0.f, 0.f, 0.f, 0.f};
 				float32 boneWeight[4] = {1.f, 0.f, 0.f, 0.f};
@@ -176,22 +176,22 @@ namespace nkentseu {
 				float32 rotation;
 		};
 
-		// Enregistrement PAR PARTICULE (2026-09-04) : le quad est expanse sur le GPU
-		// par instanciation (le coin vient d'un tampon statique de six sommets), le
-		// CPU n'ecrit plus six NkVertexParticle de 32 o mais UN enregistrement de 24 o.
-		// Ordre des champs = ordre des attributs du binding par instance de
-		// NkVFXSystem (POSITION 0, TEXCOORD1 12, COLOR 16, TEXCOORD2 20).
+		/// @brief Enregistrement PAR PARTICULE (2026-09-04) : le quad est expanse sur le GPU
+		/// par instanciation (le coin vient d'un tampon statique de six sommets), le
+		/// CPU n'ecrit plus six NkVertexParticle de 32 o mais UN enregistrement de 24 o.
+		/// Ordre des champs = ordre des attributs du binding par instance de
+		/// NkVFXSystem (POSITION 0, TEXCOORD1 12, COLOR 16, TEXCOORD2 20).
 		struct NkParticleInstance {
-				NkVec3f pos;	  // 0  : centre monde
-				float32 size;	  // 12 : cote du billboard (m)
-				uint32 color;	  // 16 : RGBA8
-				float32 rotation; // 20 : radians
+				NkVec3f pos;	  ///< 0  : centre monde
+				float32 size;	  ///< 12 : cote du billboard (m)
+				uint32 color;	  ///< 16 : RGBA8
+				float32 rotation; ///< 20 : radians
 		};
 
 		static_assert(sizeof(NkParticleInstance) == 24, "NkParticleInstance : 24 octets, le layout du VFX en depend");
 
 		// =====================================================================
-		// SECTION D — Geometrie (AABB, sphere, plan, frustum)
+		// SECTION D : Geometrie (AABB, sphere, plan, frustum)
 		// =====================================================================
 		struct NkAABB {
 				NkVec3f min = {1e30f, 1e30f, 1e30f};
@@ -233,8 +233,8 @@ namespace nkentseu {
 					return p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y && p.z >= min.z && p.z <= max.z;
 				}
 
-				// Transforme l'AABB par une matrice 4x4 et recalcule un AABB englobant.
-				// Utile pour culling apres world-matrix.
+				/// @brief Transforme l'AABB par une matrice 4x4 et recalcule un AABB englobant.
+				/// Utile pour culling apres world-matrix.
 				NkAABB Transformed(const NkMat4f &m) const noexcept {
 					NkAABB out = NkAABB::Empty();
 					NkVec3f c = Center();
@@ -265,14 +265,14 @@ namespace nkentseu {
 
 		struct NkPlane {
 				NkVec3f normal = {0, 1, 0};
-				float32 d = 0.f; // d = -dot(normal, pointOnPlane)
+				float32 d = 0.f; ///< d = -dot(normal, pointOnPlane)
 
-				// Distance signee du point au plan
+				/// @brief Distance signee du point au plan
 				constexpr float32 Distance(NkVec3f p) const noexcept {
 					return normal.x * p.x + normal.y * p.y + normal.z * p.z + d;
 				}
 
-				// Normalise le plan (a appliquer apres extraction depuis viewProj)
+				/// @brief Normalise le plan (a appliquer apres extraction depuis viewProj)
 				void Normalize() noexcept {
 					float32 inv = 1.f / sqrtf(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);
 					normal.x *= inv;
@@ -282,15 +282,16 @@ namespace nkentseu {
 				}
 		};
 
-		// =====================================================================
-		// NkFrustum — 6 plans (left, right, bottom, top, near, far)
-		// Plan = NkVec4f { normal.xyz, d }, point inside iff dot(n,p)+d >= 0.
-		// Layout NkVec4f par plan = compatible upload UBO/SSBO direct (shader culling).
-		// =====================================================================
+		/**
+		 * @brief 6 plans (left, right, bottom, top, near, far)
+		 *
+		 * Plan = NkVec4f { normal.xyz, d }, point inside iff dot(n,p)+d >= 0.
+		 * Layout NkVec4f par plan = compatible upload UBO/SSBO direct (shader culling).
+		 */
 		struct NkFrustum {
 				NkVec4f planes[6];
 
-				// Extraction Gribb-Hartmann depuis matrice viewProj.
+				/// @brief Extraction Gribb-Hartmann depuis matrice viewProj.
 				static inline NkFrustum FromViewProj(const NkMat4f &m) noexcept {
 					NkFrustum f;
 					f.planes[0] = {m[0][3] + m[0][0], m[1][3] + m[1][0], m[2][3] + m[2][0], m[3][3] + m[3][0]}; // L
@@ -312,7 +313,7 @@ namespace nkentseu {
 					return f;
 				}
 
-				// Test AABB (avec p-vertex, evite faux negatifs)
+				/// @brief Test AABB (avec p-vertex, evite faux negatifs)
 				inline bool TestAABB(const NkAABB &b) const noexcept {
 					for (int i = 0; i < 6; ++i) {
 						const NkVec4f &p = planes[i];
@@ -344,7 +345,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// SECTION E — Lumieres (CPU-side)
+		// SECTION E : Lumieres (CPU-side)
 		// =====================================================================
 		enum class NkLightType : uint8 {
 			NK_LightType_Directional = 0,
@@ -360,23 +361,23 @@ namespace nkentseu {
 				NkVec3f color = {1, 1, 1};
 				float32 intensity = 1.f;
 				float32 range = 10.f;
-				float32 innerAngle = 25.f; // degres (cone interieur — full bright)
-				float32 outerAngle = 35.f; // degres (cone exterieur — fade to 0)
+				float32 innerAngle = 25.f; ///< degres (cone interieur : full bright)
+				float32 outerAngle = 35.f; ///< degres (cone exterieur : fade to 0)
 				float32 areaWidth = 1.f;
 				float32 areaHeight = 1.f;
 				// ── Loi d'attenuation (2026-08-09, decision de Rihen) ─────────
-				//   0 = HERITEE : (1 - d/portee)^2. Non physique — changer la
-				//       portee change la luminosite PARTOUT — mais c'est ce que
-				//       toutes les scenes existantes ont regle a l'oeil.
-				//   1 = PHYSIQUE : 1/d^2 fenetre (UE/Blender). La luminosite a
-				//       une distance donnee ne depend PAS de la portee ; la
-				//       portee ne fait que couper. C'est ce qui rend une unite
-				//       d'intensite utilisable et comparable a Blender.
-				// Au choix PAR LUMIERE, comme Unreal. DEFAUT = PHYSIQUE depuis le
-				// 10 aout (decision de Rihen) : c'est la loi correcte, l'heritee
-				// ne reste que pour relire les scenes reglees a l'oeil avant elle.
-				//   2 = LUMINAIRE : un emissif dans la grille seulement. Les trois : NkLightLaw.h, lu par l'image et le
-				//   rebond.
+				/// @brief 0 = HERITEE : (1 - d/portee)^2. Non physique, changer la
+				///       portee change la luminosite PARTOUT : mais c'est ce que
+				///       toutes les scenes existantes ont regle a l'oeil.
+				///   1 = PHYSIQUE : 1/d^2 fenetre (UE/Blender). La luminosite a
+				///       une distance donnee ne depend PAS de la portee ; la
+				///       portee ne fait que couper. C'est ce qui rend une unite
+				///       d'intensite utilisable et comparable a Blender.
+				/// Au choix PAR LUMIERE, comme Unreal. DEFAUT = PHYSIQUE depuis le
+				/// 10 aout (decision de Rihen) : c'est la loi correcte, l'heritee
+				/// ne reste que pour relire les scenes reglees a l'oeil avant elle.
+				/// 2 = LUMINAIRE : un emissif dans la grille seulement. Les trois : NkLightLaw.h, lu par l'image et le
+				///   rebond.
 				int32 attenuationMode = 1;
 				// ── TAILLE DE LA SOURCE (14/10/2026, etude RENDU T31) ─────────
 				// Le reflet d'une lampe sur une surface lisse a la largeur de la
@@ -393,51 +394,51 @@ namespace nkentseu {
 				// dimensions (areaWidth, areaHeight).
 				float32 sourceRadius = 0.05f;
 				float32 sunAngularRadius = 0.00465f;
-				// ── Profondeur d'ombre LINEAIRE (omni, option — 2026-08-10) ───
-				// false = profondeur projetee des 6 faces (historique). true =
-				// l'atlas recoit dist(fragment,lumiere)/portee (LearnOpenGL
-				// « point shadows ») : biais constant sur toute la portee, plus
-				// d'artefacts dependant de la non-linearite projective. Transport
-				// vers le shader par le SIGNE de lightPosOrDir.w (w<0 = lineaire,
-				// |w| = portee) — aucun changement de layout UBO.
+				// ── Profondeur d'ombre LINEAIRE (omni, option : 2026-08-10) ───
+				/// @brief false = profondeur projetee des 6 faces (historique). true =
+				/// l'atlas recoit dist(fragment,lumiere)/portee (LearnOpenGL
+				/// « point shadows ») : biais constant sur toute la portee, plus
+				/// d'artefacts dependant de la non-linearite projective. Transport
+				/// vers le shader par le SIGNE de lightPosOrDir.w (w<0 = lineaire,
+				/// |w| = portee) : aucun changement de layout UBO.
 				bool pointShadowLinear = false;
 				// ── Temperature de couleur et exposition (2026-08) ────────────
-				// Deux reglages qu'attend tout eclairagiste, et qui manquaient :
-				//   temperatureK : blanc de reference en kelvins (1000..12000).
-				//                  0 = DESACTIVE, la couleur est prise telle quelle.
-				//   exposure     : diaphragme en STOPS -- chaque unite double ou
-				//                  divise l'energie. 0 = neutre.
-				// Ils s'appliquent A LA COULEUR au moment de la soumission (cote
-				// CPU) : aucun shader, aucun UBO et aucune taille de structure GPU
-				// ne changent, donc rien de ce qui existe ne peut casser. Les
-				// valeurs par defaut sont exactement l'ancien comportement.
+				/// @brief Deux reglages qu'attend tout eclairagiste, et qui manquaient :
+				///   temperatureK : blanc de reference en kelvins (1000..12000).
+				///                  0 = DESACTIVE, la couleur est prise telle quelle.
+				///   exposure     : diaphragme en STOPS -- chaque unite double ou
+				///                  divise l'energie. 0 = neutre.
+				/// Ils s'appliquent A LA COULEUR au moment de la soumission (cote
+				/// CPU) : aucun shader, aucun UBO et aucune taille de structure GPU
+				/// ne changent, donc rien de ce qui existe ne peut casser. Les
+				/// valeurs par defaut sont exactement l'ancien comportement.
 				float32 temperatureK = 0.f;
 				float32 exposure = 0.f;
-				// Phase E.6 : cookie texture (gobo) — projection 2D dans le repere
-				// local de la lumiere. Surtout utile pour spotlights : motif fenetre,
-				// faisceau anime, lampe-torche pattern. Index dans l'atlas cookies 3D
-				// de NkRender3D (8 slots max). -1 = pas de cookie.
+				/// @brief Phase E.6 : cookie texture (gobo), projection 2D dans le repere
+				/// local de la lumiere. Surtout utile pour spotlights : motif fenetre,
+				/// faisceau anime, lampe-torche pattern. Index dans l'atlas cookies 3D
+				/// de NkRender3D (8 slots max). -1 = pas de cookie.
 				int32 cookieIdx = -1;
 				bool castShadow = true;
-				// NkVSM v1 (2026-05-23) : si false, le shadow de cette light est
-				// RE-RENDERE chaque frame (default, safe). Si true, l'engine cache
-				// le shadow tile entre frames tant que la light + ses casters ne
-				// bougent pas (gain perf important pour scenes statiques).
-				// Note : ne pas activer si des casters dans le frustum de la light
-				// bougent — leurs ombres seraient figees a leur ancienne position.
-				// Le runtime detecte les changements de pos/dir/range cote light
-				// automatiquement, mais pas les changements de transform objet.
+				/// @brief NkVSM v1 (2026-05-23) : si false, le shadow de cette light est
+				/// RE-RENDERE chaque frame (default, safe). Si true, l'engine cache
+				/// le shadow tile entre frames tant que la light + ses casters ne
+				/// bougent pas (gain perf important pour scenes statiques).
+				/// Note : ne pas activer si des casters dans le frustum de la light
+				/// bougent : leurs ombres seraient figees a leur ancienne position.
+				/// Le runtime detecte les changements de pos/dir/range cote light
+				/// automatiquement, mais pas les changements de transform objet.
 				bool shadowStatic = false;
 		};
 
-		// COULEUR EFFECTIVE d'une lumiere : sa couleur, teintee par sa temperature
-		// puis pesee par son exposition. Une seule fonction pour que tous les
-		// chemins de rendu obtiennent le meme resultat, et un calcul CPU pour ne
-		// toucher ni les shaders ni les structures GPU.
-		//
-		// La conversion kelvins -> RVB suit l'approximation de Tanner Helland
-		// (planckienne, bonne de 1000 a 12000 K) ; l'exposition est un facteur
-		// 2^stops, comme un diaphragme.
+		/// @brief COULEUR EFFECTIVE d'une lumiere : sa couleur, teintee par sa temperature
+		/// puis pesee par son exposition. Une seule fonction pour que tous les
+		/// chemins de rendu obtiennent le meme resultat, et un calcul CPU pour ne
+		/// toucher ni les shaders ni les structures GPU.
+		///
+		/// La conversion kelvins -> RVB suit l'approximation de Tanner Helland
+		/// (planckienne, bonne de 1000 a 12000 K) ; l'exposition est un facteur
+		/// 2^stops, comme un diaphragme.
 		inline NkVec3f NkLightEffectiveColor(const NkLightDesc &d) {
 			NkVec3f c = d.color;
 			if (d.temperatureK > 0.f) {
@@ -472,77 +473,77 @@ namespace nkentseu {
 		}
 
 		// ── Shadow caster 2D (Phase E.5) ─────────────────────────────────────
-		// Occluder qui bloque la lumiere. Pour la simplicite on ne supporte que
-		// des cercles : suffisant pour la plupart des sprites et formes
-		// organiques, et le test ray-circle est compact dans le shader.
-		// Pour des polygones, l'utilisateur peut approximer avec plusieurs
-		// cercles (type debris) ou attendre une variante AABB plus tard.
+		/// @brief Occluder qui bloque la lumiere. Pour la simplicite on ne supporte que
+		/// des cercles : suffisant pour la plupart des sprites et formes
+		/// organiques, et le test ray-circle est compact dans le shader.
+		/// Pour des polygones, l'utilisateur peut approximer avec plusieurs
+		/// cercles (type debris) ou attendre une variante AABB plus tard.
 		struct NkShadowCaster2D {
 				NkVec2f position = {0, 0};
 				float32 radius = 30.f;
 		};
 
-		// AABB caster 2D (Phase E.7) : pour les murs/plateformes/coffres
-		// typiques d'un jeu de plateforme. min < max en coords world.
+		/// @brief AABB caster 2D (Phase E.7) : pour les murs/plateformes/coffres
+		/// typiques d'un jeu de plateforme. min < max en coords world.
 		struct NkShadowCasterAABB2D {
 				NkVec2f min = {0, 0};
 				NkVec2f max = {0, 0};
 		};
 
 		// ── Light 2D (Phase E) ───────────────────────────────────────────────
-		// Light point en 2D : position en pixels (ou unites screen space selon
-		// l'ortho courante de Render2D), falloff radial. radius est la distance
-		// ou la contribution tombe a 0 (smoothstep depuis 0 a radius).
-		// cookieIdx : index dans l'atlas de cookies du Render2D (slot 0..7).
-		//   -1 = pas de cookie (light radiale uniforme classique).
-		// angleDeg / coneInner / coneOuter : direction + cone (degres) — utile
-		//   pour faire des spotlights 2D rotables. coneOuter=360 = light point.
+		/// @brief Light point en 2D : position en pixels (ou unites screen space selon
+		/// l'ortho courante de Render2D), falloff radial. radius est la distance
+		/// ou la contribution tombe a 0 (smoothstep depuis 0 a radius).
+		/// cookieIdx : index dans l'atlas de cookies du Render2D (slot 0..7).
+		///   -1 = pas de cookie (light radiale uniforme classique).
+		/// angleDeg / coneInner / coneOuter : direction + cone (degres), utile
+		///   pour faire des spotlights 2D rotables. coneOuter=360 = light point.
 		struct NkLight2DDesc {
 				NkVec2f position = {0, 0};
 				NkVec3f color = {1, 1, 1};
 				float32 intensity = 1.f;
 				float32 radius = 200.f;
-				float32 angleDeg = 0.f;	   // direction (cookie + cone)
-				float32 coneInner = 360.f; // 360 = omnidirectionnel
+				float32 angleDeg = 0.f;	   ///< direction (cookie + cone)
+				float32 coneInner = 360.f; ///< 360 = omnidirectionnel
 				float32 coneOuter = 360.f;
-				int32 cookieIdx = -1; // -1 = pas de cookie
-				// Layer mask : la light n'affecte que les shapes dont le mask
-				// commun (light.mask & shape.mask) est non-zero. -1 = toutes layers.
-				// Permet de separer foreground/background, world/HUD, etc.
+				int32 cookieIdx = -1; ///< -1 = pas de cookie
+				/// @brief Layer mask : la light n'affecte que les shapes dont le mask
+				/// commun (light.mask & shape.mask) est non-zero. -1 = toutes layers.
+				/// Permet de separer foreground/background, world/HUD, etc.
 				int32 layerMask = -1;
-				bool enabled = true;	// false = light skippee (cf SetLights2D)
-				bool castShadow = true; // si false : light traverse les occluders
+				bool enabled = true;	///< false = light skippee (cf SetLights2D)
+				bool castShadow = true; ///< si false : light traverse les occluders
 		};
 
 		// =====================================================================
-		// SECTION F — Layout GPU des lumieres (Forward+ clustered)
+		// SECTION F : Layout GPU des lumieres (Forward+ clustered)
 		// =====================================================================
-		// std140-aligne, 96 octets par light.
+		/// @brief std140-aligne, 96 octets par light.
 		struct NkLightGPU {
-				NkVec4f position;  // .xyz = pos, .w = type (cast en uint dans le shader)
-				NkVec4f direction; // .xyz = dir,  .w = range
-				NkVec4f color;	   // .rgb = color * intensity, .a = inverse-square attenuation flag
-				NkVec4f cone;	   // .x = cosInner, .y = cosOuter, .z = areaW, .w = areaH
-				NkVec4f shadow;	   // .x = shadowMapIndex (-1 si none), .yzw = reserved
-				NkMat4f shadowVP;  // matrice light-space (pour shadow sampling)
+				NkVec4f position;  ///< .xyz = pos, .w = type (cast en uint dans le shader)
+				NkVec4f direction; ///< .xyz = dir,  .w = range
+				NkVec4f color;	   ///< .rgb = color * intensity, .a = inverse-square attenuation flag
+				NkVec4f cone;	   ///< .x = cosInner, .y = cosOuter, .z = areaW, .w = areaH
+				NkVec4f shadow;	   ///< .x = shadowMapIndex (-1 si none), .yzw = reserved
+				NkMat4f shadowVP;  ///< matrice light-space (pour shadow sampling)
 		};
 
-		// Structure de cluster (Forward+) — un cluster = sub-frustum
+		/// @brief Structure de cluster (Forward+) : un cluster = sub-frustum
 		struct NkClusterAABB {
-				NkVec4f minBounds; // .xyz = min view-space, .w = padding
+				NkVec4f minBounds; ///< .xyz = min view-space, .w = padding
 				NkVec4f maxBounds;
 		};
 
-		// Tableau de lights par cluster (compute fillera ce buffer)
+		/// @brief Tableau de lights par cluster (compute fillera ce buffer)
 		struct NkClusterLightList {
 				uint32 count;
-				uint32 indices[256]; // doit matcher cluster.maxLightsPerCluster
+				uint32 indices[256]; ///< doit matcher cluster.maxLightsPerCluster
 		};
 
 		// =====================================================================
-		// SECTION G — Camera GPU layout (UBO)
+		// SECTION G : Camera GPU layout (UBO)
 		// =====================================================================
-		// std140-aligne, 256 octets. A jour 1 fois par frame, set=0 binding=0.
+		/// @brief std140-aligne, 256 octets. A jour 1 fois par frame, set=0 binding=0.
 		struct NkCameraUBO {
 				NkMat4f view;
 				NkMat4f proj;
@@ -550,34 +551,34 @@ namespace nkentseu {
 				NkMat4f invView;
 				NkMat4f invProj;
 				NkMat4f invViewProj;
-				NkVec4f position;		  // .xyz = world pos, .w = time
-				NkVec4f viewport;		  // .xy = w,h ; .zw = invW, invH
-				NkVec4f depthParams;	  // .x = near, .y = far, .z = nearLin, .w = farLin
-				NkVec4f frustumPlanes[6]; // pour culling shader-side
+				NkVec4f position;		  ///< .xyz = world pos, .w = time
+				NkVec4f viewport;		  ///< .xy = w,h ; .zw = invW, invH
+				NkVec4f depthParams;	  ///< .x = near, .y = far, .z = nearLin, .w = farLin
+				NkVec4f frustumPlanes[6]; ///< pour culling shader-side
 		};
 
 		// =====================================================================
-		// SECTION H — Camera CPU descriptors
+		// SECTION H : Camera CPU descriptors
 		// =====================================================================
 		struct NkCamera3DData {
 				NkVec3f position = {0, 0, 5};
 				NkVec3f target = {0, 0, 0};
 				NkVec3f up = {0, 1, 0};
-				float32 fovY = 65.f; // degres
+				float32 fovY = 65.f; ///< degres
 				float32 aspect = 16.f / 9.f;
 				float32 nearPlane = 0.1f;
 				float32 farPlane = 1000.f;
 				bool ortho = false;
 				float32 orthoSize = 10.f;
 
-				// ─── Frustum DÉCENTRÉ (XR) — coordination NKXR, 2026-08-10 ────
-				// Un œil de casque ne regarde pas au centre de son image :
-				// OpenXR fournit quatre demi-angles SIGNÉS (left/down négatifs,
-				// en RADIANS). useFovAsym=true les substitue à fovY+aspect pour
-				// la projection ; la vue (position/target/up) ne change pas.
-				// Des CHAMPS et non une matrice injectée : NkSceneContext copie
-				// la caméra par valeur, seules des données membres survivent —
-				// et near/far restent lisibles par les passes qui en dépendent.
+				// ─── Frustum DÉCENTRÉ (XR) : coordination NKXR, 2026-08-10 ────
+				/// @brief Un œil de casque ne regarde pas au centre de son image :
+				/// OpenXR fournit quatre demi-angles SIGNÉS (left/down négatifs,
+				/// en RADIANS). useFovAsym=true les substitue à fovY+aspect pour
+				/// la projection ; la vue (position/target/up) ne change pas.
+				/// Des CHAMPS et non une matrice injectée : NkSceneContext copie
+				/// la caméra par valeur, seules des données membres survivent
+				/// et near/far restent lisibles par les passes qui en dépendent.
 				bool useFovAsym = false;
 				float32 fovLeft = 0.f;
 				float32 fovRight = 0.f;
@@ -588,13 +589,13 @@ namespace nkentseu {
 		struct NkCamera2DData {
 				NkVec2f center = {0, 0};
 				float32 zoom = 1.f;
-				float32 rotation = 0.f; // degres
+				float32 rotation = 0.f; ///< degres
 				uint32 width = 1280;
 				uint32 height = 720;
 		};
 
 		// =====================================================================
-		// SECTION I — Draw calls (3D)
+		// SECTION I : Draw calls (3D)
 		// =====================================================================
 		struct NkDrawCall3D {
 				NkMeshHandle mesh;
@@ -602,85 +603,85 @@ namespace nkentseu {
 				NkMat4f transform = NkMat4f::Identity();
 				NkVec3f tint = {1, 1, 1};
 				float32 alpha = 1.f;
-				// PBR override per-drawcall (utilises tant que NkMaterialSystem n'est
-				// pas wire). Permet de controler les sphere/cube/etc sans creer un
-				// material asset. A terme : multiplies par les channels ORM du material.
+				/// @brief PBR override per-drawcall (utilises tant que NkMaterialSystem n'est
+				/// pas wire). Permet de controler les sphere/cube/etc sans creer un
+				/// material asset. A terme : multiplies par les channels ORM du material.
 				float32 metallic = 0.f;
 				float32 roughness = 0.5f;
 				float32 aoStrength = 1.f;
 				// Physique de surface (2026-08-09) : le shader PBR calculait DEJA le
 				// vernis et la diffusion (uObj.clearcoat / uObj.subsurface) mais rien
-				// ne les alimentait par drawcall — seul un vrai NkMaterialInstance le
+				// ne les alimentait par drawcall : seul un vrai NkMaterialInstance le
 				// pouvait, et les materiaux de projet du modeleur passent par ICI.
-				float32 clearcoat = 0.f;	  // vernis : intensite de la couche
-				float32 clearcoatRough = 0.f; // rugosite du vernis
-				float32 subsurface = 0.f;	  // diffusion sous la surface (wrap)
-				// La couleur de diffusion MULTIPLIE la contribution : a zero, le
-				// reglage serait muet — blanc par defaut, l'appelant peut la teinter
-				// (typiquement avec l'albedo).
+				float32 clearcoat = 0.f;	  ///< vernis : intensite de la couche
+				float32 clearcoatRough = 0.f; ///< rugosite du vernis
+				float32 subsurface = 0.f;	  ///< diffusion sous la surface (wrap)
+				/// @brief La couleur de diffusion MULTIPLIE la contribution : a zero, le
+				/// reglage serait muet : blanc par defaut, l'appelant peut la teinter
+				/// (typiquement avec l'albedo).
 				NkVec3f subsurfaceColor = {1.f, 1.f, 1.f};
-				// MOUILLAGE (2026-09-06) — meme motif que clearcoat le 09/08 : la
+				// MOUILLAGE (2026-09-06) : meme motif que clearcoat le 09/08 : la
 				// formule existait deja cote CPU (`math::NkApplyWetness`, dans
 				// NKMath/NkWetnessMap.h) et RIEN ne l'alimentait par drawcall, donc
 				// rien ne la rendait. Reference : Sebastien Lagarde, « Water drop 3b
-				// — Physically based wet surfaces » (2013). L'effet entier tient en :
+				// Physically based wet surfaces » (2013). L'effet entier tient en :
 				//   albedo   x= 1 - 0.8 * (wetness * wetPorosity)
 				//   rugosite x= 1 - 0.4 * (wetness * wetPorosity)
 				//   F0        -> glisse vers 0.0206 (eau, n = 1.33), selon
 				//                wetness * waterLayer
 				// DEFAUTS : la surface est SECHE, et a sec la formule est l'IDENTITE
-				// EXACTE — un drawcall qui ignore ces champs rend exactement l'image
+				// EXACTE : un drawcall qui ignore ces champs rend exactement l'image
 				// d'avant. C'est le sens d'erreur choisi.
-				float32 wetness = 0.f;	   // [0,1] saturation de la surface
-				float32 wetPorosity = 1.f; // [0,1] 0 = verre poli, 1 = sable/beton
+				float32 wetness = 0.f;	   ///< [0,1] saturation de la surface
+				float32 wetPorosity = 1.f; ///< [0,1] 0 = verre poli, 1 = sable/beton
 				// Hors Lagarde, et il le dit lui-meme : il juge le changement d'indice
 				// de refraction « pas assez visible en jeu » et ne pose pas de F0
 				// d'eau. Ce champ est donc a 0 par defaut (Lagarde pur) ; le monter
 				// ajoute une pellicule d'eau franche (flaque, ruissellement).
-				float32 waterLayer = 0.f; // [0,1]
+				float32 waterLayer = 0.f; ///< [0,1]
 				// ── LE MICRO-RELIEF TUILE (09/11/2026) ───────────────────────
-				// La carte de DETAIL du materiau (binding 31, NK_MATBIND_DETAIL) :
-				// repetitions par unite d'UV et force (0 = AUCUN effet, le nuanceur ne
-				// la lit pas : le rendu est celui d'avant, au pixel pres). Portes par
-				// uObj.wetParams.z et .w, deux places reservees du bloc objet.
+				/// @brief La carte de DETAIL du materiau (binding 31, NK_MATBIND_DETAIL) :
+				/// repetitions par unite d'UV et force (0 = AUCUN effet, le nuanceur ne
+				/// la lit pas : le rendu est celui d'avant, au pixel pres). Portes par
+				/// uObj.wetParams.z et .w, deux places reservees du bloc objet.
 				float32 detailTiling = 0.f;
 				float32 detailStrength = 0.f;
 				// ── LA POSE DE L'IMAGE PRECEDENTE (17/09/2026) ────────────────
-				// Elle sert AUX VECTEURS DE MOUVEMENT, et elle vient de l'appelant
-				// parce que le moteur ne peut PAS la deduire : un NkDrawCall3D n'a
-				// aucune identite stable (pas d'objectId ; `sortKey` vaut
-				// material*1000 + meshHash et n'est pas unique par instance), donc
-				// memoriser une pose « precedente » cote moteur reviendrait a
-				// l'attribuer au hasard entre deux instances du meme maillage.
-				//
-				// DEFAUT = NON FOURNIE, et alors l'objet est traite comme STATIQUE :
-				// son vecteur ne porte que le mouvement de la CAMERA. C'est EXACT
-				// pour la geometrie statique -- le cas dominant -- et c'est ce qui
-				// permet a la passe d'exister sans rien exiger des applications.
-				// Un appelant qui anime un objet la renseigne et gagne la
-				// correspondance temporelle sur cet objet.
-				//
-				// ⚠️ Ne PAS la remplir d'office avec `transform` : ce serait
-				// indiscernable de « fournie et egale », et le moteur ne saurait
-				// plus distinguer qui est statique PAR CHOIX de qui l'est PAR OUBLI.
-				// Le booleen porte cette information, la matrice ne le peut pas.
+				/// @brief Elle sert AUX VECTEURS DE MOUVEMENT, et elle vient de l'appelant
+				/// parce que le moteur ne peut PAS la deduire : un NkDrawCall3D n'a
+				/// aucune identite stable (pas d'objectId ; `sortKey` vaut
+				/// material*1000 + meshHash et n'est pas unique par instance), donc
+				/// memoriser une pose « precedente » cote moteur reviendrait a
+				/// l'attribuer au hasard entre deux instances du meme maillage.
+				///
+				/// DEFAUT = NON FOURNIE, et alors l'objet est traite comme STATIQUE :
+				/// son vecteur ne porte que le mouvement de la CAMERA. C'est EXACT
+				/// pour la geometrie statique -- le cas dominant -- et c'est ce qui
+				/// permet a la passe d'exister sans rien exiger des applications.
+				/// Un appelant qui anime un objet la renseigne et gagne la
+				/// correspondance temporelle sur cet objet.
+				///
+				/// ⚠️ Ne PAS la remplir d'office avec `transform` : ce serait
+				/// indiscernable de « fournie et egale », et le moteur ne saurait
+				/// plus distinguer qui est statique PAR CHOIX de qui l'est PAR OUBLI.
+				/// Le booleen porte cette information, la matrice ne le peut pas.
 				NkMat4f prevTransform = NkMat4f::Identity();
 				bool hasPrevTransform = false;
-				NkAABB aabb; // world-space, pour culling
+				NkAABB aabb; ///< world-space, pour culling
 				bool castShadow = true;
 				bool receiveShadow = true;
 				bool visible = true;
-				uint32 subMeshIdx = 0xFFFFFFFFu; // -1 = all submeshes
-				uint32 sortKey = 0;				 // material*1000 + meshHash
-				int32 lightLayerMask = -1;		 // -1 = lit by all lights
+				uint32 subMeshIdx = 0xFFFFFFFFu; ///< -1 = all submeshes
+				uint32 sortKey = 0;				 ///< material*1000 + meshHash
+				int32 lightLayerMask = -1;		 ///< -1 = lit by all lights
 
-				// Phase M.8 — Multi-material par sous-mesh (style Blender material
-				// slots / glTF primitives). Si non-vide, le renderer itere sur les
-				// sous-meshes du mesh et bind materialSlots[submesh.material.id]
-				// (ou materialSlots[i] selon convention NkSubMesh::material).
-				// Le champ `material` ci-dessus reste utilise comme fallback global
-				// (single-material) si `materialSlots` est vide ou pour les
-				// submeshes sans slot assigne.
+				/// @brief Phase M.8 : Multi-material par sous-mesh (style Blender material
+				/// slots / glTF primitives). Si non-vide, le renderer itere sur les
+				/// sous-meshes du mesh et bind materialSlots[submesh.material.id]
+				/// (ou materialSlots[i] selon convention NkSubMesh::material).
+				/// Le champ `material` ci-dessus reste utilise comme fallback global
+				/// (single-material) si `materialSlots` est vide ou pour les
+				/// submeshes sans slot assigne.
 				NkVector<NkMatInstHandle> materialSlots;
 		};
 
@@ -692,34 +693,34 @@ namespace nkentseu {
 				NkAABB aabb;
 		};
 
-		// Grille infinie style Blender (plan y=0). Intérieur gris d'opacité réglable
-		// (cellColor.w : 0 = voir à travers, 1 = opaque) avec lignes toujours visibles
-		// (lineColor.w), axes X rouge / Z bleu sur le plan, fondu radial avec la distance.
+		/// @brief Grille infinie style Blender (plan y=0). Intérieur gris d'opacité réglable
+		/// (cellColor.w : 0 = voir à travers, 1 = opaque) avec lignes toujours visibles
+		/// (lineColor.w), axes X rouge / Z bleu sur le plan, fondu radial avec la distance.
 		struct NkInfiniteGridParams {
-				NkVec4f lineColor = {0.45f, 0.45f, 0.45f, 1.0f}; // gris lignes + alpha
-				NkVec4f cellColor = {0.13f, 0.13f, 0.14f, 0.0f}; // gris intérieur ; .w = opacité
-				NkVec4f axisXColor = {1.0f, 0.0f, 0.0f, 1.0f};	 // axe X rouge
-				NkVec4f axisZColor = {0.0f, 0.0f, 1.0f, 1.0f};	 // axe Z bleu
-				float32 cellSize = 1.0f;						 // taille d'une cellule (unités monde)
-				float32 majorEvery = 10.0f;						 // ligne majeure toutes les N cellules
-				float32 extent = 250.0f;						 // demi-taille du quad (suit la caméra)
-				float32 fadeEnd = 120.0f;						 // distance de disparition (fondu)
-				float32 planeY = 0.0f;							 // hauteur du plan (léger epsilon au-dessus d'un
+				NkVec4f lineColor = {0.45f, 0.45f, 0.45f, 1.0f}; ///< gris lignes + alpha
+				NkVec4f cellColor = {0.13f, 0.13f, 0.14f, 0.0f}; ///< gris intérieur ; .w = opacité
+				NkVec4f axisXColor = {1.0f, 0.0f, 0.0f, 1.0f};	 ///< axe X rouge
+				NkVec4f axisZColor = {0.0f, 0.0f, 1.0f, 1.0f};	 ///< axe Z bleu
+				float32 cellSize = 1.0f;						 ///< taille d'une cellule (unités monde)
+				float32 majorEvery = 10.0f;						 ///< ligne majeure toutes les N cellules
+				float32 extent = 250.0f;						 ///< demi-taille du quad (suit la caméra)
+				float32 fadeEnd = 120.0f;						 ///< distance de disparition (fondu)
+				float32 planeY = 0.0f;							 ///< hauteur du plan (léger epsilon au-dessus d'un
 																 // sol coplanaire pour éviter le z-fighting)
 				// Toggles indépendants (activer/désactiver à chaud) :
-				bool showMinor = true; // lignes INTERNES (sous-grille + grille fine)
-				bool showMajor = true; // lignes MAJEURES (décade)
-				bool showAxes = true;  // axes X (rouge) / Z (bleu) sur le plan
+				bool showMinor = true; ///< lignes INTERNES (sous-grille + grille fine)
+				bool showMajor = true; ///< lignes MAJEURES (décade)
+				bool showAxes = true;  ///< axes X (rouge) / Z (bleu) sur le plan
 		};
 
-		// (16/10/2026, peau du patient) LES COUCHES CLINIQUES DE LA PEAU, de 0 (absente)
-		// a 1 (franche). Elles ne teignent que la PEAU : le nuanceur Skin les applique
-		// aux texels que le materiau declare peau (subsurface > 0) et dont la couleur
-		// est celle d'une peau, plus fort dans la zone « muqueuse » de l'atlas
-		// (NkSkinZones::mucosa, les levres) ; l'ictere jaunit aussi la sclere
-		// (NkSkinZones::eye). A zero, l'image est celle d'avant, au texel pres.
-		// Ce qu'elles veulent dire (et pas comment on les pilote) : voir
-		// Tests/agents_14-10/RENDU_PATIENT_16-10.md, « Les couches de la peau ».
+		/// @brief (16/10/2026, peau du patient) LES COUCHES CLINIQUES DE LA PEAU, de 0 (absente)
+		/// a 1 (franche). Elles ne teignent que la PEAU : le nuanceur Skin les applique
+		/// aux texels que le materiau declare peau (subsurface > 0) et dont la couleur
+		/// est celle d'une peau, plus fort dans la zone « muqueuse » de l'atlas
+		/// (NkSkinZones::mucosa, les levres) ; l'ictere jaunit aussi la sclere
+		/// (NkSkinZones::eye). A zero, l'image est celle d'avant, au texel pres.
+		/// Ce qu'elles veulent dire (et pas comment on les pilote) : voir
+		/// Tests/agents_14-10/RENDU_PATIENT_16-10.md, « Les couches de la peau ».
 		struct NkSkinLayers {
 				float32 cyanosis = 0.f; ///< sang desature : bleu-violet (levres d'abord)
 				float32 pallor = 0.f;	///< moins de sang : le rouge s'en va, la peau grisonne
@@ -737,18 +738,18 @@ namespace nkentseu {
 				float32 alpha = 1.f;
 				NkAABB aabb;
 				bool castShadow = true;
-				/// (16/10/2026) Les couches cliniques de la peau (voir NkSkinLayers).
+				/// @brief (16/10/2026) Les couches cliniques de la peau (voir NkSkinLayers).
 				NkSkinLayers skin;
 
-				// Phase M.8 (skinne) — Multi-material par sous-mesh, calque sur
-				// NkDrawCall3D::materialSlots. Si non-vide, FlushSkinned itere sur
-				// les sous-meshes du mesh et bind materialSlots[i] (un materiau par
-				// primitive glTF). Le champ `material` ci-dessus reste le fallback
-				// global (mono-draw) quand materialSlots est vide ou un slot invalide.
+				/// @brief Phase M.8 (skinne) : Multi-material par sous-mesh, calque sur
+				/// NkDrawCall3D::materialSlots. Si non-vide, FlushSkinned itere sur
+				/// les sous-meshes du mesh et bind materialSlots[i] (un materiau par
+				/// primitive glTF). Le champ `material` ci-dessus reste le fallback
+				/// global (mono-draw) quand materialSlots est vide ou un slot invalide.
 				NkVector<NkMatInstHandle> materialSlots;
 		};
 
-		// Indirect draw command (GPU-driven) — match GL_DRAW_ELEMENTS_INDIRECT_COMMAND
+		/// @brief Indirect draw command (GPU-driven) : match GL_DRAW_ELEMENTS_INDIRECT_COMMAND
 		struct NkDrawIndirectCmd {
 				uint32 indexCount;
 				uint32 instanceCount;
@@ -758,7 +759,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// SECTION J — Stats par frame
+		// SECTION J : Stats par frame
 		// =====================================================================
 		struct NkRendererStats {
 				uint32 drawCalls = 0;
@@ -768,13 +769,13 @@ namespace nkentseu {
 				uint32 shaderSwitches = 0;
 				uint32 pipelineSwitches = 0;
 				uint32 batchCount = 0;
-				uint32 culled = 0;		 // mesh culled by frustum
-				uint32 lightsActive = 0; // lights affecting visible geometry
+				uint32 culled = 0;		 ///< mesh culled by frustum
+				uint32 lightsActive = 0; ///< lights affecting visible geometry
 				uint32 shadowCasters = 0;
 				float32 gpuTimeMs = 0.f;
 				bool gpuTimeValid =
 					false; // faux tant qu'aucune requete GPU n'a repondu : le HUD dit « -- », pas 0.00 (2026-09-04)
-				float32 gpuVfxMs = 0.f; // la seule passe VFX, entre ses deux marqueurs (chrono 1)
+				float32 gpuVfxMs = 0.f; ///< la seule passe VFX, entre ses deux marqueurs (chrono 1)
 				bool gpuVfxValid = false;
 				float32 cpuTimeMs = 0.f;
 				float32 cullTimeMs = 0.f;
@@ -788,7 +789,7 @@ namespace nkentseu {
 		};
 
 		// (NkSceneContext est defini dans Core/NkCamera.h car il contient
-		//  un NkCamera3D par valeur — il aurait introduit une dependance
+		//  un NkCamera3D par valeur : il aurait introduit une dependance
 		//  circulaire en etant ici. NkCamera.h est sa "place canonique"
 		//  cote types-de-rendu-haut-niveau.)
 

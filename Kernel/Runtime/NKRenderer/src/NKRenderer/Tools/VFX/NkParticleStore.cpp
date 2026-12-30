@@ -4,7 +4,7 @@
  *        Voir NkParticleStore.h. Le comportement est celui que NkVFXSystem portait en
  *        tableau de structures avant ce fichier : mêmes formules d'intégration, même
  *        interpolation couleur/taille, même pile d'emplacements libres, même
- *        construction d'un NkParticleInstance de 24 o par vivante — déplacé derrière
+ *        construction d'un NkParticleInstance de 24 o par vivante : déplacé derrière
  *        l'interface, pas réécrit. Les chiffres du lot A doivent rester les mêmes.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -158,7 +158,7 @@ namespace nkentseu {
 			stats.alive += mAliveCount;
 			if (mAliveCount == 0 || !mVbo.IsValid())
 				return;
-			// 4) UN enregistrement de 24 o par vivante (lot A) — tampon réutilisé.
+			// 4) UN enregistrement de 24 o par vivante (lot A) : tampon réutilisé.
 			mScratch.Clear();
 			mScratch.Reserve(mAliveCount);
 			for (uint32 i = 0; i < capacity; ++i) {

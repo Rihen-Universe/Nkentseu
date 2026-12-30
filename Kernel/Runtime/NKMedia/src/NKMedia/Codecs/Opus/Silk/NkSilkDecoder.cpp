@@ -71,7 +71,7 @@ namespace nkentseu {
 			}
 		}
 
-		// silk_decode_frame (chemin normal, sans PLC/CNG — décodage propre).
+		// silk_decode_frame (chemin normal, sans PLC/CNG : décodage propre).
 		void NkSilkDecoder::DecodeFrame(NkOpusRangeDecoder &dec, int16 *pOut, int32 vadFlag, int32 condCoding) {
 			int16 pulses[384];
 

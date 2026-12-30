@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -29,7 +29,7 @@ namespace nkentseu {
 		//     sommet TOPOLOGIQUE (identité canonique BuildVertexMerge).
 		//  2. ORDRE DU CONTOUR. Les sommets étaient poussés dans l'ORDRE DES INDICES, qui n'a
 		//     aucune raison de suivre le contour : le polygone zigzaguait entre les coins et
-		//     ses arêtes traversaient la face — exactement l'aspect « la face est faite de deux
+		//     ses arêtes traversaient la face : exactement l'aspect « la face est faite de deux
 		//     triangles » signalé. On les ORDONNE maintenant angulairement autour de leur
 		//     barycentre, dans le plan de meilleur ajustement -> contour simple, non croisé.
 
@@ -60,7 +60,7 @@ namespace nkentseu {
 				hedges[h].edge = NK_EM_INVALID;
 			// TAILLE ANNONCEE, ET NON DEVINEE. Le nombre d'aretes vaut au plus le
 			// nombre de demi-aretes ; la moitie en est une borne serree pour une
-			// variete. La table plate ne grandit donc jamais ici — la dimensionner
+			// variete. La table plate ne grandit donc jamais ici : la dimensionner
 			// juste n'etait PAS ce qui rendait la fonction super-quadratique
 			// (c'etait la repartition dans les seaux, corrigee en Q73), c'est ce qui
 			// reste une fois la classe redressee.
@@ -155,7 +155,7 @@ namespace nkentseu {
 			// Renseigne sur le sommet REPRESENTANT de l'identite soudee ; les copies
 			// coincidentes partagent la meme tranche. Sinon, sur une primitive qui
 			// duplique ses sommets par face, chaque copie ne verrait qu'une partie de
-			// ses aretes — exactement le piege deja rencontre sur le comptage d'aretes.
+			// ses aretes : exactement le piege deja rencontre sur le comptage d'aretes.
 			{
 				const uint32 nv = (uint32)verts.Size();
 				// Toutes les tetes remises a vide : les copies coincidentes restent
@@ -164,7 +164,7 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nv; ++i)
 					verts[i].diskEdge = NK_EM_INVALID;
 				// Branchement dans l'ORDRE DES INDICES d'arete, en FIN de cycle. Le
-				// tri par comptage qu'on remplace produisait exactement cet ordre —
+				// tri par comptage qu'on remplace produisait exactement cet ordre
 				// et `acces/`, `bmesh2/` et les empreintes `aretes/` le lisent.
 				// ⚠ `edges[i].v0` et `v1` sont deja des REPRESENTANTS (poses via `cn`),
 				// donc on branche bien sur l'identite soudee et pas sur une copie.
@@ -184,7 +184,7 @@ namespace nkentseu {
 			// ⚠ CETTE FONCTION APPELAIT BuildVertexMerge A CHAQUE APPEL : une table
 			// de hachage sur TOUS les sommets pour repondre a une question que le
 			// cycle disque rend locale. MESURE : 20 appels coutaient 0,2 ms sur 1 089
-			// sommets et 41 ms sur 66 049 — un cout qui suit la taille du MAILLAGE
+			// sommets et 41 ms sur 66 049 : un cout qui suit la taille du MAILLAGE
 			// alors que la reponse ne depend que du VOISINAGE. Un editeur en emet un
 			// par clic ; le cas ne se voit sur aucun cube.
 			// L'identite soudee est desormais celle que RebuildEdges a posee.
@@ -203,7 +203,7 @@ namespace nkentseu {
 						return e;
 					e = DiskNext(e, lo);
 					// Garde-fou : un cycle rompu ferait tourner l'editeur sans fin,
-					// ce qui est pire qu'une mauvaise reponse — on sort.
+					// ce qui est pire qu'une mauvaise reponse : on sort.
 					if (e == head || ++guard > (uint32)edges.Size() + 4u)
 						break;
 				}
@@ -258,7 +258,7 @@ namespace nkentseu {
 		NkEmId NkEditMesh::EdgeOtherFace(NkEmId e, NkEmId f) const {
 			// REFUS EXPLICITE sur une arete non manifold : « la face d'en face » n'y
 			// existe pas. En retourner une au hasard donnerait un parcours qui semble
-			// marcher et qui suit une branche arbitraire — le defaut precis que le
+			// marcher et qui suit une branche arbitraire : le defaut precis que le
 			// cycle radial existe pour rendre visible.
 			if (e >= (NkEmId)edges.Size() || !edges[e].alive || edges[e].radialCount != 2)
 				return NK_EM_INVALID;
@@ -318,14 +318,14 @@ namespace nkentseu {
 		// ── GREFFE SUR UN CYCLE, A LA PLACE D'UN RELOGEMENT DE TRANCHE ─────────
 		// AVANT (reservoir CSR) : la tranche d'un sommet etait CONTIGUE, donc on ne
 		// pouvait pas y inserer. Ajouter une arete recopiait toute la tranche a la
-		// fin de `diskPool` et laissait l'ancienne en espace MORT — 30 entrees
+		// fin de `diskPool` et laissait l'ancienne en espace MORT : 30 entrees
 		// devenaient 48 sur un cube apres trois ajouts.
 		// MAINTENANT : deux ecritures de voisinage. Rien n'est deplace, rien n'est
 		// perdu, et le cout ne depend plus du degre du sommet.
 		//
 		// ⚠ GREFFE EN FIN DE CYCLE (juste AVANT la tete), pas en tete. Parcourir
 		// depuis la tete rend alors les aretes dans leur ordre d'insertion, donc
-		// dans l'ordre CROISSANT des indices — exactement ce que produisait le tri
+		// dans l'ordre CROISSANT des indices : exactement ce que produisait le tri
 		// par comptage qu'on remplace. Greffer en tete donnerait le meme ENSEMBLE
 		// dans l'ordre inverse : la topologie serait juste et la moitie des lignes
 		// du harnais tomberaient, sans que rien n'ait bouge.
@@ -397,7 +397,7 @@ namespace nkentseu {
 			// AVANT : la fonction rappelait RebuildEdges() EN ENTIER apres avoir
 			// empile l'arete, parce qu'empiler ne renseignait pas le cycle disque.
 			// MESURE : 20 appels coutaient 11 ms sur 1 024 faces et 959 ms sur
-			// 65 536 — soit ~48 ms par clic, et une croissance en x4,6 par x4 faces.
+			// 65 536 : soit ~48 ms par clic, et une croissance en x4,6 par x4 faces.
 			// Tracer k aretes coutait k x n.
 			// Or ni les faces ni les demi-aretes ne bougent quand on ajoute un
 			// filaire : le seul etat a corriger est l'arete elle-meme et les deux
@@ -411,9 +411,9 @@ namespace nkentseu {
 			e.faceCount = 0;
 			e.alive = 1;
 			// Cycle radial VIDE : c'est exactement ce que RebuildEdges donne a un
-			// filaire. Le piege d'un `radialStart` laisse a 0 — qui pointait sur la
+			// filaire. Le piege d'un `radialStart` laisse a 0 : qui pointait sur la
 			// tranche d'une AUTRE arete, inoffensif tant que le compte vaut 0 et faux
-			// le jour ou quelqu'un lit le depart sans lire le compte — n'existe plus :
+			// le jour ou quelqu'un lit le depart sans lire le compte : n'existe plus :
 			// la tete vaut INVALID, et INVALID ne designe rien.
 			e.radialCount = 0;
 			const NkEmId ei = (NkEmId)edges.Size();
@@ -498,7 +498,7 @@ namespace nkentseu {
 				}
 				// Distance EUCLIDIENNE au sommet selectionne le plus proche (mode par
 				// defaut de Blender). O(n x s) : suffisant pour une selection d'edition,
-				// et sans structure a maintenir — une accélération spatiale serait une
+				// et sans structure a maintenir : une accélération spatiale serait une
 				// optimisation prematuree ici.
 				NkVector<uint32> selIdx;
 				for (uint32 i = 0; i < nv; i++)
@@ -855,7 +855,7 @@ namespace nkentseu {
 		// LOOP CUT : depuis une ARÊTE sélectionnée, traverse l'ANNEAU de quads et insère
 		// p.cuts boucles d'arêtes RÉGULIÈREMENT ESPACÉES (sommets PARTAGÉS entre quads
 		// voisins de l'anneau). Maillages quad (façon Blender, Ctrl+R).
-		// Limite assumée : pas d'aperçu au survol ni de « slide » modal — les coupes sont
+		// Limite assumée : pas d'aperçu au survol ni de « slide » modal, les coupes sont
 		// posées aux fractions k/(cuts+1) de l'anneau, comme un Ctrl+R validé sans slide.
 		bool NkEditMesh::LoopCutFromSelectedEdge(const NkLoopCutParams &p) {
 			const int32 cuts = (p.cuts < 1) ? 1 : ((p.cuts > 32) ? 32 : p.cuts);

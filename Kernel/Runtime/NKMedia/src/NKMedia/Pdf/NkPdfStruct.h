@@ -30,13 +30,13 @@ namespace nkentseu {
 			 * @ingroup MediaModule
 			 */
 			struct NkPdfBlock {
-					// Type de structure : « P », « H1 ».. « H6 », « TD », « LI »,
-					// « Figure », « Caption »... tel qu'ecrit dans /S. Chaine vide si
-					// le noeud n'en declare pas.
+					/// @brief Type de structure : « P », « H1 ».. « H6 », « TD », « LI »,
+					/// « Figure », « Caption »... tel qu'ecrit dans /S. Chaine vide si
+					/// le noeud n'en declare pas.
 					NkString type;
-					int32 level = 0; // profondeur dans l'arbre (0 = racine)
-					int32 page = -1; // index de page, ou -1 si indetermine
-					NkString text;	 // UTF-8, assemble dans l'ordre de l'arbre
+					int32 level = 0; ///< profondeur dans l'arbre (0 = racine)
+					int32 page = -1; ///< index de page, ou -1 si indetermine
+					NkString text;	 ///< UTF-8, assemble dans l'ordre de l'arbre
 			};
 
 			// Table (page, MCID) -> rang de lecture, construite UNE fois par
@@ -129,7 +129,7 @@ namespace nkentseu {
 			//
 			// A QUOI CA SERT, ET POURQUOI C'EST OBLIGATOIRE. Declarer un
 			// /StructTreeRoot ne veut pas dire que le balisage est exploitable :
-			// mesure du 13/08/2026 sur les 140 documents balises du corpus —
+			// mesure du 13/08/2026 sur les 140 documents balises du corpus
 			//   < 1 % hors structure : 91 documents      10-25 % : 5
 			//   1-5 %                : 19                25-50 % : 5
 			//   5-10 %               : 8                 >= 50 % : 12 (dont trois a 99,5 %, 100 %, 100 %)
@@ -157,17 +157,17 @@ namespace nkentseu {
 			 */
 			double NkPdfPartOutsideStructure(NkPdfDoc &doc, const NkPdfStructIndex &index);
 
-			// Seuil au-dela duquel on GARDE l'ordre visuel. 10 % : sous ce seuil,
-			// le texte non rattache est fait d'en-tetes et de folios (quelques mots
-			// par page, dont le deplacement en fin de page ne coute rien) ; au-dela,
-			// c'est du corps de texte, et le deplacer serait une dislocation. Le
-			// chiffre suit la distribution ci-dessus : il laisse 118 documents sur
-			// 140 en ordre logique (91 + 19 + 8) et met les 22 mal balises a
-			// l'abri (5 + 5 + 12).
-			//
-			// ⚠️ NE PAS CONFONDRE LES DEUX POPULATIONS DE 118 : celle-ci est celle
-			// des documents BALISES EXPLOITABLES ; l'autre, de meme taille par
-			// coincidence, est celle des documents SANS /StructTreeRoot.
+			/// @brief Seuil au-dela duquel on GARDE l'ordre visuel. 10 % : sous ce seuil,
+			/// le texte non rattache est fait d'en-tetes et de folios (quelques mots
+			/// par page, dont le deplacement en fin de page ne coute rien) ; au-dela,
+			/// c'est du corps de texte, et le deplacer serait une dislocation. Le
+			/// chiffre suit la distribution ci-dessus : il laisse 118 documents sur
+			/// 140 en ordre logique (91 + 19 + 8) et met les 22 mal balises a
+			/// l'abri (5 + 5 + 12).
+			///
+			/// ⚠️ NE PAS CONFONDRE LES DEUX POPULATIONS DE 118 : celle-ci est celle
+			/// des documents BALISES EXPLOITABLES ; l'autre, de meme taille par
+			/// coincidence, est celle des documents SANS /StructTreeRoot.
 			static const double kNkPdfOutsideStructureThreshold = 0.10;
 
 			// Assemble les items d'UNE page dans l'ordre de la structure.

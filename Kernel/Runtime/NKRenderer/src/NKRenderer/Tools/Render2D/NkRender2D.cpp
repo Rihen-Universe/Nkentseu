@@ -21,9 +21,9 @@ namespace nkentseu {
 		// Shaders 2D embarques en GLSL OpenGL-natif (pas de syntaxe Vulkan-GLSL).
 		// Conventions :
 		//  - Push constants : uniform vec4 _PushConstants[4] (matriceortho stockee
-		//    comme 4 vec4) — c'est la convention que le backend GL reconnait
+		//    comme 4 vec4) : c'est la convention que le backend GL reconnait
 		//    (cf. NkOpenglCommandBuffer::PushConstants).
-		//  - Texture sampler : layout(binding=0) — pas de "set" Vulkan.
+		//  - Texture sampler : layout(binding=0), pas de "set" Vulkan.
 		// =========================================================================
 		// En-tete conditionnel (ES vs desktop) : ces sources ne sont JAMAIS
 		// detectees comme "GLSL Vulkan-style" par LooksLikeVulkanGlsl (voulu) ->
@@ -411,7 +411,7 @@ void main() {
 				}
 			}
 
-			// Phase E : UBO Lights2D — std140 layout
+			// Phase E : UBO Lights2D, std140 layout
 			// 16 lights * 3 vec4 (48 bytes) + 1 vec4 ambient = 768 + 16 = 784 bytes
 			struct Lights2DBlock {
 					float lights[16 * 12]; // 16 lights * 12 floats (3 vec4 each)
@@ -436,7 +436,7 @@ void main() {
 				BindSharedUBO(1, mUBOLights2D);
 			}
 
-			// E.5 + E.7d : Shadows2D UBO std140 — 32 vec4 occluders + meta + isoMat
+			// E.5 + E.7d : Shadows2D UBO std140, 32 vec4 occluders + meta + isoMat
 			// = 32*16 + 16 + 16 = 544 bytes.
 			struct Shadows2DBlock {
 					float occluders[32 * 4];
@@ -462,7 +462,7 @@ void main() {
 				BindSharedUBO(10, mUBOShadows2D);
 			}
 
-			// E.7a : ShadowsAABB2D UBO — std140 : 32 vec4 boxes + 1 vec4 meta = 528 bytes
+			// E.7a : ShadowsAABB2D UBO, std140 : 32 vec4 boxes + 1 vec4 meta = 528 bytes
 			struct ShadowsAABB2DBlock {
 					float boxes[32 * 4];
 					float meta[4];
@@ -512,7 +512,7 @@ void main() {
 				if (mTexLayout.IsValid())
 					pd.descriptorSetLayouts.PushBack(mTexLayout);
 
-				// Vertex layout — NkVertex2D : pos(vec2), uv(vec2), color(uint32), texIdx(uint32)
+				// Vertex layout : NkVertex2D : pos(vec2), uv(vec2), color(uint32), texIdx(uint32)
 				//   binding=0, stride=24
 				//   loc 0 : aPos    @ 0  (RG32_FLOAT)
 				//   loc 1 : aUV     @ 8  (RG32_FLOAT)
@@ -540,7 +540,7 @@ void main() {
 			// ── Phase E Materials 2D : pipeline Glow2D + buffers dedies ─────────
 			// Pipeline charge le shader Glow2D (depuis Resources/.../Glow2D/VK/)
 			// et expose un push constant 96 bytes (mat4 ortho + vec4 color + vec4 params).
-			// VBO/IBO dedies pour 1 quad (4 verts + 6 indices) — pas de batching.
+			// VBO/IBO dedies pour 1 quad (4 verts + 6 indices) : pas de batching.
 			if (shaderLib) {
 				::nkentseu::NkShaderHandle shaderGlow{};
 				auto progGlow = shaderLib->LoadOrCompileVF("Glow2D", "", "");
@@ -866,7 +866,7 @@ void main() {
 				mCmd->BindIndexBuffer(mIBO, NkIndexFormat::NK_IndexFormat_Uint32, 0);
 				if (b.glow && mPipeGlow.IsValid()) {
 					// PC etendu 96B du shader Glow2D : ortho + glowColor + glowParams
-					// (snapshot du batch — pas les membres courants).
+					// (snapshot du batch : pas les membres courants).
 					struct GlowPC {
 							NkMat4f ortho;
 							NkVec4f glowColor;
@@ -898,7 +898,7 @@ void main() {
 					// Le pipeline 2D n'a qu'un seul descriptor set layout (mTexLayout)
 					// a l'index 0 (cf. CreateGraphicsPipeline ci-dessus). Le shader
 					// render2d.frag.vk.glsl utilise set=0 pour tous ses bindings (atlas,
-					// lights, shadows, cookies, normal). Bind donc en firstSet=0 — sinon
+					// lights, shadows, cookies, normal). Bind donc en firstSet=0 : sinon
 					// validation Vulkan : firstSet+count > setLayoutCount.
 					mCmd->BindDescriptorSet(ds, 0);
 				}

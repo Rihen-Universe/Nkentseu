@@ -375,7 +375,7 @@ namespace nkentseu {
 
 			NkVector<NkEmId> fv;
 			for (uint32 f = 0; f < m.FaceCount(); ++f) {
-				// FaceCount() renvoie la TAILLE DE LA TABLE, faces mortes comprises —
+				// FaceCount() renvoie la TAILLE DE LA TABLE, faces mortes comprises
 				// `quadify` en laisse une par paire de triangles fusionnee. Sur une
 				// face morte, GetFaceVerts parcourt un cycle rompu jusqu'a son
 				// garde-fou de 100 000 sommets : sans ce test, une grille de 64 quads
@@ -396,7 +396,7 @@ namespace nkentseu {
 					c.sorting.PushBack(b);
 					c.sorting.PushBack(d);
 					// MATERIAU DE LA FACE MERE. Un eventail decoupe UNE face : ses
-					// triangles heritent tous du meme index, sans ambiguite — il n'y a
+					// triangles heritent tous du meme index, sans ambiguite : il n'y a
 					// pas de fusion ici, donc pas de regle a arbitrer.
 					c.triMat.PushBack(m.faces[f].material);
 				}
@@ -611,7 +611,7 @@ namespace nkentseu {
 				return false;
 
 			// `quadify` reste faux : QEM produit des triangles, c'est assume dans
-			// l'en-tete. Le compteur de fusion est branche quand meme — s'il devient
+			// l'en-tete. Le compteur de fusion est branche quand meme : s'il devient
 			// vrai un jour, la perte sera comptee sans qu'on ait a y repenser.
 			m.BuildFromIndexed(outV.Data(), (uint32)outV.Size(), outI.Data(), (uint32)outI.Size(), false, outMat.Data(),
 							   &st.facesMaterialChanged);

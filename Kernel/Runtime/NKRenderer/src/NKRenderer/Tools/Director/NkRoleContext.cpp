@@ -353,7 +353,7 @@ namespace nkentseu {
 				return false;
 
 			// 5) Le schema REJETTE des variantes malformees (simulerait une sortie
-			// LLM invalide) — chaque cas doit echouer AVEC un message d'erreur.
+			// LLM invalide) : chaque cas doit echouer AVEC un message d'erreur.
 			{
 				NkArchive bad = arc;
 				bad.Remove("role");

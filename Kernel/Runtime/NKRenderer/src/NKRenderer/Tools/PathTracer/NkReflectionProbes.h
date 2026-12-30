@@ -47,22 +47,26 @@ namespace nkentseu {
 					0.25f; ///< au-dela de cette part de ciel, une place est DEHORS : pas de sonde de reflet
 				float32 degage = 0.35f; ///< metres libres autour d'une sonde
 				NkVector<float32> yeux; ///< trois flottants par oeil : les vues, les etapes d'une visite
-				/// (15/12/2026) L'ENERGIE DES PICS. L'indirect d'un mur arrive par de rares rayons tres clairs (la
+				/// @brief (15/12/2026) L'ENERGIE DES PICS. L'indirect d'un mur arrive par de rares rayons tres clairs
+				///        (la
 				/// tache de soleil, 2 % de la sphere) : borner chaque texel a six fois la moyenne de ses autres rayons
 				/// en jetait les deux tiers (boule d'or de la piece d'essai : 0,39 du traceur). Vrai : ce que la borne
 				/// retire est rendu aux texels voisins (un pave du seizieme de la carte), sans point brillant ni perte.
 				/// Faux (le defaut) : comme avant, au bit.
 				bool energie = false;
-				/// (22/12/2026) LES LAMPES POSEES DANS L'IMAGE (NkTcSources, la scene du traceur). Vrai (le defaut) :
+				/// @brief (22/12/2026) LES LAMPES POSEES DANS L'IMAGE (NkTcSources, la scene du traceur). Vrai (le
+				///        defaut) :
 				/// comme avant, au bit. Faux : aucune, et la scene du traceur n'est pas lue -- les sondes de la lumiere
 				/// vive (NkVxProbesBake) : leurs lampes sont celles de l'image, dont le reflet net vient deja de la
 				/// lumiere directe.
 				bool lampes = true;
-				/// (22/12/2026) LE FLOU DES NIVEAUX PAR SEAUX : les memes poids, la meme coupe, sans lire toute la
+				/// @brief (22/12/2026) LE FLOU DES NIVEAUX PAR SEAUX : les memes poids, la meme coupe, sans lire toute
+				///        la
 				/// source pour chaque texel (2,2 s -> quelques dixiemes pour 16 sondes de cote 192). Faux (le defaut) :
 				/// comme avant, au bit.
 				bool blurBuckets = false;
-				/// (22/12/2026) TOUJOURS min(completer, kSrMax) sondes au moins : celles que la piece n'a pas placees
+				/// @brief (22/12/2026) TOUJOURS min(completer, kSrMax) sondes au moins : celles que la piece n'a pas
+				///        placees
 				/// sont vides, loin et aveugles (le nuanceur ne les prend jamais) ; la taille du volume ne depend alors
 				/// que de la grille, et la lumiere vive cree sa texture au chargement. 0 (le defaut) : les seules
 				/// placees, comme avant, au bit.

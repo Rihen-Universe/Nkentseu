@@ -51,7 +51,7 @@ namespace nkentseu {
 				PrevMode = curMode;
 
 				// GARDE : un paquet TOC MONO à composante CELT (CELT-only ou hybride) dans un
-				// flux stéréo est sauté proprement — notre NkCeltDecoder a un nombre de canaux
+				// flux stéréo est sauté proprement : notre NkCeltDecoder a un nombre de canaux
 				// figé (cas rarissime : libopus garde le TOC stéréo sur un flux stéréo).
 				// Le SILK-only mono-dans-stéréo est géré (canaux internes par paquet + duplication).
 				if (Channels == 2 && !op.stereo && op.mode != NkOpusMode::NK_OpusMode_Silk_Only)
@@ -227,7 +227,7 @@ namespace nkentseu {
 					// 3) CELT bande haute (bandes 17→endband), ajouté par-dessus SILK.
 					// SILK bande basse BIT-EXACT vs libopus ; bande haute CELT validée (corr 0.992
 					// vs libopus/ffmpeg sur flux mixte). La clé était special_hybrid_folding dans
-					// NkCeltQuantBands (repli de la 2e bande hybride) — sans lui : NaN.
+					// NkCeltQuantBands (repli de la 2e bande hybride) : sans lui : NaN.
 					NkCeltDecoder::NkFrameFlags flags;
 					Celt.DecodeShared(rd, fl - redundancyBytes, LM, 17, endband, buf48, true, &flags);
 

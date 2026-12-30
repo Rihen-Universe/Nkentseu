@@ -8,7 +8,7 @@
  *          Le dépôt a déjà payé quatre fois le même mécanisme (`NkGLTFNode::name` déclaré
  *          deux fois) : deux branches ajoutent un membre à deux ENDROITS différents, git
  *          ne voit aucun conflit, et la panne sort loin de sa cause. Ici la panne serait
- *          pire que bruyante : elle serait SILENCIEUSE — un bloc dont la disposition
+ *          pire que bruyante : elle serait SILENCIEUSE, un bloc dont la disposition
  *          diverge d'un étage à l'autre ne provoque ni erreur ni avertissement, il rend
  *          simplement des valeurs décalées.
  *
@@ -17,7 +17,7 @@
  *          ne lit aucun pixel. Elle prouve que les déclarations concordent et que la
  *          formule écrite dans le nuanceur est celle qui est prouvée côté C++. Elle ne
  *          prouve PAS que le pilote a exécuté quoi que ce soit. Cette limite est écrite
- *          ici, dans l'en-tête de l'instrument, comme le corpus l'exige — pas dans un
+ *          ici, dans l'en-tête de l'instrument, comme le corpus l'exige : pas dans un
  *          document voisin.
  *
  *          ⚠️ ET « ÇA COMPILE SUR LES QUATRE BACKENDS » NE PROUVE RIEN : le corpus le dit
@@ -26,11 +26,11 @@
  *          relit le bloc uniforme DANS LE TEXTE PRODUIT et vérifie sa séquence de types.
  *          Un générateur qui perdrait un membre passerait `success` et tomberait ici.
  *          Seule la cible SPIR-V traverse un vrai compilateur (glslang), et (u6) la lit
- *          AU MOT MAGIQUE, jamais à `success` — un repli qui préserve `success` en
+ *          AU MOT MAGIQUE, jamais à `success` : un repli qui préserve `success` en
  *          remettant du texte GLSL dans `bytecode` est un mensonge connu de ce dépôt.
  *
  *          LES TÉMOINS :
- *            (u0) la sonde TROUVE son sujet (racine du dépôt, fichiers présents) — sinon
+ *            (u0) la sonde TROUVE son sujet (racine du dépôt, fichiers présents) : sinon
  *                 elle ÉCHOUE. Une garde qui ne trouve pas son sujet doit échouer, jamais
  *                 applaudir.
  *            (u1) la référence : 15 membres, séquence de types, 240 octets en std140.
@@ -38,22 +38,22 @@
  *                 NkRender3D.cpp portent la même séquence, et chacune porte sa garde de
  *                 taille à 240.
  *            (u3) les DEUX nuanceurs VIVANTS (NkSL vert + frag) portent la même séquence.
- *            (u4) et ils portent les MÊMES NOMS de membres — règle GLSL du bloc partagé :
+ *            (u4) et ils portent les MÊMES NOMS de membres : règle GLSL du bloc partagé :
  *                 deux étages qui déclarent le même bloc avec des noms différents ne lient
  *                 pas. C'est le seul endroit où les noms comptent.
  *            (u5) les CINQ générateurs (GL, Vulkan-GLSL, DX11, DX12, MSL) réémettent le
  *                 bloc avec la même séquence de types, LUE DANS LE TEXTE PRODUIT.
  *            (u6) la cible SPIR-V rend le mot magique 0x07230203.
  *            (u7) INVENTAIRE des déclarations MORTES : les copies qu'aucun chargeur
- *                 n'ouvre. Elles sont COMPTÉES et NOMMÉES, et elles ne font pas rougir —
+ *                 n'ouvre. Elles sont COMPTÉES et NOMMÉES, et elles ne font pas rougir
  *                 les faire rougir masquerait les vraies.
  *            (w1) à sec, la formule de mouillage est l'IDENTITÉ EXACTE (bit pour bit).
  *            (w2) la forme RÉDUITE que le nuanceur calcule est ÉGALE à `NkApplyWetness`
- *                 sur une grille — c'est ce qui transporte la preuve du C++ au GLSL.
+ *                 sur une grille : c'est ce qui transporte la preuve du C++ au GLSL.
  *            (w3) et le nuanceur écrit bien cette forme-là : la ligne est relue dans le
  *                 fichier. Sans (w3), (w2) prouverait une formule que personne n'écrit.
  *
- *          QUI EST « VIVANT », mesuré et non supposé — `NkShaderLibrary::LoadOrCompileVF`
+ *          QUI EST « VIVANT », mesuré et non supposé : `NkShaderLibrary::LoadOrCompileVF`
  *          cherche dans cet ordre : (1) Resources/NKRenderer/Shaders/PBR/NkSL/
  *          pbr.{vert,frag}.nksl, (2) .../PBR/VK/pbr.{vert,frag}.vk.glsl, (3) les sources
  *          embarquées kPBR_VS/kPBR_FS. Les deux fichiers de (1) existent, donc ce sont eux
@@ -114,7 +114,7 @@ namespace {
 	// ── Lecture de fichier, et la racine du dépôt ───────────────────────────
 	// `basePath` du moteur est relatif au RÉPERTOIRE COURANT : ce banc peut donc
 	// être lancé d'ailleurs. On remonte jusqu'à trouver `Nkentseu.jenga`, et on
-	// ÉCHOUE si on ne le trouve pas — un instrument qui ne trouve pas son sujet
+	// ÉCHOUE si on ne le trouve pas : un instrument qui ne trouve pas son sujet
 	// ne doit pas rendre un verdict.
 	NkString gRoot;
 
@@ -429,7 +429,7 @@ namespace {
 
 		// (u6) SPIR-V : le SEUL chemin qui traverse un vrai compilateur (glslang).
 		// Lu AU MOT MAGIQUE. `success` reste vrai sur un repli qui remet du texte
-		// GLSL dans `bytecode` — c'est écrit dans le corpus, et c'est la raison de
+		// GLSL dans `bytecode` : c'est écrit dans le corpus, et c'est la raison de
 		// cette ligne plutôt qu'un `r.success`.
 		for (uint32 e = 0; e < 2u; ++e) {
 			const NkString &src = (e == 0u) ? srcVert : srcFrag;
@@ -469,7 +469,7 @@ namespace {
 
 		// (w1) À SEC, L'IDENTITÉ EXACTE. Pas « à 1e-6 près » : bit pour bit. C'est
 		// ce qui garantit qu'une scène qui n'alimente pas le champ rend exactement
-		// l'image d'avant — le sens d'erreur choisi.
+		// l'image d'avant : le sens d'erreur choisi.
 		{
 			const NkVec3f alb0 = {0.7f, 0.31f, 0.9f};
 			NkVec3f a;
@@ -481,7 +481,7 @@ namespace {
 
 		// (w2) LA RÉDUCTION EST VRAIE. Le nuanceur ne reçoit pas `porosite` et
 		// `wet` : il reçoit leur produit. Ce témoin est la charnière de toute la
-		// preuve — si la réduction était fausse, le nuanceur calculerait autre
+		// preuve : si la réduction était fausse, le nuanceur calculerait autre
 		// chose que `NkApplyWetness`, qui est la fonction dont les témoins (d) de
 		// NKPhysics_Tests garantissent qu'elle est bien Lagarde 3b.
 		{
@@ -534,7 +534,7 @@ namespace {
 		}
 
 		// (w3) ET LE NUANCEUR ÉCRIT BIEN CETTE FORME-LÀ. Sans ce témoin, (w2)
-		// prouverait une formule que personne n'écrit — la faute exacte que le
+		// prouverait une formule que personne n'écrit : la faute exacte que le
 		// corpus appelle « une justification écrite se croit ».
 		{
 			NkString withoutComments = WithoutComments(rawFrag);

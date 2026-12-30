@@ -33,13 +33,17 @@ namespace nkentseu {
 			 */
 			class NkPdfFont {
 				public:
+					/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 					NkPdfFont() = default;
 
+					/// @brief Libère les données de la police.
 					~NkPdfFont() {
 						Unload();
 					}
 
+					/// @brief Copie interdite.
 					NkPdfFont(const NkPdfFont &) = delete;
+					/// @brief Affectation par copie interdite.
 					NkPdfFont &operator=(const NkPdfFont &) = delete;
 
 					/**
@@ -121,7 +125,7 @@ namespace nkentseu {
 					// C'est la SEULE facon honnete de retrouver du texte lisible : un
 					// code de glyphe n'a aucun sens hors de sa police (le meme code 3
 					// peut etre un espace ici et un « e » ailleurs). Sans /ToUnicode, on
-					// ne peut PAS deviner — et on le dira plutot que d'inventer.
+					// ne peut PAS deviner : et on le dira plutot que d'inventer.
 					/**
 					 * @fn ToUnicode
 					 * @brief Le texte UTF-8 d'un code : par /ToUnicode, sinon par le nom du glyphe (/Differences ou
@@ -194,7 +198,7 @@ namespace nkentseu {
 					}
 
 					// DIAGNOSTIC : combien des `n` premiers identifiants de glyphe
-					// produisent un contour ? Isole NKFont de ce module — si ce compte
+					// produisent un contour ? Isole NKFont de ce module : si ce compte
 					// est nul alors que la police s'est chargee, le probleme est dans
 					// la lecture du programme de police, pas dans l'appelant.
 					/**
@@ -237,7 +241,7 @@ namespace nkentseu {
 					// Encodage de BASE d'une police simple, quand le document le
 					// declare (/Encoding /WinAnsiEncoding...). C'est le repli
 					// legitime d'une police SANS table /ToUnicode : la spec PDF
-					// (ISO 32000, annexe D) publie le sens de chaque code — rien
+					// (ISO 32000, annexe D) publie le sens de chaque code : rien
 					// n'est devine. Les PDF sortis de PowerPoint/Word en dependent
 					// pour l'essentiel de leur texte.
 					enum NkBaseEnc : uint8 {
@@ -292,6 +296,7 @@ namespace nkentseu {
 			 */
 			class NkPdfFontCache {
 				public:
+					/// @brief Détruit les polices du cache.
 					~NkPdfFontCache() {
 						Clear();
 					}

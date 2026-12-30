@@ -28,8 +28,9 @@ namespace nkentseu {
 		 */
 		struct NkCeltAlloc {
 			public:
-				static constexpr int32 kNumQuality = 11; // lignes de band_allocation
-				static constexpr int32 kNumBands = 21;
+				static constexpr int32 kNumQuality = 11; ///< lignes de band_allocation
+				static constexpr int32 kNumBands = 21; ///< Nombre de bandes CELT.
+				/// @brief Bits de résolution fractionnaire de l'allocation (huitièmes de bit).
 				static constexpr int32 kBitRes = 3;
 
 				// Table d'allocation par bande et par niveau de qualité (libopus).

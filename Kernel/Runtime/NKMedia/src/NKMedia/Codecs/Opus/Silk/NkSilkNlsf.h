@@ -28,18 +28,18 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkNlsfCB {
-				int16 nVectors;
-				int16 order;
-				int16 quantStepSize_Q16;
-				int16 invQuantStepSize_Q6;
-				const uint8 *CB1_NLSF_Q8;
-				const int16 *CB1_Wght_Q9;
-				const uint8 *CB1_iCDF;
-				const uint8 *pred_Q8;
-				const uint8 *ec_sel;
-				const uint8 *ec_iCDF;
-				const uint8 *ec_Rates_Q5;
-				const int16 *deltaMin_Q15;
+				int16 nVectors; ///< Nombre de vecteurs du premier étage.
+				int16 order; ///< Ordre du filtre.
+				int16 quantStepSize_Q16; ///< Pas de quantification (Q16).
+				int16 invQuantStepSize_Q6; ///< Inverse du pas de quantification (Q6).
+				const uint8 *CB1_NLSF_Q8; ///< Dictionnaire du premier étage (Q8).
+				const int16 *CB1_Wght_Q9; ///< Poids du premier étage (Q9).
+				const uint8 *CB1_iCDF; ///< Distributions cumulées inverses du premier étage.
+				const uint8 *pred_Q8; ///< Coefficients de prédiction du second étage (Q8).
+				const uint8 *ec_sel; ///< Sélection des tables entropiques du second étage.
+				const uint8 *ec_iCDF; ///< Distributions cumulées inverses du second étage.
+				const uint8 *ec_Rates_Q5; ///< Coûts en bits du second étage (Q5).
+				const int16 *deltaMin_Q15; ///< Écarts minimaux entre NLSF voisines (Q15).
 		};
 
 		// Codebooks NLSF (définis dans NkSilkNlsfTables.cpp, générés depuis libopus).

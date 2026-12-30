@@ -135,7 +135,7 @@ namespace nkentseu {
 					br.UE(); // idr_pic_id
 				// ── POC (§8.2.1.1, pic_order_cnt_type 0) ─────────────────────────────────
 				// L'etat requis (prevPicOrderCntMsb/Lsb) est celui de l'IMAGE DE REFERENCE PRECEDENTE en
-				// ordre de decodage — c'est exactement refs[0] (le DPB est trie plus recent d'abord), donc
+				// ordre de decodage : c'est exactement refs[0] (le DPB est trie plus recent d'abord), donc
 				// la derivation reste SANS ETAT tant que l'appelant n'insere que les references dans le DPB.
 				pocLsb = 0;
 				pocMsb = 0;
@@ -404,7 +404,7 @@ namespace nkentseu {
 			c.transform8x8Mode = pps.transform8x8Mode;
 			c.directInference = sps.directInference;
 			c.qpprimeBypass = sps.qpprimeBypass;
-			// Lossless (§8.5.15) : seul le chemin CABAC gère le bypass — CAVLC+bypass = échec propre
+			// Lossless (§8.5.15) : seul le chemin CABAC gère le bypass, CAVLC+bypass = échec propre
 			// plutôt qu'un décodage silencieusement faux.
 			if (sps.qpprimeBypass && pps.entropyCodingMode == 0)
 				return false;
@@ -538,7 +538,7 @@ namespace nkentseu {
 					// L'image est prise dans le DPB, inseree en refIdx apres decalage a droite, puis la
 					// compaction retire ses AUTRES copies a partir de refIdx (les entrees deja placees
 					// avant refIdx sont donc protegees : c'est ainsi qu'une meme image peut figurer
-					// DEUX FOIS dans la liste — exactement ce que fait x264 en weightp=2, via un
+					// DEUX FOIS dans la liste : exactement ce que fait x264 en weightp=2, via un
 					// abs_diff_pic_num == MaxPicNum qui reboucle sur la meme image).
 					auto buildList = [&](int32 li, const NkVector<ListMod> &mods, int32 nActive) -> bool {
 						// La liste de travail va jusqu'a l'indice nAct INCLUS (le §8.2.4.3.1 manipule
@@ -701,7 +701,7 @@ namespace nkentseu {
 			sliceDb.PushBack(alphaOff);
 			sliceDb.PushBack(betaOff);
 			if (pps.entropyCodingMode == 1) {
-				// ── CABAC (profils Main/High) — I, P et B ─────────────────────────────
+				// ── CABAC (profils Main/High) : I, P et B ─────────────────────────────
 				// ETAT : I et P BIT-EXACTS vs la reference (P : 96/96 combinaisons aux reglages
 				// x264 Main PAR DEFAUT). Les B (Direct spatial) sont NEUVES et pas encore validees.
 				const usize byteStart = (br.pos + 7) / 8; // cabac_alignment_one_bit -> octet

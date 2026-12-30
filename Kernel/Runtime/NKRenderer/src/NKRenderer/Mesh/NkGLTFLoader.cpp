@@ -1298,7 +1298,7 @@ namespace nkentseu {
 						}
 						if (tcount > 0) {
 							// Cree les entrees manquantes (zeros jusqu'a la fin de
-							// cette primitive incluse — remplies juste apres).
+							// cette primitive incluse : remplies juste apres).
 							while (out.morphTargets.Size() < tcount) {
 								NkGLTFMeshData::NkGLTFMorphTarget mt;
 								mt.dPos.Resize((usize)baseVertex + vcount, NkVec3f{0, 0, 0});
@@ -1486,7 +1486,7 @@ namespace nkentseu {
 			// 7) Skinning : nodes[] (scene graph), skins[] (joints + inverseBind),
 			//    animations[] (samplers TRS). Necessaire pour evaluer la pose.
 			//    AUSSI parcouru pour les meshes MORPHES non skinnes (canaux WEIGHTS
-			//    + nodes) — le sous-bloc skins tolere l'absence de skins[].
+			//    + nodes) : le sous-bloc skins tolere l'absence de skins[].
 			// (24/11/2026, nkcraft-import-complet) ET pour un fichier aux animations d'OBJETS seules (ni peau ni forme
 			// : AnimatedCube, une scene de Blender) : sans cela ses animations n'etaient jamais lues (mesure :
 			// actions.glb, aucune action a l'import). Les consommateurs d'avant ne changent pas : EvaluateGLTFPose
@@ -2002,7 +2002,7 @@ namespace nkentseu {
 				return false;
 
 			const uint32 nbT = (uint32)data.morphTargets.Size();
-			outWeights.Assign(0.f, nbT); // (value, count) — attention a l'ordre NkVector
+			outWeights.Assign(0.f, nbT); // (value, count) : attention a l'ordre NkVector
 			for (uint32 i = 0; i < nbT && i < (uint32)data.morphDefaultWeights.Size(); ++i)
 				outWeights[i] = data.morphDefaultWeights[i];
 
@@ -2018,7 +2018,7 @@ namespace nkentseu {
 				if (ch.path != NkGLTFPath::NK_GLTFPath_Weights || ch.times.Empty())
 					continue;
 				// Cible : le node du mesh morphe (ou n'importe quel canal WEIGHTS
-				// si morphNode inconnu — assets mono-mesh).
+				// si morphNode inconnu : assets mono-mesh).
 				if (data.morphNode >= 0 && ch.node >= 0 && ch.node != data.morphNode)
 					continue;
 				const uint32 n = (uint32)ch.times.Size();

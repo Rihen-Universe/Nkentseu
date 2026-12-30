@@ -2,7 +2,7 @@
  * @file NkTheoraDecoder.cpp
  * @brief Implémentation FROM SCRATCH du décodeur Theora (voir NkTheoraDecoder.h).
  * @details Écrit intégralement depuis la spécification Theora I (Xiph.Org, 2017).
- *          Aucun code libtheora/ffmpeg copié — références de section indiquées en
+ *          Aucun code libtheora/ffmpeg copié : références de section indiquées en
  *          commentaires. Zero-STL : NkVector / NKMemory uniquement.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -25,7 +25,7 @@ namespace nkentseu {
 			}
 
 			// Tronque une valeur à sa représentation signée 16 bits (rejet des bits
-			// de poids fort, arithmétique non saturée — cf. §7.9.3).
+			// de poids fort, arithmétique non saturée : cf. §7.9.3).
 			static inline int32 Trunc16(int32 x) {
 				return (int32)(int16)(uint16)((uint32)x & 0xFFFFu);
 			}
@@ -893,7 +893,7 @@ namespace nkentseu {
 						// §7.5.2 : MV chroma = moyenne arrondie des 4 MV luma. Le
 						// sous-échantillonnage (÷2) est appliqué en reconstruction.
 						// ⚠️ NOTE : petit écart résiduel vs le décodeur ffmpeg sur ce
-						// mode (INTER_MV_FOUR) — arrondi exact de la MV chroma à revoir.
+						// mode (INTER_MV_FOUR) : arrondi exact de la MV chroma à revoir.
 						int32 cx = roundDiv(vx[0] + vx[1] + vx[2] + vx[3], 4);
 						int32 cy = roundDiv(vy[0] + vy[1] + vy[2] + vy[3], 4);
 						int32 cbB = rasterToCoded[1][(usize)(mby * planeBW[1] + mbx)];

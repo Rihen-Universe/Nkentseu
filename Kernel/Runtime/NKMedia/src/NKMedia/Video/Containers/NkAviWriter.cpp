@@ -155,7 +155,7 @@ namespace nkentseu {
 			const nk_int64 afterStrl = mFile.Tell();
 			PatchU32(strlSizePos, (uint32)(afterStrl - strlStart));
 
-			// ---- LIST 'strl' audio (PCM s16) — flux 1, chunks '01wb' ----
+			// ---- LIST 'strl' audio (PCM s16) : flux 1, chunks '01wb' ----
 			if (hasAudio) {
 				const uint32 blockAlign = (uint32)(mAudioChannels * 2); // s16
 				const uint32 avgBytesPerSec = (uint32)mAudioRate * blockAlign;

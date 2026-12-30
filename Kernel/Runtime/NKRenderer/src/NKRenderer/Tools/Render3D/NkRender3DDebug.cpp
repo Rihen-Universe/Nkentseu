@@ -249,7 +249,7 @@ namespace nkentseu {
 			// ── Edit overlay PERSISTANT (cage/faces/points) : rendu chaque frame depuis
 			//    des buffers GPU gardés (aucune reconstruction CPU tant que rien ne
 			//    change). Faces/points d'abord (fill), puis la cage par-dessus. ────────
-			// Faces (fill translucide) — pipeline triangles.
+			// Faces (fill translucide) : pipeline triangles.
 			if (mEditTriN && EnsureDebugTriOverlayPipeline(currentRP)) {
 				NkPipelineHandle tp = mEditOverlayNoDepth ? mTriPipelineNoDepth : mTriPipeline;
 				const NkBufferHandle b =
@@ -262,7 +262,7 @@ namespace nkentseu {
 					cmd->Draw(mEditTriN);
 				}
 			}
-			// Points (marqueurs de vertices) — pipeline POINT SPRITE écran-constant.
+			// Points (marqueurs de vertices) : pipeline POINT SPRITE écran-constant.
 			if (mEditPointN && EnsureEditPointPipeline(currentRP)) {
 				NkPipelineHandle pp = mEditOverlayNoDepth ? mEditPointPipelineNoDepth : mEditPointPipeline;
 				const NkBufferHandle b =
@@ -291,7 +291,7 @@ namespace nkentseu {
 			if (mDebugLines.Empty() && mDebugTriangles.Empty())
 				return;
 
-			// ── 0. TRIANGLES debug pleins (surlignage de faces) — AVANT les lignes,
+			// ── 0. TRIANGLES debug pleins (surlignage de faces) : AVANT les lignes,
 			//        pour que la cage/les points passent par-dessus le fill. ────────
 			if (!mDebugTriangles.Empty() && EnsureDebugTriOverlayPipeline(currentRP)) {
 				struct LV {
@@ -596,7 +596,7 @@ namespace nkentseu {
 			return ring[slot];
 		}
 
-		// ── Batch d'aretes n-gon — RING PAR FRAME EN VOL ──────────────────────────
+		// ── Batch d'aretes n-gon : RING PAR FRAME EN VOL ──────────────────────────
 		// Marque la plage [firstVertex, firstVertex+count) comme perimee POUR TOUS LES
 		// SLOTS : chaque frame en vol a son propre buffer, chacun doit donc recevoir la
 		// modification, mais a son propre rythme (au moment ou il est dessine).

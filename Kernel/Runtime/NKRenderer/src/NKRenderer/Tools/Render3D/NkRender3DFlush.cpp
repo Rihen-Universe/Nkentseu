@@ -36,7 +36,7 @@ namespace nkentseu {
 
 		// ── Flush ────────────────────────────────────────────────────────────────
 		// =====================================================================
-		// DEFERRED v1 — G-buffer fill + lighting fullscreen + reste forward.
+		// DEFERRED v1 : G-buffer fill + lighting fullscreen + reste forward.
 		// Sequence par frame (RebuildRenderGraph, branche cfg.deferred) :
 		//   DeferredGeom -> DeferredLight -> ForwardRest.
 		// =====================================================================
@@ -75,7 +75,7 @@ namespace nkentseu {
 					NkVec4f subsurfaceColor;
 					NkVec4f shadowOverrides;
 					NkVec4f triplanarParams;
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -175,7 +175,7 @@ namespace nkentseu {
 					mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
 				if (matInst && matInst->GetDescSet().IsValid()) {
 					// Upload UBO/textures de l'instance si dirty : on ne passe PAS
-					// par BindInstance (pipeline unique G-buffer) — sans ca les
+					// par BindInstance (pipeline unique G-buffer) : sans ca les
 					// textures ne sont jamais ecrites (albedo blanc, bug panneau).
 					mMat->UpdateInstanceDescriptors(matInst);
 					cmd->BindDescriptorSet(matInst->GetDescSet(), 2);
@@ -236,7 +236,7 @@ namespace nkentseu {
 			const bool dIsDX =
 				(dApi == NkGraphicsApi::NK_GraphicsApi_DX11) || (dApi == NkGraphicsApi::NK_GraphicsApi_DX12);
 			// VK valide capture : memes conventions que DX (sample flippe +
-			// ndcY negatif) — l'essai sample direct donnait l'image inversee.
+			// ndcY negatif) : l'essai sample direct donnait l'image inversee.
 			// ndcYSign PAR BACKEND (consomme par le shader, pc.invResolution.x) :
 			// le VS flippe vUV sur DX pour echantillonner le G-buffer -> le signe
 			// NDC s'inverse pour retrouver la position ECRAN. -1 fixe donnait un
@@ -316,7 +316,7 @@ namespace nkentseu {
 
 		// Emet les overlays 3D dans la passe dediee. Le RP est celui d'« Overlay3D » :
 		// les pipelines d'overlay sont caches PAR RENDER PASS, il faut donc les creer
-		// pour cette passe — c'est ce que font les Ensure*Pipeline appelees par
+		// pour cette passe : c'est ce que font les Ensure*Pipeline appelees par
 		// FlushDebug. Sur OpenGL le RP vaut {} et le backend l'ignore, comme ailleurs.
 		// =====================================================================
 		// VECTEURS DE MOUVEMENT PAR PIXEL (17/09/2026)
@@ -821,12 +821,12 @@ namespace nkentseu {
 			if (!mSkinned.Empty())
 				EnsureSkinPipeline(currentRP);
 
-			// Instancing GPU 1-draw — EXPÉRIMENTAL (opt-in STRICT NK_INSTANCING_GPU_1DRAW).
+			// Instancing GPU 1-draw : EXPÉRIMENTAL (opt-in STRICT NK_INSTANCING_GPU_1DRAW).
 			// Le pipeline + shaders compilent sur les 5 backends (pipeline_valid=1) mais
 			// la livraison du buffer d'instances (set objet binding 2) ne rend visible
 			// que sur Vulkan ; GL/DX n'affichent pas les cubes (binding descriptor à
 			// creuser, cf. RenderDoc). Tant que ce n'est pas résolu, le DÉFAUT reste
-			// l'expansion object-UBO (N draws) dans FlushInstanced — CORRECTE + éclairée
+			// l'expansion object-UBO (N draws) dans FlushInstanced : CORRECTE + éclairée
 			// sur tous les backends. NK_INSTANCING_GPU (ancien flag) ne suffit plus pour
 			// éviter d'activer le chemin cassé par mégarde.
 			{
@@ -900,13 +900,13 @@ namespace nkentseu {
 				}
 			}
 			if (!mNgonWire) {
-				// CONTOUR TOON — PASSE ECRITE, PAS ENCORE ACTIVE (12 aout).
+				// CONTOUR TOON : PASSE ECRITE, PAS ENCORE ACTIVE (12 aout).
 				// L'idee : la coque est plus grande que l'objet, donc l'objet la
 				// recouvre et seul le debordement forme le trait. En pratique le
 				// cube ressort MORCELE (captures 110/111) : d'abord parce que ses
 				// sommets sont dupliques par face (corrige par l'extrusion
 				// radiale), puis pour une raison de PROFONDEUR/winding qui reste a
-				// isoler — la coque masque l'objet au lieu de se cacher derriere.
+				// isoler : la coque masque l'objet au lieu de se cacher derriere.
 				// A reprendre avec un test simple : coque sans ecriture de
 				// profondeur, puis verification du sens de cull sur ce backend.
 				// Laisse INACTIF pour ne pas livrer une regression visible.
@@ -936,7 +936,7 @@ namespace nkentseu {
 			}
 			FlushTransparent(cmd);
 			// Overlays debug/édition : PAS dans la passe miroir (ce sont des
-			// aides d'éditeur, pas du contenu de scène — un reflet ne doit pas
+			// aides d'éditeur, pas du contenu de scène : un reflet ne doit pas
 			// les montrer). Accessoirement, FlushDebug décrémente la vie des
 			// primitives one-frame et les purge : s'il tournait dans la passe
 			// miroir (rendue AVANT la vue principale), il les CONSOMMAIT et la
@@ -1109,7 +1109,7 @@ namespace nkentseu {
 			// Active le mode mirror : FlushOpaque/Skinned/etc. pre-multiplie chaque
 			// transform par mPendingMirror. mPendingMirrorViewProj est upload au
 			// CameraUBO pour permettre aux shaders qui en ont besoin (ReflFloor
-			// par exemple) de connaitre la projection miroir — mais durant la
+			// par exemple) de connaitre la projection miroir : mais durant la
 			// PASSE MIROIR elle-meme, le sol ne devrait pas etre present.
 			mPendingMirror = mirrorMat;
 			mPendingMirrorActive = true;

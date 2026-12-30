@@ -1,6 +1,6 @@
 /**
  * @file NkSandTerrain.cpp
- * @brief NkTerrainSand.cpp — NKRenderer / Mesh
+ * @brief NkTerrainSand.cpp : NKRenderer / Mesh
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -55,7 +55,7 @@ namespace nkentseu {
 				tol = 0.f;
 			const float32 dhStop = dhMax * (1.f + tol);
 			// Le cas 90° rend ~FLT_MAX : atan sature à 90°, ce qui est exactement
-			// ce que la garantie vaut alors — aucune pente n'est interdite.
+			// ce que la garantie vaut alors : aucune pente n'est interdite.
 			return atanf(dhStop / pas) * 180.f / 3.14159265358979323846f;
 		}
 
@@ -120,7 +120,7 @@ namespace nkentseu {
 			if (weights == nullptr || weightCount != field.Size())
 				return NkSandStatus::NK_SandStatus_Incompatible_Dimensions;
 			for (uint32 k = 0; k < weightCount; ++k) {
-				// NK_TerrainCouche_Roche vaut 2, pas 0 — voir la correction écrite dans
+				// NK_TerrainCouche_Roche vaut 2, pas 0 : voir la correction écrite dans
 				// l'en-tête. Une roche PURE (w = 1) donne exactement 0.f.
 				float32 d = 1.f - weights[k].w[NK_TerrainLayer_Rock];
 				if (d < 0.f)
@@ -224,7 +224,7 @@ namespace nkentseu {
 			if (halfWidth <= 0.f || p.rimWidth < 1.f)
 				return NkSandStatus::NK_SandStatus_Parameter_Out_Of_Range;
 			// Profondeur nulle : ce n'est pas une erreur, c'est une roue qui ne
-			// s'enfonce pas. Le champ doit rester INTACT AU BIT — on sort avant
+			// s'enfonce pas. Le champ doit rester INTACT AU BIT : on sort avant
 			// d'écrire quoi que ce soit.
 			if (depth <= 0.f)
 				return NkSandStatus::NK_SandStatus_OK;
@@ -337,7 +337,7 @@ namespace nkentseu {
 			if (halfWidth <= 0.f || contactLength <= 0.f)
 				return NkSandStatus::NK_SandStatus_Parameter_Out_Of_Range;
 			// L'APPELANT NE DONNE PAS LA PROFONDEUR : elle est dérivée de la masse
-			// et de l'aire de contact. C'est ce qui rend (s2) vérifiable — un banc
+			// et de l'aire de contact. C'est ce qui rend (s2) vérifiable : un banc
 			// recalcule le même nombre avec la même fonction publique.
 			const float32 contactArea = 2.f * halfWidth * contactLength;
 			const float32 d = NkSableEnfoncement(p, masseKg, contactArea);
@@ -419,7 +419,7 @@ namespace nkentseu {
 			// tolérance au lieu de l'angle), mais on ne déclare « ça bouge encore »
 			// qu'au-delà de `dhStop`. Sans cette distinction la boucle ne termine
 			// JAMAIS : chaque passe ne retire qu'une fraction de l'excès. Mesuré le
-			// 14/09 — 4000 itérations, plafond atteint, 33,0003° au lieu de 33°.
+			// 14/09 : 4000 itérations, plafond atteint, 33,0003° au lieu de 33°.
 			float32 tol = p.toleranceExcesRelative;
 			if (tol < 0.f)
 				tol = 0.f;
@@ -552,7 +552,7 @@ namespace nkentseu {
 			for (uint32 k = 0; k < n; ++k)
 				mesh.verts[k].pos.y = NkSandCombinedHeight(field.base[k], field.deposit[k]);
 			// Sans ce recalcul, l'ornière serait creusée mais éclairée comme un sol
-			// plat — c'est-à-dire invisible sur l'image, alors que les nombres
+			// plat : c'est-à-dire invisible sur l'image, alors que les nombres
 			// seraient justes. C'est exactement la famille de défaut que ce lot doit
 			// rendre impossible.
 			mesh.RecomputeNormals();

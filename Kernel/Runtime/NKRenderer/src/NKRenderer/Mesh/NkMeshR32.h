@@ -2,7 +2,7 @@
  * @file NkMeshR32.h
  * @brief Les adresses stables sur la peau d'une créature, et la pile d'opérations rejouée par-dessus une base
  *        régénérée (palier G0 du générateur de créatures).
- * @details R32 — adresses stables sur la peau d'une creature, et pile
+ * @details R32 : adresses stables sur la peau d'une creature, et pile
  *                       d'operations (C3) rejouee par-dessus une base regeneree (C2).
  *                       Palier G0 du generateur de creatures de NKCraft.
  *          VERSION: 0.1.0
@@ -33,7 +33,7 @@
 //                    versionnement est REFUSEE (orpheline montree).
 //     5 disparu   -> orpheline montree, jamais effacee
 //
-// ⚠️ CE QUE CE MODULE NE FAIT PAS — ECRIT AVANT QU'ON LE DECOUVRE
+// ⚠️ CE QUE CE MODULE NE FAIT PAS : ECRIT AVANT QU'ON LE DECOUVRE
 //   - La peau n'est PAS celle du §5 : ni boucles d'articulation, ni jonctions
 //     (un tube separe par os, ferme par un n-gone a chaque bout), ni volumes
 //     C1. C'est G1, G2, G3. Elle existe pour PORTER DES ADRESSES.
@@ -49,7 +49,7 @@
 //   (NkR32Status::NK_R32Status_Orphan). Elles se distinguent ainsi d'un coup
 //   d'oeil des macros et constantes (`NK_...`) et des types (`NkPascal`).
 //
-// MUTATIONS VIVANTES — le banc NKR32Harness doit rougir sous CHACUNE
+// MUTATIONS VIVANTES : le banc NKR32Harness doit rougir sous CHACUNE
 //   NK_R32_MUTE=1  ignorer la reference (ni decalage de version, ni refus)
 //   NK_R32_MUTE=2  coupe sans renormaliser s
 //   NK_R32_MUTE=3  une orpheline ARRETE le rejeu
@@ -93,7 +93,7 @@ namespace nkentseu {
 		static const uint8 NK_R32_WARNING_COLLISION = 2u;
 
 		// ========================================
-		// C0 — LE SQUELETTE MINIMAL
+		// C0 : LE SQUELETTE MINIMAL
 		// ========================================
 
 		/**
@@ -180,7 +180,7 @@ namespace nkentseu {
 		 *
 		 * @warning Les operations de squelette passent par les methodes : elles
 		 *          ECRIVENT LA LIGNEE. Modifier `os` directement reste possible (c'est
-		 *          ce que fait un editeur de texte) — et c'est precisement le cas que
+		 *          ce que fait un editeur de texte) : et c'est precisement le cas que
 		 *          le rejeu doit DETECTER au lieu de reporter faux.
 		 */
 		struct NkR32Document {
@@ -239,7 +239,7 @@ namespace nkentseu {
 		};
 
 		// ========================================
-		// C2 — LA PEAU ADRESSEE
+		// C2 : LA PEAU ADRESSEE
 		// ========================================
 
 		/** @brief Ou se trouve une face de base sur son os. */
@@ -344,7 +344,7 @@ namespace nkentseu {
 						   float32 &rho);
 
 		// ========================================
-		// C3 — LA PILE D'OPERATIONS
+		// C3 : LA PILE D'OPERATIONS
 		// ========================================
 
 		/** @brief Qui a ecrit l'operation (04 §10.2). */

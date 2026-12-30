@@ -53,7 +53,7 @@ namespace nkentseu {
 			if (mDevice == nullptr)
 				return;
 			// Les slots encore en vol doivent finir avant de libérer leurs
-			// ressources — seul endroit où on accepte d'attendre.
+			// ressources : seul endroit où on accepte d'attendre.
 			bool anyInFlight = false;
 			for (usize i = 0; i < mSlots.Size(); ++i)
 				anyInFlight = anyInFlight || mSlots[i].inFlight;

@@ -146,7 +146,7 @@ namespace nkentseu {
 		// ── Read raw (sans strip d'annotations) ───────────────────────────────
 		NkString NkShaderIncludeResolver::ReadRaw(const NkString &path) {
 			// NkFile plutot que fopen brut : sur Android les .glsli sont dans
-			// assets/ de l'APK — NkFile::ReadAllText a le repli AAssetManager.
+			// assets/ de l'APK : NkFile::ReadAllText a le repli AAssetManager.
 			return NkFile::ReadAllText(path.CStr());
 		}
 

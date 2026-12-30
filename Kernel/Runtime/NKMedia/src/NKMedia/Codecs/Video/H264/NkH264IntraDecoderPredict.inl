@@ -17,10 +17,10 @@
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
 
-			// Balayage zig-zag 4x4 (position raster pour chaque indice de scan) — même que l'encodeur.
+			// Balayage zig-zag 4x4 (position raster pour chaque indice de scan) : même que l'encodeur.
 			const int32 kZigZag[16] = {0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15};
 
-			// Balayage zig-zag 8x8 (profil High) — position raster (row-major) pour chaque indice de scan.
+			// Balayage zig-zag 8x8 (profil High) : position raster (row-major) pour chaque indice de scan.
 			const int32 kZigZag8x8[64] = {0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,
 										  12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6,  7,  14, 21, 28,
 										  35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
@@ -58,7 +58,7 @@
 					raster[kZigZag[i]] = scan[i];
 			}
 
-			// --- Prédiction Intra_4x4 (§8.3.1.2), 9 modes — copie exacte de l'encodeur ---
+			// --- Prédiction Intra_4x4 (§8.3.1.2), 9 modes : copie exacte de l'encodeur ---
 			void Predict4x4(int32 mode, const int32 t[8], const int32 l[4], int32 tl, bool avt, bool avl,
 							uint8 pred[16]) {
 				auto T = [&](int32 i) -> int32 {
@@ -258,7 +258,7 @@
 							pred[y * 8 + x] = ClampU8((a + b * (x - 3) + c * (y - 3) + 16) >> 5);
 					return;
 				}
-				// mode 0 : DC par quadrant (4x4) — même formule que l'encodeur.
+				// mode 0 : DC par quadrant (4x4), même formule que l'encodeur.
 				const int32 sTL = top[0] + top[1] + top[2] + top[3], sTR = top[4] + top[5] + top[6] + top[7];
 				const int32 sLT = left[0] + left[1] + left[2] + left[3], sLB = left[4] + left[5] + left[6] + left[7];
 				int32 q[4];

@@ -1,9 +1,9 @@
 /**
  * @file NkAmrDecoder.cpp
- * @brief Décodeur AMR-NB from-scratch — implémentation flottante écrite depuis le
+ * @brief Décodeur AMR-NB from-scratch : implémentation flottante écrite depuis le
  *        TEXTE de 3GPP TS 26.090 v18.0.0 (équations citées en commentaire) + format
  *        de trame 3GPP TS 26.101 v18.0.0. Tables normatives : NkAmrTables.inc
- *        (extraction mécanique des DONNÉES du standard — voir l'en-tête du .inc).
+ *        (extraction mécanique des DONNÉES du standard : voir l'en-tête du .inc).
  * @details Aucun fichier .c d'algorithme (3GPP TS 26.073 / opencore / ffmpeg) n'a été
  *          lu : seuls les *.tab (données) et les spécifications textuelles.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -155,7 +155,7 @@ namespace nkentseu {
 		// =====================================================================
 		namespace {
 			// Ordonne les LSF (unités normalisées : 32768 = 8000 Hz) avec un
-			// écart minimal (stabilité du filtre — exigence implicite §5.2.4).
+			// écart minimal (stabilité du filtre : exigence implicite §5.2.4).
 			void ReorderLsf(float64 *f) {
 				const float64 kGap = 20.0; // ~5 Hz : n'intervient qu'en cas de
 										   // violation d'ordre (stabilité)
@@ -467,7 +467,7 @@ namespace nkentseu {
 					// groupes {i0,i1,i4} et {i2,i5,i6} : (base5 << 3) | parités,
 					// k = 2*q + h ; chiffres base 5 dans l'ordre (pulse 1 de la
 					// piste double, pulse 2 de la piste double, pulse isolé),
-					// parités idem — établi par sondes boîte noire du décodeur
+					// parités idem : établi par sondes boîte noire du décodeur
 					// de référence (TS 26.090 ne donne que les largeurs).
 					const int32 wA = pos[0], wB = pos[1], wC = pos[2];
 					int32 p[8];
@@ -502,7 +502,7 @@ namespace nkentseu {
 				case NK_AmrMode_MR74: {
 					// 4 impulsions (table 5) : pistes 0-2 (3 bits, positions
 					// GRAY-codées) + piste 3/4 combinée (4 bits : LSB =
-					// sous-piste, pas de piste GRAY-codé) — sondes boîte noire.
+					// sous-piste, pas de piste GRAY-codé) : sondes boîte noire.
 					for (int32 t = 0; t < 3; ++t)
 						c[kDGray[pos[t]] * 5 + t] += kSignMap[sign[t]];
 					const int32 b = pos[3];
@@ -512,7 +512,7 @@ namespace nkentseu {
 				case NK_AmrMode_MR67: {
 					// 3 impulsions (table 6), positions en binaire naturel :
 					// i0 piste 0 (3 bits) ; i1 pistes {1,3} (4 bits, LSB =
-					// piste) ; i2 pistes {2,4} (idem) — sondes boîte noire.
+					// piste) ; i2 pistes {2,4} (idem) : sondes boîte noire.
 					c[pos[0] * 5] += kSignMap[sign[0]];
 					const int32 b1 = pos[1];
 					c[(b1 >> 1) * 5 + ((b1 & 1) ? 3 : 1)] += kSignMap[sign[1]];
@@ -523,7 +523,7 @@ namespace nkentseu {
 				case NK_AmrMode_MR59: {
 					// 2 impulsions (table 7) : i0 pistes {1,3} (4 bits, LSB =
 					// piste via startPos1) ; i1 pistes {0,1,2,4} (5 bits, 2 LSB
-					// = piste via startPos2) — sondes boîte noire.
+					// = piste via startPos2) : sondes boîte noire.
 					const int32 b0 = pos[0];
 					c[(b0 >> 1) * 5 + kStartPos59A[b0 & 1]] += kSignMap[sign[0]];
 					const int32 b1 = pos[1];
@@ -824,7 +824,7 @@ namespace nkentseu {
 					beta = PrevGp;
 				// --- Gains. ---
 				// (Pour 12.2 : ĝp courant est disponible avant le codebook fixe
-				// — table 9a — et sert au sharpening, borné [0,1].)
+				// table 9a : et sert au sharpening, borné [0,1].)
 				float64 gp = 0.0, gamma = 1.0;
 				if (mode == NK_AmrMode_MR122 || mode == NK_AmrMode_MR795) {
 					gp = (float64)kQuaGainPitch[sf[k].gpIdx] / 16384.0;
@@ -994,7 +994,7 @@ namespace nkentseu {
 			// --- Passe-haut 60 Hz (eq. 87). ---
 			// NB : la remise à l'échelle x2 du §6.2.2 est déjà implicite dans
 			// notre chaîne flottante (les constantes Ē produisent des gains en
-			// pleine échelle) — vérifié par rapport RMS 2.00 contre référence.
+			// pleine échelle) : vérifié par rapport RMS 2.00 contre référence.
 			for (int32 n = 0; n < kFrameSamples; ++n) {
 				const float64 xn = speech[n];
 				const float64 yn = 0.939819335 * xn - 1.879638672 * HpX[0] + 0.939819335 * HpX[1] +

@@ -100,7 +100,7 @@
 						else if (tc.predFlag == 1)
 							useList = 0; // L0 seul
 						else {
-							// BI : check_diffpicount — une réf des listes courantes a-t-elle un
+							// BI : check_diffpicount, une réf des listes courantes a-t-elle un
 							// POC > POC courant ? (sinon low-delay).
 							int32 checkDiff = 0;
 							for (int32 j = 0; j < 2; ++j) {
@@ -236,7 +236,7 @@
 						}
 					}
 
-					// ---- Finalisation d'un échantillon MC UNI (§8.5.3.3.3/8.5.3.3.4.2) —
+					// ---- Finalisation d'un échantillon MC UNI (§8.5.3.3.3/8.5.3.3.4.2)
 					// `raw` = pixel source direct (isDirect) OU sortie du dernier filtre
 					// (H, V, ou V-du-HV déjà >>6) ; pondération explicite si présente
 					// (WeightedActive : P->weightedPred, B->weightedBipred), avec les
@@ -645,13 +645,13 @@
 													  f.mvx[1], f.mvy[1]);
 					}
 
-					// prediction_unit() (§7.3.8.6/7) — parse CABAC identique brique 8 +
-					// (brique 10, si frame != nullptr donc P mono-référence — jamais vrai
+					// prediction_unit() (§7.3.8.6/7) : parse CABAC identique brique 8 +
+					// (brique 10, si frame != nullptr donc P mono-référence : jamais vrai
 					// pour B, cf. garde-fou appelant) résolution du MV (fusion ou
 					// AMVP+mvd) + application immédiate de la MC sur le rectangle PU
-					// (le résidu, ajouté ensuite par transform_tree, vient PAR-DESSUS —
+					// (le résidu, ajouté ensuite par transform_tree, vient PAR-DESSUS
 					// même mécanisme que PredictIntra+ReconstructResidual). Retourne
-					// `merge_flag` (ou true si skip, merge inféré — §7.3.8.6).
+					// `merge_flag` (ou true si skip, merge inféré : §7.3.8.6).
 					bool ParsePredictionUnit(int32 x0, int32 y0, int32 pw, int32 ph, int32 depth, int32 partIdx,
 											 bool isSkip) {
 						bool mergeFlag = isSkip;
@@ -739,8 +739,8 @@
 						return false;
 					}
 
-					// ---- coding_unit (§7.3.8.5) — commun I/P/B (brique 8 : parse
-					// structurel des CU inter — skip/merge/AMVP/mvd — SANS dérivation de
+					// ---- coding_unit (§7.3.8.5) : commun I/P/B (brique 8 : parse
+					// structurel des CU inter : skip/merge/AMVP/mvd, SANS dérivation de
 					// MV ni reconstruction ; validé comme la brique 5 CTU intra, via la
 					// synchronisation CABAC). ---------------------------------------------
 					void ParseCodingUnit(int32 x0, int32 y0, int32 log2CbSize, int32 depth) {
@@ -779,7 +779,7 @@
 
 						if (skipFlag) {
 							cuIsIntra = false;
-							curPartMode = partMode; // kPart2Nx2N — cf. note ci-dessous
+							curPartMode = partMode; // kPart2Nx2N : cf. note ci-dessous
 							const int32 cb = 1 << log2CbSize;
 							ParsePredictionUnit(x0, y0, cb, cb, depth, 0, true);
 							rqtRootCbf = false; // un CU skip n'a JAMAIS de résidu
@@ -791,7 +791,7 @@
 							intraSplit = (partMode == kPartNxN && cuIsIntra);
 							// ⭐ curPartMode DOIT être à jour AVANT la boucle des PU
 							// ci-dessous (DeriveMergeCandidates, via ParsePredictionUnit,
-							// lit ce membre pour les exclusions A1/B1 §8.5.3.2.3) — la
+							// lit ce membre pour les exclusions A1/B1 §8.5.3.2.3) : la
 							// version précédente l'assignait APRÈS la boucle, lisant donc
 							// le partMode du CU PRÉCÉDENT pour toute CU non-2Nx2N.
 							curPartMode = partMode;
@@ -841,7 +841,7 @@
 										curIntraModeC = 34;
 								}
 							} else {
-								// Géométrie des PU selon part_mode (§7.4.9.5) — seule la
+								// Géométrie des PU selon part_mode (§7.4.9.5) : seule la
 								// somme largeur+hauteur importe (contexte inter_pred_idc),
 								// et le nombre de PU (1 pour 2Nx2N, sinon 2 ou 4 pour NxN).
 								struct PuRect {
@@ -904,7 +904,7 @@
 								if (!(partMode == kPart2Nx2N && firstMerge))
 									rqtRootCbf = Bin(NK_HevcCtxIdx_No_Residual_Data) != 0;
 								// (sinon rqtRootCbf reste à sa valeur par défaut TRUE, inférée
-								// sans lecture de bit — §7.4.9.8.)
+								// sans lecture de bit : §7.4.9.8.)
 							}
 						}
 

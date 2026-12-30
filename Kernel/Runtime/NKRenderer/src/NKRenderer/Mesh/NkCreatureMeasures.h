@@ -40,9 +40,9 @@ namespace nkentseu {
 
 		/** @brief Les poids du banc de pose. */
 		enum class NkCreatureWeights : uint8 {
-			/** 0 / 0,25 / 0,5 / 0,75 / 1 a travers les trois boucles (04 §9 : poids par construction). */
+			/** @brief 0 / 0,25 / 0,5 / 0,75 / 1 a travers les trois boucles (04 §9 : poids par construction). */
 			NK_CreatureWeights_Construction = 0,
-			/** Tout ou rien a l'anneau du joint : le TEMOIN, qui doit faire moins bien. */
+			/** @brief Tout ou rien a l'anneau du joint : le TEMOIN, qui doit faire moins bien. */
 			NK_CreatureWeights_Rigid
 		};
 
@@ -84,11 +84,11 @@ namespace nkentseu {
 				uint32 aretesNonManifold = 0u;
 				uint32 boundaryEdges = 0u;
 				/**
-				 * (23/12) Aretes ORIENTEES parcourues deux fois dans le meme sens : 0 sur une
+				 * @brief (23/12) Aretes ORIENTEES parcourues deux fois dans le meme sens : 0 sur une
 				 * surface orientee de facon coherente (toutes les faces du meme cote).
 				 */
 				uint32 aretesOrienteesDoubles = 0u;
-				/** Le meme compte par une table de hachage (affiche, pas juge : voir le .cpp). */
+				/** @brief Le meme compte par une table de hachage (affiche, pas juge : voir le .cpp). */
 				uint32 aretesOrienteesDoublesTable = 0u;
 				uint32 autoIntersections = 0u;
 				/** @brief Les os des deux faces de la premiere auto-intersection trouvee. */
@@ -100,7 +100,7 @@ namespace nkentseu {
 				// ── boucles et poles ─────────────────────────────────────────
 				uint32 articulations = 0u;
 				/**
-				 * Os enfants d'une JONCTION (G2a, 23/12) : leur parent porte plusieurs os.
+				 * @brief Os enfants d'une JONCTION (G2a, 23/12) : leur parent porte plusieurs os.
 				 * Ils ne sont PAS des articulations du §6 (pas de bande de pli : le cube
 				 * de jonction les relie) ; ni leurs boucles ni leur pli ne sont juges ici.
 				 */
@@ -119,7 +119,7 @@ namespace nkentseu {
 				// ── symetrie (plan x = 0) ────────────────────────────────────
 				float32 symmetryDeviation = 0.f;
 				/**
-				 * (23/12, lot 3) LA SYMETRIE DES LIAISONS : aretes dont l'image miroir (les miroirs
+				 * @brief (23/12, lot 3) LA SYMETRIE DES LIAISONS : aretes dont l'image miroir (les miroirs
 				 * de ses deux bouts) n'est PAS une arete. `symmetryDeviation` compare des POSITIONS :
 				 * un pont G2a decale d'un demi-pas a des positions symetriques et des liaisons
 				 * chirales, invisible pour lui (trouve par les muscles du lot 2).
@@ -135,11 +135,11 @@ namespace nkentseu {
 				char rapportOs[NK_R32_NAME_MAX] = {0};
 				uint32 rapportLieu = 0u;
 				// ── banc de pose : chaque articulation pliee a 90 degres ──────
-				// Les champs sans suffixe sont ceux du skinning JUGE (quaternions
-				// duaux) ; `...Lineaire` est le skinning actuel du moteur, affiche.
-				// Une face RETOURNEE est a l'envers pour les DEUX os (une pliure) :
-				// la premiere definition (ecart a une normale melangee) comptait aussi
-				// des faces seulement plus tournees que prevu (bras : 39 contre 22).
+				/// @brief Les champs sans suffixe sont ceux du skinning JUGE (quaternions
+				/// duaux) ; `...Lineaire` est le skinning actuel du moteur, affiche.
+				/// Une face RETOURNEE est a l'envers pour les DEUX os (une pliure) :
+				/// la premiere definition (ecart a une normale melangee) comptait aussi
+				/// des faces seulement plus tournees que prevu (bras : 39 contre 22).
 				uint32 articulationsPliees = 0u;
 				float32 worstLocalVolumeLoss = 0.f;
 				float32 worstTotalVolumeLoss = 0.f;

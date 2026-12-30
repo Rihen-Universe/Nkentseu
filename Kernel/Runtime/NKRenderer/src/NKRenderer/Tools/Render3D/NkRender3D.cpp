@@ -93,17 +93,17 @@ namespace nkentseu {
 			mUBOLightsRing.Resize(mFramesInFlight);
 			mUBOObjectPool.Resize(mFramesInFlight);
 
-			// Camera UBO — binding 0 (main + mirror dedicated)
+			// Camera UBO : binding 0 (main + mirror dedicated)
 			//
 			// LA TAILLE EST CELLE DU BLOC REELLEMENT ECRIT, pas celle de
 			// NkCameraUBO. Les deux n'ont RIEN A VOIR : NkCameraUBO (528 octets)
 			// est une autre disposition, avec invView/invProj separes, que ce
-			// chemin n'utilise pas — UploadUBOs ecrit un PBRCamUBO.
+			// chemin n'utilise pas : UploadUBOs ecrit un PBRCamUBO.
 			//
 			// Tant que PBRCamUBO tenait dans 528 octets, l'erreur ne se voyait
 			// pas. En y ajoutant les parametres du ciel il est passe a 592 : tout
 			// ce qui depassait etait perdu EN SILENCE, et le premier champ
-			// au-dela de la limite — la couleur de SOL, offset 528 — n'arrivait
+			// au-dela de la limite : la couleur de SOL, offset 528, n'arrivait
 			// jamais au shader. Le zenith (496) et l'horizon (512) passaient
 			// encore : le ciel semblait donc « presque » marcher.
 			//
@@ -115,7 +115,7 @@ namespace nkentseu {
 				mUBOCameraMirrorRing[i] = mDevice->CreateBuffer(NkBufferDesc::Uniform(kPBRCamUBOSize));
 			}
 
-			// Lights UBO — binding 2 (32 lights max). DOIT suivre LightsBlock
+			// Lights UBO : binding 2 (32 lights max). DOIT suivre LightsBlock
 			// (UploadUBOs) : `extra` en queue depuis 2026-08-09 (loi d'attenuation
 			// + dimensions surfaciques), sinon WriteBuffer deborde du tampon.
 			struct LightsUBO {
@@ -133,7 +133,7 @@ namespace nkentseu {
 			// n'a que 14 emplacements de constant buffer, et les numeros bas du
 			// set 0 sont deja pris par des textures cote moteur.
 
-			// Object UBO — binding 1. Layout std140 doit matcher EXACTEMENT le shader
+			// Object UBO : binding 1. Layout std140 doit matcher EXACTEMENT le shader
 			// pbr.vert/frag.gl.glsl (sinon le linker GL refuse, ou les reads out-of-buffer
 			// donnent un undefined behavior selon le driver).
 			struct ObjectUBO {
@@ -162,7 +162,7 @@ namespace nkentseu {
 					// « .w = echelle du parallax »). Doit matcher les SEPT ObjBlock
 					// locaux et ObjectUBO dans VS+FS (regle GLSL shared block).
 					NkVec4f triplanarParams; // 208
-					// MOUILLAGE (2026-09-06) — Lagarde, « Water drop 3b ». DEUX scalaires
+					// MOUILLAGE (2026-09-06) : Lagarde, « Water drop 3b ». DEUX scalaires
 					// suffisent a TOUT l'effet, et c'est un resultat algebrique, pas un
 					// raccourci : la formule ne depend de la porosite et du mouillage que
 					// par leur PRODUIT (cf. NkWetnessMap.h, temoin (w2)).
@@ -251,7 +251,7 @@ namespace nkentseu {
 			// ── ATLAS MATCAP (30 boules, façon Blender) ──────────────────────────
 			// Une matcap est une image de BOULE éclairée, échantillonnée par la normale
 			// en ESPACE VUE : uv = normaleVue.xy * 0.5 + 0.5. L'éclairage est peint dans
-			// la texture — aucune lumière de scène, aucune ombre, aucun IBL.
+			// la texture : aucune lumière de scène, aucune ombre, aucun IBL.
 			//
 			// Les 30 boules tiennent dans UN atlas 6x5 (cf. NkMatcapLibrary) plutôt que
 			// dans 30 textures ou un tableau de textures : un seul binding, un seul
@@ -274,7 +274,7 @@ namespace nkentseu {
 				}
 			}
 
-			// ── TABLES LTC (Heitz et al. 2016 — etape 3 du programme, 10 aout) ──
+			// ── TABLES LTC (Heitz et al. 2016 : etape 3 du programme, 10 aout) ──
 			// Deux 64x64 RGBA32F : LTC1 = matrice inverse M^-1 ajustee sur GGX,
 			// LTC2 = normalisation GGX / Fresnel / spherisation d'horizon. Elles
 			// rendent le SPECULAIRE des lumieres surfaciques physiquement correct
@@ -429,11 +429,11 @@ namespace nkentseu {
 
 			// Object set layout (set 1) : Object UBO(1) + Bones/Instance UBO(4).
 			// binding=4 = uniform buffer des joint matrices (skin) OU des instances
-			// (instancing GPU) — lu par le vertex shader concerné. Declare ici pour
+			// (instancing GPU) : lu par le vertex shader concerné. Declare ici pour
 			// TOUS les pipelines qui partagent mObjectLayout (PBR/Shadow/Skin).
 			// *** binding=4 et PAS 2 *** : sur GL/DX le modèle de binding est APLATI
 			// (le numéro de set est ignoré), donc set1/binding2 (bones) collisionnait
-			// avec set0/binding2 (LightsUBO du global set) au même point GL 2 — le bind
+			// avec set0/binding2 (LightsUBO du global set) au même point GL 2 : le bind
 			// de l'object set écrasait les lumières par draw -> ZÉRO lumière directe +
 			// aucune ombre sur GL/DX (VK, avec de vrais descriptor sets, n'était pas
 			// touché). binding=4 est libre côté global set (0/2/3/8/25/27). UBO
@@ -541,7 +541,7 @@ namespace nkentseu {
 				if (mMatcapTex.IsValid() && mcSamp.IsValid())
 					mDevice->BindTextureSampler(gs, 28, mMatcapTex, mcSamp);
 
-				// Bindings 29/30 : tables LTC (CLAMP obligatoire — les bords de la
+				// Bindings 29/30 : tables LTC (CLAMP obligatoire, les bords de la
 				// table portent les rugosites/incidences extremes, un repeat les
 				// melangerait). Repli : la texture blanche, et le shader detecte
 				// l'absence par uLights (les tables valides ont ete chargees).
@@ -660,11 +660,11 @@ namespace nkentseu {
 				// fallback swapchain RP color+depth donne un draw incompatible).
 				if (mShadow)
 					pd.renderPass = mShadow->GetShadowRenderPass();
-				// ── NoCull, ET C'EST DEFINITIF — voici pourquoi (7 aout 2026) ────
+				// ── NoCull, ET C'EST DEFINITIF : voici pourquoi (7 aout 2026) ────
 				// Le culling des faces AVANT a ete ESSAYE ici : il colle l'ombre au
 				// pied des objets (l'atlas retient la face arriere, l'epaisseur du
 				// caster sert de biais naturel). Mais dans un MODELEUR la camera
-				// entre DANS les objets — et les faces culees etant absentes de
+				// entre DANS les objets : et les faces culees etant absentes de
 				// l'atlas, plus rien n'occultait l'interieur : les parois internes
 				// d'un cube ferme recevaient la lumiere du dehors comme si elle
 				// traversait (constate par Rihen, capture du 7 aout). Un rendu ou
@@ -672,7 +672,7 @@ namespace nkentseu {
 				//
 				// Le contact au pied, lui, n'est PLUS le role du culling : il est
 				// assure par le BIAIS DU PLAN RECEPTEUR dans l'echantillonnage PCF
-				// (cf. NkShadowAtlas.glsli) — chaque tap se compare au plan du
+				// (cf. NkShadowAtlas.glsli) : chaque tap se compare au plan du
 				// recepteur extrapole, ce qui rend les gros biais inutiles SANS
 				// retirer de faces de l'atlas. Les deux exigences tiennent ensemble.
 				pd.rasterizer = NkRasterizerDesc::NoCull();
@@ -732,7 +732,7 @@ namespace nkentseu {
 				// POURQUOI PAS 4 ET 0.02 (9 aout, capture de Rihen : liséré de sol
 				// eclaire entre le pied du cube et le depart de son ombre, variant
 				// avec la direction de la lumiere) : le recul du caster SATURAIT au
-				// plafond sur les faces rasantes a la lumiere — et 2 % de la plage
+				// plafond sur les faces rasantes a la lumiere : et 2 % de la plage
 				// d'un spot, a mi-portee, vaut des DIZAINES de centimetres monde.
 				// L'acne, elle, n'exige qu'environ un demi-texel de gradient par
 				// tap : x2 plafonne a 0,4 % garde ~2x la marge theorique tout en
@@ -758,10 +758,10 @@ namespace nkentseu {
 							mShadowShader.IsValid() ? 1 : 0, mShadowPipeline.IsValid() ? 1 : 0);
 			}
 
-			// ── Shadow LINEAIRE (faces omni, option par lumiere — 2026-08-10) ─────
+			// ── Shadow LINEAIRE (faces omni, option par lumiere : 2026-08-10) ─────
 			// Le fragment ecrit dist/portee (SV_Depth) : le biais rasterizer devient
 			// inerte (il s'applique a la profondeur interpolee, pas a celle ecrite
-			// par le FS) — on garde les memes reglages, sans effet, plutot que de
+			// par le FS) : on garde les memes reglages, sans effet, plutot que de
 			// faire diverger deux descriptions.
 			if (mShaderLib) {
 				auto progLin = mShaderLib->LoadOrCompileVF("ShadowLinear", "", "");

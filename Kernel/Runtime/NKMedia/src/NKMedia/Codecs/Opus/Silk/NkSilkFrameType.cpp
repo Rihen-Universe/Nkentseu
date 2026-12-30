@@ -51,7 +51,7 @@ namespace nkentseu {
 		bool NkSilkFrameType::SelfTest() {
 			uint8 buf[32];
 
-			// 1) Type de trame — aller-retour (VAD : signalType∈{1,2} ; non-VAD : 0).
+			// 1) Type de trame : aller-retour (VAD : signalType∈{1,2} ; non-VAD : 0).
 			for (int32 vad = 0; vad < 2; ++vad) {
 				const int32 stMin = vad ? 1 : 0, stMax = vad ? 2 : 0;
 				for (int32 st = stMin; st <= stMax; ++st) {
@@ -72,7 +72,7 @@ namespace nkentseu {
 				}
 			}
 
-			// 2) Facteur d'interpolation + graine — aller-retour.
+			// 2) Facteur d'interpolation + graine : aller-retour.
 			for (int32 v = 0; v < 5; ++v) {
 				NkOpusRangeEncoder enc;
 				enc.Init(buf, sizeof(buf));

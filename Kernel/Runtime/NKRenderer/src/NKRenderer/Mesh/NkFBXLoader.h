@@ -21,8 +21,8 @@
  *          Material connecte ; RelativeFilename/FileName resolus par rapport au
  *          dossier du .fbx).
  *          Scene-graph (2026-08-17, etape (a) du chantier FBX) : out.nodes est rempli
- *          depuis les Model (nom, TRS local — euler degres + RotationOrder +
- *          Pre/PostRotation -> quaternion, R = Rpre*Rlcl*Rpost^-1 — hierarchie via
+ *          depuis les Model (nom, TRS local : euler degres + RotationOrder +
+ *          Pre/PostRotation -> quaternion, R = Rpre*Rlcl*Rpost^-1 : hierarchie via
  *          connexions OO Model->Model). Ces transforms ne sont PAS appliquees a la
  *          geometrie STATIQUE (sommets en espace local de leur Geometry, comme avant).
  *          Skinning (etape (b)) : TOUS les Deformer Skin -> UN squelette (skinJoints

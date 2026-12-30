@@ -174,7 +174,7 @@ namespace nkentseu {
 				return;
 
 			// NEAREST, pas linear : un sampler lineaire sur de la profondeur
-			// INVENTE des profondeurs intermediaires aux silhouettes — la
+			// INVENTE des profondeurs intermediaires aux silhouettes : la
 			// position monde reconstruite y devient un point qui n'existe
 			// nulle part, et la normale croisee part en vrille.
 			NkSamplerHandle samp = mResources ? mResources->GetSamplerNearestClamp() : NkSamplerHandle{};
@@ -182,7 +182,7 @@ namespace nkentseu {
 				return;
 
 			// Reutilise le pool rotatif bloom (a renommer en pool generic PP plus
-			// tard) — depth bound au binding=0 du set frais.
+			// tard) : depth bound au binding=0 du set frais.
 			NkDescSetHandle set = mBloomSets[mBloomSetCursor % kBloomDescSets];
 			mBloomSetCursor++;
 			if (!set.IsValid())
@@ -192,7 +192,7 @@ namespace nkentseu {
 			cmd->BindGraphicsPipeline(mPipeSSAO);
 			cmd->BindDescriptorSet(set, 0);
 
-			// ── Conventions Y PAR BACKEND — les memes que le TAA, qui les a
+			// ── Conventions Y PAR BACKEND : les memes que le TAA, qui les a
 			// MESUREES a l'ecran (cf. RunTAAInPass) :
 			//   yFlipUV  (VS) : orientation de la cible lue/ecrite. VK -1, GL/DX +1.
 			//   ndcYSign (FS) : signe reliant vUV.y au NDC Y pour reconstruire la
@@ -225,7 +225,7 @@ namespace nkentseu {
 			pc.camFwd[3] = frame.aspect > 0.f ? frame.aspect : 1.f;
 			pc.p0[0] = ssaoW > 0 ? 1.0f / (float32)ssaoW : 0.f;
 			pc.p0[1] = ssaoH > 0 ? 1.0f / (float32)ssaoH : 0.f;
-			// Rayon et biais en METRES (v1) — plus le rayon UV de la v0 : la
+			// Rayon et biais en METRES (v1) : plus le rayon UV de la v0 : la
 			// meme config donne la meme AO quelle que soit la distance camera.
 			pc.p0[2] = mCfg.ssaoRadius > 0.f ? mCfg.ssaoRadius : 0.5f;
 			pc.p0[3] = mCfg.ssaoIntensity < 0.f ? 0.f : mCfg.ssaoIntensity;

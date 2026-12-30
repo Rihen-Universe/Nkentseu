@@ -13,7 +13,7 @@
 #include <cstdlib>			 // getenv
 
 #include <stddef.h> // offsetof : parametres adressables par nom
-#include <cmath>	// cosf / sinf / atan2f — profils d'arc du bevel, rotations du spin
+#include <cmath>	// cosf / sinf / atan2f : profils d'arc du bevel, rotations du spin
 #include "NkEditMeshInternal.h"
 
 namespace nkentseu {
@@ -98,8 +98,8 @@ namespace nkentseu {
 						NkVec3f pa{0.f, 0.f, 0.f}, pb{0.f, 0.f, 0.f}, fsum{0.f, 0.f, 0.f};
 						uint32 nface = 0;
 						// ⚠ LA CLE EST RANGEE ICI, ET C'EST LE CORRECTIF.
-						// L'accumulation ci-dessous parcourait `edgeOf` — donc l'ORDRE DES
-						// SEAUX d'une table de hachage — pour sommer `sumMid[v] += mid` en
+						// L'accumulation ci-dessous parcourait `edgeOf` : donc l'ORDRE DES
+						// SEAUX d'une table de hachage : pour sommer `sumMid[v] += mid` en
 						// FLOTTANTS. L'addition flottante n'est pas associative : changer la
 						// fonction de hachage changeait les derniers bits des positions
 						// lissees, et les heuristiques gloutonnes d'aval (decimation QEM,
@@ -109,7 +109,7 @@ namespace nkentseu {
 						//   > code qui s'appuyait sans le dire sur un ordre que personne
 						//   > n'avait jamais garanti.
 						// En portant (ka,kb) sur l'accumulateur, la boucle parcourt
-						// `edgeAcc` PAR INDICE — l'ordre du balayage des faces, qui, lui,
+						// `edgeAcc` PAR INDICE : l'ordre du balayage des faces, qui, lui,
 						// ne depend que du maillage.
 						uint32 ka = 0, kb = 0;
 				};
@@ -191,7 +191,7 @@ namespace nkentseu {
 						sumMid[v] = sumMid[v] + mid;
 						degE[v]++;
 						if (e.nface < 2) {
-							// Bord : on retient les DEUX premiers milieux — la regle de
+							// Bord : on retient les DEUX premiers milieux, la regle de
 							// bordure ne fait intervenir qu'eux.
 							if (nBnd[v] == 0)
 								bnd1[v] = mid;
@@ -337,7 +337,7 @@ namespace nkentseu {
 
 			if (p.mode == NkMergeParams::NK_Mode_Collapse) {
 				// COLLAPSE : un merge PAR ILOT CONNEXE de la selection, chacun vers son
-				// propre centre — c'est ce qui le distingue de Center (merge global).
+				// propre centre : c'est ce qui le distingue de Center (merge global).
 				// Connexite etablie sur l'identite SOUDEE via les aretes : union-find.
 				NkVector<uint32> canon;
 				BuildVertexMerge(canon);
@@ -408,7 +408,7 @@ namespace nkentseu {
 			} else if (p.mode == NkMergeParams::NK_Mode_By_Distance) {
 				// BY DISTANCE (« Remove Doubles ») : grappes de sommets selectionnes plus
 				// proches que le seuil, chaque grappe vers son centre. Quantification
-				// spatiale au pas du seuil — meme technique que BuildVertexMerge, mais au
+				// spatiale au pas du seuil : meme technique que BuildVertexMerge, mais au
 				// seuil UTILISATEUR et restreinte a la selection.
 				float32 eps = p.distance;
 				if (eps <= 0.f) {

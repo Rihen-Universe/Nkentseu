@@ -155,7 +155,7 @@ namespace nkentseu {
 		}
 
 		NkMaterial::~NkMaterial() {
-			// Instance deja liberee par Destroy — ne pas double-free.
+			// Instance deja liberee par Destroy : ne pas double-free.
 			// Si l'utilisateur detruit sans passer par Destroy, on fuit
 			// l'instance (pas de crash). Pattern Unreal : toujours utiliser Destroy.
 		}

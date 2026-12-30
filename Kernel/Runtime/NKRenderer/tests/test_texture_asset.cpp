@@ -10,7 +10,7 @@
  *          `NkSoftwareDevice` est un vrai dorsal du RHI : il implemente `CreateTexture`
  *          et `WriteTextureRegion` comme les autres, et il garde ses niveaux en memoire
  *          (`NkSWTexture::mips`). On peut donc RELIRE ce qui a ete televerse et le
- *          comparer octet par octet au fichier — ce qu'aucun dorsal GPU ne permet sans
+ *          comparer octet par octet au fichier : ce qu'aucun dorsal GPU ne permet sans
  *          une lecture arriere. Et ça n'occupe pas la carte.
  *
  *          ⚠️ Ce que ce banc NE prouve PAS, et il faut le dire : que Vulkan, DX11, DX12,
@@ -191,7 +191,7 @@ int main() {
 			Verdict("repli / le codec prend le relais", parCodec.IsValid() && parCodec2.IsValid(), d);
 
 			// « Dit une fois » : deux replis, UN seul message. Un journal ne prouve
-			// rien a un banc — c'est le compteur qui le prouve.
+			// rien a un banc : c'est le compteur qui le prouve.
 			const nk_uint32 after = NkTextureAssetIO::ReportedFallbackCount();
 			std::snprintf(d, sizeof(d), "2 replis -> %u message(s) emis (attendu 1)", after - before);
 			Verdict("repli / le message est dit UNE seule fois", (after - before) == 1u, d);
@@ -228,7 +228,7 @@ int main() {
 		r2.generateMips = true;
 		// BRUT explicitement : ce temoin juge la fidelite AU BIT de la chaine
 		// non compressee. Depuis que le defaut est `AUTO`, l'actif serait en BC1
-		// et comparer ses octets a des pixels n'aurait aucun sens — la perte de
+		// et comparer ses octets a des pixels n'aurait aucun sens : la perte de
 		// BC1 se juge au PSNR, temoin 10, pas au bit.
 		r2.compression = NK_TexFormatCode_Unknown;
 		if (!NkTextureOven::BakeFile(png, r2, p2, &e2)) {
@@ -277,7 +277,7 @@ int main() {
 	//
 	// 🔴 Le defaut le plus silencieux de tout ce lot serait ici : le four
 	// (`Tools/NkTexBake --dossier`) pre-cuit sous une empreinte, le moteur en
-	// cherche une autre, et **rien ne le signale** — chacun cherche un fichier
+	// cherche une autre, et **rien ne le signale** : chacun cherche un fichier
 	// que l'autre n'ecrit pas. Le symptome serait « la pre-cuisson ne sert a
 	// rien », jamais une erreur. Ce temoin est le garde-fou : les quatre champs
 	// qui entrent dans l'empreinte doivent etre IDENTIQUES des deux cotes.
@@ -315,12 +315,12 @@ int main() {
 	//
 	// 🔴 Ce temoin existe parce que le precedent ne suffisait pas, et la lecon
 	// vaut d'etre gardee : le temoin « source modifiee » du bloc 8 reste VERT
-	// meme si on retire le contenu de l'empreinte — les deux PNG qu'il ecrit
+	// meme si on retire le contenu de l'empreinte : les deux PNG qu'il ecrit
 	// n'ont pas la meme taille compressee, donc le seul terme de taille suffit
 	// a les distinguer. La sonde n'exerçait pas le regime risque.
 	//
 	// Ici on l'exerce : deux fichiers de MEME longueur, un seul octet different.
-	// C'est le cas qu'un cache par taille — ou par date — sert a tort.
+	// C'est le cas qu'un cache par taille : ou par date, sert a tort.
 	{
 		const char *fa = "Build/nktex_empreinte_a.bin";
 		const char *fb = "Build/nktex_empreinte_b.bin";
@@ -415,7 +415,7 @@ int main() {
 
 		// 🔴 UN BANC QUI DEPEND D'UN ETAT QU'IL NE CONTROLE PAS NE PROUVE RIEN.
 		// Premiere version de ce temoin : elle attendait un cache vide, verdissait
-		// au premier lancement et ROUGISSAIT au second — l'actif de la course
+		// au premier lancement et ROUGISSAIT au second : l'actif de la course
 		// precedente etait encore la. Le banc accusait le code pour son propre
 		// montage. Il efface donc maintenant SON actif avant de commencer, quelle
 		// que soit l'histoire du repertoire.
@@ -483,7 +483,7 @@ int main() {
 	//
 	// ⚠️ L'ENTREE DE MENU ELLE-MEME N'EST PAS EPROUVEE ICI : elle demande un vrai
 	// clic, et je ne pilote ni souris ni clavier. Ce banc prouve la MECANIQUE que
-	// le clic appelle — pas que le clic l'appelle. Cette moitie-la attend l'oeil
+	// le clic appelle : pas que le clic l'appelle. Cette moitie-la attend l'oeil
 	// de Rodolf.
 	{
 		const char *pngInv = "Build/nktex_invalidation.png";
@@ -587,7 +587,7 @@ int main() {
 		// LE DORSAL A LE DERNIER MOT. `AUTO` demande BC1 ; un dorsal qui
 		// n'annonce pas `textureCompressionBC` doit faire retomber sur le brut,
 		// sinon on cuirait a chaque lancement un actif que personne ne peut lire.
-		// Le dorsal logiciel est justement dans ce cas — d'ou ce banc.
+		// Le dorsal logiciel est justement dans ce cas : d'ou ce banc.
 		std::snprintf(d, sizeof(d), "textureCompressionBC = %d sur ce dorsal",
 					  dev.GetCaps().textureCompressionBC ? 1 : 0);
 		Verdict("defaut / la capacite du dorsal est LUE (elle ne l'etait pas)", !dev.GetCaps().textureCompressionBC, d);
@@ -638,7 +638,7 @@ int main() {
 		std::snprintf(d, sizeof(d), "rowPitch(RGBA8, 64) = %u (attendu 256)", pitchRgba);
 		Verdict("blocs / contre-epreuve : un format lineaire reste lineaire", pitchRgba == 256u, d);
 
-		// Et `NkFormatBytesPerPixel` REFUSE toujours de repondre sur un bloc —
+		// Et `NkFormatBytesPerPixel` REFUSE toujours de repondre sur un bloc
 		// c'est voulu : un demi-octet par pixel n'est pas representable, et
 		// arrondir a 1 recreerait le defaut en pire (lecture hors des donnees).
 		std::snprintf(d, sizeof(d), "bytesPerPixel(BC1) = %u (attendu 0 : ça ne peut pas exister)",
@@ -668,7 +668,7 @@ int main() {
 		// Reference : c'est la metrique standard de l'imagerie. Un BC1 de bonne
 		// facture rend 30 a 40 dB sur une image naturelle ; en dessous de 25 dB,
 		// l'encodeur se trompe d'axe. Le seuil est pose ICI, avant de lire le
-		// chiffre, et il est bas expres — ce banc juge que la CHAINE marche, pas
+		// chiffre, et il est bas expres : ce banc juge que la CHAINE marche, pas
 		// que l'encodeur est le meilleur du monde (il ne l'est pas, et c'est dit
 		// dans son en-tete).
 		NkVector<nk_uint8> decode;

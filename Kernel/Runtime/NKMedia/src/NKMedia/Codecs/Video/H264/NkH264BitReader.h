@@ -26,12 +26,14 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkH264BitReader {
-				const uint8 *data = nullptr;
-				usize sizeBits = 0;
-				usize pos = 0; // position courante en bits
+				const uint8 *data = nullptr; ///< Les octets lus.
+				usize sizeBits = 0; ///< Taille en bits.
+				usize pos = 0; ///< position courante en bits
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkH264BitReader() = default;
 
+				/// @brief Prépare la lecture d'un tampon de nbytes octets, qui n'est pas copié.
 				NkH264BitReader(const uint8 *d, usize nbytes) : data(d), sizeBits(nbytes * 8), pos(0) {
 				}
 
@@ -101,7 +103,7 @@ namespace nkentseu {
 					return v;
 				}
 
-				// Lit sans consommer (jusqu'à 24 bits) — pour matcher les VLC.
+				// Lit sans consommer (jusqu'à 24 bits) : pour matcher les VLC.
 				/**
 				 * @fn Peek
 				 * @brief Lit n bits sans avancer, pour reconnaître un VLC.

@@ -2,7 +2,7 @@
  * @file NkVp9Itxfm.cpp
  * @brief transformées inverses VP9 (port
  *        fidèle étape par étape de vpx_dsp/inv_txfm.c ; le mimétisme strict de
- *        l'arithmétique — casts int16, arrondis Q14, ordre des papillons — est ce qui
+ *        l'arithmétique : casts int16, arrondis Q14, ordre des papillons, est ce qui
  *        donne le bit-exact, leçon du filtre de boucle VP8).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -489,7 +489,7 @@ namespace nkentseu {
 				static const int32 kEvenIn[16] = {0, 16, 8, 24, 4, 20, 12, 28, 2, 18, 10, 26, 6, 22, 14, 30};
 				for (int32 i = 0; i < 16; ++i)
 					step1[i] = (int16)input[kEvenIn[i]];
-				// (paires : entrée impaire basse/haute, cospi bas/haut — ordre normatif)
+				// (paires : entrée impaire basse/haute, cospi bas/haut, ordre normatif)
 				static const int32 kOddIn[8][2] = {{1, 31}, {17, 15}, {9, 23},	{25, 7},
 												   {5, 27}, {21, 11}, {13, 19}, {29, 3}};
 				static const int32 kOddCos[8] = {31, 15, 23, 7, 27, 11, 19, 3};
@@ -758,7 +758,7 @@ namespace nkentseu {
 
 		} // namespace
 
-		// ⚠ transform_2d libvpx = { cols, rows } — COLS EN PREMIER (vp9_idct.h).
+		// ⚠ transform_2d libvpx = { cols, rows } : COLS EN PREMIER (vp9_idct.h).
 		// ADST_DCT = ADST VERTICAL (cols=iadst) + DCT horizontal (rows=idct) : la
 		// passe lignes utilise le champ [1], la passe colonnes le champ [0].
 		void NkVp9Itxfm::Iht4x4Add(const int16 *input, uint8 *dest, int32 stride, int32 txType) {
@@ -804,7 +804,7 @@ namespace nkentseu {
 		}
 
 		void NkVp9Itxfm::Iwht4x4Add(const int16 *input, uint8 *dest, int32 stride) {
-			// WHT réversible (lossless) — coefficients pré-décalés de UNIT_QUANT_SHIFT=2.
+			// WHT réversible (lossless) : coefficients pré-décalés de UNIT_QUANT_SHIFT=2.
 			TranLow output[16];
 			TranHigh a1, b1, c1, d1, e1;
 			const TranLow *ip = input;

@@ -61,53 +61,53 @@ namespace nkentseu {
 						  NkResources *resources, uint32 framesInFlight = 1);
 				void Shutdown();
 
-				// Notification de redimensionnement (propage par NkRendererImpl).
-				// Les RT sont geres par le PostProcess/le RenderGraph ; ici on cache
-				// juste la taille courante pour le viewport implicite.
+				/// @brief Notification de redimensionnement (propage par NkRendererImpl).
+				/// Les RT sont geres par le PostProcess/le RenderGraph ; ici on cache
+				/// juste la taille courante pour le viewport implicite.
 				void OnResize(uint32 w, uint32 h) {
 					mW = w;
 					mH = h;
 				}
 
 				// ── Frame ────────────────────────────────────────────────────────────
-				// ResetFrame doit etre appelee UNE FOIS par frame, avant toute passe.
-				// Reset le compteur d'UBO objet partage entre toutes les passes de la
-				// frame (shadow + opaque + skinned + passes RT comme planar reflection).
-				// BeginScene ne le fait PAS — sinon une 2e passe (ex: passe miroir) reset
-				// l'index et la 1ere passe relit des UBOs ecrases au moment du Execute().
+				/// @brief ResetFrame doit etre appelee UNE FOIS par frame, avant toute passe.
+				/// Reset le compteur d'UBO objet partage entre toutes les passes de la
+				/// frame (shadow + opaque + skinned + passes RT comme planar reflection).
+				/// BeginScene ne le fait PAS : sinon une 2e passe (ex: passe miroir) reset
+				/// l'index et la 1ere passe relit des UBOs ecrases au moment du Execute().
 				void ResetFrame();
 				void BeginScene(const NkSceneContext &ctx);
 				void Flush(NkICommandBuffer *cmd);
 
 				// ── DEFERRED v1 (cf. NkRendererImpl, branche cfg.deferred) ──────
-				// FlushDeferredGeometry : rend les OPAQUES simples dans le G-buffer
-				// (pipeline DeferredGeom MRT). Ne consomme PAS la scene (mInScene
-				// reste vrai) — FlushForwardRest termine la frame.
+				/// @brief FlushDeferredGeometry : rend les OPAQUES simples dans le G-buffer
+				/// (pipeline DeferredGeom MRT). Ne consomme PAS la scene (mInScene
+				/// reste vrai) : FlushForwardRest termine la frame.
 				void FlushDeferredGeometry(NkICommandBuffer *cmd);
-				// RenderDeferredLighting : passe fullscreen qui lit le G-buffer +
-				// lumieres/ombres/IBL du set global et ecrit le HDR.
+				/// @brief RenderDeferredLighting : passe fullscreen qui lit le G-buffer +
+				/// lumieres/ombres/IBL du set global et ecrit le HDR.
 				void RenderDeferredLighting(NkICommandBuffer *cmd, ::nkentseu::NkTextureHandle texA,
 											::nkentseu::NkTextureHandle texN, ::nkentseu::NkTextureHandle texE,
 											::nkentseu::NkTextureHandle texD);
-				// FlushForwardRest : tout le reste en FORWARD par-dessus le HDR
-				// (skybox, instancies, skins, grille, transparents, debug).
+				/// @brief FlushForwardRest : tout le reste en FORWARD par-dessus le HDR
+				/// (skybox, instancies, skins, grille, transparents, debug).
 				void FlushForwardRest(NkICommandBuffer *cmd);
 
 				// ── OVERLAYS 3D APRES LE POST-PROCESS (facon Blender) ───────────
-				// PROBLEME RESOLU : le fil de fer, la cage d'edition, les marqueurs et
-				// les gizmos etaient emis DANS la passe Geometry, qui ecrit le HDR
-				// (`mainColor`). Or c'est ce meme HDR que lit le bright-pass du bloom :
-				// les traits d'editeur etaient donc bloomes PAR CONSTRUCTION, et un halo
-				// entourait chaque arete. Blender ne fait pas cela — ses overlays sont
-				// composites APRES le rendu, donc jamais soumis aux effets d'image.
-				//
-				// Ils sont desormais emis par FlushOverlay3D dans une passe dediee,
-				// placee apres tonemap/TAA/FXAA. La profondeur de la scene y est
-				// rattachee : un overlay depth-teste reste correctement occulte.
-				//
-				// NK_OVERLAY_IN_BLOOM=1 restaure l'ancien chemin (overlays dans
-				// Geometry) — utile pour comparer, et comme filet si un backend se
-				// comportait mal avec la passe supplementaire.
+				/// @brief PROBLEME RESOLU : le fil de fer, la cage d'edition, les marqueurs et
+				/// les gizmos etaient emis DANS la passe Geometry, qui ecrit le HDR
+				/// (`mainColor`). Or c'est ce meme HDR que lit le bright-pass du bloom :
+				/// les traits d'editeur etaient donc bloomes PAR CONSTRUCTION, et un halo
+				/// entourait chaque arete. Blender ne fait pas cela : ses overlays sont
+				/// composites APRES le rendu, donc jamais soumis aux effets d'image.
+				///
+				/// Ils sont desormais emis par FlushOverlay3D dans une passe dediee,
+				/// placee apres tonemap/TAA/FXAA. La profondeur de la scene y est
+				/// rattachee : un overlay depth-teste reste correctement occulte.
+				///
+				/// NK_OVERLAY_IN_BLOOM=1 restaure l'ancien chemin (overlays dans
+				/// Geometry) : utile pour comparer, et comme filet si un backend se
+				/// comportait mal avec la passe supplementaire.
 				void SetOverlayAfterPost(bool on) {
 					mOverlayAfterPost = on;
 				}
@@ -143,22 +143,23 @@ namespace nkentseu {
 				 */
 				void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp, bool foliageMask = false);
 
-				// (20/11/2026) LA PRE-PASSE DES REFLETS DANS L'ECRAN (passe SsrGeo, apres Geometry) :
-				// redessine les SEULS dessins candidats (gabarit PBR, rugosite du dessin < 0,8 ou carte ORM) avec la
-				// variante PBRSsrGeo (pbr.frag.nksl, NK_PBR_SSR_GEO) : normale en octaedre, rugosite, poids du reflet.
-				// Profondeur LUE (LESS_EQUAL), jamais ecrite : le nuanceur de sommets est celui du rendu (PBRSsrP), la
-				// profondeur retombe au bit. Les jeux d'objets sont ceux que FlushOpaque a remplis pour CETTE image
-				// (retenus si SetSsrGeo(true)). Une pre-passe COMPLETE (comme MotionVectors) coute 2,3 a 2,5 ms sur la
-				// maison (journaux du -15) : plus que tout le budget, d'ou la restriction.
+				/// @brief (20/11/2026) LA PRE-PASSE DES REFLETS DANS L'ECRAN (passe SsrGeo, apres Geometry) :
+				/// redessine les SEULS dessins candidats (gabarit PBR, rugosite du dessin < 0,8 ou carte ORM) avec la
+				/// variante PBRSsrGeo (pbr.frag.nksl, NK_PBR_SSR_GEO) : normale en octaedre, rugosite, poids du reflet.
+				/// Profondeur LUE (LESS_EQUAL), jamais ecrite : le nuanceur de sommets est celui du rendu (PBRSsrP), la
+				/// profondeur retombe au bit. Les jeux d'objets sont ceux que FlushOpaque a remplis pour CETTE image
+				/// (retenus si SetSsrGeo(true)). Une pre-passe COMPLETE (comme MotionVectors) coute 2,3 a 2,5 ms sur la
+				/// maison (journaux du -15) : plus que tout le budget, d'ou la restriction.
 				void SetSsrGeo(bool active) {
 					mSsrGeoActive = active;
 				}
 
-				// LA CIBLE DES REFLETS EN SECONDE SORTIE DE GEOMETRY (le chemin par defaut de NK_SSR=1) : le
-				// pipeline PBR opaque et ceux des gabarits PBR / archviz opaques declarent une seconde cible ecrite (la
-				// variante PBRSsrP y sort normale, rugosite et poids). A poser AVANT la creation des pipelines. Limite
-				// connue : une passe miroir (une seule cible) ne peut plus reprendre ces pipelines -- reflets plans et
-				// reflets dans l'ecran ne vont pas ensemble dans ce mode.
+				/// @brief LA CIBLE DES REFLETS EN SECONDE SORTIE DE GEOMETRY (le chemin par defaut de NK_SSR=1) : le
+				/// pipeline PBR opaque et ceux des gabarits PBR / archviz opaques declarent une seconde cible ecrite
+				/// (la
+				/// variante PBRSsrP y sort normale, rugosite et poids). A poser AVANT la creation des pipelines. Limite
+				/// connue : une passe miroir (une seule cible) ne peut plus reprendre ces pipelines -- reflets plans et
+				/// reflets dans l'ecran ne vont pas ensemble dans ce mode.
 				void SetSsrMrt(bool active);
 				/**
 				 * @brief (02/12/2026) Les reflets dans l'ecran allumes ou eteints EN COURS DE ROUTE : detruit
@@ -184,80 +185,83 @@ namespace nkentseu {
 
 				void FlushSsrGeo(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
-				// Emet les overlays 3D. A appeler UNIQUEMENT depuis la passe dediee.
+				/// @brief Emet les overlays 3D. A appeler UNIQUEMENT depuis la passe dediee.
 				void FlushOverlay3D(NkICommandBuffer *cmd);
 
-				// Surcharge render-to-texture : utilise renderPass au lieu du RP Geometry du graph.
+				/// @brief Surcharge render-to-texture : utilise renderPass au lieu du RP Geometry du graph.
 				void Flush(NkICommandBuffer *cmd, NkRenderPassHandle renderPass);
 
-				// Flush la queue actuelle dans un RT donne, avec une matrice mirror
-				// pre-multipliee a chaque transform de drawcall. Utilise par
-				// NkPlanarReflectionSystem pour la passe miroir auto. Ne consomme
-				// PAS les queues (les memes drawcalls seront re-flushed par Flush
-				// principal) et ne reset PAS mInScene.
-				// mirrorMat : typiquement diag(1,-1,1,1) pour un sol Y=0.
-				// mirrorViewProj : viewProj mirror passe au shader via uCam pour
-				// l'echantillonnage RT cote materiau reflechissant. Optionnel.
-				// clipPlane = (Nx, Ny, Nz, d) — si ||N|| > 0, les drawcalls dont
-				// le centre AABB verifie dot(N, center) + d <= 0 sont skip
-				// (utilise par PlanarReflection pour ne miroirser que les objets
-				// du cote actif du plan ; le sol lui-meme et les objets de l'autre
-				// cote sont exclus).
-				// (09/12/2026) planPbr : le plan (clipPlane) part avec CHAQUE dessin opaque, dans la colonne 3
-				// de normalMatrix (le PBR n'en lit que la 3x3) ; pbr.vert / pbr.frag y lisent un plan QUELCONQUE
-				// (dé-miroir, camera reflechie, coupe au plan, distance au plan en alpha). Faux : le chemin d'avant (le
-				// plan y = 0), au bit.
+				/// @brief Flush la queue actuelle dans un RT donne, avec une matrice mirror
+				/// pre-multipliee a chaque transform de drawcall. Utilise par
+				/// NkPlanarReflectionSystem pour la passe miroir auto. Ne consomme
+				/// PAS les queues (les memes drawcalls seront re-flushed par Flush
+				/// principal) et ne reset PAS mInScene.
+				/// mirrorMat : typiquement diag(1,-1,1,1) pour un sol Y=0.
+				/// mirrorViewProj : viewProj mirror passe au shader via uCam pour
+				/// l'echantillonnage RT cote materiau reflechissant. Optionnel.
+				/// clipPlane = (Nx, Ny, Nz, d) : si ||N|| > 0, les drawcalls dont
+				/// le centre AABB verifie dot(N, center) + d <= 0 sont skip
+				/// (utilise par PlanarReflection pour ne miroirser que les objets
+				/// du cote actif du plan ; le sol lui-meme et les objets de l'autre
+				/// cote sont exclus).
+				/// (09/12/2026) planPbr : le plan (clipPlane) part avec CHAQUE dessin opaque, dans la colonne 3
+				/// de normalMatrix (le PBR n'en lit que la 3x3) ; pbr.vert / pbr.frag y lisent un plan QUELCONQUE
+				/// (dé-miroir, camera reflechie, coupe au plan, distance au plan en alpha). Faux : le chemin d'avant
+				/// (le
+				/// plan y = 0), au bit.
 				void FlushIntoRT(NkICommandBuffer *cmd, NkRenderPassHandle renderPass, const NkMat4f &mirrorMat,
 								 const NkMat4f &mirrorViewProj, const NkVec4f &clipPlane = {0.f, 0.f, 0.f, 0.f},
 								 bool planPbr = false);
 
-				// Renvoie true entre BeginScene et le Flush principal.
+				/// @brief Renvoie true entre BeginScene et le Flush principal.
 				bool IsInScene() const {
 					return mInScene;
 				}
 
-				// Override mCtx.mirrorViewProj depuis l'exterieur (NkPlanarReflection
-				// System notamment) : permet d'injecter la viewProj miroir dans le
-				// CameraUBO sans toucher au context utilisateur. Utile pour les
-				// materiaux qui samplent un RT planar via screen-UV (ReflFloor).
+				/// @brief Override mCtx.mirrorViewProj depuis l'exterieur (NkPlanarReflection
+				/// System notamment) : permet d'injecter la viewProj miroir dans le
+				/// CameraUBO sans toucher au context utilisateur. Utile pour les
+				/// materiaux qui samplent un RT planar via screen-UV (ReflFloor).
 				void SetMirrorViewProj(const NkMat4f &m) {
 					mCtx.mirrorViewProj = m;
 				}
 
-				// Phase M.2 : Material Parameter Collection (pool de params
-				// partages, set=0 binding=25). Bind l'UBO dans tous les global
-				// set rings. Si nullptr, le binding=25 reste invalide -> les
-				// shaders qui en dependent ne fonctionnent pas (mais ceux qui
-				// ne le declarent pas continuent de tourner normalement).
+				/// @brief Phase M.2 : Material Parameter Collection (pool de params
+				/// partages, set=0 binding=25). Bind l'UBO dans tous les global
+				/// set rings. Si nullptr, le binding=25 reste invalide -> les
+				/// shaders qui en dependent ne fonctionnent pas (mais ceux qui
+				/// ne le declarent pas continuent de tourner normalement).
 				void SetMaterialCollection(class NkMaterialCollection *mpc);
 
-				// Phase H.6 : injecter le NkVoxelAOSystem. Bind immediatement
-				// la texture 3D voxel au binding=27 sur tous les sets du ring.
-				// Le pre-bind du Init est skip car mVoxelAO=nullptr a ce moment.
+				/// @brief Phase H.6 : injecter le NkVoxelAOSystem. Bind immediatement
+				/// la texture 3D voxel au binding=27 sur tous les sets du ring.
+				/// Le pre-bind du Init est skip car mVoxelAO=nullptr a ce moment.
 				void SetVoxelAO(class NkVoxelAOSystem *vao);
 
-				// (10/11/2026) SONDES D'IRRADIANCE (NkSondesIrradiance, cuites par le traceur) : leur
-				// texture 3D au binding 1 (a cote de la grille voxel, binding 27), et l'UBO camera porte
-				// leur grille (probeMin = premiere sonde + pas, probeMax = derniere sonde + mode :
-				// voir NkSondes.glsli). Texture invalide : eteintes. Sans appel, RIEN ne change.
-				// (09/12/2026) `cardSlices` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la meme
-				// texture (NkLightMap.h) ; 0 : aucune, rien ne change.
-				// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkReflectionProbes.h) ; 0 :
-				// aucune.
+				/// @brief (10/11/2026) SONDES D'IRRADIANCE (NkSondesIrradiance, cuites par le traceur) : leur
+				/// texture 3D au binding 1 (a cote de la grille voxel, binding 27), et l'UBO camera porte
+				/// leur grille (probeMin = premiere sonde + pas, probeMax = derniere sonde + mode :
+				/// voir NkSondes.glsli). Texture invalide : eteintes. Sans appel, RIEN ne change.
+				/// (09/12/2026) `cardSlices` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la
+				/// meme
+				/// texture (NkLightMap.h) ; 0 : aucune, rien ne change.
+				/// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkReflectionProbes.h) ;
+				/// 0 :
+				/// aucune.
 				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &first,
 							   const NkVec4f &lastOne, float32 cardSlices = 0.f, float32 reflets = 0.f);
 
-				// (09/12/2026) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran et
-				// plans) : vrai, F0 x A + B, la reflectance du lobe GGX de la table (A et B integrent deja le Fresnel)
-				// ; faux, Fi x A + B d'avant (le Fresnel compte deux fois au rasant). uCam.reflectionFlags.y. Sans
-				// appel : faux, rien ne change.
+				/// @brief (09/12/2026) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran et
+				/// plans) : vrai, F0 x A + B, la reflectance du lobe GGX de la table (A et B integrent deja le Fresnel)
+				/// ; faux, Fi x A + B d'avant (le Fresnel compte deux fois au rasant). uCam.reflectionFlags.y. Sans
+				/// appel : faux, rien ne change.
 				void SetReflectionWeightF0(bool f0) {
 					mReflectionWeightF0 = f0;
 				}
 
-				// (09/12/2026) LA TABLE (A, B) DU TRACEUR (NkEnvironmentSystem::SetTracerBrdfTable) :
-				// vrai, la table integre l'ombrage de Smith exact du traceur (la table d'avant, Karis k = a/2, rendait
-				// F0 x A + B de 6 a 22 % trop bas au rasant) ; faux, la table d'avant. Sans environnement : rien.
+				/// @brief (09/12/2026) LA TABLE (A, B) DU TRACEUR (NkEnvironmentSystem::SetTracerBrdfTable) :
+				/// vrai, la table integre l'ombrage de Smith exact du traceur (la table d'avant, Karis k = a/2, rendait
+				/// F0 x A + B de 6 a 22 % trop bas au rasant) ; faux, la table d'avant. Sans environnement : rien.
 				void SetTracerBrdfTable(bool tracer);
 
 				// (12/11/2026) LE MSAA : les echantillons de la passe Geometry (le graphe le dit a sa construction) ;
@@ -274,12 +278,12 @@ namespace nkentseu {
 					return mActiveProbes;
 				}
 
-				// (20/11/2026) LES REFLETS DANS L'ECRAN (variante PBRSsr, Include/NkSsr.glsli) :
-				// les quatre cibles de l'image PRECEDENTE (SsrCouleur, SsrNiv1-3 : bindings 32 a 35 du jeu global),
-				// la viewProj reelle de cette image, et les parametres (voir NkSsr.glsli : ssrParams, ssrParams2).
-				// Appele par NkRendererImpl dans la passe Geometry, AVANT Flush ; les cibles se lient au debut de
-				// Flush, avant que le jeu ne soit lie (Vulkan : pas de mise a jour d'un jeu deja lie). Sans appel,
-				// ou apres SsrCut : les champs a zero (le nuanceur PBR par defaut ne les lit pas).
+				/// @brief (20/11/2026) LES REFLETS DANS L'ECRAN (variante PBRSsr, Include/NkSsr.glsli) :
+				/// les quatre cibles de l'image PRECEDENTE (SsrCouleur, SsrNiv1-3 : bindings 32 a 35 du jeu global),
+				/// la viewProj reelle de cette image, et les parametres (voir NkSsr.glsli : ssrParams, ssrParams2).
+				/// Appele par NkRendererImpl dans la passe Geometry, AVANT Flush ; les cibles se lient au debut de
+				/// Flush, avant que le jeu ne soit lie (Vulkan : pas de mise a jour d'un jeu deja lie). Sans appel,
+				/// ou apres SsrCut : les champs a zero (le nuanceur PBR par defaut ne les lit pas).
 				void SetSsr(const NkTextureHandle targets[4], const NkMat4f &prevViewProj, const NkVec4f &params,
 							const NkVec4f &params2);
 
@@ -314,46 +318,47 @@ namespace nkentseu {
 				 */
 				float32 ScreenYSign() const noexcept;
 
-				// Render des opaques castShadow=true depuis la perspective de la
-				// lumiere (lightVP = lightProj * lightView), dans le FBO shadow
-				// currentement bindé. Appele par NkShadowSystem dans la passe
-				// Shadows du RenderGraph. Reutilise mUBOObject pour le model.
+				/// @brief Render des opaques castShadow=true depuis la perspective de la
+				/// lumiere (lightVP = lightProj * lightView), dans le FBO shadow
+				/// currentement bindé. Appele par NkShadowSystem dans la passe
+				/// Shadows du RenderGraph. Reutilise mUBOObject pour le model.
 				void RenderShadowPass(NkICommandBuffer *cmd, const NkMat4f &lightVP);
 
-				// Variante DISTANCE LINEAIRE (faces omni dont la lumiere a choisi ce
-				// mode, cf. NkLightDesc.pointShadowLinear) : le fragment ecrit
-				// dist(monde, lumiere)/portee au lieu de la profondeur projetee.
-				// posFar = {position lumiere, portee}. V1 : tous les casters passent
-				// par le pipeline lineaire de base (l'alpha-test perd son decoupage)
-				// et les INSTANCIES ne deposent pas encore dans ces faces — a
-				// decliner si le besoin apparait.
+				/// @brief Variante DISTANCE LINEAIRE (faces omni dont la lumiere a choisi ce
+				/// mode, cf. NkLightDesc.pointShadowLinear) : le fragment ecrit
+				/// dist(monde, lumiere)/portee au lieu de la profondeur projetee.
+				/// posFar = {position lumiere, portee}. V1 : tous les casters passent
+				/// par le pipeline lineaire de base (l'alpha-test perd son decoupage)
+				/// et les INSTANCIES ne deposent pas encore dans ces faces : a
+				/// decliner si le besoin apparait.
 				void RenderShadowPassLinear(NkICommandBuffer *cmd, const NkMat4f &lightVP, const NkVec4f &posFar);
 
-				// AABB monde englobant TOUS les casters d'ombre de la frame courante
-				// (mShadowCasters + mInstanced). Utilise par NkVirtualShadowMaps pour
-				// auto-fitter la cascade directionnelle a la scene (couverture complete
-				// + resolution optimale, sans clipping ni swimming). Fallback [-1,1]^3
-				// si aucun caster.
+				/// @brief AABB monde englobant TOUS les casters d'ombre de la frame courante
+				/// (mShadowCasters + mInstanced). Utilise par NkVirtualShadowMaps pour
+				/// auto-fitter la cascade directionnelle a la scene (couverture complete
+				/// + resolution optimale, sans clipping ni swimming). Fallback [-1,1]^3
+				/// si aucun caster.
 				NkAABB GetShadowCasterBounds() const;
 
-				// EMPREINTE des casters d'ombre de la frame (pose + identite de
-				// chacun). Change des qu'un objet bouge, apparait ou disparait :
-				// c'est le signal qui permet a NkVirtualShadowMaps d'invalider son
-				// cache. Sans lui, le cache ne surveillait que les LUMIERES et une
-				// ombre restait figee a l'ancienne place de son objet.
+				/// @brief EMPREINTE des casters d'ombre de la frame (pose + identite de
+				/// chacun). Change des qu'un objet bouge, apparait ou disparait :
+				/// c'est le signal qui permet a NkVirtualShadowMaps d'invalider son
+				/// cache. Sans lui, le cache ne surveillait que les LUMIERES et une
+				/// ombre restait figee a l'ancienne place de son objet.
 				uint64 GetShadowCasterStamp() const {
 					return mShadowStamp;
 				}
 
-				/// (21/12/2026) Combien de fois, depuis le depart, une passe s'est arretee faute de bloc d'objet (0
+				/// @brief (21/12/2026) Combien de fois, depuis le depart, une passe s'est arretee faute de bloc d'objet
+				///        (0
 				/// attendu : voir AvailableObjects). Chaque fois, un dessin au moins manque a l'image.
 				uint32 GetRefusedObjects() const {
 					return mRefusedObjects;
 				}
 
-				// Nombre d'objets que la passe d'ombre va reellement dessiner.
-				// Zero ici avec des slots alloues = l'atlas se remplit de vide.
-				// (08/10/2026) Les maillages a squelette qui projettent en font partie.
+				/// @brief Nombre d'objets que la passe d'ombre va reellement dessiner.
+				/// Zero ici avec des slots alloues = l'atlas se remplit de vide.
+				/// (08/10/2026) Les maillages a squelette qui projettent en font partie.
 				uint32 GetShadowCasterCount() const {
 					uint32 n = (uint32)mShadowCasters.Size();
 					for (const auto &dc : mSkinned) {
@@ -363,27 +368,27 @@ namespace nkentseu {
 				}
 
 				// ── Stats frustum culling (frame en cours de soumission) ────────
-				// Opaque : cull au Submit (les casters d'ombre sont collectes
-				// AVANT le cull). Instancie : cull par batch au Flush (la passe
-				// shadow itere mInstanced complet ; la passe miroir ne cull pas).
+				/// @brief Opaque : cull au Submit (les casters d'ombre sont collectes
+				/// AVANT le cull). Instancie : cull par batch au Flush (la passe
+				/// shadow itere mInstanced complet ; la passe miroir ne cull pas).
 				struct NkCullStats {
 						uint32 opaqueSubmitted = 0;
 						uint32 opaqueCulled = 0;
 						uint32 instancedBatches = 0;
 						uint32 instancedCulled = 0;
-						// SOUMISSIONS DONT L'ETENDUE N'A PAS ETE RENSEIGNEE.
-						// `NkAABB` naît INVERSEE (min=+1e30, max=-1e30) et `Submit`
-						// cull dessus : un appelant qui oublie `dc.aabb` voit donc
-						// sa geometrie ECARTEE EN SILENCE. Ce compteur existe pour
-						// repondre a « combien d'objets disparaissent aujourd'hui
-						// sans que personne ne le sache », avant de decider quoi
-						// que ce soit. MESURE SEULE : il ne change aucun rendu.
+						/// @brief SOUMISSIONS DONT L'ETENDUE N'A PAS ETE RENSEIGNEE.
+						/// `NkAABB` naît INVERSEE (min=+1e30, max=-1e30) et `Submit`
+						/// cull dessus : un appelant qui oublie `dc.aabb` voit donc
+						/// sa geometrie ECARTEE EN SILENCE. Ce compteur existe pour
+						/// repondre a « combien d'objets disparaissent aujourd'hui
+						/// sans que personne ne le sache », avant de decider quoi
+						/// que ce soit. MESURE SEULE : il ne change aucun rendu.
 						uint32 aabbNonRenseignee = 0;
 				};
 
-				// Une etendue est NON RENSEIGNEE si elle est restee inversee. Ce
-				// n'est pas la meme chose qu'une etendue VIDE mais coherente
-				// (min == max, un point) : celle-la a ete ecrite par quelqu'un.
+				/// @brief Une etendue est NON RENSEIGNEE si elle est restee inversee. Ce
+				/// n'est pas la meme chose qu'une etendue VIDE mais coherente
+				/// (min == max, un point) : celle-la a ete ecrite par quelqu'un.
 				static bool AABBNonRenseignee(const NkAABB &b) noexcept {
 					return b.min.x > b.max.x || b.min.y > b.max.y || b.min.z > b.max.z;
 				}
@@ -392,19 +397,19 @@ namespace nkentseu {
 					return mCullStats;
 				}
 
-				// Acces au scene context courant (pour NkShadowSystem qui a besoin
-				// de la light direction + camera frustum pour le fitting).
+				/// @brief Acces au scene context courant (pour NkShadowSystem qui a besoin
+				/// de la light direction + camera frustum pour le fitting).
 				const NkSceneContext &GetSceneContext() const noexcept {
 					return mCtx;
 				}
 
 				// ── TAA (Phase L, 2026-07-30) ─────────────────────────────────
-				// Jitter de projection SUB-PIXEL : a chaque frame la projection est
-				// decalee d'une fraction de pixel (suite de Halton 2,3 sur 8 phases).
-				// Seul, ce decalage est invisible (il reste dans le pixel) ; combine
-				// a l'accumulation temporelle du TAA il realise un vrai
-				// super-echantillonnage, la ou le FXAA ne fait que flouter un
-				// contraste. Sans TAA actif, laisser a false.
+				/// @brief Jitter de projection SUB-PIXEL : a chaque frame la projection est
+				/// decalee d'une fraction de pixel (suite de Halton 2,3 sur 8 phases).
+				/// Seul, ce decalage est invisible (il reste dans le pixel) ; combine
+				/// a l'accumulation temporelle du TAA il realise un vrai
+				/// super-echantillonnage, la ou le FXAA ne fait que flouter un
+				/// contraste. Sans TAA actif, laisser a false.
 				void SetTAAJitterEnabled(bool e) noexcept {
 					mTAAJitter = e;
 				}
@@ -413,11 +418,11 @@ namespace nkentseu {
 					return mTAAJitter;
 				}
 
-				// (08/12/2026) LA PHASE DE LA GIGUE, posee de l'exterieur : la sortie transparente de
-				// NKCraft (fond noir puis fond blanc, HostOutTick) rejoue la MEME suite de gigue a chaque passe, sinon
-				// les deux images echantillonnent autrement les frontieres internes et l'alpha reconstruit
-				// (a = 1 - (blanc - noir)) sort partiel a l'interieur. BeginScene incremente AVANT l'usage :
-				// SetTAAJitterIndex(0) => la premiere image rendue ensuite prend la phase 1.
+				/// @brief (08/12/2026) LA PHASE DE LA GIGUE, posee de l'exterieur : la sortie transparente de
+				/// NKCraft (fond noir puis fond blanc, HostOutTick) rejoue la MEME suite de gigue a chaque passe, sinon
+				/// les deux images echantillonnent autrement les frontieres internes et l'alpha reconstruit
+				/// (a = 1 - (blanc - noir)) sort partiel a l'interieur. BeginScene incremente AVANT l'usage :
+				/// SetTAAJitterIndex(0) => la premiere image rendue ensuite prend la phase 1.
 				void SetTAAJitterIndex(uint32 idx) noexcept {
 					mTAAJitterIdx = idx;
 				}
@@ -426,32 +431,32 @@ namespace nkentseu {
 					return mTAAJitterIdx;
 				}
 
-				// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NkTAAVersion.h, NK_AGRANDIR) : la scene
-				// est rendue a la taille CALCULEE (w x h), plus petite que celle d'OnResize ; la gigue s'exprime en
-				// pixels calcules et parcourt `phases` phases de Halton (2, 3) au lieu de 8 ; le viewport de la camera
-				// (UBO) suit la taille calculee. (0, 0, 8) = le chemin d'avant, a l'identique.
+				/// @brief (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NkTAAVersion.h, NK_AGRANDIR) : la scene
+				/// est rendue a la taille CALCULEE (w x h), plus petite que celle d'OnResize ; la gigue s'exprime en
+				/// pixels calcules et parcourt `phases` phases de Halton (2, 3) au lieu de 8 ; le viewport de la camera
+				/// (UBO) suit la taille calculee. (0, 0, 8) = le chemin d'avant, a l'identique.
 				void SetRenderSize(uint32 w, uint32 h, uint32 phases) noexcept {
 					mRenderW = w;
 					mRenderH = h;
 					mTAAPhases = phases > 0u ? phases : 8u;
 				}
 
-				// la gigue SEULE de l'image (translation en NDC : [3][0], [3][1] ; identite sans gigue)
+				/// @brief la gigue SEULE de l'image (translation en NDC : [3][0], [3][1] ; identite sans gigue)
 				const NkMat4f &GetRenderJitter() const noexcept {
 					return mRenderJitter;
 				}
 
-				// Matrices EXACTEMENT celles utilisees pour rendre la frame courante
-				// (jitter TAA ET correction clip-Z [0,1] par backend comprises). Le
-				// TAA doit reprojeter avec ces matrices-la : les recalculer depuis la
-				// camera dupliquerait ces deux corrections et derivereait
-				// silencieusement (la profondeur lue vient de CETTE projection).
+				/// @brief Matrices EXACTEMENT celles utilisees pour rendre la frame courante
+				/// (jitter TAA ET correction clip-Z [0,1] par backend comprises). Le
+				/// TAA doit reprojeter avec ces matrices-la : les recalculer depuis la
+				/// camera dupliquerait ces deux corrections et derivereait
+				/// silencieusement (la profondeur lue vient de CETTE projection).
 				const NkMat4f &GetRenderViewProj() const noexcept {
 					return mRenderViewProj;
 				}
 
-				// (20/11/2026) la PROJECTION reellement utilisee (clip-Z et jitter compris) : les reflets dans
-				// l'ecran en tirent la profondeur lineaire (w = proj[3][2] / (d + proj[2][2]))
+				/// @brief (20/11/2026) la PROJECTION reellement utilisee (clip-Z et jitter compris) : les reflets dans
+				/// l'ecran en tirent la profondeur lineaire (w = proj[3][2] / (d + proj[2][2]))
 				const NkMat4f &GetRenderProj() const noexcept {
 					return mRenderProj;
 				}
@@ -461,24 +466,24 @@ namespace nkentseu {
 				}
 
 				// ── Le meme couple SANS le jitter (17/09/2026) ───────────────────
-				// L'historique du TAA est ecrit par TAA_Store a la position PIXEL, pas
-				// sur la grille jittee : le lire demande donc des UV NON jittes.
-				// `pp_taa.frag.nksl` le dit en tete de fichier (« les deux matrices
-				// sont DE-JITTREES : le jitter ne doit pas entrer dans la
-				// correspondance geometrique, seulement dans l'echantillonnage »), et
-				// le C++ lui envoyait les matrices JITTEES. Ces accesseurs existent
-				// pour trancher par la MESURE plutot que par le raisonnement ; ils ne
-				// sont consommes que sous NK_TAA_DEJITTER=1, donc inertes par defaut.
-				// ⚠️ Ils ne conviennent PAS a la reconstruction de position monde du
-				// rendu differe, qui lit une profondeur produite par la projection
-				// JITTEE : celle-la doit continuer d'utiliser les accesseurs du dessus.
+				/// @brief L'historique du TAA est ecrit par TAA_Store a la position PIXEL, pas
+				/// sur la grille jittee : le lire demande donc des UV NON jittes.
+				/// `pp_taa.frag.nksl` le dit en tete de fichier (« les deux matrices
+				/// sont DE-JITTREES : le jitter ne doit pas entrer dans la
+				/// correspondance geometrique, seulement dans l'echantillonnage »), et
+				/// le C++ lui envoyait les matrices JITTEES. Ces accesseurs existent
+				/// pour trancher par la MESURE plutot que par le raisonnement ; ils ne
+				/// sont consommes que sous NK_TAA_DEJITTER=1, donc inertes par defaut.
+				/// ⚠️ Ils ne conviennent PAS a la reconstruction de position monde du
+				/// rendu differe, qui lit une profondeur produite par la projection
+				/// JITTEE : celle-la doit continuer d'utiliser les accesseurs du dessus.
 				const NkMat4f &GetRenderViewProjNoJitter() const noexcept {
 					return mRenderViewProjNoJitter;
 				}
 
-				// (28/11/2026) l'origine flottante (NkRenderer::ShiftHistory) : la vue x projection
-				// de l'image d'avant, que BeginScene archive pour les vecteurs de mouvement, passe dans le nouveau
-				// repere (VP x Translation(d)) ; appele entre deux images, avant BeginScene.
+				/// @brief (28/11/2026) l'origine flottante (NkRenderer::ShiftHistory) : la vue x projection
+				/// de l'image d'avant, que BeginScene archive pour les vecteurs de mouvement, passe dans le nouveau
+				/// repere (VP x Translation(d)) ; appele entre deux images, avant BeginScene.
 				void ShiftHistory(const math::NkVec3f &d) noexcept {
 					const NkMat4f t = NkMat4f::Translation(d);
 					mRenderViewProjNoJitter = mRenderViewProjNoJitter * t;
@@ -490,7 +495,7 @@ namespace nkentseu {
 					return mRenderInvViewProjNoJitter;
 				}
 
-				// Accesseurs pour NkVirtualShadowMaps (ring UBO multi-frame).
+				/// @brief Accesseurs pour NkVirtualShadowMaps (ring UBO multi-frame).
 				uint32 GetFrameSlot() const noexcept {
 					return mFrameSlot;
 				}
@@ -515,15 +520,15 @@ namespace nkentseu {
 				}
 
 				// ── WIREFRAME N-GON (sans diagonales de triangulation) ──────────────
-				// Le wireframe RASTERISEUR (SetWireframe) ne connait que des triangles : il
-				// dessine donc la DIAGONALE de chaque quad, ce que Blender ne montre pas.
-				// Ce mode-ci remplace le rendu des maillages opaques/instancies/skinnes par
-				// un BATCH PERSISTANT d'aretes N-GON fourni par l'application
-				// (SetNgonWireLines) : les aretes d'une primitive sont calculees UNE fois
-				// (quadify) puis re-emises pour chacune de ses instances, et le buffer GPU
-				// n'est reecrit que pour les objets dont la transform a change.
-				// LIMITE INTRINSEQUE (vraie aussi dans Blender) : un maillage purement
-				// TRIANGULE n'a aucune diagonale a cacher — toutes ses aretes sont reelles.
+				/// @brief Le wireframe RASTERISEUR (SetWireframe) ne connait que des triangles : il
+				/// dessine donc la DIAGONALE de chaque quad, ce que Blender ne montre pas.
+				/// Ce mode-ci remplace le rendu des maillages opaques/instancies/skinnes par
+				/// un BATCH PERSISTANT d'aretes N-GON fourni par l'application
+				/// (SetNgonWireLines) : les aretes d'une primitive sont calculees UNE fois
+				/// (quadify) puis re-emises pour chacune de ses instances, et le buffer GPU
+				/// n'est reecrit que pour les objets dont la transform a change.
+				/// LIMITE INTRINSEQUE (vraie aussi dans Blender) : un maillage purement
+				/// TRIANGULE n'a aucune diagonale a cacher : toutes ses aretes sont reelles.
 				void SetNgonWireframe(bool e) {
 					mNgonWire = e;
 				}
@@ -532,16 +537,16 @@ namespace nkentseu {
 					return mNgonWire;
 				}
 
-				// Batch complet (vertices = { x,y,z, r,g,b,a }, stride 28) — (re)cree le buffer.
+				/// @brief Batch complet (vertices = { x,y,z, r,g,b,a }, stride 28) : (re)cree le buffer.
 				void SetNgonWireLines(const float *verts, uint32 vertexCount);
-				// Mise a jour PARTIELLE d'une tranche (un objet qui a bouge) : aucune
-				// reconstruction du reste du batch.
+				/// @brief Mise a jour PARTIELLE d'une tranche (un objet qui a bouge) : aucune
+				/// reconstruction du reste du batch.
 				void UpdateNgonWireLines(const float *verts, uint32 firstVertex, uint32 vertexCount);
 				void ClearNgonWire();
 
-				// Mode de shading (indépendant du wireframe) : 0=RENDERED (PBR éclairé),
-				// 1=SOLID/UNLIT (plat, phare caméra, sans lumières de scène). Écrit dans
-				// le CameraUBO (uCam.viewMode) et consommé par pbr.frag.
+				/// @brief Mode de shading (indépendant du wireframe) : 0=RENDERED (PBR éclairé),
+				/// 1=SOLID/UNLIT (plat, phare caméra, sans lumières de scène). Écrit dans
+				/// le CameraUBO (uCam.viewMode) et consommé par pbr.frag.
 				void SetViewMode(int32 m) {
 					mViewMode = m;
 				}
@@ -555,7 +560,7 @@ namespace nkentseu {
 				// des normales et des reflexions, argiles, jade/resine/nacre/peau, metaux
 				// dont un anisotrope brosse, toon). NkMatcapLibrary::Name(id) donne le nom
 				// affichable, et GenerateBall() la vignette pour un selecteur d'interface.
-				static const int32 kMatcapCount = 34; // 30 Blender + 4 historiques (fin d'atlas)
+				static const int32 kMatcapCount = 34; ///< 30 Blender + 4 historiques (fin d'atlas)
 
 				void SetMatcap(int32 id) {
 					mMatcapId = ((id % kMatcapCount) + kMatcapCount) % kMatcapCount;
@@ -565,20 +570,20 @@ namespace nkentseu {
 					return mMatcapId;
 				}
 
-				// Remplace À CHAUD la boule matcap texture (preset Chrome/binding 28) par une
-				// texture chargée par l'utilisateur (.exr/.png décodé). tex invalide -> revient
-				// à la boule chrome générée. Rebinde tous les sets globaux immédiatement.
+				/// @brief Remplace À CHAUD la boule matcap texture (preset Chrome/binding 28) par une
+				/// texture chargée par l'utilisateur (.exr/.png décodé). tex invalide -> revient
+				/// à la boule chrome générée. Rebinde tous les sets globaux immédiatement.
 				void SetMatcapTexture(NkTextureHandle tex);
 
-				// Contrôle de la force du terme ambient IBL (0=aucun, 1=complet).
-				// Défaut 0.3 — réduit le blanchiment par le ciel procédural.
+				/// @brief Contrôle de la force du terme ambient IBL (0=aucun, 1=complet).
+				/// Défaut 0.3 : réduit le blanchiment par le ciel procédural.
 				void SetIBLStrength(float32 s) {
 					mIBLStrength = s;
 				}
 
-				// Couleur de l'ambiance (pendant du « World > Color » de Blender).
-				// L'intensite dit COMBIEN la scene recoit de son environnement,
-				// celle-ci dit DE QUELLE TEINTE. Blanc = neutre.
+				/// @brief Couleur de l'ambiance (pendant du « World > Color » de Blender).
+				/// L'intensite dit COMBIEN la scene recoit de son environnement,
+				/// celle-ci dit DE QUELLE TEINTE. Blanc = neutre.
 				void SetIBLColor(const NkVec3f &c) {
 					mIBLColor = c;
 				}
@@ -587,17 +592,17 @@ namespace nkentseu {
 					return mIBLColor;
 				}
 
-				// Ambiance issue de l'environnement (ciel / HDRI) plutot que d'une
-				// couleur unie. Faux = aplat parfait, comme le monde par defaut de
-				// Blender.
+				/// @brief Ambiance issue de l'environnement (ciel / HDRI) plutot que d'une
+				/// couleur unie. Faux = aplat parfait, comme le monde par defaut de
+				/// Blender.
 				void SetIBLUseEnv(bool on) {
 					mIBLUseEnv = on;
 				}
 
-				// A APPELER APRES avoir change d'environnement (ciel regenere,
-				// HDRI charge). Les cubemaps sont RECREEES a cette occasion, et les
-				// jeux de descripteurs pointent encore sur les anciennes : sans ce
-				// rafraichissement, le changement reste invisible.
+				/// @brief A APPELER APRES avoir change d'environnement (ciel regenere,
+				/// HDRI charge). Les cubemaps sont RECREEES a cette occasion, et les
+				/// jeux de descripteurs pointent encore sur les anciennes : sans ce
+				/// rafraichissement, le changement reste invisible.
 				void RefreshEnvironmentBindings() {
 					if (mRebindGlobals)
 						mRebindGlobals();
@@ -607,9 +612,9 @@ namespace nkentseu {
 					return mIBLUseEnv;
 				}
 
-				// Phase N v0.5 : active/desactive le rendu de la skybox HDR en
-				// background. Necessite un NkEnvironmentSystem charge (HDR ou
-				// procedural) pour avoir un cubemap a sampler.
+				/// @brief Phase N v0.5 : active/desactive le rendu de la skybox HDR en
+				/// background. Necessite un NkEnvironmentSystem charge (HDR ou
+				/// procedural) pour avoir un cubemap a sampler.
 				void SetSkyboxEnabled(bool e) {
 					mDrawSkybox = e;
 				}
@@ -618,17 +623,17 @@ namespace nkentseu {
 					return mDrawSkybox;
 				}
 
-				// LUMINOSITE DU CIEL AFFICHE — grandeur PROPRE, distincte de
-				// l'intensite d'ambiance (SetIBLStrength).
-				//
-				// Le shader Skybox multipliait son echantillon par iblStrength.
-				// Or celle-ci vaut 0.05 par defaut, valeur choisie pour que
-				// l'ambiance ne delave pas les objets : le ciel etait donc dessine
-				// a 5 % de sa luminosite, donc quasi noir. Il paraissait absent
-				// alors qu'il etait correctement genere et rendu (constate par
-				// Rihen). « Combien l'environnement ECLAIRE » et « a quel point le
-				// ciel SE VOIT » sont deux grandeurs differentes ; les faire porter
-				// par le meme nombre rendait l'une des deux inutilisable.
+				/// @brief LUMINOSITE DU CIEL AFFICHE : grandeur PROPRE, distincte de
+				/// l'intensite d'ambiance (SetIBLStrength).
+				///
+				/// Le shader Skybox multipliait son echantillon par iblStrength.
+				/// Or celle-ci vaut 0.05 par defaut, valeur choisie pour que
+				/// l'ambiance ne delave pas les objets : le ciel etait donc dessine
+				/// a 5 % de sa luminosite, donc quasi noir. Il paraissait absent
+				/// alors qu'il etait correctement genere et rendu (constate par
+				/// Rihen). « Combien l'environnement ECLAIRE » et « a quel point le
+				/// ciel SE VOIT » sont deux grandeurs differentes ; les faire porter
+				/// par le meme nombre rendait l'une des deux inutilisable.
 				void SetSkyIntensity(float32 s) {
 					mSkyIntensity = s;
 				}
@@ -638,17 +643,17 @@ namespace nkentseu {
 				}
 
 				// ── LE CIEL VISIBLE, EVALUE EN TEMPS REEL ──────────────────
-				// Ces parametres descendent au shader Skybox a CHAQUE image, dans
-				// leur propre bloc (binding 29). Les changer est donc IMMEDIAT :
-				// aucune convolution, aucune regeneration.
-				//
-				// C'est ce qui rend le ciel ANIMABLE — nuages qui defilent, cycle
-				// jour/nuit, lunes qui se levent. La cuisson en cubemaps reste,
-				// mais elle ne sert plus qu'a l'ECLAIRAGE (irradiance et reflets),
-				// qui est le seul calcul qui la justifie.
-				//
-				// Le meme NkSkyParams sert aux deux chemins : c'est voulu. Deux
-				// descriptions separees d'un meme ciel finiraient par diverger.
+				/// @brief Ces parametres descendent au shader Skybox a CHAQUE image, dans
+				/// leur propre bloc (binding 29). Les changer est donc IMMEDIAT :
+				/// aucune convolution, aucune regeneration.
+				///
+				/// C'est ce qui rend le ciel ANIMABLE : nuages qui defilent, cycle
+				/// jour/nuit, lunes qui se levent. La cuisson en cubemaps reste,
+				/// mais elle ne sert plus qu'a l'ECLAIRAGE (irradiance et reflets),
+				/// qui est le seul calcul qui la justifie.
+				///
+				/// Le meme NkSkyParams sert aux deux chemins : c'est voulu. Deux
+				/// descriptions separees d'un meme ciel finiraient par diverger.
 				void SetSkyParams(const NkSkyParams &p) {
 					mSkyParams = p;
 				}
@@ -657,13 +662,13 @@ namespace nkentseu {
 					return mSkyParams;
 				}
 
-				// LE CIEL VISIBLE VIENT-IL D'UNE IMAGE plutot que d'un modele ?
-				// Vrai pour un HDRI : l'image vient d'un fichier, elle ne peut pas
-				// etre calculee, le shader lit alors la cubemap telle quelle.
-				//
-				// C'est un choix de RENDU, pas une propriete du ciel : il n'a donc
-				// rien a faire dans NkSkyParams, qui decrit un ciel PROCEDURAL et
-				// sert aussi a la cuisson CPU.
+				/// @brief LE CIEL VISIBLE VIENT-IL D'UNE IMAGE plutot que d'un modele ?
+				/// Vrai pour un HDRI : l'image vient d'un fichier, elle ne peut pas
+				/// etre calculee, le shader lit alors la cubemap telle quelle.
+				///
+				/// C'est un choix de RENDU, pas une propriete du ciel : il n'a donc
+				/// rien a faire dans NkSkyParams, qui decrit un ciel PROCEDURAL et
+				/// sert aussi a la cuisson CPU.
 				void SetSkyFromCubemap(bool on) {
 					mSkyFromCubemap = on;
 				}
@@ -672,10 +677,10 @@ namespace nkentseu {
 					return mSkyFromCubemap;
 				}
 
-				// Grille infinie style Blender (plan y=0). Activer + configurer :
-				//   grid.cellColor.w  = opacité de l'intérieur (0 = voir à travers, 1 = opaque)
-				//   grid.lineColor.w  = alpha des lignes (restent visibles indépendamment)
-				//   axes X rouge / Z bleu ; cellSize / majorEvery / fadeEnd réglables.
+				/// @brief Grille infinie style Blender (plan y=0). Activer + configurer :
+				///   grid.cellColor.w  = opacité de l'intérieur (0 = voir à travers, 1 = opaque)
+				///   grid.lineColor.w  = alpha des lignes (restent visibles indépendamment)
+				///   axes X rouge / Z bleu ; cellSize / majorEvery / fadeEnd réglables.
 				void SetInfiniteGridEnabled(bool e) {
 					mDrawGrid = e;
 				}
@@ -700,37 +705,38 @@ namespace nkentseu {
 				// Le `cookieIdx` dans NkLightDesc reference ce slot. Surtout
 				// utile pour les SPOT lights qui projettent un motif
 				// (faisceau de fenetre, lampe-torche pattern, gobo etc).
-				static constexpr uint32 kMaxCookies3D = 8;	   // sampler2D, spot+directional
-				static constexpr uint32 kMaxCookiesCube3D = 4; // samplerCube, point lights
+				static constexpr uint32 kMaxCookies3D = 8;	   ///< sampler2D, spot+directional
+				static constexpr uint32 kMaxCookiesCube3D = 4; ///< samplerCube, point lights
 
-				// Phase F.B.1 : taille du pool d'ObjectUBO par frame. Chaque drawcall
-				// (shadow + opaque + skinned) consume un slot. Si le total des draws
-				// d'une frame > kMaxObjectsPerFrame, on overflow et on log un warning.
-				// NkVSM v0 (2026-05-23) : avec multi-light shadows, le total scale
-				// = (4 cascades + 6*Npoint_casters + Nspot_casters) * objets +
-				// geometry pass. Pour Demo3D : 17 slots * 20 objets + 20 = 360.
-				// 1024 = marge 3x sans exploser le descriptor pool Vulkan (qui
-				// alloue maxSets=8192 et UNIFORM_BUFFER=4096 dans NkVulkanDevice).
-				// V1 future : dynamic offsets UBO (1 buffer + per-draw offset) pour
-				// scale a 10k+ draws sans alloc de descriptor sets supplementaires.
-				// Capacité INITIALE du pool object-UBO. La capacité courante
-				// (mObjectPoolCap) CROÎT dynamiquement (GrowObjectPool) quand une frame
-				// dépasse la capacité — cf. ResetFrame. Le plafond dur borne la conso
-				// mémoire ET reste sous le descriptor pool VK (bumpé en conséquence).
+				/// @brief Phase F.B.1 : taille du pool d'ObjectUBO par frame. Chaque drawcall
+				/// (shadow + opaque + skinned) consume un slot. Si le total des draws
+				/// d'une frame > kMaxObjectsPerFrame, on overflow et on log un warning.
+				/// NkVSM v0 (2026-05-23) : avec multi-light shadows, le total scale
+				/// = (4 cascades + 6*Npoint_casters + Nspot_casters) * objets +
+				/// geometry pass. Pour Demo3D : 17 slots * 20 objets + 20 = 360.
+				/// 1024 = marge 3x sans exploser le descriptor pool Vulkan (qui
+				/// alloue maxSets=8192 et UNIFORM_BUFFER=4096 dans NkVulkanDevice).
+				/// V1 future : dynamic offsets UBO (1 buffer + per-draw offset) pour
+				/// scale a 10k+ draws sans alloc de descriptor sets supplementaires.
+				/// Capacité INITIALE du pool object-UBO. La capacité courante
+				/// (mObjectPoolCap) CROÎT dynamiquement (GrowObjectPool) quand une frame
+				/// dépasse la capacité : cf. ResetFrame. Le plafond dur borne la conso
+				/// mémoire ET reste sous le descriptor pool VK (bumpé en conséquence).
 				static constexpr uint32 kObjectPoolInitial = 1024;
-				// Plafond = 4096 : à 2 frames, 2 UBO/set → 16384 descripteurs UBO,
-				// exactement ce que le pool descriptor VK bumpé (20480) autorise.
-				// (21/12/2026) 16384, avant 4096 (dont 3 775 seulement sous Vulkan : son pool de descripteurs ne
-				// donnait que 12 288 jeux ; il en ouvre maintenant un autre, NkVulkanDevice::OuvrirDescPool). Une image
-				// compte un dessin par objet visible, plus un par porteur d'ombre. Le pool ne grandit que si une image
-				// l'a rempli.
+				/// @brief Plafond = 4096 : à 2 frames, 2 UBO/set → 16384 descripteurs UBO,
+				/// exactement ce que le pool descriptor VK bumpé (20480) autorise.
+				/// (21/12/2026) 16384, avant 4096 (dont 3 775 seulement sous Vulkan : son pool de descripteurs ne
+				/// donnait que 12 288 jeux ; il en ouvre maintenant un autre, NkVulkanDevice::OuvrirDescPool). Une
+				/// image
+				/// compte un dessin par objet visible, plus un par porteur d'ombre. Le pool ne grandit que si une image
+				/// l'a rempli.
 				static constexpr uint32 kObjectPoolHardMax = 16384;
 				// (16/10/2026) 224 avant : perime (ObjectUBO fait 240 octets depuis
 				// wetParams), et le bloc du nuanceur Skin en fait 304 (couches de la
 				// peau, zones de l'atlas). Les DEUX allocations du pool la prennent ;
 				// des static_assert dans NkRender3D.cpp verifient que chaque bloc y tient.
 				static constexpr uint32 kObjectUBOBytes = 304;
-				uint32 mObjectPoolCap = kObjectPoolInitial; // capacité courante (dynamique)
+				uint32 mObjectPoolCap = kObjectPoolInitial; ///< capacité courante (dynamique)
 				bool mObjectPoolBloque =
 					false; // (20/11/2026) un refus d'allocation a plafonne le pool (GrowObjectPool)
 				// les blocs d'objet des projeteurs d'ombre, ecrits UNE fois par image et partages par les
@@ -739,42 +745,42 @@ namespace nkentseu {
 				static constexpr uint32 kShadowNoSlots = 0xFFFFFFFFu;
 				uint32 mShadowSlots[2] = {kShadowNoSlots, kShadowNoSlots};
 
-				// Nombre max de bones par skeleton (taille de l'UBO bones[N],
-				// std140). DOIT matcher mat4 bones[64] dans skin.vert.vk.glsl.
-				// Squelettes plus grands : clamp cote FlushSkinned (les indices
-				// > 63 sont clampes a 63 dans le shader). 64 mat4 = 4096 octets,
-				// sous la limite UBO 16 Ko garantie partout (VK/GL/DX).
+				/// @brief Nombre max de bones par skeleton (taille de l'UBO bones[N],
+				/// std140). DOIT matcher mat4 bones[64] dans skin.vert.vk.glsl.
+				/// Squelettes plus grands : clamp cote FlushSkinned (les indices
+				/// > 63 sont clampes a 63 dans le shader). 64 mat4 = 4096 octets,
+				/// sous la limite UBO 16 Ko garantie partout (VK/GL/DX).
 				static constexpr uint32 kMaxBonesUBO = 64;
-				static constexpr uint32 kMaxInstancesUBO = 128; // instances/draw (cf instanced.nksl)
+				static constexpr uint32 kMaxInstancesUBO = 128; ///< instances/draw (cf instanced.nksl)
 				void SetLightCookie3D(uint32 slot, NkTextureHandle tex);
 
-				// E.6b : bind une cubemap comme cookie pour point lights
-				// (slot [0..3]). Utiliser cookieIdx dans NkLightDesc pour
-				// referencer ce slot. Sample base sur la direction light→frag.
+				/// @brief E.6b : bind une cubemap comme cookie pour point lights
+				/// (slot [0..3]). Utiliser cookieIdx dans NkLightDesc pour
+				/// referencer ce slot. Sample base sur la direction light→frag.
 				void SetLightCookieCube3D(uint32 slot, NkTextureHandle cubeTex);
 
-				// ── DEBUG : dessin direct dans swapchain (bypass Geometry pass) ──
-				// Cree un pipeline minimal (shader trivial, pas d'UBO, pas de set,
-				// depthTest=off) compatible avec swapchain RP fallback et dessine
-				// un triangle NDC. Permet d'isoler si le bug est dans le Geometry
-				// pass / HDR transient FB ou plus profond.
+				/// @brief ── DEBUG : dessin direct dans swapchain (bypass Geometry pass) ──
+				/// Cree un pipeline minimal (shader trivial, pas d'UBO, pas de set,
+				/// depthTest=off) compatible avec swapchain RP fallback et dessine
+				/// un triangle NDC. Permet d'isoler si le bug est dans le Geometry
+				/// pass / HDR transient FB ou plus profond.
 				void DebugDrawDirectSwapchain(NkICommandBuffer *cmd);
 
 				// ── Debug gizmos ─────────────────────────────────────────────────────
-				// overlay=true : ligne dessinée SANS depth-test (toujours au-dessus de la
-				// scène, façon gizmo Blender). Défaut false = depth-test normal (occlusion).
+				/// @brief overlay=true : ligne dessinée SANS depth-test (toujours au-dessus de la
+				/// scène, façon gizmo Blender). Défaut false = depth-test normal (occlusion).
 				void DrawDebugLine(NkVec3f a, NkVec3f b, NkVec4f color, float32 life = 0.f, bool overlay = false);
-				// Triangle debug PLEIN (alpha-blend). Utile pour surligner des faces
-				// sélectionnées (éditeur), des zones, etc. overlay=true -> sans depth-test.
+				/// @brief Triangle debug PLEIN (alpha-blend). Utile pour surligner des faces
+				/// sélectionnées (éditeur), des zones, etc. overlay=true -> sans depth-test.
 				void DrawDebugTriangle(NkVec3f a, NkVec3f b, NkVec3f c, NkVec4f color, float32 life = 0.f,
 									   bool overlay = false);
 
 				// ── Edit overlay PERSISTANT (cage/faces/points d'un Edit Mode) ───────
-				// Buffers GPU gardés d'une frame à l'autre : on N'UPLOADE QUE quand la
-				// donnée change (entrée/sélection/drag). Rendu chaque frame par le GPU
-				// sans reconstruction CPU -> reste fluide même sur mesh dense. Les
-				// vertices sont { pos.x,pos.y,pos.z, r,g,b,a } (7 float, stride 28).
-				// depthTest=false -> mode X-ray (dessiné au-dessus de tout).
+				/// @brief Buffers GPU gardés d'une frame à l'autre : on N'UPLOADE QUE quand la
+				/// donnée change (entrée/sélection/drag). Rendu chaque frame par le GPU
+				/// sans reconstruction CPU -> reste fluide même sur mesh dense. Les
+				/// vertices sont { pos.x,pos.y,pos.z, r,g,b,a } (7 float, stride 28).
+				/// depthTest=false -> mode X-ray (dessiné au-dessus de tout).
 				void SetEditOverlayLines(const float *verts, uint32 vertexCount);
 				void SetEditOverlayTris(const float *verts, uint32 vertexCount);
 				void SetEditOverlayPoints(const float *verts, uint32 vertexCount);
@@ -799,7 +805,7 @@ namespace nkentseu {
 				// Les deux passes sont ajoutées au RenderGraph (SelectionMask + SelectionOutline)
 				// quand l'option est active ; un changement d'état déclenche un rebuild du graph
 				// (cf. ConsumeSelOutlineGraphDirty, consommé par NkRendererImpl::BeginFrame).
-				// color : teinte de BASE du liseré. Le shader en dérive deux nuances —
+				// color : teinte de BASE du liseré. Le shader en dérive deux nuances
 				// l'objet ACTIF (dernier sélectionné) ressort plus clair, les autres plus
 				// sombres, comme dans Blender. La dérivation se fait côté shader et non
 				// par un second push-constant : au-delà de deux vec4, les push-constants
@@ -819,37 +825,37 @@ namespace nkentseu {
 					return mSelOutlineThickness;
 				}
 
-				// Soumet un mesh à la file de sélection de la frame (rendu SEUL dans le
-				// masque de silhouette). À rappeler chaque frame : la file est vidée par
-				// BeginScene comme les autres files de soumission.
-				// isActive : true pour l'objet ACTIF (dernier sélectionné) -> liseré de
-				// couleur distincte. Un seul actif à la fois, comme dans Blender.
+				/// @brief Soumet un mesh à la file de sélection de la frame (rendu SEUL dans le
+				/// masque de silhouette). À rappeler chaque frame : la file est vidée par
+				/// BeginScene comme les autres files de soumission.
+				/// isActive : true pour l'objet ACTIF (dernier sélectionné) -> liseré de
+				/// couleur distincte. Un seul actif à la fois, comme dans Blender.
 				void SubmitSelection(const NkDrawCall3D &dc, bool isActive = false);
 
 				bool HasSelection() const {
 					return !mSelection.Empty();
 				}
 
-				// true si l'état enable a changé depuis le dernier appel (consommé par
-				// NkRendererImpl::BeginFrame pour rebuild le RenderGraph au bon moment).
+				/// @brief true si l'état enable a changé depuis le dernier appel (consommé par
+				/// NkRendererImpl::BeginFrame pour rebuild le RenderGraph au bon moment).
 				bool ConsumeSelOutlineGraphDirty() {
 					bool d = mSelOutlineGraphDirty;
 					mSelOutlineGraphDirty = false;
 					return d;
 				}
 
-				// Appelées par le RenderGraph (NkRendererImpl) :
-				//  - RenderSelectionMask : rend la file de sélection (blanc) dans la cible masque.
-				//  - CompositeSelectionOutline : liseré plein écran sur la cible finale (maskTex lu).
+				/// @brief Appelées par le RenderGraph (NkRendererImpl) :
+				///  - RenderSelectionMask : rend la file de sélection (blanc) dans la cible masque.
+				///  - CompositeSelectionOutline : liseré plein écran sur la cible finale (maskTex lu).
 				void RenderSelectionMask(NkICommandBuffer *cmd);
 				void CompositeSelectionOutline(NkICommandBuffer *cmd, NkTextureHandle maskTex);
 
-				// ── RENDU DESSINE : l'ENCRE D'ECRAN (07/12/2026) ──
-				// Deux passes du graphe (DessinMasque puis DessinEncre), ajoutees
-				// SEULEMENT des qu'un objet opaque soumis porte un materiau Toon a
-				// encre (SetInk) : une scene sans encre garde son graphe et son
-				// image au bit. L'activation est collante (aucun va-et-vient de
-				// reconstruction) et se consomme comme celle du lisere de selection.
+				/// @brief ── RENDU DESSINE : l'ENCRE D'ECRAN (07/12/2026) ──
+				/// Deux passes du graphe (DessinMasque puis DessinEncre), ajoutees
+				/// SEULEMENT des qu'un objet opaque soumis porte un materiau Toon a
+				/// encre (SetInk) : une scene sans encre garde son graphe et son
+				/// image au bit. L'activation est collante (aucun va-et-vient de
+				/// reconstruction) et se consomme comme celle du lisere de selection.
 				bool IsDrawingActive() const {
 					return mDrawingActive;
 				}
@@ -860,9 +866,9 @@ namespace nkentseu {
 					return d;
 				}
 
-				// Masque : les objets a encre, sur la profondeur principale (lecture).
+				/// @brief Masque : les objets a encre, sur la profondeur principale (lecture).
 				void RenderDrawingMask(NkICommandBuffer *cmd);
-				// Trait : plein ecran sur la couleur de scene, d'apres le masque.
+				/// @brief Trait : plein ecran sur la couleur de scene, d'apres le masque.
 				void CompositeInkDraw(NkICommandBuffer *cmd, NkTextureHandle maskTex, uint32 w, uint32 h);
 
 			private:
@@ -1058,7 +1064,7 @@ namespace nkentseu {
 				// (Vulkan multi-frame) -> course -> clignotement. Indexe par
 				// mFrameSlot comme mUBOCameraRing/mUBOObjectPool.
 				// Migration UBO (ex-SSBO) : un UBO est portable et solide sur les
-				// 4 backends (GL/VK/DX11/DX12) — le SSBO StructuredBuffer/SRV ne
+				// 4 backends (GL/VK/DX11/DX12) : le SSBO StructuredBuffer/SRV ne
 				// remontait pas au shader sur DX11/DX12 (skin invisible) et
 				// creait une course sur Vulkan. 64 bones max (=4096 octets).
 				NkVector<NkBufferHandle> mUBOBonesRing; // [frame]
@@ -1254,7 +1260,7 @@ namespace nkentseu {
 				// Redessine les objets toon avec les faces AVANT ecartees et les
 				// sommets pousses le long de leur normale : seule la bordure
 				// depasse, et elle forme un trait d'epaisseur constante autour de
-				// la silhouette — cube comme sphere. Un contour EPAIS ne peut pas
+				// la silhouette : cube comme sphere. Un contour EPAIS ne peut pas
 				// se decider dans un fragment (trois formules essayees le 12 aout,
 				// cf. toon.frag.nksl) : il faut de la geometrie.
 				bool EnsureToonOutlinePipeline(NkRenderPassHandle currentRP);
@@ -1402,7 +1408,7 @@ namespace nkentseu {
 				float32 mSelOutlineThickness = 2.5f;
 				NkVector<NkDrawCall3D> mSelection; // file de la frame (vidée par BeginScene)
 				// Parallele a mSelection : 1 = objet ACTIF. Tableau separe plutot qu'un champ
-				// dans NkDrawCall3D — « etre actif » est une propriete de la SELECTION, pas du
+				// dans NkDrawCall3D : « etre actif » est une propriete de la SELECTION, pas du
 				// drawcall, et NkDrawCall3D est partage par tous les chemins de rendu.
 				NkVector<uint8> mSelectionActive;
 				// Passe MASQUE : rend les objets sélectionnés en blanc (silhouette).

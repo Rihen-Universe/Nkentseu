@@ -45,16 +45,17 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkIndicesData {
+				/// @brief Type de signal (inactif, non voisé, voisé) et type de décalage de quantification.
 				int32 signalType = 0, quantOffsetType = 0;
-				int8 GainsIndices[4] = {0, 0, 0, 0};
-				int8 NLSFIndices[17] = {0};
-				int32 NLSFInterpCoef_Q2 = 4;
-				int16 lagIndex = 0;
-				int8 contourIndex = 0;
-				int8 PERIndex = 0;
-				int8 LTPIndex[4] = {0, 0, 0, 0};
-				int8 LTP_scaleIndex = 0;
-				int32 Seed = 0;
+				int8 GainsIndices[4] = {0, 0, 0, 0}; ///< Indices des gains des sous-trames.
+				int8 NLSFIndices[17] = {0}; ///< Indices des NLSF (étage 1 puis résidus).
+				int32 NLSFInterpCoef_Q2 = 4; ///< Coefficient d'interpolation des NLSF (Q2).
+				int16 lagIndex = 0; ///< Indice du retard de ton.
+				int8 contourIndex = 0; ///< Indice du contour de retard.
+				int8 PERIndex = 0; ///< Indice de périodicité (choix du livre LTP).
+				int8 LTPIndex[4] = {0, 0, 0, 0}; ///< Indices des filtres LTP des sous-trames.
+				int8 LTP_scaleIndex = 0; ///< Indice du facteur d'échelle LTP.
+				int32 Seed = 0; ///< Graine du générateur de bruit.
 		};
 
 		// État inter-trames pour le codage delta du lag (decode_indices.c).
@@ -64,21 +65,22 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkIndicesState {
-				int32 ec_prevSignalType = 0;
-				int32 ec_prevLagIndex = 0;
+				int32 ec_prevSignalType = 0; ///< Type de signal de la trame précédente.
+				int32 ec_prevLagIndex = 0; ///< Indice de retard de la trame précédente.
 		};
 
-		// Config de trame (tables sélectionnées selon Fs/nb_subfr — decoder_set_fs.c).
+		// Config de trame (tables sélectionnées selon Fs/nb_subfr : decoder_set_fs.c).
 		/**
 		 * @struct NkSilkFrameConfig
 		 * @brief La configuration de trame : les tables choisies selon la fréquence et le nombre de sous-trames.
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkFrameConfig {
+				/// @brief Fréquence en kHz, nombre de sous-trames et ordre de prédiction linéaire.
 				int32 Fs_kHz = 16, nb_subfr = 4, LPC_order = 16;
-				const NkSilkNlsfCB *nlsfCB = nullptr;
-				const uint8 *pitch_contour_iCDF = nullptr;
-				const uint8 *pitch_lag_low_bits_iCDF = nullptr;
+				const NkSilkNlsfCB *nlsfCB = nullptr; ///< Le dictionnaire des NLSF selon la bande.
+				const uint8 *pitch_contour_iCDF = nullptr; ///< Table des contours de retard.
+				const uint8 *pitch_lag_low_bits_iCDF = nullptr; ///< Table des bits de poids faible du retard.
 				/**
 				 * @fn Set
 				 * @brief Choisit l'ordre LPC, le dictionnaire NLSF et les tables de pitch (decoder_set_fs.c).
@@ -94,13 +96,14 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkIndices {
-				static constexpr int32 kCodeIndependently = 0;
-				// Side stéréo après une période mid-only : gains absolus mais LTP_scaleIndex
-				// forcé à 0 (l'état LTP est bien défini). Les comparaisons `== kCode...`
-				// existantes donnent naturellement ce comportement (ni indép, ni cond).
+				static constexpr int32 kCodeIndependently = 0; ///< Valeur de condCoding d'une trame codée seule.
+				/// @brief Side stéréo après une période mid-only : gains absolus mais LTP_scaleIndex
+				/// forcé à 0 (l'état LTP est bien défini). Les comparaisons `== kCode...`
+				/// existantes donnent naturellement ce comportement (ni indép, ni cond).
 				static constexpr int32 kCodeIndependentlyNoLtpScaling = 1;
+				/// @brief Valeur de condCoding d'une trame codée par rapport à la précédente.
 				static constexpr int32 kCodeConditionally = 2;
-				static constexpr int32 kTypeVoiced = 2;
+				static constexpr int32 kTypeVoiced = 2; ///< Type de signal voisé.
 
 				/**
 				 * @fn DecodeIndices

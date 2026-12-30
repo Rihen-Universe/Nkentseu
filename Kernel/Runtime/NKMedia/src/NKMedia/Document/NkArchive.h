@@ -80,12 +80,12 @@ namespace nkentseu {
 		 *       une archive qui n'a pas pu être ouverte ; les dossiers ne sont pas comptés dans les écartés.
 		 */
 		struct NkDiagArchive {
-				int64 unreadableCatalog = 0; // l'archive elle-meme n'a pas pu etre ouverte
-				int64 folders = 0;
-				int64 badExtension = 0;
-				int64 tooLarge = 0;
-				int64 decompressionFailed = 0;
-				int64 notText = 0;
+				int64 unreadableCatalog = 0; ///< l'archive elle-meme n'a pas pu etre ouverte
+				int64 folders = 0; ///< Entrées qui sont des dossiers.
+				int64 badExtension = 0; ///< Fichiers écartés pour leur extension.
+				int64 tooLarge = 0; ///< Fichiers écartés pour leur taille.
+				int64 decompressionFailed = 0; ///< Échecs de décompression.
+				int64 notText = 0; ///< Fichiers écartés parce que non textuels.
 		};
 
 		/**

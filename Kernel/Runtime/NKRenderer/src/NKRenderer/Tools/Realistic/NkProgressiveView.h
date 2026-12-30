@@ -34,34 +34,40 @@ namespace nkentseu {
 
 	namespace renderer {
 
-		/// La taille de travail la plus large (la vue est étirée à l'affichage).
+		/// @brief La taille de travail la plus large (la vue est étirée à l'affichage).
 		constexpr int32 kNkRrViewMaxWidth = 960;
-		/// Les échantillons par pixel avant le débruiteur.
+		/// @brief Les échantillons par pixel avant le débruiteur.
 		constexpr int32 kNkRrViewTarget = 256;
 
-		/// L'état de la vue progressive : les sommes du traceur (4 sections de L x H vec4, celles de NkTcSommesGPU),
+		/// @brief L'état de la vue progressive : les sommes du traceur (4 sections de L x H vec4, celles de
+		///        NkTcSommesGPU),
 		/// ajoutées d'un lot à l'autre, et l'image finie (RGBA 8 bits).
 		struct NkRrProgressiveView {
 				float32 sig[7] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}; ///< la signature de la caméra du départ
-				int32 L = 0, H = 0;
-				NkVector<float32> sommes;
-				NkVector<float32> lot;
-				NkVector<uint8> rgba;
+				int32 L = 0, H = 0; ///< Largeur et hauteur de travail.
+				NkVector<float32> sommes; ///< Sommes accumulées du traceur.
+				NkVector<float32> lot; ///< Tampon du lot courant.
+				NkVector<uint8> rgba; ///< Image finie, en RVBA 8 bits.
+				/// @brief Échantillons par pixel atteints, graine, taille d'un lot et nombre de départs.
 				int32 spp = 0, seed = 1, parLot = 1, departs = 0;
+				/// @brief Vrai quand le calcul est fini, quand une image existe, et quand elle a été écrite en 8 bits.
 				bool finished = false, image = false, written8 = false;
-				NkElapsedTime t0, tImage;
+				NkElapsedTime t0, tImage; ///< Chronomètres du départ et de la dernière image.
 				float64 msLot = 0.0; ///< la durée du dernier lot (journal)
 		};
 
-		/// La taille de travail d'une vue de vw x vh pixels : au plus kNkRrViewMaxWidth de large, les proportions
+		/// @brief La taille de travail d'une vue de vw x vh pixels : au plus kNkRrViewMaxWidth de large, les
+		///        proportions
 		/// gardées.
 		void NkRrViewWorkSize(uint32 vw, uint32 vh, int32 &L, int32 &H);
 
-		/// La caméra (signature `sig`, 7 nombres) ou la taille ont changé : les sommes repartent de zéro (un nouveau
+		/// @brief La caméra (signature `sig`, 7 nombres) ou la taille ont changé : les sommes repartent de zéro (un
+		///        nouveau
 		/// départ). Rend vrai si un départ a eu lieu.
 		bool NkRrViewRestartIfMoved(NkRrProgressiveView &v, int32 L, int32 H, const float32 sig[7]);
 
-		/// UN LOT : `r` porte les réglages de l'application (exposition, argile, lucioles, préparation gardée) ; le
+		/// @brief UN LOT : `r` porte les réglages de l'application (exposition, argile, lucioles, préparation gardée) ;
+		///        le
 		/// nombre d'échantillons du lot et sa graine sont posés ici. Le lot est ajouté aux sommes, puis l'image est
 		/// finie si c'est l'heure (au plus 4 fois par seconde passé les 16 premiers échantillons ; débruitée à la
 		/// cible). `pngPrefix` : le préfixe du banc (nul : aucune image écrite). Rend l'image RGBA (v.L x v.H), ou nul
@@ -69,10 +75,10 @@ namespace nkentseu {
 		const uint8 *NkRrViewAdvance(NkRrProgressiveView &v, NkIDevice *dev, const NkTcCamera &cam, NkTcSettings r,
 									 const char *pngPrefix, bool mutation);
 
-		/// Le mode est quitté : les sommes et l'image tombent. Rend vrai s'il y avait une image.
+		/// @brief Le mode est quitté : les sommes et l'image tombent. Rend vrai s'il y avait une image.
 		bool NkRrViewForget(NkRrProgressiveView &v);
 
-		/// L'image du banc : <prefixe>_<départ>_<suffixe>.png (rien si le préfixe est nul ou vide, ou l'image
+		/// @brief L'image du banc : <prefixe>_<départ>_<suffixe>.png (rien si le préfixe est nul ou vide, ou l'image
 		/// incomplète).
 		void NkRrViewWritePng(const NkRrProgressiveView &v, const char *prefix, const char *suffixe);
 

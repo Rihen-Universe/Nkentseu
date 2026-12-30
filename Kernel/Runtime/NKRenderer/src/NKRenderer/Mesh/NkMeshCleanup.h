@@ -41,7 +41,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// moyenne / standardDeviation / seuil : ceux de la DERNIERE passe effectuee.
+		/// @brief moyenne / standardDeviation / seuil : ceux de la DERNIERE passe effectuee.
 		struct NkIsolatedReport {
 				uint32 points = 0;				 ///< points traites
 				uint32 aberrants = 0;			 ///< points marques
@@ -52,46 +52,59 @@ namespace nkentseu {
 				uint32 mesh = 0;			 ///< 1 : la selection designait un maillage (ilots), 0 : un nuage (SOR)
 		};
 
-		// `aberrant` recoit n octets (1 = aberrant). Rend le nombre de points marques.
-		// `distMoy`, si fourni, recoit la distance moyenne aux k voisins de chaque
-		// point (pour un juge exterieur).
+		/// @brief `aberrant` recoit n octets (1 = aberrant). Rend le nombre de points marques.
+		/// `distMoy`, si fourni, recoit la distance moyenne aux k voisins de chaque
+		/// point (pour un juge exterieur).
 		uint32 NkPointsIsoles(const NkVec3f *p, uint32 n, const NkIsolatedParams &prm, uint8 *aberrant,
 							  NkIsolatedReport *rapport = nullptr, float32 *distMoy = nullptr) noexcept;
 
+		/// @brief Le compte rendu d'un lissage d'arêtes.
 		struct NkSmoothingReport {
-				uint32 faces = 0, vertices = 0, movingVertices = 0;
+				uint32 faces = 0, vertices = 0, movingVertices = 0; ///< Faces, sommets et sommets déplacés.
 				float32 sigmaCentres = 0.f; ///< Wc effectif (unites monde)
-				float32 meanDisplacement = 0.f;
+				float32 meanDisplacement = 0.f; ///< Déplacement moyen.
 		};
 
-		// Lisse en gardant les aretes. `pos` : nv positions SOUDEES, modifiees sur place.
-		// Faces en CSR : face f = faceVerts[faceStart[f] .. faceStart[f+1]] (nf + 1 entrees).
-		// `mobile` (nv octets) : 1 = le sommet peut bouger ; nullptr = tous.
+		/// @brief Lisse en gardant les aretes. `pos` : nv positions SOUDEES, modifiees sur place.
+		/// Faces en CSR : face f = faceVerts[faceStart[f] .. faceStart[f+1]] (nf + 1 entrees).
+		/// `mobile` (nv octets) : 1 = le sommet peut bouger ; nullptr = tous.
 		bool NkLisserAretes(NkVec3f *pos, uint32 nv, const uint32 *faceStart, uint32 nf, const uint32 *faceVerts,
 							const uint8 *mobile, const NkEdgeSmoothingParams &prm,
 							NkSmoothingReport *rapport = nullptr) noexcept;
 
+		/// @brief Le compte rendu d'une projection par moindres carrés glissants.
 		struct NkMLSReport {
+				/// @brief Points traités, projetés et ignorés faute de voisins.
 				uint32 points = 0, projetes = 0, tooFewNeighbors = 0;
-				float32 espacement = 0.f, radius = 0.f;
-				float32 meanDisplacement = 0.f;
+				float32 espacement = 0.f, radius = 0.f; ///< Espacement des points et rayon de recherche.
+				float32 meanDisplacement = 0.f; ///< Déplacement moyen.
 		};
 
-		// Projette les points `mobile` (nullptr = tous) sur la surface MLS du nuage
-		// `src` (n points). Toutes les projections sont calculees sur le nuage
-		// D'ENTREE, puis ecrites (pas de dependance a l'ordre). `out` peut etre `src`.
+		/// @brief Projette les points `mobile` (nullptr = tous) sur la surface MLS du nuage
+		/// `src` (n points). Toutes les projections sont calculees sur le nuage
+		/// D'ENTREE, puis ecrites (pas de dependance a l'ordre). `out` peut etre `src`.
 		bool NkProjeterMLS(const NkVec3f *src, uint32 n, const uint8 *mobile, const NkProjectionMLSParams &prm,
 						   NkVec3f *out, NkMLSReport *rapport = nullptr) noexcept;
 
-		// ── ENVELOPPES SUR LE MAILLAGE D'EDITION (selection, identite soudee) ──
-		// Rendent true si la geometrie a change. Rien de selectionne : rien ne
-		// change (comme Mesh > Clean Up de Blender).
-		// NkEditCleanIsolated CHOISIT selon la selection (Rodolf, 19/11) : au moins une
-		// face entierement choisie -> MAILLAGE : seuls les ILOTS partent (composantes <=
-		// ilotRelatif x la plus grande), la surface n'est jamais trouee ; sinon -> NUAGE :
-		// SOR sur les sommets choisis.
+		/// @brief ── ENVELOPPES SUR LE MAILLAGE D'EDITION (selection, identite soudee) ──
+		/// Rendent true si la geometrie a change. Rien de selectionne : rien ne
+		/// change (comme Mesh > Clean Up de Blender).
+		/// NkEditCleanIsolated CHOISIT selon la selection (Rodolf, 19/11) : au moins une
+		/// face entierement choisie -> MAILLAGE : seuls les ILOTS partent (composantes <=
+		/// ilotRelatif x la plus grande), la surface n'est jamais trouee ; sinon -> NUAGE :
+		/// SOR sur les sommets choisis.
 		bool NkEditCleanIsolated(NkEditMesh &m, const NkIsolatedParams &prm, NkIsolatedReport *r = nullptr);
+		/// @brief Lisse les arêtes d'un maillage.
+		/// @param m Le maillage, modifié sur place.
+		/// @param prm Les réglages.
+		/// @param r Compte rendu facultatif.
+		/// @return Faux si l'opération n'a pas pu se faire.
 		bool NkEditLisserAretes(NkEditMesh &m, const NkEdgeSmoothingParams &prm, NkSmoothingReport *r = nullptr);
+		/// @brief Projette les sommets sur une surface lissée par moindres carrés glissants.
+		/// @param m Le maillage, modifié sur place.
+		/// @param prm Les réglages.
+		/// @param r Compte rendu facultatif.
+		/// @return Faux si l'opération n'a pas pu se faire.
 		bool NkEditProjeterMLS(NkEditMesh &m, const NkProjectionMLSParams &prm, NkMLSReport *r = nullptr);
 
 	} // namespace renderer

@@ -1,6 +1,6 @@
 /**
  * @file NkFBXLoader.cpp
- * @brief NKRenderer (Mesh/) — FBX binaire (sous-ensemble geometrie).
+ * @brief NKRenderer (Mesh/) : FBX binaire (sous-ensemble geometrie).
  *        Voir NkFBXLoader.h. Zero-STL. Inflate des arrays via NkDeflate (NKImage).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -11,7 +11,7 @@
 
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
-#include "NKFileSystem/NkPath.h"  // GetDirectory() — resolution des textures relatives
+#include "NKFileSystem/NkPath.h"  // GetDirectory() : resolution des textures relatives
 #include "NKImage/Core/NkImage.h" // NkDeflate::Decompress (zlib)
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKPlatform/NkEnv.h" // (24/11/2026) env::GetEnvVar : les mutations de FbxPoseStatic
@@ -26,7 +26,7 @@ namespace nkentseu {
 					char type = 0;
 					float64 scalar = 0.0;
 					int64 scalarI = 0;		// Y/C/I/L en ENTIER exact (scalar en perd la precision
-											// au-dela de 2^53 — critique pour les ID d'objets FBX,
+											// au-dela de 2^53 : critique pour les ID d'objets FBX,
 											// souvent de grands entiers 64-bit non representables en double).
 					NkVector<float64> arrF; // arrays f/d (en f64)
 					NkVector<int64> arrI;	// arrays i/l/b
@@ -276,11 +276,11 @@ namespace nkentseu {
 			}
 
 			// ════════════════════════════════════════════════════════════════
-			//  Materiaux/textures FBX — graphe d'objets (Objects/Connections).
+			//  Materiaux/textures FBX : graphe d'objets (Objects/Connections).
 			// ════════════════════════════════════════════════════════════════
 
 			// ID d'un objet FBX (Model/Geometry/Material/Texture...) : 1re prop
-			// entiere (I/L/Y/C, stockee en scalarI EXACT — cf. NkFbxProp — un ID
+			// entiere (I/L/Y/C, stockee en scalarI EXACT : cf. NkFbxProp, un ID
 			// FBX peut depasser 2^53 et perdrait sa precision en double).
 			int64 FbxIdOf(const NkFbxNode &n) {
 				for (uint32 i = 0; i < (uint32)n.props.Size(); ++i) {
@@ -407,7 +407,7 @@ namespace nkentseu {
 
 			// Nom d'un objet FBX depuis sa 1re prop chaine. La troncature au
 			// separateur binaire "\0\x01" est celle de FbxCleanName (fusion
-			// origin/main 332ae4f8 — meme besoin, un seul code) ; on ajoute ici
+			// origin/main 332ae4f8 : meme besoin, un seul code) ; on ajoute ici
 			// le cas ASCII "Classe::Nom" -> garder ce qui suit le dernier "::".
 			NkString ObjNameOf(const NkFbxNode &n) {
 				NkString out = FbxCleanName(StrOf(&n));
@@ -423,7 +423,7 @@ namespace nkentseu {
 			// Euler FBX (degres) -> quaternion (x,y,z,w). `order` = RotationOrder
 			// FBX (0=XYZ 1=XZY 2=YZX 3=YXZ 4=ZXY 5=ZYX) : axes appliques de
 			// gauche a droite, donc q = q_dernier * q_milieu * q_premier
-			// (convention Hamilton, vecteurs colonne — celle de NkQuatT).
+			// (convention Hamilton, vecteurs colonne : celle de NkQuatT).
 			NkVec4f EulerDegToQuat(float32 ex, float32 ey, float32 ez, int32 order) {
 				const NkQuatf qx(NkAngle(ex), NkVec3f{1.f, 0.f, 0.f});
 				const NkQuatf qy(NkAngle(ey), NkVec3f{0.f, 1.f, 0.f});
@@ -455,14 +455,14 @@ namespace nkentseu {
 
 			// Rotation TOTALE d'un Model FBX depuis un euler « Lcl Rotation »
 			// (degres, ordre RotationOrder du Model) : R = Rpre * Rlcl * Rpost^-1
-			// — formule du SDK FBX (WorldTransform = ... * Rpre * R * Rpost^-1 * ...),
+			// formule du SDK FBX (WorldTransform = ... * Rpre * R * Rpost^-1 * ...),
 			// Pre/PostRotation toujours en ordre XYZ. Une seule fonction pour la
 			// pose statique (ExtractNodes) ET les cles animees (ExtractAnimations)
 			// : le consommateur (EvaluateGLTFPose) REMPLACE la rotation statique
 			// par celle du canal, qui doit donc porter la meme composition.
 			// Temoins : Mixamo « X Bot.fbx » (PreRotation sur 56 joints, banc
 			// NkFBXParityDemo : mains/hanches == glb a 1 mm) ; PostRotation absente
-			// des deux temoins — composee selon la formule, non exercee, dit ici.
+			// des deux temoins : composee selon la formule, non exercee, dit ici.
 			NkVec4f FbxModelRotation(const NkFbxNode &mo, float32 ex, float32 ey, float32 ez) {
 				float32 orderF = 0.f, v3[3];
 				GetP70(mo, "RotationOrder", 1, &orderF);
@@ -542,14 +542,14 @@ namespace nkentseu {
 			// euler degres + RotationOrder + Pre/PostRotation composees, cf.
 			// FbxModelRotation), hierarchie via les connexions OO Model -> Model.
 			// `outNodeOfModel[i]` = index dans out.nodes du i-eme Model de `models`
-			// (meme ordre) — sert aux etapes skinning/animations pour retrouver un
+			// (meme ordre) : sert aux etapes skinning/animations pour retrouver un
 			// node par ID d'objet.
-			// NON fait ici : appliquer ces transforms a la geometrie STATIQUE —
+			// NON fait ici : appliquer ces transforms a la geometrie STATIQUE
 			// les sommets restent en espace local de leur Geometry, comme le header
 			// l'a toujours dit. (Les geometries SKINNEES, elles, sont ramenees dans
-			// l'espace du squelette par ExtractSkin — voir la-bas.)
+			// l'espace du squelette par ExtractSkin : voir la-bas.)
 			// Non lu (absent des temoins, dit plutot que tu) : InheritType (RSrs/
-			// RrSs — sans effet tant que les echelles valent 1), pivots/offsets.
+			// RrSs : sans effet tant que les echelles valent 1), pivots/offsets.
 			void ExtractNodes(const NkVector<NkFbxIdEntry> &models, const NkVector<NkFbxConn> &conns, NkGLTFMeshData &out,
 							  NkVector<int32> &outNodeOfModel) {
 				outNodeOfModel.Clear();
@@ -604,7 +604,7 @@ namespace nkentseu {
 				return NkString("");
 			}
 
-			// Matrice FBX (16 float64, column-major, translation en [12..14] —
+			// Matrice FBX (16 float64, column-major, translation en [12..14]
 			// MEME stockage que glTF, verifie sur le temoin CesiumMan : zeros en
 			// [3,7,11], translation en [12..14]) -> NkMat4f, copie telle quelle.
 			NkMat4f MatFromFbx(const NkVector<float64> *a) {
@@ -643,7 +643,7 @@ namespace nkentseu {
 			// SEMANTIQUE DES MATRICES (verifiee sur les DEUX temoins, 2026-08-17 soir) :
 			//   TransformLink = monde du JOINT a la pose de bind ;
 			//   Transform     = TransformLink^-1 * (monde du MESH au bind)
-			//                   — c'est ce qu'ecrivent Blender (export_fbx_bin :
+			//                   c'est ce qu'ecrivent Blender (export_fbx_bin :
 			//                   bone_world^-1 @ mesh_world) et Mixamo (mesh au monde
 			//                   identite -> Transform == TransformLink^-1 exactement).
 			// L'ancienne formule inverseBind = TL^-1 * Transform composait donc
@@ -651,10 +651,10 @@ namespace nkentseu {
 			// hauteur et les deux pieds au meme point (mesure nkanim Q30) ; sur
 			// CesiumMan elle « passait » parce que le banc comparait la meme formule a
 			// elle-meme (le seul chiffre independant, glTF t=(0.0513,-0.0050,-0.6771),
-			// est... la translation de Transform SEULE — la « parite impossible » de
+			// est... la translation de Transform SEULE : la « parite impossible » de
 			// Q10 etait l'artefact de la formule).
 			// Ici : inverseBind[j] = TransformLink[j]^-1 (inverse(inverseBind) == monde
-			// de bind du joint, ce que les consommateurs supposent — NkGLTFAnimBake
+			// de bind du joint, ce que les consommateurs supposent : NkGLTFAnimBake
 			// « bindGlobal = inverse(inverseBind) ») ; et les sommets de chaque
 			// geometrie skinnee sont ramenes dans l'espace du squelette par
 			// M_k = TransformLink * Transform (= monde du mesh au bind, identite chez
@@ -921,7 +921,7 @@ namespace nkentseu {
 				}
 
 				// 6. Sommets des geometries skinnees ramenes dans l'espace du
-				//    squelette (M_k = monde du mesh au bind) — no-op quand M_k est
+				//    squelette (M_k = monde du mesh au bind) : no-op quand M_k est
 				//    l'identite (Mixamo). Normales par l'inverse-transposee.
 				NkVector<int32> skinOfVertex; // -1 = hors skin
 				skinOfVertex.Resize((NkVector<int32>::SizeType)out.vertices.Size());
@@ -999,7 +999,7 @@ namespace nkentseu {
 			//    AnimationCurve(child)     -OP-> CurveNode(parent), prop = "d|X/Y/Z"
 			//  KeyTime en ticks KTime (1 s = 46 186 158 000), KeyValueFloat en
 			//  float32 (rotations en DEGRES euler). Temps convertis TELS QUELS,
-			//  sans rebasage — meme regle que le chemin glTF (duration = max).
+			//  sans rebasage : meme regle que le chemin glTF (duration = max).
 			// ════════════════════════════════════════════════════════════════
 
 			const int64 kKTimePerSec = 46186158000LL;
@@ -1028,7 +1028,7 @@ namespace nkentseu {
 				return (float32)(*kv)[(NkVector<float64>::SizeType)(n - 1)];
 			}
 
-			// Fusionne les ticks d'une courbe dans `un` (trie, unique) — les
+			// Fusionne les ticks d'une courbe dans `un` (trie, unique) : les
 			// KeyTime d'une courbe FBX sont deja tries.
 			void MergeCurveTicks(const NkVector<int64> *kt, NkVector<int64> &un) {
 				if (!kt)
@@ -1046,9 +1046,9 @@ namespace nkentseu {
 
 			// Extrait UN AnimationStack en une NkGLTFAnimation : un canal par
 			// CurveNode T/R/S cible d'un Model (rattache au stack par l'un de ses
-			// Layers — plusieurs Layers possibles), valeurs echantillonnees sur
+			// Layers : plusieurs Layers possibles), valeurs echantillonnees sur
 			// l'union des cles de ses courbes d|X/Y/Z. Rotation : euler degres ->
-			// quaternion via FbxModelRotation (RotationOrder + Pre/PostRotation) —
+			// quaternion via FbxModelRotation (RotationOrder + Pre/PostRotation)
 			// meme composition que les TRS statiques d'ExtractNodes, parce que le
 			// consommateur (EvaluateGLTFPose) REMPLACE la rotation statique par la
 			// valeur du canal : elle doit porter le quaternion complet.
@@ -1173,7 +1173,7 @@ namespace nkentseu {
 
 			// TOUS les AnimationStack, dans l'ordre du fichier, un NkGLTFAnimation
 			// chacun ; les stacks sans canal ne produisent rien. Avant : seul
-			// stacks[0] etait lu — sur Mixamo natif c'est « Take 001 », un stack
+			// stacks[0] etait lu : sur Mixamo natif c'est « Take 001 », un stack
 			// VIDE (Layer sans CurveNode) ; l'animation reelle est stacks[1]
 			// « mixamo.com » (mesure : 0 animation lue sur 315 courbes, Q30 nkanim).
 			void ExtractAnimations(const NkVector<NkFbxIdEntry> &stacks, const NkVector<NkFbxIdEntry> &layers,
@@ -1191,7 +1191,7 @@ namespace nkentseu {
 			// out.images. Echec de chargement = warning + slot invalide (jamais
 			// d'invention de pixels).
 			//
-			// RESOLUTION DU CHEMIN — DEUX ESSAIS, ET L'ORDRE COMPTE.
+			// RESOLUTION DU CHEMIN : DEUX ESSAIS, ET L'ORDRE COMPTE.
 			// `RelativeFilename`/`FileName` peuvent contenir un chemin ABSOLU de la
 			// machine d'export ("D:\Neuer Ordner\...\textures\x.jpg") : le suivre
 			// tel quel ne trouve jamais rien chez nous. La version precedente s'en
@@ -1285,7 +1285,7 @@ namespace nkentseu {
 			// Le modele Phong FBX n'a pas de notion PBR metal/rugosite native :
 			// non-metallique par defaut, rugosite approximee depuis l'exposant de
 			// brillance Phong si present (heuristique grossiere assumee, PAS une
-			// conversion physique — aucune meilleure donnee cote FBX classique).
+			// conversion physique : aucune meilleure donnee cote FBX classique).
 			int32 LoadFbxMaterial(int64 matId, const NkVector<NkFbxIdEntry> &materials,
 								  const NkVector<NkFbxIdEntry> &textures, const NkVector<NkFbxConn> &conns,
 								  const NkString &baseDir, NkGLTFMeshData &out, NkVector<int64> &matIdCache,
@@ -1342,7 +1342,7 @@ namespace nkentseu {
 
 			// ── Extrait une Geometry FBX dans out (un sous-mesh). ─────────────
 			// `ctrlOfVertex` (etape (b) skinning) : pour CHAQUE vertex emis, l'index
-			// du control point FBX dont il vient — les poids des Cluster sont par
+			// du control point FBX dont il vient : les poids des Cluster sont par
 			// control point, les sommets emis sont par coin de polygone ; sans
 			// cette correspondance les poids sont inapplicables. Maintenu
 			// parallele a out.vertices (les geometries sans skin y laissent
@@ -1472,7 +1472,7 @@ namespace nkentseu {
 				}
 
 				NkSubMesh sm;
-				// NOM DU SOUS-MESH — replis en cascade. Le nom de la Geometry est
+				// NOM DU SOUS-MESH : replis en cascade. Le nom de la Geometry est
 				// souvent vide ou technique ; l'appelant le remplacera par celui du
 				// Model proprietaire, qui est le nom que l'artiste a donne. Le
 				// champ existait deja dans NkSubMesh : personne ne le remplissait.
@@ -1581,7 +1581,7 @@ namespace nkentseu {
 					} else if ((ch >= '0' && ch <= '9') || ch == '-' || ch == '+' || ch == '.') {
 						NkFbxProp pr;
 						// Entier (ID d'objet FBX potentiellement grand) vs flottant : detecte
-						// AVANT de consommer, comme ReadArrayBody — un ID parse via
+						// AVANT de consommer, comme ReadArrayBody : un ID parse via
 						// ParseDouble perdrait sa precision au-dela de 2^53.
 						bool isFloat = false;
 						for (const char *q = p;
@@ -1959,7 +1959,7 @@ namespace nkentseu {
 						   const NkString &path) {
 				uint32 geoCount = 0;
 				// Passe 1 : indexe les objets par ID (Geometry/Model/Material/
-				// Texture) — necessaire pour resoudre Geometry -> Model
+				// Texture) : necessaire pour resoudre Geometry -> Model
 				// proprietaire -> Material(s) via les Connections (passe 2).
 				NkVector<NkFbxIdEntry> geometries, models, materials, textures, deformers;
 				NkVector<NkFbxIdEntry> animStacks, animLayers, animCurveNodes, animCurves; // etape (c)
@@ -2003,7 +2003,7 @@ namespace nkentseu {
 				NkVector<int32> matIdxCache, texImgCache;
 
 				// Passe 2 : geometrie + resolution materiau par sous-mesh (via le
-				// Model proprietaire de la Geometry — 1er materiau connecte si
+				// Model proprietaire de la Geometry : 1er materiau connecte si
 				// plusieurs, cf. note LoadFbxMaterial/limitation ci-dessus).
 				// Correspondances pour le skinning (etape (b)) : control point de
 				// chaque sommet emis + plage de sommets de chaque geometrie.

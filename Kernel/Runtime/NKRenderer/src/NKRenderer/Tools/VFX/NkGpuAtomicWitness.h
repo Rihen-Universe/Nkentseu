@@ -27,9 +27,9 @@ namespace nkentseu {
 		 * @brief Le résultat du témoin des atomiques : a-t-il tourné, et les deux compteurs qu'il a lus.
 		 */
 		struct NkGpuAtomicResult {
-				bool ran = false;	  // le noyau a compilé et tourné
-				uint32 add = 0;		  // compteur atomicAdd (attendu : invocations)
-				uint32 max = 0;		  // compteur atomicMax (attendu : invocations - 1)
+				bool ran = false;	  ///< le noyau a compilé et tourné
+				uint32 add = 0;		  ///< compteur atomicAdd (attendu : invocations)
+				uint32 max = 0;		  ///< compteur atomicMax (attendu : invocations - 1)
 				const char *why = ""; // pourquoi ça n'a pas tourné
 		};
 

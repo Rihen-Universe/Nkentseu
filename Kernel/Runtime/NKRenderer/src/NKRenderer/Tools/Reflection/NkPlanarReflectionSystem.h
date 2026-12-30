@@ -46,11 +46,11 @@ namespace nkentseu {
 		class NkMaterialSystem;
 		class NkTextureLibrary;
 
-		// Mode d'affichage des faces du sol miroir (style Blender) :
-		//   NK_PlanarFaceMode_Front_Only = face avant visible avec reflet, face arriere = discard
-		//   NK_PlanarFaceMode_Back_Only  = face arriere visible (debug surtout), face avant = discard
-		//   BOTH       = les deux faces visibles, chacune avec son propre RT
-		//                (twoSided force auto -> active la 2eme passe miroir)
+		/// @brief Mode d'affichage des faces du sol miroir (style Blender) :
+		///   NK_PlanarFaceMode_Front_Only = face avant visible avec reflet, face arriere = discard
+		///   NK_PlanarFaceMode_Back_Only  = face arriere visible (debug surtout), face avant = discard
+		///   BOTH       = les deux faces visibles, chacune avec son propre RT
+		///                (twoSided force auto -> active la 2eme passe miroir)
 		enum class NkPlanarFaceMode : uint8 {
 			NK_PlanarFaceMode_Front_Only = 0,
 			NK_PlanarFaceMode_Back_Only = 1,
@@ -58,42 +58,43 @@ namespace nkentseu {
 		};
 
 		struct NkPlanarReflectionDesc {
-				// Plane equation : N . (P - point) = 0. Normale orientee vers le
-				// "cote actif" (cote dont on capture les objets pour le miroir).
+				/// @brief Plane equation : N . (P - point) = 0. Normale orientee vers le
+				/// "cote actif" (cote dont on capture les objets pour le miroir).
 				NkVec3f normal = {0.f, 1.f, 0.f};
 				NkVec3f point = {0.f, 0.f, 0.f};
 
-				// Dimensions du RT (souvent demi-resolution suffit pour un effet
-				// de reflet realiste).
+				/// @brief Dimensions du RT (souvent demi-resolution suffit pour un effet
+				/// de reflet realiste).
 				uint32 rtWidth = 512;
 				uint32 rtHeight = 256;
 				bool hdr = true;
 				NkString debugName;
 
-				// Material cible : recevra le RT (binding "albedo") + le
-				// mirrorViewProj (via UBO Camera). Si invalide, le systeme rend
-				// dans le RT mais ne le bind nulle part — utile pour debug.
+				/// @brief Material cible : recevra le RT (binding "albedo") + le
+				/// mirrorViewProj (via UBO Camera). Si invalide, le systeme rend
+				/// dans le RT mais ne le bind nulle part : utile pour debug.
 				NkMatInstHandle targetMaterial;
 
-				// Cull mode pour le sol miroir lui-meme (lecture par le shader
-				// via uniform faceMode dans le UBO materiau). Independant du
-				// pipeline cullMode.
+				/// @brief Cull mode pour le sol miroir lui-meme (lecture par le shader
+				/// via uniform faceMode dans le UBO materiau). Independant du
+				/// pipeline cullMode.
 				NkPlanarFaceMode faceMode = NkPlanarFaceMode::NK_PlanarFaceMode_Front_Only;
 
-				// Si true : alloue un 2eme RT pour la face arriere (objets cote -N)
-				// et fait une passe miroir supplementaire avec clip plane inverse.
-				// Le shader ReflFloor sample le bon RT selon le cote vu. Force
-				// automatiquement si faceMode == BOTH.
+				/// @brief Si true : alloue un 2eme RT pour la face arriere (objets cote -N)
+				/// et fait une passe miroir supplementaire avec clip plane inverse.
+				/// Le shader ReflFloor sample le bon RT selon le cote vu. Force
+				/// automatiquement si faceMode == BOTH.
 				bool twoSided = false;
 
-				// (09/12/2026) LA CIBLE PBR (le parquet, le plateau d'un comptoir) : le RT va au
-				// slot « emissive » de CHAQUE instance de pbrTargets (une matiere coupee en plusieurs seaux en a
-				// plusieurs), leur reflFloorFaceMode vaut 4, et pbr.frag le lit au point de l'ecran du fragment
-				// (NkRefletPlanLire), floute selon la rugosite, a la place du reflet des sondes. La passe miroir porte
-				// le plan avec chaque dessin (NkRender3D::FlushIntoRT, planPbr) : le plan peut etre quelconque, et
-				// plusieurs plans par image. Le RT est efface a (0,0,0,0) : alpha 0 = rien de reflechi (le ciel), le
-				// reflet d'avant y reste. Le RT doit avoir les PROPORTIONS de la vue (la lecture se fait en coordonnees
-				// d'ecran). twoSided et faceMode ne s'y appliquent pas.
+				/// @brief (09/12/2026) LA CIBLE PBR (le parquet, le plateau d'un comptoir) : le RT va au
+				/// slot « emissive » de CHAQUE instance de pbrTargets (une matiere coupee en plusieurs seaux en a
+				/// plusieurs), leur reflFloorFaceMode vaut 4, et pbr.frag le lit au point de l'ecran du fragment
+				/// (NkRefletPlanLire), floute selon la rugosite, a la place du reflet des sondes. La passe miroir porte
+				/// le plan avec chaque dessin (NkRender3D::FlushIntoRT, planPbr) : le plan peut etre quelconque, et
+				/// plusieurs plans par image. Le RT est efface a (0,0,0,0) : alpha 0 = rien de reflechi (le ciel), le
+				/// reflet d'avant y reste. Le RT doit avoir les PROPORTIONS de la vue (la lecture se fait en
+				/// coordonnees
+				/// d'ecran). twoSided et faceMode ne s'y appliquent pas.
 				bool pbr = false;
 				NkVector<NkMatInstHandle> pbrTargets;
 		};
@@ -121,13 +122,13 @@ namespace nkentseu {
 				void Unregister(NkPlanarReflectionHandle handle);
 				void Clear();
 
-				// Appele par NkRendererImpl entre EndScene et le Flush principal :
-				// pour chaque plane reg, calcule la cam miroir, fait flush la queue
-				// de drawcalls dans le RT, met a jour le target material.
-				// Si r3d->IsInScene() est false, no-op.
+				/// @brief Appele par NkRendererImpl entre EndScene et le Flush principal :
+				/// pour chaque plane reg, calcule la cam miroir, fait flush la queue
+				/// de drawcalls dans le RT, met a jour le target material.
+				/// Si r3d->IsInScene() est false, no-op.
 				void RenderReflections(NkICommandBuffer *cmd, NkRender3D *r3d);
 
-				// Accessors
+				/// @brief Accessors
 				uint32 Size() const {
 					return (uint32)mPlanes.Size();
 				}

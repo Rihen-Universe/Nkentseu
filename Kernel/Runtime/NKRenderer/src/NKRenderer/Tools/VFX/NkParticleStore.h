@@ -8,7 +8,7 @@
  *          connaît que InstanceBuffer() + DrawCount() : un tampon de NkParticleInstance
  *          (24 o, binding 1, par instance) et le nombre d'instances à tirer.
  *
- *          Qui décide QUI naît : toujours le CPU (formes d'émission, aléa, Burst) — une
+ *          Qui décide QUI naît : toujours le CPU (formes d'émission, aléa, Burst), une
  *          seule sémantique de NkEmitterDesc pour les deux cibles ; le CPU pousse des
  *          NkParticleBirth, jamais l'état.
  *
@@ -17,7 +17,7 @@
  *          un émetteur qui le demande retombe sur le CPU et le DIT.
  *
  *          Un solveur (NkIParticleSolver) peut remplacer la gravité du stockage CPU par
- *          ses propres forces avant l'intégration — c'est la porte d'entrée du SPH
+ *          ses propres forces avant l'intégration : c'est la porte d'entrée du SPH
  *          (NkSPHSolver), sur le MÊME stockage, le MÊME dessin.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -41,24 +41,24 @@ namespace nkentseu {
 		class NkParticleStoreCPU;
 		class NkIParticleStore;
 
-		// Ce que le CPU décide à la naissance d'une particule.
+		/// @brief Ce que le CPU décide à la naissance d'une particule.
 		struct NkParticleBirth {
 				NkVec3f pos = {0, 0, 0};
 				NkVec3f vel = {0, 0, 0};
-				float32 life = 1.f; // durée de vie totale (s)
+				float32 life = 1.f; ///< durée de vie totale (s)
 				float32 rotation = 0.f;
 				float32 rotSpeed = 0.f;
 		};
 
-		// Ce qu'un pas de simulation rapporte (les postes de NkVFXSystem::Profile).
+		/// @brief Ce qu'un pas de simulation rapporte (les postes de NkVFXSystem::Profile).
 		struct NkParticleStepStats {
 				float32 simMs = 0.f, buildMs = 0.f, uploadMs = 0.f;
 				uint32 uploadBytes = 0;
 				uint32 alive = 0;
 		};
 
-		// Un solveur de forces sur le stockage CPU : appelé AVANT l'intégration des
-		// positions, à la place de la gravité du stockage. Le SPH en est un.
+		/// @brief Un solveur de forces sur le stockage CPU : appelé AVANT l'intégration des
+		/// positions, à la place de la gravité du stockage. Le SPH en est un.
 		class NkIParticleSolver {
 			public:
 				virtual ~NkIParticleSolver() = default;
@@ -79,8 +79,8 @@ namespace nkentseu {
 				virtual bool Init(NkIDevice *device, const NkEmitterDesc &desc) = 0;
 				virtual void Shutdown(NkIDevice *device) = 0;
 				virtual void Spawn(const NkParticleBirth *births, uint32 n) = 0;
-				// CPU : boucle d'intégration + construction des instances + envoi.
-				// GPU (plan) : envoi des naissances + Dispatch ; `cmd` peut être nul sur CPU.
+				/// @brief CPU : boucle d'intégration + construction des instances + envoi.
+				/// GPU (plan) : envoi des naissances + Dispatch ; `cmd` peut être nul sur CPU.
 				virtual void Step(NkICommandBuffer *cmd, const NkEmitterDesc &desc, float32 dt,
 								  NkParticleStepStats &stats) = 0;
 				virtual NkBufferHandle InstanceBuffer() const = 0; // NkParticleInstance × DrawCount(), binding 1
@@ -105,7 +105,7 @@ namespace nkentseu {
 				NkVector<uint32> freeSlots;
 				uint32 capacity = 0;
 
-				// Le solveur (SPH…) : nul = gravité de NkEmitterDesc, comme avant.
+				/// @brief Le solveur (SPH…) : nul = gravité de NkEmitterDesc, comme avant.
 				NkIParticleSolver *solver = nullptr;
 
 				// ── NkIParticleStore ─────────────────────────────────────────

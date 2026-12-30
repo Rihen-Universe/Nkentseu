@@ -1,5 +1,8 @@
 # NKRenderer — Roadmap
 
+Documentation des en-têtes en cours (30/12/2026) : chaîne mécanique passée sur le module, et les lots 20 et 21
+(39 en-têtes) sans déclaration publique non commentée ; les autres lots restent à documenter.
+
 État actuel (2026-07-22) : Phases A → G + G.ext M.1..M.5 + M.8 livrées ; VSM v2
 (overrides + ombres alpha-testées **4 backends**), morph targets v1+skinnés,
 animation avancée v1+v2, streaming réel v1+v2, deferred v1+v2 (GL/VK validés)

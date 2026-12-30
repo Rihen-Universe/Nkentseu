@@ -39,15 +39,13 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// =====================================================================
-		// NkOrbitCameraController3D
-		//
-		// Camera orbit autour d'un point cible. Coordonnees spheriques (yaw,
-		// pitch, distance). Clamp pitch a +-89 deg pour eviter gimbal lock.
-		// =====================================================================
+		/**
+		 * @brief Camera orbit autour d'un point cible. Coordonnees spheriques (yaw,
+		 *        pitch, distance). Clamp pitch a +-89 deg pour eviter gimbal lock.
+		 */
 		class NkOrbitCameraController3D {
 			public:
-				// Reset l'etat complet (center + reset state pour Recenter()).
+				/// @brief Reset l'etat complet (center + reset state pour Recenter()).
 				void SetCenter(NkVec3f target, float32 distance, float32 yaw, float32 pitch) {
 					mTarget = target;
 					mDistance = distance;
@@ -59,13 +57,13 @@ namespace nkentseu {
 					mResetPitch = pitch;
 				}
 
-				// Orbite RIGIDE autour de `pivot` (comportement Blender « orbit around
-				// selection ») : fait tourner ENSEMBLE la position ET la cible autour du
-				// pivot, sans JAMAIS re-viser -> AUCUN saut de vue au premier orbit.
-				// (Un simple mTarget=pivot re-viserait le pivot : la direction de vue
-				// changerait d'un coup à la 1re frame = le saut signalé.) dx/dy = delta
-				// souris BRUT ; la sensibilité mRotateSpeed est appliquée ICI, UNE fois.
-				// Réduction exacte à Rotate() quand pivot == mTarget (même sens/feel).
+				/// @brief Orbite RIGIDE autour de `pivot` (comportement Blender « orbit around
+				/// selection ») : fait tourner ENSEMBLE la position ET la cible autour du
+				/// pivot, sans JAMAIS re-viser -> AUCUN saut de vue au premier orbit.
+				/// (Un simple mTarget=pivot re-viserait le pivot : la direction de vue
+				/// changerait d'un coup à la 1re frame = le saut signalé.) dx/dy = delta
+				/// souris BRUT ; la sensibilité mRotateSpeed est appliquée ICI, UNE fois.
+				/// Réduction exacte à Rotate() quand pivot == mTarget (même sens/feel).
 				void OrbitAroundPivot(NkVec3f pivot, float32 dx, float32 dy) {
 					const float32 kLimit = 1.553f; // ~89°, cohérent avec ClampPitch
 					float32 dyaw = dx * mRotateSpeed;
@@ -111,7 +109,7 @@ namespace nkentseu {
 					ClampPitch();
 				}
 
-				// Reset a la derniere position passee a SetCenter.
+				/// @brief Reset a la derniere position passee a SetCenter.
 				void Recenter() {
 					mTarget = mResetTarget;
 					mDistance = mResetDistance;
@@ -119,16 +117,19 @@ namespace nkentseu {
 					mPitch = mResetPitch;
 				}
 
-				// Rotation : dx en pixels (souris) ou unite arbitraire. Sensibilite
-				// appliquee en interne via mRotateSpeed.
+				/// @brief Rotation : dx en pixels (souris) ou unite arbitraire. Sensibilite
+				/// appliquee en interne via mRotateSpeed.
 				void Rotate(float32 dx, float32 dy) {
 					mYaw += dx * mRotateSpeed;
 					mPitch += dy * mRotateSpeed;
 					ClampPitch();
 				}
 
-				// Pan : translate target dans le plan camera (right * dx + up * dy).
-				// Echelle proportionnelle a la distance (panSpeed * distance).
+				/**
+				 * @brief translate target dans le plan camera (right * dx + up * dy).
+				 *
+				 * Echelle proportionnelle a la distance (panSpeed * distance).
+				 */
 				void Pan(float32 dx, float32 dy) {
 					const NkVec3f f = ForwardDir();
 					const NkVec3f r = RightDir(f);
@@ -137,8 +138,11 @@ namespace nkentseu {
 					mTarget = mTarget - r * (dx * scale) + u * (dy * scale);
 				}
 
-				// Zoom : step positif = zoom-in (distance plus petite). Factor
-				// multiplicatif pow(mZoomStep, step) pour echelle naturelle.
+				/**
+				 * @brief step positif = zoom-in (distance plus petite). Factor
+				 *
+				 * multiplicatif pow(mZoomStep, step) pour echelle naturelle.
+				 */
 				void Zoom(float32 step) {
 					const float32 factor = powf(mZoomStep, step);
 					mDistance *= factor;
@@ -148,14 +152,14 @@ namespace nkentseu {
 						mDistance = mMaxDistance;
 				}
 
-				// Move target : delta en world-space direct (pas de scaling par dt,
-				// l'appelant gere son scaling). Pratique pour pan-en-Y pur.
+				/// @brief Move target : delta en world-space direct (pas de scaling par dt,
+				/// l'appelant gere son scaling). Pratique pour pan-en-Y pur.
 				void MoveTarget(NkVec3f delta) {
 					mTarget = mTarget + delta;
 				}
 
-				// Move target dans le repere camera-XZ (forward planaire + right).
-				// dx = strafe droite, dz = forward, dy = elevation directe.
+				/// @brief Move target dans le repere camera-XZ (forward planaire + right).
+				/// dx = strafe droite, dz = forward, dy = elevation directe.
 				void MoveCameraRelative(float32 dx, float32 dy, float32 dz) {
 					NkVec3f f = ForwardDir();
 					NkVec3f fXZ = f;
@@ -168,14 +172,14 @@ namespace nkentseu {
 					mTarget = mTarget + move;
 				}
 
-				// REFOCALISER : la cible glisse le long de la direction de vue pour se
-				// poser a `distance` de la camera, SANS bouger la camera ni yaw/pitch
-				// (T' = T + f (d - D), et P = T + D u = T' + d u puisque f = -u).
-				// Pan et Zoom se reglent sur mDistance : apres un cadrage large puis une
-				// approche, cette distance est la PROFONDEUR PERIMEE de la cible (pan
-				// 46x trop rapide, zoom vers un point derriere l'objet, NKCraft
-				// 12/09). L'appelant lui donne la profondeur de ce qu'on regarde.
-				// Ne touche pas l'etat de Recenter, contrairement a SetCenter.
+				/// @brief REFOCALISER : la cible glisse le long de la direction de vue pour se
+				/// poser a `distance` de la camera, SANS bouger la camera ni yaw/pitch
+				/// (T' = T + f (d - D), et P = T + D u = T' + d u puisque f = -u).
+				/// Pan et Zoom se reglent sur mDistance : apres un cadrage large puis une
+				/// approche, cette distance est la PROFONDEUR PERIMEE de la cible (pan
+				/// 46x trop rapide, zoom vers un point derriere l'objet, NKCraft
+				/// 12/09). L'appelant lui donne la profondeur de ce qu'on regarde.
+				/// Ne touche pas l'etat de Recenter, contrairement a SetCenter.
 				void RefocusAt(float32 distance) {
 					if (distance < 1e-4f)
 						return;
@@ -184,20 +188,20 @@ namespace nkentseu {
 					mDistance = distance;
 				}
 
-				// Tick auto-orbit (continu en yaw). Active via SetAutoOrbit.
+				/// @brief Tick auto-orbit (continu en yaw). Active via SetAutoOrbit.
 				void Update(float32 dt) {
 					if (mAutoOrbit)
 						mYaw += mAutoOrbitSpeed * dt;
 				}
 
-				// Applique l'etat orbit (position calculee, target) au NkCamera3D
-				// passe en parametre. Ne touche pas a fov/aspect/near/far.
+				/// @brief Applique l'etat orbit (position calculee, target) au NkCamera3D
+				/// passe en parametre. Ne touche pas a fov/aspect/near/far.
 				void Apply(NkCamera3D &cam) const {
 					cam.SetPosition(GetPosition());
 					cam.SetTarget(mTarget);
 				}
 
-				// Position camera calculee depuis yaw/pitch/distance/target.
+				/// @brief Position camera calculee depuis yaw/pitch/distance/target.
 				NkVec3f GetPosition() const {
 					const float32 cp = cosf(mPitch);
 					const float32 x = mDistance * cp * cosf(mYaw);
@@ -206,7 +210,7 @@ namespace nkentseu {
 					return {mTarget.x + x, mTarget.y + y, mTarget.z + z};
 				}
 
-				// Accessors etat
+				/// @brief Accessors etat
 				NkVec3f GetTarget() const {
 					return mTarget;
 				}
@@ -223,7 +227,7 @@ namespace nkentseu {
 					return mPitch;
 				}
 
-				// Configuration sensibilites
+				/// @brief Configuration sensibilites
 				void SetRotateSpeed(float32 v) {
 					mRotateSpeed = v;
 				}
@@ -291,7 +295,7 @@ namespace nkentseu {
 					return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 				}
 
-				// Produit vectoriel BRUT (non normalisé) — pour OrbitAroundPivot.
+				// Produit vectoriel BRUT (non normalisé) : pour OrbitAroundPivot.
 				static NkVec3f Cross(NkVec3f a, NkVec3f b) {
 					return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 				}
@@ -334,21 +338,19 @@ namespace nkentseu {
 				float32 mMaxDistance = 200.f;
 		};
 
-		// =====================================================================
-		// NkFlyCameraController3D
-		//
-		// Caméra LIBRE (fly / FPS) pour jeu / simulation / archviz. Position +
-		// yaw/pitch. Look() tourne le regard, Move() translate dans le repère
-		// local (avant / droite / haut). Apply() écrit position + target
-		// (= position + direction du regard). Indépendant de l'input comme l'orbit.
-		//
-		// Usage :
-		//   NkFlyCameraController3D fly;
-		//   fly.SetPose({0,1.5f,6.f}, -1.57f, 0.f);
-		//   if (rightDrag) fly.Look(dx, dy);
-		//   fly.Move(fwd*spd*dt, right*spd*dt, up*spd*dt);   // WASD/EQ
-		//   fly.Apply(myCam);
-		// =====================================================================
+		/**
+		 * @brief Caméra LIBRE (fly / FPS) pour jeu / simulation / archviz. Position +
+		 *        yaw/pitch. Look() tourne le regard, Move() translate dans le repère
+		 *        local (avant / droite / haut). Apply() écrit position + target
+		 *        (= position + direction du regard). Indépendant de l'input comme l'orbit.
+		 *
+		 * Usage :
+		 *   NkFlyCameraController3D fly;
+		 *   fly.SetPose({0,1.5f,6.f}, -1.57f, 0.f);
+		 *   if (rightDrag) fly.Look(dx, dy);
+		 *   fly.Move(fwd*spd*dt, right*spd*dt, up*spd*dt);   // WASD/EQ
+		 *   fly.Apply(myCam);
+		 */
 		class NkFlyCameraController3D {
 			public:
 				void SetPose(NkVec3f position, float32 yaw, float32 pitch) {
@@ -357,16 +359,16 @@ namespace nkentseu {
 					mPitch = pitch;
 				}
 
-				// Regard : dx/dy en pixels souris. Clamp pitch (±89°) anti gimbal-lock.
+				/// @brief Regard : dx/dy en pixels souris. Clamp pitch (±89°) anti gimbal-lock.
 				void Look(float32 dx, float32 dy) {
 					mYaw += dx * mLookSpeed;
 					mPitch += dy * mLookSpeed;
 					ClampPitch();
 				}
 
-				// Déplacement local : forward/right/up en unités monde (l'appelant
-				// multiplie par vitesse*dt). Si mFlyVertical=false, l'avant reste
-				// horizontal (FPS au sol) ; sinon il suit le pitch (vol libre).
+				/// @brief Déplacement local : forward/right/up en unités monde (l'appelant
+				/// multiplie par vitesse*dt). Si mFlyVertical=false, l'avant reste
+				/// horizontal (FPS au sol) ; sinon il suit le pitch (vol libre).
 				void Move(float32 forward, float32 right, float32 up) {
 					NkVec3f f = ForwardDir();
 					NkVec3f fMove = f;

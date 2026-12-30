@@ -11,7 +11,7 @@
  *            Ce n'est pas un exces de prudence. Le critere de ce lot est qu'un quad plan se
  *            deplie avec une distorsion EXACTEMENT nulle. En float32 (eps = 1,19e-7), un
  *            gradient conjugue laisse un residu de l'ordre de 1e-6 apres amplification par
- *            le conditionnement — et ce 1e-6 se serait lu comme une distorsion reelle,
+ *            le conditionnement : et ce 1e-6 se serait lu comme une distorsion reelle,
  *            c'est-a-dire que la PRECISION DU SOLVEUR se serait deguisee en DEFAUT DE
  *            DEPLIAGE. En float64 le residu retombe sous 1e-14 et l'ecart qui subsiste sur
  *            le resultat final est celui, inevitable, de l'arrondi vers float32 au moment
@@ -134,7 +134,7 @@ namespace nkentseu {
 				out[1].y = 0.0;
 				if (l1 < 1e-30) {
 					// Arete degeneree : le repere n'existe pas. On rend un triangle
-					// plat plutot qu'un NaN — la face sera de toute facon ecartee par
+					// plat plutot qu'un NaN : la face sera de toute facon ecartee par
 					// son aire nulle, et un NaN aurait contamine tout le systeme.
 					out[2].x = 0.0;
 					out[2].y = 0.0;
@@ -457,7 +457,7 @@ namespace nkentseu {
 
 			// Union-find sur les COINS : deux coins fusionnent s'ils se rejoignent
 			// a travers une arete non-couture. Le nombre de classes restantes EST
-			// le nombre de sommets du maillage decoupe — donc le V de la
+			// le nombre de sommets du maillage decoupe : donc le V de la
 			// caracteristique d'Euler.
 			NkUnionFind ufCorner;
 			ufCorner.Init((uint32)cornerVert.Size());
@@ -471,7 +471,7 @@ namespace nkentseu {
 					continue;
 				if (mesh.EdgeIsNonManifold((NkEmId)e)) {
 					// « L'autre cote » n'a pas de sens sur une arete a plus de deux
-					// faces, et en choisir un au hasard serait un mensonge — c'est
+					// faces, et en choisir un au hasard serait un mensonge : c'est
 					// deja la position de NkEditMesh (cf. EdgeOtherFace).
 					outResult.refusal = NkUVRefusal::NK_UVRefusal_Non_Manifold_Edge;
 					return false;
@@ -513,7 +513,7 @@ namespace nkentseu {
 			// Il n'existe qu'UN champ `uv` par `Vert`. Deux coins qui partagent le
 			// meme `Vert` ne PEUVENT donc pas porter deux UV differentes, meme si
 			// une couture les separe. Sur les maillages de ce depot un Vert EST un
-			// coin (un cube en a 24, pas 8) et le cas ne se presente pas — mais
+			// coin (un cube en a 24, pas 8) et le cas ne se presente pas : mais
 			// « ne se presente pas aujourd'hui » n'est pas un invariant : un
 			// maillage importe soude peut tres bien arriver ici.
 			// On fusionne donc aussi par Vert, ce qui rend la contrainte VISIBLE
@@ -529,7 +529,7 @@ namespace nkentseu {
 			// Sans ce compteur, le cas ressortait sous le nom `IlotNonDisque` : la
 			// soudure effondre le compte des sommets, Euler s'ecarte de 1, et le
 			// solveur accusait la topologie d'un defaut de representation. C'est un
-			// NEGATIF (une sphere aux sommets partages) qui l'a mis au jour — aucun
+			// NEGATIF (une sphere aux sommets partages) qui l'a mis au jour : aucun
 			// critere positif ne l'aurait fait, puisque tous mes maillages de
 			// controle ont un Vert par coin.
 			{
@@ -702,12 +702,12 @@ namespace nkentseu {
 				// ── PIN DE DEUX SOMMETS ──────────────────────────────────────
 				// Le systeme est invariant par similitude (noyau de dimension 4 :
 				// deux translations, une rotation, une echelle). Fixer deux
-				// sommets retire exactement ces quatre degres de liberte — ni
+				// sommets retire exactement ces quatre degres de liberte : ni
 				// plus (le systeme resterait singulier) ni moins (on imposerait
 				// une deformation).
 				// On prend deux sommets ELOIGNES (double balayage du plus lointain)
 				// : deux pins voisins rendraient le systeme mal conditionne, et le
-				// gradient conjugue le paierait en precision — donc en distorsion
+				// gradient conjugue le paierait en precision : donc en distorsion
 				// apparente.
 				NkVector<NkVec3f> varPos;
 				varPos.Resize(nVar);
@@ -939,7 +939,7 @@ namespace nkentseu {
 			}
 
 			if (params.packIslands && islandCount > 0u) {
-				// RANGEMENT EN BANDES, NON OPTIMAL — cf. l'en-tete. Il garantit
+				// RANGEMENT EN BANDES, NON OPTIMAL : cf. l'en-tete. Il garantit
 				// seulement que deux ilots ne se chevauchent pas : chacun occupe une
 				// colonne disjointe de la precedente. C'est ce que (u2) exige, et
 				// rien de plus n'est promis.
@@ -1170,7 +1170,7 @@ namespace nkentseu {
 		// Format : "NKUV" | version(u32) | cornerCount(u32) | (u,v) float32 x N
 		// Aucun checksum, et c'est VOLONTAIRE : le controle de survie falsifie un
 		// bit de mantisse pour verifier que la comparaison le voit. Un checksum
-		// ferait echouer la LECTURE avant la comparaison — on prouverait le
+		// ferait echouer la LECTURE avant la comparaison : on prouverait le
 		// checksum, pas la survie des UV.
 		namespace {
 			inline void PutU32(NkVector<nk_uint8> &b, uint32 v) {

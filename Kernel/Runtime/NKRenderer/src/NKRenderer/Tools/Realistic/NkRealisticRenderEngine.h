@@ -39,7 +39,7 @@ namespace nkentseu {
 	namespace renderer {
 		class NkRenderer;
 
-		/// L'EFFET D'UNE AMBIANCE PREREGLEE : ce qu'elle pose dans les reglages d'un rendu (deplace de
+		/// @brief L'EFFET D'UNE AMBIANCE PREREGLEE : ce qu'elle pose dans les reglages d'un rendu (deplace de
 		/// NkRealisticRender.cpp, AmbianceDansListe, a l'identique).
 		struct NkRrAmbianceEffect {
 				float32 soleil[3] = {0.f, 0.f, 0.f}; ///< azimut, hauteur (0,5 deg au moins), force du temps reel
@@ -61,10 +61,11 @@ namespace nkentseu {
 
 		NkRrAmbianceEffect NkRrAmbientEffect(const NkAmbiance &a);
 
-		/// la transmission de l'air au soleil d'une hauteur donnee (Rayleigh + aerosols de la turbidite), rgb
+		/// @brief la transmission de l'air au soleil d'une hauteur donnee (Rayleigh + aerosols de la turbidite), rgb
 		void NkRrTransmissionSoleil(float32 heightDeg, float32 turbidite, float32 *rgb3);
 
-		/// LE SOLEIL DU TEMPS REEL : direction (vers la scene), couleur (la transmission relative au zenith, maximum
+		/// @brief LE SOLEIL DU TEMPS REEL : direction (vers la scene), couleur (la transmission relative au zenith,
+		///        maximum
 		/// 1), intensite (la force ; avec `physique`, attenuee par la transmission verte) ; `blanc` : un soleil blanc
 		/// (l'argile en jour neutre)
 		struct NkRrRealtimeSun {
@@ -76,7 +77,8 @@ namespace nkentseu {
 		NkRrRealtimeSun NkRrComputeSun(float32 azimutDeg, float32 heightDeg, float32 force, float32 turbidite,
 										   bool physical, bool white);
 
-		/// LA NUIT DU TEMPS REEL (banc du 13/11 : vitre sombre, lampes non brulees, piece lisible). `withoutSky` : la
+		/// @brief LA NUIT DU TEMPS REEL (banc du 13/11 : vitre sombre, lampes non brulees, piece lisible). `withoutSky`
+		///        : la
 		/// scene n'a pas de ciel ; `prereglee` : une ambiance prereglee est posee. La nuit n'existe qu'avec les deux.
 		/// NK_NUIT_MUTATION=1 : la contre-epreuve du banc de la nuit (fond, IBL et vitre d'avant ; le ciel reste
 		/// cache).
@@ -93,7 +95,8 @@ namespace nkentseu {
 
 		NkRrRealtimeNight NkRrComputeNight(bool withoutSky, bool prereglee);
 
-		/// L'AMBIANCE (IBL) DU TEMPS REEL : la porte du moteur borne l'intensite a 2, la teinte (blanc x facteur) porte
+		/// @brief L'AMBIANCE (IBL) DU TEMPS REEL : la porte du moteur borne l'intensite a 2, la teinte (blanc x
+		///        facteur) porte
 		/// le reste ; 0 sans IBL ou la nuit
 		struct NkRrRealtimeAmbient {
 				float32 intensite = 0.f;
@@ -102,7 +105,8 @@ namespace nkentseu {
 
 		NkRrRealtimeAmbient NkRrComputeAmbient(float32 force, bool withoutIbl, bool night);
 
-		/// (17/11/2026, temps-reel-realiste) LA PARITE SOLEIL / CIEL AVEC LE TRACEUR. Le soleil d'une ambiance avait
+		/// @brief (17/11/2026, temps-reel-realiste) LA PARITE SOLEIL / CIEL AVEC LE TRACEUR. Le soleil d'une ambiance
+		///        avait
 		/// deux reglages sans lien : une « force » du temps reel (6 le jour, a la main) et un eclairement du traceur
 		/// (80 000 lux -> 80). Et le ciel du temps reel (IBL, ciel des sondes) suit la force du soleil (mesure du 17/11
 		/// : forces 6 et 80, exposition libre, MEME image, b* -2,1 les deux fois). Le rapport soleil / ciel du temps
@@ -111,20 +115,22 @@ namespace nkentseu {
 		/// d'autant, il garde son niveau d'avant. Sans lux, ou force deja >= lux x 1e-3 : rien ne change (facteur 1).
 		void NkRrPariteSoleilCiel(float32 force, float32 lux, float32 *forceOut, float32 *skyFactor);
 
-		/// la cle d'exposition automatique du temps reel pour une cle du traceur (x kNkClayRealtimeKey) ; 0,18 sans cle
+		/// @brief la cle d'exposition automatique du temps reel pour une cle du traceur (x kNkClayRealtimeKey) ; 0,18
+		///        sans cle
 		float32 NkRrRealtimeKey(float32 tracerKey);
 
 		// ── LE TRACEUR : le soleil et le ciel physique de la description (deplaces de DescriptionCielSoleil) ──────
-		/// le soleil d'une description dans la scene du traceur : `sol6` = azimut, hauteur (deg), lux, r, g, b
+		/// @brief le soleil d'une description dans la scene du traceur : `sol6` = azimut, hauteur (deg), lux, r, g, b
 		/// (03/12/2026) les lux sont ceux d'un jour clair : le type de ciel de `s` (s.cielType) les attenue
 		void NkRrSoleilDescription(NkScArchviz &s, const float32 *sol6);
-		/// le ciel physique (Hosek-Wilkie, le soleil de la scene) en table lat-long `kNkRrCielW` x `kNkRrCielH`, a
+		/// @brief le ciel physique (Hosek-Wilkie, le soleil de la scene) en table lat-long `kNkRrCielW` x `kNkRrCielH`,
+		///        a
 		/// ECLAIREMENT HORIZONTAL EGAL a celui du degrade d'avant ; rend le facteur applique
 		/// (03/12/2026) au ciel voile ou couvert (s.cielType) : Hosek melange au ciel couvert de la CIE,
 		/// la couche de nuages du type, a l'eclairement horizontal du type (IES)
 		constexpr int32 kNkRrCielW = 256, kNkRrCielH = 128;
 		float32 NkRrPhysicalSky(NkScArchviz &s, float32 turbidite);
-		/// (18/11/2026) LE CIEL DU TEMPS REEL A L'ECHELLE DU TRACEUR. Le temps reel normalise son
+		/// @brief (18/11/2026) LE CIEL DU TEMPS REEL A L'ECHELLE DU TRACEUR. Le temps reel normalise son
 		/// Hosek-Wilkie « zenith de reference = force du soleil » (NkRender3D, NkEnvironmentSystem), le traceur a
 		/// l'eclairement horizontal du degrade de la description (NkRrPhysicalSky). Avec la parite 6 / 80, le ciel du
 		/// temps reel (vu, IBL, sondes) restait 21 fois plus fort qu'au traceur face au meme soleil (zenith 6 contre
@@ -139,35 +145,37 @@ namespace nkentseu {
 									int32 cielType = kNkScClearSky, const float32 *cielSol = nullptr);
 
 		// ── LES SONDES D'IRRADIANCE du temps reel (deplacees de NkRealisticRender.cpp) ───────────────────────────
-		/// la scene des sondes selon l'ambiance : soleil blanc (argile en jour neutre), sans soleil, sans ciel (la
+		/// @brief la scene des sondes selon l'ambiance : soleil blanc (argile en jour neutre), sans soleil, sans ciel
+		///        (la
 		/// nuit)
 		void NkRrFitProbeScene(NkScArchviz &s, bool whiteSun, bool withoutSun, bool withoutSky);
 
-		/// le volume des sondes sur la carte : sa texture 3D (recreee si la taille change), son echantillonneur
+		/// @brief le volume des sondes sur la carte : sa texture 3D (recreee si la taille change), son echantillonneur
 		struct NkRrGpuProbes {
 				NkTextureHandle tex;
 				NkSamplerHandle samp;
 				int32 W = 0, H = 0, D = 0;
 		};
 
-		/// (21/12/2026) la texture et l'echantillonneur a la taille du volume, sans rien ecrire ; puis la
+		/// @brief (21/12/2026) la texture et l'echantillonneur a la taille du volume, sans rien ecrire ; puis la
 		/// liaison seule d'une texture deja ecrite (NkRrMountProbes fait les deux et ecrit entre les deux)
 		bool NkRrOpenProbes(NkRenderer *r, const NkSdVolume &v, NkRrGpuProbes &gpu);
 		void NkRrBindProbes(NkRenderer *r, const NkSdGrid &g, const NkSdVolume &v, float32 mode,
 							const NkRrGpuProbes &gpu);
-		/// la montee du volume dans sa texture et sa liaison au rendu 3D (NkRender3D::SetSondes) ; `mode` : 2
+		/// @brief la montee du volume dans sa texture et sa liaison au rendu 3D (NkRender3D::SetSondes) ; `mode` : 2
 		/// visibilite
 		/// + fondu dehors, 3 sans visibilite, 4 sans fondu, 5 sans la reflexion par les sondes (contre-epreuves)
 		bool NkRrMountProbes(NkRenderer *r, const NkSdGrid &g, const NkSdVolume &v, float32 mode, NkRrGpuProbes &gpu);
 
 		// ── POUR UNE AUTRE APPLICATION : l'ambiance dans les reglages du traceur ──────────────────────────────────
-		/// l'effet d'une ambiance pose dans la scene et les reglages du traceur : le soleil de la description (sinon
+		/// @brief l'effet d'une ambiance pose dans la scene et les reglages du traceur : le soleil de la description
+		///        (sinon
 		/// celui de la scene), sans soleil ni ciel la nuit, l'exposition automatique a sa cle, l'etalonnage, le minimum
 		/// d'echantillons. (NKCraft passe par sa liste, qui peut corriger chaque valeur : meme effet,
 		/// NkRrAmbientEffect.)
 		void NkRrSetTracerAmbience(const NkRrAmbianceEffect &fx, NkScArchviz &s, NkTcSettings &r);
 
-		/// LE BANC SANS FENETRE ET SANS NKCraft (NkRealisticRenderBench.cpp) : une scene programmee (un sol, une
+		/// @brief LE BANC SANS FENETRE ET SANS NKCraft (NkRealisticRenderBench.cpp) : une scene programmee (un sol, une
 		/// boite), trois ambiances (jour, couchant, nuit) posees par NkRrSetTracerAmbience, trois images au traceur sur
 		/// le processeur (160 x 90) ecrites dans `dossier` ; verdicts chiffres (jour eclaire, couchant plus chaud, nuit
 		/// sombre). Contre-epreuve : NK_AMBIANCE_MUTATION=1 (NkRrAmbientEffect rend le jour pour toute ambiance).

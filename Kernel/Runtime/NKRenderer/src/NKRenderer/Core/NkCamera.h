@@ -5,7 +5,7 @@
  *
  *          Hierarchie de cameras :
  *
- *               NkCamera   (base — view + proj + viewProj + UBO commun)
+ *               NkCamera   (base : view + proj + viewProj + UBO commun)
  *                 |
  *                 +- NkCamera3D  (perspective/ortho 3D, LookAt, frustum culling)
  *                 |
@@ -14,7 +14,7 @@
  *          La base permet d'ecrire des fonctions qui acceptent n'importe quelle camera
  *          (utile pour upload UBO generique, debug overlay, picking 2D dans une vue 3D).
  *          La specialisation forte garantit a compile-time qu'on n'utilise pas une cam
- *          2D ou ne s'attend a une 3D (et vice-versa) — pas de bugs runtime du genre
+ *          2D ou ne s'attend a une 3D (et vice-versa) : pas de bugs runtime du genre
  *          "GetForward() sur une cam 2D".
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -31,21 +31,21 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// (NkCameraUBO defini dans NkRendererTypes.h — version etendue avec
+		// (NkCameraUBO defini dans NkRendererTypes.h : version etendue avec
 		//  invView/invProj, depthParams, frustumPlanes pour shader-side culling.)
 
-		// =====================================================================
-		// NkCamera — classe de base
-		// =====================================================================
-		// Fournit l'API commune : matrices view/proj/viewProj, BuildUBO, dirty flag.
-		// Les sous-classes implementent Rebuild() pour reconstruire les matrices.
-		// =====================================================================
+		/**
+		 * @brief classe de base
+		 *
+		 * Fournit l'API commune : matrices view/proj/viewProj, BuildUBO, dirty flag.
+		 * Les sous-classes implementent Rebuild() pour reconstruire les matrices.
+		 */
 		class NkCamera {
 			public:
 				NkCamera() = default;
 				virtual ~NkCamera() = default;
 
-				// Matrices (lazy-rebuild si dirty)
+				/// @brief Matrices (lazy-rebuild si dirty)
 				const NkMat4f &GetView() const noexcept {
 					Rebuild();
 					return mView;
@@ -61,16 +61,16 @@ namespace nkentseu {
 					return mViewProj;
 				}
 
-				// UBO standard (rempli en fonction du type concret).
+				/// @brief UBO standard (rempli en fonction du type concret).
 				virtual NkCameraUBO BuildUBO(float32 time = 0.f, float32 dt = 0.f) const noexcept = 0;
 
-				// Marque les matrices comme obsoletes (les setters des sous-classes l'appellent).
+				/// @brief Marque les matrices comme obsoletes (les setters des sous-classes l'appellent).
 				void Invalidate() noexcept {
 					mDirty = true;
 				}
 
 			protected:
-				// Reconstruit mView, mProj, mViewProj (et derives — frustum 3D, ortho 2D).
+				// Reconstruit mView, mProj, mViewProj (et derives : frustum 3D, ortho 2D).
 				virtual void RebuildImpl() const noexcept = 0;
 
 				void Rebuild() const noexcept {
@@ -94,7 +94,7 @@ namespace nkentseu {
 				NkCamera3D() = default;
 				explicit NkCamera3D(const NkCamera3DData &data);
 
-				// Setters
+				/// @brief Setters
 				void SetPosition(NkVec3f pos) noexcept;
 				void SetTarget(NkVec3f target) noexcept;
 				void SetUp(NkVec3f up) noexcept;
@@ -103,12 +103,12 @@ namespace nkentseu {
 				void SetAspect(uint32 w, uint32 h) noexcept;
 				void SetNearFar(float32 near_, float32 far_) noexcept;
 				void SetOrtho(bool ortho, float32 size = 10.f) noexcept;
-				// Frustum décentré XR (radians signés, left/down négatifs) —
-				// remplace fovY+aspect ; SetFOV/SetAspect le désarment.
+				/// @brief Frustum décentré XR (radians signés, left/down négatifs)
+				/// remplace fovY+aspect ; SetFOV/SetAspect le désarment.
 				void SetFovAsym(float32 left, float32 right, float32 up, float32 down) noexcept;
 				void ClearFovAsym() noexcept;
 
-				// Getters
+				/// @brief Getters
 				NkVec3f GetPosition() const noexcept {
 					return mData.position;
 				}
@@ -144,14 +144,14 @@ namespace nkentseu {
 					return mData.ortho;
 				}
 
-				// Frustum culling (calcule a chaque appel les 6 plans normalises a partir du viewProj)
+				/// @brief Frustum culling (calcule a chaque appel les 6 plans normalises a partir du viewProj)
 				bool IsAABBVisible(const NkAABB &aabb) const noexcept;
 				bool IsSphereVisible(NkVec3f center, float32 radius) const noexcept;
 
-				// UBO override
+				/// @brief UBO override
 				NkCameraUBO BuildUBO(float32 time = 0.f, float32 dt = 0.f) const noexcept override;
 
-				// Raw data
+				/// @brief Raw data
 				const NkCamera3DData &GetData() const noexcept {
 					return mData;
 				}
@@ -202,16 +202,16 @@ namespace nkentseu {
 					return mData.height;
 				}
 
-				// Alias pour API uniforme (= GetProj() de la base, qui est l'ortho ici)
+				/// @brief Alias pour API uniforme (= GetProj() de la base, qui est l'ortho ici)
 				const NkMat4f &GetOrtho() const noexcept {
 					return GetProj();
 				}
 
-				// Conversion screen <-> world
+				/// @brief Conversion screen <-> world
 				NkVec2f ScreenToWorld(NkVec2f screen) const noexcept;
 				NkVec2f WorldToScreen(NkVec2f world) const noexcept;
 
-				// UBO override (vide les champs 3D, remplit ortho)
+				/// @brief UBO override (vide les champs 3D, remplit ortho)
 				NkCameraUBO BuildUBO(float32 time = 0.f, float32 dt = 0.f) const noexcept override;
 
 				const NkCamera2DData &GetData() const noexcept {

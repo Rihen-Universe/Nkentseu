@@ -66,7 +66,7 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkSilkLtp {
-				static constexpr int32 kLtpOrder = 5;
+				static constexpr int32 kLtpOrder = 5; ///< Nombre de coefficients du filtre à long terme.
 
 				/**
 				 * @fn DecodePitch
