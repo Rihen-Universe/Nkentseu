@@ -1,6 +1,6 @@
 /**
  * @file NkXMLParser.cpp
- * @brief Parser XML complet — tokenizer récursif + DOM.
+ * @brief Parser XML complet : tokenizer récursif + DOM.
  * @details AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -18,7 +18,7 @@ namespace nkentseu {
 	using namespace nkentseu::memory;
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLDocument::QuerySelector — sélecteur CSS minimal
+	//  NkXMLDocument::QuerySelector : sélecteur CSS minimal
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	NkXMLNode *NkXMLDocument::QuerySelector(const char *sel) const noexcept {
@@ -445,7 +445,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  ParsePI — Processing Instruction
+	//  ParsePI : Processing Instruction
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkXMLParser::ParsePI(Ctx &c) noexcept {
@@ -485,7 +485,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  ParseElement — nœud récursif principal
+	//  ParseElement : nœud récursif principal
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkXMLParser::ParseElement(Ctx &c) noexcept {
@@ -555,7 +555,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  ParseText — nœud texte
+	//  ParseText : nœud texte
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkXMLParser::ParseText(Ctx &c, NkXMLNode *parent) noexcept {
@@ -579,7 +579,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  ParseContent — contenu d'un élément (récursif)
+	//  ParseContent : contenu d'un élément (récursif)
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkXMLParser::ParseContent(Ctx &c, NkXMLNode *parent) noexcept {
@@ -633,7 +633,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  ParseDocument — entrée principale
+	//  ParseDocument : entrée principale
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkXMLParser::ParseDocument(Ctx &c) noexcept {
@@ -699,7 +699,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLParser::Parse — point d'entrée public
+	//  NkXMLParser::Parse : point d'entrée public
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkXMLParser::Parse(const uint8 *xml, usize size, NkXMLDocument &doc) noexcept {

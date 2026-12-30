@@ -38,7 +38,7 @@ namespace nkentseu {
 	 * @brief Intervalle [start, end[ de lignes ou de colonnes, en pixels.
 	 */
 	struct NkImageSpan {
-			int32 start = 0;
+			int32 start = 0; ///< Début de l'intervalle, inclus
 			int32 end = 0; ///< exclu
 	};
 

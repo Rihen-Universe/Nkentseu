@@ -1,6 +1,6 @@
 /**
  * @file NkXMLParser.h
- * @brief Parser XML complet — tokenizer, DOM tree, namespaces, entités.
+ * @brief Parser XML complet : tokenizer, DOM tree, namespaces, entités.
  * @design Ce module produit un arbre DOM minimal conforme aux besoins du SVG :
  *
  *         Fonctionnalités XML supportées :
@@ -13,21 +13,21 @@
  *           - Encodage : UTF-8 uniquement (suffisant pour SVG)
  *
  *         Structure DOM :
- *           NkXMLDocument  — racine
- *           NkXMLNode      — nœud générique (élément, texte, commentaire, CDATA, PI)
- *           NkXMLAttr      — attribut d'un élément
- *           NkXMLNodeList  — liste de nœuds (vecteur simple)
+ *           NkXMLDocument : racine
+ *           NkXMLNode : nœud générique (élément, texte, commentaire, CDATA, PI)
+ *           NkXMLAttr : attribut d'un élément
+ *           NkXMLNodeList : liste de nœuds (vecteur simple)
  *
  *         API de recherche :
- *           getElementById(id)           — recherche récursive par attribut id
- *           getElementsByTagName(tag)    — tous les descendants avec ce tag
- *           getElementsByLocalName(name) — sans préfixe de namespace
- *           querySelector(selector)      — sélecteur CSS minimal (#id, .class, tag)
+ *           getElementById(id) : recherche récursive par attribut id
+ *           getElementsByTagName(tag) : tous les descendants avec ce tag
+ *           getElementsByLocalName(name) : sans préfixe de namespace
+ *           querySelector(selector) : sélecteur CSS minimal (#id, .class, tag)
  *
  *         Gestion mémoire :
  *           Tous les nœuds sont alloués dans une NkMemArena fournie à l'init.
  *           Les chaînes sont internées (dupliquées dans l'arena).
- *           Pas de malloc/free individuel — tout libéré d'un coup avec l'arena.
+ *           Pas de malloc/free individuel : tout libéré d'un coup avec l'arena.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -46,7 +46,7 @@
 namespace nkentseu {
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLArena — allocateur linéaire interne (pas de dépendance NKFont)
+	//  NkXMLArena : allocateur linéaire interne (pas de dépendance NKFont)
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
@@ -58,10 +58,10 @@ namespace nkentseu {
 	 * fil.
 	 */
 	struct NKENTSEU_IMAGE_API NkXMLArena {
-			uint8 *base = nullptr;
-			usize size = 0;
-			usize offset = 0;
-			bool owning = false;
+			uint8 *base = nullptr; ///< Début du bloc de mémoire
+			usize size = 0; ///< Taille du bloc, en octets
+			usize offset = 0; ///< Octets déjà distribués
+			bool owning = false; ///< true si l'arène a alloué le bloc et doit le rendre
 
 			/**
 			 * @fn Init
@@ -159,16 +159,16 @@ namespace nkentseu {
 	 * @brief Type d'un nœud XML ; les valeurs numériques sont celles du DOM du W3C.
 	 */
 	enum class NkXMLNodeType : uint8 {
-		NK_XMLNodeType_Element = 1,
-		NK_XMLNodeType_Text = 3,
-		NK_XMLNodeType_CDATA = 4,
-		NK_XMLNodeType_Comment = 8,
-		NK_XMLNodeType_PI = 7, // Processing Instruction
-		NK_XMLNodeType_Document = 9,
+		NK_XMLNodeType_Element = 1, ///< Élément (<nom ...>)
+		NK_XMLNodeType_Text = 3, ///< Texte entre deux balises
+		NK_XMLNodeType_CDATA = 4, ///< Section CDATA
+		NK_XMLNodeType_Comment = 8, ///< Commentaire
+		NK_XMLNodeType_PI = 7, ///< Processing Instruction
+		NK_XMLNodeType_Document = 9, ///< Racine du document
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLAttr — attribut d'un élément
+	//  NkXMLAttr : attribut d'un élément
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
@@ -177,16 +177,16 @@ namespace nkentseu {
 	 * document.
 	 */
 	struct NKENTSEU_IMAGE_API NkXMLAttr {
-			const char *name = nullptr;		 // nom complet (avec préfixe si namespace)
-			const char *value = nullptr;	 // valeur déjà décodée (entités résolues)
-			const char *prefix = nullptr;	 // préfixe de namespace (peut être nullptr)
-			const char *localName = nullptr; // nom local sans préfixe
-			const char *ns = nullptr;		 // URI du namespace (peut être nullptr)
-			NkXMLAttr *next = nullptr;		 // liste chaînée
+			const char *name = nullptr;		 ///< nom complet (avec préfixe si namespace)
+			const char *value = nullptr;	 ///< valeur déjà décodée (entités résolues)
+			const char *prefix = nullptr;	 ///< préfixe de namespace (peut être nullptr)
+			const char *localName = nullptr; ///< nom local sans préfixe
+			const char *ns = nullptr;		 ///< URI du namespace (peut être nullptr)
+			NkXMLAttr *next = nullptr;		 ///< liste chaînée
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLNode — nœud DOM
+	//  NkXMLNode : nœud DOM
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
@@ -197,21 +197,21 @@ namespace nkentseu {
 	 * remise à zéro. Les méthodes de lecture ne modifient rien : plusieurs fils peuvent lire le même arbre.
 	 */
 	struct NKENTSEU_IMAGE_API NkXMLNode {
-			NkXMLNodeType type = NkXMLNodeType::NK_XMLNodeType_Element;
-			const char *tagName = nullptr; // nom de l'élément (ou nullptr pour texte)
-			const char *prefix = nullptr;  // préfixe namespace
-			const char *localName = nullptr;
-			const char *ns = nullptr;	// URI namespace résolu
-			const char *text = nullptr; // contenu texte (type Text/CDATA/Comment/PI)
-			NkXMLAttr *attrs = nullptr; // liste des attributs
-			int32 numAttrs = 0;
-			NkXMLNode *parent = nullptr;
-			NkXMLNode *firstChild = nullptr;
-			NkXMLNode *lastChild = nullptr;
-			NkXMLNode *nextSibling = nullptr;
-			NkXMLNode *prevSibling = nullptr;
-			int32 childCount = 0;
-			int32 lineNumber = 0; // pour le débogage
+			NkXMLNodeType type = NkXMLNodeType::NK_XMLNodeType_Element; ///< Nature du nœud
+			const char *tagName = nullptr; ///< nom de l'élément (ou nullptr pour texte)
+			const char *prefix = nullptr;  ///< préfixe namespace
+			const char *localName = nullptr; ///< Nom local, sans préfixe
+			const char *ns = nullptr;	///< URI namespace résolu
+			const char *text = nullptr; ///< contenu texte (type Text/CDATA/Comment/PI)
+			NkXMLAttr *attrs = nullptr; ///< liste des attributs
+			int32 numAttrs = 0; ///< Nombre d'attributs
+			NkXMLNode *parent = nullptr; ///< Nœud parent (nullptr pour la racine)
+			NkXMLNode *firstChild = nullptr; ///< Premier enfant
+			NkXMLNode *lastChild = nullptr; ///< Dernier enfant
+			NkXMLNode *nextSibling = nullptr; ///< Frère suivant
+			NkXMLNode *prevSibling = nullptr; ///< Frère précédent
+			int32 childCount = 0; ///< Nombre d'enfants
+			int32 lineNumber = 0; ///< pour le débogage
 
 			// ── Navigation ────────────────────────────────────────────────────────────
 
@@ -330,7 +330,7 @@ namespace nkentseu {
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLNamespaceCtx — contexte de résolution des namespaces
+	//  NkXMLNamespaceCtx : contexte de résolution des namespaces
 	//  (pile de bindings prefix → URI)
 	// ─────────────────────────────────────────────────────────────────────────────
 
@@ -339,9 +339,9 @@ namespace nkentseu {
 	 * @brief Liaison d'un préfixe d'espace de noms à son URI, maillon d'une pile de portées.
 	 */
 	struct NkXMLNSBinding {
-			const char *prefix; // nullptr = namespace par défaut
-			const char *uri;
-			NkXMLNSBinding *prev; // lien vers le binding précédent du même scope
+			const char *prefix; ///< nullptr = namespace par défaut
+			const char *uri; ///< URI de l'espace de noms lié au préfixe
+			NkXMLNSBinding *prev; ///< lien vers le binding précédent du même scope
 	};
 
 	/**
@@ -349,7 +349,7 @@ namespace nkentseu {
 	 * @brief Pile des liaisons d'espaces de noms en cours pendant l'analyse ; la plus récente masque les précédentes.
 	 */
 	struct NkXMLNamespaceCtx {
-			NkXMLNSBinding *head = nullptr;
+			NkXMLNSBinding *head = nullptr; ///< Liaison la plus récente (tête de la pile des liaisons)
 
 			/**
 			 * @fn Push
@@ -386,7 +386,7 @@ namespace nkentseu {
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLDocument — racine du DOM
+	//  NkXMLDocument : racine du DOM
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
@@ -397,12 +397,12 @@ namespace nkentseu {
 	 * Les lectures ne modifient rien : plusieurs fils peuvent lire un document déjà analysé.
 	 */
 	struct NKENTSEU_IMAGE_API NkXMLDocument {
-			NkXMLArena arena;
-			NkXMLNode *root = nullptr;		 // racine document (type Document)
-			NkXMLNode *docElement = nullptr; // premier élément racine (ex: <svg>)
-			bool isValid = false;
-			char errorMsg[128] = {};
-			int32 errorLine = 0;
+			NkXMLArena arena; ///< Arène qui possède tous les nœuds, attributs et chaînes du document
+			NkXMLNode *root = nullptr;		 ///< racine document (type Document)
+			NkXMLNode *docElement = nullptr; ///< premier élément racine (ex: <svg>)
+			bool isValid = false; ///< true si l'analyse a réussi
+			char errorMsg[128] = {}; ///< Message d'erreur quand isValid vaut false
+			int32 errorLine = 0; ///< Ligne de l'erreur dans la source
 
 			/**
 			 * @fn Init
@@ -514,7 +514,7 @@ namespace nkentseu {
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkXMLParser — parse du XML vers NkXMLDocument
+	//  NkXMLParser : parse du XML vers NkXMLDocument
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**

@@ -37,7 +37,7 @@ namespace nkentseu {
 	// 🔴 CES DEFAUTS SONT CEUX DE `NkLoadOptions` (NKRenderer), ET CE N'EST PAS
 	// UNE COINCIDENCE. L'empreinte du cache porte ces quatre champs : si le four
 	// pre-cuit avec `filterMode = LINEAR` pendant que le moteur cherche sous
-	// `ANISO`, la pre-cuisson n'est jamais trouvee — **et rien ne le signale**,
+	// `ANISO`, la pre-cuisson n'est jamais trouvee : **et rien ne le signale**,
 	// parce que chacun cherche un fichier que l'autre n'ecrit pas. Le symptome
 	// serait « la pre-cuisson ne sert a rien », jamais une erreur.
 	//
@@ -53,22 +53,22 @@ namespace nkentseu {
 	 * cache, et un écart ferait chercher au moteur un fichier que le four n'écrit jamais.
 	 */
 	struct NkTexOvenSettings {
-			// Vrai pour une carte de COULEUR (albedo, emission) — l'echantillonnage
+			// Vrai pour une carte de COULEUR (albedo, emission) : l'echantillonnage
 			// devra deliner. Faux pour une donnee (normale, rugosite, metallique,
 			// occlusion) : la deliner l'abimerait.
-			bool sRGB = true;						  // NkLoadOptions::srgb
-			bool generateMips = true;				  // NkLoadOptions::genMipmaps
-			nk_uint32 addressMode = NK_TexAddressMode_Repeat; // NkLoadOptions::useClampEdge == false
-			nk_uint32 filterMode = NK_TexFilterMode_Aniso; // NkLoadOptions::useAnisotropic == true
+			bool sRGB = true;						  ///< NkLoadOptions::srgb
+			bool generateMips = true;				  ///< NkLoadOptions::genMipmaps
+			nk_uint32 addressMode = NK_TexAddressMode_Repeat; ///< NkLoadOptions::useClampEdge == false
+			nk_uint32 filterMode = NK_TexFilterMode_Aniso; ///< NkLoadOptions::useAnisotropic == true
 
 			// ── COMPRESSION PAR BLOCS ────────────────────────────────────────
 			// `NK_TexFormatCode_Unknown` (le defaut) = pas de compression, pixels bruts.
-			// Sinon, le code du format vise — seul `NK_TexFormatCode_BC1_RGB_Unorm` /
+			// Sinon, le code du format vise : seul `NK_TexFormatCode_BC1_RGB_Unorm` /
 			// `_SRGB` est livre aujourd'hui.
 			//
 			// ── COMPRESSION : `AUTO` PAR DEFAUT (2026-09-05) ─────────────────
 			// 🔴 Le defaut etait « aucune », et Rodolf a teste : il n'a rien vu.
-			// Normal — c'est exactement la condition ou j'avais moi-meme mesure un
+			// Normal : c'est exactement la condition ou j'avais moi-meme mesure un
 			// gain NUL (1 682 ms contre 1 691). **Le defaut doit etre le mode qui
 			// gagne.**
 			//
@@ -76,13 +76,14 @@ namespace nkentseu {
 			// Ce que la mesure du jour a tranche (`NkTexBake --perte` sur les onze
 			// cartes du depot) :
 			//   - alpha UTILE          -> BRUT (BC1 n'a pas d'alpha ; il la mangerait
-			//                            en silence — `awesomeface.png` est dans ce cas)
+			//                            en silence : `awesomeface.png` est dans ce cas)
 			//   - carte de NORMALES    -> BRUT (ecart max 155 et 79 niveaux mesures ;
 			//                            BC5 est fait pour elles, il n'est pas livre)
 			//   - tout le reste        -> BC1 (ecart 8 a 93, PSNR 26,8 a 46,7 dB)
 			//
 			// `NK_TexFormatCode_Unknown` reste disponible et veut dire « brut, je l'ai
-			// choisi » — c'est ce que pose `NK_TEX_FORMAT=raw`.
+			// choisi » : c'est ce que pose `NK_TEX_FORMAT=raw`.
+			/// @brief Compression demandée ; Auto applique le choix décrit ci-dessus
 			nk_uint32 compression = NK_TexFormatCode_Auto;
 	};
 
@@ -105,7 +106,7 @@ namespace nkentseu {
 			 * @fn LastDecision
 			 * @brief Ce que le dernier Bake() a décidé, en clair, pour que le moteur puisse l'imprimer.
 			 *
-			 * Une décision automatique qu'on ne voit pas est une décision qu'on ne peut pas contredire — et c'est
+			 * Une décision automatique qu'on ne voit pas est une décision qu'on ne peut pas contredire : et c'est
 			 * exactement ce qui a fait que Rodolf n'a rien vu le 2026-09-05.
 			 * @return Une chaîne statique partagée, réécrite à chaque cuisson.
 			 * @note Non synchronisée : deux cuissons dans deux fils s'écrasent mutuellement le texte.
@@ -479,19 +480,19 @@ namespace nkentseu {
 	};
 
 	// =========================================================================
-	// NkTexCacheNaming — OU vit un actif cuit, et sous quel nom
+	// NkTexCacheNaming : OU vit un actif cuit, et sous quel nom
 	//
 	// 🔴 Ce nommage est partage par le FOUR (outil de ligne de commande, qui
 	// pre-cuit une distribution) et par le MOTEUR (qui cuit paresseusement au
 	// premier chargement). **Deux copies de ce calcul divergeraient au premier
-	// champ ajoute**, et le symptome serait « la pre-cuisson ne sert jamais » —
+	// champ ajoute**, et le symptome serait « la pre-cuisson ne sert jamais »
 	// sans erreur nulle part, parce que chacun chercherait un fichier que
 	// l'autre n'ecrit pas. Une seule definition, donc, et elle est ici.
 	//
 	// L'empreinte porte le CONTENU de la source, pas sa date : le depot a paye
 	// « un cache qui compare les dates ne voit pas un fichier restaure »
 	// (2026-08-22). Elle porte aussi les OPTIONS de cuisson et la VERSION du
-	// payload — changer l'une ou l'autre rend les actifs precedents introuvables
+	// payload : changer l'une ou l'autre rend les actifs precedents introuvables
 	// au lieu de les servir a tort.
 	// =========================================================================
 	/**

@@ -9,7 +9,7 @@
  */
 
 		// ═════════════════════════════════════════════════════════════════════════════
-		// SECTION 7ter — <use> / <symbol> : INSTANCIER PAR REFERENCE
+		// SECTION 7ter : <use> / <symbol> : INSTANCIER PAR REFERENCE
 		// -----------------------------------------------------------------------------
 		// MESURE QUI A DECIDE DE CE PALIER : les 10 SVG de `Resources/` portent 1691
 		// <path>, 1677 <g>... et 824 <use>. Un decodeur qui ignore <use> ne rend PAS
@@ -32,7 +32,7 @@
 		// cas -- une pile qui explose ne laisse aucun message, un compteur si.
 		// ═════════════════════════════════════════════════════════════════════════════
 
-		/// Un element referencable : son id, et OU il vit dans le buffer.
+		/// @brief Un element referencable : son id, et OU il vit dans le buffer.
 		struct NkIdRange {
 				char id[64] = {0};
 				char tag[32] = {0};
@@ -42,7 +42,7 @@
 				const char *endInner = nullptr;
 		};
 
-		/// Contexte d'instanciation, partage par tous les niveaux de <use>.
+		/// @brief Contexte d'instanciation, partage par tous les niveaux de <use>.
 		struct NkUseCtx {
 				NkVector<NkIdRange> index;
 				NkVector<NkCssRule> rules;  ///< les regles de tous les <style> du document
@@ -54,7 +54,7 @@
 
 		constexpr int32 kMaxUseDepth = 12;
 
-		/// Construit l'index des id. Une passe, une pile : O(n).
+		/// @brief Construit l'index des id. Une passe, une pile : O(n).
 		void IndexIds(const char *start, const char *end, NkVector<NkIdRange> &out) noexcept {
 			struct Open {
 					int32 idx;	  ///< entree dans `out`, ou -1 si l'element n'a pas d'id
@@ -170,7 +170,7 @@
 			}
 		}
 
-		/// Le parseur sait-il quoi faire de ce tag ? Une seule liste, pour que
+		/// @brief Le parseur sait-il quoi faire de ce tag ? Une seule liste, pour que
 		/// « connu » veuille dire la meme chose partout -- et pour qu'ajouter un
 		/// palier consiste a l'ajouter ICI aussi, sinon il continuerait a se declarer
 		/// saute alors qu'il est peint.
@@ -186,7 +186,7 @@
 			return SvgStrNCmp(t, "fe", 2) == 0; // les primitives de filtre se disent ailleurs
 		}
 
-		/// Retrouve un element par son id (« #id » ou « id »).
+		/// @brief Retrouve un element par son id (« #id » ou « id »).
 		const NkIdRange *FindId(const NkUseCtx &ctx, const char *href) noexcept {
 			if (!href)
 				return nullptr;

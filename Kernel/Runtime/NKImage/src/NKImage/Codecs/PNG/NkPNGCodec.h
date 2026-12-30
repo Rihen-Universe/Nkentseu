@@ -1,6 +1,6 @@
 /**
  * @file NkPNGCodec.h
- * @brief Codec PNG — décodage et encodage RFC 2083.
+ * @brief Codec PNG : décodage et encodage RFC 2083.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

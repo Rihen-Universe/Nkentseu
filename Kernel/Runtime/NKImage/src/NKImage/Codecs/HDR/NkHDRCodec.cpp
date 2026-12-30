@@ -3,27 +3,27 @@
  * @brief Codec Radiance HDR (.hdr/.rgbe) production-ready.
  * @details AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @fixes vs version précédente
- *        1. BUG A — Fallback décodeur ancien-format RLE complètement absent.
+ *        1. BUG A : Fallback décodeur ancien-format RLE complètement absent.
  *           L'ancien format Radiance utilise un RLE mixte :
  *             - Si (r==1 && g==1 && b==1) : run-length sur le dernier pixel (e = count)
  *             - Sinon : pixel RGBE brut
  *           Le fallback actuel faisait uniquement du raw RGBE sans gérer le RLE legacy.
  *           CORRIGÉ : ReadOldRLEScan() implémente le décodeur legacy complet.
  *
- *        2. BUG B — ParseDimLine : accept +X/-X en premier axe mais la boucle
+ *        2. BUG B : ParseDimLine : accept +X/-X en premier axe mais la boucle
  *           de décodage itère sur 'y' de 0 à h et calcule dstX = flipX?(w-1-x):x
  *           MAIS l'image est toujours lue scanline par scanline (une ligne = w pixels).
  *           Si le premier axe est X (image transposée), il faudrait intervertir w/h
  *           dans la boucle. CORRIGÉ : échange w↔h si l'axe primaire est X.
  *
- *        3. BUG C — F2RGBE : quand mx == 0 exactement mais in[i] > 0 possible
+ *        3. BUG C : F2RGBE : quand mx == 0 exactement mais in[i] > 0 possible
  *           (comparaison float32 avec 1e-32f peut rater des valeurs dénormales).
  *           CORRIGÉ : vérification avec mx <= 0.f au lieu de mx < 1e-32f.
  *
- *        4. BUG D — Encode/EncodeToMemory : cohérence garantie via EncodeToStream partagé.
+ *        4. BUG D : Encode/EncodeToMemory : cohérence garantie via EncodeToStream partagé.
  *           (déjà corrigé dans la version précédente, conservé tel quel)
  *
- *        5. BUG E — ReadNewRLEScan : si ReadU8 échoue sur le code de run, on peut
+ *        5. BUG E : ReadNewRLEScan : si ReadU8 échoue sur le code de run, on peut
  *           lire un mauvais octet de valeur. Ajout de vérification !s.IsEOF().
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

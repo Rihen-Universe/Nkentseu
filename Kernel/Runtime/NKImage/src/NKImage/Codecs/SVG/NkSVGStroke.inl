@@ -43,7 +43,7 @@
 			dst.contourLen.PushBack((int32)dst.xs.Size() - cStart);
 		}
 
-		/// Pousse un disque approxime (20 cotes) — pour cap/join "round".
+		/// @brief Pousse un disque approxime (20 cotes) : pour cap/join "round".
 		void PushDisc(NkShape &dst, float32 cx, float32 cy, float32 r) noexcept {
 			if (r <= 0.f)
 				return;
@@ -66,7 +66,7 @@
 		// couleur stroke en "fill".
 		// ─────────────────────────────────────────────────────────────────────────────
 		// ─────────────────────────────────────────────────────────────────────────────
-		// stroke-dasharray — DECOUPER LE CHEMIN AVANT DE L'EPAISSIR
+		// stroke-dasharray : DECOUPER LE CHEMIN AVANT DE L'EPAISSIR
 		// -----------------------------------------------------------------------------
 		// Un trait en pointilles n'est pas un trait avec des trous : c'est un chemin
 		// COUPE en morceaux, dont chacun est ensuite epaissi normalement. Le faire

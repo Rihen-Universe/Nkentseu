@@ -1,6 +1,6 @@
 /**
  * @file NkImage.h
- * @brief NkImage — chargement/sauvegarde/manipulation d'images, sans dépendance externe.
+ * @brief NkImage : chargement/sauvegarde/manipulation d'images, sans dépendance externe.
  *        Algorithmes inflate/deflate adaptés de stb_image v2.16 (public domain, Sean Barrett).
  * @ingroup NKImage
  *
@@ -34,23 +34,23 @@ namespace nkentseu {
 	 * @brief Format d'un pixel en mémoire CPU : nombre de canaux, type et taille de chaque canal.
 	 *
 	 * LDR (Low Dynamic Range, entiers 8 bits par canal) :
-	 *   NK_ImagePixelFormat_Gray_8     — 1 octet/pixel  : luminance
-	 *   NK_ImagePixelFormat_Gray_A16  — 2 octets/pixel : luminance + alpha
-	 *   NK_ImagePixelFormat_RGB24     — 3 octets/pixel : rouge, vert, bleu
-	 *   NK_ImagePixelFormat_RGBA32    — 4 octets/pixel : rouge, vert, bleu, alpha
+	 *   NK_ImagePixelFormat_Gray_8 : 1 octet/pixel  : luminance
+	 *   NK_ImagePixelFormat_Gray_A16 : 2 octets/pixel : luminance + alpha
+	 *   NK_ImagePixelFormat_RGB24 : 3 octets/pixel : rouge, vert, bleu
+	 *   NK_ImagePixelFormat_RGBA32 : 4 octets/pixel : rouge, vert, bleu, alpha
 	 *
 	 * HDR (High Dynamic Range, flottants 32 bits par canal) :
-	 *   NK_ImagePixelFormat_RGB96_F    — 12 octets/pixel : RGB flottant
-	 *   NK_ImagePixelFormat_RGBA128_F  — 16 octets/pixel : RGBA flottant
+	 *   NK_ImagePixelFormat_RGB96_F : 12 octets/pixel : RGB flottant
+	 *   NK_ImagePixelFormat_RGBA128_F : 16 octets/pixel : RGBA flottant
 	 */
 	enum class NkImagePixelFormat : uint8 {
-		NK_ImagePixelFormat_Unknown = 0,
-		NK_ImagePixelFormat_Gray_8 = 1,
-		NK_ImagePixelFormat_Gray_A16 = 2,
-		NK_ImagePixelFormat_RGB24 = 3,
-		NK_ImagePixelFormat_RGBA32 = 4,
-		NK_ImagePixelFormat_RGBA128_F = 5,
-		NK_ImagePixelFormat_RGB96_F = 6,
+		NK_ImagePixelFormat_Unknown = 0, ///< Format inconnu ou image vide
+		NK_ImagePixelFormat_Gray_8 = 1, ///< Gris, 1 octet par pixel
+		NK_ImagePixelFormat_Gray_A16 = 2, ///< Gris et alpha, 2 octets par pixel
+		NK_ImagePixelFormat_RGB24 = 3, ///< Rouge, vert, bleu, 3 octets par pixel
+		NK_ImagePixelFormat_RGBA32 = 4, ///< Rouge, vert, bleu, alpha, 4 octets par pixel
+		NK_ImagePixelFormat_RGBA128_F = 5, ///< Rouge, vert, bleu, alpha en réels 32 bits, 16 octets par pixel
+		NK_ImagePixelFormat_RGB96_F = 6, ///< Rouge, vert, bleu en réels 32 bits, 12 octets par pixel
 	};
 
 	/**
@@ -118,20 +118,20 @@ namespace nkentseu {
 	 * l'extension du nom.
 	 */
 	enum class NkImageFormat : uint8 {
-		NK_ImageFormat_Unknown = 0,
+		NK_ImageFormat_Unknown = 0, ///< Format non reconnu
 		NK_ImageFormat_PNG,	 ///< Portable Network Graphics (.png)
 		NK_ImageFormat_JPEG, ///< JPEG (.jpg, .jpeg)
 		NK_ImageFormat_BMP,	 ///< Windows Bitmap (.bmp)
 		NK_ImageFormat_TGA,	 ///< Truevision TGA (.tga)
-		NK_ImageFormat_HDR,	 ///< Radiance HDR (.hdr) — RGB96F
+		NK_ImageFormat_HDR,	 ///< Radiance HDR (.hdr) : RGB96F
 		NK_ImageFormat_PPM,	 ///< Portable Pixmap (.ppm)
 		NK_ImageFormat_PGM,	 ///< Portable Graymap (.pgm)
 		NK_ImageFormat_PBM,	 ///< Portable Bitmap (.pbm)
 		NK_ImageFormat_QOI,	 ///< Quite OK Image (.qoi)
 		NK_ImageFormat_GIF,	 ///< Graphics Interchange Format (.gif)
 		NK_ImageFormat_ICO,	 ///< Windows Icon (.ico)
-		NK_ImageFormat_SVG,	 ///< Scalable Vector Graphics (.svg) — rastérisé via NkSVGCodec
-		NK_ImageFormat_EXR,	 ///< OpenEXR (.exr) — RGB96F / RGBA128F via NkEXRCodec
+		NK_ImageFormat_SVG,	 ///< Scalable Vector Graphics (.svg) : rastérisé via NkSVGCodec
+		NK_ImageFormat_EXR,	 ///< OpenEXR (.exr) : RGB96F / RGBA128F via NkEXRCodec
 		NK_ImageFormat_WebP, ///< WebP (.webp), avec ou sans pertes, transparence comprise
 	};
 
@@ -143,19 +143,19 @@ namespace nkentseu {
 	 * @enum NkResizeFilter
 	 * @brief Filtre d'interpolation utilisé par NkImage::Resize() pour calculer les pixels de l'image redimensionnée.
 	 *
-	 *   NK_ResizeFilter_Nearest   — plus proche voisin (rapide, effet pixelisé)
-	 *   NK_ResizeFilter_Bilinear  — bilinéaire (bon compromis qualité/vitesse, défaut)
-	 *   NK_ResizeFilter_Bicubic   — bicubique (meilleure qualité, plus lent)
-	 *   NK_ResizeFilter_Lanczos_3  — Lanczos-3 (qualité maximale, lent)
-	 *   NK_ResizeFilter_Area      — moyenne par cellule, pondérée par l'alpha (réduction sans crénelage,
+	 *   NK_ResizeFilter_Nearest : plus proche voisin (rapide, effet pixelisé)
+	 *   NK_ResizeFilter_Bilinear : bilinéaire (bon compromis qualité/vitesse, défaut)
+	 *   NK_ResizeFilter_Bicubic : bicubique (meilleure qualité, plus lent)
+	 *   NK_ResizeFilter_Lanczos_3 : Lanczos-3 (qualité maximale, lent)
+	 *   NK_ResizeFilter_Area : moyenne par cellule, pondérée par l'alpha (réduction sans crénelage,
 	 *                  sans halo de la couleur du fond sur les bords transparents)
 	 */
 	enum class NkResizeFilter : uint8 {
-		NK_ResizeFilter_Nearest,
-		NK_ResizeFilter_Bilinear,
-		NK_ResizeFilter_Bicubic,
-		NK_ResizeFilter_Lanczos_3,
-		NK_ResizeFilter_Area,
+		NK_ResizeFilter_Nearest, ///< Plus proche voisin
+		NK_ResizeFilter_Bilinear, ///< Bilinéaire
+		NK_ResizeFilter_Bicubic, ///< Bicubique
+		NK_ResizeFilter_Lanczos_3, ///< Lanczos à 3 lobes
+		NK_ResizeFilter_Area, ///< Moyenne par cellule
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
@@ -219,7 +219,7 @@ namespace nkentseu {
 			 */
 			NkImage &operator=(NkImage &&other) noexcept;
 
-			// ── API INSTANCE : Create / Load — opèrent sur *this, retournent bool ────
+			// ── API INSTANCE : Create / Load, opèrent sur *this, retournent bool ────
 			//    Ces méthodes libèrent automatiquement le buffer précédent avant
 			//    d'initialiser *this.  Elles sont pensées pour une utilisation en valeur
 			//    (NkImage img; img.Load("foo.png")).
@@ -481,7 +481,7 @@ namespace nkentseu {
 			//
 			//    `out` est alloué via NkAlloc (allocateur NKMemory).
 			//    L'appelant DOIT libérer avec : nkentseu::memory::NkFree(out)
-			//    NE PAS utiliser std::free / delete[] — incompatible avec NkAlloc
+			//    NE PAS utiliser std::free / delete[] : incompatible avec NkAlloc
 			//    et provoque une corruption du heap sur Windows (exception c0000374).
 
 			/**
@@ -583,7 +583,7 @@ namespace nkentseu {
 			 * C'est le niveau de mipmap suivant, et pas un `Resize(w/2, h/2)` :
 			 * `Resize` interpole en bilineaire (deux echantillons par axe), ce qui
 			 * n'est PAS la moyenne des quatre pixels d'origine. Un niveau de mipmap
-			 * se juge sur cette moyenne — c'est aussi ce que produit le GPU quand il
+			 * se juge sur cette moyenne : c'est aussi ce que produit le GPU quand il
 			 * genere la chaine lui-meme, donc precalculer avec ce filtre ne change
 			 * pas l'image, seulement le moment ou elle est calculee.
 			 *
@@ -701,7 +701,7 @@ namespace nkentseu {
 			/**
 			 * @fn Copy
 			 * @brief Copie une région de `src` dans *this à la position (dstX, dstY).
-			 * API instance — opère sur *this, ne fait aucune allocation.
+			 * API instance : opère sur *this, ne fait aucune allocation.
 			 *
 			 * Pré-conditions :
 			 *   - *this et src doivent être valides (IsValid()==true).
@@ -1577,7 +1577,7 @@ namespace nkentseu {
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkDeflate — inflate / deflate (adapté de stb_image v2.16, public domain)
+	//  NkDeflate : inflate / deflate (adapté de stb_image v2.16, public domain)
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	/**
@@ -1639,7 +1639,7 @@ namespace nkentseu {
 			 * @fn Compress
 			 * @brief Compresse les données en zlib RFC 1950, par UN bloc Huffman FIXE
 			 * (BTYPE=01) + LZ77. Produit un flux zlib valide lisible par tout
-			 * décompresseur standard, et il COMPRESSE VRAIMENT — la description
+			 * décompresseur standard, et il COMPRESSE VRAIMENT : la description
 			 * « stored blocks, ratio 1:1 » qui tenait ici était périmée et a induit
 			 * en erreur (cf. l'avertissement sur la classe).
 			 *
@@ -1647,7 +1647,7 @@ namespace nkentseu {
 			 * @param inSz    Taille des données.
 			 * @param out     Reçoit le buffer zlib alloué (NkAlloc).  L'appelant doit NkFree.
 			 * @param outSz   Reçoit la taille du buffer de sortie.
-			 * @param level   Niveau demandé — IGNORÉ : la table de Huffman est fixe,
+			 * @param level   Niveau demandé : IGNORÉ : la table de Huffman est fixe,
 			 *                il n'y a pas de niveaux. Gardé pour la forme d'appel.
 			 * @return true si l'encodage a réussi.
 			 */

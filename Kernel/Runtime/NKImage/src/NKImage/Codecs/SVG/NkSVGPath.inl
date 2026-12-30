@@ -9,10 +9,10 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 5 — Construction des paths : NkPathBuilder + Bezier flatten + Arc
+		// SECTION 5 : Construction des paths : NkPathBuilder + Bezier flatten + Arc
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		/// Helper qui pousse des segments dans une NkShape. Gere les contours (M ouvre,
+		/// @brief Helper qui pousse des segments dans une NkShape. Gere les contours (M ouvre,
 		/// Z ferme) + curseur courant + reflexion ctrl points (S/T).
 		struct NkPathBuilder {
 				NkShape &sh;
@@ -65,7 +65,7 @@
 				}
 		};
 
-		/// Flatten cubique Bezier par subdivision adaptative (De Casteljau).
+		/// @brief Flatten cubique Bezier par subdivision adaptative (De Casteljau).
 		/// Tolerance flatness = 0.5 px max d'erreur.
 		/// (19/12/2026) `minDepth` : la courbe est coupee AU MOINS 2^minDepth fois, meme si elle
 		/// parait deja plate (0, le defaut : la regle d'avant, inchangee). Les cercles, les ellipses et les arcs s'en
@@ -100,15 +100,15 @@
 			FlattenCubic(pb, xC, yC, x123, y123, x23, y23, x3, y3, depth + 1, minDepth);
 		}
 
-		/// (19/12/2026) La profondeur minimale d'un QUART DE TOUR de cercle ou d'ellipse : 2^5 = 32
+		/// @brief (19/12/2026) La profondeur minimale d'un QUART DE TOUR de cercle ou d'ellipse : 2^5 = 32
 		/// segments de 2,8 degres (128 par cercle). A 0,75 px d'un point cardinal, la corde ne s'ecarte plus du cercle
 		/// que de 0,005 px, et la fleche reste sous 0,1 px jusqu'a 300 px de rayon ; au-dela, la regle de tolerance
 		/// d'avant prend le relais.
 		constexpr int32 kQuarterTurnDepth = 5;
-		/// Le pas d'angle d'un arc (la commande A) : pi / 64, comme un quart de tour coupe a kQuarterTurnDepth.
+		/// @brief Le pas d'angle d'un arc (la commande A) : pi / 64, comme un quart de tour coupe a kQuarterTurnDepth.
 		constexpr float32 kArcStep = 0.04908738521234052f;
 
-		/// Flatten quadratique Bezier (eleve en cubique : c1 = p0+2/3(p1-p0), c2 = p2+2/3(p1-p2)).
+		/// @brief Flatten quadratique Bezier (eleve en cubique : c1 = p0+2/3(p1-p0), c2 = p2+2/3(p1-p2)).
 		void FlattenQuad(NkPathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2,
 						 float32 y2) noexcept {
 			const float32 cx1 = x0 + (2.f / 3.f) * (x1 - x0);
@@ -118,7 +118,7 @@
 			FlattenCubic(pb, x0, y0, cx1, cy1, cx2, cy2, x2, y2);
 		}
 
-		/// Convertit un arc elliptique en sequence de Beziers cubiques (W3C SVG 1.1).
+		/// @brief Convertit un arc elliptique en sequence de Beziers cubiques (W3C SVG 1.1).
 		/// @p x1,y1 = position depart, @p x2,y2 = position arrivee.
 		void FlattenArc(NkPathBuilder &pb, float32 x1, float32 y1, float32 rx, float32 ry, float32 angleDeg,
 						bool largeArc, bool sweep, float32 x2, float32 y2) noexcept {
@@ -206,7 +206,7 @@
 			}
 		}
 
-		/// Parser de l'attribut d="..." pour <path>.
+		/// @brief Parser de l'attribut d="..." pour <path>.
 		/// Decode toutes les commandes SVG, applique relative/absolue, gere les
 		/// repetitions implicites (M suivi de coords = ML, M etc.).
 		void ParsePathD(const char *d, NkPathBuilder &pb) noexcept {

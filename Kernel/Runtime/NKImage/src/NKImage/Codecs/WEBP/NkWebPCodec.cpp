@@ -49,7 +49,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  BUG C CORRIGÉ : BuildCanonicalHuff — algorithme de Huffman standard
+	//  BUG C CORRIGÉ : BuildCanonicalHuff, algorithme de Huffman standard
 	//  Produit des longueurs de code garantissant un arbre complet (Kraft = 1)
 	//  Longueurs bornées à `maxLength` : 15 pour les pixels, 7 pour le code des
 	//  longueurs (elles s'écrivent sur trois bits).
@@ -216,7 +216,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  BUG D CORRIGÉ : WriteHuffmanCode — sérialisation conforme VP8L spec §7.2.2
+	//  BUG D CORRIGÉ : WriteHuffmanCode, sérialisation conforme VP8L spec §7.2.2
 	//
 	//  Format VP8L pour un arbre Huffman :
 	//    bit=1 → simple_code_or_count (1 ou 2 symboles)
@@ -310,7 +310,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  EncodeVP8L — Sub-green + Huffman littéral (conforme VP8L spec)
+	//  EncodeVP8L : Sub-green + Huffman littéral (conforme VP8L spec)
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkWebPCodec::EncodeVP8L(const NkImage &img, NkImageStream &out) noexcept {
@@ -455,7 +455,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  Encode — point d'entrée public
+	//  Encode : point d'entrée public
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	bool NkWebPCodec::Encode(const NkImage &img, uint8 *&out, usize &outSize, bool lossless, int32 quality) noexcept {

@@ -77,7 +77,7 @@ namespace nkentseu {
 	} // anonymous namespace
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	// SECTION 3 — NkSVGColor / NkSVGTransform (API publique du header)
+	// SECTION 3 : NkSVGColor / NkSVGTransform (API publique du header)
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	NkSVGColor NkSVGColor::Parse(const char *str) noexcept {
@@ -255,7 +255,7 @@ namespace nkentseu {
 	}
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	// SECTION 4 — Structures internes : NkShape + NkPathBuilder + NkParseState
+	// SECTION 4 : Structures internes : NkShape + NkPathBuilder + NkParseState
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	namespace {
@@ -432,7 +432,7 @@ namespace nkentseu {
 	} // anonymous namespace
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	// SECTION 9.5 — Triangulation : ear-clipping pour acces mesh 3D / collision
+	// SECTION 9.5 : Triangulation : ear-clipping pour acces mesh 3D / collision
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	namespace {
@@ -531,7 +531,7 @@ namespace nkentseu {
 	} // anonymous namespace
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	// SECTION 9.6 — NkSVGShapeView : implementation
+	// SECTION 9.6 : NkSVGShapeView : implementation
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	int32 NkSVGShapeView::ContourCount() const noexcept {
@@ -627,7 +627,7 @@ namespace nkentseu {
 	}
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	// SECTION 10 — NkSVGImage API publique : stockage vectoriel + rasterize ondemand
+	// SECTION 10 : NkSVGImage API publique : stockage vectoriel + rasterize ondemand
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	NkSVGImage *NkSVGImage::LoadFromMemory(const uint8 *data, usize size) noexcept {
@@ -1256,7 +1256,7 @@ namespace nkentseu {
 	}
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	// SECTION 11 — NkSVGCodec API publique
+	// SECTION 11 : NkSVGCodec API publique
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	NkImage NkSVGCodec::Decode(const uint8 *data, usize size, int32 outW, int32 outH) noexcept {

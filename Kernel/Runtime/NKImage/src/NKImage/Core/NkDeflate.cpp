@@ -16,7 +16,7 @@ namespace nkentseu {
 	using namespace nkentseu::memory;
 
 	// =========================================================================
-	//  §4  NkDeflate — tables statiques DEFLATE (RFC 1951)
+	//  §4  NkDeflate : tables statiques DEFLATE (RFC 1951)
 	//      Ces tables sont des constantes de la norme, elles ne changent jamais.
 	// =========================================================================
 
@@ -82,7 +82,7 @@ namespace nkentseu {
 											5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5};
 
 	// =========================================================================
-	//  §5  NkDeflate — inflate LSB-first (algorithme stb_image v2.16 exact)
+	//  §5  NkDeflate : inflate LSB-first (algorithme stb_image v2.16 exact)
 	//
 	//  DEFLATE est un format bit-serial LSB-first :
 	//    - Les bits d'un octet sont lus du LSB vers le MSB.
@@ -139,7 +139,7 @@ namespace nkentseu {
 			if (z.pos >= z.size) {
 				// Fin du flux d'octets : ce N'EST PAS une erreur en soi. Les
 				// derniers symboles (dont le code 256 de fin de bloc) sont
-				// peut-etre deja dans le registre — un flux BRUT (entree ZIP,
+				// peut-etre deja dans le registre : un flux BRUT (entree ZIP,
 				// corps gzip) se termine a l'octet pres, sans les 4 octets
 				// d'Adler-32 qui, sur un flux zlib, servaient ici de marge
 				// silencieuse. On complete donc par des zeros, bornes : si le
@@ -638,7 +638,7 @@ namespace nkentseu {
 				z.err = true;
 				return false;
 			}
-			// FDICT (dictionnaire preset) : bit 5 de FLG — NON supporté
+			// FDICT (dictionnaire preset) : bit 5 de FLG, NON supporté
 			// (aucun PNG standard n'utilise FDICT=1)
 			if (flg & 0x20) {
 				z.err = true;
@@ -656,7 +656,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §6  NkDeflate — API publique inflate/deflate
+	//  §6  NkDeflate : API publique inflate/deflate
 	// =========================================================================
 
 	/**
@@ -784,7 +784,7 @@ namespace nkentseu {
 	 *
 	 * @param in      Données brutes à "compresser".
 	 * @param inSz    Taille des données.
-	 * @param outData [out] Buffer zlib alloué via NkAlloc — DOIT être NkFree par l'appelant.
+	 * @param outData [out] Buffer zlib alloué via NkAlloc : DOIT être NkFree par l'appelant.
 	 * @param outSz   [out] Taille du buffer produit.
 	 * @param level   Niveau de compression (ignoré : stored uniquement pour l'instant).
 	 */

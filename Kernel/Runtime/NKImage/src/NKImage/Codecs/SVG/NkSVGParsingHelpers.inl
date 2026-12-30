@@ -10,11 +10,11 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 0 (25/12/2026, lot 1 sans bibliothèque standard) — les chaînes C du codec, écrites ici avec le
+		// SECTION 0 (25/12/2026, lot 1 sans bibliothèque standard) : les chaînes C du codec, écrites ici avec le
 		// comportement exact des fonctions de <cstring> qu'elles remplacent (std::strcmp, std::strncmp, std::strlen,
 		// std::strncpy, std::strncat). Le banc des SVG témoins compare le rendu avant et après, octet pour octet.
 		// ─────────────────────────────────────────────────────────────────────────────
-		/// Comme std::strcmp : différence des premiers octets (non signés) qui diffèrent, 0 si les chaînes sont égales.
+		/// @brief Comme std::strcmp : différence des premiers octets (non signés) qui diffèrent, 0 si les chaînes sont égales.
 		int SvgStrCmp(const char *a, const char *b) noexcept {
 			const unsigned char *p = reinterpret_cast<const unsigned char *>(a),
 								*q = reinterpret_cast<const unsigned char *>(b);
@@ -25,7 +25,7 @@
 			return int(*p) - int(*q);
 		}
 
-		/// Comme std::strncmp : au plus n octets comparés, arrêt au premier zéro commun.
+		/// @brief Comme std::strncmp : au plus n octets comparés, arrêt au premier zéro commun.
 		int SvgStrNCmp(const char *a, const char *b, usize n) noexcept {
 			for (usize i = 0; i < n; ++i) {
 				const unsigned char x = static_cast<unsigned char>(a[i]), y = static_cast<unsigned char>(b[i]);
@@ -37,7 +37,7 @@
 			return 0;
 		}
 
-		/// Comme std::strlen.
+		/// @brief Comme std::strlen.
 		usize SvgStrLen(const char *s) noexcept {
 			usize n = 0;
 			while (s[n])
@@ -45,7 +45,7 @@
 			return n;
 		}
 
-		/// Comme std::strncpy : au plus n octets copiés ; le reste jusqu'à n est rempli de zéros ; PAS de zéro final si
+		/// @brief Comme std::strncpy : au plus n octets copiés ; le reste jusqu'à n est rempli de zéros ; PAS de zéro final si
 		/// la source a n octets ou plus (les appelants le posent eux-mêmes).
 		char *SvgStrNCpy(char *d, const char *s, usize n) noexcept {
 			usize i = 0;
@@ -56,7 +56,7 @@
 			return d;
 		}
 
-		/// Comme std::strncat : au plus n octets de s ajoutés au bout de d, puis un zéro.
+		/// @brief Comme std::strncat : au plus n octets de s ajoutés au bout de d, puis un zéro.
 		char *SvgStrNCat(char *d, const char *s, usize n) noexcept {
 			const usize l = SvgStrLen(d);
 			usize i = 0;
@@ -67,7 +67,7 @@
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 1 — Helpers parsing texte
+		// SECTION 1 : Helpers parsing texte
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		inline bool IsSpace(char c) noexcept {
@@ -90,7 +90,7 @@
 			return p;
 		}
 
-		/// Parse un float style strtod (sans locale). Avance @p end si fourni.
+		/// @brief Parse un float style strtod (sans locale). Avance @p end si fourni.
 		float32 ParseFloat(const char *s, const char **endOut = nullptr) noexcept {
 			const char *p = s ? SkipWS(s) : nullptr;
 			if (!p) {
@@ -139,7 +139,7 @@
 			return (float32)(sign * v);
 		}
 
-		/// Strcasecmp portable (les noms CSS sont insensibles a la casse).
+		/// @brief Strcasecmp portable (les noms CSS sont insensibles a la casse).
 		int32 StrCaseCmp(const char *a, const char *b) noexcept {
 			while (*a && *b) {
 				const char ca = (*a >= 'A' && *a <= 'Z') ? (char)(*a + 32) : *a;
@@ -152,7 +152,7 @@
 			return *a - *b;
 		}
 
-		/// Decode UN point de code UTF-8 et avance @p p. 0 en fin ou sur octet
+		/// @brief Decode UN point de code UTF-8 et avance @p p. 0 en fin ou sur octet
 		/// invalide. (Il venait de NKFont ; le codec ne depend plus de NKFont, et
 		/// douze lignes valent mieux qu'une arete entre deux modules.)
 		uint32 DecoderUTF8(const char *&p, const char *end) noexcept {
@@ -187,7 +187,7 @@
 			return cp;
 		}
 
-		/// Encode un point de code en UTF-8. @return le nombre d'octets ecrits.
+		/// @brief Encode un point de code en UTF-8. @return le nombre d'octets ecrits.
 		int32 EncoderUTF8(uint32 cp, char *out, int32 outSz) noexcept {
 			if (cp < 0x80u && outSz >= 1) {
 				out[0] = (char)cp;
@@ -225,7 +225,7 @@
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 2 — Table des noms de couleurs CSS (148 noms standards)
+		// SECTION 2 : Table des noms de couleurs CSS (148 noms standards)
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		struct NkNamedColor {

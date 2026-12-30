@@ -1,6 +1,6 @@
 /**
  * @file NkImage.cpp
- * @brief NkImage — le conteneur d'image CPU : cycle de vie, fabriques, détection du format, codecs,
+ * @brief NkImage : le conteneur d'image CPU : cycle de vie, fabriques, détection du format, codecs,
  *        sauvegarde, encodage, conversions, copies et manipulation en place.
  *        Découpé le 30/12/2026 (aucun fichier au-delà de 3 000 lignes) ; les autres morceaux :
  *          - NkImageMemory.h     : les enveloppes mémoire internes (NkImageAlloc, NkImageFree...)
@@ -61,7 +61,7 @@
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"
 
-// Flux NkStream (LoadFromStream / SaveToStream — NkIResource). Interface 100 %
+// Flux NkStream (LoadFromStream / SaveToStream : NkIResource). Interface 100 %
 // virtuelle pure : appels indirects, aucun symbole NKStream.lib requis ici.
 #include "NKStream/NkStream.h"
 
@@ -90,7 +90,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §7  NkImage — fabriques bas niveau (Alloc, Wrap)
+	//  §7  NkImage : fabriques bas niveau (Alloc, Wrap)
 	// =========================================================================
 
 	/**
@@ -161,7 +161,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §8  NkImage — cycle de vie (destructeur, move, Free)
+	//  §8  NkImage : cycle de vie (destructeur, move, Free)
 	// =========================================================================
 
 	/**
@@ -225,7 +225,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// [NkIResource] Unload — libère les pixels et remet *this à l'état vide,
+	// [NkIResource] Unload : libère les pixels et remet *this à l'état vide,
 	// SANS libérer le struct (contrairement à Free). Sûr sur pile comme heap.
 	// -------------------------------------------------------------------------
 	void NkImage::Unload() noexcept {
@@ -241,7 +241,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// [NkIResource] LoadFromStream — lit l'intégralité du flux dans un buffer
+	// [NkIResource] LoadFromStream : lit l'intégralité du flux dans un buffer
 	// temporaire puis décode via LoadFromMemory (détection auto du format).
 	// -------------------------------------------------------------------------
 	bool NkImage::LoadFromStream(NkStream &stream) {
@@ -262,7 +262,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// [NkIResource] SaveToStream — encode en PNG (lossless universel) et écrit
+	// [NkIResource] SaveToStream : encode en PNG (lossless universel) et écrit
 	// le résultat dans le flux. Le buffer PNG (NkAlloc) est libéré via NkImageFree.
 	// -------------------------------------------------------------------------
 	bool NkImage::SaveToStream(NkStream &stream) const {
@@ -280,7 +280,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §9  NkImage — détection de format (magic bytes)
+	//  §9  NkImage : détection de format (magic bytes)
 	// =========================================================================
 
 	/**
@@ -408,7 +408,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §10  NkImage — dispatch vers les codecs
+	//  §10  NkImage : dispatch vers les codecs
 	// =========================================================================
 
 	/**
@@ -485,7 +485,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §12  NkImage — API INSTANCE : Create / Load
+	//  §12  NkImage : API INSTANCE : Create / Load
 	//       Ces méthodes opèrent sur *this, libèrent l'ancien buffer si besoin,
 	//       et retournent bool. Pensées pour une utilisation en valeur :
 	//         NkImage img; img.Load("foo.png");
@@ -581,7 +581,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §13  NkImage — fabriques statiques Create
+	//  §13  NkImage : fabriques statiques Create
 	// =========================================================================
 
 	/**
@@ -697,7 +697,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §14  NkImage — sauvegarde sur disque
+	//  §14  NkImage : sauvegarde sur disque
 	// =========================================================================
 
 	/**
@@ -881,7 +881,7 @@ namespace nkentseu {
 	}
 
 	/**
-	 * SaveSVG — non implémenté.
+	 * SaveSVG : non implémenté.
 	 * L'encodage raster → SVG (vectorisation) n'est pas dans le scope.
 	 */
 	bool NkImage::SaveSVG(const char *) const noexcept {
@@ -889,7 +889,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §15  NkImage — encodage en mémoire
+	//  §15  NkImage : encodage en mémoire
 	//       Les buffers produits par ces méthodes DOIVENT être libérés avec
 	//       nkentseu::memory::NkFree(ptr). Ne pas utiliser std::free.
 	// =========================================================================
@@ -920,7 +920,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §16  NkImage — conversion de canaux (interne)
+	//  §16  NkImage : conversion de canaux (interne)
 	// =========================================================================
 
 	/**
@@ -1004,7 +1004,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §17  NkImage — conversion de format (Convert)
+	//  §17  NkImage : conversion de format (Convert)
 	// =========================================================================
 
 	/**
@@ -1116,7 +1116,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §18  NkImage — copies (Copy, CopyTo, CopyAs)
+	//  §18  NkImage : copies (Copy, CopyTo, CopyAs)
 	// =========================================================================
 
 	/**
@@ -1230,40 +1230,40 @@ namespace nkentseu {
 		}
 
 		// Clipping de la région source et destination
-		// — bord gauche source
+		// bord gauche source
 		if (srcX < 0) {
 			dstX -= srcX;
 			srcW += srcX;
 			srcX = 0;
 		}
-		// — bord haut source
+		// bord haut source
 		if (srcY < 0) {
 			dstY -= srcY;
 			srcH += srcY;
 			srcY = 0;
 		}
-		// — bord droit source
+		// bord droit source
 		if (srcX + srcW > src.mWidth)
 			srcW = src.mWidth - srcX;
-		// — bord bas source
+		// bord bas source
 		if (srcY + srcH > src.mHeight)
 			srcH = src.mHeight - srcY;
-		// — bord gauche destination
+		// bord gauche destination
 		if (dstX < 0) {
 			srcX -= dstX;
 			srcW += dstX;
 			dstX = 0;
 		}
-		// — bord haut destination
+		// bord haut destination
 		if (dstY < 0) {
 			srcY -= dstY;
 			srcH += dstY;
 			dstY = 0;
 		}
-		// — bord droit destination
+		// bord droit destination
 		if (dstX + srcW > mWidth)
 			srcW = mWidth - dstX;
-		// — bord bas destination
+		// bord bas destination
 		if (dstY + srcH > mHeight)
 			srcH = mHeight - dstY;
 
@@ -1283,7 +1283,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §19  NkImage — manipulation in-place
+	//  §19  NkImage : manipulation in-place
 	// =========================================================================
 
 	/**

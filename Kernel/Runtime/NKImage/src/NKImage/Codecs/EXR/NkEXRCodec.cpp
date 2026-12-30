@@ -372,7 +372,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────
-	//  PIZ — wavelet 2D Haar inverse + Huffman canonique (BETA v0.5)
+	//  PIZ : wavelet 2D Haar inverse + Huffman canonique (BETA v0.5)
 	//
 	//  Pipeline decompression :
 	//   1. Lecture du bitmap : minNonZero, maxNonZero (octets index dans [0..8191]),
@@ -1411,7 +1411,7 @@ namespace nkentseu {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	//  NkEXRCodec::Encode — EXR scanline single-part, compression NONE, canaux FLOAT.
+	//  NkEXRCodec::Encode : EXR scanline single-part, compression NONE, canaux FLOAT.
 	// ═══════════════════════════════════════════════════════════════════════════
 	bool NkEXRCodec::Encode(const NkImage &img, uint8 *&out, usize &outSize) noexcept {
 		if (!img.IsValid())

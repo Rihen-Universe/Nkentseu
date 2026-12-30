@@ -13,7 +13,7 @@ namespace nkentseu {
 	using namespace nkentseu::memory;
 
 	// =========================================================================
-	//  §3  NkImageStream — buffer de lecture/écriture binaire
+	//  §3  NkImageStream : buffer de lecture/écriture binaire
 	//      Utilisé par tous les codecs pour lire/écrire les fichiers images.
 	//      Mode lecture  : construit avec (data, size), curseur mRdPos.
 	//      Mode écriture : construit sans argument, buffer dynamique mWrBuf.
@@ -275,6 +275,6 @@ namespace nkentseu {
 		return true;
 	}
 
-	// TakeBuffer() est inline dans le header — transfert de propriété du buffer.
+	// TakeBuffer() est inline dans le header : transfert de propriété du buffer.
 
 } // namespace nkentseu

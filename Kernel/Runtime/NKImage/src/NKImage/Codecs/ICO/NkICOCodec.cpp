@@ -1,6 +1,6 @@
 /**
  * @file NkICOCodec.cpp
- * @brief Codec ICO/CUR — lecture seule, sélectionne la plus grande image.
+ * @brief Codec ICO/CUR : lecture seule, sélectionne la plus grande image.
  * @fixes vs version précédente
  *        1. Le fake BMP header calculait pixelOffset = 14+40 (supposant toujours
  *           un BITMAPINFOHEADER de 40 octets). Mais le DIB embed dans un ICO commence
@@ -78,7 +78,7 @@ namespace nkentseu {
 		}
 
 		// ── BMP/DIB embed ─────────────────────────────────────────────────────────
-		// Le DIB dans un ICO n'a PAS de BITMAPFILEHEADER — il commence directement
+		// Le DIB dans un ICO n'a PAS de BITMAPFILEHEADER : il commence directement
 		// par le DIB header (BITMAPINFOHEADER ou autre).
 		// On lit le dibSize pour connaître la taille du header.
 		if (bestSize < 12)

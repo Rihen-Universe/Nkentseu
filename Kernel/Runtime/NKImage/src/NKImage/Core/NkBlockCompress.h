@@ -60,7 +60,7 @@ namespace nkentseu {
 			 * @brief Compresse une image RGBA8 en BC1 (boîte englobante avec retrait) ; l'alpha est IGNORÉ.
 			 *
 			 * Les blocs de bord d'une image dont les dimensions ne sont pas multiples de 4 sont complétés en repliant
-			 * le dernier pixel — pas en noir, qui tirerait la moyenne du bloc et se verrait sur le bord.
+			 * le dernier pixel : pas en noir, qui tirerait la moyenne du bloc et se verrait sur le bord.
 			 * @param rgba Pixels source : w × h pixels de 4 octets, lignes serrées (sans bourrage).
 			 * @param w Largeur en pixels.
 			 * @param h Hauteur en pixels.

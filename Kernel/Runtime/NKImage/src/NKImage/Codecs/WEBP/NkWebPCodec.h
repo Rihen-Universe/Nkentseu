@@ -1,6 +1,6 @@
 /**
  * @file NkWebPCodec.h
- * @brief Codec WebP — lecture et écriture, from scratch.
+ * @brief Codec WebP : lecture et écriture, from scratch.
  * @design WebP est un format Google basé sur VP8 (lossy) et VP8L (lossless).
  *         Structure d'un fichier WebP :
  *           RIFF header (12 octets) → chunks VP8 / VP8L / VP8X / ANIM / ALPH

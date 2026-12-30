@@ -1,6 +1,6 @@
 /**
  * @file NkBMPCodec.h
- * @brief Codec BMP — DIB complet (lecture + écriture).
+ * @brief Codec BMP : DIB complet (lecture + écriture).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

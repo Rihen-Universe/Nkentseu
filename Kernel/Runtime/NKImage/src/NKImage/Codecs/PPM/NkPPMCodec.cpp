@@ -117,7 +117,7 @@ namespace nkentseu {
 						for (int32 bit = 7; bit >= 0; --bit) {
 							const uint32 px = bx * 8u + static_cast<uint32>(7 - bit);
 							if (px < w) {
-								// FIX: 0 = noir (bit set), 1 = blanc (bit clear) — spec P4
+								// FIX: 0 = noir (bit set), 1 = blanc (bit clear) : spec P4
 								row[px] = ((byte >> bit) & 1) ? 0 : 255;
 							}
 						}

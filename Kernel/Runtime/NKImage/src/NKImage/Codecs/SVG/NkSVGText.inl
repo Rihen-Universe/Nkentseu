@@ -9,7 +9,7 @@
  */
 
 		// ═════════════════════════════════════════════════════════════════════════════
-		// SECTION 7bis — <text> : LES CONTOURS DES GLYPHES, PAR UNE SOURCE INJECTEE
+		// SECTION 7bis : <text> : LES CONTOURS DES GLYPHES, PAR UNE SOURCE INJECTEE
 		// -----------------------------------------------------------------------------
 		// NKImage NE DEPEND PAS DE NKFont, et ce n'est pas un detail de plomberie.
 		// Faire dependre NKImage de NKFont reglait le texte d'un trait -- et faisait
@@ -43,7 +43,7 @@
 		// navigateur d'abord -- et le temoin croise NOMME l'ecart avec le peintre.
 		// ═════════════════════════════════════════════════════════════════════════════
 
-		/// Recoit les contours d'un glyphe et les pousse dans une NkShape. Les courbes
+		/// @brief Recoit les contours d'un glyphe et les pousse dans une NkShape. Les courbes
 		/// sont aplaties ICI, avec la tolerance du rasteriseur qui va les remplir --
 		/// c'est pour ca que la source rend des courbes et non des points.
 		class NkGlyphSink final : public NkIGlyphSink {
@@ -93,7 +93,7 @@
 				bool mOpen = false;
 		};
 
-		/// Un morceau de texte : le contenu direct d'un <text>, ou celui d'un <tspan>.
+		/// @brief Un morceau de texte : le contenu direct d'un <text>, ou celui d'un <tspan>.
 		struct NkTextFragment {
 				char txt[512] = {0};
 				float32 fontSize = 16.f;
@@ -105,7 +105,7 @@
 				float32 x = 0.f, y = 0.f;
 		};
 
-		/// L'etat d'un <text> en cours : on accumule les fragments jusqu'a </text>,
+		/// @brief L'etat d'un <text> en cours : on accumule les fragments jusqu'a </text>,
 		/// PARCE QUE `text-anchor` a besoin de la largeur TOTALE, qu'on ne connait
 		/// qu'a la fermeture. Poser les glyphes au fil de l'eau aurait interdit
 		/// « middle » et « end », ou impose une seconde passe.
@@ -130,7 +130,7 @@
 				NkSVGTransform xform = NkSVGTransform::Identity();
 		};
 
-		/// Decode les entites XML et applique la regle des blancs de SVG :
+		/// @brief Decode les entites XML et applique la regle des blancs de SVG :
 		/// sans xml:space="preserve", les blancs sont reduits a UN espace et les
 		/// bords sont rognes -- sans quoi l'INDENTATION du fichier deviendrait du
 		/// texte visible.
@@ -193,7 +193,7 @@
 			out[o] = 0;
 		}
 
-		/// Choisit la fonte du fragment et DIT le repli, une fois par famille.
+		/// @brief Choisit la fonte du fragment et DIT le repli, une fois par famille.
 		void ChooseFont(NkIGlyphSource &src, const NkTextFragment &fr, NkSkipList &skips) noexcept {
 			// « Inter, sans-serif » -> « Inter » : guillemets et espaces retires.
 			char fam[64];
@@ -220,12 +220,12 @@
 			}
 		}
 
-		/// Le chemin d'un <textPath>, aplati en polyligne, avec ses longueurs cumulees.
+		/// @brief Le chemin d'un <textPath>, aplati en polyligne, avec ses longueurs cumulees.
 		struct NkTextPath {
 				NkVector<float32> xs, ys, cumulative;
 				float32 total = 0.f;
 
-				/// Le point et la TANGENTE a la distance @p d le long du chemin.
+				/// @brief Le point et la TANGENTE a la distance @p d le long du chemin.
 				bool Au(float32 d, float32 &x, float32 &y, float32 &tx, float32 &ty) const noexcept {
 					if (xs.Size() < 2u)
 						return false;
@@ -245,7 +245,7 @@
 				}
 		};
 
-		/// La largeur d'un fragment, en unites utilisateur (somme des avances).
+		/// @brief La largeur d'un fragment, en unites utilisateur (somme des avances).
 		/// Le CRENAGE n'est PAS applique : le peintre de NKGui ne l'applique pas non
 		/// plus (`x += g->advanceX`), et le temoin croise compare les deux.
 		float32 FragmentWidth(NkIGlyphSource &src, const NkTextFragment &fr) noexcept {
@@ -261,7 +261,7 @@
 			return w;
 		}
 
-		/// Pose les contours d'un fragment dans @p sh, a partir de (penX, penY).
+		/// @brief Pose les contours d'un fragment dans @p sh, a partir de (penX, penY).
 		void ContoursDuFragment(NkShape &sh, NkIGlyphSource &src, const NkTextFragment &fr, float32 &penX, float32 penY,
 								float32 extraSpace = 0.f) noexcept {
 			NkPathBuilder pb(sh);
@@ -278,7 +278,7 @@
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// <textPath> — CHAQUE GLYPHE SUR SA TANGENTE
+		// <textPath> : CHAQUE GLYPHE SUR SA TANGENTE
 		// -----------------------------------------------------------------------------
 		// Un glyphe est pose au MILIEU de son avance sur le chemin, tourne selon la
 		// tangente a cet endroit. Le poser a son bord gauche ferait pivoter les
@@ -313,7 +313,7 @@
 			}
 		}
 
-		/// Ferme un <text> : c'est ICI qu'on connait la largeur totale, donc l'ancrage.
+		/// @brief Ferme un <text> : c'est ICI qu'on connait la largeur totale, donc l'ancrage.
 		void FinishText(NkVector<NkShape> &shapes, NkTextState &ts, NkIGlyphSource *source, NkSkipList &skips,
 						const NkTextPath *path = nullptr) noexcept {
 			if (!ts.active)

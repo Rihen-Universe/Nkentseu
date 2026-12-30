@@ -1,6 +1,6 @@
 /**
  * @file NkTGACodec.cpp
- * @brief Codec TGA (Truevision TARGA) — algorithme adapté de stb_image (public domain).
+ * @brief Codec TGA (Truevision TARGA) : algorithme adapté de stb_image (public domain).
  * @fixes vs version précédente
  *        1. RLE : la variable needRead n'était pas réinitialisée correctement dans
  *           le cas non-RLE. En mode non-RLE needRead doit TOUJOURS être true au
@@ -10,7 +10,7 @@
  *        3. Palette 32bpp : l'ordre BGRA→RGBA n'était pas appliqué (seul le swap
  *           R/B était fait mais pas indépendamment). Corrigé.
  *        4. Channels de sortie pour palette : PalBppToChannels(8) retournait 1
- *           (grayscale). Une palette 8bpp peut très bien contenir des couleurs —
+ *           (grayscale). Une palette 8bpp peut très bien contenir des couleurs
  *           on retourne toujours au moins 3 canaux pour les images indexées couleur.
  *           Seul un grayscale explicite (imageType==3/11) retourne 1 canal.
  *        5. isGray : était évalué sur imageType sans tenir compte de isRLE
@@ -140,7 +140,7 @@ namespace nkentseu {
 					palette[i * channels + c] = tmp[c];
 			}
 		} else if (colormapType == 1 && !isIndexed) {
-			// Palette présente mais non utilisée — skip
+			// Palette présente mais non utilisée : skip
 			const int32 entryBytes = palIsRGB16 ? 2 : (cmapBits > 0 ? cmapBits / 8 : 0);
 			s.Skip(static_cast<usize>(cmapLen) * entryBytes);
 		}

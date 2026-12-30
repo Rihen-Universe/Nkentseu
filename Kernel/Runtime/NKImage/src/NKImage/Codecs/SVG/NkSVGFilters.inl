@@ -9,7 +9,7 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// <feDropShadow> — L'OMBRE EST L'ALPHA DU GROUPE, FLOUTE, DECALE, TEINTE
+		// <feDropShadow> : L'OMBRE EST L'ALPHA DU GROUPE, FLOUTE, DECALE, TEINTE
 		// -----------------------------------------------------------------------------
 		// Un filtre ne s'applique pas a une forme mais a un GROUPE : deux rectangles
 		// qui se chevauchent sous le meme <g filter> portent UNE ombre commune, pas
@@ -105,7 +105,7 @@
 			NkFree(tmp);
 		}
 
-		/// Compose @p calque (RGBA, alpha droit) sur @p dst, en « dessus » ordinaire.
+		/// @brief Compose @p calque (RGBA, alpha droit) sur @p dst, en « dessus » ordinaire.
 		void ComposeLayer(NkImage &dst, const NkImage &layer) noexcept {
 			const int32 W = dst.Width(), H = dst.Height();
 			uint8 *d = dst.Pixels();
@@ -127,7 +127,7 @@
 			}
 		}
 
-		/// Flou gaussien d'une image RGBA, en PREMULTIPLIE. Flouter des canaux non
+		/// @brief Flou gaussien d'une image RGBA, en PREMULTIPLIE. Flouter des canaux non
 		/// premultiplies fait baver la couleur des pixels transparents dans les
 		/// voisins (une frange noire autour de tout objet floute) : le premultiplie
 		/// est la seule facon d'obtenir un bord propre.
@@ -171,7 +171,7 @@
 		}
 
 		// ═════════════════════════════════════════════════════════════════════════════
-		// L'EVALUATION DU GRAPHE — chaque primitive lit des images nommees, en produit une
+		// L'EVALUATION DU GRAPHE : chaque primitive lit des images nommees, en produit une
 		// ═════════════════════════════════════════════════════════════════════════════
 		struct NkFilterResult {
 				char name[32] = {0};
@@ -184,7 +184,7 @@
 				NkFilterResult &operator=(const NkFilterResult &) = delete;
 		};
 
-		/// Copie profonde d'une image RGBA (les primitives ne modifient jamais leur
+		/// @brief Copie profonde d'une image RGBA (les primitives ne modifient jamais leur
 		/// entree : une meme image nommee peut etre lue par plusieurs primitives).
 		NkImage CopyImage(const NkImage &src) noexcept {
 			NkImage d = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
@@ -195,7 +195,7 @@
 			return d;
 		}
 
-		/// `SourceAlpha` : la source, dont il ne reste que l'alpha (noir opaque la ou
+		/// @brief `SourceAlpha` : la source, dont il ne reste que l'alpha (noir opaque la ou
 		/// il y avait quelque chose). C'est l'entree de toute ombre portee.
 		NkImage AlphaOnly(const NkImage &src) noexcept {
 			NkImage d = CopyImage(src);
@@ -211,7 +211,7 @@
 			return d;
 		}
 
-		/// Compose `a` SUR `b` selon un operateur de Porter-Duff, dans `sortie`.
+		/// @brief Compose `a` SUR `b` selon un operateur de Porter-Duff, dans `sortie`.
 		void Compose(const NkImage &a, const NkImage &b, NkOpComposite op, float32 k1, float32 k2, float32 k3, float32 k4,
 					 NkImage &output) noexcept {
 			const int32 W = output.Width(), H = output.Height();
@@ -276,7 +276,7 @@
 			}
 		}
 
-		/// feBlend : `a` sur `b` avec un mode de fusion.
+		/// @brief feBlend : `a` sur `b` avec un mode de fusion.
 		void Merge(const NkImage &a, const NkImage &b, NkOpBlend mode, NkImage &output) noexcept {
 			const usize n = (usize)output.Width() * (usize)output.Height();
 			uint8 *d = output.Pixels();
@@ -320,7 +320,7 @@
 			}
 		}
 
-		/// Evalue le graphe d'un filtre. @p source = le groupe deja peint.
+		/// @brief Evalue le graphe d'un filtre. @p source = le groupe deja peint.
 		/// @return l'image filtree (invalide si rien a faire).
 		NkImage EvaluateFilter(const NkFilter &f, const NkImage &source, float32 scaleX, float32 scaleY) noexcept {
 			const int32 W = source.Width(), H = source.Height();

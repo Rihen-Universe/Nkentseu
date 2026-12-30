@@ -1,8 +1,8 @@
 /**
  * @file NkBMPCodec.cpp
- * @brief Codec BMP production-ready — DIB complet.
+ * @brief Codec BMP production-ready : DIB complet.
  * @fixes vs version précédente
- *        1. RLE4 absolute run : lecture corrigée — chaque octet source contient 2 index
+ *        1. RLE4 absolute run : lecture corrigée, chaque octet source contient 2 index
  *           (nibbles haut et bas). L'ancienne version lisait un octet par index (faux).
  *        2. RLE4 padding : le padding de fin de run absolu est sur l'arrondi au mot
  *           (2 octets) du nombre d'octets lus, pas sur le nombre de pixels.
@@ -11,7 +11,7 @@
  *           Maintenant les deux variantes sont gérées proprement.
  *        4. BMP 32bpp sans masque alpha : si tous les alpha sont 0 on force 255
  *           (comportement stb_image conforme).
- *        5. Encode : padding de ligne corrigé — on écrivait des 0 un par un après
+ *        5. Encode : padding de ligne corrigé, on écrivait des 0 un par un après
  *           la ligne, maintenant calculé correctement depuis bmpStride.
  *        6. Encode RGBA : le BITMAPV4HEADER écrit maintenant tous les champs
  *           correctement (68 octets d'extension après les 40 de base).
@@ -436,13 +436,13 @@ namespace nkentseu {
 		s.WriteU32LE(0);	// clrImportant
 
 		if (bpp == 32) {
-			// Masques RGBA — partie spécifique BITMAPV4HEADER (68 octets supplémentaires)
+			// Masques RGBA : partie spécifique BITMAPV4HEADER (68 octets supplémentaires)
 			s.WriteU32LE(0x00FF0000); // R mask
 			s.WriteU32LE(0x0000FF00); // G mask
 			s.WriteU32LE(0x000000FF); // B mask
 			s.WriteU32LE(0xFF000000); // A mask
 			s.WriteU32LE(0x57696E20); // CSType = "Win " (sRGB)
-			// Endpoints CIEXYZTRIPLE (36 octets) — tous zéro pour sRGB
+			// Endpoints CIEXYZTRIPLE (36 octets) : tous zéro pour sRGB
 			for (int32 i = 0; i < 36; ++i)
 				s.WriteU8(0);
 			s.WriteU32LE(0); // gammaRed

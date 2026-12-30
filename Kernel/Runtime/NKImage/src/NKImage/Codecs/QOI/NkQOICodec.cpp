@@ -1,6 +1,6 @@
 /**
  * @file NkQOICodec.cpp
- * @brief Codec QOI (Quite OK Image Format) — spec v1.0 exacte.
+ * @brief Codec QOI (Quite OK Image Format) : spec v1.0 exacte.
  *        https://qoiformat.org/qoi-specification.pdf
  * @spec Header : "qoif" + uint32 width + uint32 height + uint8 channels + uint8 colorspace
  *       Chunks : QOI_OP_RGB(0xFE), QOI_OP_RGBA(0xFF), QOI_OP_INDEX(00xxxxxx),
@@ -53,7 +53,7 @@ namespace nkentseu {
 		const int32 w = int32((uint32(data[4]) << 24) | (uint32(data[5]) << 16) | (uint32(data[6]) << 8) | data[7]);
 		const int32 h = int32((uint32(data[8]) << 24) | (uint32(data[9]) << 16) | (uint32(data[10]) << 8) | data[11]);
 		const int32 channels = data[12]; // 3=RGB, 4=RGBA
-		// data[13] = colorspace (0=sRGB, 1=linear) — ignored for decoding
+		// data[13] = colorspace (0=sRGB, 1=linear) : ignored for decoding
 
 		if (w <= 0 || h <= 0 || channels < 3 || channels > 4)
 			return NkImage();

@@ -6,7 +6,7 @@
  * @details Brique 3 : en-tête compressé complet (RFC 6386 §9.2-9.11). Ordre des champs et
  *          logique VÉRIFIÉS contre le décodeur de référence libvpx (vp8/decoder/decodeframe.c
  *          `vp8_decode_frame` + vp8/decoder/decodemv.c `mb_mode_mv_init`), pas seulement la
- *          prose du RFC — la prose seule laisse trop de place à l'erreur d'ordre (ex. le
+ *          prose du RFC : la prose seule laisse trop de place à l'erreur d'ordre (ex. le
  *          nombre de partitions §9.5 est lu APRÈS les deltas de filtre de boucle et AVANT la
  *          quantification, ce qui n'est pas évident à la simple lecture du RFC).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -33,7 +33,7 @@ namespace nkentseu {
 			out = NkVp8FrameHeader();
 
 			// §9.2 : sur une image clé, TOUT l'état persistant repart des valeurs par défaut
-			// (miroir de init_frame() côté libvpx — mvc/ymode/uvmode/coef_probs ET
+			// (miroir de init_frame() côté libvpx : mvc/ymode/uvmode/coef_probs ET
 			// segmentation/deltas de filtre de boucle).
 			if (keyFrame) {
 				NkVp8ResetFrameContext(fc);
@@ -84,12 +84,12 @@ namespace nkentseu {
 				}
 			}
 
-			// §9.5 : nombre de partitions de coefficients (2^n, n in [0,3]) — lu ICI, entre le
+			// §9.5 : nombre de partitions de coefficients (2^n, n in [0,3]), lu ICI, entre le
 			// filtre de boucle et la quantification (ordre vérifié contre libvpx, PAS évident
 			// depuis la seule prose RFC).
 			out.log2NbrOfDctPartitions = (int32)bd.GetLiteral(2);
 
-			// §9.6 : quantification — 1 index de base + 5 deltas optionnels.
+			// §9.6 : quantification, 1 index de base + 5 deltas optionnels.
 			out.baseQIndex = (int32)bd.GetLiteral(7);
 			out.y1dcDeltaQ = bd.GetOptionalSignedLiteral(4);
 			out.y2dcDeltaQ = bd.GetOptionalSignedLiteral(4);
@@ -97,7 +97,7 @@ namespace nkentseu {
 			out.uvdcDeltaQ = bd.GetOptionalSignedLiteral(4);
 			out.uvacDeltaQ = bd.GetOptionalSignedLiteral(4);
 
-			// §9.7 : rafraîchissement des tampons de référence (images NON clés seulement —
+			// §9.7 : rafraîchissement des tampons de référence (images NON clés seulement
 			// une image clé rafraîchit implicitement TOUT, rien à lire ici).
 			if (!keyFrame) {
 				out.refreshGolden = bd.GetFlag();
@@ -116,7 +116,7 @@ namespace nkentseu {
 			out.refreshEntropyProbs = bd.GetFlag();
 			out.refreshLastFrame = keyFrame || bd.GetFlag();
 
-			// §13.4 : mise à jour des probabilités de token — 4×8×3×11 = 1056 décisions
+			// §13.4 : mise à jour des probabilités de token, 4×8×3×11 = 1056 décisions
 			// "faut-il remplacer cette probabilité ?", chacune conditionnée par
 			// `kVp8CoefUpdateProbs` (PAS 128 uniforme : certaines entrées sont mises à jour
 			// très rarement (255 = quasi jamais), d'autres beaucoup plus souvent).
@@ -127,16 +127,16 @@ namespace nkentseu {
 							if (bd.GetBool(kVp8CoefUpdateProbs[i][j][k][l]))
 								fc.coefProbs[i][j][k][l] = (uint8)bd.GetLiteral(8);
 
-			// §9.10 : mb_no_skip_coeff (mb_mode_mv_init côté libvpx — lu ICI, entre les
+			// §9.10 : mb_no_skip_coeff (mb_mode_mv_init côté libvpx, lu ICI, entre les
 			// probabilités de token et le décodage mode/mv, PAS dans le corps par-MB).
 			out.mbNoSkipCoeff = bd.GetFlag();
 			if (out.mbNoSkipCoeff)
 				out.probSkipFalse = (int32)bd.GetLiteral(8);
 
-			// §9.9/§16-17 : probabilités de mode inter + mise à jour ymode/uv_mode/mv —
+			// §9.9/§16-17 : probabilités de mode inter + mise à jour ymode/uv_mode/mv
 			// UNIQUEMENT sur les images non-clés (une image clé n'a que des macroblocs intra,
-			// dont les modes utilisent des tables FIXES contexte-dépendantes — kVp8KfYModeProb/
-			// kVp8KfUvModeProb/kVp8KfBModeProb — jamais mises à jour par l'en-tête).
+			// dont les modes utilisent des tables FIXES contexte-dépendantes : kVp8KfYModeProb/
+			// kVp8KfUvModeProb/kVp8KfBModeProb : jamais mises à jour par l'en-tête).
 			if (!keyFrame) {
 				out.probIntra = (int32)bd.GetLiteral(8);
 				out.probLast = (int32)bd.GetLiteral(8);
@@ -171,7 +171,7 @@ namespace nkentseu {
 
 			// §11.3 : mode du sous-bloc 4×4 situé AU-DESSUS du sous-bloc `b` (0..15, ordre
 			// raster dans le MB). Si `b` est sur la ligne du haut du MB, le voisin est dans le
-			// MB au-dessus (`mi - stride`) — et si CE MB n'est pas en B_PRED, son mode 16×16
+			// MB au-dessus (`mi - stride`) : et si CE MB n'est pas en B_PRED, son mode 16×16
 			// est PROJETÉ sur l'équivalent 4×4 (DC→B_DC, V→B_VE, H→B_HE, TM→B_TM). C'est ce
 			// mapping qui permet à un MB B_PRED de prédire son contexte depuis un voisin
 			// 16×16, et il est asymétrique (V_PRED→B_VE_PRED, pas B_VR_PRED) : le recopier
@@ -246,14 +246,14 @@ namespace nkentseu {
 
 					// §11.2 : mode luma. ⚠️ Sur une image CLÉ on utilise l'arbre ET les
 					// probabilités "kf" (kVp8KfYModeTree/kVp8KfYModeProb), qui sont DIFFÉRENTS
-					// de ceux des images inter (kVp8YModeTree/fc.yModeProb) — l'arbre kf place
+					// de ceux des images inter (kVp8YModeTree/fc.yModeProb) : l'arbre kf place
 					// B_PRED en première feuille, l'autre le place en dernier. Confondre les
 					// deux décode des modes plausibles mais faux, sans erreur visible ici.
 					mi->yMode = (uint8)bd.GetTree(kVp8KfYModeTree, kVp8KfYModeProb);
 
 					if (mi->yMode == kVp8MbBPred) {
 						// §11.3 : 16 modes de sous-bloc, chacun conditionné par le contexte
-						// (au-dessus, à gauche) — d'où une table de probabilités 10×10×9.
+						// (au-dessus, à gauche) : d'où une table de probabilités 10×10×9.
 						for (int32 b = 0; b < 16; ++b) {
 							const int32 above = Vp8AboveBlockMode(mi, b, stride);
 							const int32 left = Vp8LeftBlockMode(mi, b);
@@ -324,7 +324,7 @@ namespace nkentseu {
 						}
 						// Le coefficient est stocké à sa position RASTER via le zigzag inverse.
 						// Le signe est un bit non biaisé (la référence l'implémente à la main,
-						// mais c'est exactement GetBool(128) — vérifié algébriquement).
+						// mais c'est exactement GetBool(128) : vérifié algébriquement).
 						out[kVp8Zigzag[n - 1]] = (int16)(bd.GetFlag() ? -v : v);
 						if (n == 16 || !bd.GetBool(p[0])) // EOB
 							return n;
@@ -711,7 +711,7 @@ namespace nkentseu {
 
 			// ── Filtre de boucle (§15) ───────────────────────────────────────────────
 			// Toutes les primitives travaillent sur des valeurs recentrées (`^ 0x80`,
-			// c'est-à-dire décalées de -128) et saturées en signed char — le style de la
+			// c'est-à-dire décalées de -128) et saturées en signed char : le style de la
 			// référence, conservé à l'identique pour l'exactitude bit à bit.
 
 			inline int8 SignedClamp(int32 t) {
@@ -843,7 +843,7 @@ namespace nkentseu {
 			const int32 q = ClampQIndex(qIndex);
 			out.y1[0] = kVp8DcQLookup[ClampQIndex(q + hdr.y1dcDeltaQ)];
 			out.y1[1] = kVp8AcQLookup[q];
-			// Y2 : le DC est DOUBLÉ et l'AC multiplié par 155/100 (borné à 8) — c'est la
+			// Y2 : le DC est DOUBLÉ et l'AC multiplié par 155/100 (borné à 8), c'est la
 			// compensation d'échelle de la transformée de Walsh appliquée aux DC.
 			out.y2[0] = (int16)(kVp8DcQLookup[ClampQIndex(q + hdr.y2dcDeltaQ)] * 2);
 			int32 ac2 = (kVp8AcQLookup[ClampQIndex(q + hdr.y2acDeltaQ)] * 101581) >> 16;
@@ -899,7 +899,7 @@ namespace nkentseu {
 			for (uint64 i = 0; i < out.v.Size(); ++i)
 				out.v[i] = 0;
 
-			// §12.2 : bordures normatives — 127 sur la ligne AU-DESSUS de l'image (y compris
+			// §12.2 : bordures normatives, 127 sur la ligne AU-DESSUS de l'image (y compris
 			// le coin), 129 sur la colonne À GAUCHE. Ces constantes ne sont pas arbitraires :
 			// elles font que les prédicteurs V/H/TM donnent le résultat attendu sur les bords
 			// SANS cas particulier.
@@ -969,7 +969,7 @@ namespace nkentseu {
 
 					// ── Luma ────────────────────────────────────────────────────────
 					// `dcFactor` : quand un bloc Y2 existe, ses DC déjà déquantifiés sont
-					// écrits dans les blocs luma, donc il ne faut PAS les re-multiplier —
+					// écrits dans les blocs luma, donc il ne faut PAS les re-multiplier
 					// d'où un facteur DC de 1 (astuce de la référence).
 					int16 yDc = dq.y1[0];
 					if (!isBPred) {
@@ -1053,7 +1053,7 @@ namespace nkentseu {
 				// ⚠️ Extension du bord DROIT en fin de ligne de macroblocs (§reconstruction).
 				// Les modes 4×4 diagonaux (LD, VE, VL…) lisent 4 échantillons EN HAUT À DROITE
 				// du sous-bloc ; pour le DERNIER macrobloc d'une ligne, ces échantillons sont
-				// hors image. La référence y réplique le dernier pixel réel de la ligne — et
+				// hors image. La référence y réplique le dernier pixel réel de la ligne : et
 				// UNIQUEMENT sur les DEUX DERNIÈRES lignes du macrobloc, car seule la ligne 15
 				// sera lue comme « au-dessus » par la ligne de macroblocs suivante.
 				// Sans ça : 17 pixels faux, tous dans la dernière colonne de macroblocs, sur
@@ -1081,7 +1081,7 @@ namespace nkentseu {
 						const bool isBPred = (mi.yMode == kVp8MbBPred);
 
 						// Niveau par MB (image clé) : niveau de base du segment +
-						// ajustements par référence/mode si activés — B_PRED a son propre
+						// ajustements par référence/mode si activés : B_PRED a son propre
 						// delta de mode, les autres modes intra n'en ont pas.
 						int32 lvl = levels[mi.segmentId & 3];
 						if (hdr.lfDeltaEnabled) {
@@ -1211,7 +1211,7 @@ namespace nkentseu {
 				return (mv.col < toLeft) | (mv.col > toRight) | (mv.row < toTop) | (mv.row > toBottom);
 			}
 
-			// §16.3 : mv_bias — si le sign bias de la référence du voisin diffère de celui de
+			// §16.3 : mv_bias, si le sign bias de la référence du voisin diffère de celui de
 			// MA référence, le MV emprunté change de signe.
 			void Vp8MvBias(int32 neighborBias, int32 myRefFrame, NkVp8Mv &mv, const int32 *signBias) {
 				if (neighborBias != signBias[myRefFrame]) {
@@ -1237,7 +1237,7 @@ namespace nkentseu {
 
 			// §17.4 : filtre 6-tap séparable. Deux passes AVEC clamp intermédiaire (première
 			// passe horizontale sur h+5 lignes commençant 2 lignes au-dessus, puis passe
-			// verticale) — structure et arrondis copiés de la référence pour le bit-exact.
+			// verticale) : structure et arrondis copiés de la référence pour le bit-exact.
 			// Un offset nul donne le filtre neutre {0,0,128,0,0,0} (exactement identité).
 			void Vp8SixtapPredict(const uint8 *src, int32 srcStride, int32 xoff, int32 yoff, uint8 *dst,
 								  int32 dstStride, int32 w, int32 h) {
@@ -1460,7 +1460,7 @@ namespace nkentseu {
 
 						if (!bd.GetBool(hdr.probIntra)) {
 							// ── Macrobloc INTRA dans une image inter ──────────────────
-							// ⚠️ Arbres/probas INTER (fc.yModeProb via kVp8YModeTree — B_PRED
+							// ⚠️ Arbres/probas INTER (fc.yModeProb via kVp8YModeTree : B_PRED
 							// en DERNIÈRE feuille, contrairement au kf) ; les sous-modes 4×4
 							// utilisent des probas FIXES kVp8BModeProb, PAS contextuelles.
 							mi.refFrame = kVp8RefIntra;
@@ -1598,7 +1598,7 @@ namespace nkentseu {
 											}
 											mi.needClampMvs |= (uint8)Vp8CheckMvBounds(blockMv, em.toLeft, em.toRight,
 																					   em.toTop, em.toBottom);
-											// Remplissage des sous-blocs de la partition j —
+											// Remplissage des sous-blocs de la partition j
 											// AVANT la partition suivante (qui peut s'y référer).
 											const int32 fillN = kVp8MbsplitFillCount[s];
 											const uint8 *fo = &kVp8MbsplitFillOffset[s][j * fillN];
@@ -1670,7 +1670,7 @@ namespace nkentseu {
 				out.u.Resize((uint64)(out.uvStride * (cH + 2 * kBorder)));
 				out.v.Resize((uint64)(out.uvStride * (cH + 2 * kBorder)));
 
-				// Bordures normatives intra (127 au-dessus, 129 à gauche) — réinitialisées à
+				// Bordures normatives intra (127 au-dessus, 129 à gauche) : réinitialisées à
 				// CHAQUE image, y compris inter (vp8_setup_intra_recon_top_line inconditionnel).
 				auto initBorders = [](uint8 *plane, int32 stride, int32 w, int32 h) {
 					uint8 *topLeft = plane - stride - 1;
@@ -1814,7 +1814,7 @@ namespace nkentseu {
 						}
 					}
 
-					// Extension du bord droit (2 dernières lignes) — voisins haut-droite de la
+					// Extension du bord droit (2 dernières lignes) : voisins haut-droite de la
 					// rangée suivante (identique au chemin image clé).
 					for (int32 k = 14; k <= 15; ++k) {
 						uint8 *row = out.Y() + (int64)(r * 16 + k) * out.yStride + yW;
@@ -1953,7 +1953,7 @@ namespace nkentseu {
 
 			// Repli refresh_entropy_probs == 0 (§9.8) : le contexte muté par CETTE image
 			// (mises à jour coef/ymode/uv/mv du header) est restauré après son décodage.
-			// La référence sauvegarde `lfc = fc` au moment de la lecture du bit — soit APRÈS
+			// La référence sauvegarde `lfc = fc` au moment de la lecture du bit : soit APRÈS
 			// le reset image-clé éventuel et AVANT les mises à jour. On capture donc l'état
 			// AVANT le parse (et pour une clé, l'état de référence est le jeu de tables par
 			// défaut que le parse va poser) ; on ne garde la copie que si le bit le demande.
@@ -1996,7 +1996,7 @@ namespace nkentseu {
 			// Bordures étendues : l'image devient utilisable comme référence.
 			Vp8ExtendImageBorders(out);
 
-			// Gestion des tampons de référence (§9.7) — ORDRE EXACT de la référence
+			// Gestion des tampons de référence (§9.7) : ORDRE EXACT de la référence
 			// (swap_frame_buffers) : copies d'abord (arf puis gf, la 2e voyant l'effet de
 			// la 1re), puis rafraîchissements.
 			if (!tag.keyFrame) {

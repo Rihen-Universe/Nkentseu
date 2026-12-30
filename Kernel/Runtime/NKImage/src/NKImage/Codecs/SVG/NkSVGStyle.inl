@@ -9,7 +9,7 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 6 — Style : application des attributs CSS / individuels
+		// SECTION 6 : Style : application des attributs CSS / individuels
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		void ApplyAttrToStyle(NkSVGStyle &s, const char *name, const char *value) noexcept {
@@ -90,7 +90,7 @@
 			}
 		}
 
-		/// Parse un bloc de declarations « key:value;key:value ».
+		/// @brief Parse un bloc de declarations « key:value;key:value ».
 		/// @param important  false : n'applique QUE les declarations ordinaires ;
 		///                   true  : n'applique QUE celles marquees `!important`.
 		///                   Deux passes, parce que `!important` ne se contente pas
@@ -159,7 +159,7 @@
 		}
 
 		// ═════════════════════════════════════════════════════════════════════════════
-		// LE CSS DE <style> — CE QUI REND LISIBLES LES SVG DES AUTRES OUTILS
+		// LE CSS DE <style> : CE QUI REND LISIBLES LES SVG DES AUTRES OUTILS
 		// -----------------------------------------------------------------------------
 		// Illustrator, Figma et Inkscape factorisent les styles dans un <style> et ne
 		// laissent sur les elements qu'un `class="st0"`. Sauter ce bloc -- ce que le
@@ -187,7 +187,7 @@
 				int32 order = 0; ///< depart l'egalite : la derniere ecrite gagne
 		};
 
-		/// Decompose UN selecteur simple (« rect.st0#a ») en ses trois parties.
+		/// @brief Decompose UN selecteur simple (« rect.st0#a ») en ses trois parties.
 		/// @return false si on y voit autre chose (combinateur, pseudo-classe...).
 		bool ReadSelector(const char *start, const char *end, NkCssRule &r) noexcept {
 			int32 n = 0;
@@ -227,7 +227,7 @@
 			return true;
 		}
 
-		/// Collecte toutes les regles de tous les blocs <style> du document. Une
+		/// @brief Collecte toutes les regles de tous les blocs <style> du document. Une
 		/// PRE-PASSE, comme l'index des id : une regle peut etre ecrite APRES les
 		/// elements qu'elle habille.
 		void CollectCSS(const char *start, const char *end, NkVector<NkCssRule> &out, NkSkipList &skips) noexcept {
@@ -325,7 +325,7 @@
 			}
 		}
 
-		/// La regle s'applique-t-elle a cet element ?
+		/// @brief La regle s'applique-t-elle a cet element ?
 		bool CorrespondCSS(const NkCssRule &r, const char *tag, const char *classes, const char *id) noexcept {
 			if (r.type[0] && (!tag || SvgStrCmp(r.type, tag) != 0))
 				return false;
@@ -351,7 +351,7 @@
 			return true;
 		}
 
-		/// Fusionne les attributs d'un element sur un style herite.
+		/// @brief Fusionne les attributs d'un element sur un style herite.
 		/// Ordre : (1) parent, (2) attribut "style" inline, (3) attributs individuels.
 		/// LA CASCADE, dans l'ordre de la norme -- et il n'est pas intuitif :
 		///   parent  <  attributs de presentation  <  regles CSS  <  style=""  <  !important
@@ -414,7 +414,7 @@
 		// Helpers gradients : url(#id), props CSS, refs fill/stroke, lecture de <stop>
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		/// Extrait l'id d'une valeur "url(#id)" -> out. @return true si match.
+		/// @brief Extrait l'id d'une valeur "url(#id)" -> out. @return true si match.
 		bool ParseUrlRef(const char *v, char *out, usize outSz) noexcept {
 			if (!v)
 				return false;
@@ -435,7 +435,7 @@
 			return i > 0;
 		}
 
-		/// Recupere une propriete d'un attribut style="a:b;c:d". @return true si trouvee.
+		/// @brief Recupere une propriete d'un attribut style="a:b;c:d". @return true si trouvee.
 		bool GetCSSProp(const char *css, const char *prop, char *out, usize outSz) noexcept {
 			if (!css)
 				return false;
@@ -476,7 +476,7 @@
 			return false;
 		}
 
-		/// Met a jour un ref (fill/stroke) selon une valeur : url() -> set, sinon clear.
+		/// @brief Met a jour un ref (fill/stroke) selon une valeur : url() -> set, sinon clear.
 		void UpdateRefFromValue(char *ref, const char *value) noexcept {
 			char tmp[64];
 			if (value && ParseUrlRef(value, tmp, sizeof(tmp))) {
@@ -487,7 +487,7 @@
 			}
 		}
 
-		/// Met a jour fillRef/strokeRef (deja herites) selon style="" puis attrs individuels.
+		/// @brief Met a jour fillRef/strokeRef (deja herites) selon style="" puis attrs individuels.
 		void UpdateRefs(char *fillRef, char *strokeRef, const NkAttrPair *attrs, int32 n) noexcept {
 			const char *css = FindAttr(attrs, n, "style");
 			if (css) {
@@ -505,7 +505,7 @@
 			}
 		}
 
-		/// Parse un nombre pouvant finir par '%' (=> /100). @p def si str nul.
+		/// @brief Parse un nombre pouvant finir par '%' (=> /100). @p def si str nul.
 		float32 ParsePct(const char *s, float32 def) noexcept {
 			if (!s)
 				return def;
@@ -520,7 +520,7 @@
 			return v;
 		}
 
-		/// Lit un <stop> -> NkGradStop (offset + stop-color * stop-opacity).
+		/// @brief Lit un <stop> -> NkGradStop (offset + stop-color * stop-opacity).
 		NkGradStop ReadStop(const NkAttrPair *a, int32 n) noexcept {
 			NkGradStop st;
 			const char *css = FindAttr(a, n, "style");
@@ -552,7 +552,7 @@
 			return st;
 		}
 
-		/// Applique une matrice a tous les points d'une NkShape (in-place).
+		/// @brief Applique une matrice a tous les points d'une NkShape (in-place).
 		void ApplyTransform(NkShape &sh, const NkSVGTransform &m) noexcept {
 			for (uint32 i = 0; i < sh.xs.Size(); ++i) {
 				float32 x = sh.xs[i], y = sh.ys[i];

@@ -1,6 +1,6 @@
 /**
  * @file NkJPEGCodec.h
- * @brief Codec JPEG — décodage et encodage JFIF/Exif baseline DCT.
+ * @brief Codec JPEG : décodage et encodage JFIF/Exif baseline DCT.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -34,7 +34,7 @@ namespace nkentseu {
 			bool endFound = false;	  ///< la marque de fin (EOI) est là ; absente, le fichier est coupé
 			int32 orientation = 1;	  ///< étiquette EXIF lue (1 à 8), qu'elle ait été appliquée ou non
 			/**
-			 * Lignes lues depuis le haut. Fichier coupé : compte exact. Donnée corrompue : la lecture ne perd le fil
+			 * @brief Lignes lues depuis le haut. Fichier coupé : compte exact. Donnée corrompue : la lecture ne perd le fil
 			 * qu'un peu après l'endroit touché, les dernières lignes comptées peuvent donc être fausses.
 			 */
 			int32 rowsRead = 0;

@@ -9,10 +9,10 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 8 — Parser XML stream-based avec stack <g>
+		// SECTION 8 : Parser XML stream-based avec stack <g>
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		/// Parse les attributs d'une balise jusqu'a '>'. Les noms et valeurs sont
+		/// @brief Parse les attributs d'une balise jusqu'a '>'. Les noms et valeurs sont
 		/// stockes dans des buffers fournis par le caller (nameBuf + attrPool partage).
 		int32 ParseTagAttrs(const char *&p, const char *end, NkAttrPair *attrs, char *nameBuf, usize &nameOff,
 							usize nameBufSize, char *attrPool, usize &poolOff, usize attrPoolSize) noexcept {
@@ -60,7 +60,7 @@
 			return num;
 		}
 
-		/// Lit le prochain tag dans le flux XML.
+		/// @brief Lit le prochain tag dans le flux XML.
 		/// @return 0 = fin, 1 = balise ouvrante, 2 = balise self-close, 3 = balise fermante.
 		int32 ReadNextTag(const char *&p, const char *end, char *tagBuf, usize tagBufSize, NkAttrPair *attrs,
 						  int32 &outNumAttrs, char *nameBuf, usize &nameOff, usize nameBufSize, char *attrPool,
@@ -126,7 +126,7 @@
 			return 0;
 		}
 
-		/// Parse l'ensemble du document SVG -> liste de shapes + gradients + viewBox + dim.
+		/// @brief Parse l'ensemble du document SVG -> liste de shapes + gradients + viewBox + dim.
 		/// @param useCtx    index des id + buffers partages (instanciation par <use>)
 		/// @param initialState  nullptr a la racine ; sinon l'etat herite du <use> qui
 		///                  instancie ce fragment (sa matrice, son style).

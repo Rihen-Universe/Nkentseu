@@ -1,15 +1,15 @@
 /**
  * @file NkPNGCodec.cpp
- * @brief Codec PNG — adaptation exacte de stb_image v2.16 (public domain, Sean Barrett).
+ * @brief Codec PNG : adaptation exacte de stb_image v2.16 (public domain, Sean Barrett).
  * @details @stb_correspondance
  *          Décodage : stbi__parse_png_file + stbi__create_png_image_raw
  *          - Tous color types : 0(gray), 2(RGB), 3(palette), 4(gray+A), 6(RGBA)
  *          - Bit depths : 1, 2, 4, 8, 16
- *          - Filtres : None(0), Sub(1), Up(2), Average(3), Paeth(4) — identiques stb
+ *          - Filtres : None(0), Sub(1), Up(2), Average(3), Paeth(4), identiques stb
  *          - stbi__depth_scale_table : kDepthScale[9] = {0,0xFF,0x55,0,0x11,0,0,0,0x01}
  *          - Décompression : NkDeflate::Decompress (inflate identique stb)
  *          L'inflate dans NkDeflate résout le bug précédent :
- *          FDICT lu sur in[1] (FLG) au lieu de in[0] (CMF) — corrigé dans NkImage.cpp.
+ *          FDICT lu sur in[1] (FLG) au lieu de in[0] (CMF) : corrigé dans NkImage.cpp.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -43,7 +43,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  CRC32 — identique stb_image
+	//  CRC32 : identique stb_image
 	// ─────────────────────────────────────────────────────────────────────────────
 	// 25/12/2026 : la table est calculée à la COMPILATION (constexpr) et vit en lecture seule : plus de
 	// remplissage au premier appel, donc plus de course entre deux fils (avant : gCRC rempli sans verrou,
@@ -84,7 +84,7 @@ namespace nkentseu {
 	static void crcInit() noexcept {
 	}
 
-	// CRC32 sur type(4 bytes) + data(len bytes) — pour writeChunk
+	// CRC32 sur type(4 bytes) + data(len bytes) : pour writeChunk
 	static uint32 chunkCRC(const uint8 *tb, const uint8 *data, usize len) noexcept {
 		uint32 c = 0xFFFFFFFFu;
 		for (int i = 0; i < 4; ++i)
@@ -96,7 +96,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  Paeth — stbi__paeth (RFC 2083 §6.3)
+	//  Paeth : stbi__paeth (RFC 2083 §6.3)
 	// ─────────────────────────────────────────────────────────────────────────────
 	static NKIMG_INLINE int32 paeth(int32 a, int32 b, int32 c) noexcept {
 		int32 p = a + b - c, pa = p > a ? p - a : a - p, pb = p > b ? p - b : b - p, pc = p > c ? p - c : c - p;
@@ -108,7 +108,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  Dé-filtrage — stbi__create_png_image_raw
+	//  Dé-filtrage : stbi__create_png_image_raw
 	// ─────────────────────────────────────────────────────────────────────────────
 	// bpp = bytes per filter unit (≥1), rowB = row bytes total
 	static void unfilter(uint8 *cur, const uint8 *prior, int32 rowB, int32 bpp, uint8 f) noexcept {
@@ -367,7 +367,7 @@ namespace nkentseu {
 			uint8 *frow = raw + rp;
 			rp += rowB;
 
-			// Dé-filtrage in-place — identique stb
+			// Dé-filtrage in-place : identique stb
 			unfilter(frow, prev, rowB, bppF < 1 ? 1 : bppF, ft);
 
 			// Destination dans NkImage : RowPtr(y) pointe sur stride bytes,
@@ -439,7 +439,7 @@ namespace nkentseu {
 						}
 					}
 				}
-			} else { // 8-bit — cas le plus courant
+			} else { // 8-bit : cas le plus courant
 				if (ct == 0) {
 					uint8 tv = uint8(tRns[0]);
 					for (int32 x = 0; x < imgW; ++x) {

@@ -1,14 +1,14 @@
 /**
  * @file NKImage.h
- * @brief Include unique — bibliothèque NKImage complète.
+ * @brief Include unique : bibliothèque NKImage complète.
  * @formats Lecture  : PNG, JPEG, BMP, TGA, HDR, PPM/PGM/PBM, QOI, GIF, ICO, WebP, SVG
  *          Écriture : PNG, JPEG, BMP, TGA, HDR, PPM, QOI, GIF, WebP, SVG
  * @svg pipeline complet
- *      1. NkXMLParser    — tokenizer XML + DOM complet
- *      2. NkSVGDOM       — arbre SVG avec CSS cascade, defs/use/symbol/g,
+ *      1. NkXMLParser : tokenizer XML + DOM complet
+ *      2. NkSVGDOM : arbre SVG avec CSS cascade, defs/use/symbol/g,
  *                           gradients linéaires + radiaux, clipPath
- *      3. NkSVGDOMBuilder— construction depuis XML ou fichier
- *      4. NkSVGRenderer  — rasterisation RGBA32 avec AA, gradients, dash
+ *      3. NkSVGDOMBuilder : construction depuis XML ou fichier
+ *      4. NkSVGRenderer : rasterisation RGBA32 avec AA, gradients, dash
  * @usage SVG
  * @code #include "NKImage/NKImage.h"
  *       using namespace nkentseu;

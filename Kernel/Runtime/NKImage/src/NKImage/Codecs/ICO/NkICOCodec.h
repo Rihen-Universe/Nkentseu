@@ -1,6 +1,6 @@
 /**
  * @file NkICOCodec.h
- * @brief Codec ICO/CUR — lecture seule, sélectionne la plus grande image.
+ * @brief Codec ICO/CUR : lecture seule, sélectionne la plus grande image.
  * @details Supporte les embeds PNG et BMP DIB dans les fichiers ICO/CUR.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

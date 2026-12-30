@@ -97,7 +97,7 @@ namespace nkentseu {
 	 *        remplissage ou pas de trait).
 	 */
 	struct NkSVGColor {
-			uint8 r = 0, g = 0, b = 0, a = 255;
+			uint8 r = 0, g = 0, b = 0, a = 255; ///< Composantes rouge, verte, bleue et alpha, de 0 à 255
 			bool none = false; ///< fill="none" ou stroke="none"
 
 			/**
@@ -183,14 +183,14 @@ namespace nkentseu {
 	 *       de 0 à 1 et se multiplient entre elles.
 	 */
 	struct NkSVGStyle {
-			NkSVGColor fill = NkSVGColor::Black();
-			NkSVGColor stroke = NkSVGColor::None();
-			float32 strokeWidth = 1.f;
-			float32 opacity = 1.f;
-			float32 fillOpacity = 1.f;
-			float32 strokeOpacity = 1.f;
+			NkSVGColor fill = NkSVGColor::Black(); ///< Couleur de remplissage (noir par défaut, comme le veut la norme)
+			NkSVGColor stroke = NkSVGColor::None(); ///< Couleur du contour (aucun par défaut)
+			float32 strokeWidth = 1.f; ///< Épaisseur du contour, en unités utilisateur
+			float32 opacity = 1.f; ///< Opacité de l'élément entier, de 0 à 1
+			float32 fillOpacity = 1.f; ///< Opacité du remplissage, de 0 à 1
+			float32 strokeOpacity = 1.f; ///< Opacité du contour, de 0 à 1
 			bool fillEvenOdd = false; ///< fill-rule="evenodd"
-			bool visible = true;
+			bool visible = true; ///< false : l'élément n'est pas dessiné
 			NkSVGLineCap strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Butt;		///< stroke-linecap
 			NkSVGLineJoin strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Miter; ///< stroke-linejoin
 			float32 strokeMiterLimit = 4.f;										///< stroke-miterlimit
@@ -200,10 +200,10 @@ namespace nkentseu {
 			//    Huit longueurs suffisent : au-dela, le motif n'est plus lisible a
 			//    l'oeil, et la norme n'impose aucune limite qu'on puisse honorer.
 			//    Le depassement est DIT, pas tronque en silence.
-			static constexpr int32 kMaxDashes = 8;
-			float32 dashes[kMaxDashes] = {};
+			static constexpr int32 kMaxDashes = 8; ///< Nombre maximal de longueurs d'un motif de tirets
+			float32 dashes[kMaxDashes] = {}; ///< Longueurs du motif de tirets (pleins et vides alternés)
 			int32 nDashes = 0; ///< 0 = trait continu
-			float32 dashOffset = 0.f;
+			float32 dashOffset = 0.f; ///< Décalage du départ du motif de tirets
 	};
 
 	// ── Matrice affine 2D (a,b,c,d,e,f) = [a c e; b d f; 0 0 1] ──────────────
@@ -212,6 +212,7 @@ namespace nkentseu {
 	 * @brief Matrice affine 2D du SVG : (a, b, c, d, e, f) = [a c e ; b d f ; 0 0 1].
 	 */
 	struct NkSVGTransform {
+			/// @brief Matrice affine 2D : x' = a*x + c*y + e, y' = b*x + d*y + f (identité par défaut)
 			float32 a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
 
 			/**

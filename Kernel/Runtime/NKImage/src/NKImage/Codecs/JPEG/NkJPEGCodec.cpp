@@ -1,20 +1,20 @@
 /**
  * @file NkJPEGCodec.cpp
- * @brief Codec JPEG baseline DCT — portage production-ready de stb_image v2.16.
+ * @brief Codec JPEG baseline DCT : portage production-ready de stb_image v2.16.
  *        Encodeur JFIF complet (SOF0, DQT, DHT, SOS, scan entropique).
  *        (public domain original : Sean Barrett). Aucun header stb inclus.
  * @details ─── CORRECTIONS CRITIQUES APPLIQUEES ────────────────────────────────────────
- *           BUG A — Grow() injectait 0xFF dans le buffer lors d'un marker valide
- *           BUG B — Grow() ne faisait pas avancer pos correctement
- *           BUG C — Dequantification AC: coeff[zig] *= qt[zig] et NON qt[k]
- *           BUG D — ExtendReceive: sgn doit être int32 (signed) pour >> 31 correct
- *           BUG E — Upsampling 1:1: jCp ne remplissait que cbW octets, pas w
- *           BUG F — Encodeur SOS mal formé pour YCbCr 4:2:0 (longueur segment)
- *           BUG G — Encodeur: YCbCr 4:2:0 Cb/Cr subsampled calculés incorrectement
- *           BUG H — RST markers ignorés silencieusement → désync du bitstream
- *           BUG I — DQT: qtab stocké en position zigzag, IDCT attend naturel
- *           BUG J — SOF0: composantes dont hSamp/vSamp == 0 → division par zéro
- *           BUG K — EXIF: lecture IFD sans vérification de l'endianness du type
+ *           BUG A : Grow() injectait 0xFF dans le buffer lors d'un marker valide
+ *           BUG B : Grow() ne faisait pas avancer pos correctement
+ *           BUG C : Dequantification AC: coeff[zig] *= qt[zig] et NON qt[k]
+ *           BUG D : ExtendReceive: sgn doit être int32 (signed) pour >> 31 correct
+ *           BUG E : Upsampling 1:1: jCp ne remplissait que cbW octets, pas w
+ *           BUG F : Encodeur SOS mal formé pour YCbCr 4:2:0 (longueur segment)
+ *           BUG G : Encodeur: YCbCr 4:2:0 Cb/Cr subsampled calculés incorrectement
+ *           BUG H : RST markers ignorés silencieusement → désync du bitstream
+ *           BUG I : DQT: qtab stocké en position zigzag, IDCT attend naturel
+ *           BUG J : SOF0: composantes dont hSamp/vSamp == 0 → division par zéro
+ *           BUG K : EXIF: lecture IFD sans vérification de l'endianness du type
  *          ─────────────────────────────────────────────────────────────────────────────
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -68,7 +68,7 @@ namespace nkentseu {
 									  21, 34, 37, 47, 50, 56, 59, 61, 35, 36, 48, 49, 57, 58, 62, 63};
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// TABLES QUANTIFICATION JFIF (ITU-T.81 Annexe K) — ordre naturel
+	// TABLES QUANTIFICATION JFIF (ITU-T.81 Annexe K) : ordre naturel
 	// ═══════════════════════════════════════════════════════════════════════════
 	static const uint8 kQLuma[64] = {16, 11, 10, 16, 24,  40,  51,	61,	 12, 12, 14, 19, 26,  58,  60,	55,
 									 14, 13, 16, 24, 40,  57,  69,	56,	 14, 17, 22, 29, 51,  87,  80,	62,
@@ -112,7 +112,7 @@ namespace nkentseu {
 		0xE2, 0xE3, 0xE4, 0xE5, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA};
 
 // ═══════════════════════════════════════════════════════════════════════════
-// IDCT — Loeffler-Ligtenberg-Moschytz, portage exact de stbi__idct_block
+// IDCT : Loeffler-Ligtenberg-Moschytz, portage exact de stbi__idct_block
 // Entrée  : coeff[64] en ordre naturel (ligne-major), déjà dequantifiés
 // Sortie  : bloc 8×8 uint8, stride = stride_bytes
 // ═══════════════════════════════════════════════════════════════════════════
@@ -211,7 +211,7 @@ namespace nkentseu {
 #undef JPEG_FSH
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// TABLE HUFFMAN DECODEUR — portage exact de stbi__build_huffman
+	// TABLE HUFFMAN DECODEUR : portage exact de stbi__build_huffman
 	// Flux MSB-first, LUT rapide sur HUFF_FAST bits
 	// ═══════════════════════════════════════════════════════════════════════════
 	enum { HUFF_FAST = 9 };
@@ -273,7 +273,7 @@ namespace nkentseu {
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// LECTEUR DE BITS JPEG — portage exact de stbi__grow_buffer_unsafe
+	// LECTEUR DE BITS JPEG : portage exact de stbi__grow_buffer_unsafe
 	//
 	// BUG A CORRIGÉ : marker trouvé → return SANS toucher buf
 	// BUG B CORRIGÉ : get8() lit ET avance (pos++)
@@ -351,7 +351,7 @@ namespace nkentseu {
 				return (pos < size) ? uint32(data[pos++]) : 0u;
 			}
 
-			// stbi__grow_buffer_unsafe — remplit buf (MSB-first) en gérant byte-stuffing et markers
+			// stbi__grow_buffer_unsafe : remplit buf (MSB-first) en gérant byte-stuffing et markers
 			void Grow() noexcept {
 				do {
 					if (noMore || pos >= size)
@@ -379,7 +379,7 @@ namespace nkentseu {
 				} while (cnt <= 24);
 			}
 
-			// stbi__jpeg_huff_decode — décode un symbole Huffman MSB-first
+			// stbi__jpeg_huff_decode : décode un symbole Huffman MSB-first
 			int32 DecodeHuff(const HuffDec &h) noexcept {
 				if (!h.valid) {
 					err = true;
@@ -429,7 +429,7 @@ namespace nkentseu {
 				return int32(h.vals[c]);
 			}
 
-			// stbi__jpeg_get_bit — lit 1 bit MSB-first (renvoie 0 ou non-nul)
+			// stbi__jpeg_get_bit : lit 1 bit MSB-first (renvoie 0 ou non-nul)
 			// Utilisé par les scans progressifs (raffinement DC/AC)
 			int32 GetBit() noexcept {
 				if (cnt < 1)
@@ -446,7 +446,7 @@ namespace nkentseu {
 				return int32(k);
 			}
 
-			// stbi__jpeg_get_bits — lit n bits MSB-first, valeur NON signée
+			// stbi__jpeg_get_bits : lit n bits MSB-first, valeur NON signée
 			// Utilisé par le calcul d'EOB run dans les scans AC progressifs
 			int32 GetBits(int32 n) noexcept {
 				if (n == 0)
@@ -465,7 +465,7 @@ namespace nkentseu {
 				return int32(k);
 			}
 
-			// stbi__extend_receive — extrait n bits MSB-first et retourne la valeur signée
+			// stbi__extend_receive : extrait n bits MSB-first et retourne la valeur signée
 			// BUG D CORRIGÉ : int32 sgn = int32(buf) >> 31
 			int32 ExtendReceive(int32 n) noexcept {
 				if (n == 0)
@@ -514,9 +514,9 @@ namespace nkentseu {
 	};
 
 // ═══════════════════════════════════════════════════════════════════════════
-// CONVERSION YCbCr → RGB — portage exact de stbi__YCbCr_to_RGB_row (BT.601)
+// CONVERSION YCbCr → RGB : portage exact de stbi__YCbCr_to_RGB_row (BT.601)
 //
-// BUG L CORRIGÉ — le point fixe doit être décalé de <<8 (comme stb
+// BUG L CORRIGÉ : le point fixe doit être décalé de <<8 (comme stb
 // stbi__float2fixed = ((int)(x*4096+0.5)) << 8). Sans ce <<8, la
 // contribution chroma était sous-pondérée d'un facteur 256 → toutes les
 // images JPEG couleur sortaient quasi-grises (R≈G≈B). Affecte baseline ET
@@ -539,7 +539,7 @@ namespace nkentseu {
 #undef YCC_F
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// UPSAMPLING — portage exact de stbi__resample_row_*
+	// UPSAMPLING : portage exact de stbi__resample_row_*
 	// ═══════════════════════════════════════════════════════════════════════════
 
 	// Horizontal ×2 + Vertical ×2  (4:2:0 → 4:4:4)
@@ -642,7 +642,7 @@ namespace nkentseu {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// LECTURE EXIF — orientation uniquement
+	// LECTURE EXIF : orientation uniquement
 	// Retourne la valeur du tag 0x0112 (Orientation), 1 si absent
 	// BUG K CORRIGÉ : lecture SHORT (2 octets) ou LONG (4 octets) selon le type
 	// ═══════════════════════════════════════════════════════════════════════════
@@ -703,7 +703,7 @@ namespace nkentseu {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// DÉCODAGE PROGRESSIF (SOF2) — portage de stb_image
+	// DÉCODAGE PROGRESSIF (SOF2) : portage de stb_image
 	//
 	// Le progressif accumule les coefficients DCT pleine-image (par composante)
 	// sur PLUSIEURS scans (SOS) qui raffinent des sous-ensembles de coefficients,
@@ -726,7 +726,7 @@ namespace nkentseu {
 			int32 rows = 0;		  // sortie : rangées (de blocs ou de MCU) lues en entier
 	};
 
-	// stbi__jpeg_reset — après un restart marker : reset bitreader + predicteurs DC + eobRun
+	// stbi__jpeg_reset : après un restart marker : reset bitreader + predicteurs DC + eobRun
 	static void jProgReset(JBits &br, JDec &dec, JProgScan &sc) noexcept {
 		br.Distribute();
 		for (int32 i = 0; i < 4; ++i)
@@ -975,7 +975,7 @@ namespace nkentseu {
 		return br.NextMarkerPos();
 	}
 
-	// stbi__jpeg_finish — déquantifie + IDCT tous les blocs des coeff buffers
+	// stbi__jpeg_finish : déquantifie + IDCT tous les blocs des coeff buffers
 	// vers les plans data[] de chaque composante (ordre identique au baseline).
 	static bool jProgFinish(JDec &dec) noexcept {
 		for (int32 n = 0; n < dec.nComp; ++n) {
@@ -1014,7 +1014,7 @@ namespace nkentseu {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════════
-	// RECONSTRUCTION FINALE — upsampling chroma + YCbCr→RGB (partagée base/prog)
+	// RECONSTRUCTION FINALE : upsampling chroma + YCbCr→RGB (partagée base/prog)
 	// Les plans dec.comps[*].data sont supposés remplis (baseline ou prog finish).
 	// Retourne la NkImage PAR VALEUR ; image INVALIDE si échec.
 	// ═══════════════════════════════════════════════════════════════════════════
@@ -1687,8 +1687,8 @@ namespace nkentseu {
 	// FDCT AAN + Huffman JFIF standard + chrominance 4:2:0
 	// ═══════════════════════════════════════════════════════════════════════════
 
-	// ─── FDCT 8×8 (algorithme AAN — Arai, Agui, Nakajima) ──────────────────
-	// Entrée  : bloc uint8 8×8 (stride = str) — valeurs [0,255]
+	// ─── FDCT 8×8 (algorithme AAN : Arai, Agui, Nakajima) ──────────────────
+	// Entrée  : bloc uint8 8×8 (stride = str), valeurs [0,255]
 	// Sortie  : out[64] en ordre ZIGZAG, quantifiés et arrondis
 	// qt[]    : table de quantification en ordre NATUREL
 	//
@@ -1807,7 +1807,7 @@ namespace nkentseu {
 
 	// ─── RGB → YCbCr (coefficients BT.601 entiers) ──────────────────────────
 	static NKIMG_INLINE void RGB2YCbCr(uint8 R, uint8 G, uint8 B, int32 &Y, int32 &Cb, int32 &Cr) noexcept {
-		// Coefficients ITU-T.81 / JFIF — BT.601
+		// Coefficients ITU-T.81 / JFIF : BT.601
 		Y = (19595 * int32(R) + 38470 * int32(G) + 7471 * int32(B) + 32768) >> 16;
 		Cb = ((-11056 * int32(R) - 21712 * int32(G) + 32768 * int32(B) + 32768) >> 16) + 128;
 		Cr = ((32768 * int32(R) - 27440 * int32(G) - 5328 * int32(B) + 32768) >> 16) + 128;
@@ -1949,7 +1949,7 @@ namespace nkentseu {
 		if (!img.IsValid())
 			return false;
 
-		// Conversion si nécessaire — `conv` vit jusqu'à la fin de la fonction et
+		// Conversion si nécessaire : `conv` vit jusqu'à la fin de la fonction et
 		// libère ses pixels toute seule ; `src` n'est qu'une vue non-possédante.
 		const NkImage *src = &img;
 		NkImage conv;
@@ -2003,7 +2003,7 @@ namespace nkentseu {
 		st.WriteU8(0);	  // pas de miniature
 		st.WriteU8(0);
 
-		// DQT — tables de quantification (en ordre zigzag dans le fichier)
+		// DQT : tables de quantification (en ordre zigzag dans le fichier)
 		auto writeDQT = [&](uint8 id, const uint8 *qt) {
 			st.WriteU16BE(0xFFDB);
 			st.WriteU16BE(67); // 2 + 1 + 64
@@ -2015,7 +2015,7 @@ namespace nkentseu {
 		if (!gray)
 			writeDQT(1, qc);
 
-		// SOF0 — Start of Frame 0
+		// SOF0 : Start of Frame 0
 		// BUG F CORRIGÉ : longueur = 2 + 1 + 2 + 2 + 1 + nComp*3
 		const int32 nComp = gray ? 1 : 3;
 		st.WriteU16BE(0xFFC0);
@@ -2046,7 +2046,7 @@ namespace nkentseu {
 			st.WriteU8(1); // Cr
 		}
 
-		// DHT — Tables Huffman
+		// DHT : Tables Huffman
 		WriteDHT(st, 0x00, kDCLumaBits, kDCLumaVals); // DC Luma
 		WriteDHT(st, 0x10, kACLumaBits, kACLumaVals); // AC Luma
 		if (!gray) {
@@ -2054,7 +2054,7 @@ namespace nkentseu {
 			WriteDHT(st, 0x11, kACChromaBits, kACChromaVals); // AC Chroma
 		}
 
-		// SOS — Start of Scan
+		// SOS : Start of Scan
 		// BUG F CORRIGÉ : longueur = 2 + 1 + ns*2 + 3
 		st.WriteU16BE(0xFFDA);
 		st.WriteU16BE(uint16(6 + nComp * 2)); // = 8 (gray) ou 12 (YCbCr)

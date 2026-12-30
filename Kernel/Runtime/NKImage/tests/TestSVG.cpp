@@ -12,7 +12,7 @@
  *
  *          CHAQUE CAS EXIGE DES PIXELS, jamais « ca a decode » : au moins quatre points
  *          par element, choisis pour que la panne se voie (un coin qui doit etre VIDE
- *          vaut mieux qu'un centre qui doit etre plein — le centre est plein meme quand
+ *          vaut mieux qu'un centre qui doit etre plein : le centre est plein meme quand
  *          le rayon est ignore).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -93,7 +93,7 @@ namespace {
 } // namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER 1 — rx / ry sur <rect> : la regle CSS, et des ARCS
+// PALIER 1 : rx / ry sur <rect> : la regle CSS, et des ARCS
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestRxRy() {
 	std::printf("\n== PALIER 1 : rx / ry sur <rect> ==\n");
@@ -157,7 +157,7 @@ static void TestRxRy() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER 2 — <image> : « data: » base64 ET href relatif au fichier SVG
+// PALIER 2 : <image> : « data: » base64 ET href relatif au fichier SVG
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Un damier 2x2 : magenta / vert / vert / magenta. Ses quatre texels sont des
@@ -191,7 +191,7 @@ static void TestImage() {
 	if (encode)
 		b64 = nkentseu::encoding::base64::NkEncode(pngBytes, pngSize);
 
-	// (a) data:image/png;base64 — etire (« none ») sur 40x40 : les quatre texels
+	// (a) data:image/png;base64 : etire (« none ») sur 40x40 : les quatre texels
 	//     aux quatre coins, purs.
 	static char svg[8192];
 	std::snprintf(svg, sizeof(svg),
@@ -210,7 +210,7 @@ static void TestImage() {
 		  "NKImage, et les quatre texels du damier arrivent PURS aux quatre coins (preserveAspectRatio=none)",
 		  encode && fourTexels, det);
 
-	// (b) un base64 ABIME ne doit RIEN peindre — et le dire. Un decodeur qui
+	// (b) un base64 ABIME ne doit RIEN peindre : et le dire. Un decodeur qui
 	//     « devine » peindrait du bruit ; ici la boite reste vide.
 	static char svgKo[8192];
 	{
@@ -231,7 +231,7 @@ static void TestImage() {
 	Check("2b. un base64 ABIME ne peint RIEN (le decodeur relaie l'echec au lieu de deviner des octets)",
 		  nothingPainted, det);
 
-	// (c) href RELATIF, resolu par rapport au dossier du .svg — pas au repertoire
+	// (c) href RELATIF, resolu par rapport au dossier du .svg : pas au repertoire
 	//     courant. On ecrit le PNG a cote, et on decode en disant ce dossier.
 	const char *folder = "Build";
 	const char *path = "Build/nksvg_test_damier.png";
@@ -307,7 +307,7 @@ static void TestImage() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER 3 — <text> : les contours de NKFont, la ligne de base, l'ancrage
+// PALIER 3 : <text> : les contours de NKFont, la ligne de base, l'ancrage
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// L'ENCRE d'une zone : combien de pixels sombres, et ou. C'est la mesure juste
@@ -524,7 +524,7 @@ static void TestText() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER 4 — les degrades COMPLETS : gradientTransform partout, fx/fy, href
+// PALIER 4 : les degrades COMPLETS : gradientTransform partout, fx/fy, href
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Une page 100x100 avec des <defs> et un rect qui les utilise.
@@ -640,7 +640,7 @@ static void TestGradients() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER 5 — <filter><feDropShadow> : l'ombre est l'alpha du GROUPE
+// PALIER 5 : <filter><feDropShadow> : l'ombre est l'alpha du GROUPE
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestShadow() {
 	std::printf("\n== PALIER 5 : <feDropShadow> ==\n");
@@ -744,7 +744,7 @@ static void TestShadow() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER 6 — opacites composees et mix-blend-mode
+// PALIER 6 : opacites composees et mix-blend-mode
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestOpacities() {
 	std::printf("\n== PALIER 6 : opacites et fusion ==\n");
@@ -820,7 +820,7 @@ static void TestOpacities() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LE TEMOIN CROISE — deux lecteurs du MEME document, compares en pixels
+// LE TEMOIN CROISE : deux lecteurs du MEME document, compares en pixels
 // -----------------------------------------------------------------------------
 //  `tests/temoins/` porte trois fichiers ECRITS PAR NkUIDesign (sa sonde 82, le
 //  2026-09-05) : la page exportee en PNG par son peintre, la MEME page exportee
@@ -970,7 +970,7 @@ static void TestCrossCheck() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER <use> / <symbol> — instancier par reference
+// PALIER <use> / <symbol> : instancier par reference
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Combien de pixels different entre deux images (au-dela de @p tol par canal) ?
@@ -1136,7 +1136,7 @@ static void TestUse() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER <clipPath> — ce qui est dehors n'existe pas
+// PALIER <clipPath> : ce qui est dehors n'existe pas
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestClip() {
 	std::printf("\n== PALIER <clipPath> ==\n");
@@ -1224,7 +1224,7 @@ static void TestClip() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER <mask> — un masque a des NUANCES, un decoupage n'en a pas
+// PALIER <mask> : un masque a des NUANCES, un decoupage n'en a pas
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestMask() {
 	std::printf("\n== PALIER <mask> ==\n");
@@ -1327,7 +1327,7 @@ static void TestMask() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER CSS — ce qui rend lisibles les SVG des autres outils
+// PALIER CSS : ce qui rend lisibles les SVG des autres outils
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestCSS() {
 	std::printf("\n== PALIER CSS (<style>) ==\n");
@@ -1445,7 +1445,7 @@ static void TestCSS() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER stroke-dasharray — un trait coupe, pas un trait troue
+// PALIER stroke-dasharray : un trait coupe, pas un trait troue
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestDash() {
 	std::printf("\n== PALIER stroke-dasharray ==\n");
@@ -1538,7 +1538,7 @@ static void TestDash() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER <pattern> — une tuile, repetee
+// PALIER <pattern> : une tuile, repetee
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestPattern() {
 	std::printf("\n== PALIER <pattern> ==\n");
@@ -1602,7 +1602,7 @@ static void TestPattern() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER GRAPHE DE FILTRES — des primitives qui se CHAINENT
+// PALIER GRAPHE DE FILTRES : des primitives qui se CHAINENT
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestFilterGraph() {
 	std::printf("\n== PALIER graphe de filtres ==\n");
@@ -1726,7 +1726,7 @@ static void TestFilterGraph() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER TEXTE AVANCE — dominant-baseline, textLength, <textPath>
+// PALIER TEXTE AVANCE : dominant-baseline, textLength, <textPath>
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestTextAdvance() {
 	std::printf("\n== PALIER texte avance ==\n");
@@ -1853,7 +1853,7 @@ static void TestTextAdvance() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER preserveAspectRatio — les NEUF alignements, pas seulement le centre
+// PALIER preserveAspectRatio : les NEUF alignements, pas seulement le centre
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestAlignments() {
 	std::printf("\n== PALIER preserveAspectRatio (alignements) ==\n");
@@ -1926,7 +1926,7 @@ static void TestAlignments() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PALIER font-weight — une VRAIE coupe grasse quand on en declare une
+// PALIER font-weight : une VRAIE coupe grasse quand on en declare une
 // ─────────────────────────────────────────────────────────────────────────────
 static void TestWeight() {
 	std::printf("\n== PALIER font-weight ==\n");

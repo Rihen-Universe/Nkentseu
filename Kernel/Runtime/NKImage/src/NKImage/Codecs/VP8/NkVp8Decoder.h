@@ -6,12 +6,12 @@
  *          WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
  *          Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
  *
- *          Décodeur vidéo VP8 (RFC 6386) — from-scratch, zero-STL, namespace nkentseu::media.
+ *          Décodeur vidéo VP8 (RFC 6386) : from-scratch, zero-STL, namespace nkentseu::media.
  *          ⚠️ CHANTIER EN COURS (démarré 2026-07-21) : construit brique par brique, comme le
  *          décodeur H.264 (voir Codecs/Video/H264/). État actuel : brique 1 (décodeur booléen,
- *          NkVp8BoolDecoder.h) + brique 2 (cette brique : en-tête non compressé — "frame tag" —
+ *          NkVp8BoolDecoder.h) + brique 2 (cette brique : en-tête non compressé, "frame tag"
  *          et démarrage du décodeur booléen sur la 1ère partition). Reste : en-tête compressé
- *          complet (segmentation, filtre de boucle, quantification, probabilités de token/mv —
+ *          complet (segmentation, filtre de boucle, quantification, probabilités de token/mv
  *          §9), prédiction intra (16x16/4x4/chroma), prédiction inter (vecteurs de mouvement +
  *          interpolation sous-pel 6-tap), transformée (WHT DC + IDCT 4x4), filtre de boucle.
  *          Ne PAS prétendre décoder d'images tant que ces briques ne sont pas livrées.
@@ -48,14 +48,14 @@ namespace nkentseu {
 		 *       clé.
 		 */
 		struct NkVp8FrameTag {
-				bool keyFrame = false;
-				int32 version = 0;
-				bool showFrame = false;
-				uint32 firstPartSize = 0; // taille en octets de la 1ère partition (compressée)
+				bool keyFrame = false; ///< true pour une image clé (décodable seule)
+				int32 version = 0; ///< Version du flux (choisit le filtre de reconstruction et le filtre de boucle)
+				bool showFrame = false; ///< true si l'image doit être affichée
+				uint32 firstPartSize = 0; ///< taille en octets de la 1ère partition (compressée)
 				// Présents uniquement si keyFrame :
-				int32 width = 0, height = 0;
-				int32 horizScale = 0, vertScale = 0; // 2 bits chacun (§9.1, mise à l'échelle d'affichage)
-				usize headerSize = 0;				 // taille totale de CET en-tête non compressé (3 ou 10 octets)
+				int32 width = 0, height = 0; ///< Dimensions de l'image, en pixels (image clé seulement)
+				int32 horizScale = 0, vertScale = 0; ///< 2 bits chacun (§9.1, mise à l'échelle d'affichage)
+				usize headerSize = 0;				 ///< taille totale de CET en-tête non compressé (3 ou 10 octets)
 		};
 
 		/**
@@ -108,10 +108,11 @@ namespace nkentseu {
 		 *       « pour cette image », pas la logique de repli.
 		 */
 		struct NkVp8FrameContext {
+				/// @brief Probabilités des coefficients : [type de bloc][bande][contexte][nœud de l'arbre]
 				uint8 coefProbs[4][8][3][11];
-				uint8 yModeProb[4];
-				uint8 uvModeProb[3];
-				uint8 mvContext[2][19];
+				uint8 yModeProb[4]; ///< Probabilités du mode de luminance 16x16 (images non clés)
+				uint8 uvModeProb[3]; ///< Probabilités du mode de chrominance (images non clés)
+				uint8 mvContext[2][19]; ///< Probabilités des vecteurs de mouvement : [ligne, colonne][nœud]
 		};
 
 		/**
@@ -129,9 +130,9 @@ namespace nkentseu {
 		 *       updateMbSegmentationData et updateMbSegmentationMap dans NkVp8FrameHeader).
 		 */
 		struct NkVp8Segmentation {
-				bool absDelta = false;		  // false = SEGMENT_DELTADATA, true = SEGMENT_ABSDATA
-				int32 featureData[2][4] = {}; // [0]=quant,[1]=loop filter ; par segment (4 max)
-				uint8 segmentTreeProbs[3] = {255, 255, 255};
+				bool absDelta = false;		  ///< false = SEGMENT_DELTADATA, true = SEGMENT_ABSDATA
+				int32 featureData[2][4] = {}; ///< [0]=quant,[1]=loop filter ; par segment (4 max)
+				uint8 segmentTreeProbs[3] = {255, 255, 255}; ///< Probabilités de l'arbre des identifiants de segment
 		};
 
 		/**
@@ -140,8 +141,8 @@ namespace nkentseu {
 		 *        persistants d'une image à l'autre.
 		 */
 		struct NkVp8LoopFilterDeltas {
-				int8 refLfDeltas[4] = {};  // [intra, last, golden, altref]
-				int8 modeLfDeltas[4] = {}; // [B_PRED, ZEROMV, MV, SPLITMV]
+				int8 refLfDeltas[4] = {};  ///< [intra, last, golden, altref]
+				int8 modeLfDeltas[4] = {}; ///< [B_PRED, ZEROMV, MV, SPLITMV]
 		};
 
 		/**
@@ -152,36 +153,45 @@ namespace nkentseu {
 		 */
 		struct NkVp8FrameHeader {
 				// Clé uniquement (§9.2) :
-				int32 colorSpace = 0;
+				int32 colorSpace = 0; ///< Espace de couleur annoncé par l'image clé
+				/// @brief 0 : le décodeur borne les pixels ; 1 : l'encodeur garantit qu'ils sont déjà dans les bornes
 				int32 clampingType = 0;
 				// Segmentation (§9.3) :
-				bool segmentationEnabled = false;
+				bool segmentationEnabled = false; ///< true si l'image utilise des segments
+				/// @brief true si la carte des segments est mise à jour dans cette image
 				bool updateMbSegmentationMap = false;
+				/// @brief true si les données des segments sont mises à jour dans cette image
 				bool updateMbSegmentationData = false;
 				// Filtre de boucle (§9.4) :
-				int32 filterType = 0; // 0 = normal, 1 = simple
-				int32 filterLevel = 0;
-				int32 sharpnessLevel = 0;
+				int32 filterType = 0; ///< 0 = normal, 1 = simple
+				int32 filterLevel = 0; ///< Force du filtre de boucle, de 0 à 63 (0 : pas de filtre)
+				int32 sharpnessLevel = 0; ///< Netteté du filtre de boucle, de 0 à 7
+				/// @brief true si les ajustements du filtre par référence et par mode sont actifs
 				bool lfDeltaEnabled = false;
-				bool lfDeltaUpdate = false;
+				bool lfDeltaUpdate = false; ///< true si ces ajustements sont mis à jour dans cette image
 				// Partitions (§9.5) :
+				/// @brief Logarithme en base 2 du nombre de partitions de coefficients (1, 2, 4 ou 8 partitions)
 				int32 log2NbrOfDctPartitions = 0;
 				// Quantification (§9.6) :
-				int32 baseQIndex = 0;
+				int32 baseQIndex = 0; ///< Indice de quantification de base, de 0 à 127
+				/// @brief Écarts d'indice de quantification pour Y1 DC, Y2 DC, Y2 AC, UV DC et UV AC
 				int32 y1dcDeltaQ = 0, y2dcDeltaQ = 0, y2acDeltaQ = 0, uvdcDeltaQ = 0, uvacDeltaQ = 0;
 				// Rafraîchissement des tampons de référence (§9.7, non-clé uniquement) :
-				bool refreshGolden = false;
-				bool refreshAltRef = false;
-				int32 copyBufferToGf = 0;
+				bool refreshGolden = false; ///< true si l'image remplace le tampon doré
+				bool refreshAltRef = false; ///< true si l'image remplace le tampon de référence alternative
+				int32 copyBufferToGf = 0; ///< Copie vers le tampon doré quand il n'est pas remplacé (0 : aucune)
+				/// @brief Copie vers le tampon de référence alternative quand il n'est pas remplacé (0 : aucune)
 				int32 copyBufferToArf = 0;
-				bool signBiasGolden = false;
-				bool signBiasAltRef = false;
+				bool signBiasGolden = false; ///< Biais de signe des vecteurs pour la référence dorée
+				bool signBiasAltRef = false; ///< Biais de signe des vecteurs pour la référence alternative
+				/// @brief false : les probabilités d'avant l'image sont rétablies après elle
 				bool refreshEntropyProbs = false;
-				bool refreshLastFrame = false; // toujours vrai sur une image clé
+				bool refreshLastFrame = false; ///< toujours vrai sur une image clé
 				// Skip de coefficients (§9.10) :
-				bool mbNoSkipCoeff = false;
-				int32 probSkipFalse = 0;
+				bool mbNoSkipCoeff = false; ///< true si chaque macrobloc dit s'il a des coefficients
+				int32 probSkipFalse = 0; ///< Probabilité qu'un macrobloc n'ait pas de coefficients
 				// Probabilités de mode/référence inter (§9.9, non-clé uniquement) :
+				/// @brief Probabilités d'un macrobloc intra, de la référence précédente et de la référence dorée
 				int32 probIntra = 0, probLast = 0, probGf = 0;
 		};
 
@@ -221,33 +231,33 @@ namespace nkentseu {
 		 */
 		enum : uint8 {
 			// Modes de macrobloc (luma 16×16, et chroma qui n'en utilise que les 4 premiers).
-			kVp8MbDcPred = 0,
-			kVp8MbVPred = 1,
-			kVp8MbHPred = 2,
-			kVp8MbTmPred = 3,
-			kVp8MbBPred = 4, // luma en 16 sous-blocs 4×4, chacun son propre mode
+			kVp8MbDcPred = 0, ///< Prédiction par la moyenne des voisins
+			kVp8MbVPred = 1, ///< Prédiction verticale (ligne du dessus recopiée)
+			kVp8MbHPred = 2, ///< Prédiction horizontale (colonne de gauche recopiée)
+			kVp8MbTmPred = 3, ///< Prédiction TrueMotion (gradient à partir du coin)
+			kVp8MbBPred = 4, ///< luma en 16 sous-blocs 4×4, chacun son propre mode
 			// Modes INTER (images non-clés uniquement ; suite du même enum normatif).
-			kVp8MbNearestMv = 5,
-			kVp8MbNearMv = 6,
-			kVp8MbZeroMv = 7,
-			kVp8MbNewMv = 8,
-			kVp8MbSplitMv = 9,
+			kVp8MbNearestMv = 5, ///< Inter : vecteur du meilleur voisin
+			kVp8MbNearMv = 6, ///< Inter : vecteur du second voisin
+			kVp8MbZeroMv = 7, ///< Inter : vecteur nul
+			kVp8MbNewMv = 8, ///< Inter : vecteur neuf, lu dans le flux
+			kVp8MbSplitMv = 9, ///< Inter : un vecteur par partie du macrobloc
 			// Images de référence.
-			kVp8RefIntra = 0,
-			kVp8RefLast = 1,
-			kVp8RefGolden = 2,
-			kVp8RefAltRef = 3,
+			kVp8RefIntra = 0, ///< Référence : aucune (macrobloc intra)
+			kVp8RefLast = 1, ///< Référence : image précédente
+			kVp8RefGolden = 2, ///< Référence : image dorée
+			kVp8RefAltRef = 3, ///< Référence : image de référence alternative
 			// Modes de sous-bloc 4×4 (B_PRED).
-			kVp8BDcPred = 0,
-			kVp8BTmPred = 1,
-			kVp8BVePred = 2,
-			kVp8BHePred = 3,
-			kVp8BLdPred = 4,
-			kVp8BRdPred = 5,
-			kVp8BVrPred = 6,
-			kVp8BVlPred = 7,
-			kVp8BHdPred = 8,
-			kVp8BHuPred = 9,
+			kVp8BDcPred = 0, ///< Sous-bloc : moyenne des voisins
+			kVp8BTmPred = 1, ///< Sous-bloc : TrueMotion
+			kVp8BVePred = 2, ///< Sous-bloc : verticale lissée
+			kVp8BHePred = 3, ///< Sous-bloc : horizontale lissée
+			kVp8BLdPred = 4, ///< Sous-bloc : diagonale vers le bas à gauche
+			kVp8BRdPred = 5, ///< Sous-bloc : diagonale vers le bas à droite
+			kVp8BVrPred = 6, ///< Sous-bloc : verticale inclinée à droite
+			kVp8BVlPred = 7, ///< Sous-bloc : verticale inclinée à gauche
+			kVp8BHdPred = 8, ///< Sous-bloc : horizontale inclinée vers le bas
+			kVp8BHuPred = 9, ///< Sous-bloc : horizontale inclinée vers le haut
 		};
 
 		/**
@@ -257,6 +267,7 @@ namespace nkentseu {
 		 *       multipliées par 2, donc de fait au quart de pixel pour la luminance.
 		 */
 		struct NkVp8Mv {
+				/// @brief Composantes verticale (row) et horizontale (col), dans l'unité décrite ci-dessus
 				int16 row = 0, col = 0;
 
 				/**
@@ -285,16 +296,16 @@ namespace nkentseu {
 		 *        vecteurs de mouvement, sur une image non clé.
 		 */
 		struct NkVp8MbModeInfo {
-				uint8 yMode = kVp8MbDcPred; // DC..B_PRED (intra) ou NEARESTMV..SPLITMV (inter)
-				uint8 uvMode = kVp8MbDcPred;
-				uint8 segmentId = 0;
-				uint8 skipCoeff = 0;
-				uint8 refFrame = kVp8RefIntra;
-				uint8 partitioning = 0; // SPLITMV : 0=16×8, 1=8×16, 2=8×8, 3=4×4
-				uint8 needClampMvs = 0;
-				uint8 bModes[16] = {}; // intra B_PRED : mode de chaque sous-bloc
-				NkVp8Mv mv;			   // MV du macrobloc (SPLITMV : celui du sous-bloc 15)
-				NkVp8Mv bmv[16];	   // MV par sous-bloc 4×4 (uniformes hors SPLITMV)
+				uint8 yMode = kVp8MbDcPred; ///< DC..B_PRED (intra) ou NEARESTMV..SPLITMV (inter)
+				uint8 uvMode = kVp8MbDcPred; ///< Mode de prédiction de la chrominance
+				uint8 segmentId = 0; ///< Segment du macrobloc, de 0 à 3
+				uint8 skipCoeff = 0; ///< 1 si le macrobloc n'a aucun coefficient
+				uint8 refFrame = kVp8RefIntra; ///< Image de référence (kVp8RefIntra pour un macrobloc intra)
+				uint8 partitioning = 0; ///< SPLITMV : 0=16×8, 1=8×16, 2=8×8, 3=4×4
+				uint8 needClampMvs = 0; ///< 1 si les vecteurs doivent être bornés à l'image
+				uint8 bModes[16] = {}; ///< intra B_PRED : mode de chaque sous-bloc
+				NkVp8Mv mv;			   ///< MV du macrobloc (SPLITMV : celui du sous-bloc 15)
+				NkVp8Mv bmv[16];	   ///< MV par sous-bloc 4×4 (uniformes hors SPLITMV)
 		};
 
 		// §11.3 : décode les modes de TOUS les macroblocs d'une image CLÉ depuis la 1ère
@@ -309,7 +320,7 @@ namespace nkentseu {
 		// alloue `mip` puis décale `mi = mip + stride + 1`).
 		//
 		// Les modes des sous-blocs 4×4 sont décodés avec un contexte (mode du sous-bloc
-		// AU-DESSUS, mode du sous-bloc À GAUCHE) qui traverse les frontières de macrobloc —
+		// AU-DESSUS, mode du sous-bloc À GAUCHE) qui traverse les frontières de macrobloc
 		// d'où la nécessité de garder tout le tableau, pas seulement le MB courant.
 		/**
 		 * @fn NkVp8DecodeKeyFrameModes
@@ -340,7 +351,7 @@ namespace nkentseu {
 		 *       toute l'image) et un contexte « à gauche » remis à zéro au début de chaque ligne.
 		 */
 		struct NkVp8EntropyContext {
-				uint8 v[9] = {};
+				uint8 v[9] = {}; ///< Marque « non vide » des blocs voisins : 4 Y, 2 U, 2 V, 1 Y2
 		};
 
 		/**
@@ -352,8 +363,8 @@ namespace nkentseu {
 		 *       coefficient non nul plus 1 (0 = bloc vide).
 		 */
 		struct NkVp8MbCoeffs {
-				int16 coeffs[25][16] = {};
-				uint8 eobs[25] = {};
+				int16 coeffs[25][16] = {}; ///< Coefficients de chaque bloc, dans l'ordre du flux
+				uint8 eobs[25] = {}; ///< Pour chaque bloc, position du dernier coefficient non nul plus 1
 		};
 
 		/**
@@ -388,12 +399,12 @@ namespace nkentseu {
 		 * @brief Statistiques de validation du décodage des résidus d'une image complète.
 		 */
 		struct NkVp8ResidualStats {
-				int64 nonZeroCoeffs = 0;
-				int64 eobTotal = 0;
-				int32 skippedMbs = 0;
-				int32 decodedMbs = 0;
-				int32 minCoeff = 0;
-				int32 maxCoeff = 0;
+				int64 nonZeroCoeffs = 0; ///< Nombre de coefficients non nuls décodés
+				int64 eobTotal = 0; ///< Somme des eobs de tous les blocs
+				int32 skippedMbs = 0; ///< Macroblocs sans coefficients
+				int32 decodedMbs = 0; ///< Macroblocs décodés
+				int32 minCoeff = 0; ///< Plus petit coefficient rencontré
+				int32 maxCoeff = 0; ///< Plus grand coefficient rencontré
 		};
 
 		/**
@@ -428,11 +439,11 @@ namespace nkentseu {
 		 *       parcourir avec yStride ou uvStride.
 		 */
 		struct NkVp8Image {
-				NkVector<uint8> y, u, v;
-				int32 yStride = 0, uvStride = 0;
-				int32 width = 0, height = 0;	 // dimensions AFFICHÉES (peuvent ne pas être
-				int32 mbCols = 0, mbRows = 0;	 // multiples de 16 ; le buffer, lui, l'est)
-				int32 yOrigin = 0, uvOrigin = 0; // décalage du pixel (0,0) dans le vecteur
+				NkVector<uint8> y, u, v; ///< Plans de luminance et de chrominance, bordure comprise
+				int32 yStride = 0, uvStride = 0; ///< Pas d'une ligne à la suivante, en octets, pour Y et pour U et V
+				int32 width = 0, height = 0;	 ///< dimensions AFFICHÉES (peuvent ne pas être
+				int32 mbCols = 0, mbRows = 0;	 ///< multiples de 16 ; le buffer, lui, l'est)
+				int32 yOrigin = 0, uvOrigin = 0; ///< décalage du pixel (0,0) dans le vecteur
 
 				/**
 				 * @fn Y
@@ -500,9 +511,9 @@ namespace nkentseu {
 		 *        facteur AC ([1]) pour chaque type de plan (Y1, Y2, UV).
 		 */
 		struct NkVp8Dequant {
-				int16 y1[2] = {}; // [0] = DC, [1] = AC
-				int16 y2[2] = {};
-				int16 uv[2] = {};
+				int16 y1[2] = {}; ///< [0] = DC, [1] = AC
+				int16 y2[2] = {}; ///< Facteurs du plan Y2 : [0] = DC, [1] = AC
+				int16 uv[2] = {}; ///< Facteurs des plans U et V : [0] = DC, [1] = AC
 		};
 
 		/**
@@ -595,13 +606,15 @@ namespace nkentseu {
 		 *       simultané depuis plusieurs fils.
 		 */
 		struct NkVp8DecoderState {
-				NkVp8FrameContext fc;
-				NkVp8FrameContext fcSaved; // copie pour le repli refresh_entropy_probs == 0
-				NkVp8Segmentation seg;
+				NkVp8FrameContext fc; ///< Probabilités courantes
+				NkVp8FrameContext fcSaved; ///< copie pour le repli refresh_entropy_probs == 0
+				NkVp8Segmentation seg; ///< Segmentation, qui persiste d'une image à l'autre
+				/// @brief Ajustements du filtre de boucle, qui persistent d'une image à l'autre
 				NkVp8LoopFilterDeltas lfDeltas;
+				/// @brief Tampons de référence : image précédente, dorée, alternative
 				NkVp8Image lastFrame, goldenFrame, altRefFrame;
-				bool hasKeyFrame = false;
-				int32 width = 0, height = 0;
+				bool hasKeyFrame = false; ///< true dès qu'une image clé a été décodée
+				int32 width = 0, height = 0; ///< Dimensions du flux, données par la dernière image clé
 		};
 
 		/**

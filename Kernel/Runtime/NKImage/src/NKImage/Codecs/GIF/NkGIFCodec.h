@@ -1,6 +1,6 @@
 /**
  * @file NkGIFCodec.h
- * @brief Codec GIF production-ready — GIF87a/GIF89a complet.
+ * @brief Codec GIF production-ready : GIF87a/GIF89a complet.
  * @support Lecture  : GIF87a + GIF89a, LZW variable, GCT + LCT, interlacement,
  *                      transparence (Graphic Control Extension), MULTI-FRAME avec
  *                      delays + disposal methods 0-3 + loop count NETSCAPE2.0.
@@ -48,7 +48,7 @@ namespace nkentseu {
 			NkImage image;		///< Frame RGBA32, taille canvas global (possedee)
 			uint32 delayMs = 0; ///< Duree d'affichage avant frame suivante
 			uint16 left = 0;	///< Position originale (info, deja composee)
-			uint16 top = 0;
+			uint16 top = 0; ///< Position originale, ordonnée (info, déjà composée)
 			uint8 disposal = 0; ///< 0=undef,1=keep,2=clear,3=restore (info)
 	};
 
@@ -98,7 +98,7 @@ namespace nkentseu {
 
 			/**
 			 * @fn FreeAnimation
-			 * @brief Libère une NkGIFAnimation (détruit ses frames — donc leurs images — et sa struct).
+			 * @brief Libère une NkGIFAnimation (détruit ses frames : donc leurs images, et sa struct).
 			 * @param anim Animation rendue par DecodeAnimation() ; nullptr est accepté. Inutilisable après l'appel.
 			 */
 			static void FreeAnimation(NkGIFAnimation *anim) noexcept;

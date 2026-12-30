@@ -9,7 +9,7 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 9 — Rasterizer scanline AA (supersample 2x)
+		// SECTION 9 : Rasterizer scanline AA (supersample 2x)
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		struct NkScanEdge {
@@ -18,7 +18,7 @@
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// LA PEINTURE D'UN DEGRADE — ON VA DU PIXEL VERS LE DEGRADE, jamais l'inverse
+		// LA PEINTURE D'UN DEGRADE : ON VA DU PIXEL VERS LE DEGRADE, jamais l'inverse
 		// -----------------------------------------------------------------------------
 		// L'ancienne version transportait la GEOMETRIE du degrade (deux points, ou un
 		// centre et un rayon) vers l'espace des pixels. Ca marche tant que la matrice
@@ -43,7 +43,7 @@
 				float32 fx = 0, fy = 0;					// le foyer
 		};
 
-		/// Peinture par MOTIF : une tuile deja rasterisee, plus la matrice qui ramene
+		/// @brief Peinture par MOTIF : une tuile deja rasterisee, plus la matrice qui ramene
 		/// un pixel dans l'espace du motif. Le carrelage est un simple modulo.
 		struct NkPatternPaint {
 				const NkImage *tile = nullptr;
@@ -52,7 +52,7 @@
 				float32 periodY = 1.f;
 		};
 
-		/// Lerp deux couleurs (composantes + alpha).
+		/// @brief Lerp deux couleurs (composantes + alpha).
 		NkSVGColor LerpStopColor(const NkSVGColor &a, const NkSVGColor &b, float32 f) noexcept {
 			if (f < 0.f)
 				f = 0.f;
@@ -67,7 +67,7 @@
 			return c;
 		}
 
-		/// Evalue la couleur du gradient au pixel (px,py).
+		/// @brief Evalue la couleur du gradient au pixel (px,py).
 		NkSVGColor EvalGrad(const NkGradPaint &gp, float32 px, float32 py) noexcept {
 			if (gp.nStops <= 0)
 				return NkSVGColor::Transparent();
@@ -133,7 +133,7 @@
 			return gp.stops[gp.nStops - 1].color;
 		}
 
-		/// Inverse d'une affine [a c e ; b d f]. @return false si degeneree (det ~ 0).
+		/// @brief Inverse d'une affine [a c e ; b d f]. @return false si degeneree (det ~ 0).
 		bool Invert(const NkSVGTransform &m, NkSVGTransform &out) noexcept {
 			const float32 det = m.a * m.d - m.b * m.c;
 			if (math::NkFabs(det) < 1e-12f)
@@ -148,7 +148,7 @@
 			return true;
 		}
 
-		/// Echantillon BILINEAIRE (bord repete) d'une image RGBA, en pixels source.
+		/// @brief Echantillon BILINEAIRE (bord repete) d'une image RGBA, en pixels source.
 		void SampleBilinear(const NkImage &src, float32 fx, float32 fy, float32 out[4]) noexcept {
 			const int32 w = src.Width(), h = src.Height(), ch = src.Channels();
 			const uint8 *px = src.Pixels();

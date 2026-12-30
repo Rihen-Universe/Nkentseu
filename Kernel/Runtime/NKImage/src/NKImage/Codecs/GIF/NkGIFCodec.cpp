@@ -1,13 +1,13 @@
 /**
  * @file NkGIFCodec.cpp
- * @brief Codec GIF production-ready — GIF87a/GIF89a complet.
+ * @brief Codec GIF production-ready : GIF87a/GIF89a complet.
  * @correctness Décodage  : LZW variable (2-12 bits), GCT + LCT, interlacement,
  *                          transparence (Graphic Control Extension), multi-frame,
  *                          disposal methods 0-3, frame blending correct.
  *              Encodage  : LZW GIF87a/89a, quantification médiane coupure 256 couleurs,
  *                          transparence, animation (delays + disposal), GCT optimale.
  *              Robustesse: sous-blocks mal formés, LZW codes invalides, reset mid-stream,
- *                          frames avec LCT, frames partielles out-of-bounds — tout géré.
+ *                          frames avec LCT, frames partielles out-of-bounds : tout géré.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -318,7 +318,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkGIFCodec::Decode — retourne la première frame (RGBA32)
+	//  NkGIFCodec::Decode : retourne la première frame (RGBA32)
 	// ─────────────────────────────────────────────────────────────────────────────
 
 	NkImage NkGIFCodec::Decode(const uint8 *data, usize size) noexcept {
@@ -427,7 +427,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────────
-	//  NkGIFCodec::DecodeAnimation — decode multi-frame avec delays + disposal
+	//  NkGIFCodec::DecodeAnimation : decode multi-frame avec delays + disposal
 	// ─────────────────────────────────────────────────────────────────────────────
 	//  Strategie : on parse le GIF en streaming, on maintient un canvas RGBA32
 	//  qu'on met a jour selon les disposal methods, et a chaque frame complete
@@ -506,7 +506,7 @@ namespace nkentseu {
 		// On limite a 4096 frames pour eviter abus / OOM sur GIF corrompu.
 		// NkGIFFrame possede une NkImage par valeur : le tableau est de la memoire
 		// BRUTE, chaque entree doit etre construite (NkConstruct) et detruite
-		// (NkDestroy) explicitement — une simple affectation sur de la memoire non
+		// (NkDestroy) explicitement : une simple affectation sur de la memoire non
 		// construite ferait un move-assign sur des pixels poubelle.
 		constexpr uint32 kMaxFrames = 4096;
 		uint32 capacity = 16;

@@ -28,7 +28,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	/**
-	 * Alloue `n` octets (non initialisés).
+	 * @brief Alloue `n` octets (non initialisés).
 	 * Équivalent de malloc() mais via l'allocateur NKMemory.
 	 */
 	static inline void *NkImageAlloc(usize n) noexcept {
@@ -36,7 +36,7 @@ namespace nkentseu {
 	}
 
 	/**
-	 * Alloue `n * s` octets mis à zéro.
+	 * @brief Alloue `n * s` octets mis à zéro.
 	 * Équivalent de calloc() mais via NKMemory.
 	 */
 	static inline void *NkImageAllocZero(usize n, usize s) noexcept {
@@ -63,7 +63,7 @@ namespace nkentseu {
 	}
 
 	/**
-	 * Copie mémoire interne — évite d'inclure <cstring> directement.
+	 * @brief Copie mémoire interne : évite d'inclure <cstring> directement.
 	 */
 	static inline void NkImageCopyBytes(void *d, const void *s, usize n) noexcept {
 		NkCopy(static_cast<uint8 *>(d), static_cast<const uint8 *>(s), n);

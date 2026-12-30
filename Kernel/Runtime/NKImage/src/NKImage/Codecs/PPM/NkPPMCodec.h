@@ -1,6 +1,6 @@
 /**
  * @file NkPPMCodec.h
- * @brief Codec PPM/PGM/PBM — formats NetPBM P1-P6.
+ * @brief Codec PPM/PGM/PBM : formats NetPBM P1-P6.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

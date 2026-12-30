@@ -9,7 +9,7 @@
  */
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// SECTION 7 — Constructeurs de NkShape par tag SVG
+		// SECTION 7 : Constructeurs de NkShape par tag SVG
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		void ShapeFromRect(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
@@ -77,7 +77,7 @@
 			shapes.PushBack(traits::NkMove(s2));
 		}
 
-		/// Cercle : approxime par 4 Beziers cubiques (k = (4/3)*tan(pi/8) ≈ 0.5523).
+		/// @brief Cercle : approxime par 4 Beziers cubiques (k = (4/3)*tan(pi/8) ≈ 0.5523).
 		void ShapeFromCircle(NkVector<NkShape> &shapes, const NkAttrPair *a, int32 n, const NkParseState &st) noexcept {
 			const char *sr = FindAttr(a, n, "r");
 			if (!sr)
@@ -171,13 +171,13 @@
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// <image> — LA SOURCE : « data:image/...;base64,... » ou un chemin RELATIF AU
+		// <image> : LA SOURCE : « data:image/...;base64,... » ou un chemin RELATIF AU
 		// FICHIER SVG. Un href relatif ne veut rien dire sans savoir d'ou l'on lit :
 		// le dossier du .svg est donc porte jusqu'ici (nullptr = on ne sait pas, et
 		// on le DIT au lieu de deviner un chemin depuis le repertoire courant).
 		// ─────────────────────────────────────────────────────────────────────────────
 
-		/// Decode « data:<type>;base64,<charge> ». @return image invalide si ce n'est
+		/// @brief Decode « data:<type>;base64,<charge> ». @return image invalide si ce n'est
 		/// pas une URL de donnees, ou si la charge est illisible (dit par l'appelant).
 		NkImage ImageFromDataURL(const char *href, bool &wasDataURL) noexcept {
 			wasDataURL = false;
@@ -233,7 +233,7 @@
 			return im;
 		}
 
-		/// Joint le dossier du .svg et un href relatif. Un href ABSOLU (C:/..., /...)
+		/// @brief Joint le dossier du .svg et un href relatif. Un href ABSOLU (C:/..., /...)
 		/// est pris tel quel.
 		void JoinPath(char *out, usize outSz, const char *base, const char *href) noexcept {
 			out[0] = 0;
@@ -256,7 +256,7 @@
 			SvgStrNCat(out, href, outSz - l - 1);
 		}
 
-		/// Lit « <align> [meet|slice] » en entier : l'ajustement ET les deux
+		/// @brief Lit « <align> [meet|slice] » en entier : l'ajustement ET les deux
 		/// alignements. Le defaut de la norme est `xMidYMid meet`.
 		void ReadPreserveAspectRatio(const char *par, NkFitKind &fit, NkAlign &ax, NkAlign &ay) noexcept {
 			fit = NkFitKind::NK_FitKind_Meet;

@@ -13,7 +13,7 @@ namespace nkentseu {
 	using namespace nkentseu::memory;
 
 	// =========================================================================
-	//  §20  NkImage — BlitRegion (blit avec scaling optionnel)
+	//  §20  NkImage : BlitRegion (blit avec scaling optionnel)
 	// =========================================================================
 
 	/**
@@ -184,7 +184,7 @@ namespace nkentseu {
 	}
 
 	// ═════════════════════════════════════════════════════════════════════════════
-	//  NkImage — BlitRegion (sous-région src → sous-région dst, avec scale)
+	//  NkImage : BlitRegion (sous-région src → sous-région dst, avec scale)
 	// ═════════════════════════════════════════════════════════════════════════════
 
 	/**
@@ -608,7 +608,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §21  NkImage — Crop
+	//  §21  NkImage : Crop
 	// =========================================================================
 
 	/**
@@ -642,7 +642,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	//  §22  NkImage — Resize
+	//  §22  NkImage : Resize
 	// =========================================================================
 
 	/**
@@ -681,7 +681,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// ReduceHalf — le niveau de mipmap suivant, par moyenne de blocs 2x2
+	// ReduceHalf : le niveau de mipmap suivant, par moyenne de blocs 2x2
 	// =========================================================================
 	NkImage NkImage::ReduceHalf() const noexcept {
 		NkImage dst;

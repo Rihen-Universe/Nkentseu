@@ -1,6 +1,6 @@
 /**
  * @file NkTGACodec.h
- * @brief Codec TGA (Truevision TARGA) — lecture + écriture.
+ * @brief Codec TGA (Truevision TARGA) : lecture + écriture.
  * @details Types supportés en lecture :
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

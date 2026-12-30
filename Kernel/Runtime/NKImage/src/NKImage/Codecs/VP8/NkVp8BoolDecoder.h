@@ -6,11 +6,11 @@
  *          WebP avec pertes EST une image clé VP8, et NKMedia dépend de NKImage, pas l'inverse.
  *          Les vidéos s'en servent toujours, par les en-têtes de renvoi restés dans NKMedia.
  *
- *          Décodeur booléen (arithmétique binaire) VP8 — RFC 6386 §7.3 "Boolean Entropy
+ *          Décodeur booléen (arithmétique binaire) VP8 : RFC 6386 §7.3 "Boolean Entropy
  *          Decoder". C'est l'épine dorsale de TOUT le bitstream VP8 (en-têtes ET résidus) :
  *          contrairement à la CABAC H.264 (machine à états + tables de transition par
  *          contexte), le décodeur booléen VP8 est un simple codeur arithmétique binaire à
- *          probabilité EXPLICITE (0..255) fournie par l'appelant à chaque appel — pas de
+ *          probabilité EXPLICITE (0..255) fournie par l'appelant à chaque appel : pas de
  *          table d'état à transcrire, donc bien moins de surface pour un bug de table
  *          (leçon des ×5 bugs de table du décodeur H.264, voir ROADMAP).
  *
@@ -49,15 +49,19 @@ namespace nkentseu {
 		 * décodeurs sur des tampons différents sont indépendants.
 		 */
 		struct NkVp8BoolDecoder {
-				const uint8 *buf = nullptr;
-				usize size = 0;
-				usize pos = 0;	  // prochain octet à consommer
-				uint32 value = 0; // accumulateur (16 bits utiles, marge pour le décalage)
-				uint32 range = 255;
-				int32 bitCount = 0; // nb de décalages avant de recharger un octet
+				const uint8 *buf = nullptr; ///< Données compressées (non possédées)
+				usize size = 0; ///< Taille des données, en octets
+				usize pos = 0;	  ///< prochain octet à consommer
+				uint32 value = 0; ///< accumulateur (16 bits utiles, marge pour le décalage)
+				uint32 range = 255; ///< Largeur courante de l'intervalle du codeur arithmétique
+				int32 bitCount = 0; ///< nb de décalages avant de recharger un octet
 
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkVp8BoolDecoder() = default;
 
+				/// @brief Prépare le décodage d'une partition.
+				/// @param d Données compressées, qui doivent vivre aussi longtemps que le décodeur.
+				/// @param n Taille des données, en octets.
 				NkVp8BoolDecoder(const uint8 *d, usize n) {
 					Init(d, n);
 				}
@@ -69,6 +73,7 @@ namespace nkentseu {
 				// bitstream. ⚠️ Indispensable comme contrôle : `pos` seul est plafonné à `size`
 				// (voir NextByte), donc `pos == size` NE distingue PAS "tout consommé" de
 				// "consommé puis débordé silencieusement".
+				/// @brief Octets lus au-delà de la fin des données ; une valeur qui s'envole signale un flux désaligné
 				int32 overreadBytes = 0;
 
 				/**

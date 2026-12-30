@@ -3,11 +3,11 @@
  * @brief banc du FORMAT D'ACTIF texture (.nktex)
  * @details Deux choses dans ce fichier, et dans cet ordre :
  *
- *            ETAPE 0 — LA MESURE. Ce que coute AUJOURD'HUI le decodage PNG/JPEG au
- *            chargement d'un jeu de textures reel du depot. C'est ce chiffre — et lui
- *            seul — qui justifie ou non le format d'actif.
+ *            ETAPE 0 : LA MESURE. Ce que coute AUJOURD'HUI le decodage PNG/JPEG au
+ *            chargement d'un jeu de textures reel du depot. C'est ce chiffre : et lui
+ *            seul : qui justifie ou non le format d'actif.
  *
- *            ETAPE 1 — LES TEMOINS DU FORMAT. Aller-retour au bit pres, mipmaps
+ *            ETAPE 1 : LES TEMOINS DU FORMAT. Aller-retour au bit pres, mipmaps
  *            verifiees comme des reductions 2x, additivite (un champ inconnu se relit et
  *            se reemet intact), refus dit sur un en-tete tronque, et le GAIN chiffre.
  *
@@ -104,7 +104,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// ETAPE 0 — le cout actuel
+	// ETAPE 0 : le cout actuel
 	// =========================================================================
 	struct NkBatch {
 			const char *name;
@@ -169,7 +169,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// ETAPE 1 — le four : `NkTextureOven`, la SEULE implementation.
+	// ETAPE 1 : le four : `NkTextureOven`, la SEULE implementation.
 	//
 	// Le banc n'a pas sa copie du four : il appelle celui que l'outil de
 	// production appelle. Un four ecrit deux fois diverge au premier correctif,
@@ -205,7 +205,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// TEMOIN 1 — aller-retour : les pixels du niveau 0 sont IDENTIQUES AU BIT
+	// TEMOIN 1 : aller-retour : les pixels du niveau 0 sont IDENTIQUES AU BIT
 	// a ceux du decodage direct du PNG.
 	// =========================================================================
 	void CheckRoundTrip() {
@@ -276,7 +276,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// TEMOIN 2 — les mipmaps : compte attendu, et chaque niveau EST la moyenne
+	// TEMOIN 2 : les mipmaps : compte attendu, et chaque niveau EST la moyenne
 	// des blocs 2x2 du precedent.
 	// =========================================================================
 	void CheckMipmaps() {
@@ -353,7 +353,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// TEMOIN 3 — ADDITIVITE : un champ que cette version ne comprend pas se
+	// TEMOIN 3 : ADDITIVITE : un champ que cette version ne comprend pas se
 	// relit et se REEMET INTACT. Sans ce temoin, le format n'est additif que
 	// sur le papier.
 	// =========================================================================
@@ -405,7 +405,7 @@ namespace {
 			return;
 		}
 
-		// Le lecteur v1 doit LIRE ce fichier — pas le refuser.
+		// Le lecteur v1 doit LIRE ce fichier : pas le refuser.
 		NkTexView view2;
 		if (!NkTexturePayload::Decode(withQueue.Data(), withQueue.Size(), view2, &err)) {
 			Verdict("additivite / un lecteur v1 lit un en-tete plus long", false, err.CStr());
@@ -433,7 +433,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// TEMOIN 4 — un en-tete abime se REFUSE en le disant, il ne plante pas.
+	// TEMOIN 4 : un en-tete abime se REFUSE en le disant, il ne plante pas.
 	// =========================================================================
 	void CheckReject() {
 		NkImage ref = ImageReference(16, 16);
@@ -488,7 +488,7 @@ namespace {
 	}
 
 	// =========================================================================
-	// TEMOIN 5 — LE GAIN, CHIFFRE. Sur les MEMES fichiers que l'etape 0 :
+	// TEMOIN 5 : LE GAIN, CHIFFRE. Sur les MEMES fichiers que l'etape 0 :
 	// decodage PNG/JPEG d'un cote, lecture de l'actif cuit de l'autre.
 	// =========================================================================
 	void CheckGain(const NkBatch &batch, const NkSummary &before) {
@@ -582,7 +582,7 @@ int main() {
 	static const NkBatch batchDemo2 = {"renderdemo --demo=2 (scene reelle d'aujourd'hui)",
 									 {"Resources/NKRenderer/Textures/Defaults/test_pattern.png", nullptr}};
 
-	// Un materiau PBR complet du depot — ce que charge une scene du moteur des
+	// Un materiau PBR complet du depot : ce que charge une scene du moteur des
 	// qu'elle porte un vrai materiau (et ce que NKCraft importe).
 	static const NkBatch batchPBR = {
 		"materiau PBR rusted_iron (5 cartes)",

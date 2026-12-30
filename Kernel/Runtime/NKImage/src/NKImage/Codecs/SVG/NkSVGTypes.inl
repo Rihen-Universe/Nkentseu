@@ -51,14 +51,14 @@
 			NK_FitKind_None		 ///< etire aux deux dimensions, le rapport est perdu
 		};
 
-		/// L'ALIGNEMENT de preserveAspectRatio : `xMinYMax`, `xMidYMid`... Neuf
+		/// @brief L'ALIGNEMENT de preserveAspectRatio : `xMinYMax`, `xMidYMid`... Neuf
 		/// combinaisons, et elles comptent -- une icone calee en haut a gauche et la
 		/// meme centree ne sont pas au meme endroit. Ne gerer que « Mid » revenait a
 		/// recentrer silencieusement ce que le fichier voulait caler dans un coin.
 		enum class NkAlign : uint8 { NK_Align_Min = 0, NK_Align_Mid, NK_Align_Max };
 
 		// ═════════════════════════════════════════════════════════════════════════════
-		// <filter> — UN GRAPHE, PAS UNE LISTE DE CAS PARTICULIERS
+		// <filter> : UN GRAPHE, PAS UNE LISTE DE CAS PARTICULIERS
 		// -----------------------------------------------------------------------------
 		// Un filtre SVG est un petit graphe de flots : chaque primitive lit une ou
 		// deux images (`in`, `in2` -- nommees, ou implicitement la sortie de la
@@ -83,7 +83,7 @@
 			NK_PrimType_Drop_Shadow	  ///< feDropShadow (raccourci)
 		};
 
-		/// L'operateur de feComposite (Porter-Duff) ou de feBlend.
+		/// @brief L'operateur de feComposite (Porter-Duff) ou de feBlend.
 		enum class NkOpComposite : uint8 {
 			NK_OpComposite_Over = 0,
 			NK_OpComposite_In,
@@ -134,7 +134,7 @@
 				}
 		};
 
-		/// NkShape interne = un path flatten en polyligne(s), + style cumule + CTM applique.
+		/// @brief NkShape interne = un path flatten en polyligne(s), + style cumule + CTM applique.
 		/// Les xs/ys sont en COORDONNEES DESTINATION (apres ctm + view->out scaling).
 		/// Une shape peut aussi porter une IMAGE (<image>) : ses quatre coins sont
 		/// alors le contour, et `img` les pixels a poser dedans. Les deux vivent dans
@@ -180,7 +180,7 @@
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// <clipPath> — UN DECOUPAGE EST UNE MULTIPLICATION D'ALPHA, PAS UN CALQUE
+		// <clipPath> : UN DECOUPAGE EST UNE MULTIPLICATION D'ALPHA, PAS UN CALQUE
 		// -----------------------------------------------------------------------------
 		// Contrairement a une ombre (qui a besoin de voir le GROUPE entier avant de
 		// pouvoir etre calculee), un decoupage se decide PIXEL PAR PIXEL et il est
@@ -190,7 +190,7 @@
 		// intersection est le produit des masques), sans pile de calques a tenir.
 		// ─────────────────────────────────────────────────────────────────────────────
 		// ─────────────────────────────────────────────────────────────────────────────
-		// <pattern> — UNE TUILE, RASTERISEE UNE FOIS, ECHANTILLONNEE EN MODULO
+		// <pattern> : UNE TUILE, RASTERISEE UNE FOIS, ECHANTILLONNEE EN MODULO
 		// -----------------------------------------------------------------------------
 		// Un motif se peint comme un degrade : on ne transporte pas la geometrie vers
 		// les pixels, on ramene CHAQUE PIXEL dans l'espace du motif (matrice inverse),
@@ -247,7 +247,7 @@
 				NkClipPath(const NkClipPath &) = delete;
 				NkClipPath &operator=(const NkClipPath &) = delete;
 
-				/// Remise a zero SANS affectation par deplacement : `NkVector<NkShape>`
+				/// @brief Remise a zero SANS affectation par deplacement : `NkVector<NkShape>`
 				/// porte des elements move-only et n'expose pas `operator=(&&)`.
 				void Clear() noexcept {
 					id[0] = 0;
@@ -260,7 +260,7 @@
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// CE QUE LE CODEC SAUTE SE DIT — UNE FOIS PAR NOM, JAMAIS EN SILENCE.
+		// CE QUE LE CODEC SAUTE SE DIT : UNE FOIS PAR NOM, JAMAIS EN SILENCE.
 		// Un decodeur qui ignore sans le dire fait croire que le fichier est rendu.
 		// Le nom est garde ici (relisible par NkSVGImage::SkippedAt) ET journalise :
 		// le test lit la liste, l'humain lit le journal.
@@ -290,7 +290,7 @@
 				}
 		};
 
-		/// State courant pendant le parsing (push/pop sur <g>).
+		/// @brief State courant pendant le parsing (push/pop sur <g>).
 		struct NkParseState {
 				NkSVGStyle style = {};
 				NkSVGTransform xform = NkSVGTransform::Identity();
@@ -305,13 +305,13 @@
 				int32 nClips = 0;
 		};
 
-		/// Paire (nom, valeur) d'attribut XML. value pointe dans le pool partage.
+		/// @brief Paire (nom, valeur) d'attribut XML. value pointe dans le pool partage.
 		struct NkAttrPair {
 				const char *name;
 				const char *value;
 		};
 
-		/// Trouve l'attribut par nom dans la liste (case sensitive).
+		/// @brief Trouve l'attribut par nom dans la liste (case sensitive).
 		const char *FindAttr(const NkAttrPair *attrs, int32 n, const char *name) noexcept {
 			for (int32 i = 0; i < n; ++i) {
 				if (SvgStrCmp(attrs[i].name, name) == 0)
