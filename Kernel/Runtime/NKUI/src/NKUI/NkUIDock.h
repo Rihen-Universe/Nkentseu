@@ -1,6 +1,6 @@
 /**
  * @file NkUIDock.h
- * @brief Systeme de docking NkUI v2 — zones, drag & drop, tabs conditionnels,
+ * @brief Systeme de docking NkUI v2 : zones, drag & drop, tabs conditionnels,
  *        split, detach, child docking, surbrillance directionnelle.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -28,10 +28,10 @@ namespace nkentseu {
 		 *        horizontal ou vertical en deux enfants.
 		 */
 		enum class NkUIDockNodeType : uint8 {
-			NK_UIDockNodeType_Root = 0,
-			NK_UIDockNodeType_Leaf,
-			NK_UIDockNodeType_Split_H,
-			NK_UIDockNodeType_Split_V
+			NK_UIDockNodeType_Root = 0, ///< nœud racine de l'arbre
+			NK_UIDockNodeType_Leaf, ///< feuille : porte des fenêtres en onglets
+			NK_UIDockNodeType_Split_H, ///< partage horizontal en deux enfants
+			NK_UIDockNodeType_Split_V ///< partage vertical en deux enfants
 		};
 
 		/**
@@ -40,13 +40,13 @@ namespace nkentseu {
 		 *        centre ou en onglet.
 		 */
 		enum class NkUIDockDrop : uint8 {
-			NK_UIDockDrop_None = 0,
-			NK_UIDockDrop_Left,
-			NK_UIDockDrop_Right,
-			NK_UIDockDrop_Top,
-			NK_UIDockDrop_Bottom,
-			NK_UIDockDrop_Center,
-			NK_UIDockDrop_Tab
+			NK_UIDockDrop_None = 0, ///< aucun dépôt
+			NK_UIDockDrop_Left, ///< dépôt sur le bord gauche
+			NK_UIDockDrop_Right, ///< dépôt sur le bord droit
+			NK_UIDockDrop_Top, ///< dépôt sur le bord haut
+			NK_UIDockDrop_Bottom, ///< dépôt sur le bord bas
+			NK_UIDockDrop_Center, ///< dépôt au centre
+			NK_UIDockDrop_Tab ///< dépôt en onglet
 		};
 
 		/**
@@ -58,17 +58,17 @@ namespace nkentseu {
 		struct NKUI_API NkUIDockNode {
 				/** @brief Nombre maximal de fenêtres (onglets) dans un nœud. */
 				static constexpr int32 MAX_WINDOWS = 16;
-				NkUIDockNodeType type = NkUIDockNodeType::NK_UIDockNodeType_Leaf;
-				NkRect rect = {};
-				float32 splitRatio = 0.5f;
-				int32 parent = -1;
-				int32 children[2] = {-1, -1};
-				NkUIID windows[MAX_WINDOWS] = {};
-				int32 numWindows = 0;
-				int32 activeTab = 0;
-				float32 scrollY = 0.f;
+				NkUIDockNodeType type = NkUIDockNodeType::NK_UIDockNodeType_Leaf; ///< nature du nœud
+				NkRect rect = {}; ///< rectangle occupé à l'écran
+				float32 splitRatio = 0.5f; ///< part du partage donnée au premier enfant
+				int32 parent = -1; ///< indice du parent ; -1 : aucun
+				int32 children[2] = {-1, -1}; ///< indices des deux enfants ; -1 : aucun
+				NkUIID windows[MAX_WINDOWS] = {}; ///< fenêtres rangées en onglets
+				int32 numWindows = 0; ///< nombre de fenêtres
+				int32 activeTab = 0; ///< indice de l'onglet actif
+				float32 scrollY = 0.f; ///< défilement vertical
 				// v2
-				NkUIID parentWindowId = NKUI_ID_NONE; // pour child docking
+				NkUIID parentWindowId = NKUI_ID_NONE; ///< pour child docking
 		};
 
 		// ── Décorations de la barre d'onglets du dock (globales) ─────────────────
@@ -91,11 +91,11 @@ namespace nkentseu {
 		 *        active ou non, et son identifiant.
 		 */
 		struct NkTabDecoration {
-				NkTabDecoFn fn = nullptr;
-				void *userData = nullptr;
-				float32 width = 24.f;
-				bool enabled = true;
-				NkUIID id = 0;
+				NkTabDecoFn fn = nullptr; ///< fonction qui dessine la décoration
+				void *userData = nullptr; ///< donnée de l'appelant rendue à la fonction
+				float32 width = 24.f; ///< largeur réservée, en pixels
+				bool enabled = true; ///< la décoration est active
+				NkUIID id = 0; ///< identifiant de la décoration
 		};
 
 		/**
@@ -107,18 +107,18 @@ namespace nkentseu {
 		struct NKUI_API NkUIDockManager {
 				/** @brief Nombre maximal de nœuds de l'arbre d'ancrage. */
 				static constexpr int32 MAX_NODES = 128;
-				NkUIDockNode nodes[MAX_NODES] = {};
-				int32 numNodes = 0;
-				int32 rootIdx = -1;
-				// Drag state
+				NkUIDockNode nodes[MAX_NODES] = {}; ///< les nœuds de l'arbre
+				int32 numNodes = 0; ///< nombre de nœuds employés
+				int32 rootIdx = -1; ///< indice du nœud racine ; -1 : aucun
+				/// @brief Drag state
 				bool isDragging = false;
-				bool isDraggingTab = false;
-				NkUIID dragWindowId = NKUI_ID_NONE;
-				int32 dragTargetNode = -1;
-				// v2 — child docking
-				NkUIID childWindowId = NKUI_ID_NONE; // fenetre parente courante (si child dock actif)
+				bool isDraggingTab = false; ///< on glisse un onglet
+				NkUIID dragWindowId = NKUI_ID_NONE; ///< fenêtre glissée
+				int32 dragTargetNode = -1; ///< nœud visé par le glisser ; -1 : aucun
+				// v2 : child docking
+				NkUIID childWindowId = NKUI_ID_NONE; ///< fenetre parente courante (si child dock actif)
 
-				int32 dragSourceNode = -1; // node source du drag (pour éviter les highlights sur le node source)
+				int32 dragSourceNode = -1; ///< node source du drag (pour éviter les highlights sur le node source)
 
 				/**
 				 * @fn Init
@@ -337,19 +337,19 @@ namespace nkentseu {
 				 *        de NkTabDecoration).
 				 */
 				struct TabDecoration {
-						TabDecoFn fn = nullptr;
-						void *userData = nullptr;
-						float32 width = 24.f; // largeur réservée (peut être dynamique)
-						bool enabled = true;
-						NkUIID id = 0;
+						TabDecoFn fn = nullptr; ///< fonction qui dessine la décoration
+						void *userData = nullptr; ///< donnée de l'appelant rendue à la fonction
+						float32 width = 24.f; ///< largeur réservée (peut être dynamique)
+						bool enabled = true; ///< la décoration est active
+						NkUIID id = 0; ///< identifiant de la décoration
 				};
 
 				// ── Docking ─────────────────────────────────────────────────────────────
 				/** @brief Nombre maximal de décorations d'onglet enregistrées. */
 				static constexpr int32 MAX_TAB_DECOS = 8;
-				NkTabDecoration tabDecos[MAX_TAB_DECOS] = {};
-				int32 numTabDecos = 0;
-				bool dockOverflowButton = true; // bouton ▶ par défaut
+				NkTabDecoration tabDecos[MAX_TAB_DECOS] = {}; ///< les décorations de barre d'onglets enregistrées
+				int32 numTabDecos = 0; ///< nombre de décorations enregistrées
+				bool dockOverflowButton = true; ///< bouton ▶ par défaut
 
 				// ── API Docking ─────────────────────────────────────────────────────────────
 				/**

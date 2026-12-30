@@ -1,4 +1,4 @@
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 # NKUI - Guide Complet de Maintenance et Integration
 
 > **Dépréciée le 16/08/2026** : NKUI est remplacée par [NKGui](../NKGui/README.md) (noms 100 % Nkentseu, voir son README). Ce guide reste utile pour maintenir ce qui dépend encore de NKUI ; le code neuf utilise NKGui.

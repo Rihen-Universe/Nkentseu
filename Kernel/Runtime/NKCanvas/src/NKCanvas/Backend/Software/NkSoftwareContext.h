@@ -717,23 +717,23 @@ namespace nkentseu {
 	 */
 	struct NkSoftwareContextData {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			void *hwnd = nullptr;	   // HWND
-			void *hdc = nullptr;	   // HDC
-			void *dibBitmap = nullptr; // HBITMAP DIBSection
-			void *dibDC = nullptr;	   // HDC mémoire
-			void *dibBits = nullptr;   // Pointeur pixels DIB
+			void *hwnd = nullptr;	   ///< HWND
+			void *hdc = nullptr;	   ///< HDC
+			void *dibBitmap = nullptr; ///< HBITMAP DIBSection
+			void *dibDC = nullptr;	   ///< HDC mémoire
+			void *dibBits = nullptr;   ///< Pointeur pixels DIB
 #elif defined(NKENTSEU_WINDOWING_XLIB)
 			void *display = nullptr;
 			unsigned long window = 0;
-			void *gc = nullptr;		 // GC
-			void *ximage = nullptr;	 // XImage
-			void *shmInfo = nullptr; // XShmSegmentInfo*
+			void *gc = nullptr;		 ///< GC
+			void *ximage = nullptr;	 ///< XImage
+			void *shmInfo = nullptr; ///< XShmSegmentInfo*
 			bool useSHM = false;
 			int shmid = -1;
 #elif defined(NKENTSEU_WINDOWING_XCB)
 			void *connection = nullptr;
 			unsigned long window = 0;
-			uint32 gc = 0; // xcb_gcontext_t
+			uint32 gc = 0; ///< xcb_gcontext_t
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
 			void *wlDisplay = nullptr;
 			void *wlSurface = nullptr;

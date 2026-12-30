@@ -112,7 +112,7 @@ namespace nkentseu {
 			if (!renderer)
 				return;
 			renderer->Shutdown();
-			// MEME allocateur que Create() (NkGetDefaultAllocator) — JAMAIS `delete`
+			// MEME allocateur que Create() (NkGetDefaultAllocator) : JAMAIS `delete`
 			// (mismatch alloc/free -> heap corruption c0000374 au shutdown).
 			::nkentseu::memory::NkGetDefaultAllocator().Delete(renderer);
 		}

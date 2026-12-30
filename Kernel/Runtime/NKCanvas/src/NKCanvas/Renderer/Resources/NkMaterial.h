@@ -50,7 +50,7 @@
  *            NkMaterial est un *value object* qui *contient* les valeurs d'uniformes
  *            et *reference* un shader externe. La duree de vie du shader doit etre >=
  *            celle du material. Plusieurs materials peuvent partager un meme shader
- *            (variants : feu rouge vs bleu — meme shader, params differents).
+ *            (variants : feu rouge vs bleu, meme shader, params differents).
  *
  *          LIMITES (premiere passe)
  *            - Pas de hot-reload : si tu modifies le source shader, tu dois recompiler
@@ -95,8 +95,8 @@ namespace nkentseu {
 				NkMaterial() noexcept = default;
 				~NkMaterial() noexcept = default;
 
-				// Copiable (que des handles non-owning et POD). Si necessaire,
-				// expliciter copy/move plus tard.
+				/// @brief Copiable (que des handles non-owning et POD). Si necessaire,
+				/// expliciter copy/move plus tard.
 				NkMaterial(const NkMaterial &) = default;
 				NkMaterial(NkMaterial &&) noexcept = default;
 				/**
@@ -274,7 +274,7 @@ namespace nkentseu {
 				/**
 				 * @fn Apply
 				 * @brief Upload tous les uniformes accumules sur le NkShader rattache.
-				 * Appele automatiquement par States() — l'app peut aussi
+				 * Appele automatiquement par States() : l'app peut aussi
 				 * l'invoquer manuellement (ex. apres avoir change un uniform
 				 * dans la frame loop sans repasser par States()).
 				 */

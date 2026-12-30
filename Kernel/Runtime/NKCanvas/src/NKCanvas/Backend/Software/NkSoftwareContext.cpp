@@ -1,8 +1,8 @@
 ﻿/**
  * @file NkSoftwareContext.cpp
  * @brief Production Ready
- *        Patch OnResize : mCachedSurface stocke la NkSurfaceDesc pour rÃ©initialiser
- *        le presenter natif aprÃ¨s resize.
+ *        Patch OnResize : mCachedSurface stocke la NkSurfaceDesc pour réinitialiser
+ *        le presenter natif après resize.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -19,7 +19,7 @@
 #include "NKMemory/NkAllocator.h"
 
 // â”€â”€ Includes natifs
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -131,7 +131,7 @@ namespace nkentseu {
 	void NkSoftwareContext::EndFrame() {
 		if (!mIsValid)
 			return;
-		// Swap back â†” front
+		// Swap back ↔ front
 		mBackBuffer.Swap(mFrontBuffer);
 	}
 
@@ -145,9 +145,9 @@ namespace nkentseu {
 		if (!mIsValid)
 			return false;
 		if (w == 0 || h == 0)
-			return true; // MinimisÃ©e â€” skip
+			return true; // Minimisée — skip
 
-		// PATCH CRITIQUE : ShutdownNativePresenter avant de recrÃ©er les buffers
+		// PATCH CRITIQUE : ShutdownNativePresenter avant de recréer les buffers
 		ShutdownNativePresenter();
 
 		mBackBuffer.Resize(w, h);
@@ -155,11 +155,11 @@ namespace nkentseu {
 		mData.width = w;
 		mData.height = h;
 
-		// Mettre Ã  jour la surface cachÃ©e avec les nouvelles dimensions
+		// Mettre à jour la surface cachée avec les nouvelles dimensions
 		mCachedSurface.width = w;
 		mCachedSurface.height = h;
 
-		// RÃ©initialiser le presenter natif avec la surface mise Ã  jour
+		// Réinitialiser le presenter natif avec la surface mise à jour
 		if (!InitNativePresenter(mCachedSurface)) {
 			NK_SW_ERR("OnResize: InitNativePresenter failed\n");
 			mIsValid = false;
@@ -209,13 +209,13 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	//  InitNativePresenter â€” par plateforme
+	//  InitNativePresenter — par plateforme
 	// =============================================================================
 	bool NkSoftwareContext::InitNativePresenter(const NkSurfaceDesc &surf) {
 		uint32 w = surf.width, h = surf.height;
 
-// â”€â”€ Windows â€” GDI DIBSection
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€ Windows — GDI DIBSection
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		mData.hwnd = surf.hwnd;
 		HWND hwnd = static_cast<HWND>(surf.hwnd);
@@ -262,7 +262,7 @@ namespace nkentseu {
 		NK_SW_LOG("InitNativePresenter: DIB OK (%ux%u, bits=%p)\n", w, h, bits);
 		return true;
 
-// â”€â”€ Linux XLib â€” XShm (shared memory)
+// â”€â”€ Linux XLib — XShm (shared memory)
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #elif defined(NKENTSEU_WINDOWING_XLIB)
 		Display *display = static_cast<Display *>(surf.display);
@@ -270,13 +270,13 @@ namespace nkentseu {
 		mData.display = display;
 		mData.window = xwin;
 
-		// CrÃ©er un GC
+		// Créer un GC
 		GC gc = XCreateGC(display, xwin, 0, nullptr);
 		mData.gc = (void *)gc;
 		mData.shmInfo = nullptr;
 
-		// Essayer XShm (shared memory â€” plus rapide)
-		// NB: int explicite (PAS `Bool`) â€” ici `Bool` se rÃ©sout en nkentseu::Bool
+		// Essayer XShm (shared memory — plus rapide)
+		// NB: int explicite (PAS `Bool`) — ici `Bool` se résout en nkentseu::Bool
 		// (alias bool) qui masque le Bool X11 (= int) attendu par XShmQueryVersion.
 		int shmMajor, shmMinor;
 		int pixmaps = 0;
@@ -360,8 +360,8 @@ namespace nkentseu {
 		xcb_flush(conn);
 		return true;
 
-// â”€â”€ Wayland â€” wl_shm
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€ Wayland — wl_shm
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
 		mData.wlDisplay = surf.display;
 		mData.wlSurface = surf.surface;
@@ -373,23 +373,23 @@ namespace nkentseu {
 		return (surf.display != nullptr && surf.surface != nullptr && surf.shmBuffer != nullptr &&
 				surf.shmPixels != nullptr);
 
-// â”€â”€ Android â€” ANativeWindow
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€ Android — ANativeWindow
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
 		mData.nativeWindow = surf.nativeWindow;
 		ANativeWindow_setBuffersGeometry(static_cast<ANativeWindow *>(surf.nativeWindow), (int32_t)w, (int32_t)h,
 										 WINDOW_FORMAT_RGBA_8888);
 		return surf.nativeWindow != nullptr;
 
-// â”€â”€ macOS â€” CGContext
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€ macOS — CGContext
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 		mData.nsView = surf.view;
-		// CGContext est recrÃ©Ã© Ã  chaque Present depuis drawRect: â€” pas de state ici
+		// CGContext est recréé à chaque Present depuis drawRect: — pas de state ici
 		return surf.view != nullptr;
 
 // â”€â”€ WebAssembly
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		mData.canvasId = surf.canvasId;
 		return surf.canvasId != nullptr;
@@ -458,7 +458,7 @@ namespace nkentseu {
 		}
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
-		// Wayland : mÃ©moire gÃ©rÃ©e par wl_shm â€” pas de libÃ©ration ici
+		// Wayland : mémoire gérée par wl_shm — pas de libération ici
 		mData.wlDisplay = nullptr;
 		mData.shmPixels = nullptr;
 		mData.wlSurface = nullptr;
@@ -470,7 +470,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	//  PresentNative â€” copie front buffer vers l'Ã©cran
+	//  PresentNative — copie front buffer vers l'écran
 	// =============================================================================
 	void NkSoftwareContext::PresentNative() {
 		const NkSoftwareFramebuffer &fb = mFrontBuffer;
@@ -481,7 +481,7 @@ namespace nkentseu {
 		}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		// Copier pixels â†’ DIBSection puis BitBlt vers l'Ã©cran. Validations
+		// Copier pixels → DIBSection puis BitBlt vers l'écran. Validations
 		// ajoutees 2026-05-30 pour eviter ecran noir silencieux quand un
 		// composant DIB n'est pas initialise correctement.
 		if (!mData.dibBits || !mData.dibDC || !mData.hdc) {
@@ -510,17 +510,17 @@ namespace nkentseu {
 		if (!img)
 			return;
 
-		// Copier pixels (RGBA â†’ BGRA si nÃ©cessaire selon le visual)
+		// Copier pixels (RGBA → BGRA si nécessaire selon le visual)
 		if (img->byte_order == LSBFirst) {
-			// Convertir RGBA8 â†’ BGRA8 pour X11
+			// Convertir RGBA8 → BGRA8 pour X11
 			uint32 count = fb.width * fb.height;
 			uint32 *src = (uint32 *)fb.pixels.Data();
 			uint32 *dst = (uint32 *)img->data;
 			for (uint32 i = 0; i < count; ++i) {
 				uint32 p = src[i];
-				dst[i] = ((p & 0x000000FF) << 16) | // Râ†’B
+				dst[i] = ((p & 0x000000FF) << 16) | // R→B
 						 (p & 0x0000FF00) |			// G
-						 ((p & 0x00FF0000) >> 16) | // Bâ†’R
+						 ((p & 0x00FF0000) >> 16) | // B→R
 						 (p & 0xFF000000);			// A
 			}
 		} else {

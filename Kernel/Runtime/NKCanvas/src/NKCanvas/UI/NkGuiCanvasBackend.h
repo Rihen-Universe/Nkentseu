@@ -839,7 +839,7 @@ namespace nkentseu {
 				}
 
 				// ═══════════════════════════════════════════════════════════════
-				//  LE RELEVE DE `Submit` (NK_PHASES=2) — les 92 % vus de l'interieur
+				//  LE RELEVE DE `Submit` (NK_PHASES=2) : les 92 % vus de l'interieur
 				// ═══════════════════════════════════════════════════════════════
 				//  La coquille a montre que **92 % de l'image** part dans les deux
 				//  appels a `SubmitDrawList`, et que la presentation ne pese que
@@ -885,10 +885,10 @@ namespace nkentseu {
 						nkentseu::float64 conversion = 0.0, rebasing = 0.0, resources = 0.0, driver = 0.0;
 						nkentseu::float64 total = 0.0;
 						nkentseu::int32 calls = 0;
-						// ⚠️ DES COMPTES, PAS DES DUREES. Deduire une allocation d'un
-						//    temps long, c'est confirmer ce qu'on croyait deja. On
-						//    compte donc un CHANGEMENT DE CAPACITE -- le seul fait qui
-						//    dise qu'une reallocation a eu lieu.
+						/// @brief ⚠️ DES COMPTES, PAS DES DUREES. Deduire une allocation d'un
+						///    temps long, c'est confirmer ce qu'on croyait deja. On
+						///    compte donc un CHANGEMENT DE CAPACITE -- le seul fait qui
+						///    dise qu'une reallocation a eu lieu.
 						nkentseu::int64 reallocIdx = 0, reallocVtx = 0;
 						nkentseu::int64 lastRealloc = -1;	///< a quel appel, la derniere
 						nkentseu::int64 lostZeros = 0;		///< elements remplis a zero par Resize
@@ -897,34 +897,34 @@ namespace nkentseu {
 						nkentseu::float64 scan = 0.0;		///< la passe lo/hi
 						nkentseu::float64 copy = 0.0;		///< la passe de soustraction
 						nkentseu::float64 popclip = 0.0;	///< PopClip, un appel au dorsal
-						// ⚠️ DEUX COMPTEURS SANS CODE COMMUN, et c'est voulu.
-						//    `setclips`/`popclips` comptent ce que CE fichier DEMANDE au
-						//    dorsal ; `drawCalls` (NkRenderStats2D) compte ce que le
-						//    DORSAL a reellement soumis au GPU. Si le correctif divise le
-						//    premier sans toucher au second, il n'a rien change la ou ca
-						//    coute -- un compteur seul l'aurait dit vert.
-						//    ⚠️ Et `drawCalls` compte des GROUPES, pas des vidages : un
-						//       vidage porte un groupe par changement de texture. Il ne
-						//       tombera donc pas forcement autant que les rognages -- on
-						//       le lit pour ce qu'il est.
+						/// @brief ⚠️ DEUX COMPTEURS SANS CODE COMMUN, et c'est voulu.
+						///    `setclips`/`popclips` comptent ce que CE fichier DEMANDE au
+						///    dorsal ; `drawCalls` (NkRenderStats2D) compte ce que le
+						///    DORSAL a reellement soumis au GPU. Si le correctif divise le
+						///    premier sans toucher au second, il n'a rien change la ou ca
+						///    coute -- un compteur seul l'aurait dit vert.
+						///    ⚠️ Et `drawCalls` compte des GROUPES, pas des vidages : un
+						///       vidage porte un groupe par changement de texture. Il ne
+						///       tombera donc pas forcement autant que les rognages -- on
+						///       le lit pour ce qu'il est.
 						nkentseu::int64 setclips = 0, popclips = 0;
 						nkentseu::uint32 drawCallsStart = 0, flushesAtStart = 0, newAtStart = 0;
 						// ── LES TRANSITIONS ENTRE COMMANDES CONSECUTIVES ──────────────
-						// Le lot de dessin compte les GROUPES qu'il ouvre ; ici on compte
-						// ce que ce fichier DEMANDE, sans une ligne de code commune. Les
-						// transitions de texture et de rognage doivent EGALER, a l'unite,
-						// les groupes etiquetes T et C par le lot. Le melange peut
-						// differer vers le HAUT : plusieurs modes NKGui retombent sur le
-						// meme mode alpha du dorsal.
+						/// @brief Le lot de dessin compte les GROUPES qu'il ouvre ; ici on compte
+						/// ce que ce fichier DEMANDE, sans une ligne de code commune. Les
+						/// transitions de texture et de rognage doivent EGALER, a l'unite,
+						/// les groupes etiquetes T et C par le lot. Le melange peut
+						/// differer vers le HAUT : plusieurs modes NKGui retombent sur le
+						/// meme mode alpha du dorsal.
 						bool prevValid = false;
 						const nkentseu::renderer::NkTexture *prevTex = nullptr;
 						nkentseu::nkgui::NkGuiBlend prevBlend = nkentseu::nkgui::NkGuiBlend::NK_GuiBlend_Alpha;
 						bool prevClip = false;
 						nkentseu::int32 prevX = 0, prevY = 0, prevW = 0, prevH = 0;
 						nkentseu::int64 transT = 0, transB = 0, transC = 0, cmdsExec = 0;
-						// ⚠️ LE PIXEL BLANC ne supprime QUE les transitions ou un cote
-						//    n'a AUCUNE texture (aplat). Une transition entre deux vraies
-						//    textures (atlas <-> image, atlas A <-> atlas B) reste.
+						/// @brief ⚠️ LE PIXEL BLANC ne supprime QUE les transitions ou un cote
+						///    n'a AUCUNE texture (aplat). Une transition entre deux vraies
+						///    textures (atlas <-> image, atlas A <-> atlas B) reste.
 						nkentseu::int64 transTZero = 0, cmdsWithoutTexture = 0;
 						nkentseu::int64 transTZeroCropIdentical = 0;
 				};

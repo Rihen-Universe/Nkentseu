@@ -40,19 +40,19 @@ namespace nkentseu {
 		using NkVec2f = math::NkVec2f;
 
 		// ── Rectangles : noms canoniques domicilies dans NKMath, re-exportes ici ──
-		// (cf. NKMath/NkRectangle.h — ce sont des types purement math). NkRect2i et
+		// (cf. NKMath/NkRectangle.h : ce sont des types purement math). NkRect2i et
 		// NkRect2f restent identiques a math::NkIntRect / NkFloatRect (meme NkRectT).
 		/**
 		 * @typedef NkRect2i
 		 * @brief Le rectangle en entiers 32 bits (découpe, fenêtre d'affichage, interface) : un alias de
 		 *        math::NkRect2i.
 		 */
-		using NkRect2i = math::NkRect2i; // int32  — clip, viewport, UI
+		using NkRect2i = math::NkRect2i; // int32 : clip, viewport, UI
 		/**
 		 * @typedef NkRect2f
 		 * @brief Le rectangle en flottants 32 bits (géométrie 2D) : un alias de math::NkRect2f.
 		 */
-		using NkRect2f = math::NkRect2f; // float32 — geometrie 2D
+		using NkRect2f = math::NkRect2f; // float32 : geometrie 2D
 		/**
 		 * @typedef NkRect2u
 		 * @brief Le rectangle en entiers non signés 32 bits : un alias de math::NkRect2u.
@@ -73,9 +73,9 @@ namespace nkentseu {
 		 */
 		struct NkTransform2D {
 				NkVec2f position = {0.f, 0.f};
-				float32 rotation = 0.f; // radians
+				float32 rotation = 0.f; ///< radians
 				NkVec2f scale = {1.f, 1.f};
-				NkVec2f origin = {0.f, 0.f}; // pivot point (local coords)
+				NkVec2f origin = {0.f, 0.f}; ///< pivot point (local coords)
 
 				// Returns a 4x4 (column-major, but we store as float[16]) matrix
 				// compatible with standard OpenGL/Vulkan/DX uniform layouts.
@@ -96,8 +96,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkView2D {
-				NkVec2f center = {0.f, 0.f};   // center of view in world coords
-				NkVec2f size = {800.f, 600.f}; // visible area
+				NkVec2f center = {0.f, 0.f};   ///< center of view in world coords
+				NkVec2f size = {800.f, 600.f}; ///< visible area
 				float32 rotation = 0.f;
 
 				/**
@@ -130,34 +130,34 @@ namespace nkentseu {
 		 */
 		enum class NkResizePolicy : uint8 {
 			/**
-			 * Un pixel reste un pixel : la vue grandit avec la fenetre et l'on
+			 * @brief Un pixel reste un pixel : la vue grandit avec la fenetre et l'on
 			 * VOIT PLUS DE MONDE. Aucune deformation, aucune bande.
 			 * C'est le comportement historique de Nkentseu, et le defaut.
 			 */
 			NK_ResizePolicy_Follow_Window = 0,
 
 			/**
-			 * Le meme rectangle de monde remplit toute la fenetre : l'image
+			 * @brief Le meme rectangle de monde remplit toute la fenetre : l'image
 			 * GRANDIT, et se DEFORME si le rapport largeur/hauteur a change.
 			 * C'est le defaut de SFML.
 			 */
 			NK_ResizePolicy_Stretch,
 
 			/**
-			 * Rapport conserve, tout le monde de reference reste visible, et
+			 * @brief Rapport conserve, tout le monde de reference reste visible, et
 			 * des BANDES apparaissent sur deux cotes. Les bandes prennent la
 			 * couleur du dernier Clear, qui couvre tout le framebuffer.
 			 */
 			NK_ResizePolicy_Fit_Letterbox,
 
 			/**
-			 * Rapport conserve, la fenetre est entierement remplie, et l'on
+			 * @brief Rapport conserve, la fenetre est entierement remplie, et l'on
 			 * PERD les bords sur l'axe le plus long.
 			 */
 			NK_ResizePolicy_Fit_Crop,
 
 			/**
-			 * Comme NK_ResizePolicy_Fit_Letterbox, mais l'agrandissement est arrondi a
+			 * @brief Comme NK_ResizePolicy_Fit_Letterbox, mais l'agrandissement est arrondi a
 			 * l'entier inferieur : chaque pixel de reference occupe un carre
 			 * entier de pixels ecran. Indispensable au pixel art, ou un
 			 * agrandissement fractionnaire fait baver les bords.
@@ -167,7 +167,7 @@ namespace nkentseu {
 			NK_ResizePolicy_Integer_Scale,
 
 			/**
-			 * Le moteur ne touche a rien : ni la vue, ni le viewport. A vous
+			 * @brief Le moteur ne touche a rien : ni la vue, ni le viewport. A vous
 			 * d'appeler SetView et SetViewport dans votre reponse au
 			 * redimensionnement.
 			 * ATTENTION : sans viewport a jour, le rendu reste CLIPPE a
@@ -210,24 +210,24 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkBlendMode : uint8 {
-			NK_BlendMode_Alpha,	   // standard alpha blending (premul src, 1-src_alpha dst)
-			NK_BlendMode_Add,	   // additive (fire, glow effects)
-			NK_BlendMode_Multiply, // multiply (shadows)
-			NK_BlendMode_None,	   // no blending (overwrite)
+			NK_BlendMode_Alpha,	   ///< standard alpha blending (premul src, 1-src_alpha dst)
+			NK_BlendMode_Add,	   ///< additive (fire, glow effects)
+			NK_BlendMode_Multiply, ///< multiply (shadows)
+			NK_BlendMode_None,	   ///< no blending (overwrite)
 			// ── AJOUT ADDITIF DU 2026-09-04 (modes de fusion de NkUIDesign) : ce que
 			//    l'etat de melange du GPU donne EXACTEMENT, sans lire la destination.
 			//    Appendus apres NK_BlendMode_None : rien d'existant ne change de numero. Un
 			//    dorsal qui ne les connait pas (branche par defaut) peint en alpha.
-			NK_BlendMode_Screen,	   // 1 - (1-s)(1-d) : ONE / ONE_MINUS_SRC_COLOR
-			NK_BlendMode_Darken,	   // min(s, d)      : equation MIN
-			NK_BlendMode_Lighten,	   // max(s, d)      : equation MAX
-			NK_BlendMode_Plus_Lighter, // s + d          : ONE / ONE
+			NK_BlendMode_Screen,	   ///< 1 - (1-s)(1-d) : ONE / ONE_MINUS_SRC_COLOR
+			NK_BlendMode_Darken,	   ///< min(s, d)      : equation MIN
+			NK_BlendMode_Lighten,	   ///< max(s, d)      : equation MAX
+			NK_BlendMode_Plus_Lighter, ///< s + d          : ONE / ONE
 		};
 
 		// ── Primitive type ───────────────────────────────────────────────────────
 		// Type de primitive consommee par NkVertexArray et le backend.
 		// Calque SFML : POINTS, LINES, LINE_STRIP, TRIANGLES, TRIANGLE_STRIP,
-		// TRIANGLE_FAN. Pas de QUADS — les quads sont decomposes en 2 triangles
+		// TRIANGLE_FAN. Pas de QUADS : les quads sont decomposes en 2 triangles
 		// par le batcher (compatible cross-API : Vulkan/DX/Metal n'ont pas de
 		// QUADS natif).
 		/**
@@ -253,9 +253,9 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkVertex2D {
-				float32 x, y;	  // position
-				float32 u, v;	  // texture coords
-				uint8 r, g, b, a; // color
+				float32 x, y;	  ///< position
+				float32 u, v;	  ///< texture coords
+				uint8 r, g, b, a; ///< color
 		};
 
 		// Alias SFML-friendly : NkVertex (sans le « 2D ») pour les nouvelles APIs.

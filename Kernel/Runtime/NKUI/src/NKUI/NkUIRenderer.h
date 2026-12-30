@@ -6,8 +6,8 @@
  *          L'utilisateur instancie le backend adapté et appelle Submit(ctx).
  *
  *          Backends fournis :
- *            NkUICPURenderer  — rendu offline via NKImage (pas de GPU)
- *            NkUIOpenGLRenderer — GPU OpenGL (à implémenter côté utilisateur)
+ *            NkUICPURenderer : rendu offline via NKImage (pas de GPU)
+ *            NkUIOpenGLRenderer : GPU OpenGL (à implémenter côté utilisateur)
  *
  *          Le CPU renderer est self-contained : il produit une NkImage RGBA32
  *          qu'on peut sauvegarder, afficher ou transmettre à n'importe quelle API.
@@ -106,7 +106,7 @@ namespace nkentseu {
 		};
 
 		// ============================================================
-		// NkUICPURenderer — rendu logiciel (offline) via pixel buffer
+		// NkUICPURenderer : rendu logiciel (offline) via pixel buffer
 		// Pas de dépendance GPU. Produit une image RGBA32.
 		// ============================================================
 

@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanElevations.h : les façades et les coupes d'un bâtiment
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

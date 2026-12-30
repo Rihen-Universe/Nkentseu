@@ -99,7 +99,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Pages (atlas module + texture GPU) — une par taille de caractère
+		// Pages (atlas module + texture GPU) : une par taille de caractère
 		// =====================================================================
 		NkFont::Page *NkFont::GetOrCreatePage(uint32 characterSize) const {
 			for (usize i = 0; i < mPages.Size(); ++i)
@@ -109,7 +109,7 @@ namespace nkentseu {
 			if ((!mUseEmbedded && mFontData.Empty()) || !mRenderer)
 				return nullptr;
 
-			// Alloue la Page (placement new — allocateur custom NKMemory).
+			// Alloue la Page (placement new : allocateur custom NKMemory).
 			Page *page = static_cast<Page *>(memory::NkAlloc(sizeof(Page)));
 			if (!page)
 				return nullptr;
@@ -125,19 +125,19 @@ namespace nkentseu {
 			}
 			new (page->atlas)::nkentseu::NkFontAtlas();
 
-			// Rasterise la fonte à cette taille — recette PROUVÉE par le
+			// Rasterise la fonte à cette taille : recette PROUVÉE par le
 			// FontAtlas de Pong (le seul consommateur runtime validé du module) :
-			// 1. TOUJOURS passer une config avec des glyphRanges explicites —
+			// 1. TOUJOURS passer une config avec des glyphRanges explicites
 			//    sans elle (nullptr), l'atlas sortait des glyphes aux métriques
 			//    vides (advance 0, texte invisible : bug NkRef 2026-08-11) ;
 			// 2. lire l'atlas en ALPHA8 et convertir « blanc + alpha=couverture »
 			//    (le shader 2D multiplie texture * couleur du vertex) ;
-			// 3. uploader via NkImage + LoadFromImage — surtout PAS
+			// 3. uploader via NkImage + LoadFromImage : surtout PAS
 			//    Create()+Update() : Update exige gTextureBackend.Update, non
 			//    câblé sur tous les backends -> échec SILENCIEUX (atlas GPU vide).
 			if (mUseEmbedded) {
 				// Police embarquée : AddToAtlas applique la config OPTIMALE du
-				// profil détecté (oversampling/hinting) — le rendu le plus net.
+				// profil détecté (oversampling/hinting) : le rendu le plus net.
 				page->moduleFont = NkFontEmbedded::AddToAtlas(*page->atlas, mEmbeddedId, (nkft_float32)characterSize);
 			} else {
 				::nkentseu::NkFontConfig cfg;

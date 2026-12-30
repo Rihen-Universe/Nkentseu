@@ -149,7 +149,7 @@ namespace nkentseu {
 
 		const NkDirectX12Desc &d = desc.dx12;
 		// Trace step-by-step pour identifier ou un crash survient en init (sans
-		// debug device active les drivers ne sortent rien — ces logs aident).
+		// debug device active les drivers ne sortent rien : ces logs aident).
 		NK_DX12_LOG("Init: CreateDevice...\n");
 		if (!CreateDevice(d))
 			return false;
@@ -204,7 +204,7 @@ namespace nkentseu {
 
 	// =============================================================================
 	bool NkDX12Context::CreateDevice(const NkDirectX12Desc &d) {
-		// Debug layer — verifier d'abord que D3D12SDKLayers.dll est presente
+		// Debug layer : verifier d'abord que D3D12SDKLayers.dll est presente
 		// (Windows Graphics Tools optional feature). Sans ce check prealable,
 		// `EnableDebugLayer()` peut crasher en access violation, et clang-mingw
 		// ne supporte pas __try/__except SEH pour rattraper. Fix 2026-05-30.
@@ -258,9 +258,9 @@ namespace nkentseu {
 				// Break-on-severity reste utile en debugger ; en parallele on enregistre
 				// un callback qui forwarde TOUS les messages vers NkLogger pour que
 				// les diagnostics GPU apparaissent dans la console (sinon ils ne
-				// sortent que vers OutputDebugString — invisibles sans debugger).
+				// sortent que vers OutputDebugString : invisibles sans debugger).
 				// Ne casser (DebugBreak) que si un debugger est attache : sinon, sans
-				// IDE, le break termine brutalement l'app au 1er message — alors qu'on
+				// IDE, le break termine brutalement l'app au 1er message : alors qu'on
 				// veut justement CAPTURER tous les messages via le callback -> NkLogger.
 				const BOOL brkOnMsg = IsDebuggerPresent();
 				infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, brkOnMsg);

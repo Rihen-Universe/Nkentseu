@@ -1,6 +1,6 @@
 # NKSimulation : l'état simulé (eau, océan, brouillard volumétrique, fumée, feu)
 
-AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen
 
 ## En bref
 

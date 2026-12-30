@@ -1,6 +1,6 @@
 /**
  * @file NkUIRenderer.cpp
- * @brief NkUICPURenderer — rastériseur logiciel, rendu hors ligne.
+ * @brief NkUICPURenderer : rastériseur logiciel, rendu hors ligne.
  * @details @Correctness
  *          Rastérisation de triangles : couverture barycentrique, scanline Z.
  *          Alpha-blending : Porter-Duff src-over.

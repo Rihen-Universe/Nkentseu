@@ -2,7 +2,7 @@
  * @file NkFont.h
  * @brief Les polices de caractères du rendu 2D et leurs pages d'atlas de glyphes.
  * @details TrueType / OpenType font rasterization via FreeType 2
- *          Similar to sf::Font — loads a font, rasterizes glyphs, packs into a texture atlas.
+ *          Similar to sf::Font : loads a font, rasterizes glyphs, packs into a texture atlas.
  *
  *          Usage:
  *            NkFont font;
@@ -48,9 +48,9 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		struct NkGlyph {
-				NkRect2i textureRect;  // Sub-rect in the atlas texture (pixels)
-				NkRect2f bounds;	   // Local bounding box (bearing + size, in units)
-				float32 advance = 0.f; // Horizontal advance width
+				NkRect2i textureRect;  ///< Sub-rect in the atlas texture (pixels)
+				NkRect2f bounds;	   ///< Local bounding box (bearing + size, in units)
+				float32 advance = 0.f; ///< Horizontal advance width
 				bool valid = false;
 		};
 
@@ -92,7 +92,7 @@ namespace nkentseu {
 		}
 
 		// =========================================================================
-		// NkFont — police rasterisée, wrapper GPU du module externe NKFont.
+		// NkFont : police rasterisée, wrapper GPU du module externe NKFont.
 		//
 		// Depuis le refactoring 2026-05-28, NKCanvas ne réimplémente plus la
 		// rasterisation (ex-FreeType supprimé). renderer::NkFont délègue au module
@@ -153,7 +153,7 @@ namespace nkentseu {
 				 *         ne sont pas vérifiés ici.
 				 */
 				bool LoadFromMemory(NkIRenderer2D &renderer, const void *data, usize sizeBytes);
-				// Police EMBARQUÉE du module NKFont (aucun fichier sur disque) —
+				// Police EMBARQUÉE du module NKFont (aucun fichier sur disque)
 				// passe par NkFontEmbedded::AddToAtlas, qui applique la config
 				// optimale (profil détecté, oversampling, hinting) : le rendu le
 				// plus net, à préférer pour l'UI (demande Rihen, NkRef 2026-08-11).

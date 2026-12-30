@@ -28,8 +28,8 @@
  *          DUAL-INTERFACE DRAWABLE
  *            En attendant la migration NkSprite/NkText (etape A.8), NkRenderTarget
  *            expose des overloads pour les deux interfaces :
- *              - Draw(const NkDrawable&, NkRenderStates) — nouveau pattern
- *              - Draw(const NkIDrawable2D&)              — ancien pattern (delegue au renderer interne)
+ *              - Draw(const NkDrawable&, NkRenderStates) : nouveau pattern
+ *              - Draw(const NkIDrawable2D&) : ancien pattern (delegue au renderer interne)
  * @ingroup CanvasModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -182,7 +182,7 @@ namespace nkentseu {
 				 */
 				virtual math::NkVec2u GetSize() const = 0;
 
-				// ── API Draw — nouvelle interface NkDrawable ───────────────────
+				// ── API Draw : nouvelle interface NkDrawable ───────────────────
 
 				/**
 				 * @fn Draw
@@ -216,7 +216,7 @@ namespace nkentseu {
 				virtual void Draw(const NkVertex *vertices, uint32 count, NkPrimitiveType primitive,
 								  const NkRenderStates &states = NkRenderStates::Default()) = 0;
 
-				// ── API Draw — compat ancienne interface NkIDrawable2D ─────────
+				// ── API Draw : compat ancienne interface NkIDrawable2D ─────────
 
 				/**
 				 * @fn Draw

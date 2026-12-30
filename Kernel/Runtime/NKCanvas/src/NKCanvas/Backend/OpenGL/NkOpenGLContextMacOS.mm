@@ -1,6 +1,6 @@
 ﻿/**
  * @file NkOpenGLContextMacOS.mm
- * @brief NkOpenGLContext_macOS.mm â€” ImplÃ©mentation macOS (Objective-C++)
+ * @brief NkOpenGLContext_macOS.mm — Implémentation macOS (Objective-C++)
  *        Compiler avec : -x objective-c++
  *        CMake : set_source_files_properties(NkOpenGLContext_macOS.mm
  *        PROPERTIES COMPILE_FLAGS "-x objective-c++")

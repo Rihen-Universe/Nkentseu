@@ -30,7 +30,7 @@ namespace nkentseu {
 
 		// =============================================================================
 		// Essaie dans l'ordre :
-		//   1. shaderc (libshaderc — disponible avec Vulkan SDK)
+		//   1. shaderc (libshaderc : disponible avec Vulkan SDK)
 		//   2. glslang C++ API (header-only + libs)
 		//   3. Aucun compilateur → retourne {} (les shaders pré-compilés sont requis)
 		// =============================================================================

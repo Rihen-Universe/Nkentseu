@@ -60,11 +60,11 @@ Absent de la plupart des libs UI immediate-mode (ImGui le laisse à l'utilisateu
 Chargement/sauvegarde JSON.
 
 ### DrawList à 4 layers
-`LAYER_BG / LAYER_WINDOWS / LAYER_POPUPS / LAYER_OVERLAY` — ordre de rendu correct sans tri manuel.
+`LAYER_BG / LAYER_WINDOWS / LAYER_POPUPS / LAYER_OVERLAY` ordre de rendu correct sans tri manuel.
 Même pattern qu'ImGui, éprouvé.
 
 ### Police bitmap intégrée
-`kBitmapFont[96*10]` (ASCII 32–127) encodé en 6 bits/ligne — fallback garanti sans fichier TTF.
+`kBitmapFont[96*10]` (ASCII 32–127) encodé en 6 bits/ligne : fallback garanti sans fichier TTF.
 
 ### Gizmos 2D/3D natifs
 Translate/Rotate/Scale, snapping, espaces Local/World, grille 2D/3D. Rare dans une lib UI custom.
@@ -78,7 +78,7 @@ Niveau de complexité comparable à ImGui Docking Branch.
 ## Points faibles et bugs
 
 ### 1. Bug syntaxique (corrigé v2)
-`NkUIDock.cpp:116` — `nodes[nodeIdx)` (bracket/parenthèse mélangés).
+`NkUIDock.cpp:116` `nodes[nodeIdx)` (bracket/parenthèse mélangés).
 Corrigé dans la version v2.
 
 ### 2. Division par zéro potentielle dans RenderNode (corrigé v2)
@@ -99,7 +99,7 @@ dx*dx + dy*dy > 25.f
 ```
 
 ### 4. Tabs non conditionnels (corrigé v2)
-Pas de flag `NK_NO_TABS` — toute fenêtre pouvait être ajoutée en tab même si indésirable.
+Pas de flag `NK_NO_TABS` toute fenêtre pouvait être ajoutée en tab même si indésirable.
 Ajout de `NK_NO_TABS` (bit 13) et `NK_ALLOW_DOCK_CHILD` (bit 14).
 
 ### 5. État global mutable non thread-safe
@@ -108,7 +108,7 @@ Non critique si single-threaded, mais fragile pour un futur rendu multi-thread.
 
 ### 6. `ctx.wm` couplage implicite
 Le code de Window/Layout/Dock accède à `ctx.wm` mais `NkUIContext.h` ne le déclare pas explicitement.
-Le contrat est implicite — risque de confusion.
+Le contrat est implicite : risque de confusion.
 
 ### 7. Pools fixes sans garde-fous
 | Limite | Valeur |
@@ -130,7 +130,7 @@ Commentaires français corrompus (`ImplÃƒÂ©mentation`, `FenÃªtres`).
 Fichiers réencodés sans respecter UTF-8 sur Windows.
 
 ### 10. Occlusion culling désactivé (intentionnel)
-`NkUIDrawList::IsOccluded()` retourne `false` — tous les rects sont envoyés au GPU
+`NkUIDrawList::IsOccluded()` retourne `false` tous les rects sont envoyés au GPU
 même s'ils sont derrière d'autres fenêtres. Correct pour immediate-mode mais inefficace.
 
 ---
@@ -152,18 +152,18 @@ même s'ils sont derrière d'autres fenêtres. Correct pour immediate-mode mais 
 
 ## Roadmap corrections (v2)
 
-- [x] Fix `NkUIDock.cpp:116` — bracket/parenthèse
+- [x] Fix `NkUIDock.cpp:116` bracket/parenthèse
 - [x] Fix division par zéro `RenderNode` (garde `numWindows <= 0`)
 - [x] Améliorer seuil undock (norme delta)
 - [x] Ajouter `NK_NO_TABS` / `NK_ALLOW_DOCK_CHILD` flags
-- [x] `NodeAllowsTabs()` — tabs conditionnels par node
-- [x] `DrawDirectionalHighlight()` — surbrillance bord cible
-- [x] `DrawDropZones` — filtrage CENTER si tabs interdits
-- [x] `BeginChildDock` / `EndChildDock` — dock dans une fenêtre
-- [x] `NkUIFileBrowser` — browser fichiers callback-first + provider NKFileSystem
-- [x] `NkUITree` — arbre générique callbacks, DnD, rename, multi-select
-- [ ] `ParseThemeJSON()` — parsing JSON thème complet
-- [ ] `LoadLayout()` — parsing JSON layout dock
+- [x] `NodeAllowsTabs()` tabs conditionnels par node
+- [x] `DrawDirectionalHighlight()` surbrillance bord cible
+- [x] `DrawDropZones` filtrage CENTER si tabs interdits
+- [x] `BeginChildDock` / `EndChildDock` dock dans une fenêtre
+- [x] `NkUIFileBrowser` browser fichiers callback-first + provider NKFileSystem
+- [x] `NkUITree` arbre générique callbacks, DnD, rename, multi-select
+- [ ] `ParseThemeJSON()` parsing JSON thème complet
+- [ ] `LoadLayout()` parsing JSON layout dock
 - [ ] Asserts sur limites de pools
 - [ ] Re-encoder les .cpp en UTF-8 propre
 

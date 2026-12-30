@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanShapes.h : la géométrie des formes de la version 3, et la volée des escaliers droits
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

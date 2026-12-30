@@ -1,4 +1,4 @@
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 # NKVFX
 
 **La maison des effets de Nkentseu** : ceux qui doivent dessiner et, tôt ou tard, rencontrer une géométrie (eau,

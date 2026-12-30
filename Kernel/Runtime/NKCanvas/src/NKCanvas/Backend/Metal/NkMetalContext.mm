@@ -1,6 +1,6 @@
 ﻿/**
  * @file NkMetalContext.mm
- * @brief Objective-C++ â€” compiler avec -x objective-c++
+ * @brief Objective-C++ — compiler avec -x objective-c++
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -47,7 +47,7 @@ namespace nkentseu {
 		mData.sampleCount = m.sampleCount;
 		mVSync = m.vsync;
 
-		// CrÃ©er le MTLDevice
+		// Créer le MTLDevice
 		id<MTLDevice> device = MTLCreateSystemDefaultDevice();
 		if (!device) {
 			NK_MTL_ERR("MTLCreateSystemDefaultDevice failed\n");
@@ -108,7 +108,7 @@ namespace nkentseu {
 		if (!CreateDepthTexture(surf.width, surf.height))
 			return false;
 
-		// Library par dÃ©faut (shaders .metal compilÃ©s dans le bundle)
+		// Library par défaut (shaders .metal compilés dans le bundle)
 		// (16/12/2026) « NSError *err = nil; » retire : jamais lu, un avertissement sur iOS et macOS.
 		id<MTLLibrary> lib = [device newDefaultLibrary];
 		if (lib) {
@@ -384,7 +384,7 @@ namespace nkentseu {
 		if (!mIsValid)
 			return false;
 		if (w == 0 || h == 0)
-			return true; // MinimisÃ©e â€” skip
+			return true; // Minimisée — skip
 		mData.width = w;
 		mData.height = h;
 		CAMetalLayer *layer = (__bridge CAMetalLayer *)mData.layer;

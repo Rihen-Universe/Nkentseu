@@ -24,10 +24,10 @@ namespace nkentseu {
 		 * @brief Un écart à une règle : le nom de la règle et la phrase qui dit où, quoi et combien.
 		 */
 		struct NkPlanDeviation {
-				// Le nom de la règle (« pieces » pour toutes celles de NkPlanCheckRooms).
+				/// @brief Le nom de la règle (« pieces » pour toutes celles de NkPlanCheckRooms).
 				NkString rule;
 
-				// La phrase lisible, en français : le niveau, la pièce, la valeur trouvée et le minimum.
+				/// @brief La phrase lisible, en français : le niveau, la pièce, la valeur trouvée et le minimum.
 				NkString sentence;
 		};
 

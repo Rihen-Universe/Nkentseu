@@ -2,14 +2,14 @@
  * @file NkUIMenu.h
  * @brief MenuBar, Menu, MenuItem, ContextMenu, Popup, Modal.
  * @design Trois niveaux de menus :
- *           MenuBar  — barre horizontale en haut de l'application
- *           Menu     — menu déroulant vertical (depuis MenuBar ou clic droit)
- *           MenuItem — entrée de menu (label, raccourci, sous-menu, séparateur)
+ *           MenuBar : barre horizontale en haut de l'application
+ *           Menu : menu déroulant vertical (depuis MenuBar ou clic droit)
+ *           MenuItem : entrée de menu (label, raccourci, sous-menu, séparateur)
  *
  *         Popups :
- *           BeginPopup / EndPopup  — popup non-modal (se ferme au clic extérieur)
- *           BeginModal / EndModal  — dialogue modal (overlay, bloque l'UI)
- *           OpenPopup / ClosePopup — contrôle programmatique
+ *           BeginPopup / EndPopup : popup non-modal (se ferme au clic extérieur)
+ *           BeginModal / EndModal : dialogue modal (overlay, bloque l'UI)
+ *           OpenPopup / ClosePopup : contrôle programmatique
  *
  *         Tous les menus sont rendus sur le layer LAYER_POPUPS (au-dessus de tout).
  *
@@ -55,17 +55,17 @@ namespace nkentseu {
 		 *        ouvert ou non, animation d'ouverture, profondeur (0 = barre de menus) et nombre d'éléments.
 		 */
 		struct NkUIMenuState {
-				NkUIID id = 0;
-				NkRect rect = {};	   // rect du bouton qui a ouvert ce menu
-				NkRect panelRect = {}; // rect du panneau déroulant
-				bool open = false;
-				float32 openAnim = 0.f;
-				int32 depth = 0;	 // profondeur (0 = menubar, 1 = sous-menu, etc.)
-				int32 itemCount = 0; // ← AJOUTER
+				NkUIID id = 0; ///< identifiant du menu
+				NkRect rect = {};	   ///< rect du bouton qui a ouvert ce menu
+				NkRect panelRect = {}; ///< rect du panneau déroulant
+				bool open = false; ///< le menu est déroulé
+				float32 openAnim = 0.f; ///< avancement de l'animation d'ouverture
+				int32 depth = 0;	 ///< profondeur (0 = menubar, 1 = sous-menu, etc.)
+				int32 itemCount = 0; ///< ← AJOUTER
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  NkUIMenu — API statique (immédiat-mode)
+		//  NkUIMenu : API statique (immédiat-mode)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUIMenu

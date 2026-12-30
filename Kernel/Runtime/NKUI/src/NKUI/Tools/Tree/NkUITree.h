@@ -1,6 +1,6 @@
 /**
  * @file NkUITree.h
- * @brief Widget arbre générique NkUI — architecture callback-first.
+ * @brief Widget arbre générique NkUI : architecture callback-first.
  *        Supporte multi-select, renommage inline, DnD reparent, connecteurs.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -12,7 +12,7 @@
 #define __NKENTSEU_NKUI_NKUITREE_H__
 /*
  * NKUI_MAINTENANCE_GUIDE
- * Responsibility: Generic tree widget — callback-first provider.
+ * Responsibility: Generic tree widget : callback-first provider.
  * Main data: TreeCallbacks, TreeState, TreeConfig, DnD reparent.
  * Change this file when: Tree provider contract or interaction model evolves.
  */
@@ -36,7 +36,7 @@ namespace nkentseu {
 		static constexpr NkUITreeNodeID NKUI_TREE_NODE_NONE = 0;
 
 		// =========================================================================
-		//  Callbacks provider (C function pointers — ABI stable)
+		//  Callbacks provider (C function pointers : ABI stable)
 		// =========================================================================
 
 		/**
@@ -101,16 +101,16 @@ namespace nkentseu {
 		 *        à chacune.
 		 */
 		struct NKUI_API NkUITreeCallbacks {
-				NkUITreeGetChildCountFn getChildCount = nullptr;
-				NkUITreeGetChildFn getChild = nullptr;
-				NkUITreeGetLabelFn getLabel = nullptr;
-				NkUITreeGetIconFn getIcon = nullptr;   // optionnel
-				NkUITreeCanDragFn canDrag = nullptr;   // optionnel
-				NkUITreeCanDropFn canDrop = nullptr;   // optionnel
-				NkUITreeOnRenameFn onRename = nullptr; // optionnel
-				NkUITreeOnMoveFn onMove = nullptr;	   // optionnel
-				NkUITreeOnSelectFn onSelect = nullptr; // optionnel
-				void *userData = nullptr;
+				NkUITreeGetChildCountFn getChildCount = nullptr; ///< rend le nombre d'enfants d'un nœud
+				NkUITreeGetChildFn getChild = nullptr; ///< rend un enfant d'un nœud par son rang
+				NkUITreeGetLabelFn getLabel = nullptr; ///< rend le libellé d'un nœud
+				NkUITreeGetIconFn getIcon = nullptr;   ///< optionnel
+				NkUITreeCanDragFn canDrag = nullptr;   ///< optionnel
+				NkUITreeCanDropFn canDrop = nullptr;   ///< optionnel
+				NkUITreeOnRenameFn onRename = nullptr; ///< optionnel
+				NkUITreeOnMoveFn onMove = nullptr;	   ///< optionnel
+				NkUITreeOnSelectFn onSelect = nullptr; ///< optionnel
+				void *userData = nullptr; ///< donnée de l'appelant rendue à chaque fonction
 		};
 
 		// =========================================================================
@@ -123,12 +123,12 @@ namespace nkentseu {
 		 *        déplacé par glisser-déposer, ou ouvert ou fermé.
 		 */
 		enum class NkUITreeEvent : uint8 {
-			NK_UITreeEvent_None = 0,
-			NK_UITreeEvent_Node_Selected,  // clic simple
-			NK_UITreeEvent_Node_Activated, // double-clic
-			NK_UITreeEvent_Node_Renamed,   // renommage validé
-			NK_UITreeEvent_Node_Moved,	   // DnD reparent terminé
-			NK_UITreeEvent_Expand_Changed, // noeud expand/collapse
+			NK_UITreeEvent_None = 0, ///< rien ne s'est passé
+			NK_UITreeEvent_Node_Selected,  ///< clic simple
+			NK_UITreeEvent_Node_Activated, ///< double-clic
+			NK_UITreeEvent_Node_Renamed,   ///< renommage validé
+			NK_UITreeEvent_Node_Moved,	   ///< DnD reparent terminé
+			NK_UITreeEvent_Expand_Changed, ///< noeud expand/collapse
 		};
 
 		/**
@@ -137,10 +137,10 @@ namespace nkentseu {
 		 *        glisser-déposer, et l'état ouvert après NK_UITreeEvent_Expand_Changed.
 		 */
 		struct NKUI_API NkUITreeResult {
-				NkUITreeEvent event = NkUITreeEvent::NK_UITreeEvent_None;
-				NkUITreeNodeID node = NKUI_TREE_NODE_NONE;
-				NkUITreeNodeID newParent = NKUI_TREE_NODE_NONE; // DnD
-				bool expanded = false;							// EXPAND_CHANGED
+				NkUITreeEvent event = NkUITreeEvent::NK_UITreeEvent_None; ///< événement de l'image
+				NkUITreeNodeID node = NKUI_TREE_NODE_NONE; ///< nœud concerné
+				NkUITreeNodeID newParent = NKUI_TREE_NODE_NONE; ///< DnD
+				bool expanded = false;							///< EXPAND_CHANGED
 		};
 
 		// =========================================================================
@@ -153,21 +153,21 @@ namespace nkentseu {
 		 *        pixels, lignes de connexion, sélection multiple, renommage, glisser-déposer, couleurs.
 		 */
 		struct NKUI_API NkUITreeConfig {
-				float32 indentPx = 16.f; // retrait par niveau
-				float32 rowHeightPx = 20.f;
-				float32 iconColWidthPx = 18.f;
-				bool showConnectors = true; // lignes verticales de connexion
-				bool allowMultiSelect = false;
-				bool allowRename = true;
-				bool allowDnD = true;
-				NkColor connectorColor = {100, 100, 120, 160};
-				NkColor selectedBg = {60, 110, 200, 180};
-				NkColor hoveredBg = {70, 70, 90, 100};
-				NkColor dndTargetBg = {60, 180, 80, 120};
+				float32 indentPx = 16.f; ///< retrait par niveau
+				float32 rowHeightPx = 20.f; ///< hauteur d'une ligne, en pixels
+				float32 iconColWidthPx = 18.f; ///< largeur de la colonne des icônes, en pixels
+				bool showConnectors = true; ///< lignes verticales de connexion
+				bool allowMultiSelect = false; ///< plusieurs nœuds peuvent être sélectionnés
+				bool allowRename = true; ///< le renommage est permis
+				bool allowDnD = true; ///< le glisser-déposer est permis
+				NkColor connectorColor = {100, 100, 120, 160}; ///< couleur des lignes de connexion
+				NkColor selectedBg = {60, 110, 200, 180}; ///< fond d'un nœud sélectionné
+				NkColor hoveredBg = {70, 70, 90, 100}; ///< fond d'un nœud survolé
+				NkColor dndTargetBg = {60, 180, 80, 120}; ///< fond de la cible d'un glisser-déposer
 		};
 
 		// =========================================================================
-		//  Etat runtime (tout sur la stack — pas de heap)
+		//  Etat runtime (tout sur la stack : pas de heap)
 		// =========================================================================
 
 		/**
@@ -182,29 +182,29 @@ namespace nkentseu {
 				/** @brief Nombre maximal de nœuds choisis. */
 				static constexpr int32 MAX_SELECTED = 64;
 
-				// Noeuds ouverts (expand)
+				/// @brief Noeuds ouverts (expand)
 				NkUITreeNodeID openNodes[MAX_OPEN] = {};
-				int32 numOpen = 0;
+				int32 numOpen = 0; ///< nombre de nœuds ouverts
 
-				// Sélection courante
+				/// @brief Sélection courante
 				NkUITreeNodeID selected[MAX_SELECTED] = {};
-				int32 numSelected = 0;
+				int32 numSelected = 0; ///< nombre de nœuds sélectionnés
 
-				// Renommage inline
+				/// @brief Renommage inline
 				bool renaming = false;
-				NkUITreeNodeID renamingNode = NKUI_TREE_NODE_NONE;
-				char renameBuffer[256] = {};
+				NkUITreeNodeID renamingNode = NKUI_TREE_NODE_NONE; ///< nœud en cours de renommage
+				char renameBuffer[256] = {}; ///< texte en cours de saisie
 
-				// DnD
+				/// @brief DnD
 				bool dndActive = false;
-				NkUITreeNodeID dndSource = NKUI_TREE_NODE_NONE;
-				NkUITreeNodeID dndTarget = NKUI_TREE_NODE_NONE;
+				NkUITreeNodeID dndSource = NKUI_TREE_NODE_NONE; ///< nœud glissé
+				NkUITreeNodeID dndTarget = NKUI_TREE_NODE_NONE; ///< nœud visé par le glisser
 
-				// Scroll
+				/// @brief Scroll
 				float32 scrollY = 0.f;
-				float32 contentHeight = 0.f;
+				float32 contentHeight = 0.f; ///< hauteur totale du contenu, en pixels
 
-				// Hovered
+				/// @brief Hovered
 				NkUITreeNodeID hoveredNode = NKUI_TREE_NODE_NONE;
 
 				// ── Helpers ──────────────────────────────────────────────────────────

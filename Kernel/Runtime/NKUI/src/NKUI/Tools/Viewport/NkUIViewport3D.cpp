@@ -3,7 +3,7 @@
 //            Tous droits réservés.
 /*
  * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
- * NkUIViewport3D.cpp — Viewport 3D production-ready style Unreal Engine.
+ * NkUIViewport3D.cpp : Viewport 3D production-ready style Unreal Engine.
  * Partie 1/3 : projection, primitives 3D, helpers.
  */
 #include "NkUIViewport3D.h"
@@ -42,7 +42,7 @@ namespace nkentseu {
 		static constexpr NkColor kSuccess = {60, 180, 80, 255};
 
 		// =====================================================================
-		//  Projection — orbite caméra avec pivot
+		//  Projection : orbite caméra avec pivot
 		// =====================================================================
 
 		NkUIViewport3D::ProjectCtx NkUIViewport3D::MakeProjectCtx(const NkVP3DCamera &cam, NkRect viewport) noexcept {
@@ -290,7 +290,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawObjectShape — dispatch selon le type
+		//  DrawObjectShape : dispatch selon le type
 		// =====================================================================
 
 		void NkUIViewport3D::DrawObjectShape(NkUIDrawList &dl, NkRect viewport, const NkVP3DObject &obj,
@@ -518,7 +518,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawToolbar — style Unreal Engine
+		//  DrawToolbar : style Unreal Engine
 		// =====================================================================
 
 		void NkUIViewport3D::DrawToolbar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect r,
@@ -678,7 +678,7 @@ namespace nkentseu {
 				font.RenderText(
 					dl, {addX + (addW - tw) * 0.5f, by + (bh - font.metrics.lineHeight) * 0.5f + font.metrics.ascender},
 					addLbl, {255, 255, 255, 255}, addW, false);
-				// Popup "Add" (simplifié — on ajoute un cube pour la démo)
+				// Popup "Add" (simplifié : on ajoute un cube pour la démo)
 				if (hov && ctx.input.IsMouseClicked(0) && state.numObjects < NkVP3DState::MAX_OBJECTS) {
 					char nm[32];
 					nkentseu::NkSnprintf(nm, sizeof(nm), "Cube%d", state.numObjects);
@@ -689,7 +689,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawGrid — grille infinie style Blender/Unreal
+		//  DrawGrid : grille infinie style Blender/Unreal
 		// =====================================================================
 
 		void NkUIViewport3D::DrawGrid(NkUIDrawList &dl, NkRect r, const NkVP3DConfig &cfg, const NkVP3DState &state,
@@ -756,7 +756,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawMiniAxes — coin bas-gauche
+		//  DrawMiniAxes : coin bas-gauche
 		// =====================================================================
 
 		void NkUIViewport3D::DrawMiniAxes(NkUIDrawList &dl, NkRect viewport, const ProjectCtx &pc) noexcept {
@@ -794,7 +794,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawOrientationCube — coin haut-droit style Unreal/Blender
+		//  DrawOrientationCube : coin haut-droit style Unreal/Blender
 		// =====================================================================
 
 		void NkUIViewport3D::DrawOrientationCube(NkUIDrawList &dl, NkUIFont &font, NkRect viewport,
@@ -852,7 +852,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawStats — overlay performances
+		//  DrawStats : overlay performances
 		// =====================================================================
 
 		void NkUIViewport3D::DrawStats(NkUIDrawList &dl, NkUIFont &font, NkRect viewport,
@@ -885,7 +885,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawNavigationHelp — aide en bas
+		//  DrawNavigationHelp : aide en bas
 		// =====================================================================
 
 		void NkUIViewport3D::DrawNavigationHelp(NkUIDrawList &dl, NkUIFont &font, NkRect viewport) noexcept {
@@ -902,7 +902,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawSelectionOverlay — info transform sélection en overlay
+		//  DrawSelectionOverlay : info transform sélection en overlay
 		// =====================================================================
 
 		void NkUIViewport3D::DrawSelectionOverlay(NkUIDrawList &dl, NkUIFont &font, NkRect viewport,
@@ -1096,14 +1096,14 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawObjects — rendu + picking des objets 3D
+		//  DrawObjects : rendu + picking des objets 3D
 		// =====================================================================
 
 		void NkUIViewport3D::DrawObjects(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect r,
 										 NkVP3DConfig &cfg, NkVP3DState &state, const ProjectCtx &pc, bool leftClick,
 										 NkVP3DResult &result) noexcept {
 			// Trier par profondeur (Z) approximative pour l'ordre de rendu
-			// (simple — pas de tri de face, juste ordre des objets)
+			// (simple : pas de tri de face, juste ordre des objets)
 
 			// Meilleur candidat picking
 			int32 bestPickIdx = -1;
@@ -1187,7 +1187,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawGizmo — gizmo sur l'objet sélectionné
+		//  DrawGizmo : gizmo sur l'objet sélectionné
 		// =====================================================================
 
 		void NkUIViewport3D::DrawGizmo(NkUIContext &ctx, NkUIDrawList &dl, NkRect r, NkVP3DConfig &cfg,
@@ -1255,7 +1255,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawViewport — la zone 3D principale
+		//  DrawViewport : la zone 3D principale
 		// =====================================================================
 
 		NkVP3DResult NkUIViewport3D::DrawViewport(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
@@ -1265,7 +1265,7 @@ namespace nkentseu {
 
 			// Fond dégradé subtil
 			dl.AddRectFilled(r, cfg.bgGradBot);
-			// Dégradé du haut vers le bas (simplifié — deux triangles)
+			// Dégradé du haut vers le bas (simplifié : deux triangles)
 			dl.AddTriangleFilled({r.x, r.y}, {r.x + r.w, r.y}, {r.x, r.y + r.h * 0.4f}, cfg.bgGradTop.WithAlpha(60));
 			dl.AddTriangleFilled({r.x + r.w, r.y}, {r.x + r.w, r.y + r.h * 0.4f}, {r.x, r.y + r.h * 0.4f},
 								 cfg.bgGradTop.WithAlpha(60));
@@ -1337,7 +1337,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawOutliner — panneau liste objets (style Unreal)
+		//  DrawOutliner : panneau liste objets (style Unreal)
 		// =====================================================================
 
 		void NkUIViewport3D::DrawOutliner(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect r,
@@ -1462,7 +1462,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawDetails — panneau transform/propriétés (style Unreal)
+		//  DrawDetails : panneau transform/propriétés (style Unreal)
 		// =====================================================================
 
 		void NkUIViewport3D::DrawDetails(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect r,
@@ -1679,7 +1679,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawStatusBar — barre de statut style Unreal
+		//  DrawStatusBar : barre de statut style Unreal
 		// =====================================================================
 
 		void NkUIViewport3D::DrawStatusBar(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkRect r,
@@ -1725,7 +1725,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  NkUIViewport3D::Draw — point d'entrée principal
+		//  NkUIViewport3D::Draw : point d'entrée principal
 		// =====================================================================
 
 		NkVP3DResult NkUIViewport3D::Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id, NkRect rect,

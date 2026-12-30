@@ -190,8 +190,9 @@ namespace nkentseu {
 				double length = 0;					   ///< sa longueur
 				double sMin = 0, sMax = 0;			   ///< la zone sans onglet (distance à A le long de u)
 
-				// Les quatre coins du mur, dans l'ordre : dehors en A, dehors en B, dedans en B, dedans en A (les
-				// onglets de NkPlanShapeOutline).
+				/// @brief Les quatre coins du mur, dans l'ordre : dehors en A, dehors en B, dedans en B, dedans en A
+				///        (les
+				/// onglets de NkPlanShapeOutline).
 				NkPlanPoint corners[4];
 		};
 

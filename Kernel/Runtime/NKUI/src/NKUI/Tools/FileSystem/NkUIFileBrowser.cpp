@@ -4,7 +4,7 @@
 /*
  * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * NkUIFileBrowser_v3.cpp
- * FileBrowser v3 + ContentBrowser — implémentation complète.
+ * FileBrowser v3 + ContentBrowser : implémentation complète.
  */
 #include "NkUIFileBrowser.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -108,7 +108,7 @@ namespace nkentseu {
 		static constexpr float32 kBtnGap = 3.f;
 
 		// =============================================================================
-		//  NkUIFSProvider — NativeProvider
+		//  NkUIFSProvider : NativeProvider
 		// =============================================================================
 
 		NkUIFSProvider NkUIFSProvider::NativeProvider() noexcept {
@@ -1010,7 +1010,7 @@ namespace nkentseu {
 					if (!NkRectContains(sr, ctx.input.mousePos) && ctx.input.IsMouseClicked(0))
 						state.searchFocused = false;
 
-					// Saisie clavier — unicode complet
+					// Saisie clavier : unicode complet
 					if (state.searchFocused) {
 						int32 sbl = static_cast<int32>(::strlen(state.searchBuffer));
 						for (int32 k = 0; k < ctx.input.numInputChars; ++k) {
@@ -1294,7 +1294,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		//  DrawEntryRow (mode liste — une ligne)
+		//  DrawEntryRow (mode liste : une ligne)
 		// =============================================================================
 
 		NkUIFileBrowserResult NkUIFileBrowser::DrawEntryRow(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font,
@@ -2142,7 +2142,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		//  NkUIFileBrowser::Draw — point d'entrée principal
+		//  NkUIFileBrowser::Draw : point d'entrée principal
 		// =============================================================================
 
 		NkUIFileBrowserResult NkUIFileBrowser::Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,
@@ -2209,7 +2209,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		//  ContentBrowser — utilitaires
+		//  ContentBrowser : utilitaires
 		// =============================================================================
 
 		NkUIAssetType NkUIContentBrowser::GuessAssetType(const char *filename) noexcept {
@@ -2304,7 +2304,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		//  DrawAssetTypeIcon — icône vectorielle par type
+		//  DrawAssetTypeIcon : icône vectorielle par type
 		// =============================================================================
 
 		void NkUIContentBrowser::DrawAssetTypeIcon(NkUIDrawList &dl, NkRect r, NkUIAssetType t, bool large) noexcept {
@@ -2874,7 +2874,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		//  NkUIContentBrowser::Draw — point d'entrée
+		//  NkUIContentBrowser::Draw : point d'entrée
 		// =============================================================================
 
 		NkUIContentBrowserResult NkUIContentBrowser::Draw(NkUIContext &ctx, NkUIDrawList &dl, NkUIFont &font, NkUIID id,

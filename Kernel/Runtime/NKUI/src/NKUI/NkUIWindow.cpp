@@ -1,6 +1,6 @@
 /**
  * @file NkUIWindow.cpp
- * @brief Fenêtres flottantes NkUI — production-ready.
+ * @brief Fenêtres flottantes NkUI : production-ready.
  * @details @Fonctionnalités
  *          - Barre de titre : drag, double-clic collapse, boutons fermeture/min/max
  *          - Déplacement : drag de la barre de titre, contrainte dans le viewport
@@ -587,7 +587,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// Begin — ouvre une fenêtre
+		// Begin : ouvre une fenêtre
 		// ============================================================
 
 		bool NkUIWindow::Begin(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font,
@@ -761,7 +761,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// End — ferme une fenêtre
+		// End : ferme une fenêtre
 		// ============================================================
 
 		void NkUIWindow::End(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUILayoutStack &ls) noexcept {
@@ -931,7 +931,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// RenderAll — dessine toutes les fenêtres dans l'ordre du z-order
+		// RenderAll : dessine toutes les fenêtres dans l'ordre du z-order
 		// ============================================================
 
 		void NkUIWindow::RenderAll(NkUIContext &ctx, NkUIWindowManager &wm, NkUIDrawList &dl, NkUIFont &font) noexcept {

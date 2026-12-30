@@ -134,8 +134,8 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkOpenGLRuntimeOptions {
-			// If true, the context may auto-load OpenGL entry points via an internal loader.
-			// When NK_NO_GLAD2 is defined, this option is ignored and external loading is expected.
+			/// @brief If true, the context may auto-load OpenGL entry points via an internal loader.
+			/// When NK_NO_GLAD2 is defined, this option is ignored and external loading is expected.
 			bool autoLoadEntryPoints = false;
 			bool validateVersion = true;
 			bool installDebugCallback = true;

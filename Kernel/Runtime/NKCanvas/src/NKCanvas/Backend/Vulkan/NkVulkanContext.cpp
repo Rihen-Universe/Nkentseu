@@ -881,7 +881,7 @@ namespace nkentseu {
 		for (uint32 i = 0; i < count; ++i) {
 			if (props[i].queueFlags & VK_QUEUE_GRAPHICS_BIT)
 				mData.graphicsFamily = i;
-			// Queue compute dédiée (pas graphics) — meilleure perf
+			// Queue compute dédiée (pas graphics) : meilleure perf
 			if ((props[i].queueFlags & VK_QUEUE_COMPUTE_BIT) && !(props[i].queueFlags & VK_QUEUE_GRAPHICS_BIT))
 				mData.computeFamily = i;
 			VkBool32 present = VK_FALSE;

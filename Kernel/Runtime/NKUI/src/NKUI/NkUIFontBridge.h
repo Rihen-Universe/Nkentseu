@@ -21,7 +21,7 @@ namespace nkentseu {
 	namespace nkui {
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// Callbacks — interface pour un système de police tiers
+		// Callbacks : interface pour un système de police tiers
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		/**
@@ -115,7 +115,7 @@ namespace nkentseu {
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// NkUIFontBridge — pont NKUIFont ↔ NKFont (ou backend custom)
+		// NkUIFontBridge : pont NKUIFont ↔ NKFont (ou backend custom)
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		/**
@@ -129,7 +129,7 @@ namespace nkentseu {
 		 */
 		struct NkUIFontBridge {
 				// ── État ──────────────────────────────────────────────────────────────
-				NkUIFontAtlas *atlas = nullptr;
+				NkUIFontAtlas *atlas = nullptr; ///< atlas rempli par le pont
 				NkUIFont *font = nullptr;	   ///< Police NkUI résultante
 				void *fontHandle = nullptr;	   ///< Handle opaque (NKFont ou custom)
 				bool useNKFont = true;		   ///< true = backend NKFont intégré
@@ -138,7 +138,7 @@ namespace nkentseu {
 				// Backend NKFont interne
 				nkfont::NkFontFaceInfo nkfontFace; ///< Face NKFont (si useNKFont=true)
 				nkft_uint8 *nkfontData = nullptr;  ///< Données TTF allouées
-				nkft_size nkfontSize = 0;
+				nkft_size nkfontSize = 0; ///< taille des données de police, en octets
 
 				// ── Init avec NKFont (backend par défaut) ─────────────────────────────
 

@@ -1370,7 +1370,7 @@ namespace nkentseu {
 
 		// Finalise l'ajout d'un slot après un Init réussi
 		int32 NkUIFontManager::CommitFontSlot(NkUIFontManager &mgr, int32 idx, const char *name, float32 sizePx) {
-			// Le bridge a déjà rempli fonts[idx] et atlases[idx] —
+			// Le bridge a déjà rempli fonts[idx] et atlases[idx]
 			// on incrémente juste les compteurs et on pose le nom.
 			NkUIFont &f = mgr.fonts[idx];
 			if (name)

@@ -79,11 +79,11 @@ namespace nkentseu {
 		// We use DX-style here and handle OpenGL flip in the GL backend's shader
 		// by simply passing the same matrix (GLSL's gl_Position.y = -pos.y is
 		// handled by the vertex shader which can set y = -y, or we just produce
-		// a Y-down NDC and accept it — OpenGL will still render correctly since
+		// a Y-down NDC and accept it : OpenGL will still render correctly since
 		// we flip the V coordinate in UV space).
 		//
 		// Column-major output (compatible with glUniformMatrix4fv with transpose=GL_FALSE,
-		// and with HLSL cbuffer when uploaded as-is since HLSL is row-major — we
+		// and with HLSL cbuffer when uploaded as-is since HLSL is row-major : we
 		// compensate by transposing at upload in the DX backends).
 		// =============================================================================
 		void NkView2D::ToProjectionMatrix(float32 m[16]) const {

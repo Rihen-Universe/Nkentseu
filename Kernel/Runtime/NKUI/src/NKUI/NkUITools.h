@@ -25,13 +25,13 @@
 // Inclusions des modules d'outils
 // ============================================================
 
-// Gizmo 3D — manipulation interactive de transformations (translation, rotation, échelle)
+// Gizmo 3D : manipulation interactive de transformations (translation, rotation, échelle)
 #include "NKUI/Tools/Gizmo/NkUIGizmo.h"
 
-// Arbre (TreeView) — affichage hiérarchique de données
+// Arbre (TreeView) : affichage hiérarchique de données
 #include "NKUI/Tools/Tree/NkUITree.h"
 
-// Navigateur de fichiers — exploration du système de fichiers
+// Navigateur de fichiers : exploration du système de fichiers
 #include "NKUI/Tools/FileSystem/NkUIFileBrowser.h"
 
 // ============================================================

@@ -55,8 +55,8 @@ namespace nkentseu {
 					return mIsValid;
 				}
 
-				// L'effacement est fait par la passe du contexte (loadAction Clear,
-				// couleur de NkRenderWindow::Clear -> SetClearColor), comme Vulkan.
+				/// @brief L'effacement est fait par la passe du contexte (loadAction Clear,
+				/// couleur de NkRenderWindow::Clear -> SetClearColor), comme Vulkan.
 				void Clear(const NkColor2D &col) override;
 
 			protected:

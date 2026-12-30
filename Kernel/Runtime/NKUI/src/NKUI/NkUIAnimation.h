@@ -1,8 +1,8 @@
 /**
  * @file NkUIAnimation.h
- * @brief Système d'animations — easing, transitions, keyframes.
+ * @brief Système d'animations : easing, transitions, keyframes.
  * @details @Design
- *          NkUIAnimator gère un pool de NkUITween — chaque tween interpole
+ *          NkUIAnimator gère un pool de NkUITween : chaque tween interpole
  *          une valeur float32 de start vers end sur une durée donnée avec
  *          une fonction d'easing choisie.
  *
@@ -17,11 +17,11 @@
  *            animator.Stop("btn_hover");
  *
  *          Effets prêts à l'emploi :
- *            Shake     — oscillation rapide (erreur, alerte)
- *            Pulse     — battement (attirer l'attention)
- *            Bounce    — rebond à l'atterrissage
- *            FadeIn/Out— fondu entrée/sortie
- *            SlideIn   — glissement depuis un bord
+ *            Shake : oscillation rapide (erreur, alerte)
+ *            Pulse : battement (attirer l'attention)
+ *            Bounce : rebond à l'atterrissage
+ *            FadeIn/Out : fondu entrée/sortie
+ *            SlideIn : glissement depuis un bord
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -53,32 +53,32 @@ namespace nkentseu {
 		 *        (IN_OUT).
 		 */
 		enum class NkEase : uint8 {
-			NK_Ease_Linear = 0,
-			NK_Ease_In_Quad,
-			NK_Ease_Out_Quad,
-			NK_Ease_In_Out_Quad,
-			NK_Ease_In_Cubic,
-			NK_Ease_Out_Cubic,
-			NK_Ease_In_Out_Cubic,
-			NK_Ease_In_Quart,
-			NK_Ease_Out_Quart,
-			NK_Ease_In_Out_Quart,
-			NK_Ease_In_Sine,
-			NK_Ease_Out_Sine,
-			NK_Ease_In_Out_Sine,
-			NK_Ease_In_Expo,
-			NK_Ease_Out_Expo,
-			NK_Ease_In_Out_Expo,
-			NK_Ease_In_Elastic,
-			NK_Ease_Out_Elastic,
-			NK_Ease_In_Out_Elastic,
-			NK_Ease_In_Bounce,
-			NK_Ease_Out_Bounce,
-			NK_Ease_In_Out_Bounce,
-			NK_Ease_In_Back,
-			NK_Ease_Out_Back,
-			NK_Ease_In_Out_Back,
-			NK_Ease_Count
+			NK_Ease_Linear = 0, ///< linéaire : vitesse constante
+			NK_Ease_In_Quad, ///< courbe quadratique, départ lent
+			NK_Ease_Out_Quad, ///< courbe quadratique, arrivée lente
+			NK_Ease_In_Out_Quad, ///< courbe quadratique, départ et arrivée lents
+			NK_Ease_In_Cubic, ///< courbe cubique, départ lent
+			NK_Ease_Out_Cubic, ///< courbe cubique, arrivée lente
+			NK_Ease_In_Out_Cubic, ///< courbe cubique, départ et arrivée lents
+			NK_Ease_In_Quart, ///< courbe quartique, départ lent
+			NK_Ease_Out_Quart, ///< courbe quartique, arrivée lente
+			NK_Ease_In_Out_Quart, ///< courbe quartique, départ et arrivée lents
+			NK_Ease_In_Sine, ///< courbe sinusoïdale, départ lent
+			NK_Ease_Out_Sine, ///< courbe sinusoïdale, arrivée lente
+			NK_Ease_In_Out_Sine, ///< courbe sinusoïdale, départ et arrivée lents
+			NK_Ease_In_Expo, ///< courbe exponentielle, départ lent
+			NK_Ease_Out_Expo, ///< courbe exponentielle, arrivée lente
+			NK_Ease_In_Out_Expo, ///< courbe exponentielle, départ et arrivée lents
+			NK_Ease_In_Elastic, ///< courbe élastique, à l'entrée
+			NK_Ease_Out_Elastic, ///< courbe élastique, à la sortie
+			NK_Ease_In_Out_Elastic, ///< courbe élastique, à l'entrée et à la sortie
+			NK_Ease_In_Bounce, ///< rebonds à l'entrée
+			NK_Ease_Out_Bounce, ///< rebonds à la sortie
+			NK_Ease_In_Out_Bounce, ///< rebonds à l'entrée et à la sortie
+			NK_Ease_In_Back, ///< léger dépassement à l'entrée
+			NK_Ease_Out_Back, ///< léger dépassement à la sortie
+			NK_Ease_In_Out_Back, ///< léger dépassement à l'entrée et à la sortie
+			NK_Ease_Count ///< nombre de courbes (pas une courbe)
 		};
 
 		// Classe d'aide pour les fonctions d'easing
@@ -220,7 +220,7 @@ namespace nkentseu {
 		};
 
 		// ============================================================
-		// NkUITween — une animation en cours
+		// NkUITween : une animation en cours
 		// ============================================================
 
 		/**
@@ -229,16 +229,16 @@ namespace nkentseu {
 		 *        fois, en boucle ou en va-et-vient ; value porte la valeur courante.
 		 */
 		struct NkUITween {
-				NkUIID id = 0;							// Identifiant de l'animation
-				float32 start = 0.f;					// Valeur initiale
-				float32 end = 1.f;						// Valeur cible
-				float32 duration = 0.2f;				// Durée totale (secondes)
-				float32 elapsed = 0.f;					// Temps écoulé
-				NkEase ease = NkEase::NK_Ease_Out_Quad; // Fonction d'interpolation
-				bool looping = false;					// Boucle infinie ?
-				bool pingPong = false;					// Va-et-vient ?
-				bool active = false;					// Animation active ?
-				float32 value = 0.f;					// Valeur courante calculée
+				NkUIID id = 0;							///< Identifiant de l'animation
+				float32 start = 0.f;					///< Valeur initiale
+				float32 end = 1.f;						///< Valeur cible
+				float32 duration = 0.2f;				///< Durée totale (secondes)
+				float32 elapsed = 0.f;					///< Temps écoulé
+				NkEase ease = NkEase::NK_Ease_Out_Quad; ///< Fonction d'interpolation
+				bool looping = false;					///< Boucle infinie ?
+				bool pingPong = false;					///< Va-et-vient ?
+				bool active = false;					///< Animation active ?
+				float32 value = 0.f;					///< Valeur courante calculée
 
 				// Met à jour l'animation avec le temps delta
 				/**
@@ -278,7 +278,7 @@ namespace nkentseu {
 		};
 
 		// ============================================================
-		// NkUIAnimator — pool de tweens
+		// NkUIAnimator : pool de tweens
 		// ============================================================
 
 		/**
@@ -289,8 +289,8 @@ namespace nkentseu {
 		struct NKUI_API NkUIAnimator {
 				/** @brief Nombre maximal d'animations (tweens) actives en même temps. */
 				static constexpr int32 MAX_TWEENS = 256; // Nombre maximum de tweens simultanés
-				NkUITween tweens[MAX_TWEENS] = {};
-				int32 numTweens = 0; // Nombre de tweens actuellement dans le pool
+				NkUITween tweens[MAX_TWEENS] = {}; ///< les interpolations gérées par l'animateur
+				int32 numTweens = 0; ///< Nombre de tweens actuellement dans le pool
 
 				/**
 				 * @fn Update

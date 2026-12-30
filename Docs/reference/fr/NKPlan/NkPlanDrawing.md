@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanDrawing.h : le dessin 2D d'un plan
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

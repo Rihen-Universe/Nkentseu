@@ -41,7 +41,7 @@ namespace nkentseu {
 		class NkText;
 
 		// =========================================================================
-		// NkIDrawable2D — anything that can be drawn by the renderer
+		// NkIDrawable2D : anything that can be drawn by the renderer
 		// =========================================================================
 		/**
 		 * @class NkIDrawable2D
@@ -61,7 +61,7 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// NkIRenderer2D — main 2D renderer interface
+		// NkIRenderer2D : main 2D renderer interface
 		// =========================================================================
 		/**
 		 * @class NkIRenderer2D
@@ -100,7 +100,7 @@ namespace nkentseu {
 
 				// ── Frame management ──────────────────────────────────────────────────
 				// Call Begin() before any Draw calls, End() to flush and submit.
-				// Internally manages batching — you don't need to flush manually.
+				// Internally manages batching : you don't need to flush manually.
 				/**
 				 * @fn Begin
 				 * @brief Ouvre une image : les dessins qui suivent sont regroupés jusqu'à End. Dans NkBatchRenderer2D,
@@ -455,7 +455,7 @@ namespace nkentseu {
 				virtual void DrawFilledTriangle(NkVec2f a, NkVec2f b, NkVec2f c,
 												const NkColor2D &color = NkColor2D::White) = 0;
 
-				// Contour seul (sans remplissage) — pratique style SFML. Impl par
+				// Contour seul (sans remplissage) : pratique style SFML. Impl par
 				// defaut composee a partir des primitives existantes (aucun backend
 				// a modifier). Geometrie alignee sur l'outline de DrawRect.
 				/**

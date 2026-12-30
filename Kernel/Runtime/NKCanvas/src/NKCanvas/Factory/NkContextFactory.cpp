@@ -363,7 +363,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Destruction — symetrique de Create / CreateCompute.
+	// Destruction : symetrique de Create / CreateCompute.
 	// RÈGLE : liberation via l'allocateur NKMemory (jamais `delete` : l'objet a ete
 	// alloue par alloc.New -> sinon mismatch alloc/free -> heap corruption c0000374).
 	// =============================================================================

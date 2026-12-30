@@ -18,7 +18,7 @@
  *            Mesure du 2026-09-01 sur les 14 applications a fenetre du depot :
  *              - 14 creent leur NkRenderWindow a la main
  *              - 11 ecrivent leur propre boucle
- *              -  7 gerent le cycle de vie mobile — et SEPT SUR QUATORZE seulement,
+ *              -  7 gerent le cycle de vie mobile : et SEPT SUR QUATORZE seulement,
  *                 c'est-a-dire que la moitie des applications reviennent d'arriere-plan
  *                 sur un ECRAN NOIR sans que rien ne le signale.
  *            Ce dernier chiffre est la vraie raison d'etre du fichier. Le reste est du
@@ -29,19 +29,19 @@
  *            - LE MULTI-FENETRE. Mesure : ZERO application de production du depot ouvre
  *              deux fenetres (seuls quatre fichiers de demo de Sandbox le font). Et le
  *              mobile n'a pas de multi-fenetre du tout : tout ce que la coquille prend
- *              en charge — pause, reprise, surface detruite, zone sure — est par nature
+ *              en charge : pause, reprise, surface detruite, zone sure, est par nature
  *              mono-fenetre. Concevoir maintenant pour un cas que personne n'a, ce
  *              serait figer une forme sans le moindre retour.
  *              LA PORTE A UN NOM : le jour ou il en faut deux, on n'alourdit pas cette
- *              classe — on ajoute une NkCanvasView (fenetre + cible + ses virtuelles)
+ *              classe : on ajoute une NkCanvasView (fenetre + cible + ses virtuelles)
  *              dont l'application tient une liste. NKEvent route DEJA par NkWindowId
  *              (AddEventCallback(cb, windowId)), donc le routage est acquis.
  *              En attendant, une application multi-fenetre garde la maniere classique.
  *            - NKGUI. Voir NkCanvasGuiApp.h, en-tete SEUL. Poser NKGui ici forcerait
- *              tout dependant de NKCanvas a le compiler — exactement le defaut qui a
+ *              tout dependant de NKCanvas a le compiler : exactement le defaut qui a
  *              fait que NKCanvas liait NKUI (module deprecie) pendant des mois.
  *
- *          LES EVENEMENTS — trois entrees, UN SEUL CHEMIN
+ *          LES EVENEMENTS : trois entrees, UN SEUL CHEMIN
  *            niveau 0  NKEvent inchange. AddEventCallback continue de fonctionner sans
  *                      que la coquille intervienne : mesure faite, DispatchToCallbacks
  *                      est appele depuis DeliverOnPumpThread, donc A L'EMPILEMENT, et
@@ -96,13 +96,13 @@ namespace nkentseu {
 		 *
 		 * A remplir dans le constructeur de la classe derivee : c'est le seul
 		 * moment ou la fenetre n'existe pas encore. Modifier un champ apres
-		 * coup n'a aucun effet — et le journal le dit plutot que de l'ignorer.
+		 * coup n'a aucun effet : et le journal le dit plutot que de l'ignorer.
 		 * @ingroup CanvasModule
 		 */
 		struct NkCanvasAppConfig {
 				// ── LES SIX RACCOURCIS ────────────────────────────────────────
-				// Ils couvrent le cas courant et ne bougent pas : tout le code
-				// existant continue de fonctionner sans une ligne de changement.
+				/// @brief Ils couvrent le cas courant et ne bougent pas : tout le code
+				/// existant continue de fonctionner sans une ligne de changement.
 				NkString title = "Application NKCanvas";
 				uint32 width = 960;
 				uint32 height = 540;
@@ -112,36 +112,36 @@ namespace nkentseu {
 
 				// ── ET LA CONFIGURATION DE FENETRE COMPLETE (25/09/2026) ──────
 				//
-				// LE DEFAUT QUE CE CHAMP CORRIGE : `CreateWindowAndTarget`
-				// recopiait SIX champs de `NkWindowConfig` sur vingt-cinq. Un
-				// utilisateur de NKCanvas — c'est-a-dire la plupart — ne pouvait
-				// donc atteindre NI `movable`, NI `closable`, NI `minimizable`,
-				// NI `maximizable`, NI `modal`, NI `canFullscreen`, NI
-				// `minWidth`/`maxWidth`, NI `bgColor`, NI `alwaysOnTop`, NI
-				// `clickThrough`, NI `opacity`, NI `noActivate`, NI
-				// `transparent`, NI `hasShadow`, NI `dropEnabled`, NI
-				// `iconPath`, NI `native`. Ces reglages etaient perdus AVANT
-				// meme d'atteindre NKWindow : aucun correctif du dorsal ne
-				// pouvait les rendre visibles ici.
-				//
-				// COMMENT LES DEUX COEXISTENT, et la regle est simple :
-				//   `fenetre` est la base, les six raccourcis sont appliques
-				//   PAR-DESSUS. Qui ne touche a rien garde exactement le
-				//   comportement d'avant ; qui remplit `fenetre` obtient les
-				//   vingt-cinq reglages ; qui remplit les deux voit le raccourci
-				//   gagner, parce qu'il est le plus specifique et le plus visible
-				//   a la lecture.
-				//
-				// ⚠️ `fenetre.width/height` sont une taille CLIENT, comme tout
-				//    ce qui touche a la taille dans NKWindow. Voir le bloc
-				//    LE CONTRAT en tete de `NkWindowConfig.h`.
+				/// @brief LE DEFAUT QUE CE CHAMP CORRIGE : `CreateWindowAndTarget`
+				/// recopiait SIX champs de `NkWindowConfig` sur vingt-cinq. Un
+				/// utilisateur de NKCanvas : c'est-a-dire la plupart, ne pouvait
+				/// donc atteindre NI `movable`, NI `closable`, NI `minimizable`,
+				/// NI `maximizable`, NI `modal`, NI `canFullscreen`, NI
+				/// `minWidth`/`maxWidth`, NI `bgColor`, NI `alwaysOnTop`, NI
+				/// `clickThrough`, NI `opacity`, NI `noActivate`, NI
+				/// `transparent`, NI `hasShadow`, NI `dropEnabled`, NI
+				/// `iconPath`, NI `native`. Ces reglages etaient perdus AVANT
+				/// meme d'atteindre NKWindow : aucun correctif du dorsal ne
+				/// pouvait les rendre visibles ici.
+				///
+				/// COMMENT LES DEUX COEXISTENT, et la regle est simple :
+				///   `fenetre` est la base, les six raccourcis sont appliques
+				///   PAR-DESSUS. Qui ne touche a rien garde exactement le
+				///   comportement d'avant ; qui remplit `fenetre` obtient les
+				///   vingt-cinq reglages ; qui remplit les deux voit le raccourci
+				///   gagner, parce qu'il est le plus specifique et le plus visible
+				///   a la lecture.
+				///
+				/// ⚠️ `fenetre.width/height` sont une taille CLIENT, comme tout
+				///    ce qui touche a la taille dans NKWindow. Voir le bloc
+				///    LE CONTRAT en tete de `NkWindowConfig.h`.
 				NkWindowConfig window;
 
 				/**
-				 * NK_GraphicsApi_None = "choisis pour moi" : la coquille resout
+				 * @brief NK_GraphicsApi_None = "choisis pour moi" : la coquille resout
 				 * selon la plateforme, apres avoir consulte la ligne de commande
 				 * et l'environnement. Poser une valeur precise ici la propose
-				 * comme DEFAUT DE L'APPLICATION — la ligne de commande et
+				 * comme DEFAUT DE L'APPLICATION : la ligne de commande et
 				 * l'environnement restent prioritaires.
 				 *
 				 * ⚠️ NE PAS y mettre NK_GraphicsApi_Auto : cette valeur existe dans
@@ -152,7 +152,7 @@ namespace nkentseu {
 				NkGraphicsApi backend = NkGraphicsApi::NK_GraphicsApi_None;
 
 				/**
-				 * (03/12/2026 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
+				 * @brief (03/12/2026 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
 				 * jeux et applications » ; « bien sur, le concepteur peut le desactiver s'il veut ») LE LISSAGE DE
 				 * L'APPLICATION. -1 : le defaut de la plateforme (NkCanvasLissageParDefaut : 4 sur un ordinateur, 2 sur
 				 * un telephone). 0 : COUPE, partout (pas de MSAA, pas de frange des traits de NKGui : le pixel art).
@@ -163,7 +163,7 @@ namespace nkentseu {
 				 */
 				int32 smoothing = -1;
 				/**
-				 * (03/12/2026 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
+				 * @brief (03/12/2026 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
 				 * entierement, texte compris s'il le veut ») LE TEXTE COUPE. Faux (defaut) : le texte garde le lissage
 				 * de l'atlas de sa police (niveaux de gris), meme quand `lissage` vaut 0. Vrai : l'atlas est seuille a
 				 * 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
@@ -171,7 +171,7 @@ namespace nkentseu {
 				 */
 				bool textSmoothingOff = false;
 				/**
-				 * (04/12/2026) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
+				 * @brief (04/12/2026) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
 				 * demande (--backend, NK_GFX_BACKEND, `backend`) est CELUI-LA, sans substitution, et la coquille se
 				 * ferme s'il ne s'initialise pas (un banc doit mesurer ce qu'il demande). Vrai, sous Windows : s'il est
 				 * refuse (Vulkan sans vulkan-1.dll ni pilote, par exemple), la coquille essaie DX11, puis OpenGL, puis
@@ -183,14 +183,14 @@ namespace nkentseu {
 				NkColor2D clearColor = NkColor2D{18, 18, 24, 255};
 
 				/**
-				 * Plafond du pas de temps. Au retour de veille, l'horloge rend
+				 * @brief Plafond du pas de temps. Au retour de veille, l'horloge rend
 				 * plusieurs secondes d'un coup : sans plafond, tout ce qui
 				 * s'integre traverse les murs en une trame.
 				 */
 				float32 maxDeltaTime = 0.1f;
 
 				/**
-				 * Cadence visee, en images par seconde. 0 = sans plafond.
+				 * @brief Cadence visee, en images par seconde. 0 = sans plafond.
 				 *
 				 * ⚠️ SUR LE WEB, LA BOUCLE CEDE LA MAIN A CHAQUE TRAME, QUE LE
 				 * PLAFOND SOIT ACTIF OU NON. Une boucle `while` qui ne rend
@@ -198,7 +198,7 @@ namespace nkentseu {
 				 * la boucle part, et plus rien ne se peint. C'est le defaut
 				 * signale par Rodolf le 2026-09-01 sur le .bat Web.
 				 *
-				 * Le mecanisme existait et etait juste — NkChrono::Sleep appelle
+				 * Le mecanisme existait et etait juste : NkChrono::Sleep appelle
 				 * emscripten_sleep(ms) et YieldThread appelle emscripten_sleep(0),
 				 * tous deux avec ASYNCIFY deja actif. Ce qui manquait, c'etait
 				 * l'APPEL. Mesure du jour : Pong etait la SEULE application du
@@ -210,7 +210,7 @@ namespace nkentseu {
 		/**
 		 * @struct NkLayoutInfo
 		 * @brief Ce que la coquille a deja lu pour l'application a chaque changement
-		 * de taille — rotation comprise.
+		 * de taille : rotation comprise.
 		 * @ingroup CanvasModule
 		 */
 		struct NkLayoutInfo {
@@ -263,7 +263,7 @@ namespace nkentseu {
 				 *     }
 				 *
 				 * Ecrire son nkmain n'est pas une corvee, c'est ce qui permet
-				 * a une application de repondre AVANT toute fenetre — c'est
+				 * a une application de repondre AVANT toute fenetre : c'est
 				 * ainsi que le banc de Gemcrush tourne sans ecran ni GPU.
 				 * OnCommandLine() offre le meme point d'arret ici.
 				 * @param state L'état d'entrée donné à nkmain (arguments, plateforme).
@@ -511,7 +511,7 @@ namespace nkentseu {
 				/**
 				 * Taille, zone sure et densite ont change (redimensionnement,
 				 * rotation, retour d'arriere-plan). Appele AU MOINS une fois
-				 * avant la premiere trame — jamais besoin de tester "est-ce
+				 * avant la premiere trame : jamais besoin de tester "est-ce
 				 * que j'ai deja recu ma mise en page ?".
 				 */
 				virtual void OnLayout(const NkLayoutInfo &layout) {
@@ -528,7 +528,7 @@ namespace nkentseu {
 				 * refus, une coquille ferme toujours, et aucune application ne
 				 * peut proteger un travail non enregistre.
 				 *
-				 * ⚠️ Le defaut est `true` — on ferme. Un defaut a `false`
+				 * ⚠️ Le defaut est `true` : on ferme. Un defaut a `false`
 				 * rendrait injouable toute application qui oublie de le
 				 * redefinir : elle refuserait de se fermer, et la seule issue
 				 * serait de tuer le processus.
@@ -700,7 +700,7 @@ namespace nkentseu {
 
 				// --capture=<fichier> [--capture-frame=N] : ecrit une image et sort.
 				// ⚠️ CE N'EST PAS UN GADGET. Sans lui, la seule facon de savoir ce
-				// qu'une application AFFICHE est de la lancer et de regarder — donc
+				// qu'une application AFFICHE est de la lancer et de regarder : donc
 				// impossible en integration continue, impossible sur une plateforme
 				// qu'on n'a pas sous la main, et impossible a comparer d'une version
 				// a l'autre. Un banc dit que les regles sont justes ; lui seul dit

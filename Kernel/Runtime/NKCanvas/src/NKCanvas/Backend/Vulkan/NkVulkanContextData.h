@@ -53,12 +53,12 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkVulkanContextData {
-			// --- Instance & surface ---
+			/// @brief --- Instance & surface ---
 			VkInstance instance = VK_NULL_HANDLE;
 			VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
 			VkSurfaceKHR surface = VK_NULL_HANDLE;
 
-			// --- Device ---
+			/// @brief --- Device ---
 			VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
 			VkDevice device = VK_NULL_HANDLE;
 			VkPhysicalDeviceProperties deviceProps = {};
@@ -69,7 +69,7 @@ namespace nkentseu {
 			VkQueue presentQueue = VK_NULL_HANDLE;
 			VkQueue computeQueue = VK_NULL_HANDLE;
 
-			// --- Swapchain ---
+			/// @brief --- Swapchain ---
 			VkSwapchainKHR swapchain = VK_NULL_HANDLE;
 			VkFormat swapFormat = VK_FORMAT_UNDEFINED;
 			VkExtent2D swapExtent = {0, 0};
@@ -77,38 +77,38 @@ namespace nkentseu {
 			VkImage swapImages[kNkVkMaxImages] = {};
 			VkImageView swapViews[kNkVkMaxImages] = {};
 
-			// --- Depth ---
+			/// @brief --- Depth ---
 			VkImage depthImage = VK_NULL_HANDLE;
 			VkDeviceMemory depthMemory = VK_NULL_HANDLE;
 			VkImageView depthView = VK_NULL_HANDLE;
 
-			// --- RenderPass & framebuffers ---
+			/// @brief --- RenderPass & framebuffers ---
 			VkRenderPass renderPass = VK_NULL_HANDLE;
 			VkFramebuffer framebuffers[kNkVkMaxImages] = {};
 
-			// --- Command pools & buffers ---
+			/// @brief --- Command pools & buffers ---
 			VkCommandPool commandPool = VK_NULL_HANDLE;
 			VkCommandBuffer commandBuffers[kNkVkMaxFrames] = {};
 
-			// --- Synchronisation ---
+			/// @brief --- Synchronisation ---
 			VkSemaphore imageAvailSem[kNkVkMaxFrames] = {};
 			VkSemaphore renderDoneSem[kNkVkMaxFrames] = {};
 			VkFence inFlightFences[kNkVkMaxFrames] = {};
 			VkFence imageInFlight[kNkVkMaxImages] = {};
 
-			// --- Compute ---
+			/// @brief --- Compute ---
 			VkCommandPool computePool = VK_NULL_HANDLE;
 
-			// --- État courant ---
+			/// @brief --- État courant ---
 			uint32 currentFrame = 0;
 			uint32 currentImageIndex = 0;
 
-			// --- NOUVEAU : État de la fenêtre ---
+			/// @brief --- NOUVEAU : État de la fenêtre ---
 			bool minimized = false;
 			bool isPresent = true;
 			bool isAcquire = false;
 
-			// --- Infos ---
+			/// @brief --- Infos ---
 			const char *rendererName = "";
 			uint32 vramMB = 0;
 	};

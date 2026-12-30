@@ -7,7 +7,7 @@
  *          vie mobile vient lui-meme de Mou, qui l'avait paye avant.
  *
  *          CE QUI EST DELICAT ICI, ET QUI NE SE DEVINE PAS EN LISANT
- *            1. En arriere-plan on continue de VIDER la file d'evenements — c'est elle
+ *            1. En arriere-plan on continue de VIDER la file d'evenements : c'est elle
  *               qui apportera NkWindowShownEvent. Cesser de depiler, c'est ne jamais
  *               apprendre qu'on est revenu.
  *            2. On recree la surface AVANT de reprendre le rendu. Une trame de plus dans
@@ -139,7 +139,7 @@ namespace nkentseu {
 		} // namespace
 
 		// =====================================================================
-		// Execute — l'ordre des etapes est le livrable, pas un detail
+		// Execute : l'ordre des etapes est le livrable, pas un detail
 		// =====================================================================
 		int NkCanvasApp::Execute(const NkEntryState &state) {
 			// -- 0. AVANT TOUTE FENETRE ----------------------------------
@@ -260,7 +260,7 @@ namespace nkentseu {
 
 			// -- Cycle de vie : abonnements ------------------------------
 			// Ils sont poses APRES OnInit pour que l'application puisse poser
-			// les siens en premier — l'ordre d'appel des callbacks suit
+			// les siens en premier : l'ordre d'appel des callbacks suit
 			// l'ordre d'abonnement.
 			auto &events = NkEvents();
 			// ⚠️ PAS de callback sur NkWindowCloseEvent ici. Il en existait un,
@@ -270,7 +270,7 @@ namespace nkentseu {
 			// aurait vu sa fenetre disparaitre quand meme.
 			// La fermeture passe donc par HandleLifecycle, et par lui seul.
 
-			// ARRIERE-PLAN — Android, iOS et HarmonyOS partagent le MEME cycle
+			// ARRIERE-PLAN : Android, iOS et HarmonyOS partagent le MEME cycle
 			// de vie de surface : la fenetre native appartient au systeme, elle
 			// est DETRUITE au depart en arriere-plan et RECREEE au retour.
 			//
@@ -322,7 +322,7 @@ namespace nkentseu {
 			});
 #endif
 
-			// PERTE DE FOCUS — toutes plateformes. La fenetre reste visible mais
+			// PERTE DE FOCUS : toutes plateformes. La fenetre reste visible mais
 			// l'application n'a plus la main. Sur mobile c'est ce qui arrive
 			// quand une notification ou un appel passe devant.
 			events.AddEventCallback<NkWindowFocusLostEvent>([this](NkWindowFocusLostEvent *) {
@@ -352,7 +352,7 @@ namespace nkentseu {
 					deltaTime = 1.f / 60.f; // reprise apres veille : on ne rattrape pas
 				}
 
-				// ARRIERE-PLAN : aucun rendu, mais on continue de depiler —
+				// ARRIERE-PLAN : aucun rendu, mais on continue de depiler
 				// c'est la file qui apportera NkWindowShownEvent.
 				if (!mSurfaceAlive) {
 					PumpEvents();
@@ -389,7 +389,7 @@ namespace nkentseu {
 
 				// La capture se prend APRES Display() : avant, le tampon n'a pas
 				// encore ete presente et l'image serait celle de la trame
-				// precedente — un decalage d'une trame qui ne se voit pas sur une
+				// precedente : un decalage d'une trame qui ne se voit pas sur une
 				// image fixe et fausse tout ce qui bouge.
 				++mFrameIndex;
 				// Une image peut ne pas avoir ete presentee (Metal : pas de drawable
@@ -426,7 +426,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// ResolveBackend — la directive du 2026-08-18, appliquee UNE fois
+		// ResolveBackend : la directive du 2026-08-18, appliquee UNE fois
 		//
 		// "Pour toutes nos applications, on doit pouvoir choisir le backend
 		//  graphique entre ceux disponibles."
@@ -439,7 +439,7 @@ namespace nkentseu {
 		//
 		// ⚠️ ET LE JOURNAL DIT LEQUEL DES QUATRE A DECIDE. Sans cette ligne, un
 		// utilisateur qui regle une valeur et en voit une autre se lancer n'a
-		// aucun moyen de comprendre — et un agent passe des heures a croire
+		// aucun moyen de comprendre : et un agent passe des heures a croire
 		// qu'il mesure Vulkan alors qu'il mesure OpenGL. C'est arrive.
 		// =====================================================================
 		NkGraphicsApi NkCanvasApp::ResolveBackend(const NkVector<NkString> &args) const {
@@ -552,13 +552,13 @@ namespace nkentseu {
 #endif
 
 		// =====================================================================
-		// PaceFrame — plafonner la cadence ET CEDER LA MAIN
+		// PaceFrame : plafonner la cadence ET CEDER LA MAIN
 		//
 		// ⚠️ LES DEUX BRANCHES CEDENT, ET C'EST LE POINT.
 		//   en avance -> Sleep(reste)   -> emscripten_sleep(ms) sur le Web
 		//   en retard  -> YieldThread() -> emscripten_sleep(0)  sur le Web
 		// Une version « ne dormir que si on est en avance » gele l'onglet des la
-		// premiere trame lente — c'est-a-dire tout le temps sur le Web, ou une
+		// premiere trame lente : c'est-a-dire tout le temps sur le Web, ou une
 		// trame depasse presque toujours le budget. Le `else` n'est pas une
 		// optimisation : c'est lui qui rend la main.
 		//
@@ -582,7 +582,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// ChooseCard — NK_GPU et NK_SANS_VSYNC (27/11/2026, budget de NKORA)
+		// ChooseCard : NK_GPU et NK_SANS_VSYNC (27/11/2026, budget de NKORA)
 		//
 		// « Le budget se MESURE sur l'API graphique du systeme, sur la carte
 		// INTEGREE » (Rodolf, 27/11). Sans reglage, DX11 et DX12 prennent la carte
@@ -634,11 +634,11 @@ namespace nkentseu {
 			// ⚠️ ON PART DE LA CONFIGURATION COMPLETE, PAS D'UN STRUCT VIDE.
 			//    Jusqu'au 25/09/2026 cette fonction construisait un
 			//    `NkWindowConfig` neuf et y recopiait SIX champs sur vingt-cinq.
-			//    Tout le reste — `movable`, `closable`, `minimizable`,
+			//    Tout le reste : `movable`, `closable`, `minimizable`,
 			//    `maximizable`, `modal`, `canFullscreen`, `minWidth`/`maxWidth`,
 			//    `bgColor`, `alwaysOnTop`, `clickThrough`, `opacity`,
 			//    `noActivate`, `transparent`, `hasShadow`, `dropEnabled`,
-			//    `iconPath`, `native` — etait perdu ICI, avant meme d'atteindre
+			//    `iconPath`, `native` : etait perdu ICI, avant meme d'atteindre
 			//    NKWindow. Corriger le dorsal ne pouvait donc rien changer pour
 			//    un utilisateur de NKCanvas, c'est-a-dire pour la plupart.
 			NkWindowConfig cfg = mConfig.window;
@@ -859,7 +859,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// ResumeAfterLoss — (28/11/2026)
+		// ResumeAfterLoss : (28/11/2026)
 		// =====================================================================
 		//  UNE reprise par perte : l'application lache ses identifiants de dorsal
 		//  et sauve ce qui doit l'etre (OnDeviceLost), la cible (contexte +
@@ -906,7 +906,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// RefreshLayout — appele a chaque trame, ne fait rien si rien n'a bouge
+		// RefreshLayout : appele a chaque trame, ne fait rien si rien n'a bouge
 		// =====================================================================
 		void NkCanvasApp::RefreshLayout(bool force) {
 			if (mTarget == nullptr) {
@@ -944,7 +944,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// (17/12/2026, fenetres-natives, W5) OneFrameOutsideLoop — voir l'en-tete
+		// (17/12/2026, fenetres-natives, W5) OneFrameOutsideLoop : voir l'en-tete
 		// Le corps de rendu de Run() (RefreshLayout, Clear, OnRender, Display), sans PumpEvents (on est DANS la boucle
 		// modale du systeme, appele depuis la file de messages) ni OnUpdate (la logique de l'application n'avance pas
 		// pendant qu'on tire un bord : seule l'image suit la taille). La perte du peripherique reste a Run(), qui la
@@ -965,7 +965,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// PumpEvents — UN chemin, deux sorties
+		// PumpEvents : UN chemin, deux sorties
 		// =====================================================================
 		void NkCanvasApp::PumpEvents() {
 			auto &events = NkEvents();
@@ -987,7 +987,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// HandleLifecycle — la coquille ne consomme QUE ce qui la regarde
+		// HandleLifecycle : la coquille ne consomme QUE ce qui la regarde
 		// =====================================================================
 		bool NkCanvasApp::HandleLifecycle(const NkEvent &event) {
 			if (event.As<NkWindowCloseEvent>() != nullptr) {
@@ -1010,7 +1010,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// DispatchTyped — le SEUL endroit ou naissent les virtuelles typees
+		// DispatchTyped : le SEUL endroit ou naissent les virtuelles typees
 		//
 		// ⚠️ Ajouter un evenement typé se fait ICI, jamais par un
 		// AddEventCallback separe. Deux routes vers la meme virtuelle, et plus

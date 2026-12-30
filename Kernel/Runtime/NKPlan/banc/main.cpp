@@ -1,6 +1,6 @@
 /**
  * @file main.cpp
- * @brief NKPlanBanc — le banc du cœur de NKPlan (étape 1 : le format, les surfaces nettes, le contrôle « pieces »).
+ * @brief NKPlanBanc : le banc du cœur de NKPlan (étape 1 : le format, les surfaces nettes, le contrôle « pieces »).
  * @details NKPlanBanc                      les bancs sur une maison INVENTÉE (jamais un plan réel) ; code 0 si tout passe
  *            NKPlanBanc --fichier <f.nkplan> [--ecrire <sortie.nkplan>]
  *                                            relit un plan, prouve son aller-retour, écrit ses surfaces nettes pièce par pièce

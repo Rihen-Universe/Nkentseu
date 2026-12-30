@@ -15,7 +15,7 @@
 
 /*
  * NKUI_MAINTENANCE_GUIDE
- * Responsibility: File browser widget v3 — liste/grille, icônes SVG, unicode,
+ * Responsibility: File browser widget v3 : liste/grille, icônes SVG, unicode,
  *                 actions toolbar complètes, explorateur de contenu d'éditeur.
  * Change this file when: provider contract, view modes, or asset types evolve.
  */
@@ -36,10 +36,10 @@ namespace nkentseu {
 		 * @brief La nature d'une entrée du système de fichiers : inconnue, fichier, dossier ou lien symbolique.
 		 */
 		enum class NkUIFileType : uint8 {
-			NK_UIFileType_Unknown = 0,
-			NK_UIFileType_File,
-			NK_UIFileType_Directory,
-			NK_UIFileType_Symlink,
+			NK_UIFileType_Unknown = 0, ///< genre inconnu
+			NK_UIFileType_File, ///< fichier
+			NK_UIFileType_Directory, ///< dossier
+			NK_UIFileType_Symlink, ///< lien symbolique
 		};
 
 		/**
@@ -48,10 +48,10 @@ namespace nkentseu {
 		 *        fichiers.
 		 */
 		enum class NkUIFBMode : uint8 {
-			NK_UIFBMode_Open = 0,
-			NK_UIFBMode_Save,
-			NK_UIFBMode_Select_Dir,
-			NK_UIFBMode_Multi,
+			NK_UIFBMode_Open = 0, ///< ouvrir un fichier
+			NK_UIFBMode_Save, ///< enregistrer un fichier
+			NK_UIFBMode_Select_Dir, ///< choisir un dossier
+			NK_UIFBMode_Multi, ///< choisir plusieurs fichiers
 		};
 
 		/**
@@ -70,10 +70,10 @@ namespace nkentseu {
 		 * @brief La colonne de tri : nom, taille, date ou type (les dossiers restent en tête).
 		 */
 		enum class NkUIFBSortCol : uint8 {
-			NK_UIFBSortCol_Name = 0,
-			NK_UIFBSortCol_Size,
-			NK_UIFBSortCol_Date,
-			NK_UIFBSortCol_Type,
+			NK_UIFBSortCol_Name = 0, ///< tri par nom
+			NK_UIFBSortCol_Size, ///< tri par taille
+			NK_UIFBSortCol_Date, ///< tri par date
+			NK_UIFBSortCol_Type, ///< tri par genre
 		};
 
 		// =====================================================================
@@ -86,13 +86,13 @@ namespace nkentseu {
 		 *        octets, date de modification, cachée, en lecture seule.
 		 */
 		struct NKUI_API NkUIFileEntry {
-				char name[256] = {};
-				char path[512] = {};
-				NkUIFileType type = NkUIFileType::NK_UIFileType_Unknown;
-				uint64 size = 0;
-				uint64 modifiedTime = 0;
-				bool isHidden = false;
-				bool isReadOnly = false;
+				char name[256] = {}; ///< nom de l'entrée
+				char path[512] = {}; ///< chemin de l'entrée
+				NkUIFileType type = NkUIFileType::NK_UIFileType_Unknown; ///< genre de l'entrée
+				uint64 size = 0; ///< taille en octets
+				uint64 modifiedTime = 0; ///< date de dernière modification
+				bool isHidden = false; ///< entrée cachée
+				bool isReadOnly = false; ///< entrée en lecture seule
 		};
 
 		// =====================================================================
@@ -144,14 +144,14 @@ namespace nkentseu {
 		 *        l'action correspondante.
 		 */
 		struct NKUI_API NkUIFSProvider {
-				NkUIFSListFn list = nullptr;
-				NkUIFSReadFn read = nullptr;
-				NkUIFSWriteFn write = nullptr;
-				NkUIFSMkdirFn mkdir_ = nullptr;
-				NkUIFSMoveFn move = nullptr;
-				NkUIFSDeleteFn delete_ = nullptr;
-				NkUIFSStatFn stat = nullptr;
-				void *userData = nullptr;
+				NkUIFSListFn list = nullptr; ///< liste un dossier
+				NkUIFSReadFn read = nullptr; ///< lit un fichier
+				NkUIFSWriteFn write = nullptr; ///< écrit un fichier
+				NkUIFSMkdirFn mkdir_ = nullptr; ///< crée un dossier
+				NkUIFSMoveFn move = nullptr; ///< déplace ou renomme
+				NkUIFSDeleteFn delete_ = nullptr; ///< supprime
+				NkUIFSStatFn stat = nullptr; ///< lit les informations d'une entrée
+				void *userData = nullptr; ///< donnée de l'appelant rendue à chaque fonction
 
 				/**
 				 * @fn NativeProvider
@@ -179,19 +179,19 @@ namespace nkentseu {
 		 *        fichier, dépôt glissé, annulation.
 		 */
 		enum class NkUIFileBrowserEvent : uint8 {
-			NK_UIFileBrowserEvent_None = 0,
-			NK_UIFileBrowserEvent_File_Selected,
-			NK_UIFileBrowserEvent_Files_Selected,
-			NK_UIFileBrowserEvent_Save_Confirmed,
-			NK_UIFileBrowserEvent_Dir_Selected,
-			NK_UIFileBrowserEvent_Dir_Changed,
-			NK_UIFileBrowserEvent_Rename_Committed,
-			NK_UIFileBrowserEvent_Delete_Requested,
+			NK_UIFileBrowserEvent_None = 0, ///< rien ne s'est passé
+			NK_UIFileBrowserEvent_File_Selected, ///< un fichier a été choisi
+			NK_UIFileBrowserEvent_Files_Selected, ///< plusieurs fichiers ont été choisis
+			NK_UIFileBrowserEvent_Save_Confirmed, ///< l'enregistrement est confirmé
+			NK_UIFileBrowserEvent_Dir_Selected, ///< un dossier a été choisi
+			NK_UIFileBrowserEvent_Dir_Changed, ///< le dossier courant a changé
+			NK_UIFileBrowserEvent_Rename_Committed, ///< un renommage est validé
+			NK_UIFileBrowserEvent_Delete_Requested, ///< une suppression est demandée
 			NK_UIFileBrowserEvent_Delete_Permanent, ///< suppression définitive (sans corbeille)
-			NK_UIFileBrowserEvent_Create_Dir,
-			NK_UIFileBrowserEvent_Create_File,
-			NK_UIFileBrowserEvent_Dnd_Drop,
-			NK_UIFileBrowserEvent_Cancelled,
+			NK_UIFileBrowserEvent_Create_Dir, ///< un dossier est à créer
+			NK_UIFileBrowserEvent_Create_File, ///< un fichier est à créer
+			NK_UIFileBrowserEvent_Dnd_Drop, ///< un élément a été déposé
+			NK_UIFileBrowserEvent_Cancelled, ///< le choix est abandonné
 		};
 
 		/**
@@ -200,13 +200,13 @@ namespace nkentseu {
 		 *        liste des chemins pour une sélection multiple (MAX_SELECTED, 64, au plus).
 		 */
 		struct NKUI_API NkUIFileBrowserResult {
-				NkUIFileBrowserEvent event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None;
-				char path[512] = {};
-				char target[512] = {};
+				NkUIFileBrowserEvent event = NkUIFileBrowserEvent::NK_UIFileBrowserEvent_None; ///< événement de l'image
+				char path[512] = {}; ///< chemin concerné
+				char target[512] = {}; ///< chemin de destination
 				/** @brief Nombre maximal de chemins d'une sélection multiple. */
 				static constexpr int32 MAX_SELECTED = 64;
-				char paths[MAX_SELECTED][512] = {};
-				int32 numPaths = 0;
+				char paths[MAX_SELECTED][512] = {}; ///< chemins d'une sélection multiple
+				int32 numPaths = 0; ///< nombre de chemins
 		};
 
 		// =====================================================================
@@ -219,8 +219,8 @@ namespace nkentseu {
 		 *        dossiers du système.
 		 */
 		struct NKUI_API NkUIFBBookmark {
-				char label[64] = {};
-				char path[512] = {};
+				char label[64] = {}; ///< libellé du favori
+				char path[512] = {}; ///< chemin du favori
 				bool isSpecial = false; ///< icône spéciale (Home, Bureau…)
 		};
 
@@ -235,40 +235,40 @@ namespace nkentseu {
 		 *        et nom proposé à l'enregistrement.
 		 */
 		struct NKUI_API NkUIFileBrowserConfig {
-				NkUIFBMode mode = NkUIFBMode::NK_UIFBMode_Open;
-				NkUIFBViewMode viewMode = NkUIFBViewMode::NK_UIFBViewMode_List;
-				bool showHidden = false;
-				bool showFileSize = true;
-				bool showModifiedDate = true;
-				bool showTypeCol = false;
-				bool allowRename = true;
-				bool allowDelete = true;
-				bool allowPermanentDelete = true;
-				bool allowCreateDir = true;
-				bool allowCreateFile = true;
-				bool allowDnD = true;
-				bool showBookmarks = true;
-				bool showConfirmButtons = true;
+				NkUIFBMode mode = NkUIFBMode::NK_UIFBMode_Open; ///< rôle du navigateur
+				NkUIFBViewMode viewMode = NkUIFBViewMode::NK_UIFBViewMode_List; ///< présentation en liste ou en grille
+				bool showHidden = false; ///< montre les entrées cachées
+				bool showFileSize = true; ///< montre la taille
+				bool showModifiedDate = true; ///< montre la date de modification
+				bool showTypeCol = false; ///< montre la colonne du genre
+				bool allowRename = true; ///< le renommage est permis
+				bool allowDelete = true; ///< la suppression est permise
+				bool allowPermanentDelete = true; ///< la suppression définitive est permise
+				bool allowCreateDir = true; ///< la création de dossiers est permise
+				bool allowCreateFile = true; ///< la création de fichiers est permise
+				bool allowDnD = true; ///< le glisser-déposer est permis
+				bool showBookmarks = true; ///< montre le panneau des favoris
+				bool showConfirmButtons = true; ///< montre les boutons de confirmation
 				bool showViewToggle = true; ///< boutons liste/grille
-				char filterExt[128] = {};
-				char filterLabel[64] = {};
-				char rootPath[512] = "/";
+				char filterExt[128] = {}; ///< extensions acceptées
+				char filterLabel[64] = {}; ///< libellé du filtre
+				char rootPath[512] = "/"; ///< dossier racine
 
-				// Dimensions
+				/// @brief Dimensions
 				float32 bookmarkPanelW = 150.f;
-				float32 rowHeight = 26.f;
-				float32 toolbarHeight = 34.f;
-				float32 breadcrumbHeight = 26.f;
-				float32 statusBarHeight = 26.f;
+				float32 rowHeight = 26.f; ///< hauteur d'une ligne
+				float32 toolbarHeight = 34.f; ///< hauteur de la barre d'outils
+				float32 breadcrumbHeight = 26.f; ///< hauteur du fil d'Ariane
+				float32 statusBarHeight = 26.f; ///< hauteur de la barre d'état
 				float32 iconGridSize = 80.f;  ///< taille des icônes en mode grille large
 				float32 iconSmallSize = 48.f; ///< mode grille petite
 
 				/** @brief Nombre maximal de favoris. */
 				static constexpr int32 MAX_BOOKMARKS = 20;
-				NkUIFBBookmark bookmarks[MAX_BOOKMARKS] = {};
-				int32 numBookmarks = 0;
+				NkUIFBBookmark bookmarks[MAX_BOOKMARKS] = {}; ///< les favoris
+				int32 numBookmarks = 0; ///< nombre de favoris
 
-				char saveFilename[256] = {};
+				char saveFilename[256] = {}; ///< nom proposé à l'enregistrement
 		};
 
 		// =====================================================================
@@ -289,56 +289,56 @@ namespace nkentseu {
 				/** @brief Nombre de dossiers gardés dans l'historique (précédent, suivant). */
 				static constexpr int32 MAX_HIST_DEPTH = 64;
 
-				char currentPath[512] = {};
-				NkUIFileEntry entries[MAX_ENTRIES] = {};
-				int32 numEntries = 0;
-				bool needsRefresh = true;
+				char currentPath[512] = {}; ///< dossier affiché
+				NkUIFileEntry entries[MAX_ENTRIES] = {}; ///< entrées du dossier
+				int32 numEntries = 0; ///< nombre d'entrées
+				bool needsRefresh = true; ///< le dossier est à relire
 
-				int32 selected[MAX_SELECTED] = {};
-				int32 numSelected = 0;
-				int32 hoveredIdx = -1;
-				int32 lastClickedIdx = -1;
+				int32 selected[MAX_SELECTED] = {}; ///< indices des entrées sélectionnées
+				int32 numSelected = 0; ///< nombre d'entrées sélectionnées
+				int32 hoveredIdx = -1; ///< entrée survolée ; -1 : aucune
+				int32 lastClickedIdx = -1; ///< dernière entrée cliquée ; -1 : aucune
 
-				char history[MAX_HIST_DEPTH][512] = {};
-				int32 historyDepth = 0;
-				int32 historyPos = 0;
+				char history[MAX_HIST_DEPTH][512] = {}; ///< dossiers visités
+				int32 historyDepth = 0; ///< nombre de dossiers dans l'historique
+				int32 historyPos = 0; ///< position dans l'historique
 
-				bool renaming = false;
-				int32 renamingIdx = -1;
-				char renameBuffer[256] = {};
+				bool renaming = false; ///< un renommage est en cours
+				int32 renamingIdx = -1; ///< entrée renommée ; -1 : aucune
+				char renameBuffer[256] = {}; ///< texte du nouveau nom
 
-				char saveFilenameBuffer[256] = {};
-				char searchBuffer[128] = {};
-				bool searchFocused = false;
+				char saveFilenameBuffer[256] = {}; ///< nom saisi pour l'enregistrement
+				char searchBuffer[128] = {}; ///< texte de la recherche
+				bool searchFocused = false; ///< la recherche a le focus
 
-				NkUIFBSortCol sortCol = NkUIFBSortCol::NK_UIFBSortCol_Name;
-				bool sortAscending = true;
+				NkUIFBSortCol sortCol = NkUIFBSortCol::NK_UIFBSortCol_Name; ///< colonne du tri
+				bool sortAscending = true; ///< tri croissant
 
-				float32 scrollY = 0.f;
-				float32 scrollX = 0.f;
-				float32 contentH = 0.f;
-				float32 contentW = 0.f;
+				float32 scrollY = 0.f; ///< défilement vertical
+				float32 scrollX = 0.f; ///< défilement horizontal
+				float32 contentH = 0.f; ///< hauteur totale du contenu
+				float32 contentW = 0.f; ///< largeur totale du contenu
 
-				bool dndActive = false;
-				int32 dndSourceIdx = -1;
-				NkVec2 dndStartPos = {};
+				bool dndActive = false; ///< un glisser-déposer est en cours
+				int32 dndSourceIdx = -1; ///< entrée glissée ; -1 : aucune
+				NkVec2 dndStartPos = {}; ///< point de départ du glisser
 
-				bool confirmDeletePending = false;
-				bool confirmPermanentDelete = false;
-				char confirmDeletePath[512] = {};
+				bool confirmDeletePending = false; ///< une suppression attend sa confirmation
+				bool confirmPermanentDelete = false; ///< la suppression demandée est définitive
+				char confirmDeletePath[512] = {}; ///< chemin à supprimer
 
-				bool creatingDir = false;
-				char newDirBuffer[256] = {};
-				bool creatingFile = false;
-				char newFileBuffer[256] = {};
+				bool creatingDir = false; ///< un nouveau dossier est en cours de saisie
+				char newDirBuffer[256] = {}; ///< nom du nouveau dossier
+				bool creatingFile = false; ///< un nouveau fichier est en cours de saisie
+				char newFileBuffer[256] = {}; ///< nom du nouveau fichier
 
-				// Layout adaptatif
+				/// @brief Layout adaptatif
 				float32 colNameW = 0.f;
-				float32 colSizeW = 70.f;
-				float32 colDateW = 118.f;
-				float32 colTypeW = 55.f;
+				float32 colSizeW = 70.f; ///< largeur de la colonne de la taille
+				float32 colDateW = 118.f; ///< largeur de la colonne de la date
+				float32 colTypeW = 55.f; ///< largeur de la colonne du genre
 
-				// Mode icônes : scroll propre
+				/// @brief Mode icônes : scroll propre
 				float32 gridScrollY = 0.f;
 		};
 
@@ -527,17 +527,17 @@ namespace nkentseu {
 		 *        nuanceur, scène, script, police, animation, préfabriqué, dossier, ou inconnue.
 		 */
 		enum class NkUIAssetType : uint8 {
-			NK_UIAssetType_Unknown = 0,
-			NK_UIAssetType_Texture,
-			NK_UIAssetType_Mesh,
-			NK_UIAssetType_Audio,
-			NK_UIAssetType_Material,
-			NK_UIAssetType_Scene,
-			NK_UIAssetType_Script,
-			NK_UIAssetType_Font,
-			NK_UIAssetType_Animation,
-			NK_UIAssetType_Prefab,
-			NK_UIAssetType_Folder,
+			NK_UIAssetType_Unknown = 0, ///< genre inconnu
+			NK_UIAssetType_Texture, ///< texture
+			NK_UIAssetType_Mesh, ///< maillage
+			NK_UIAssetType_Audio, ///< son
+			NK_UIAssetType_Material, ///< matériau
+			NK_UIAssetType_Scene, ///< scène
+			NK_UIAssetType_Script, ///< script
+			NK_UIAssetType_Font, ///< police
+			NK_UIAssetType_Animation, ///< animation
+			NK_UIAssetType_Prefab, ///< modèle d'objet préfabriqué
+			NK_UIAssetType_Folder, ///< dossier
 		};
 
 		/**
@@ -546,13 +546,13 @@ namespace nkentseu {
 		 *        (0 = aucune), dossier ou non, modifications non enregistrées.
 		 */
 		struct NKUI_API NkUIAssetEntry {
-				char name[128] = {};
-				char path[512] = {};
-				NkUIAssetType type = NkUIAssetType::NK_UIAssetType_Unknown;
-				uint64 size = 0;
+				char name[128] = {}; ///< nom de la ressource
+				char path[512] = {}; ///< chemin de la ressource
+				NkUIAssetType type = NkUIAssetType::NK_UIAssetType_Unknown; ///< genre de la ressource
+				uint64 size = 0; ///< taille en octets
 				uint32 thumbnailTexId = 0; ///< handle GPU, 0 = pas de miniature
-				bool isFolder = false;
-				bool hasUnsavedChanges = false;
+				bool isFolder = false; ///< l'entrée est un dossier
+				bool hasUnsavedChanges = false; ///< des changements ne sont pas enregistrés
 		};
 
 		/**
@@ -562,14 +562,14 @@ namespace nkentseu {
 		 */
 		struct NKUI_API NkUIContentBrowserConfig {
 				float32 thumbnailSize = 96.f; ///< taille des tuiles
-				float32 minThumbnailSize = 48.f;
-				float32 maxThumbnailSize = 192.f;
+				float32 minThumbnailSize = 48.f; ///< taille minimale des tuiles
+				float32 maxThumbnailSize = 192.f; ///< taille maximale des tuiles
 				float32 treeWidth = 200.f; ///< panneau arbre gauche
-				bool showAssetType = true;
-				bool showAssetSize = false;
-				bool showTree = true;
-				bool allowDrag = true;
-				char rootPath[512] = "/";
+				bool showAssetType = true; ///< montre le genre des ressources
+				bool showAssetSize = false; ///< montre leur taille
+				bool showTree = true; ///< montre l'arbre des dossiers
+				bool allowDrag = true; ///< le glisser des ressources est permis
+				char rootPath[512] = "/"; ///< dossier racine
 				uint8 filterMask = 0xFF; ///< bits = NkUIAssetType
 		};
 
@@ -587,17 +587,17 @@ namespace nkentseu {
 				/** @brief Nombre maximal de nœuds de l'arbre des dossiers. */
 				static constexpr int32 MAX_TREE_NODES = 256;
 
-				char currentPath[512] = {};
-				NkUIAssetEntry assets[MAX_ASSETS] = {};
-				int32 numAssets = 0;
-				int32 selected[MAX_SEL] = {};
-				int32 numSelected = 0;
-				int32 hoveredIdx = -1;
-				char searchBuffer[128] = {};
-				bool searchFocused = false;
-				bool needsRefresh = true;
-				float32 thumbnailSizeCurrent = 96.f;
-				float32 scrollY = 0.f;
+				char currentPath[512] = {}; ///< dossier affiché
+				NkUIAssetEntry assets[MAX_ASSETS] = {}; ///< ressources du dossier
+				int32 numAssets = 0; ///< nombre de ressources
+				int32 selected[MAX_SEL] = {}; ///< indices des ressources sélectionnées
+				int32 numSelected = 0; ///< nombre de ressources sélectionnées
+				int32 hoveredIdx = -1; ///< ressource survolée ; -1 : aucune
+				char searchBuffer[128] = {}; ///< texte de la recherche
+				bool searchFocused = false; ///< la recherche a le focus
+				bool needsRefresh = true; ///< le dossier est à relire
+				float32 thumbnailSizeCurrent = 96.f; ///< taille courante des tuiles
+				float32 scrollY = 0.f; ///< défilement vertical
 
 				// Arbre de dossiers (panel gauche)
 				/**
@@ -606,20 +606,20 @@ namespace nkentseu {
 				 *        a des enfants.
 				 */
 				struct TreeNode {
-						char name[128] = {};
-						char path[512] = {};
-						int32 parent = -1;
-						bool expanded = false;
-						bool hasChildren = false;
+						char name[128] = {}; ///< nom du dossier
+						char path[512] = {}; ///< chemin du dossier
+						int32 parent = -1; ///< indice du parent ; -1 : racine
+						bool expanded = false; ///< le nœud est ouvert
+						bool hasChildren = false; ///< le dossier a des sous-dossiers
 				};
 
-				TreeNode treeNodes[MAX_TREE_NODES] = {};
-				int32 numTreeNodes = 0;
-				int32 selectedTreeNode = -1;
-				float32 treeScrollY = 0.f;
+				TreeNode treeNodes[MAX_TREE_NODES] = {}; ///< nœuds de l'arbre des dossiers
+				int32 numTreeNodes = 0; ///< nombre de nœuds
+				int32 selectedTreeNode = -1; ///< nœud sélectionné ; -1 : aucun
+				float32 treeScrollY = 0.f; ///< défilement vertical de l'arbre
 
-				bool dndActive = false;
-				int32 dndSourceIdx = -1;
+				bool dndActive = false; ///< un glisser-déposer est en cours
+				int32 dndSourceIdx = -1; ///< ressource glissée ; -1 : aucune
 		};
 
 		/**
@@ -628,14 +628,14 @@ namespace nkentseu {
 		 *        glisser, dossier changé, renommage, suppression.
 		 */
 		enum class NkUIContentBrowserEvent : uint8 {
-			NK_UIContentBrowserEvent_None = 0,
-			NK_UIContentBrowserEvent_Asset_Selected,
-			NK_UIContentBrowserEvent_Assets_Selected,
-			NK_UIContentBrowserEvent_Asset_Double_Clicked,
-			NK_UIContentBrowserEvent_Asset_Dragged,
-			NK_UIContentBrowserEvent_Folder_Changed,
-			NK_UIContentBrowserEvent_Asset_Renamed,
-			NK_UIContentBrowserEvent_Asset_Deleted,
+			NK_UIContentBrowserEvent_None = 0, ///< rien ne s'est passé
+			NK_UIContentBrowserEvent_Asset_Selected, ///< une ressource a été choisie
+			NK_UIContentBrowserEvent_Assets_Selected, ///< plusieurs ressources ont été choisies
+			NK_UIContentBrowserEvent_Asset_Double_Clicked, ///< double clic sur une ressource
+			NK_UIContentBrowserEvent_Asset_Dragged, ///< une ressource est glissée
+			NK_UIContentBrowserEvent_Folder_Changed, ///< le dossier courant a changé
+			NK_UIContentBrowserEvent_Asset_Renamed, ///< une ressource a été renommée
+			NK_UIContentBrowserEvent_Asset_Deleted, ///< une ressource a été supprimée
 		};
 
 		/**
@@ -644,13 +644,14 @@ namespace nkentseu {
 		 *        chemins d'une sélection multiple (MAX_PATHS, 64, au plus).
 		 */
 		struct NKUI_API NkUIContentBrowserResult {
+				/// @brief événement de l'image
 				NkUIContentBrowserEvent event = NkUIContentBrowserEvent::NK_UIContentBrowserEvent_None;
-				char path[512] = {};
-				char target[512] = {};
+				char path[512] = {}; ///< chemin concerné
+				char target[512] = {}; ///< chemin de destination
 				/** @brief Nombre maximal de chemins rendus pour une sélection multiple. */
 				static constexpr int32 MAX_PATHS = 64;
-				char paths[MAX_PATHS][512] = {};
-				int32 numPaths = 0;
+				char paths[MAX_PATHS][512] = {}; ///< chemins d'une sélection multiple
+				int32 numPaths = 0; ///< nombre de chemins
 		};
 
 		/**

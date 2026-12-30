@@ -30,7 +30,7 @@
 #include "NKGlad/glad/gl.h"
 #else
 // Fallback : charger glext.h qui déclare les types et macros GL 3.3+
-// mais pas les pointeurs de fonctions — utiliser les fonctions via
+// mais pas les pointeurs de fonctions : utiliser les fonctions via
 // le mécanisme de résolution dynamique du loader existant.
 #include <GL/gl.h>
 #include <GL/glext.h>
@@ -355,7 +355,7 @@ namespace nkentseu {
 			// Fallback : charger manuellement via wglGetProcAddress
 			LoadGL33Procs();
 #else
-			// GLAD est disponible — gladLoadGL() a été appelé par NkOpenGLContext.
+			// GLAD est disponible : gladLoadGL() a été appelé par NkOpenGLContext.
 			// Rien à faire : les fonctions gl* sont des symboles résolus par GLAD.
 			// MAIS il faut appeler gladLoadGL() si ce n'est pas déjà fait.
 			// Utiliser le loader du contexte :
@@ -363,7 +363,7 @@ namespace nkentseu {
 				auto loader = NkNativeContext::GetOpenGLProcAddressLoader(ctx);
 				if (loader) {
 					// gladLoadGL retourne 0 si déjà chargé ou en cas d'erreur légère
-					// dans ce contexte. On ignore le retour — on teste une fonction.
+					// dans ce contexte. On ignore le retour : on teste une fonction.
 					gladLoadGL((GLADloadfunc)loader);
 				}
 			}
@@ -551,7 +551,7 @@ namespace nkentseu {
 			// Avec glBlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA), l'alpha du
 			// framebuffer devient srcA*srcA + dstA*(1-srcA) : il DIMINUE a chaque
 			// couche dessinee. Sur un ecran ou l'on empile des dizaines de traces
-			// par image, il s'effondre — mesure sur HarmonyOS : 255 au demarrage,
+			// par image, il s'effondre : mesure sur HarmonyOS : 255 au demarrage,
 			// 206 apres une minute. La fenetre devient alors semi-transparente,
 			// le compositeur laisse voir le fond au travers, et l'interface
 			// n'apparait plus qu'en silhouettes sombres.
@@ -586,7 +586,7 @@ namespace nkentseu {
 			// legitime (aucune texture, ou texture pas encore televersee) : la
 			// placer ici faisait passer BindTexture pour un no-op au moment
 			// precis ou il fallait agir. L'etat GL reel n'est de toute facon pas
-			// connu en debut d'image — d'autres systemes dessinent aussi.
+			// connu en debut d'image : d'autres systemes dessinent aussi.
 			mLastBoundTexId = 0xFFFFFFFFu;
 			// L'etat MEMORISE doit decrire l'etat REEL qu'on vient de poser
 			// ci-dessus : glEnable(GL_BLEND) + SRC_ALPHA/ONE_MINUS_SRC_ALPHA,
@@ -687,14 +687,14 @@ namespace nkentseu {
 			//
 			// Zero n'est pas un nom de texture : c'est « aucune texture », et
 			// c'est aussi ce que vaut une texture pas encore televersee. Quand le
-			// cache contenait cette valeur — ce qu'il faisait au debut de chaque
-			// image — un dessin demandant 0 sortait d'ici sans rien lier, et le
+			// cache contenait cette valeur : ce qu'il faisait au debut de chaque
+			// image : un dessin demandant 0 sortait d'ici sans rien lier, et le
 			// shader echantillonnait une unite vide. Or GL rend alors exactement
 			// (0,0,0,1) : du NOIR OPAQUE.
 			//
 			// A l'ecran, cela donnait un logo circulaire transforme en carre noir
 			// (ses zones transparentes devenant opaques) et des elements colores
-			// rendus en gris — le noir module par la couleur du sommet reste noir,
+			// rendus en gris : le noir module par la couleur du sommet reste noir,
 			// seul l'alpha du sommet subsistait. Une fois sur trois seulement, le
 			// hasard de l'ordre d'initialisation donnait le bon rendu.
 			if (id == 0u) {
@@ -743,7 +743,7 @@ namespace nkentseu {
 					// Le VIEWPORT est joint a dessein : il est calcule une seule
 					// fois, a l'initialisation du renderer. S'il ne correspond pas
 					// a la surface courante, la geometrie est dessinee dans un coin
-					// de l'ecran, ou hors champ — et le reste garde la couleur
+					// de l'ecran, ou hors champ : et le reste garde la couleur
 					// d'effacement, ce qui donne un ecran sombre ou l'on ne devine
 					// que quelques formes.
 					logger.Infof("[NkGL2D lots] %u groupes, %u sommets | teinte R%u-%u V%u-%u B%u-%u A%u-%u | "
@@ -837,7 +837,7 @@ namespace nkentseu {
 			// Une texture entierement noire a l'ecran a deux causes possibles, et
 			// une seule question les separe : les octets televerses sont-ils deja a
 			// zero, ou le probleme est-il cote GPU ? Un decodeur peut rendre
-			// « succes » avec des dimensions valides et un contenu vide — c'est
+			// « succes » avec des dimensions valides et un contenu vide : c'est
 			// precisement ce que rapporte l'atlas de police (« all zero »).
 			//
 			// On echantillonne plutot que de tout parcourir : une grande texture
@@ -924,7 +924,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// NkShader dispatch — OpenGL (GLSL vert + frag, programme linke).
+		// NkShader dispatch : OpenGL (GLSL vert + frag, programme linke).
 		// =====================================================================
 
 		static GLuint CompileGLStage(GLenum kind, const char *src) {
@@ -1062,12 +1062,12 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// NkRenderTexture dispatch — OpenGL FBO + color attachment GL_RGBA8.
+		// NkRenderTexture dispatch : OpenGL FBO + color attachment GL_RGBA8.
 		//
 		// On stocke {fboName, colorTexName} dans une petite registry pour ne
 		// retourner qu'un uint32 single-handle a l'utilisateur (l'autre id est
 		// recupere quand on dispatch). Pour eviter une map STL, on alloue de
-		// facon monotonique et on garde une table fixe (32 slots) — suffisant
+		// facon monotonique et on garde une table fixe (32 slots) : suffisant
 		// pour les usages NKCanvas (1-2 render targets typiquement).
 		// =====================================================================
 

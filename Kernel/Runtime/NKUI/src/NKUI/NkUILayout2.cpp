@@ -196,7 +196,7 @@ namespace nkentseu {
 												  usize /*len*/) noexcept {
 			if (!json)
 				return false;
-			// Parser JSON minimal — cherche les clés connues
+			// Parser JSON minimal : cherche les clés connues
 			auto findStr = [](const char *js, const char *key, char *out, int32 maxOut) -> const char * {
 				char kk[64];
 				nkentseu::NkSnprintf(kk, sizeof(kk), "\"%s\"", key);
@@ -290,7 +290,7 @@ namespace nkentseu {
 				if (*p == ']')
 					break;
 			}
-			// Le dock est plus complexe à parser — on recrée simplement la structure depuis les fenêtres
+			// Le dock est plus complexe à parser : on recrée simplement la structure depuis les fenêtres
 			// (parsing complet du dock JSON serait une phase bonus)
 			(void)dm; // dock left as-is
 			return true;
@@ -565,7 +565,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  NkUIFontNKFont — intégration NKFont
+		//  NkUIFontNKFont : intégration NKFont
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		bool NkUIFontNKFont::Load(const uint8 *, usize, float32, NkUIFontAtlas &, NkUIFont &) noexcept {

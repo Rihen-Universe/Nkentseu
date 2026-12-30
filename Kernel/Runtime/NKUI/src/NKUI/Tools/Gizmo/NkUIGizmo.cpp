@@ -3,7 +3,7 @@
 //            Tous droits réservés.
 /*
  * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
- * NkUIGizmo.cpp — v3 final
+ * NkUIGizmo.cpp : v3 final
  *
  * Corrections :
  *  1. axisLength vient de cfg (NkUIGizmoConfig), PAS de desc (NkUIGizmo3DDesc)
@@ -126,7 +126,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  DrawGrid3D — grille infinie avec fade-out + plan de sol solide
+		//  DrawGrid3D : grille infinie avec fade-out + plan de sol solide
 		// =====================================================================
 
 		void NkUIGizmo::DrawGrid3D(const NkUIGridConfig &cfg, NkUIDrawList &dl, const NkUIGizmo3DDesc &desc,
@@ -140,7 +140,7 @@ namespace nkentseu {
 
 			// Taille de la grille projetée en pixels
 			// On utilise un multiple de axisLength pour que la grille soit
-			// proportionnelle au zoom — effet "infini" par le nombre de lignes
+			// proportionnelle au zoom : effet "infini" par le nombre de lignes
 			const float32 axLen = gizmoCfg.axisLength;
 			const float32 step = cfg.cellSizePx > 1.f ? cfg.cellSizePx : 1.f;
 			const int32 nLines = cfg.lineCount > 2 ? cfg.lineCount : 2;
@@ -260,7 +260,7 @@ namespace nkentseu {
 				}
 			}
 
-			// ── Axes principaux (très longs — "infinis" visuellement) ────────
+			// ── Axes principaux (très longs : "infinis" visuellement) ────────
 			const float32 axExtent = half * 1.8f; // Depasse la grille
 
 			if (cfg.showAxisX)
@@ -395,7 +395,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  Manipulate3D — axes gelés, longueur fixe depuis cfg.axisLength
+		//  Manipulate3D : axes gelés, longueur fixe depuis cfg.axisLength
 		// =====================================================================
 
 		NkUIGizmoResult NkUIGizmo::Manipulate3D(NkUIContext &ctx, NkUIDrawList &dl, const NkUIGizmo3DDesc &desc,
@@ -414,8 +414,8 @@ namespace nkentseu {
 				DrawGrid3D(g, dl, desc, cfg);
 			}
 
-			// ── Longueur d'axe — depuis cfg, FIXE en pixels ───────────────
-			// (desc n'a PAS de axisLength — correction de la v2)
+			// ── Longueur d'axe : depuis cfg, FIXE en pixels ───────────────
+			// (desc n'a PAS de axisLength : correction de la v2)
 			const float32 axLen = cfg.axisLength > 8.f ? cfg.axisLength : 8.f;
 
 			// ── Directions courantes (normalisées depuis la caméra) ────────
@@ -519,7 +519,7 @@ namespace nkentseu {
 			state.hovered = (hovAxis != NK_UIGizmoAxisMask_None) || state.active;
 			out.hovered = state.hovered;
 
-			// ── Début du drag — GEL des axes ──────────────────────────────
+			// ── Début du drag : GEL des axes ──────────────────────────────
 			if (!state.active && hovAxis != NK_UIGizmoAxisMask_None && ctx.ConsumeMouseClick(0)) {
 				state.active = true;
 				state.activeAxis = hovAxis;
@@ -759,7 +759,7 @@ namespace nkentseu {
 				if (cfg.mode != NkUIGizmoMode::NK_UIGizmoMode_Translate)
 					return;
 				const uint8 ax2 = state.activeAxis;
-				// Seulement pour les axes simples — comparaisons explicites
+				// Seulement pour les axes simples : comparaisons explicites
 				if (ax2 != NKGIZMO_AX_X && ax2 != NKGIZMO_AX_Y && ax2 != NKGIZMO_AX_Z)
 					return;
 				const NkVec2 axDir = (ax2 == NKGIZMO_AX_X)	 ? state.frozenAxisX
@@ -785,7 +785,7 @@ namespace nkentseu {
 			if (cfg.mode == NkUIGizmoMode::NK_UIGizmoMode_Rotate) {
 				// Cercle de référence externe (style Blender)
 				dl.AddCircle(O, axLen * 0.90f, {120, 120, 120, 45}, 1.f, 40);
-				// Arcs — dessinés en ordre de profondeur approximatif (Z, Y, X)
+				// Arcs : dessinés en ordre de profondeur approximatif (Z, Y, X)
 				rotArc(dz, cZ, NKGIZMO_AX_Z);
 				rotArc(dy, cY, NKGIZMO_AX_Y);
 				rotArc(dx, cX, NKGIZMO_AX_X);

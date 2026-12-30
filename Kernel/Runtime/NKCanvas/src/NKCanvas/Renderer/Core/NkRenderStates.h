@@ -43,7 +43,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		class NkTexture; // NKCanvas/Renderer/Resources/NkTexture.h
-		class NkShader;	 // pas encore implemente dans NKCanvas — placeholder
+		class NkShader;	 // pas encore implemente dans NKCanvas : placeholder
 
 		/**
 		 * @struct NkRenderStates
@@ -59,30 +59,30 @@ namespace nkentseu {
 				const NkShader *shader = nullptr;
 
 				/**
-				 * Constructeur par defaut : tout aux valeurs neutres.
+				 * @brief Constructeur par defaut : tout aux valeurs neutres.
 				 */
 				NkRenderStates() noexcept = default;
 
 				/**
-				 * Construction depuis une transform seule (sucre courant).
+				 * @brief Construction depuis une transform seule (sucre courant).
 				 */
 				explicit NkRenderStates(const NkTransform &t) noexcept : transform(t) {
 				}
 
 				/**
-				 * Construction depuis une texture seule (cas drawables textures).
+				 * @brief Construction depuis une texture seule (cas drawables textures).
 				 */
 				explicit NkRenderStates(const NkTexture *tex) noexcept : texture(tex) {
 				}
 
 				/**
-				 * Construction depuis un blend mode seul.
+				 * @brief Construction depuis un blend mode seul.
 				 */
 				explicit NkRenderStates(NkBlendMode bm) noexcept : blendMode(bm) {
 				}
 
 				/**
-				 * Construction depuis un shader seul.
+				 * @brief Construction depuis un shader seul.
 				 */
 				explicit NkRenderStates(const NkShader *sh) noexcept : shader(sh) {
 				}

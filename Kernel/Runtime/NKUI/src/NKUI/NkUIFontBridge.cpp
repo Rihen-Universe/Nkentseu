@@ -144,7 +144,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// BuildAtlas — NKFont backend
+		// BuildAtlas : NKFont backend
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		bool NkUIFontBridge::BuildAtlas(const nkft_uint32 *ranges, nkft_float32 sizePx) {
@@ -224,7 +224,7 @@ namespace nkentseu {
 										-(nkft_float32)by0);
 						++numLoaded;
 					} else {
-						// Glyphe invisible (espace, etc.) — ajouter quand même les métriques
+						// Glyphe invisible (espace, etc.) : ajouter quand même les métriques
 						if (atlas->numGlyphs < NkUIFontAtlas::MAX_GLYPHS) {
 							NkUIGlyph &g = atlas->glyphs[atlas->numGlyphs++];
 							g.codepoint = cp;
@@ -282,7 +282,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		// BuildAtlas — backend custom
+		// BuildAtlas : backend custom
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		bool NkUIFontBridge::BuildAtlasCustom(const nkft_uint32 *ranges, nkft_float32 sizePx) {

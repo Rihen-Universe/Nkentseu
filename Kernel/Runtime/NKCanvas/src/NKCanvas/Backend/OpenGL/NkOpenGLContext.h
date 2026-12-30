@@ -32,7 +32,7 @@ namespace nkentseu {
 			NkOpenGLContext() = default;
 			~NkOpenGLContext() override;
 
-			// Interface NkIGraphicsContext
+			/// @brief Interface NkIGraphicsContext
 			bool Initialize(const NkWindow &w, const NkContextDesc &d) override;
 			void Shutdown() override;
 			bool IsValid() const override;
@@ -49,14 +49,14 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
-			// Multi-contexte : rendre courant pour le thread appelant
+			/// @brief Multi-contexte : rendre courant pour le thread appelant
 			bool MakeCurrent() override;
 			void ReleaseCurrent() override;
 
 			/**
-			 * Recree la surface graphique a partir du native window courant de
+			 * @brief Recree la surface graphique a partir du native window courant de
 			 * la fenetre. Utilise quand la surface OS a ete detruite/recreee
-			 * sans que le contexte GL soit perdu — typiquement sur Android
+			 * sans que le contexte GL soit perdu : typiquement sur Android
 			 * (APP_CMD_TERM_WINDOW puis APP_CMD_INIT_WINDOW au retour de
 			 * foreground). Sur PC c'est un no-op (la surface n'est pas perdue).
 			 * Le contexte/display/config EGL sont conserves, seul l'eglSurface
@@ -66,7 +66,7 @@ namespace nkentseu {
 			bool RecreateSurface(const NkWindow &window) override;
 
 			// Crée un contexte fils partageant les textures/buffers (asset loader thread)
-			// Caller prend ownership — nullptr si partage non supporté
+			// Caller prend ownership : nullptr si partage non supporté
 			/**
 			 * @fn CreateSharedContext
 			 * @brief Crée un second contexte qui partage les textures et les tampons de celui-ci (pour un fil de
@@ -163,7 +163,7 @@ namespace nkentseu {
 			//
 			// On saute donc cette presentation : pas de commit = pas de
 			// violation. La frame suivante, rendue a la bonne taille, est
-			// presentee normalement — un saut invisible a l'oeil.
+			// presentee normalement : un saut invisible a l'oeil.
 			bool mSkipNextPresent = false;
 			NkOpenGLContext *mSharedParent = nullptr; // nullptr = contexte primaire
 	};

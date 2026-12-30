@@ -24,7 +24,7 @@ namespace nkentseu {
 	namespace nkui {
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  SaveLayout / LoadLayout — persistance de la configuration UI
+		//  SaveLayout / LoadLayout : persistance de la configuration UI
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUILayoutSerializer
@@ -86,7 +86,7 @@ namespace nkentseu {
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  ColorPicker complet — HSV + sliders RGB/A + hex input
+		//  ColorPicker complet : HSV + sliders RGB/A + hex input
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUIColorPickerFull
@@ -98,7 +98,6 @@ namespace nkentseu {
 				/**
 				 * @fn Draw
 				 * @brief Sélecteur de couleur complet, placé dans la mise en page courante.
-				 * @return true si la couleur a changé.
 				 *
 				 * Composants :
 				 *   - Carré SV (saturation/valeur) avec gradient
@@ -107,6 +106,8 @@ namespace nkentseu {
 				 *   - Sliders RGBA (0-255)
 				 *   - Input hexadécimal (#RRGGBBAA)
 				 *   - Prévisualisation ancienne/nouvelle couleur
+				 *
+				 * @return true si la couleur a changé.
 				 * @param ctx Le contexte de l'image.
 				 * @param dl La liste de dessin.
 				 * @param font La police.
@@ -215,7 +216,7 @@ namespace nkentseu {
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  NkUIOpenGLRenderer — backend GPU OpenGL (temps réel)
+		//  NkUIOpenGLRenderer : backend GPU OpenGL (temps réel)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUIOpenGLRenderer
@@ -247,11 +248,11 @@ namespace nkentseu {
 				static const char *kFragSrc;
 
 				// ── État OpenGL ───────────────────────────────────────────────────────────
-				uint32 VAO = 0, VBO = 0, EBO = 0;
-				uint32 Shader = 0;
-				uint32 FontTex = 0;
-				int32 W = 0, H = 0;
-				bool Initialized = false;
+				uint32 VAO = 0, VBO = 0, EBO = 0; ///< tableau de sommets et tampons de sommets et d'indices OpenGL
+				uint32 Shader = 0; ///< programme de nuanceurs
+				uint32 FontTex = 0; ///< texture de la police
+				int32 W = 0, H = 0; ///< taille de la zone de rendu, en pixels
+				bool Initialized = false; ///< les ressources OpenGL sont créées
 
 				/**
 				 * @fn Init

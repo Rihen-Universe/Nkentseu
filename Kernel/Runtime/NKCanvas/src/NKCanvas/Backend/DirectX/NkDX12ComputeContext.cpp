@@ -42,7 +42,7 @@
 		}                                                                                                              \
 	} while (0)
 
-// Nombre max de UAV bindables (root signature simplifiÃ©e)
+// Nombre max de UAV bindables (root signature simplifiée)
 static constexpr UINT kMaxUAV = 8;
 
 namespace nkentseu {
@@ -75,7 +75,7 @@ namespace nkentseu {
 		mDevice = d->device;
 		mComputeQueue = d->computeCommandQueue ? d->computeCommandQueue : d->commandQueue;
 
-		// Command objects dÃ©diÃ©s compute
+		// Command objects dédiés compute
 		mDevice->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_COMPUTE, IID_PPV_ARGS(&mAllocator));
 		mDevice->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_COMPUTE, mAllocator.Get(), nullptr,
 								   IID_PPV_ARGS(&mCmdList));
@@ -86,7 +86,7 @@ namespace nkentseu {
 		mFenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 		mFenceValue = 0;
 
-		// Root signature simplifiÃ©e : kMaxUAV UAV (unbounded table)
+		// Root signature simplifiée : kMaxUAV UAV (unbounded table)
 		D3D12_DESCRIPTOR_RANGE range{};
 		range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
 		range.NumDescriptors = kMaxUAV;
@@ -138,7 +138,7 @@ namespace nkentseu {
 	}
 
 	// â”€â”€ Buffers
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	struct NkDX12BufSet {
 			ComPtr<ID3D12Resource> gpu;		 // UPLOAD ou DEFAULT
 			ComPtr<ID3D12Resource> readback; // Readback heap pour CPU read
@@ -232,7 +232,7 @@ namespace nkentseu {
 		if (!bs->readback)
 			return false;
 
-		// Copy GPU â†’ readback via command list
+		// Copy GPU → readback via command list
 		mAllocator->Reset();
 		mCmdList->Reset(mAllocator.Get(), nullptr);
 		mCmdList->CopyResource(bs->readback.Get(), bs->gpu.Get());
@@ -251,7 +251,7 @@ namespace nkentseu {
 		return true;
 	}
 
-	// â”€â”€ Shaders HLSL â†’ DXIL
+	// â”€â”€ Shaders HLSL → DXIL
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	struct NkDX12ShaderBlob {
 			ComPtr<ID3DBlob> blob;
@@ -320,13 +320,13 @@ namespace nkentseu {
 	void NkDX12ComputeContext::BindPipeline(const NkComputePipeline &p) {
 		if (!p.valid)
 			return;
-		// StockÃ© pour Dispatch
+		// Stocké pour Dispatch
 		(void)p;
 	}
 
 	void NkDX12ComputeContext::BindBuffer(uint32 /*slot*/, NkComputeBuffer & /*buf*/) {
-		// En DX12, les UAV sont bindÃ©s via descriptor heap
-		// ImplÃ©mentation complÃ¨te nÃ©cessite un SRV/UAV heap compute
+		// En DX12, les UAV sont bindés via descriptor heap
+		// Implémentation complète nécessite un SRV/UAV heap compute
 	}
 
 	void NkDX12ComputeContext::Dispatch(uint32 gx, uint32 gy, uint32 gz) {

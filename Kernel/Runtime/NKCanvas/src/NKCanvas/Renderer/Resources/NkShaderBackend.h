@@ -78,7 +78,7 @@ namespace nkentseu {
 				void (*SetVec4)(uint32 id, const char *name, float x, float y, float z, float w) = nullptr;
 				void (*SetMat4)(uint32 id, const char *name, const float *mat16) = nullptr;
 				/**
-				 * `texGPUId` est l'identifiant retourne par NkTextureBackend::Create.
+				 * @brief `texGPUId` est l'identifiant retourne par NkTextureBackend::Create.
 				 */
 				void (*SetTexture)(uint32 id, const char *name, uint32 texGPUId, uint32 slot) = nullptr;
 		};

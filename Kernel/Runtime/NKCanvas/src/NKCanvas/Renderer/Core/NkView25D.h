@@ -85,21 +85,24 @@ namespace nkentseu {
 				 */
 				using NkVec2f = nkentseu::math::NkVec2f;
 
-				// Inclinaison de la caméra : tan(phi). 0.65 correspond à phi = 33 degrés environ. Sans unité (rapport
-				// de longueurs). Plus la valeur est grande, plus le sol s'étale en hauteur à l'écran ; 1.0 donnerait
-				// phi = 45 degrés.
+				/// @brief Inclinaison de la caméra : tan(phi). 0.65 correspond à phi = 33 degrés environ. Sans unité
+				///        (rapport
+				/// de longueurs). Plus la valeur est grande, plus le sol s'étale en hauteur à l'écran ; 1.0 donnerait
+				/// phi = 45 degrés.
 				float tilt = 0.65f;
 
-				// Direction de la lumière, en unités de plan décalées par unité de hauteur : un point à la hauteur z
-				// projette son ombre à (x + 0.55 * z, y + 0.30 * z) sur le sol. C'est la lumière qui vient du haut
-				// gauche de l'écran.
+				/// @brief Direction de la lumière, en unités de plan décalées par unité de hauteur : un point à la
+				///        hauteur z
+				/// projette son ombre à (x + 0.55 * z, y + 0.30 * z) sur le sol. C'est la lumière qui vient du haut
+				/// gauche de l'écran.
 				NkVec2f lightDir{0.55f, 0.30f};
 
-				// Taille de la fenêtre en pixels (largeur, hauteur). Valeur de départ : une fenêtre portrait 540 x
-				// 1000.
+				/// @brief Taille de la fenêtre en pixels (largeur, hauteur). Valeur de départ : une fenêtre portrait
+				///        540 x
+				/// 1000.
 				NkVec2f window{540.f, 1000.f};
 
-				// Constructeur : part d'une vue neutre de 540 x 1000 pixels (échelle 1, aucun décalage).
+				/// @brief Constructeur : part d'une vue neutre de 540 x 1000 pixels (échelle 1, aucun décalage).
 				NkView25D() {
 					Neutral(540.f, 1000.f);
 				}

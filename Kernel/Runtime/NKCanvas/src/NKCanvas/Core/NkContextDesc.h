@@ -53,7 +53,7 @@ namespace nkentseu {
 	 */
 	struct NkGpuSelectionDesc {
 			NkGpuPreference preference = NkGpuPreference::NK_GpuPreference_Default;
-			int32 adapterIndex = -1; // -1  =  auto
+			int32 adapterIndex = -1; ///< -1  =  auto
 			NkGpuVendor vendorPreference = NkGpuVendor::NK_GpuVendor_Any;
 			bool allowSoftwareAdapter = true;
 			bool enableOpenGLPlatformHints = true;
@@ -71,7 +71,7 @@ namespace nkentseu {
 			const char *appName = "NkApp";
 			const char *engineName = "NkEngine";
 			uint32 appVersion = 1;
-			uint32 apiVersion = 0; // 0 = auto VK_API_VERSION_1_3
+			uint32 apiVersion = 0; ///< 0 = auto VK_API_VERSION_1_3
 			bool validationLayers = false;
 			bool debugMessenger = false;
 			bool vsync = true;
@@ -96,11 +96,11 @@ namespace nkentseu {
 			bool debugDevice = false;
 			bool vsync = true;
 			bool allowTearing = false;
-			uint32 msaaSamples = 4; // MSAA 4x par défaut (AA des formes vectorielles UI) — resolve en flip-model
+			uint32 msaaSamples = 4; ///< MSAA 4x par défaut (AA des formes vectorielles UI) : resolve en flip-model
 			uint32 msaaQuality = 0;
 			uint32 swapchainBuffers = 2;
 			uint32 preferredAdapter = UINT32_MAX;
-			uint32 minFeatureLevel = 0; // 0 = D3D_FEATURE_LEVEL_11_0
+			uint32 minFeatureLevel = 0; ///< 0 = D3D_FEATURE_LEVEL_11_0
 	};
 
 	/**
@@ -134,10 +134,10 @@ namespace nkentseu {
 			bool validation = false;
 			bool vsync = true;
 			uint32 sampleCount = 1;
-			// UNORM par defaut (2026-09-30), comme la chaine de DX11 et le tampon
-			// par defaut d'OpenGL : les couleurs 2D de NKCanvas sont ecrites pour
-			// une surface non sRGB. En sRGB, tout sortait delave sur Metal seul
-			// (meme constat que NKGui sur NKRHI, commit 136e944eb).
+			/// @brief UNORM par defaut (2026-09-30), comme la chaine de DX11 et le tampon
+			/// par defaut d'OpenGL : les couleurs 2D de NKCanvas sont ecrites pour
+			/// une surface non sRGB. En sRGB, tout sortait delave sur Metal seul
+			/// (meme constat que NKGui sur NKRHI, commit 136e944eb).
 			bool srgb = false;
 	};
 
@@ -148,9 +148,9 @@ namespace nkentseu {
 	 */
 	struct NkSoftwareDesc {
 			bool threading = true;
-			uint32 threadCount = 0; // 0 = hardware_concurrency
+			uint32 threadCount = 0; ///< 0 = hardware_concurrency
 			bool useSSE = true;
-			uint32 pixelFormat = 0; // 0 = RGBA8
+			uint32 pixelFormat = 0; ///< 0 = RGBA8
 	};
 
 	/**

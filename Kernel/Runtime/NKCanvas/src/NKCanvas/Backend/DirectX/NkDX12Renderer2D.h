@@ -108,8 +108,8 @@ namespace nkentseu {
 				D3D12_INDEX_BUFFER_VIEW mIBView{};
 				UINT64 mVBSize = 0; // capacité ring VB en octets
 				UINT64 mIBSize = 0; // capacité ring IB en octets
-				UINT64 mVBHead = 0; // tête d'écriture VB (octets) — reset/frame
-				UINT64 mIBHead = 0; // tête d'écriture IB (octets) — reset/frame
+				UINT64 mVBHead = 0; // tête d'écriture VB (octets) : reset/frame
+				UINT64 mIBHead = 0; // tête d'écriture IB (octets) : reset/frame
 
 				// SRV descriptor heap (one entry per texture + 1 for white)
 				ComPtr<ID3D12DescriptorHeap> mSRVHeap;

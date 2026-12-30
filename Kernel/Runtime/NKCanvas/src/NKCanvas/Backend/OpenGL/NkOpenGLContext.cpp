@@ -43,7 +43,7 @@
 #endif
 
 // â”€â”€ Includes GLAD2 optionnels
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #ifndef NK_NO_GLAD2
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include <glad/wgl.h>
@@ -135,7 +135,7 @@ namespace {
 	//
 	// Le code de retour est journalise a dessein. eglQuerySurface continuera
 	// d'annoncer les dimensions transposees meme quand cet appel REUSSIT (code
-	// 0) — sans cette trace on croirait l'appel sans effet, et on serait tente
+	// 0) : sans cette trace on croirait l'appel sans effet, et on serait tente
 	// de suivre eglQuerySurface, ce qui fait rendre a l'envers.
 	inline void NkHarmonyAlignBuffer(void *nativeWindow, unsigned int width, unsigned int height) {
 		if (!nativeWindow || width == 0u || height == 0u) {
@@ -149,7 +149,7 @@ namespace {
 #endif
 } // namespace
 
-// Constantes WGL ARB (utilisÃ©es si GLAD2 absent, magic numbers nommÃ©s)
+// Constantes WGL ARB (utilisées si GLAD2 absent, magic numbers nommés)
 #ifndef WGL_DRAW_TO_WINDOW_ARB
 #define WGL_DRAW_TO_WINDOW_ARB 0x2001
 #define WGL_SUPPORT_OPENGL_ARB 0x2010
@@ -213,7 +213,7 @@ namespace nkentseu {
 #endif
 
 // â”€â”€ Debug callback GL
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 #ifndef NK_NO_GLAD2
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
 	static void GLAPIENTRY GLDebugCallback(GLenum src, GLenum type, GLuint id, GLenum severity, GLsizei /*len*/,
@@ -338,7 +338,7 @@ namespace nkentseu {
 		//
 		// Sur HarmonyOS, EGL exprime la taille de la surface dans l'orientation
 		// PHYSIQUE de la dalle : pour une fenêtre portrait de 1260x2503, il
-		// rapporte 2503x1260 — et ce, MÊME après un SET_BUFFER_GEOMETRY accepté
+		// rapporte 2503x1260 : et ce, MÊME après un SET_BUFFER_GEOMETRY accepté
 		// (code de retour 0) pour 1260x2503. Se fier à cette valeur fait rendre
 		// en paysage une application portrait : l'image sort tournée d'un quart
 		// de tour, ce qui a été constaté sur Mou comme sur Pong.
@@ -401,12 +401,12 @@ namespace nkentseu {
 // emmenaient HarmonyOS dans la branche GLX ; glXGetProcAddressARB n'y résout
 // évidemment rien, et glad gardait ses pointeurs à zéro. Le contexte
 // s'initialisait « avec succès », puis la première fonction GL appelée sautait
-// à l'adresse 0 — SIGSEGV dans glCreateShader, sans aucun message.
+// à l'adresse 0 : SIGSEGV dans glCreateShader, sans aucun message.
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_WINDOWING_WAYLAND)
 		// Loaders glad (dlopen libEGL/libGLESv2) : indispensables car eglGetProcAddress NE
 		// resout PAS les fonctions GLES2 CORE (glGetString, glClear...) sur Mesa -> NULL.
 		gladLoaderLoadEGL(mData.eglDisplay);
-		// Deux chemins, dans cet ordre — même stratégie que NKRHI, pour la même
+		// Deux chemins, dans cet ordre : même stratégie que NKRHI, pour la même
 		// raison. Le loader par dlopen est préféré : sur certains pilotes
 		// (émulateurs notamment) eglGetProcAddress rend des pointeurs vers une
 		// implémentation GLES distincte de celle liée à la swapchain, et le
@@ -520,7 +520,7 @@ namespace nkentseu {
 		// Cela avait ete tente : sans eglSwapBuffers, Mesa ne fait pas TOURNER
 		// ses tampons et ne reacquiert donc jamais. La frame suivante reutilise
 		// le meme tampon perime, et l'erreur de protocole survient une frame
-		// plus tard — le correctif deplacait le probleme au lieu de le
+		// plus tard : le correctif deplacait le probleme au lieu de le
 		// resoudre. Le champ mSkipNextPresent est conserve mais neutralise ici,
 		// le temps de trouver la vraie sequence.
 		(void)mSkipNextPresent;
@@ -636,7 +636,7 @@ namespace nkentseu {
 		if (!mIsValid)
 			return false;
 		if (w == 0 || h == 0)
-			return true; // FenÃªtre minimisÃ©e â€” skip
+			return true; // Fenêtre minimisée — skip
 		const bool sizeChanged = (mData.width != w || mData.height != h);
 		mData.width = w;
 		mData.height = h;
@@ -662,7 +662,7 @@ namespace nkentseu {
 		if (sizeChanged)
 			NkNsglUpdate(mData.context);
 #endif
-		// GL suit la surface automatiquement (le viewport est gÃ©rÃ© par l'utilisateur)
+		// GL suit la surface automatiquement (le viewport est géré par l'utilisateur)
 		return true;
 	}
 
@@ -750,14 +750,14 @@ namespace nkentseu {
 		}
 		// Rien n'a changé -> NE RIEN FAIRE. Sans cette garde, la fonction
 		// détruisait et recréait la surface EGL à CHAQUE appel. Appelée une fois
-		// par frame — ce qu'exige le cycle de vie mobile, où la fenêtre native
-		// peut être remplacée à tout moment — elle jetait la surface juste
+		// par frame : ce qu'exige le cycle de vie mobile, où la fenêtre native
+		// peut être remplacée à tout moment : elle jetait la surface juste
 		// remplie avant même que le compositeur ne l'affiche.
 		//
 		// La TAILLE fait partie de la comparaison, et c'est le point essentiel :
 		// sur HarmonyOS la surface est d'abord créée pendant que le XComponent
 		// n'a pas encore sa géométrie définitive (mesuré : 2503x1260 pour un
-		// écran de 1260x2720). Le pointeur de fenêtre, lui, ne change jamais —
+		// écran de 1260x2720). Le pointeur de fenêtre, lui, ne change jamais
 		// une garde qui ne regarderait que lui figerait l'application sur cette
 		// surface bâtarde, que le compositeur n'affiche pas : écran noir, sans
 		// une seule erreur GL ni le moindre échec de eglSwapBuffers.
@@ -869,7 +869,7 @@ namespace nkentseu {
 	}
 
 // =============================================================================
-//  WGL â€” Windows
+//  WGL — Windows
 // =============================================================================
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
@@ -903,7 +903,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Ã‰tape 1 â€” Bootstrap avec NkWGLFallbackPixelFormat (configurable utilisateur)
+		// Étape 1 — Bootstrap avec NkWGLFallbackPixelFormat (configurable utilisateur)
 		//
 		// (03/12/2026) L'AMORCE SE FAIT SUR UNE FENETRE JETABLE, plus sur la vraie. Windows ne pose le
 		// format de pixel d'une fenetre qu'UNE fois : l'amorce le posait sur la vraie fenetre, et le SetPixelFormat
@@ -944,7 +944,7 @@ namespace nkentseu {
 		}
 		wglMakeCurrent(bootstrapDc, tmpCtx);
 
-		// Ã‰tape 2 â€” Charger les extensions WGL ARB
+		// Étape 2 — Charger les extensions WGL ARB
 #ifndef NK_NO_GLAD2
 		if (!gladLoadWGL(bootstrapDc, (GLADloadfunc)wglGetProcAddress)) {
 			NK_GL_ERR("gladLoadWGL failed\n");
@@ -971,7 +971,7 @@ namespace nkentseu {
 		wglDeleteContext(tmpCtx);
 		releaseBootstrap();
 
-		// Ã‰tape 3 â€” Pixel format ARB final (attributs issus de NkOpenGLDesc)
+		// Étape 3 — Pixel format ARB final (attributs issus de NkOpenGLDesc)
 		const int pfAttribs[] = {WGL_DRAW_TO_WINDOW_ARB,
 								 1,
 								 WGL_SUPPORT_OPENGL_ARB,
@@ -1050,7 +1050,7 @@ namespace nkentseu {
 		}
 #endif
 
-		// SetPixelFormat final (PFD en output â€” obligatoire mÃªme avec ARB)
+		// SetPixelFormat final (PFD en output — obligatoire même avec ARB)
 		PIXELFORMATDESCRIPTOR finalPfd = {};
 		DescribePixelFormat(mData.hdc, pixFmt, sizeof(finalPfd), &finalPfd);
 		if (!SetPixelFormat(mData.hdc, pixFmt, &finalPfd)) {
@@ -1058,7 +1058,7 @@ namespace nkentseu {
 			NK_GL_ERR("SetPixelFormat final refuse (format deja pose sur cette fenetre ?)\n");
 		}
 
-		// Ã‰tape 4 â€” Contexte final avec attributs version/profil
+		// Étape 4 — Contexte final avec attributs version/profil
 		int ctxFlags = 0;
 		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Debug))
 			ctxFlags |= WGL_CONTEXT_DEBUG_BIT_ARB;
@@ -1093,7 +1093,7 @@ namespace nkentseu {
 		}
 		wglMakeCurrent(mData.hdc, mData.hglrc);
 
-		// Ã‰tape 5 â€” VSync
+		// Étape 5 — VSync
 #ifndef NK_NO_GLAD2
 		if (GLAD_WGL_EXT_swap_control) {
 			int interval = (int)gl.swapInterval;
@@ -1140,7 +1140,7 @@ namespace nkentseu {
 #endif // WINDOWS
 
 // =============================================================================
-//  GLX â€” Linux XLib / XCB
+//  GLX — Linux XLib / XCB
 // =============================================================================
 #if defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
 
@@ -1186,7 +1186,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		// FBConfig â€” rÃ©utiliser celui injectÃ© par PrepareWindowConfig ou en choisir un
+		// FBConfig — réutiliser celui injecté par PrepareWindowConfig ou en choisir un
 		GLXFBConfig fbConfig = nullptr;
 		uintptr fbPtr = surf.appliedHints.Get(NkSurfaceHintKey::NK_SurfaceHintKey_GLX_Fb_Config_Ptr, 0);
 		if (fbPtr) {
@@ -1440,7 +1440,7 @@ namespace nkentseu {
 #endif // XLIB/XCB
 
 // =============================================================================
-//  EGL â€” Wayland / Android
+//  EGL — Wayland / Android
 // =============================================================================
 #if defined(NKENTSEU_WINDOWING_WAYLAND) || defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
 
@@ -1506,8 +1506,8 @@ namespace nkentseu {
 		//
 		// Cela a été tenté pour rendre la fenêtre opaque, en supposant que le
 		// compositeur assombrissait le rendu via le canal alpha. Le résultat est
-		// bien pire : l'application continue de dessiner correctement — la sonde
-		// d'image lit des couleurs justes dans le framebuffer — mais son image
+		// bien pire : l'application continue de dessiner correctement, la sonde
+		// d'image lit des couleurs justes dans le framebuffer : mais son image
 		// n'atteint plus l'écran du tout. Le compositeur attend une couche au
 		// format RGBA ; une surface sans alpha n'est jamais composée, et l'écran
 		// reste noir alors qu'aucune erreur n'est signalée, ni au rendu ni au
@@ -1728,7 +1728,7 @@ namespace nkentseu {
 		// ── Sonde d'image (NK_GL_PROBE=1) ────────────────────────────────────
 		// Sur appareil, la capture d'écran du système NE VOIT PAS la couche GPU :
 		// elle rend l'interface du système à la place de l'application. Impossible
-		// donc de juger le rendu par une capture — c'est ce qui a fait tourner en
+		// donc de juger le rendu par une capture : c'est ce qui a fait tourner en
 		// rond tout un diagnostic HarmonyOS.
 		//
 		// On demande donc à l'application ce qu'elle a RÉELLEMENT dessiné, juste
@@ -1745,7 +1745,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_DEBUG) && (defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_PLATFORM_ANDROID))
 				// Sur appareil, une application ne reçoit pas l'environnement du
 				// shell : la variable ne servirait à rien. En Debug, la sonde est
-				// donc active d'office — c'est précisément là qu'on en a besoin,
+				// donc active d'office : c'est précisément là qu'on en a besoin,
 				// et c'est le seul endroit où l'on ne peut PAS voir l'écran
 				// autrement. Les builds Release n'en portent aucune trace.
 				return true;
@@ -1767,7 +1767,7 @@ namespace nkentseu {
 					// tous tomber entre les elements d'interface. Compter les
 					// teintes distinctes et retenir la plus claire tranche enfin
 					// entre « rien n'est dessine » et « c'est dessine, mais
-					// sombre » — la question sur laquelle on tournait en rond.
+					// sombre » : la question sur laquelle on tournait en rond.
 					{
 						unsigned distinctes = 0, brighter = 0;
 						unsigned views[64] = {};
@@ -1828,7 +1828,7 @@ namespace nkentseu {
 #endif // EGL
 
 // =============================================================================
-//  macOS NSGL â€” NkOpenGLContext_macOS.mm
+//  macOS NSGL — NkOpenGLContext_macOS.mm
 // =============================================================================
 // InitNSGL / ShutdownNSGL / SwapNSGL sont definis dans NkOpenGLContextMacOS.mm,
 // compile sous macOS par NKCanvas.jenga. (2026-09-24 : ce fichier en portait un
@@ -1837,7 +1837,7 @@ namespace nkentseu {
 // etape « Machine vierge » de build-remote, journal de NKCode.)
 
 // =============================================================================
-//  iOS EAGL â€” NkOpenGLContext_iOS.mm
+//  iOS EAGL — NkOpenGLContext_iOS.mm
 // =============================================================================
 #if defined(NKENTSEU_PLATFORM_IOS)
 	bool NkOpenGLContext::InitEAGL(const NkSurfaceDesc &, const NkOpenGLDesc &) {
@@ -1853,7 +1853,7 @@ namespace nkentseu {
 #endif
 
 // =============================================================================
-//  WebGL â€” Emscripten
+//  WebGL — Emscripten
 // =============================================================================
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 	bool NkOpenGLContext::InitWebGL(const NkSurfaceDesc &surf, const NkOpenGLDesc &gl) {
@@ -1887,7 +1887,7 @@ namespace nkentseu {
 		}
 	}
 
-	void NkOpenGLContext::SwapWebGL() { /* Emscripten gÃ¨re le swap */
+	void NkOpenGLContext::SwapWebGL() { /* Emscripten gère le swap */
 	}
 #endif
 

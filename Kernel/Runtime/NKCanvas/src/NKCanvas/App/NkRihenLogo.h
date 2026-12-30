@@ -6,8 +6,8 @@
  *             `engendrer_logo.py`.
  *
  *          POURQUOI IL EXISTE
- *            `NkRihenBrand.h` n'embarque que le SYMBOLE — le disque bicolore, 390x390,
- *            rasterise a 256 px — et l'ecran d'ouverture ecrivait le mot « RIHEN » avec
+ *            `NkRihenBrand.h` n'embarque que le SYMBOLE : le disque bicolore, 390x390,
+ *            rasterise a 256 px : et l'ecran d'ouverture ecrivait le mot « RIHEN » avec
  *            une police. A cote de Pong, qui affiche le logo reel, le resultat paraissait
  *            degrade : un symbole de 256 px agrandi sur un ecran dense, et un mot dessine
  *            par une fonte au lieu de la marque.

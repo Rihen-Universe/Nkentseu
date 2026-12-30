@@ -30,7 +30,7 @@ namespace nkentseu {
 		 * @brief Vecteur 3D minimal du gizmo (x, y, z), sans dépendance à NKMath.
 		 */
 		struct NkUIGizmoVec3 {
-				float32 x = 0.f, y = 0.f, z = 0.f;
+				float32 x = 0.f, y = 0.f, z = 0.f; ///< les trois composantes
 		};
 
 		/**
@@ -39,9 +39,9 @@ namespace nkentseu {
 		 *        défaut).
 		 */
 		struct NkUIGizmoTransform {
-				NkUIGizmoVec3 position{0.f, 0.f, 0.f};
-				NkUIGizmoVec3 rotationDeg{0.f, 0.f, 0.f};
-				NkUIGizmoVec3 scale{1.f, 1.f, 1.f};
+				NkUIGizmoVec3 position{0.f, 0.f, 0.f}; ///< position de l'objet
+				NkUIGizmoVec3 rotationDeg{0.f, 0.f, 0.f}; ///< rotation, en degrés
+				NkUIGizmoVec3 scale{1.f, 1.f, 1.f}; ///< échelle par axe
 		};
 
 		// =====================================================================
@@ -59,26 +59,26 @@ namespace nkentseu {
 		 * @brief Le repère des axes du gizmo : local à l'objet, monde, ou normale.
 		 */
 		enum class NkUIGizmoSpace : uint8 {
-			NK_UIGizmoSpace_Local = 0,
-			NK_UIGizmoSpace_World,
-			NK_UIGizmoSpace_Normal,
+			NK_UIGizmoSpace_Local = 0, ///< repère de l'objet
+			NK_UIGizmoSpace_World, ///< repère du monde
+			NK_UIGizmoSpace_Normal, ///< repère de la normale
 		};
 
-		// Masques d'axes — tous uint8, pas de comparaison >= avec NkStringView possible
+		// Masques d'axes : tous uint8, pas de comparaison >= avec NkStringView possible
 		/**
 		 * @enum NkUIGizmoAxisMask
 		 * @brief Les axes que le gizmo montre et laisse saisir, en drapeaux combinables (X = 1, Y = 2, Z = 4, tous =
 		 *        7).
 		 */
 		enum NkUIGizmoAxisMask : uint8 {
-			NK_UIGizmoAxisMask_None = 0,
-			NK_UIGizmoAxisMask_X = 1,
-			NK_UIGizmoAxisMask_Y = 2,
-			NK_UIGizmoAxisMask_Z = 4,
-			NK_UIGizmoAxisMask_All = 7,
+			NK_UIGizmoAxisMask_None = 0, ///< aucun axe
+			NK_UIGizmoAxisMask_X = 1, ///< axe X
+			NK_UIGizmoAxisMask_Y = 2, ///< axe Y
+			NK_UIGizmoAxisMask_Z = 4, ///< axe Z
+			NK_UIGizmoAxisMask_All = 7, ///< les trois axes
 		};
 
-		// Codes d'axe actif — séparés des masques pour éviter les ambiguïtés
+		// Codes d'axe actif : séparés des masques pour éviter les ambiguïtés
 		// (jamais comparés avec >= dans le code de production)
 		/** @brief Code de l'axe actif : X seul. */
 		static constexpr uint8 NKGIZMO_AX_X = 1u;
@@ -104,16 +104,16 @@ namespace nkentseu {
 		 * @brief L'aimantation : active ou non, pas de translation (unités), de rotation (degrés) et d'échelle.
 		 */
 		struct NkUIGizmoSnap {
-				bool enabled = false;
-				float32 translateStep = 0.25f;
-				float32 rotateStepDeg = 15.f;
-				float32 scaleStep = 0.1f;
+				bool enabled = false; ///< aimantation active
+				float32 translateStep = 0.25f; ///< pas de translation
+				float32 rotateStepDeg = 15.f; ///< pas de rotation, en degrés
+				float32 scaleStep = 0.1f; ///< pas d'échelle
 		};
 
 		// =====================================================================
 		//  Configuration du gizmo
 		//
-		//  axisLength : longueur FIXE en pixels — indépendante de la caméra.
+		//  axisLength : longueur FIXE en pixels, indépendante de la caméra.
 		//               Mis ici (dans cfg), PAS dans NkUIGizmo3DDesc.
 		// =====================================================================
 
@@ -123,41 +123,41 @@ namespace nkentseu {
 		 *        (indépendantes de la caméra), éléments montrés et couleurs des axes.
 		 */
 		struct NkUIGizmoConfig {
-				NkUIGizmoMode mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
-				NkUIGizmoSpace space = NkUIGizmoSpace::NK_UIGizmoSpace_World;
-				uint8 axisMask = NK_UIGizmoAxisMask_All;
-				NkUIGizmoSnap snap{};
+				NkUIGizmoMode mode = NkUIGizmoMode::NK_UIGizmoMode_Translate; ///< translation, rotation ou échelle
+				NkUIGizmoSpace space = NkUIGizmoSpace::NK_UIGizmoSpace_World; ///< repère de manipulation
+				uint8 axisMask = NK_UIGizmoAxisMask_All; ///< axes permis (NkUIGizmoAxisMask)
+				NkUIGizmoSnap snap{}; ///< réglages de l'aimantation
 
 				// Dimensions (toutes en pixels, fixes)
 				float32 axisLength = 90.f; ///< longueur des axes en px (FIXE)
-				float32 axisThickness = 2.f;
-				float32 handleRadius = 5.5f;
+				float32 axisThickness = 2.f; ///< épaisseur des axes, en pixels
+				float32 handleRadius = 5.5f; ///< rayon des poignées, en pixels
 				float32 planeSize = 0.38f; ///< taille plan = axisLength * planeSize
 
-				// Visibilité
+				/// @brief Visibilité
 				bool showCenter = true;
-				bool showAxisLabels = true;
-				bool showGrid = true;
-				bool showPlanes = true;
-				bool showCenterMove = true;
-				bool showCenterScale = true;
-				bool showSnapGrid = true;
-				bool showRotationAngle = true;
-				bool active = true;
+				bool showAxisLabels = true; ///< montre le nom des axes
+				bool showGrid = true; ///< montre la grille
+				bool showPlanes = true; ///< montre les poignées de plan
+				bool showCenterMove = true; ///< montre la poignée centrale de déplacement
+				bool showCenterScale = true; ///< montre la poignée centrale d'échelle
+				bool showSnapGrid = true; ///< montre la grille d'aimantation
+				bool showRotationAngle = true; ///< montre l'angle pendant la rotation
+				bool active = true; ///< le gizmo répond à la souris
 
-				// Couleurs
+				/// @brief Couleurs
 				NkColor colorX = {220, 80, 80, 235};
-				NkColor colorY = {80, 220, 120, 235};
-				NkColor colorZ = {80, 140, 220, 235};
-				NkColor colorHL = {245, 245, 245, 255};
+				NkColor colorY = {80, 220, 120, 235}; ///< couleur de l'axe Y
+				NkColor colorZ = {80, 140, 220, 235}; ///< couleur de l'axe Z
+				NkColor colorHL = {245, 245, 245, 255}; ///< couleur de surbrillance
 
-				// Options modeMask (bits: 0=translate,1=rotate,2=scale)
-				// 0 = utilise mode seul
+				/// @brief Options modeMask (bits: 0=translate,1=rotate,2=scale)
+				/// 0 = utilise mode seul
 				uint8 modeMask = 0;
 		};
 
 		// =====================================================================
-		//  Grille — infinie avec fade-out
+		//  Grille : infinie avec fade-out
 		// =====================================================================
 
 		/**
@@ -166,18 +166,18 @@ namespace nkentseu {
 		 *        fondu vers l'horizon, sol plein, couleurs.
 		 */
 		struct NkUIGridConfig {
-				bool enabled = true;
+				bool enabled = true; ///< la grille est dessinée
 
-				// Axes
+				/// @brief Axes
 				bool showAxisX = true;
-				bool showAxisY = true;
-				bool showAxisZ = true;
+				bool showAxisY = true; ///< montre l'axe Y
+				bool showAxisZ = true; ///< montre l'axe Z
 
-				// Plans
+				/// @brief Plans
 				bool showPlane2D = true;
 				bool showPlaneXZ = true; ///< plan principal (sol)
-				bool showPlaneXY = false;
-				bool showPlaneYZ = false;
+				bool showPlaneXY = false; ///< montre le plan XY
+				bool showPlaneYZ = false; ///< montre le plan YZ
 
 				// Apparence grille
 				float32 cellSizePx = 24.f; ///< taille d'une cellule en pixels
@@ -186,18 +186,18 @@ namespace nkentseu {
 				float32 fadeStart = 0.55f; ///< début du fade-out (0..1 de la demi-grille)
 				bool solid = false;		   ///< plan de sol plein (rempli) ou wireframe
 
-				// Couleurs
+				/// @brief Couleurs
 				NkColor lineColor = {62, 70, 85, 130};
 				NkColor solidColor = {30, 35, 45, 110}; ///< couleur si solid=true
-				NkColor axisXColor = {220, 84, 84, 220};
-				NkColor axisYColor = {84, 220, 120, 220};
-				NkColor axisZColor = {84, 140, 220, 220};
+				NkColor axisXColor = {220, 84, 84, 220}; ///< couleur de l'axe X de la grille
+				NkColor axisYColor = {84, 220, 120, 220}; ///< couleur de l'axe Y de la grille
+				NkColor axisZColor = {84, 140, 220, 220}; ///< couleur de l'axe Z de la grille
 		};
 
 		// =====================================================================
 		//  Description de la vue 3D
 		//
-		//  N'a PAS de axisLength — c'est dans NkUIGizmoConfig.
+		//  N'a PAS de axisLength : c'est dans NkUIGizmoConfig.
 		//  L'app fournit uniquement les directions d'axes projetées et l'origine.
 		// =====================================================================
 
@@ -208,7 +208,7 @@ namespace nkentseu {
 		 *        sa caméra.
 		 */
 		struct NkUIGizmo3DDesc {
-				NkRect viewport{};
+				NkRect viewport{}; ///< rectangle du viewport
 				NkVec2 originPx{};				///< position écran de l'objet
 				NkVec2 axisXDirPx{1.f, 0.f};	///< direction X normalisée (screen-space)
 				NkVec2 axisYDirPx{0.f, -1.f};	///< direction Y normalisée (screen-space)
@@ -221,12 +221,12 @@ namespace nkentseu {
 		 * @brief La vue 2D vue par le gizmo : rectangle du viewport et origine à l'écran, en pixels.
 		 */
 		struct NkUIGizmo2DDesc {
-				NkRect viewport{};
-				NkVec2 originPx{};
+				NkRect viewport{}; ///< rectangle du viewport
+				NkVec2 originPx{}; ///< origine à l'écran, en pixels
 		};
 
 		// =====================================================================
-		//  État runtime — axes gelés au début du drag
+		//  État runtime : axes gelés au début du drag
 		// =====================================================================
 
 		/**
@@ -235,23 +235,23 @@ namespace nkentseu {
 		 *        début du glisser, cumuls du glisser et de l'aimantation. Il appartient à l'appelant, un par gizmo.
 		 */
 		struct NkUIGizmoState {
-				bool hovered = false;
-				bool active = false;
-				uint8 activeAxis = NK_UIGizmoAxisMask_None;
+				bool hovered = false; ///< la souris survole le gizmo
+				bool active = false; ///< une saisie est en cours
+				uint8 activeAxis = NK_UIGizmoAxisMask_None; ///< axe saisi (NkUIGizmoAxisMask)
 
-				NkVec2 dragStartPx{};
-				float32 dragAccum = 0.f;
+				NkVec2 dragStartPx{}; ///< point de départ du glisser, en pixels
+				float32 dragAccum = 0.f; ///< cumul du glisser
 
-				// Snapshot au début du drag (gelés pendant toute l'interaction)
+				/// @brief Snapshot au début du drag (gelés pendant toute l'interaction)
 				NkVec2 frozenAxisX{1.f, 0.f};
-				NkVec2 frozenAxisY{0.f, -1.f};
-				NkVec2 frozenAxisZ{0.7f, 0.5f};
-				NkVec2 frozenOrigin{};
+				NkVec2 frozenAxisY{0.f, -1.f}; ///< direction de l'axe Y gelée au début du glisser
+				NkVec2 frozenAxisZ{0.7f, 0.5f}; ///< direction de l'axe Z gelée au début du glisser
+				NkVec2 frozenOrigin{}; ///< origine gelée au début du glisser
 
-				// Accumulateurs (delta total depuis le début du drag)
+				/// @brief Accumulateurs (delta total depuis le début du drag)
 				float32 accumX = 0.f, accumY = 0.f, accumZ = 0.f;
 
-				// Accumulateurs snap par axe
+				/// @brief Accumulateurs snap par axe
 				float32 snapAccumX = 0.f, snapAccumY = 0.f, snapAccumZ = 0.f;
 		};
 
@@ -265,18 +265,18 @@ namespace nkentseu {
 		 *        cumuls depuis le début du glisser (position, rotation en degrés, échelle).
 		 */
 		struct NkUIGizmoResult {
-				bool changed = false;
-				bool hovered = false;
-				bool active = false;
-				uint8 activeAxis = NK_UIGizmoAxisMask_None;
+				bool changed = false; ///< la transformation a changé pendant cette image
+				bool hovered = false; ///< la souris survole le gizmo
+				bool active = false; ///< une saisie est en cours
+				uint8 activeAxis = NK_UIGizmoAxisMask_None; ///< axe actif (NkUIGizmoAxisMask)
 
-				NkUIGizmoVec3 deltaPosition{};
-				NkUIGizmoVec3 deltaRotationDeg{};
-				NkUIGizmoVec3 deltaScale{};
+				NkUIGizmoVec3 deltaPosition{}; ///< variation de position de l'image
+				NkUIGizmoVec3 deltaRotationDeg{}; ///< variation de rotation de l'image, en degrés
+				NkUIGizmoVec3 deltaScale{}; ///< variation d'échelle de l'image
 
-				NkUIGizmoVec3 totalPosition{};
-				NkUIGizmoVec3 totalRotationDeg{};
-				NkUIGizmoVec3 totalScale{};
+				NkUIGizmoVec3 totalPosition{}; ///< translation cumulée depuis le début du glisser
+				NkUIGizmoVec3 totalRotationDeg{}; ///< rotation cumulée depuis le début du glisser, en degrés
+				NkUIGizmoVec3 totalScale{}; ///< échelle cumulée depuis le début du glisser
 		};
 
 		// =====================================================================

@@ -58,15 +58,15 @@ namespace nkentseu {
 		//
 		// Le software rasterizer echantillonne directement les pixels CPU de
 		// NkTexture (mCPUPixels, copies a LoadFromImage). Il n'y a donc PAS
-		// de ressource GPU a allouer/maj/detruire ici — les callbacks ne font
+		// de ressource GPU a allouer/maj/detruire ici : les callbacks ne font
 		// que renvoyer un ID factice non-nul pour satisfaire le contrat (un
 		// mGPUId = 0 invalide la texture cote NkTexture).
 		//
-		// L'ID retourne est un compteur monotone (1, 2, 3, …) — l'unicite par
+		// L'ID retourne est un compteur monotone (1, 2, 3, …) : l'unicite par
 		// session suffit, et les Set/Filter/Wrap sont stockes dans NkTexture
 		// (mFilter/mWrap) que le sampler software peut consulter directement
 		// via NkTexture::GetFilter/GetWrap si besoin (pour l'instant, le path
-		// BlitTexture utilise du nearest-neighbor clampe — voir ligne ~136).
+		// BlitTexture utilise du nearest-neighbor clampe : voir ligne ~136).
 		// =============================================================================
 		namespace {
 			static uint32 gSWNextTextureId{1};
@@ -454,7 +454,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// Draw sprite — blit direct sans passer par le batch
+		// Draw sprite : blit direct sans passer par le batch
 		// =============================================================================
 		void NkSoftwareRenderer2D::Draw(const NkSprite &sprite) {
 			if (!mSWCtx)
@@ -506,7 +506,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// BlitTexture — nearest-neighbor avec tint et SIMD sur les spans opaques
+		// BlitTexture : nearest-neighbor avec tint et SIMD sur les spans opaques
 		// =============================================================================
 		void NkSoftwareRenderer2D::BlitTexture(NkSoftwareFramebuffer &fb, const NkTexture *tex, const NkRect2i &srcRect,
 											   int32 dstX, int32 dstY, int32 dstW, int32 dstH, const NkColor2D &tint) {
@@ -656,7 +656,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// InScreenSpace — la projection et le viewport se ramenent-ils a l'identite ?
+		// InScreenSpace : la projection et le viewport se ramenent-ils a l'identite ?
 		//
 		// Le chemin rapide des sprites blitte directement en pixels, sans passer par le
 		// batch : il n'est exact que si aucune camera ne s'interpose. Sinon il faut
@@ -678,7 +678,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// Scan-line rasterizer — corrigé + SIMD
+		// Scan-line rasterizer : corrigé + SIMD
 		//
 		// CORRECTIONS vs version précédente :
 		//   • Tri stable des sommets (pas de swap des pointeurs de couleur)
@@ -702,7 +702,7 @@ namespace nkentseu {
 			//
 			// Le viewport etait ignore : il etait pose a l'initialisation et au
 			// redimensionnement, et plus rien ne le lisait. Sans lui, une politique
-			// d'ajustement ne peut pas exister — les bandes noires ne sont rien
+			// d'ajustement ne peut pas exister : les bandes noires ne sont rien
 			// d'autre qu'un viewport plus petit que le framebuffer.
 			int32 clipX0 = 0, clipY0 = 0, clipX1 = (int32)fb.width, clipY1 = (int32)fb.height;
 			if (mHasProj && mViewport.width > 0 && mViewport.height > 0) {

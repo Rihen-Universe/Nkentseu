@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanModel.h : la maquette 3D d'un plan
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

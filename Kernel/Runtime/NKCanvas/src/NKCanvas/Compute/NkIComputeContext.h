@@ -53,9 +53,9 @@ namespace nkentseu {
 	 */
 	struct NkComputeBufferDesc {
 			uint64 sizeBytes = 0;
-			bool cpuReadable = false; // Readback GPU→CPU
-			bool cpuWritable = true;  // Upload CPU→GPU
-			bool atomics = false;	  // Accès atomique (UAV / SSBO)
+			bool cpuReadable = false; ///< Readback GPU→CPU
+			bool cpuWritable = true;  ///< Upload CPU→GPU
+			bool atomics = false;	  ///< Accès atomique (UAV / SSBO)
 			const void *initialData = nullptr;
 	};
 
@@ -227,7 +227,7 @@ namespace nkentseu {
 			 * @fn WaitIdle
 			 * @brief Attend que le GPU ait fini tout le travail envoyé (bloquant).
 			 */
-			virtual void WaitIdle() = 0; // GPU idle — bloquant
+			virtual void WaitIdle() = 0; // GPU idle : bloquant
 			/**
 			 * @fn MemoryBarrier
 			 * @brief Pose une barrière mémoire entre deux lancements, pour que le second voie les écritures du premier.

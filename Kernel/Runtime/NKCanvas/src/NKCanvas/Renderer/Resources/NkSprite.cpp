@@ -1,6 +1,6 @@
 /**
  * @file NkSprite.cpp
- * @brief NkSprite.cpp + NkText.cpp — Drawable implementations
+ * @brief NkSprite.cpp + NkText.cpp : Drawable implementations
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -68,8 +68,8 @@ namespace nkentseu {
 		//
 		// Il le jetait : le parametre etait commente, et le corps deleguait a
 		// l'ancienne voie. Consequence, un sprite ne pouvait pas etre l'enfant d'un
-		// objet transforme — target.Draw(sprite, etatDuParent) ignorait le parent
-		// en silence, sans avertissement ni assertion — alors qu'une NkShape le
+		// objet transforme : target.Draw(sprite, etatDuParent) ignorait le parent
+		// en silence, sans avertissement ni assertion : alors qu'une NkShape le
 		// pouvait. Corrige le 2026-09-05.
 		//
 		// L'ordre est parent * local : la transformation du sprite s'applique
@@ -180,7 +180,7 @@ namespace nkentseu {
 			if (c < 0x80)
 				return c;
 			if (c < 0xC0)
-				return 0xFFFD; // continuation byte — invalid start
+				return 0xFFFD; // continuation byte : invalid start
 			uint32 cp;
 			int extra;
 			if (c < 0xE0) {

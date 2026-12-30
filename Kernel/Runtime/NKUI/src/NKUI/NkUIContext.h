@@ -1,6 +1,6 @@
 /**
  * @file NkUIContext.h
- * @brief Contexte global NkUI — état de l'interface par frame.
+ * @brief Contexte global NkUI : état de l'interface par frame.
  * @details @Design
  *          NkUIContext est l'objet central de NkUI. Contrairement à ImGui
  *          qui utilise un singleton global statique, NkUIContext est explicite
@@ -112,10 +112,10 @@ namespace nkentseu {
 		 *        vitesse de rapprochement par seconde.
 		 */
 		struct NkUIAnim {
-				NkUIID id = 0;		  // Identifiant du widget animé
-				float32 value = 0.f;  // Valeur courante [0,1]
-				float32 target = 0.f; // Valeur cible [0,1]
-				float32 speed = 8.f;  // Vitesse de transition (unités/seconde)
+				NkUIID id = 0;		  ///< Identifiant du widget animé
+				float32 value = 0.f;  ///< Valeur courante [0,1]
+				float32 target = 0.f; ///< Valeur cible [0,1]
+				float32 speed = 8.f;  ///< Vitesse de transition (unités/seconde)
 		};
 
 		// Fonctions d'interpolation (easing)
@@ -140,7 +140,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// ShapeOverride — callback pour dessiner un widget librement
+		// ShapeOverride : callback pour dessiner un widget librement
 		// ============================================================
 
 		// Contexte passé au callback de surcharge de dessin
@@ -150,13 +150,13 @@ namespace nkentseu {
 		 *        thème, userData, libellé (ou nullptr) et valeur de 0 à 1 (curseurs).
 		 */
 		struct NkUIShapeOverrideCtx {
-				NkUIDrawList *dl;		// Liste de dessin cible
-				NkRect rect;			// Rectangle du widget
-				NkUIWidgetState state;	// État du widget (hover, actif, etc.)
-				const NkUITheme *theme; // Thème actuel
-				const void *userData;	// Données utilisateur associées
-				const char *label;		// Libellé (peut être nullptr)
-				float32 value;			// Valeur normalisée [0,1] pour les sliders
+				NkUIDrawList *dl;		///< Liste de dessin cible
+				NkRect rect;			///< Rectangle du widget
+				NkUIWidgetState state;	///< État du widget (hover, actif, etc.)
+				const NkUITheme *theme; ///< Thème actuel
+				const void *userData;	///< Données utilisateur associées
+				const char *label;		///< Libellé (peut être nullptr)
+				float32 value;			///< Valeur normalisée [0,1] pour les sliders
 		};
 
 		// Type du callback de surcharge de dessin
@@ -177,16 +177,16 @@ namespace nkentseu {
 		 *        PopStyle) : espacement, marges, rayon, bordure, opacité, couleurs du bouton et du texte.
 		 */
 		enum class NkStyleVar : uint8 {
-			NK_StyleVar_Item_Spacing,
-			NK_StyleVar_Padding_X,
-			NK_StyleVar_Padding_Y,
-			NK_StyleVar_Corner_Radius,
-			NK_StyleVar_Border_Width,
-			NK_StyleVar_Alpha,
-			NK_StyleVar_Button_Bg,
-			NK_StyleVar_Button_Text,
-			NK_StyleVar_Text_Color,
-			NK_StyleVar_Count
+			NK_StyleVar_Item_Spacing, ///< espacement entre deux éléments
+			NK_StyleVar_Padding_X, ///< marge intérieure horizontale
+			NK_StyleVar_Padding_Y, ///< marge intérieure verticale
+			NK_StyleVar_Corner_Radius, ///< rayon des coins
+			NK_StyleVar_Border_Width, ///< épaisseur de la bordure
+			NK_StyleVar_Alpha, ///< opacité générale
+			NK_StyleVar_Button_Bg, ///< couleur de fond des boutons
+			NK_StyleVar_Button_Text, ///< couleur du texte des boutons
+			NK_StyleVar_Text_Color, ///< couleur du texte
+			NK_StyleVar_Count ///< nombre de réglages (pas un réglage)
 		};
 
 		// Entrée de la pile de style
@@ -195,7 +195,7 @@ namespace nkentseu {
 		 * @brief Une entrée de la pile de style : le réglage changé et sa valeur d'avant.
 		 */
 		struct NkStyleVarEntry {
-				NkStyleVar var{}; // Variable modifiée
+				NkStyleVar var{}; ///< Variable modifiée
 
 				// Union nommée avec ctor explicite : certains clang (NDK OHOS/Harmony)
 				// suppriment le ctor par defaut d'une union a initialiseur de membre
@@ -205,8 +205,8 @@ namespace nkentseu {
 				 * @brief La valeur d'avant d'un réglage : un nombre ou une couleur.
 				 */
 				union NkStyleVarValue {
-						float32 f;
-						NkColor col;
+						float32 f; ///< la valeur quand le réglage est un nombre
+						NkColor col; ///< la valeur quand le réglage est une couleur
 
 						/**
 						 * @brief Met la valeur au nombre 0 ; écrit à la main, car certains compilateurs suppriment
@@ -224,17 +224,17 @@ namespace nkentseu {
 		 *        redimensionnement dans l'une des quatre directions.
 		 */
 		enum class NkUIMouseCursor : uint8 {
-			NK_UIMouseCursor_Arrow = 0,
-			NK_UIMouseCursor_Text_Input,
-			NK_UIMouseCursor_Hand,
-			NK_UIMouseCursor_Resize_Ns,
-			NK_UIMouseCursor_Resize_We,
-			NK_UIMouseCursor_Resize_Nwse,
-			NK_UIMouseCursor_Resize_Nesw
+			NK_UIMouseCursor_Arrow = 0, ///< flèche ordinaire
+			NK_UIMouseCursor_Text_Input, ///< barre de saisie de texte
+			NK_UIMouseCursor_Hand, ///< main (élément cliquable)
+			NK_UIMouseCursor_Resize_Ns, ///< redimensionnement vertical
+			NK_UIMouseCursor_Resize_We, ///< redimensionnement horizontal
+			NK_UIMouseCursor_Resize_Nwse, ///< redimensionnement en diagonale, du nord-ouest au sud-est
+			NK_UIMouseCursor_Resize_Nesw ///< redimensionnement en diagonale, du nord-est au sud-ouest
 		};
 
 		// ============================================================
-		// NkUIContext — Contexte principal
+		// NkUIContext : Contexte principal
 		// ============================================================
 
 		/**
@@ -245,28 +245,29 @@ namespace nkentseu {
 		 */
 		struct NKUI_API NkUIContext {
 				// ── IDs ──────────────────────────────────────────────────────────────
-				NkUIID hotId = NKUI_ID_NONE;		   // Widget survolé
-				NkUIID activeId = NKUI_ID_NONE;		   // Widget actif (clic/drag)
-				NkUIID focusId = NKUI_ID_NONE;		   // Widget focus clavier
-				NkUIID lastId = NKUI_ID_NONE;		   // Dernier widget créé
-				NkUIID currentWindowId = NKUI_ID_NONE; // Fenêtre en cours de construction
+				NkUIID hotId = NKUI_ID_NONE;		   ///< Widget survolé
+				NkUIID activeId = NKUI_ID_NONE;		   ///< Widget actif (clic/drag)
+				NkUIID focusId = NKUI_ID_NONE;		   ///< Widget focus clavier
+				NkUIID lastId = NKUI_ID_NONE;		   ///< Dernier widget créé
+				NkUIID currentWindowId = NKUI_ID_NONE; ///< Fenêtre en cours de construction
 
-				NkUIFontManager fontManager; // Gestionnaire de polices (partagé)
+				NkUIFontManager fontManager; ///< Gestionnaire de polices (partagé)
 
 				// ── Entrées ───────────────────────────────────────────────────────────
-				NkUIInputState input;			   // État des entrées (souris, clavier)
-				float32 time = 0.f;				   // Temps écoulé depuis le début (secondes)
-				float32 dt = 0.016f;			   // Temps depuis la dernière frame
-				uint64 frameNum = 0;			   // Numéro de frame
-				bool wheelConsumed = false;		   // Roue de défilement vertical consommée ?
-				bool wheelHConsumed = false;	   // Roue horizontale consommée ?
-				bool mouseClickConsumed[5] = {};   // Clics consommés par un widget
-				bool mouseReleaseConsumed[5] = {}; // Relâchements consommés
+				NkUIInputState input;			   ///< État des entrées (souris, clavier)
+				float32 time = 0.f;				   ///< Temps écoulé depuis le début (secondes)
+				float32 dt = 0.016f;			   ///< Temps depuis la dernière frame
+				uint64 frameNum = 0;			   ///< Numéro de frame
+				bool wheelConsumed = false;		   ///< Roue de défilement vertical consommée ?
+				bool wheelHConsumed = false;	   ///< Roue horizontale consommée ?
+				bool mouseClickConsumed[5] = {};   ///< Clics consommés par un widget
+				bool mouseReleaseConsumed[5] = {}; ///< Relâchements consommés
+				/// @brief curseur demandé pour la souris
 				NkUIMouseCursor mouseCursor = NkUIMouseCursor::NK_UIMouseCursor_Arrow;
 
 				// ── Thème ────────────────────────────────────────────────────────────
-				NkUITheme theme;		   // Thème visuel courant
-				float32 globalAlpha = 1.f; // Alpha global (multiplicatif)
+				NkUITheme theme;		   ///< Thème visuel courant
+				float32 globalAlpha = 1.f; ///< Alpha global (multiplicatif)
 
 				// ── DrawLists ────────────────────────────────────────────────────────
 				/** @brief Couche du fond, dessinée en premier. */
@@ -279,35 +280,37 @@ namespace nkentseu {
 				static constexpr int32 LAYER_OVERLAY = 3;
 				/** @brief Nombre de couches de dessin du contexte. */
 				static constexpr int32 LAYER_COUNT = 4;
-				NkUIDrawList layers[LAYER_COUNT]; // Une liste par couche
-				NkUIDrawList *dl = nullptr;		  // Liste courante (pointe vers layers[x])
+				NkUIDrawList layers[LAYER_COUNT]; ///< Une liste par couche
+				NkUIDrawList *dl = nullptr;		  ///< Liste courante (pointe vers layers[x])
 
 				// ── Viewport ─────────────────────────────────────────────────────────
-				int32 viewW = 1280; // Largeur de la zone de dessin
-				int32 viewH = 720;	// Hauteur de la zone de dessin
+				int32 viewW = 1280; ///< Largeur de la zone de dessin
+				int32 viewH = 720;	///< Hauteur de la zone de dessin
 
 				// ── Pile d'ID (pour les scopes ##label) ─────────────────────────────
-				NkUIID idStack[64]; // Pile d'ID
-				int32 idDepth = 0;	// Profondeur de la pile
+				NkUIID idStack[64]; ///< Pile d'ID
+				int32 idDepth = 0;	///< Profondeur de la pile
 
 				// ── Pile de style ────────────────────────────────────────────────────
-				NkStyleVarEntry styleStack[128]; // Pile des modifications de style
-				int32 styleDepth = 0;			 // Profondeur de la pile
+				NkStyleVarEntry styleStack[128]; ///< Pile des modifications de style
+				int32 styleDepth = 0;			 ///< Profondeur de la pile
 
 				// ── Animations ───────────────────────────────────────────────────────
-				NkUIAnim anims[512]; // Animations en cours
-				int32 numAnims = 0;	 // Nombre d'animations actives
+				NkUIAnim anims[512]; ///< Animations en cours
+				int32 numAnims = 0;	 ///< Nombre d'animations actives
 
 				// ── Curseur de layout courant ───────────────────────────────────────
-				NkVec2 cursor = {};		  // Position courante du curseur
-				NkVec2 cursorStart = {};  // Début de ligne
-				float32 lineHeight = 0.f; // Hauteur de la ligne courante
-				bool sameLine = false;	  // Indique si on est sur la même ligne
+				NkVec2 cursor = {};		  ///< Position courante du curseur
+				NkVec2 cursorStart = {};  ///< Début de ligne
+				float32 lineHeight = 0.f; ///< Hauteur de la ligne courante
+				bool sameLine = false;	  ///< Indique si on est sur la même ligne
 
 				// ── Shape overrides ──────────────────────────────────────────────────
+				/// @brief fonctions de dessin qui remplacent la forme d'origine, une par genre de widget
 				NkUIShapeOverrideFn overrides[static_cast<int32>(NkUIWidgetType::NK_UIWidgetType_Count)] = {};
+				/// @brief donnée de l'appelant rendue à chaque fonction de remplacement
 				const void *overrideUD[static_cast<int32>(NkUIWidgetType::NK_UIWidgetType_Count)] = {};
-				NkUIFont *activeFont = nullptr; // Police active
+				NkUIFont *activeFont = nullptr; ///< Police active
 
 				// ============================================================
 				// Cycle de vie
@@ -343,7 +346,7 @@ namespace nkentseu {
 				 */
 				void BeginFrame(const NkUIInputState &input, float32 dt_) noexcept;
 
-				// Appeler à la fin de chaque frame — finalise les DrawLists
+				// Appeler à la fin de chaque frame : finalise les DrawLists
 				/**
 				 * @fn EndFrame
 				 * @brief Ferme l'image : sans bouton gauche tenu, plus aucun widget n'est actif.
@@ -817,7 +820,7 @@ namespace nkentseu {
 					return theme.metrics.paddingY;
 				}
 
-				// Pointeur vers le WindowManager actif (défini par NkUIWindow::Begin)
+				/// @brief Pointeur vers le WindowManager actif (défini par NkUIWindow::Begin)
 				NkUIWindowManager *wm = nullptr;
 
 			private:

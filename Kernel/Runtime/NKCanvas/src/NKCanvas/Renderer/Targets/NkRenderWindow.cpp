@@ -10,7 +10,7 @@
  *          SUPPORT PRIMITIVES (premiere passe)
  *            - NK_PrimitiveType_Triangles         : pris en charge (identity indices).
  *            - NK_PrimitiveType_Lines / NK_PrimitiveType_Points : delegues a DrawLine / DrawPoint en boucle.
- *            - NK_PrimitiveType_Triangle_Strip / NK_PrimitiveType_Triangle_Fan / NK_PrimitiveType_Line_Strip : TODO — l'appel
+ *            - NK_PrimitiveType_Triangle_Strip / NK_PrimitiveType_Triangle_Fan / NK_PrimitiveType_Line_Strip : TODO, l'appel
  *              est ignore et un warning est emis (a implementer si refonte Pong en a
  *              besoin, sinon dans A.6 quand on aura NkRenderer2D facade).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -88,7 +88,7 @@ namespace nkentseu {
 		NkRenderWindow::NkRenderWindow(NkWindow &window, const NkContextDesc &desc) noexcept : mWindow(&window) {
 			mContext = NkContextFactory::Create(window, desc);
 			if (!mContext) {
-				// Echec creation contexte — IsValid() retournera false, l'appelant
+				// Echec creation contexte : IsValid() retournera false, l'appelant
 				// doit verifier. (NkLogger pris en charge dans une iteration ulterieure
 				// avec un logger global ; pour l'instant on reste minimal.)
 				return;
@@ -121,7 +121,7 @@ namespace nkentseu {
 		}
 
 		NkRenderWindow::~NkRenderWindow() noexcept {
-			// Renderer detruit en premier (via NkUniquePtr) — puis contexte.
+			// Renderer detruit en premier (via NkUniquePtr) : puis contexte.
 			if (mRenderer) {
 				mRenderer->Shutdown();
 				mRenderer.Reset();
@@ -174,7 +174,7 @@ namespace nkentseu {
 				mContext->Present();
 
 			// ═══════════════════════════════════════════════════════════════════
-			//  LA PORTE DE CAPTURE — `NK_CAPTURE_IMAGE=<n>:<chemin.png>`
+			//  LA PORTE DE CAPTURE : `NK_CAPTURE_IMAGE=<n>:<chemin.png>`
 			// ═══════════════════════════════════════════════════════════════════
 			//  POURQUOI ICI : un correctif dans `NkGuiCanvasBackend` touche TOUT
 			//  consommateur de NKCanvas -- le kit d'edition, et trois jeux livres
@@ -246,7 +246,7 @@ namespace nkentseu {
 		}
 
 		// =========================================================================
-		// View / Viewport / Size — delegues au renderer.
+		// View / Viewport / Size : delegues au renderer.
 		// =========================================================================
 
 		void NkRenderWindow::SetView(const NkView2D &view) {
@@ -281,7 +281,7 @@ namespace nkentseu {
 		}
 
 		// =========================================================================
-		// Politique de redimensionnement — ce que devient l'image quand la fenetre
+		// Politique de redimensionnement : ce que devient l'image quand la fenetre
 		// change de taille. Toute la logique vit dans NkBatchRenderer2D::OnResize.
 		// =========================================================================
 		void NkRenderWindow::SetResizePolicy(NkResizePolicy policy, NkVec2f designSize) {
@@ -420,13 +420,13 @@ namespace nkentseu {
 					break;
 				}
 				default:
-					// NkPrimitiveType inconnu — ignorer.
+					// NkPrimitiveType inconnu : ignorer.
 					break;
 			}
 		}
 
 		// =========================================================================
-		// Coord mapping — delegue.
+		// Coord mapping : delegue.
 		// =========================================================================
 
 		NkVec2f NkRenderWindow::MapPixelToCoords(NkVec2i pixel) const {
@@ -473,7 +473,7 @@ namespace nkentseu {
 			//
 			// wl_egl_window_resize ne suffit pas : il ne vaut que pour la
 			// PROCHAINE acquisition, et Mesa detient deja son tampon. Recreer
-			// la surface EGL force la liberation de tous les tampons perimes —
+			// la surface EGL force la liberation de tous les tampons perimes
 			// c'est exactement ce que NKRHI fait deja sous Android quand la
 			// fenetre native change (NkOpenGLDevice::RecreateSurface).
 			//

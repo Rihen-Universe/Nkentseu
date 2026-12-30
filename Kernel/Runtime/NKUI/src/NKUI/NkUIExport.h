@@ -49,7 +49,7 @@
 namespace nkentseu {
 	namespace nkui {
 
-		// ── NkUIID — identifiant unique de widget (hash FNV-1a) ──────────────────────
+		// ── NkUIID : identifiant unique de widget (hash FNV-1a) ──────────────────────
 		/**
 		 * @typedef NkUIID
 		 * @brief Identifiant d'un widget : empreinte FNV-1a sur 32 bits de son libellé (ou d'un entier), 0

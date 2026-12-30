@@ -1,6 +1,6 @@
 /**
  * @file NkUIInput.h
- * @brief Abstraction input clavier/souris/touch — platform-agnostic.
+ * @brief Abstraction input clavier/souris/touch : platform-agnostic.
  * @design L'utilisateur remplit NkUIInputState à chaque frame depuis son
  *         propre gestionnaire d'événements (NKEvent, SDL, GLFW, Win32…).
  *         NkUI utilise les types de NKEvent (NkKey, NkMouseButton).
@@ -35,7 +35,7 @@ namespace nkentseu {
 	namespace nkui {
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  Codes de touches — on utilise directement nkentseu::NkKey (NKEvent)
+		//  Codes de touches : on utilise directement nkentseu::NkKey (NKEvent)
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @typedef NkKey
@@ -57,27 +57,27 @@ namespace nkentseu {
 		 *       l'application depuis ses événements puis lu par NkUIContext::BeginFrame.
 		 */
 		struct NKUI_API NkUIInputState {
-				// Souris
+				/// @brief Souris
 				NkVec2 mousePos = {};
-				NkVec2 mousePosLast = {};
-				NkVec2 mouseDelta = {};
-				float32 mouseWheel = 0.f;
-				float32 mouseWheelH = 0.f;
-				bool mouseDown[5] = {};	   // boutons 0-4
-				bool mouseClicked[5] = {}; // click cette frame
-				bool mouseReleased[5] = {};
-				bool mouseDblClick[5] = {};
-				float32 mouseDownDuration[5] = {};
+				NkVec2 mousePosLast = {}; ///< position de la souris à l'image précédente
+				NkVec2 mouseDelta = {}; ///< déplacement de la souris depuis l'image précédente
+				float32 mouseWheel = 0.f; ///< crans de molette verticale de l'image
+				float32 mouseWheelH = 0.f; ///< crans de molette horizontale de l'image
+				bool mouseDown[5] = {};	   ///< boutons 0-4
+				bool mouseClicked[5] = {}; ///< click cette frame
+				bool mouseReleased[5] = {}; ///< bouton relâché pendant cette image
+				bool mouseDblClick[5] = {}; ///< double clic pendant cette image
+				float32 mouseDownDuration[5] = {}; ///< durée d'appui de chaque bouton, en secondes
 
-				// Clavier
+				/// @brief Clavier
 				bool keyDown[static_cast<int32>(NkKey::NK_Key_Max)] = {};
-				bool keyPressed[static_cast<int32>(NkKey::NK_Key_Max)] = {};
-				bool keyReleased[static_cast<int32>(NkKey::NK_Key_Max)] = {};
-				bool ctrl = false, shift = false, alt = false;
+				bool keyPressed[static_cast<int32>(NkKey::NK_Key_Max)] = {}; ///< touche enfoncée pendant cette image
+				bool keyReleased[static_cast<int32>(NkKey::NK_Key_Max)] = {}; ///< touche relâchée pendant cette image
+				bool ctrl = false, shift = false, alt = false; ///< touches Ctrl, Maj et Alt tenues
 
-				// Texte saisi (codepoints UTF-32)
+				/// @brief Texte saisi (codepoints UTF-32)
 				uint32 inputChars[32] = {};
-				int32 numInputChars = 0;
+				int32 numInputChars = 0; ///< nombre de caractères saisis pendant cette image
 
 				// Touch (mobile/tablette)
 				/**
@@ -85,15 +85,15 @@ namespace nkentseu {
 				 * @brief Un point de contact tactile : position en pixels et appui en cours.
 				 */
 				struct Touch {
-						NkVec2 pos;
-						bool down;
+						NkVec2 pos; ///< position du contact, en pixels
+						bool down; ///< le contact est appuyé
 				};
 
-				Touch touches[10] = {};
-				int32 numTouches = 0;
+				Touch touches[10] = {}; ///< les contacts tactiles
+				int32 numTouches = 0; ///< nombre de contacts tactiles
 
 				// Delta temps
-				float32 dt = 0.016f; // secondes depuis la dernière frame
+				float32 dt = 0.016f; ///< secondes depuis la dernière frame
 
 				// ── Méthodes helper ──────────────────────────────────────────────────────
 				/**

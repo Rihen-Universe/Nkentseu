@@ -12,7 +12,7 @@
  *            - PAS DE DEPENDANCE A NKRHI : NKCanvas reste autonome. Pas de
  *              cross-compile NkSL/SPIR-V/glslang ici (ce serait coupler).
  *
- *          MODE DE FONCTIONNEMENT — SOURCES MULTI-LANGAGE
+ *          MODE DE FONCTIONNEMENT : SOURCES MULTI-LANGAGE
  *            L'utilisateur fournit le source dans le langage du backend cible :
  *            GLSL pour OpenGL/GLES/Vulkan-via-glslangValidator, HLSL pour DX11/DX12,
  *            MSL pour Metal. Le backend selectionne la source qui lui correspond et
@@ -61,7 +61,7 @@
  *          SOURCES PAR BACKEND
  *            - GLSL  : OpenGL desktop 3.3+, OpenGL ES 3.0+ (Android/Harmony/Web).
  *            - HLSL  : DX11 (sm5), DX12 (sm5_1).
- *            - MSL   : Metal 2.0+ (macOS/iOS) — non livre encore (NkMetalRenderer2D
+ *            - MSL   : Metal 2.0+ (macOS/iOS), non livre encore (NkMetalRenderer2D
  *                      absent a 2026-05-30).
  *            - SPIRV : binaire pre-compile pour Vulkan (uint32_t* + size). L'utilisateur
  *                      peut le generer hors-engine (glslangValidator/shaderc).
@@ -134,11 +134,11 @@ namespace nkentseu {
 					Destroy();
 				}
 
-				// Non-copyable (GPU resource).
+				/// @brief Non-copyable (GPU resource).
 				NkShader(const NkShader &) = delete;
 				NkShader &operator=(const NkShader &) = delete;
 
-				// Movable.
+				/// @brief Movable.
 				NkShader(NkShader &&o) noexcept;
 				/**
 				 * @fn operator=

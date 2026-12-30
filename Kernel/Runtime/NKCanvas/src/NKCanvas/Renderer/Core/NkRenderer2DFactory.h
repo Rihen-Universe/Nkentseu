@@ -51,7 +51,7 @@ namespace nkentseu {
 		class NkRenderer2DFactory {
 			public:
 				// Creates and initializes a 2D renderer backed by the given graphics context.
-				// The renderer shares the device/command queue — no new GPU device is created.
+				// The renderer shares the device/command queue : no new GPU device is created.
 				// Caller owns the returned pointer : le liberer via Destroy() (jamais `delete`)
 				// ou le confier a un NkUniquePtr.
 				// Returns nullptr if the API is not supported or initialization fails.

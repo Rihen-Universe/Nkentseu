@@ -36,7 +36,7 @@ namespace nkentseu {
 						Shutdown();
 				}
 
-				// NkIRenderer2D
+				/// @brief NkIRenderer2D
 				bool Initialize(NkIGraphicsContext *ctx) override;
 				void Shutdown() override;
 

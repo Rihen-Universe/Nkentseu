@@ -24,11 +24,11 @@ namespace nkentseu {
 		 */
 		struct NkVfxEmission3D {
 				float32 x = 0.f; ///< position ; y vers le haut
-				float32 y = 0.f;
-				float32 z = 0.f;
+				float32 y = 0.f; ///< hauteur de la braise (vers le haut)
+				float32 z = 0.f; ///< profondeur de la braise
 				float32 r = 0.f; ///< énergie par canal ; une braise d'énergie nulle n'est pas retenue
-				float32 g = 0.f;
-				float32 b = 0.f;
+				float32 g = 0.f; ///< énergie verte
+				float32 b = 0.f; ///< énergie bleue
 		};
 
 		/**
@@ -38,10 +38,10 @@ namespace nkentseu {
 		struct NkVfxLight3D {
 				float32 x = 0.f; ///< barycentre de l'énergie sur le plan
 				float32 y = 0.f; ///< hauteur moyenne pondérée des braises de l'appel
-				float32 z = 0.f;
+				float32 z = 0.f; ///< profondeur du barycentre
 				float32 r = 0.f; ///< somme des énergies
-				float32 g = 0.f;
-				float32 b = 0.f;
+				float32 g = 0.f; ///< somme des énergies vertes
+				float32 b = 0.f; ///< somme des énergies bleues
 				uint32 count = 0u; ///< braises du groupe (fusions comprises)
 		};
 

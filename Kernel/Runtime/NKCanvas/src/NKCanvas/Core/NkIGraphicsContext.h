@@ -23,7 +23,7 @@ namespace nkentseu {
 	class NkWindow;
 
 	// =========================================================================
-	// Callbacks de recréation de swapchain — inspirés de l'ancien VulkanContext
+	// Callbacks de recréation de swapchain : inspirés de l'ancien VulkanContext
 	// (m_CleanList / m_RecreateList). Utilise NkFunction (custom, sans STL).
 	//   AddCleanUpCallback  → appelé AVANT la destruction (détruire pipelines, etc.)
 	//   AddRecreateCallback → appelé APRÈS la recréation (reconstruire pipelines, etc.)
@@ -41,7 +41,7 @@ namespace nkentseu {
 	 * @brief Le rappel appelé AVANT la destruction de la chaîne d'échange (pour détruire pipelines et cibles qui en
 	 *        dépendent) ; sans argument, il accepte les lambdas avec captures.
 	 */
-	using NkSwapchainCleanFn = NkFunction<void()>; // appel sans argument — supporte lambdas et captures
+	using NkSwapchainCleanFn = NkFunction<void()>; // appel sans argument : supporte lambdas et captures
 	/**
 	 * @typedef NkSwapchainRecreateFn
 	 * @brief Le rappel appelé APRÈS la recréation de la chaîne d'échange (pour reconstruire ce qui en dépend) ; sans
@@ -243,7 +243,7 @@ namespace nkentseu {
 			 */
 			virtual NkContextDesc GetDesc() const = 0;
 
-			// Accès natif opaque — caster via NkNativeContext::XXX()
+			// Accès natif opaque : caster via NkNativeContext::XXX()
 			/**
 			 * @fn GetNativeContextData
 			 * @brief Les données natives du contexte, à convertir par les fonctions de NkNativeContextAccess.h.

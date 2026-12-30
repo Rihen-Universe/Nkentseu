@@ -3,7 +3,7 @@
 //            Tous droits réservés.
 /**
  * @File    NkUIDock.cpp
- * @Brief   Système de docking NkUI — refonte inspirée ImGui.
+ * @Brief   Système de docking NkUI : refonte inspirée ImGui.
  * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
  * @License Proprietary - All Rights Reserved (see LICENSE)
  *
@@ -439,7 +439,7 @@ namespace nkentseu {
 				return NkUIDockDrop::NK_UIDockDrop_None;
 			const NkRect &r = nodes[nodeIdx].rect;
 			// Boussole COMPACTE centrée (façon ImGui) : 5 petits boutons groupés au
-			// centre du nœud — au lieu de gros boutons écartés aux bords (10%/90%) qui
+			// centre du nœud : au lieu de gros boutons écartés aux bords (10%/90%) qui
 			// envahissaient l'écran et donnaient une sensation de docking agressif.
 			const float32 bs = 40.f;	  // taille d'un bouton
 			const float32 off = bs + 6.f; // décalage centre→bouton
@@ -471,7 +471,7 @@ namespace nkentseu {
 					break;
 				}
 
-			// NB : docking DÉLIBÉRÉ (façon ImGui) — on n'ancre QUE si la souris est
+			// NB : docking DÉLIBÉRÉ (façon ImGui), on n'ancre QUE si la souris est
 			// sur un bouton boussole explicite. Plus d'auto-détection de bord (qui
 			// ancrait dès qu'on relâchait près d'un bord) : on peut donc déplacer
 			// une fenêtre librement, et choisir d'ancrer en visant une flèche.
@@ -484,7 +484,7 @@ namespace nkentseu {
 			const NkColor white = {255, 255, 255, 255};
 
 			// Rectangle d'atterrissage : montre OU la fenetre va se poser (50% pour un
-			// split, plein node pour un tab au centre) — semi-transparent comme ImGui.
+			// split, plein node pour un tab au centre) : semi-transparent comme ImGui.
 			if (hovered != NkUIDockDrop::NK_UIDockDrop_None) {
 				NkRect prev = {};
 				switch (hovered) {
@@ -548,7 +548,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// SECTION B : Implémentation des méthodes — ajouter dans NkUIContext.cpp
+		// SECTION B : Implémentation des méthodes, ajouter dans NkUIContext.cpp
 		// =============================================================================
 		bool NkUIDockManager::AddTabDecoration(NkTabDecoFn fn, void *userData, float32 width, NkUIID id) noexcept {
 			if (!fn || numTabDecos >= MAX_TAB_DECOS)
@@ -606,7 +606,7 @@ namespace nkentseu {
 				for (int32 j = 0; j < node.numWindows; ++j) {
 					NkUIWindowState *ws = wm.Find(node.windows[j]);
 					if (ws && ws->isDocked) {
-						// Approximation sans tabH — sera corrigée au rendu
+						// Approximation sans tabH : sera corrigée au rendu
 						ws->pos = {node.rect.x, node.rect.y};
 						ws->size = {node.rect.w, node.rect.h};
 					}
@@ -615,7 +615,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  RenderNode — cœur du rendu dock
+		//  RenderNode : cœur du rendu dock
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		void NkUIDockManager::RenderNode(NkUIContext &ctx, NkUIDrawList & /*dl_unused*/, NkUIFont &font,
@@ -655,7 +655,7 @@ namespace nkentseu {
 				node.numWindows <= 0)
 				return;
 
-			// Dock dans LAYER_BG — flottantes (LAYER_WINDOWS) toujours au-dessus
+			// Dock dans LAYER_BG : flottantes (LAYER_WINDOWS) toujours au-dessus
 			NkUIDrawList &dl = ctx.layers[NkUIContext::LAYER_BG];
 			const NkRect &r = node.rect;
 			const float32 tabH = ctx.theme.metrics.dockTabHeight;
@@ -722,7 +722,7 @@ namespace nkentseu {
 			bool tabDropActive = false;
 			int32 insertBefore = node.numWindows; // défaut : à la fin
 
-			// APRÈS — ne pas activer tabDrop si on est sur notre propre node source
+			// APRÈS : ne pas activer tabDrop si on est sur notre propre node source
 			// et que la fenêtre y est déjà (évite l'auto-dock)
 			const bool dragIsFromThisNode = (dragSourceNode == idx);
 			const bool dragWinAlreadyHere = [&]() -> bool {
@@ -891,7 +891,7 @@ namespace nkentseu {
 				}
 
 				if (srcTabIdx >= 0) {
-					// CAS 1 : réordre interne — la fenêtre est déjà dans ce nœud
+					// CAS 1 : réordre interne, la fenêtre est déjà dans ce nœud
 					// Ne réordonner que si la position change vraiment
 					if (insertBefore != srcTabIdx && insertBefore != srcTabIdx + 1) {
 						const NkUIID moved = node.windows[srcTabIdx];
@@ -1162,7 +1162,7 @@ namespace nkentseu {
 						}
 					}
 					// Si mouseOnTabBar : RenderNode gère tout (réordre + ajout onglet externe)
-					// Ne PAS resetter ici — laisser RenderNode consommer l'événement
+					// Ne PAS resetter ici : laisser RenderNode consommer l'événement
 				} else {
 					// Souris hors de tout nœud
 					if (!ctx.input.mouseDown[0]) {
@@ -1322,23 +1322,23 @@ namespace nkentseu {
 } // namespace nkentseu
 
 /**
- * @File    NkUIDock.cpp — version corrigée
+ * @File    NkUIDock.cpp : version corrigée
  *
- * FIX 1 — CONTENU ONGLET ACTIF UNIQUEMENT
+ * FIX 1 : CONTENU ONGLET ACTIF UNIQUEMENT
  *   BeginDocked() retourne false si ws n'est pas l'onglet actif du node.
  *   RenderNode() met à jour pos/size de TOUTES les fenêtres du node (pour Begin()),
  *   mais dessine le fond client UNIQUEMENT pour l'onglet actif.
  *
- * FIX 2 — TABS STYLE NAVIGATEUR
+ * FIX 2 : TABS STYLE NAVIGATEUR
  *   Largeur naturelle (texte + padding + boutonX), tabs collés à gauche,
  *   espace libre visible à droite → style Chrome/Firefox/ImGui.
  *   Troncature proportionnelle si débordement.
  *
- * FIX 3 — OVERFLOW ▾ CLIQUABLE
+ * FIX 3 : OVERFLOW ▾ CLIQUABLE
  *   Toggle open/close. Quand fermé → liste non rendue.
  *   Flèche bas si fermé, flèche haut si ouvert.
  *
- * FIX 4 — DOCK DANS LAYER_BG
+ * FIX 4 : DOCK DANS LAYER_BG
  *   Flottantes (LAYER_WINDOWS) toujours visuellement au-dessus.
  */
 
@@ -1581,7 +1581,7 @@ namespace nkentseu {
 //         void NkUIDockManager::SetDockOverflowButton(bool show) noexcept { dockOverflowButton=show; }
 
 //         // ─────────────────────────────────────────────────────────────────────────────
-//         //  RenderNode — 4 corrections intégrées
+//         //  RenderNode : 4 corrections intégrées
 //         // ─────────────────────────────────────────────────────────────────────────────
 
 //         void NkUIDockManager::RenderNode(NkUIContext& ctx, NkUIDrawList&, NkUIFont& font,
@@ -1605,7 +1605,7 @@ namespace nkentseu {
 //             if((node.type!=NkUIDockNodeType::NK_UIDockNodeType_Leaf&&node.type!=NkUIDockNodeType::NK_UIDockNodeType_Root)||node.numWindows<=0)
 //             return;
 
-//             // FIX 4 : LAYER_BG — flottantes toujours au-dessus
+//             // FIX 4 : LAYER_BG, flottantes toujours au-dessus
 //             NkUIDrawList& dl=ctx.layers[NkUIContext::LAYER_BG];
 //             const NkRect& r=node.rect;
 //             const float32 tabH=ctx.theme.metrics.dockTabHeight;
@@ -1699,7 +1699,7 @@ namespace nkentseu {
 //                 wm.movingId=NKUI_ID_NONE; isDragging=false; dragWindowId=NKUI_ID_NONE; dragTargetNode=-1;
 //             }
 
-//             // FIX 3 : DÉCORATIONS — overflow cliquable (toggle)
+//             // FIX 3 : DÉCORATIONS, overflow cliquable (toggle)
 //             {
 //                 float32 decoX=r.x+r.w;
 //                 if(dockOverflowButton){

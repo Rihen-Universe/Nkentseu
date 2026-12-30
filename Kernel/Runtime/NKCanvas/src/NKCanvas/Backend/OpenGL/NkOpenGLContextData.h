@@ -53,7 +53,7 @@ using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 // besoin de `None` (Drawable nul de glXMakeCurrent, terminateur des listes
 // d'attributs GLX). La neutralisation appartient aux en-tetes moteur qui
 // declarent des enumerations en conflit : NKGui.h et NkDeviceInitInfo.h
-// l'incluent chez eux, juste avant leurs propres declarations — c'est le bon
+// l'incluent chez eux, juste avant leurs propres declarations : c'est le bon
 // point d'application. L'inclure ici retirait `None` a ses utilisateurs
 // legitimes : 5 erreurs dans NkOpenGLContext.cpp, en configuration XCB
 // uniquement (la branche XLib ci-dessus ne l'a jamais inclus, et compile).
@@ -75,10 +75,10 @@ using PFNWGLSWAPINTERVALEXTPROC = BOOL(WINAPI *)(int);
 #ifdef __OBJC__
 #import <AppKit/AppKit.h>
 #else
-// Aligné sur NkCocoaWindow.h (using = objc_object), comme la branche iOS
-// ci-dessous : `struct NSView;` entrait en conflit « struct vs type alias »
-// dès qu'une unité .cpp non-ObjC incluait les deux en-têtes (révélé par la
-// première CI macOS, 2026-08-11).
+/// @brief Aligné sur NkCocoaWindow.h (using = objc_object), comme la branche iOS
+/// ci-dessous : `struct NSView;` entrait en conflit « struct vs type alias »
+/// dès qu'une unité .cpp non-ObjC incluait les deux en-têtes (révélé par la
+/// première CI macOS, 2026-08-11).
 using NSOpenGLContext = struct objc_object;
 using NSOpenGLPixelFormat = struct objc_object;
 using NSView = struct objc_object;
@@ -121,7 +121,7 @@ namespace nkentseu {
 			HDC hdc = nullptr;
 			HGLRC hglrc = nullptr;
 			HWND hwnd = nullptr;
-			// Stockage des fn ARB pour mode sans GLAD2
+			/// @brief Stockage des fn ARB pour mode sans GLAD2
 			PFNWGLCREATECONTEXTATTRIBSARBPROC _wglCreateCtxARB = nullptr;
 			PFNWGLCHOOSEPIXELFORMATARBPROC _wglChoosePFARB = nullptr;
 			PFNWGLSWAPINTERVALEXTPROC _wglSwapIntervalEXT = nullptr;
@@ -133,7 +133,7 @@ namespace nkentseu {
 			GLXFBConfig fbConfig = nullptr;
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
-			Display *display = nullptr; // bridge Xlib-xcb
+			Display *display = nullptr; ///< bridge Xlib-xcb
 			::Window window = 0;
 			GLXContext context = nullptr;
 			GLXFBConfig fbConfig = nullptr;
@@ -143,15 +143,15 @@ namespace nkentseu {
 			EGLSurface eglSurface = EGL_NO_SURFACE;
 			EGLContext eglContext = EGL_NO_CONTEXT;
 			EGLConfig eglConfig = nullptr;
-			void *eglNativeWindow = nullptr; // wl_egl_window* (Wayland) or ANativeWindow* (Android)
+			void *eglNativeWindow = nullptr; ///< wl_egl_window* (Wayland) or ANativeWindow* (Android)
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			// void* PARTOUT, y compris en Objective-C++ (2026-09-24). Ces champs
-			// etaient types NSOpenGLContext*/... sous __OBJC__ et void* ailleurs :
-			// la MEME structure avait deux definitions selon le fichier qui
-			// l'incluait (violation de l'ODR), et NkOpenGLContextMacOS.mm -- ecrit
-			// pour des void* (CFBridgingRetain / __bridge) -- ne compilait plus.
-			// Invisible tant que le .mm n'etait pas compile.
+			/// @brief void* PARTOUT, y compris en Objective-C++ (2026-09-24). Ces champs
+			/// etaient types NSOpenGLContext*/... sous __OBJC__ et void* ailleurs :
+			/// la MEME structure avait deux definitions selon le fichier qui
+			/// l'incluait (violation de l'ODR), et NkOpenGLContextMacOS.mm -- ecrit
+			/// pour des void* (CFBridgingRetain / __bridge) -- ne compilait plus.
+			/// Invisible tant que le .mm n'etait pas compile.
 			void *context = nullptr;
 			void *pixelFormat = nullptr;
 			void *view = nullptr;

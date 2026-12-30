@@ -21,7 +21,7 @@
  * Change this file when: You add/remove exposed NKUI subsystems or update public integration examples.
  */
 
-// ── Session 1 — Core ─────────────────────────────────────────────────────────
+// ── Session 1 : Core ─────────────────────────────────────────────────────────
 #include "NKUI/NkUIExport.h"
 #include "NKUI/NkUIInput.h"
 #include "NKUI/NkUITheme.h"
@@ -29,16 +29,16 @@
 #include "NKUI/NkUIContext.h"
 #include "NKUI/NkUIRenderer.h"
 
-// ── Session 2 — Layout + Font + Widgets ──────────────────────────────────────
+// ── Session 2 : Layout + Font + Widgets ──────────────────────────────────────
 #include "NKUI/NkUILayout.h"
 #include "NKUI/NkUIFont.h"
 #include "NKUI/NkUIWidgets.h"
 
-// ── Session 3 — Fenêtres + Docking ───────────────────────────────────────────
+// ── Session 3 : Fenêtres + Docking ───────────────────────────────────────────
 #include "NKUI/NkUIWindow.h"
 #include "NKUI/NkUIDock.h"
 
-// ── Session 4 — MenuBar, Animations, ColorPicker, SaveLayout, OpenGL ─────────
+// ── Session 4 : MenuBar, Animations, ColorPicker, SaveLayout, OpenGL ─────────
 #include "NKUI/NkUIMenu.h"
 #include "NKUI/NkUIAnimation.h"
 #include "NKUI/NkUILayout2.h"

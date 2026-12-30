@@ -46,7 +46,7 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
-			// Callbacks de recréation de swapchain
+			/// @brief Callbacks de recréation de swapchain
 			NkSwapchainCallbackHandle AddCleanUpCallback(NkSwapchainCleanFn fn) override;
 			NkSwapchainCallbackHandle AddRecreateCallback(NkSwapchainRecreateFn fn) override;
 			void RemoveCleanUpCallback(NkSwapchainCallbackHandle h) override;

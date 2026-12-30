@@ -1,8 +1,8 @@
-# NKCanvas — Guide d'utilisation
+# NKCanvas : Guide d'utilisation
 
 Couche graphique 2D SFML-like de Nkentseu. Sit au-dessus de `NkWindow` (fenêtre native multi-OS) et d'un backend GPU choisi (OpenGL / Vulkan / DX11 / DX12 / Metal / Software).
 
-Mis à jour : **2026-05-30** (livraison A.1 → A.8 — 8/10 étapes de la refonte SFML).
+Mis à jour : **2026-05-30** (livraison A.1 → A.8, 8/10 étapes de la refonte SFML).
 
 ---
 
@@ -106,7 +106,7 @@ NkIGraphicsContext* ctx = NkContextFactory::CreateWithFallback(window, desc);
 
 ---
 
-## 4. Primitives rapides — `NkRenderer2D`
+## 4. Primitives rapides `NkRenderer2D`
 
 Pour dessiner ponctuellement (pas de drawable persistant) :
 
@@ -123,7 +123,7 @@ r.DrawPoint({600, 400}, NkColor2D::White, 4.f);
 
 ---
 
-## 5. Shapes persistantes — pattern SFML
+## 5. Shapes persistantes : pattern SFML
 
 Plus efficace que les primitives ponctuelles quand on dessine la même forme de nombreuses fois (les vertices sont régénérés seulement si tu changes les paramètres).
 
@@ -184,7 +184,7 @@ target.Draw(line);
 
 ---
 
-## 6. Transform — animation & hiérarchie
+## 6. Transform : animation & hiérarchie
 
 Toute classe drawable héritant de `NkTransformable` expose les API SFML usuelles :
 
@@ -259,7 +259,7 @@ target.Draw(va, st);
 
 ---
 
-## 9. Resize & DPI change — recreate swapchain
+## 9. Resize & DPI change : recreate swapchain
 
 L'application est responsable d'écouter les events de la fenêtre et de notifier le target. Pattern recommandé :
 
@@ -312,7 +312,7 @@ Drawables qui héritent de `NkTransformable` (NkSprite/NkShape) composent automa
 
 ---
 
-## 12. Shaders custom — `NkShader`
+## 12. Shaders custom `NkShader`
 
 NKCanvas est **autonome de NKRHI** : son système shader vit dans `Renderer/Resources/NkShader.h` et utilise une dispatch table backend. L'utilisateur fournit le source dans le langage du backend cible (GLSL pour OpenGL, HLSL pour DX, MSL pour Metal, SPIR-V pour Vulkan). Le backend choisit la variante qui correspond.
 
@@ -363,11 +363,11 @@ target.Draw(sprite, st);
 
 **Backends supportés à 2026-05-30** :
 - **OpenGL** ✅ compile + link + uniforms (Windows/Linux/macOS/Android/Web).
-- **Software / Vulkan / DX11 / DX12 / Metal** : stubs câblés — `NkShader::Compile()` retourne `false` (architecture en place, intégration pipeline backend = chantier dédié par backend, cf. ROADMAP).
+- **Software / Vulkan / DX11 / DX12 / Metal** : stubs câblés `NkShader::Compile()` retourne `false` (architecture en place, intégration pipeline backend = chantier dédié par backend, cf. ROADMAP).
 
 ---
 
-## 13. Matériaux — `NkMaterial`
+## 13. Matériaux `NkMaterial`
 
 Un **`NkMaterial`** encapsule un `NkShader` + ses paramètres préconfigurés + des states GPU (blend mode, texture). Permet de créer des bibliothèques d'effets réutilisables :
 
@@ -398,7 +398,7 @@ fire.SetFloat("uTime", time);
 target.Draw(flameSprite, fire.States());            // <— États du material appliqués
 ```
 
-Autre exemple — **toon shader** :
+Autre exemple : **toon shader** :
 
 ```cpp
 NkMaterial toon;
@@ -413,12 +413,12 @@ target.Draw(characterSprite, toon.States());
 
 Avantages :
 - Une **instance par effet**, partagée entre tous les drawables qui l'utilisent.
-- Plusieurs `NkMaterial` peuvent **partager le même `NkShader`** (variants — feu rouge vs feu bleu, même shader, params différents).
+- Plusieurs `NkMaterial` peuvent **partager le même `NkShader`** (variants : feu rouge vs feu bleu, même shader, params différents).
 - L'**`Apply()`** est implicite via `States()` : tu mets à jour les uniforms et le draw les uploade automatiquement.
 
 ---
 
-## 14. Render to texture — `NkRenderTexture`
+## 14. Render to texture `NkRenderTexture`
 
 Permet le rendu offscreen vers une texture, pour post-process, mini-map, blit UI, capture, etc.
 
@@ -444,7 +444,7 @@ if (rt.Create(*target.GetRenderer(), 512, 512)) {
 
 **Backends supportés à 2026-05-30** :
 - **OpenGL** ✅ FBO + color attachment GL_RGBA8 (Windows/Linux/macOS/Android/Web).
-- **Software / Vulkan / DX11 / DX12 / Metal** : stubs — `Create()` retourne `false`. Implémentations différées (VkFramebuffer+VkRenderPass / ID3D11RenderTargetView / ID3D12Resource RTV / MTLTexture).
+- **Software / Vulkan / DX11 / DX12 / Metal** : stubs `Create()` retourne `false`. Implémentations différées (VkFramebuffer+VkRenderPass / ID3D11RenderTargetView / ID3D12Resource RTV / MTLTexture).
 
 ---
 
@@ -483,13 +483,13 @@ target.Draw(g);
 
 1. **Mélange de drawables anciens/nouveaux** : NkSprite/NkText héritent à la fois de `NkIDrawable2D` (legacy) et `NkDrawable` (nouveau). Les deux fonctionnent ; préférer le nouveau pattern `target.Draw(sprite)` pour le nouveau code.
 2. **`NkRenderTexture`** : encore en STUB pour tous backends à 2026-05-30. L'API est posée mais `Create()` retourne `false`. Roadmap A.10+.
-3. **Sampler par-texture** : OpenGL et DX11 le supportent. DX12 et Vulkan utilisent un sampler global (root signature / immutable sampler) — `SetFilter/SetWrap` sont des no-ops sur ces backends en attendant un descriptor heap dédié.
+3. **Sampler par-texture** : OpenGL et DX11 le supportent. DX12 et Vulkan utilisent un sampler global (root signature / immutable sampler) `SetFilter/SetWrap` sont des no-ops sur ces backends en attendant un descriptor heap dédié.
 4. **`mOutlineThickness > 1`** sur NkShape : actuellement, l'outline est rendu via `NK_LINE_STRIP` qui appelle `DrawLine(thickness=1)`. Les outlines épais demandent une expansion en quads (TODO).
 5. **`Pong copy`** (dossier) : stale, ignorer. Le vrai Pong est dans `Applications/Pong/`.
 
 ---
 
-## 14. Référence rapide — includes
+## 14. Référence rapide : includes
 
 ```cpp
 // Cœur (toujours nécessaires)

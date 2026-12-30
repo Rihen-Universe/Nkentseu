@@ -5,14 +5,14 @@
  * @details A QUOI SERT CE FICHIER
  *            `NkGuiDrawList::AddText` ne sait ecrire qu'a la LIGNE DE BASE : ni centrer,
  *            ni caler a droite, ni tronquer proprement, ni mesurer une hauteur de ligne.
- *            C'est ce manque — et lui seul — qui fait que chaque application reecrit les
+ *            C'est ce manque : et lui seul, qui fait que chaque application reecrit les
  *            memes quinze lignes.
  *
  *          ⚠️ POURQUOI DES FONCTIONS LIBRES, ET PAS DES METHODES
  *            Elles ont d'abord ete ecrites en METHODES PROTEGEES de NkCanvasGuiApp. Le
  *            resultat s'est mesure tout seul : les trois jeux de plateau dessinent depuis
  *            des fonctions libres (leur fichier d'ecran ne connait pas la classe de
- *            l'application), donc aucun des trois n'a pu s'en servir — et les trois les
+ *            l'application), donc aucun des trois n'a pu s'en servir : et les trois les
  *            ont RE-ECRITES. Une aide rangee dans une classe n'est disponible que pour
  *            ce qui herite de cette classe ; c'est une portee, pas un detail de style.
  *
@@ -20,7 +20,7 @@
  *            NkGemHud.cpp, puis NkDames, NkEchecs, NkLudo). Les trois dernieres sont de
  *            moi, et elles datent du jour ou j'ai range les aides au mauvais endroit.
  *
- *          ⚠️ AUCUN .cpp — VOIR NkCanvasGuiApp.h
+ *          ⚠️ AUCUN .cpp : VOIR NkCanvasGuiApp.h
  *            Un `.cpp` dans un module cree une dependance dure pour TOUS ses dependants.
  *            Ce fichier n'en a pas, et ne doit pas en avoir.
  *
@@ -65,7 +65,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkTextLineHeight
-		 * @brief Hauteur d'une ligne. `secours` sert quand la police n'est pas chargee —
+		 * @brief Hauteur d'une ligne. `secours` sert quand la police n'est pas chargee
 		 * une mise en page qui divise par zero est pire qu'une mise en page fausse.
 		 * @param f La police ; peut être nulle ou sans face chargée.
 		 * @param backup La hauteur rendue quand la police n'est pas chargée.
@@ -155,7 +155,7 @@ namespace nkentseu {
 		/**
 		 * @fn NkTextInBox
 		 * @brief Centre dans une boite, horizontalement ET verticalement.
-		 * C'est la forme d'un libelle de bouton — celle qu'on veut neuf fois sur
+		 * C'est la forme d'un libelle de bouton : celle qu'on veut neuf fois sur
 		 * dix, et que personne n'ecrit juste du premier coup.
 		 * @param dl La liste de dessin de NKGui où écrire.
 		 * @param f La police ; sans police chargée, rien n'est écrit.

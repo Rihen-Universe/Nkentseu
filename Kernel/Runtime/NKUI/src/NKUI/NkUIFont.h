@@ -1,6 +1,6 @@
 /**
  * @file NkUIFont.h
- * @brief Système de polices NkUI — atlas, mesure, rendu.
+ * @brief Système de polices NkUI : atlas, mesure, rendu.
  * @design NkUIFont est une couche de police agnostique. Elle peut être alimentée
  *         par n'importe quel système de font (FreeType, NKFont, DirectWrite, etc.)
  *         via son API d'atlas. La police bitmap intégrée sert de fallback.
@@ -181,13 +181,14 @@ namespace nkentseu {
 				/**
 				 * @fn UploadToGPU
 				 * @brief Envoie la texture à la carte graphique si nécessaire.
-				 * @param uploadFunc Fonction callback pour l'upload GPU (nullptr = pas d'upload)
 				 *
 				 * Exemple d'uploadFunc pour OpenGL :
 				 *   [](uint32 texId, const uint8* data, int32 w, int32 h) {
 				 *       glBindTexture(GL_TEXTURE_2D, texId);
 				 *       glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, w, h, 0, GL_RED, GL_UNSIGNED_BYTE, data);
 				 *   }
+				 *
+				 * @param uploadFunc Fonction callback pour l'upload GPU (nullptr = pas d'upload)
 				 */
 				void UploadToGPU(void *uploadFunc) noexcept;
 
@@ -412,7 +413,7 @@ namespace nkentseu {
 				static constexpr usize BRIDGE_STORAGE = 384;
 
 			private:
-				// Stockage opaque — aligné sur NkUIFontBridge, taille vérifiée dans le .cpp
+				// Stockage opaque : aligné sur NkUIFontBridge, taille vérifiée dans le .cpp
 				alignas(8) uint8 mBridgeStorage[MAX_BRIDGES][BRIDGE_STORAGE] = {};
 				bool mBridgeUsed[MAX_BRIDGES] = {};
 				int32 mNumBridges = 0;

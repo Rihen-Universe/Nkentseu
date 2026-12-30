@@ -32,7 +32,7 @@
 namespace nkentseu {
 
 	// -------------------------------------------------------------------------
-	// Helpers internes — retournent nullptr si l'API ne correspond pas
+	// Helpers internes : retournent nullptr si l'API ne correspond pas
 	// -------------------------------------------------------------------------
 	/**
 	 * @fn NkGetNativeAs
@@ -455,7 +455,7 @@ namespace nkentseu {
 				return NkGetNativeAs<NkMetalContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_Metal);
 			}
 
-			// Retourne id<MTLDevice> — le caller doit caster : (__bridge id<MTLDevice>)ptr
+			// Retourne id<MTLDevice> : le caller doit caster : (__bridge id<MTLDevice>)ptr
 			static void *GetMetalDevice(NkIGraphicsContext *ctx) {
 				auto *d = Metal(ctx);
 				return d ? d->device : nullptr;

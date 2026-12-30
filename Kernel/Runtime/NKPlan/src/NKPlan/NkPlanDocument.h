@@ -233,11 +233,12 @@ namespace nkentseu {
 				nk_int64 center = 0;
 		};
 
-		/// (version 4) La hauteur particulière d'un tronçon de mur, au-dessus du sol du niveau.
+		/// @brief (version 4) La hauteur particulière d'un tronçon de mur, au-dessus du sol du niveau.
 		struct NkPlanWallHeight {
+				/// @brief sens du tronçon (V : vertical)
 				NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V;
 				nk_int64 pos = 0, from = 0, to = 0, h = 0; ///< sa ligne, son étendue, sa hauteur (unités)
-				nk_int32 line = 0;
+				nk_int32 line = 0; ///< numéro de ligne dans le texte du plan lu, pour les messages ; 0 : aucune
 		};
 
 		/**
@@ -333,7 +334,7 @@ namespace nkentseu {
 		 *       normal.
 		 */
 		enum class NkPlanMutation {
-			NK_PlanMutation_None,
+			NK_PlanMutation_None, ///< aucune contre-épreuve : les lois sont appliquées
 			NK_PlanMutation_Writer_Forgets_Direction, ///< l'écrivain n'écrit pas le « vers » des portes (l'aller-retour
 													  ///< perd le sens)
 			NK_PlanMutation_Lax_Reader,				  ///< le lecteur saute les mots inconnus au lieu de refuser

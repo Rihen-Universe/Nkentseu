@@ -23,7 +23,7 @@ namespace nkentseu {
 	namespace renderer {
 
 		// ═══════════════════════════════════════════════════════════════════════
-		//  POURQUOI CHAQUE GROUPE S'OUVRE (NK_PHASES=2) — releve MULTI-ETIQUETTE
+		//  POURQUOI CHAQUE GROUPE S'OUVRE (NK_PHASES=2) : releve MULTI-ETIQUETTE
 		// ═══════════════════════════════════════════════════════════════════════
 		//  NkUIDesign soumet 174 appels de dessin par image pour 175 commandes :
 		//  presque chaque commande est son propre groupe. La question est POURQUOI.
@@ -286,7 +286,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// SetView — pose une vue CUSTOM.
+		// SetView : pose une vue CUSTOM.
 		//
 		// Le drapeau mViewIsCustom remplace l'ancienne comparaison en egalite
 		// flottante exacte entre mCurrentView et mDefaultView. Cette comparaison
@@ -301,7 +301,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// SetViewInternal — pose la vue SANS la marquer custom (machinerie interne).
+		// SetViewInternal : pose la vue SANS la marquer custom (machinerie interne).
 		// =============================================================================
 		void NkBatchRenderer2D::SetViewInternal(const NkView2D &view) {
 			Flush(); // commit current batch before changing projection
@@ -318,7 +318,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// SetResizePolicy — choisit ce que devient l'image quand la cible change de
+		// SetResizePolicy : choisit ce que devient l'image quand la cible change de
 		// taille, et l'applique TOUT DE SUITE a la taille courante.
 		//
 		// L'application immediate compte : sans elle, regler la politique ne se
@@ -350,7 +350,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// ReferenceCenter — le centre du rectangle de reference, (0,0)-(design).
+		// ReferenceCenter : le centre du rectangle de reference, (0,0)-(design).
 		//
 		// Tant que l'utilisateur n'a pas pose sa propre camera, une politique
 		// d'ajustement doit cadrer le monde de reference, pas le centre de la
@@ -361,7 +361,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// OnResize — applique la politique de redimensionnement.
+		// OnResize : applique la politique de redimensionnement.
 		//
 		// Deux leviers, et deux seulement :
 		//   - la VUE dit quel rectangle de monde est regarde ;
@@ -703,7 +703,7 @@ namespace nkentseu {
 
 			// Resolve atlas texture for this character size
 			// (NkText caches font reference; we pull the atlas from it)
-			// This is a simplified path — a full implementation would call font.GetAtlasTexture()
+			// This is a simplified path : a full implementation would call font.GetAtlasTexture()
 			// In practice NkText::Draw() could directly emit into the batch via DrawVertices().
 			text.Draw(*this);
 		}

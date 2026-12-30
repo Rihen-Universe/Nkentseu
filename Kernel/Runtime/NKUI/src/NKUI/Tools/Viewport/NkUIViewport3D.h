@@ -32,13 +32,13 @@ namespace nkentseu {
 		 *        gauche, droite, dessus, dessous).
 		 */
 		enum class NkVP3DCameraMode : uint8 {
-			NK_VP3DCameraMode_Perspective = 0,
-			NK_VP3DCameraMode_Ortho_Front,
-			NK_VP3DCameraMode_Ortho_Back,
-			NK_VP3DCameraMode_Ortho_Left,
-			NK_VP3DCameraMode_Ortho_Right,
-			NK_VP3DCameraMode_Ortho_Top,
-			NK_VP3DCameraMode_Ortho_Bottom,
+			NK_VP3DCameraMode_Perspective = 0, ///< vue en perspective
+			NK_VP3DCameraMode_Ortho_Front, ///< vue orthographique de face
+			NK_VP3DCameraMode_Ortho_Back, ///< vue orthographique de dos
+			NK_VP3DCameraMode_Ortho_Left, ///< vue orthographique de gauche
+			NK_VP3DCameraMode_Ortho_Right, ///< vue orthographique de droite
+			NK_VP3DCameraMode_Ortho_Top, ///< vue orthographique de dessus
+			NK_VP3DCameraMode_Ortho_Bottom, ///< vue orthographique de dessous
 		};
 
 		// =====================================================================
@@ -50,9 +50,9 @@ namespace nkentseu {
 		 * @brief Le mode d'affichage des objets : fil de fer, plein éclairé, ou plein sans éclairage.
 		 */
 		enum class NkVP3DShadingMode : uint8 {
-			NK_VP3DShadingMode_Wireframe = 0,
-			NK_VP3DShadingMode_Solid,
-			NK_VP3DShadingMode_Unlit,
+			NK_VP3DShadingMode_Wireframe = 0, ///< fil de fer
+			NK_VP3DShadingMode_Solid, ///< faces pleines
+			NK_VP3DShadingMode_Unlit, ///< faces sans éclairage
 		};
 
 		// =====================================================================
@@ -65,16 +65,16 @@ namespace nkentseu {
 		 *        tore), lumières, caméra ou objet vide.
 		 */
 		enum class NkVP3DObjectShape : uint8 {
-			NK_VP3DObjectShape_Cube = 0,
-			NK_VP3DObjectShape_Sphere,
-			NK_VP3DObjectShape_Cylinder,
-			NK_VP3DObjectShape_Plane,
-			NK_VP3DObjectShape_Cone,
-			NK_VP3DObjectShape_Torus,
-			NK_VP3DObjectShape_Light_Point,
-			NK_VP3DObjectShape_Light_Dir,
-			NK_VP3DObjectShape_Camera,
-			NK_VP3DObjectShape_Empty,
+			NK_VP3DObjectShape_Cube = 0, ///< cube
+			NK_VP3DObjectShape_Sphere, ///< sphère
+			NK_VP3DObjectShape_Cylinder, ///< cylindre
+			NK_VP3DObjectShape_Plane, ///< plan
+			NK_VP3DObjectShape_Cone, ///< cône
+			NK_VP3DObjectShape_Torus, ///< tore
+			NK_VP3DObjectShape_Light_Point, ///< lampe ponctuelle
+			NK_VP3DObjectShape_Light_Dir, ///< lampe directionnelle
+			NK_VP3DObjectShape_Camera, ///< caméra
+			NK_VP3DObjectShape_Empty, ///< objet vide (repère seul)
 		};
 
 		// =====================================================================
@@ -87,17 +87,17 @@ namespace nkentseu {
 		 *        couleurs, visibilité, verrou, sélection, et la transformation d'avant pour l'annulation.
 		 */
 		struct NkVP3DObject {
-				char name[64] = {};
-				NkVP3DObjectShape shape = NkVP3DObjectShape::NK_VP3DObjectShape_Cube;
-				NkUIGizmoTransform transform = {};
-				NkUIGizmoState gizmoState = {};
-				NkColor color = {180, 180, 180, 255};
-				NkColor wireColor = {200, 200, 200, 255};
-				bool visible = true;
-				bool locked = false;
-				bool selected = false;
+				char name[64] = {}; ///< nom de l'objet
+				NkVP3DObjectShape shape = NkVP3DObjectShape::NK_VP3DObjectShape_Cube; ///< forme dessinée
+				NkUIGizmoTransform transform = {}; ///< position, rotation et échelle
+				NkUIGizmoState gizmoState = {}; ///< état du gizmo de cet objet
+				NkColor color = {180, 180, 180, 255}; ///< couleur des faces
+				NkColor wireColor = {200, 200, 200, 255}; ///< couleur du fil de fer
+				bool visible = true; ///< l'objet est dessiné
+				bool locked = false; ///< l'objet est verrouillé
+				bool selected = false; ///< l'objet est sélectionné
 
-				// Pour la restauration undo
+				/// @brief Pour la restauration undo
 				NkUIGizmoTransform prevTransform = {};
 		};
 
@@ -111,14 +111,15 @@ namespace nkentseu {
 		 *        zoom orthographique, mode.
 		 */
 		struct NkVP3DCamera {
-				float32 yaw = 35.f;
-				float32 pitch = 25.f;
+				float32 yaw = 35.f; ///< lacet, en degrés
+				float32 pitch = 25.f; ///< tangage, en degrés
 				float32 distance = 10.f; ///< distance du pivot (orbite)
-				float32 pivotX = 0.f;
-				float32 pivotY = 0.f;
-				float32 pivotZ = 0.f;
-				float32 fovDeg = 60.f;
+				float32 pivotX = 0.f; ///< abscisse du pivot
+				float32 pivotY = 0.f; ///< ordonnée du pivot
+				float32 pivotZ = 0.f; ///< cote du pivot
+				float32 fovDeg = 60.f; ///< champ de vision, en degrés
 				float32 orthoZoom = 1.f; ///< zoom en mode orthographique
+				/// @brief perspective ou vue orthographique
 				NkVP3DCameraMode mode = NkVP3DCameraMode::NK_VP3DCameraMode_Perspective;
 		};
 
@@ -137,7 +138,7 @@ namespace nkentseu {
 				float32 toolbarH = 34.f;   ///< hauteur toolbar
 				float32 statusBarH = 22.f; ///< hauteur barre de statut
 
-				// Grille
+				/// @brief Grille
 				NkUIGridConfig grid = {};
 
 				// Overlays
@@ -146,25 +147,25 @@ namespace nkentseu {
 				bool showCameraInfo = true;		 ///< info caméra en overlay
 				bool showMiniAxes = true;		 ///< mini axes XYZ en bas-gauche
 				bool showSelectionInfo = true;	 ///< info sélection en overlay
-				bool showGrid = true;
+				bool showGrid = true; ///< montre la grille
 
-				// Navigation
+				/// @brief Navigation
 				float32 orbitSensitivity = 0.5f;
-				float32 panSensitivity = 0.014f;
-				float32 zoomSensitivity = 1.2f;
-				float32 focusPaddingFactor = 2.5f;
+				float32 panSensitivity = 0.014f; ///< sensibilité du déplacement latéral
+				float32 zoomSensitivity = 1.2f; ///< sensibilité du zoom
+				float32 focusPaddingFactor = 2.5f; ///< marge autour de l'objet cadré
 
-				// Apparence
+				/// @brief Apparence
 				NkColor bgColor = {25, 25, 28, 255};
-				NkColor bgGradTop = {20, 22, 30, 255};
-				NkColor bgGradBot = {14, 16, 22, 255};
+				NkColor bgGradTop = {20, 22, 30, 255}; ///< haut du dégradé de fond
+				NkColor bgGradBot = {14, 16, 22, 255}; ///< bas du dégradé de fond
 				NkColor selectionColor = {255, 140, 0, 200}; ///< orange de sélection
 				NkColor accentColor = {0, 122, 204, 255};	 ///< bleu d'accent
 
-				// Snap
+				/// @brief Snap
 				float32 snapTranslate = 0.25f;
-				float32 snapRotate = 15.f;
-				float32 snapScale = 0.1f;
+				float32 snapRotate = 15.f; ///< pas d'aimantation en rotation, en degrés
+				float32 snapScale = 0.1f; ///< pas d'aimantation en échelle
 		};
 
 		// =====================================================================
@@ -181,47 +182,48 @@ namespace nkentseu {
 				/** @brief Nombre maximal d'objets de la scène. */
 				static constexpr int32 MAX_OBJECTS = 64;
 
-				// Objets de la scène
+				/// @brief Objets de la scène
 				NkVP3DObject objects[MAX_OBJECTS] = {};
-				int32 numObjects = 0;
+				int32 numObjects = 0; ///< nombre d'objets de la scène
 
-				// Sélection multi
+				/// @brief Sélection multi
 				int32 selectedIdx[MAX_OBJECTS] = {};
-				int32 numSelected = 0;
+				int32 numSelected = 0; ///< nombre d'objets sélectionnés
 
-				// Caméra
+				/// @brief Caméra
 				NkVP3DCamera camera = {};
 
-				// Navigation en cours
+				/// @brief Navigation en cours
 				bool orbiting = false;
-				bool panning = false;
-				NkVec2 navStart = {};
+				bool panning = false; ///< déplacement latéral en cours
+				NkVec2 navStart = {}; ///< point de départ de la navigation
 
-				// Mode gizmo
+				/// @brief Mode gizmo
 				NkUIGizmoConfig gizmoCfg = {};
 
-				// UI state
+				/// @brief UI state
 				bool snapEnabled = false;
+				/// @brief mode d'affichage des faces
 				NkVP3DShadingMode shadingMode = NkVP3DShadingMode::NK_VP3DShadingMode_Wireframe;
 
-				// Undo (1 niveau)
+				/// @brief Undo (1 niveau)
 				bool hasUndo = false;
-				int32 undoIdx = -1;
-				NkUIGizmoTransform undoTransform = {};
+				int32 undoIdx = -1; ///< indice de l'objet à restaurer ; -1 : aucun
+				NkUIGizmoTransform undoTransform = {}; ///< transformation d'avant, pour l'annulation
 
-				// Overlays
+				/// @brief Overlays
 				float32 fps = 0.f;
-				float32 fpsAccum = 0.f;
-				int32 fpsFrames = 0;
+				float32 fpsAccum = 0.f; ///< temps cumulé pour le compte des images
+				int32 fpsFrames = 0; ///< images comptées depuis le dernier calcul
 
-				// Hover pour l'outliner
+				/// @brief Hover pour l'outliner
 				int32 outlinerHovered = -1;
 
-				// Pour l'animation focus
+				/// @brief Pour l'animation focus
 				bool focusAnimating = false;
-				float32 focusT = 0.f;
-				NkVP3DCamera focusFrom = {};
-				NkVP3DCamera focusTo = {};
+				float32 focusT = 0.f; ///< avancement de l'animation de cadrage
+				NkVP3DCamera focusFrom = {}; ///< caméra au départ de l'animation
+				NkVP3DCamera focusTo = {}; ///< caméra à l'arrivée de l'animation
 		};
 
 		// =====================================================================
@@ -234,12 +236,12 @@ namespace nkentseu {
 		 *        supprimé, ou caméra déplacée.
 		 */
 		enum class NkVP3DEvent : uint8 {
-			NK_VP3DEvent_None = 0,
-			NK_VP3DEvent_Object_Selected,
-			NK_VP3DEvent_Object_Deselected,
-			NK_VP3DEvent_Object_Transformed,
-			NK_VP3DEvent_Object_Deleted,
-			NK_VP3DEvent_Camera_Moved,
+			NK_VP3DEvent_None = 0, ///< rien ne s'est passé
+			NK_VP3DEvent_Object_Selected, ///< un objet a été sélectionné
+			NK_VP3DEvent_Object_Deselected, ///< un objet a été désélectionné
+			NK_VP3DEvent_Object_Transformed, ///< un objet a été transformé
+			NK_VP3DEvent_Object_Deleted, ///< un objet a été supprimé
+			NK_VP3DEvent_Camera_Moved, ///< la caméra a bougé
 		};
 
 		/**
@@ -248,13 +250,13 @@ namespace nkentseu {
 		 *        sa nouvelle transformation.
 		 */
 		struct NkVP3DResult {
-				NkVP3DEvent event = NkVP3DEvent::NK_VP3DEvent_None;
-				int32 objIdx = -1;
-				NkUIGizmoTransform newTransform = {};
+				NkVP3DEvent event = NkVP3DEvent::NK_VP3DEvent_None; ///< événement de l'image
+				int32 objIdx = -1; ///< indice de l'objet concerné ; -1 : aucun
+				NkUIGizmoTransform newTransform = {}; ///< transformation après la manipulation
 		};
 
 		// =====================================================================
-		//  NkUIViewport3D — le widget complet
+		//  NkUIViewport3D : le widget complet
 		// =====================================================================
 
 		/**

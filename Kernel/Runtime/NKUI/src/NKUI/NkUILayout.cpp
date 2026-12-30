@@ -1,6 +1,6 @@
 /**
  * @file NkUILayout.cpp
- * @brief Logique de layout — placement, scroll, splitter.
+ * @brief Logique de layout : placement, scroll, splitter.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -85,14 +85,14 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  NextItemRect — calcule où placer le prochain widget
+		//  NextItemRect : calcule où placer le prochain widget
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		NkRect NkUILayout::NextItemRect(NkUIContext &ctx, NkUILayoutStack &stack, float32 wantW,
 										float32 wantH) noexcept {
 			NkUILayoutNode *node = stack.Top();
 			if (!node) {
-				// Pas de layout actif — utilise le curseur du contexte
+				// Pas de layout actif : utilise le curseur du contexte
 				return {ctx.cursor.x, ctx.cursor.y, wantW, wantH};
 			}
 
@@ -152,7 +152,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  AdvanceItem — avance le curseur après placement d'un item
+		//  AdvanceItem : avance le curseur après placement d'un item
 		// ─────────────────────────────────────────────────────────────────────────────
 
 		void NkUILayout::AdvanceItem(NkUIContext &ctx, NkUILayoutStack &stack, NkRect placed) noexcept {

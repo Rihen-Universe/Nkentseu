@@ -19,7 +19,7 @@
  *
  *          REMARQUE
  *            Pour un trait fin sans epaisseur (1 pixel), utiliser NkRenderer2D::DrawLine
- *            directement — plus efficient (1 segment LINE vs 4 vertices TRIANGLE_FAN).
+ *            directement : plus efficient (1 segment LINE vs 4 vertices TRIANGLE_FAN).
  * @ingroup CanvasModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

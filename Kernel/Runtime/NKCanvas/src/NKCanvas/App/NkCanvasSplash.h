@@ -7,7 +7,7 @@
  *
  *            Donc : DEUX volets, toujours les memes, toujours dans le meme ordre, avec la
  *            meme charte, les memes durees et la meme mise en page. Le nom du jeu est la
- *            SEULE variable — il n'y a pas d'autre reglage, et c'est deliberé : offrir
+ *            SEULE variable : il n'y a pas d'autre reglage, et c'est deliberé : offrir
  *            des couleurs ou des durees par jeu, c'est garantir qu'ils divergeront.
  *
  *          LE MODELE EST CELUI DE GEMCRUSH, ET IL N'EST PAS INVENTE ICI
@@ -17,14 +17,14 @@
  *              volet 1  fond petrole degrade, mot RIHEN, filet orange qui SE TRACE
  *                       pendant le fondu, « RIHEN UNIVERSE » dessous ;
  *              volet 2  fond sombre degrade, mot NKENTSEU, les modules employes, la
- *                       signature du moteur — et le nom du jeu.
+ *                       signature du moteur : et le nom du jeu.
  *
  *            La charte vient du `CLAUDE.md` de Rihen : petrole #0A555F, orange #F79A28.
  *
  *            ⚠️ ET LE LOGO EST LE VRAI. Il n'est pas dessine a la main : c'est le SVG
  *            officiel `rihen-mark.svg`, EMBARQUE dans `NkRihenBrand.h` (514 octets) et
  *            rasterise au demarrage. On ne fabrique pas une marque, on affiche la sienne
- *            — en fabriquer une serait une invention.
+ *            en fabriquer une serait une invention.
  *
  *          ⚠️ POURQUOI IL VIT ICI ET NON DANS CHAQUE JEU
  *            Il en existait DEJA DEUX, ecrits separement (Pong, GemCrush). Trois jeux de
@@ -34,18 +34,18 @@
  *
  *          ⚠️ EN-TETE SEUL, ET C'EST DELIBERE
  *            Un `.cpp` dans un module du noyau cree une dependance DURE pour tous ses
- *            dependants — c'est le mecanisme qui a fait lier NKUI, module deprecie, a des
+ *            dependants : c'est le mecanisme qui a fait lier NKUI, module deprecie, a des
  *            applications qui ne l'utilisaient pas. Ce fichier ne fait que dessiner.
  *
- *          ⚠️ AUCUN FICHIER A LIVRER — et c'est different de « aucune texture »
+ *          ⚠️ AUCUN FICHIER A LIVRER : et c'est different de « aucune texture »
  *            Le symbole EST une texture : le SVG embarque est rasterise en RGBA au
  *            demarrage, puis televerse par `NkCanvasGuiApp` comme le sont les atlas de
  *            police. Mais il n'y a AUCUN fichier a copier : pas de `dependfiles`, pas
  *            d'`androidassets`, pas de preload Web, pas de bundle iOS. L'ouverture est
- *            donc identique sur les sept plateformes sans chaine d'assets — la propriete
+ *            donc identique sur les sept plateformes sans chaine d'assets : la propriete
  *            que GemCrush a explicitement voulue, conservee.
  *
- *            Le reste — fonds, filet, jetons, trait de progression — est en primitives.
+ *            Le reste : fonds, filet, jetons, trait de progression, est en primitives.
  *
  *          ⚠️ IL EST TOUJOURS SAUTABLE
  *            Un ecran d'ouverture qu'on ne peut pas passer est une taxe payee a chaque
@@ -53,7 +53,7 @@
  *
  *          POINT D'EXTENSION
  *            Le logo COMPLET (le mot RIHEN dessine, pas seulement le symbole) vit a
- *            `Resources/Pong/Textures/logo.svg` — 27,7 Ko, 1920x562. Pour l'employer :
+ *            `Resources/Pong/Textures/logo.svg` : 27,7 Ko, 1920x562. Pour l'employer :
  *            soit l'embarquer comme le symbole, en acceptant 27,7 Ko dans chaque binaire,
  *            soit ouvrir la chaine d'assets et le charger. Le second choix se paie sur
  *            sept plateformes, pas sur une. Le changement se fait ICI, et les cinq
@@ -118,7 +118,7 @@ namespace nkentseu {
 				/**
 				 * @fn Advance
 				 * @brief Avance d'une trame. Rend `true` tant que l'ouverture tient
-				 * l'ecran — l'appelant s'arrete la.
+				 * l'ecran : l'appelant s'arrete la.
 				 * @param deltaTime Le temps écoulé depuis la trame précédente, en secondes ; il est ramené entre 0 et
 				 *                  0,1 s.
 				 * @return Vrai tant que l'ouverture occupe l'écran ; faux une fois les deux volets passés ou
@@ -190,7 +190,7 @@ namespace nkentseu {
 				 * anneau trace en primitives. Un splash qui refuserait de
 				 * s'afficher parce qu'un decodage SVG a echoue transformerait un
 				 * defaut cosmetique en application morte.
-				 * `fullLogoTexId` est le LOGO COMPLET — le mot RIHEN dessine.
+				 * `fullLogoTexId` est le LOGO COMPLET : le mot RIHEN dessine.
 				 * Zero n'est pas une panne non plus : le volet retombe alors sur
 				 * le symbole et le mot ecrit avec la police, c'est-a-dire sur ce
 				 * qui existait avant le 13 septembre 2026.
@@ -405,7 +405,7 @@ namespace nkentseu {
 				 * L'echelle : tout est dimensionne pour une hauteur de reference
 				 * de 720 px, puis mis a l'echelle. Sans cela, le meme splash
 				 * serait minuscule sur un ecran de bureau et illisible sur un
-				 * telephone — deux defauts qui ne se voient jamais ensemble.
+				 * telephone : deux defauts qui ne se voient jamais ensemble.
 				 */
 				static float32 Scale(const nkgui::NkRect &screen) noexcept {
 					const float32 shortSide = (screen.w < screen.h) ? screen.w : screen.h;

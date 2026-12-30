@@ -102,11 +102,12 @@ namespace nkentseu {
 		 * leurs.
 		 */
 		struct NkPlanSolid {
-				// Ses sommets.
+				/// @brief Ses sommets.
 				NkVector<NkPlanVertex3> vertices;
 
-				// Ses faces planes, à la suite : le nombre de sommets de la face, puis leurs indices dans « vertices »,
-				// dans le sens trigonométrique vu du dehors.
+				/// @brief Ses faces planes, à la suite : le nombre de sommets de la face, puis leurs indices dans «
+				///        vertices »,
+				/// dans le sens trigonométrique vu du dehors.
 				NkVector<nk_int32> faces;
 
 				NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)

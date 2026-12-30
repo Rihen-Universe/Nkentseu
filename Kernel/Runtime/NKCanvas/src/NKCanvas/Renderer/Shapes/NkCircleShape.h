@@ -82,7 +82,7 @@ namespace nkentseu {
 					const float32 c = math::NkCos(angle);
 					const float32 s = math::NkSin(angle);
 					// Centre du cercle a (radius, radius) pour que la bbox locale
-					// commence a (0,0) — coherent avec NkRectangleShape (origin
+					// commence a (0,0) : coherent avec NkRectangleShape (origin
 					// facile a regler avec SetOrigin({r, r}) pour centrer).
 					return {mRadius + mRadius * c, mRadius + mRadius * s};
 				}

@@ -8,11 +8,11 @@
  *          ⚠️ POURQUOI EMBARQUE ET NON CHARGE DEPUIS LE DISQUE
  *            Le logo complet du depot vit a `Resources/Pong/Textures/logo.svg` : 27,7 Ko,
  *            1920x562, le mot RIHEN et son symbole. Pong le charge par chemin relatif au
- *            REPERTOIRE COURANT — ce qui marche quand on lance depuis le depot, et pas
+ *            REPERTOIRE COURANT : ce qui marche quand on lance depuis le depot, et pas
  *            quand on distribue. Le livrer avec chaque jeu demanderait une chaine de
  *            copie d'assets sur SEPT plateformes : `dependfiles` ici, `androidassets`
  *            la, un preload cote Web, un bundle iOS. GemCrush a explicitement refuse
- *            d'ouvrir cette chaine — « AUCUN dossier assets : GemCrush ne charge aucun
+ *            d'ouvrir cette chaine : « AUCUN dossier assets : GemCrush ne charge aucun
  *            fichier a l'execution [...] a l'identique sur les six plateformes sans
  *            chaine de copie d'assets ».
  *
@@ -31,8 +31,8 @@
  *
  *          POINT D'EXTENSION
  *            Le jour ou l'on veut le logo COMPLET (mot compris), deux voies : embarquer
- *            `logo.svg` ici de la meme facon — il faudra alors accepter 27,7 Ko dans
- *            chaque binaire — ou ouvrir la chaine d'assets et le charger. Le second choix
+ *            `logo.svg` ici de la meme facon : il faudra alors accepter 27,7 Ko dans
+ *            chaque binaire : ou ouvrir la chaine d'assets et le charger. Le second choix
  *            se paie sur sept plateformes, pas sur une.
  * @ingroup CanvasModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -55,7 +55,7 @@ namespace nkentseu {
 		 *
 		 * ⚠️ Chaine BRUTE (`R"NKSVG(...)NKSVG"`) : le SVG contient des
 		 * guillemets doubles a chaque attribut. Les echapper un par un serait
-		 * une occasion d'en oublier un — et un SVG casse ne se voit qu'a
+		 * une occasion d'en oublier un : et un SVG casse ne se voit qu'a
 		 * l'execution, sous la forme d'un logo absent.
 		 * @return Le texte SVG du symbole, chaîne statique.
 		 */
@@ -71,7 +71,7 @@ namespace nkentseu {
 		 * @brief La taille de rasterisation.
 		 *
 		 * 256 px : assez pour un ecran dense sans peser. Le symbole est carre,
-		 * donc une seule dimension suffit — et la supposer carree ailleurs
+		 * donc une seule dimension suffit : et la supposer carree ailleurs
 		 * serait une hypothese de plus a tenir.
 		 * @return 256 (pixels de côté).
 		 */

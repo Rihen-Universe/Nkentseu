@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanDocument.h : le format texte des plans (.nkplan)
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

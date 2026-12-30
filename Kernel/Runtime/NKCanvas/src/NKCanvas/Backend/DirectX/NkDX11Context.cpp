@@ -304,7 +304,7 @@ namespace nkentseu {
 			factory->CreateSwapChainForHwnd(mData.device.Get(), hwnd, &scDesc, nullptr, nullptr, &mData.swapchain),
 			"CreateSwapChainForHwnd");
 
-		// DÃ©sactiver Alt+Enter fullscreen automatique
+		// Désactiver Alt+Enter fullscreen automatique
 		factory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
 
 		NK_DX11_LOG("Device+Swapchain OK (feature level %04X, VRAM %u MB)\n", (unsigned)chosenLevel, mData.vramMB);
@@ -369,7 +369,7 @@ namespace nkentseu {
 			NK_DX11_CHECK(mData.device->CreateRenderTargetView(mData.backTex.Get(), nullptr, &mData.rtv), "CreateRTV");
 		}
 
-		// DSV — même nb d'échantillons que la cible couleur.
+		// DSV : même nb d'échantillons que la cible couleur.
 		D3D11_TEXTURE2D_DESC depthDesc = {};
 		depthDesc.Width = mData.width;
 		depthDesc.Height = mData.height;
@@ -451,7 +451,7 @@ namespace nkentseu {
 		mData.swapchain.Reset();
 		mData.context.Reset();
 		mData.device.Reset();
-		// RecrÃ©er â€” en pratique on notifie l'application qui dÃ©cide de rÃ©initialiser
+		// Recréer — en pratique on notifie l'application qui décide de réinitialiser
 		// Pour l'instant on marque comme invalide
 		mIsValid = false;
 	}
@@ -519,7 +519,7 @@ namespace nkentseu {
 		if (!mIsValid)
 			return false;
 		if (w == 0 || h == 0)
-			return true; // MinimisÃ©e â€” skip
+			return true; // Minimisée — skip
 		mData.width = w;
 		mData.height = h;
 		mData.context->ClearState();

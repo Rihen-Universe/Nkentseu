@@ -1,20 +1,20 @@
 /**
  * @file NkUILayout.h
- * @brief Système de layout NkUI — Row, Column, Tab, Group, Splitter, Scroll.
+ * @brief Système de layout NkUI : Row, Column, Tab, Group, Splitter, Scroll.
  * @design Le layout NkUI est implémenté en mode immédiat comme ImGui, mais avec
  *         un système de contraintes flex-like qui permet de définir des tailles
  *         relatives (pourcentage) ou absolues, avec min/max.
  *
  *         Hiérarchie de layouts :
- *           NkUILayoutStack  — pile des layouts actifs (max 32 niveaux)
- *           NkUILayoutNode   — un nœud de layout (row, column, group, tab, split)
+ *           NkUILayoutStack : pile des layouts actifs (max 32 niveaux)
+ *           NkUILayoutNode : un nœud de layout (row, column, group, tab, split)
  *
  *         Fonctionnement :
- *           NkUI::BeginRow(ctx)   — empile un layout horizontal
- *             NkUI::SetNextWidth(ctx, 100)   — taille du prochain widget
- *             NkUI::Button(ctx, "A")          — widget placé à la position calculée
- *             NkUI::Button(ctx, "B")          — widget suivant
- *           NkUI::EndRow(ctx)     — dépile, avance le curseur du parent
+ *           NkUI::BeginRow(ctx) : empile un layout horizontal
+ *             NkUI::SetNextWidth(ctx, 100) : taille du prochain widget
+ *             NkUI::Button(ctx, "A") : widget placé à la position calculée
+ *             NkUI::Button(ctx, "B") : widget suivant
+ *           NkUI::EndRow(ctx) : dépile, avance le curseur du parent
  *
  *         Scroll :
  *           NkUI::BeginScrollRegion(ctx, id, rect, &scrollX, &scrollY)
@@ -49,15 +49,15 @@ namespace nkentseu {
 		 *        panneaux séparés, en onglets, en région qui défile, ou en groupe.
 		 */
 		enum class NkUILayoutType : uint8 {
-			NK_UILayoutType_None = 0,
-			NK_UILayoutType_Free,	// positionnement libre (défaut)
-			NK_UILayoutType_Row,	// horizontal gauche-droite
-			NK_UILayoutType_Column, // vertical haut-bas
-			NK_UILayoutType_Grid,	// grille N colonnes
-			NK_UILayoutType_Split,	// deux panneaux séparés par un splitter draggable
-			NK_UILayoutType_Tab,	// barre d'onglets
-			NK_UILayoutType_Scroll, // région scrollable
-			NK_UILayoutType_Group,	// groupe avec bordure optionnelle
+			NK_UILayoutType_None = 0, ///< aucune mise en page particulière
+			NK_UILayoutType_Free,	///< positionnement libre (défaut)
+			NK_UILayoutType_Row,	///< horizontal gauche-droite
+			NK_UILayoutType_Column, ///< vertical haut-bas
+			NK_UILayoutType_Grid,	///< grille N colonnes
+			NK_UILayoutType_Split,	///< deux panneaux séparés par un splitter draggable
+			NK_UILayoutType_Tab,	///< barre d'onglets
+			NK_UILayoutType_Scroll, ///< région scrollable
+			NK_UILayoutType_Group,	///< groupe avec bordure optionnelle
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -75,15 +75,15 @@ namespace nkentseu {
 				 * NK_UIConstraint_Percent (value de 0 à 1), NK_UIConstraint_Grow (value = poids).
 				 */
 				enum Type : uint8 {
-					NK_UIConstraint_Auto = 0,
-					NK_UIConstraint_Fixed,
-					NK_UIConstraint_Percent,
-					NK_UIConstraint_Grow
+					NK_UIConstraint_Auto = 0, ///< la taille vient du widget
+					NK_UIConstraint_Fixed, ///< taille fixe en pixels
+					NK_UIConstraint_Percent, ///< part de la place disponible, en pourcentage
+					NK_UIConstraint_Grow ///< prend la place qui reste
 				} type = NK_UIConstraint_Auto;
 
-				float32 value = 0.f; // pixels ou [0,1] selon type
-				float32 minSize = 0.f;
-				float32 maxSize = 1e9f;
+				float32 value = 0.f; ///< pixels ou [0,1] selon type
+				float32 minSize = 0.f; ///< taille minimale, en pixels
+				float32 maxSize = 1e9f; ///< taille maximale, en pixels
 
 				/**
 				 * @fn Auto_
@@ -135,38 +135,38 @@ namespace nkentseu {
 		 *        du prochain widget, et les données propres à la grille, aux deux panneaux et aux onglets.
 		 */
 		struct NkUILayoutNode {
-				NkUILayoutType type = NkUILayoutType::NK_UILayoutType_Free;
-				NkRect bounds = {};		 // zone du layout dans le viewport
-				NkVec2 cursor = {};		 // curseur courant dans le layout
-				NkVec2 contentSize = {}; // taille du contenu (pour scroll)
-				float32 lineH = 0.f;	 // hauteur de la ligne courante (row)
-				float32 colW = 0.f;		 // largeur colonne courante (column)
-				NkUIConstraint nextW;	 // contrainte du prochain item (largeur)
-				NkUIConstraint nextH;	 // contrainte du prochain item (hauteur)
-				float32 scrollX = 0.f;
-				float32 scrollY = 0.f;
-				float32 *scrollXPtr = nullptr; // pointeur de l'appelant
-				float32 *scrollYPtr = nullptr;
-				NkUIID id = 0;
-				bool clipped = false; // clip rect actif
-				int32 itemCount = 0;
-				// Grid
+				NkUILayoutType type = NkUILayoutType::NK_UILayoutType_Free; ///< genre de la mise en page
+				NkRect bounds = {};		 ///< zone du layout dans le viewport
+				NkVec2 cursor = {};		 ///< curseur courant dans le layout
+				NkVec2 contentSize = {}; ///< taille du contenu (pour scroll)
+				float32 lineH = 0.f;	 ///< hauteur de la ligne courante (row)
+				float32 colW = 0.f;		 ///< largeur colonne courante (column)
+				NkUIConstraint nextW;	 ///< contrainte du prochain item (largeur)
+				NkUIConstraint nextH;	 ///< contrainte du prochain item (hauteur)
+				float32 scrollX = 0.f; ///< défilement horizontal
+				float32 scrollY = 0.f; ///< défilement vertical
+				float32 *scrollXPtr = nullptr; ///< pointeur de l'appelant
+				float32 *scrollYPtr = nullptr; ///< pointeur de l'appelant pour le défilement vertical
+				NkUIID id = 0; ///< identifiant du nœud
+				bool clipped = false; ///< clip rect actif
+				int32 itemCount = 0; ///< nombre d'éléments posés
+				/// @brief Grid
 				int32 gridCols = 1;
-				int32 gridCol = 0;
-				float32 gridCellW = 0;
-				// Split
+				int32 gridCol = 0; ///< colonne courante de la grille
+				float32 gridCellW = 0; ///< largeur d'une case de la grille
+				/// @brief Split
 				float32 splitRatio = 0.5f;
-				float32 *splitRatioPtr = nullptr;
-				bool splitVertical = true;
-				bool splitSecondPane = false;
-				NkRect splitRect = {}; // rectangle total du partage (bounds ne garde que le panneau courant)
-				// Tab
+				float32 *splitRatioPtr = nullptr; ///< pointeur de l'appelant pour la proportion du partage
+				bool splitVertical = true; ///< partage vertical
+				bool splitSecondPane = false; ///< on remplit le second panneau
+				NkRect splitRect = {}; ///< rectangle total du partage (bounds ne garde que le panneau courant)
+				/// @brief Tab
 				int32 *activeTab = nullptr;
-				int32 tabCount = 0;
+				int32 tabCount = 0; ///< nombre d'onglets
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  NkUILayoutStack — pile des layouts actifs
+		//  NkUILayoutStack : pile des layouts actifs
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUILayoutStack
@@ -176,8 +176,8 @@ namespace nkentseu {
 		struct NKUI_API NkUILayoutStack {
 				/** @brief Profondeur maximale de la pile de mise en page. */
 				static constexpr int32 MAX_DEPTH = 32;
-				NkUILayoutNode nodes[MAX_DEPTH];
-				int32 depth = 0;
+				NkUILayoutNode nodes[MAX_DEPTH]; ///< les nœuds ouverts
+				int32 depth = 0; ///< nombre de nœuds ouverts
 
 				/**
 				 * @fn Top
@@ -226,7 +226,7 @@ namespace nkentseu {
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  NkUILayout — logique de calcul de position et taille
+		//  NkUILayout : logique de calcul de position et taille
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUILayout

@@ -123,7 +123,7 @@ namespace nkentseu {
 			// La copie CPU ci-dessous et le backend GPU supposent du RGBA8
 			// COMPACT (w*h*4, sans padding de ligne). Or NkImage livre ce que le
 			// codec a decode : un JPEG sort en RGB 3 canaux (le memcpy w*h*4
-			// lisait alors w*h octets AU-DELA du tampon — crash au premier
+			// lisait alors w*h octets AU-DELA du tampon : crash au premier
 			// glisser-deposer d'une photo, vecu dans NkRef le 2026-08-11), un
 			// PNG gris sort en 1 canal, et mStride est aligne a 4 (padding
 			// possible). On normalise TOUT ce qui n'est pas deja conforme.
@@ -153,7 +153,7 @@ namespace nkentseu {
 
 			Destroy(); // libere l'ancien etat AVANT de (re)remplir mCPUPixels
 
-			// Copie CPU des pixels — DOIT etre APRES Destroy() : Destroy() appelle
+			// Copie CPU des pixels : DOIT etre APRES Destroy() : Destroy() appelle
 			// mCPUPixels.Clear(), donc faire la copie avant l'effacait aussitot
 			// (=> GetCPUPixels()==null). Le rasterizer Software echantillonne
 			// directement mCPUPixels ; sans cette copie -> textures/texte
@@ -173,7 +173,7 @@ namespace nkentseu {
 			mHeight = image.Height();
 
 			if (!gTextureBackend.Create) {
-				// No backend registered yet — store as placeholder
+				// No backend registered yet : store as placeholder
 				logger.Warnf("[NkTexture] No backend registered, texture will be invalid for rendering");
 				return false;
 			}
@@ -261,7 +261,7 @@ namespace nkentseu {
 
 		// =============================================================================
 		NkImage NkTexture::CopyToImage() const {
-			// GPU readback — not implemented in the base layer.
+			// GPU readback : not implemented in the base layer.
 			// Backends can override this if they need it.
 			logger.Warnf("[NkTexture] CopyToImage not implemented for this backend");
 			return {};
@@ -400,7 +400,7 @@ namespace nkentseu {
 		NkTexture *NkTexture::GetWhiteTexture(NkIRenderer2D &renderer) {
 			// The white texture is owned by the backend (NkOpenGLRenderer2D etc.)
 			// and accessed via a static singleton per renderer.
-			// For now return nullptr — the batch renderer substitutes mWhiteTexId directly.
+			// For now return nullptr : the batch renderer substitutes mWhiteTexId directly.
 			(void)renderer;
 			return nullptr;
 		}

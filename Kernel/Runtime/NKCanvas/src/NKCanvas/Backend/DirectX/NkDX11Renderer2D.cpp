@@ -2,7 +2,7 @@
  * @file NkDX11Renderer2D.cpp
  * @brief DirectX 11 2D renderer
  *        Uses a single VS/PS pair with one CB for the projection matrix.
- *        Dynamic VB/IB — re-mapped with D3D11_MAP_WRITE_DISCARD each frame.
+ *        Dynamic VB/IB : re-mapped with D3D11_MAP_WRITE_DISCARD each frame.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -64,7 +64,7 @@ namespace nkentseu {
 		// donc device/context capturés à l'init + une table des textures vivantes.
 		// L'ID exposé à NkTexture est 1-based (0 = invalide), il indexe directement
 		// `entries[id - 1]`. Les slots libérés restent à nullptr (table append-only
-		// simple ; pas de free-list — suffisant pour A.7).
+		// simple ; pas de free-list : suffisant pour A.7).
 		struct NkDX11TextureEntry {
 				ID3D11Texture2D *texture = nullptr;
 				ID3D11ShaderResourceView *srv = nullptr;
@@ -322,7 +322,7 @@ namespace nkentseu {
 
 			// NkShader sur DX11 : compile HLSL via D3DCompile + CreatePixel/
 			// VertexShader. La switch shader user / shader engine se fait en
-			// OMSet*/PSSet* dans SubmitBatches. Implementation differee — stub
+			// OMSet*/PSSet* dans SubmitBatches. Implementation differee : stub
 			// installe pour preserver la consistance API.
 			NkShaderInstallUnsupportedBackend("DX11");
 			// ── Dispatch NkRenderTexture (offscreen RTV+SRV) ──────────────────────
@@ -734,7 +734,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// Dispatch NkRenderTexture (offscreen) — RTV pour dessiner, SRV/entry texture
+		// Dispatch NkRenderTexture (offscreen) : RTV pour dessiner, SRV/entry texture
 		// pour sampler le resultat. Contexte immediat : Bind = OMSetRenderTargets.
 		// =============================================================================
 		uint32 NkDX11Renderer2D::CreateDX11RenderTexture(uint32 w, uint32 h) {

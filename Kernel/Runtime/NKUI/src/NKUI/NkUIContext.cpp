@@ -1,6 +1,6 @@
 /**
  * @file NkUIContext.cpp
- * @brief Implémentation NkUIContext — état, IDs, animations, styles.
+ * @brief Implémentation NkUIContext : état, IDs, animations, styles.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -226,7 +226,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// Animations — smoothing exponentiel
+		// Animations : smoothing exponentiel
 		// ============================================================
 
 		float32 NkUIContext::Animate(NkUIID id, float32 target, float32 speed) noexcept {
@@ -490,7 +490,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// Thème JSON — parsing simple
+		// Thème JSON : parsing simple
 		// ============================================================
 
 		// Mini parseur JSON pour les thèmes NkUI

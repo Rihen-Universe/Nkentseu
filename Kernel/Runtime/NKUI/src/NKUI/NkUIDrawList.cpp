@@ -1,6 +1,6 @@
 /**
  * @file NkUIDrawList.cpp
- * @brief Implémentation NkUIDrawList — tessellation, primitives, path.
+ * @brief Implémentation NkUIDrawList : tessellation, primitives, path.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -272,7 +272,7 @@ namespace nkentseu {
 				IdxWrite(v0, v2, v3);
 				TrackOpaque(clipped, col);
 			} else {
-				// Rectangle arrondi (coins transparents — pas d'occlusion tracking)
+				// Rectangle arrondi (coins transparents : pas d'occlusion tracking)
 				const float32 rr = rx > 0 ? rx : ry;
 				PathRect(r, rr);
 				PathFill(col);
@@ -568,7 +568,7 @@ namespace nkentseu {
 
 		void NkUIDrawList::AddImageRounded(uint32 texId, NkRect dst, float32 radius, NkColor tint) noexcept {
 			// (25/12/2026) L'ancienne version ignorait radius (banc tests/TestRoundedImage.cpp) :
-			//     // Clip avec un masque arrondi — implémentation simplifiée
+			//     // Clip avec un masque arrondi : implémentation simplifiée
 			//     (void)radius;
 			//     AddImage(texId, dst, {0, 0}, {1, 1}, tint);
 			// Elle trace maintenant le rectangle arrondi (PathRect) en éventail texturé depuis le centre, chaque

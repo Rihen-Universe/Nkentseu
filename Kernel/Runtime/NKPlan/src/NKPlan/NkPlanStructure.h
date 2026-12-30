@@ -26,7 +26,7 @@ namespace nkentseu {
 		 * @note Choisie par la variable d'environnement NK_PLAN_STRUCTURE_MUTATION ; aucune en usage normal.
 		 */
 		enum class NkPlanStructMutation : nk_uint8 {
-			NK_PlanStructMutation_None,
+			NK_PlanStructMutation_None, ///< aucune contre-épreuve : les lois sont appliquées
 			NK_PlanStructMutation_Slab_Always_One_Way, ///< « dalle_un_seul_sens_toujours » : jamais de lignes à 45
 													   ///< degrés
 			NK_PlanStructMutation_Equal_Reactions, ///< « reactions_egales » : la moitié à chaque bout, quel que soit le

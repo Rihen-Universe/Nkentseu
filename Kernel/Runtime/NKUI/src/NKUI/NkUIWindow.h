@@ -1,7 +1,7 @@
 /**
  * @file NkUIWindow.h
- * @brief Fenêtres flottantes NkUI — titre, resize, move, scroll, z-order.
- * @details Déclaration des fenêtres flottantes NkUI — titre, redimensionnement,
+ * @brief Fenêtres flottantes NkUI : titre, resize, move, scroll, z-order.
+ * @details Déclaration des fenêtres flottantes NkUI : titre, redimensionnement,
  *          déplacement, défilement, ordre Z.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -36,23 +36,23 @@ namespace nkentseu {
 		 *        jamais arrimée.
 		 */
 		enum class NkUIWindowFlags : uint32 {
-			NK_UIWindowFlags_None = 0,
-			NK_UIWindowFlags_No_Title_Bar = 1 << 0,
-			NK_UIWindowFlags_No_Resize = 1 << 1,
-			NK_UIWindowFlags_No_Move = 1 << 2,
-			NK_UIWindowFlags_No_Scrollbar = 1 << 3,
-			NK_UIWindowFlags_No_Scroll_With_Mouse = 1 << 4,
-			NK_UIWindowFlags_No_Collapse = 1 << 5,
-			NK_UIWindowFlags_No_Close = 1 << 6,
-			NK_UIWindowFlags_No_Background = 1 << 7,
-			NK_UIWindowFlags_No_Bring_To_Front_On_Focus = 1 << 8,
-			NK_UIWindowFlags_Always_On_Top = 1 << 9,
-			NK_UIWindowFlags_Modal = 1 << 10,
-			NK_UIWindowFlags_Auto_Size = 1 << 11,
-			NK_UIWindowFlags_Child_Window = 1 << 12,
-			NK_UIWindowFlags_No_Tabs = 1 << 13,			 // Interdit l'ajout de cette fenêtre en onglet
-			NK_UIWindowFlags_Allow_Dock_Child = 1 << 14, // Cette fenêtre peut contenir un sous‑dock
-			NK_UIWindowFlags_No_Dock = 1 << 15,			 // Cette fenêtre ne peut pas être ancrée
+			NK_UIWindowFlags_None = 0, ///< aucune option
+			NK_UIWindowFlags_No_Title_Bar = 1 << 0, ///< sans barre de titre
+			NK_UIWindowFlags_No_Resize = 1 << 1, ///< taille non modifiable
+			NK_UIWindowFlags_No_Move = 1 << 2, ///< fenêtre non déplaçable
+			NK_UIWindowFlags_No_Scrollbar = 1 << 3, ///< sans barre de défilement
+			NK_UIWindowFlags_No_Scroll_With_Mouse = 1 << 4, ///< la molette ne fait pas défiler
+			NK_UIWindowFlags_No_Collapse = 1 << 5, ///< non réductible
+			NK_UIWindowFlags_No_Close = 1 << 6, ///< sans bouton de fermeture
+			NK_UIWindowFlags_No_Background = 1 << 7, ///< sans fond
+			NK_UIWindowFlags_No_Bring_To_Front_On_Focus = 1 << 8, ///< ne passe pas devant quand elle prend le focus
+			NK_UIWindowFlags_Always_On_Top = 1 << 9, ///< toujours au-dessus
+			NK_UIWindowFlags_Modal = 1 << 10, ///< fenêtre modale
+			NK_UIWindowFlags_Auto_Size = 1 << 11, ///< taille ajustée au contenu
+			NK_UIWindowFlags_Child_Window = 1 << 12, ///< fenêtre enfant
+			NK_UIWindowFlags_No_Tabs = 1 << 13,			 ///< Interdit l'ajout de cette fenêtre en onglet
+			NK_UIWindowFlags_Allow_Dock_Child = 1 << 14, ///< Cette fenêtre peut contenir un sous‑dock
+			NK_UIWindowFlags_No_Dock = 1 << 15,			 ///< Cette fenêtre ne peut pas être ancrée
 		};
 
 		// Opérateur OU binaire pour NkUIWindowFlags
@@ -90,23 +90,23 @@ namespace nkentseu {
 		 *        arrimée et son nœud, racine d'un sous-arrimage, onglet actif.
 		 */
 		struct NKUI_API NkUIWindowState {
-				char name[64] = {};			   // Nom de la fenêtre
-				NkUIID id = 0;				   // Identifiant unique
-				NkVec2 pos = {100, 100};	   // Position (coin supérieur gauche)
-				NkVec2 size = {400, 300};	   // Taille (largeur, hauteur)
-				NkVec2 minSize = {100, 60};	   // Taille minimale
-				NkVec2 maxSize = {9999, 9999}; // Taille maximale
-				NkVec2 contentSize = {};	   // Taille de la zone de contenu
-				float32 scrollX = 0;		   // Défilement horizontal
-				float32 scrollY = 0;		   // Défilement vertical
-				int32 zOrder = 0;			   // Ordre Z (plus grand = plus haut)
-				NkUIWindowFlags flags = NkUIWindowFlags::NK_UIWindowFlags_None;
-				bool isOpen = true;		  // Fenêtre ouverte ?
-				bool isCollapsed = false; // Réduite ?
-				bool isDocked = false;	  // Ancrée ?
-				NkUIID dockNodeId = 0;	  // Identifiant du nœud d'ancrage
-				int32 childDockRoot = -1; // Index du nœud racine du dock enfant (-1 = aucun)
-				bool isActiveTab = false;
+				char name[64] = {};			   ///< Nom de la fenêtre
+				NkUIID id = 0;				   ///< Identifiant unique
+				NkVec2 pos = {100, 100};	   ///< Position (coin supérieur gauche)
+				NkVec2 size = {400, 300};	   ///< Taille (largeur, hauteur)
+				NkVec2 minSize = {100, 60};	   ///< Taille minimale
+				NkVec2 maxSize = {9999, 9999}; ///< Taille maximale
+				NkVec2 contentSize = {};	   ///< Taille de la zone de contenu
+				float32 scrollX = 0;		   ///< Défilement horizontal
+				float32 scrollY = 0;		   ///< Défilement vertical
+				int32 zOrder = 0;			   ///< Ordre Z (plus grand = plus haut)
+				NkUIWindowFlags flags = NkUIWindowFlags::NK_UIWindowFlags_None; ///< options de la fenêtre
+				bool isOpen = true;		  ///< Fenêtre ouverte ?
+				bool isCollapsed = false; ///< Réduite ?
+				bool isDocked = false;	  ///< Ancrée ?
+				NkUIID dockNodeId = 0;	  ///< Identifiant du nœud d'ancrage
+				int32 childDockRoot = -1; ///< Index du nœud racine du dock enfant (-1 = aucun)
+				bool isActiveTab = false; ///< la fenêtre est l'onglet actif
 		};
 
 		// ============================================================
@@ -122,19 +122,19 @@ namespace nkentseu {
 				/** @brief Nombre maximal de fenêtres. */
 				static constexpr int32 MAX_WINDOWS = 64; // Nombre maximum de fenêtres
 
-				NkUIWindowState windows[MAX_WINDOWS] = {}; // Tableau des états
-				int32 numWindows = 0;					   // Nombre de fenêtres actives
-				NkUIID zOrder[MAX_WINDOWS] = {};		   // Ordre Z (tableau d'ID)
-				int32 numZOrder = 0;					   // Nombre d'entrées dans zOrder
-				NkUIID activeId = NKUI_ID_NONE;			   // ID de la fenêtre active
-				NkUIID hoveredId = NKUI_ID_NONE;		   // ID de la fenêtre survolée
-				NkUIID movingId = NKUI_ID_NONE;			   // ID de la fenêtre en déplacement
-				NkUIID resizingId = NKUI_ID_NONE;		   // ID de la fenêtre en redimensionnement
-				NkVec2 moveOffset = {};					   // Décalage souris par rapport au coin pendant le déplacement
-				NkVec2 resizeStartMouse = {};			   // Position souris au début du redimensionnement
-				NkVec2 resizeStartPos = {};				   // Position fenêtre au début du redimensionnement
-				NkVec2 resizeStartSize = {};			   // Taille fenêtre au début du redimensionnement
-				uint8 resizeEdge = 0;					   // Bord redimensionné (0=aucun, 1=...)
+				NkUIWindowState windows[MAX_WINDOWS] = {}; ///< Tableau des états
+				int32 numWindows = 0;					   ///< Nombre de fenêtres actives
+				NkUIID zOrder[MAX_WINDOWS] = {};		   ///< Ordre Z (tableau d'ID)
+				int32 numZOrder = 0;					   ///< Nombre d'entrées dans zOrder
+				NkUIID activeId = NKUI_ID_NONE;			   ///< ID de la fenêtre active
+				NkUIID hoveredId = NKUI_ID_NONE;		   ///< ID de la fenêtre survolée
+				NkUIID movingId = NKUI_ID_NONE;			   ///< ID de la fenêtre en déplacement
+				NkUIID resizingId = NKUI_ID_NONE;		   ///< ID de la fenêtre en redimensionnement
+				NkVec2 moveOffset = {};					   ///< Décalage souris par rapport au coin pendant le déplacement
+				NkVec2 resizeStartMouse = {};			   ///< Position souris au début du redimensionnement
+				NkVec2 resizeStartPos = {};				   ///< Position fenêtre au début du redimensionnement
+				NkVec2 resizeStartSize = {};			   ///< Taille fenêtre au début du redimensionnement
+				uint8 resizeEdge = 0;					   ///< Bord redimensionné (0=aucun, 1=...)
 
 				/**
 				 * @fn Init

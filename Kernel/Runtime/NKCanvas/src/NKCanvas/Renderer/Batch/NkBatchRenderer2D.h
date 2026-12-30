@@ -53,12 +53,12 @@ namespace nkentseu {
 		 */
 		class NkBatchRenderer2D : public NkIRenderer2D {
 			public:
-				// Maximum vertices / indices before an automatic flush.
-				// 262144 (~5 Mo GPU) : une UI dense (IDE plein écran : arbre + onglets +
-				// icônes) dépasse 65536 sommets ENTRE DEUX CLIPS — la draw-list NkGui
-				// arrive alors en UNE commande plus grosse que l'ancien buffer, et
-				// l'upload écrivait HORS du buffer GPU (crash memcpy). Les 3 backends
-				// (DX11/DX12/GL) créent leurs buffers avec ces constantes.
+				/// @brief Maximum vertices / indices before an automatic flush.
+				/// 262144 (~5 Mo GPU) : une UI dense (IDE plein écran : arbre + onglets +
+				/// icônes) dépasse 65536 sommets ENTRE DEUX CLIPS : la draw-list NkGui
+				/// arrive alors en UNE commande plus grosse que l'ancien buffer, et
+				/// l'upload écrivait HORS du buffer GPU (crash memcpy). Les 3 backends
+				/// (DX11/DX12/GL) créent leurs buffers avec ces constantes.
 				static constexpr uint32 kMaxVertices = 262144;
 				static constexpr uint32 kMaxIndices = kMaxVertices * 6 / 4;
 
@@ -85,7 +85,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * Revient a la vue par defaut ET rend la main au suivi automatique.
+				 * @brief Revient a la vue par defaut ET rend la main au suivi automatique.
 				 */
 				void ResetView() override;
 
@@ -128,7 +128,7 @@ namespace nkentseu {
 					return mDesignSize;
 				}
 
-				// Resize : applique la politique courante (cf. NkResizePolicy).
+				/// @brief Resize : applique la politique courante (cf. NkResizePolicy).
 				void OnResize(uint32 width, uint32 height) noexcept override;
 
 				// ── Clip / Scissor (pile, en pixels, origine haut-gauche) ──────────────
@@ -154,11 +154,11 @@ namespace nkentseu {
 					return mBlendMode;
 				}
 
-				// Drawables
+				/// @brief Drawables
 				void Draw(const NkSprite &sprite) override;
 				void Draw(const NkText &text) override;
 
-				// Primitives
+				/// @brief Primitives
 				void DrawPoint(NkVec2f pos, const NkColor2D &col, float32 size) override;
 				void DrawLine(NkVec2f a, NkVec2f b, const NkColor2D &col, float32 thick) override;
 				void DrawRect(NkRect2f r, const NkColor2D &col, float32 outline, const NkColor2D &oc) override;
@@ -172,7 +172,7 @@ namespace nkentseu {
 				void DrawVertices(const NkVertex2D *verts, uint32 vCount, const uint32 *idx, uint32 iCount,
 								  const NkTexture *tex) override;
 
-				// Stats
+				/// @brief Stats
 				NkRenderStats2D GetStats() const override {
 					return mStats;
 				}
@@ -181,7 +181,7 @@ namespace nkentseu {
 					mStats = {};
 				}
 
-				// Coordinate conversion
+				/// @brief Coordinate conversion
 				NkVec2f MapPixelToCoords(NkVec2i pixel) const override;
 				NkVec2i MapCoordsToPixel(NkVec2f point) const override;
 

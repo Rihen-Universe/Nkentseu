@@ -2,7 +2,7 @@
  * @file NkTexture.h
  * @brief La texture du rendu 2D, indépendante du backend.
  * @details GPU texture resource (backend-agnostic handle)
- *          Similar to sf::Texture — wraps a GPU texture object.
+ *          Similar to sf::Texture : wraps a GPU texture object.
  *          Create from NkImage or from file (loads → NkImage → uploads to GPU), from memory
  *          (LoadFromMemory), from RGBA pixels (LoadFromRGBA), empty (Create, Reserver).
  *
@@ -39,8 +39,8 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkTextureFilter : uint8 {
-			NK_TextureFilter_Nearest, // pixel-art, sharp
-			NK_TextureFilter_Linear,  // smooth interpolation
+			NK_TextureFilter_Nearest, ///< pixel-art, sharp
+			NK_TextureFilter_Linear,  ///< smooth interpolation
 		};
 
 		// Texture wrapping modes
@@ -72,11 +72,11 @@ namespace nkentseu {
 					Destroy();
 				}
 
-				// Non-copyable (GPU resource ownership)
+				/// @brief Non-copyable (GPU resource ownership)
 				NkTexture(const NkTexture &) = delete;
 				NkTexture &operator=(const NkTexture &) = delete;
 
-				// Movable
+				/// @brief Movable
 				NkTexture(NkTexture &&other) noexcept;
 				/**
 				 * @fn operator=
@@ -138,7 +138,7 @@ namespace nkentseu {
 				 */
 				bool LoadFromMemory(NkIRenderer2D &renderer, const void *data, usize sizeBytes);
 
-				// Update sub-region (fast path — no full re-upload)
+				// Update sub-region (fast path : no full re-upload)
 				/**
 				 * @fn Update
 				 * @brief Remplace une zone de la texture par des pixels RGBA8 ; la copie en mémoire centrale suit. Une
@@ -341,7 +341,7 @@ namespace nkentseu {
 				NkRect2f GetTexCoords(const NkRect2i &rect) const;
 
 				// ── Native handle ─────────────────────────────────────────────────────
-				// Internal — used by backend renderers to bind the texture.
+				// Internal : used by backend renderers to bind the texture.
 				// Cast to the appropriate backend type.
 				/**
 				 * @fn GetHandle
@@ -438,7 +438,7 @@ namespace nkentseu {
 				NkTextureFilter mFilter = NkTextureFilter::NK_TextureFilter_Linear;
 				NkTextureWrap mWrap = NkTextureWrap::NK_TextureWrap_Clamp;
 
-				// Owning renderer — needed for lazy updates
+				// Owning renderer : needed for lazy updates
 				NkIRenderer2D *mRenderer = nullptr;
 				NkVector<uint8> mCPUPixels;
 				bool mWantMips = false; // reglage, eteint par defaut

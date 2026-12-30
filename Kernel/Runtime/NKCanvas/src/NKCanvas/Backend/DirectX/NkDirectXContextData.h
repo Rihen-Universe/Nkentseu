@@ -53,13 +53,13 @@ namespace nkentseu {
 			ComPtr<ID3D11Device1> device;
 			ComPtr<ID3D11DeviceContext1> context;
 			ComPtr<IDXGISwapChain1> swapchain;
-			ComPtr<ID3D11RenderTargetView> rtv; // RTV de RENDU (= cible MSAA si activé, sinon backbuffer)
+			ComPtr<ID3D11RenderTargetView> rtv; ///< RTV de RENDU (= cible MSAA si activé, sinon backbuffer)
 			ComPtr<ID3D11DepthStencilView> dsv;
 			ComPtr<ID3D11Texture2D> depthTex;
 			// MSAA (flip-model : rendu dans une cible multi-échantillon puis ResolveSubresource
 			// vers le backbuffer avant Present). Vides si MSAA désactivé (msaaSamples <= 1).
-			ComPtr<ID3D11Texture2D> msaaTex; // cible couleur multi-échantillon
-			ComPtr<ID3D11Texture2D> backTex; // buffer du swapchain (cible du resolve)
+			ComPtr<ID3D11Texture2D> msaaTex; ///< cible couleur multi-échantillon
+			ComPtr<ID3D11Texture2D> backTex; ///< buffer du swapchain (cible du resolve)
 			uint32 msaaCount = 1;
 			HWND hwnd = nullptr;
 			uint32 width = 0;
@@ -88,50 +88,50 @@ namespace nkentseu {
 			ComPtr<ID3D12Device5> device;
 
 			// Queues
-			ComPtr<ID3D12CommandQueue> commandQueue;		// DIRECT (graphics+copy)
-			ComPtr<ID3D12CommandQueue> computeCommandQueue; // COMPUTE dédiée
+			ComPtr<ID3D12CommandQueue> commandQueue;		///< DIRECT (graphics+copy)
+			ComPtr<ID3D12CommandQueue> computeCommandQueue; ///< COMPUTE dédiée
 
-			// Swapchain
+			/// @brief Swapchain
 			ComPtr<IDXGISwapChain4> swapchain;
 			uint32 backBufferCount = kNkDX12MaxFrames;
 			uint32 currentBackBuffer = 0;
 
-			// RTV heap
+			/// @brief RTV heap
 			ComPtr<ID3D12DescriptorHeap> rtvHeap;
 			uint32 rtvDescSize = 0;
 			D3D12_CPU_DESCRIPTOR_HANDLE rtvHandles[kNkDX12MaxFrames] = {};
 			ComPtr<ID3D12Resource> backBuffers[kNkDX12MaxFrames];
 
-			// DSV heap
+			/// @brief DSV heap
 			ComPtr<ID3D12DescriptorHeap> dsvHeap;
 			ComPtr<ID3D12Resource> depthBuffer;
 			D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = {};
 
-			// SRV heap (CBV/SRV/UAV — pour les ressources shader)
+			/// @brief SRV heap (CBV/SRV/UAV : pour les ressources shader)
 			ComPtr<ID3D12DescriptorHeap> srvHeap;
 			uint32 srvDescSize = 0;
 
-			// Sampler heap
+			/// @brief Sampler heap
 			ComPtr<ID3D12DescriptorHeap> samplerHeap;
 
-			// Command allocators & list
+			/// @brief Command allocators & list
 			ComPtr<ID3D12CommandAllocator> cmdAllocators[kNkDX12MaxFrames];
 			ComPtr<ID3D12GraphicsCommandList4> cmdList;
 
-			// Compute command list
+			/// @brief Compute command list
 			ComPtr<ID3D12CommandAllocator> computeAllocator;
 			ComPtr<ID3D12GraphicsCommandList4> computeCmdList;
 
-			// Synchronisation
+			/// @brief Synchronisation
 			ComPtr<ID3D12Fence> fence;
 			uint64 fenceValues[kNkDX12MaxFrames] = {};
 			HANDLE fenceEvent = nullptr;
 
-			// ID3D12InfoQueue1::RegisterMessageCallback cookie (pour Unregister
-			// au Shutdown). 0 si pas branche (Windows < 10 2004 ou debugDevice=false).
+			/// @brief ID3D12InfoQueue1::RegisterMessageCallback cookie (pour Unregister
+			/// au Shutdown). 0 si pas branche (Windows < 10 2004 ou debugDevice=false).
 			DWORD dbgCallbackCookie = 0;
 
-			// Infos
+			/// @brief Infos
 			HWND hwnd = nullptr;
 			uint32 width = 0;
 			uint32 height = 0;
@@ -145,8 +145,8 @@ namespace nkentseu {
 			uint32 lastHeight = 0;
 			bool viewportDirty = true;
 
-			// Compteur de fence global strictement monotone
-			// Toujours utiliser ++globalFenceValue avant chaque Signal()
+			/// @brief Compteur de fence global strictement monotone
+			/// Toujours utiliser ++globalFenceValue avant chaque Signal()
 			uint64 globalFenceValue = 0;
 	};
 

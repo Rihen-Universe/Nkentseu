@@ -14,7 +14,7 @@
  *            Constructor : cree contexte + renderer. Detruits en sequence inverse au
  *            destructor (renderer d'abord, puis contexte). Auto-resize : le swapchain
  *            doit etre recree quand la fenetre change de taille (callee externe via
- *            NkWindowResizeEvent / NkWindowDpiEvent — voir aussi project_session_20260529_d_harmony).
+ *            NkWindowResizeEvent / NkWindowDpiEvent : voir aussi project_session_20260529_d_harmony).
  *
  *          CHOIX D'API
  *            Par defaut, on prend le NkGraphicsApi de NkContextDesc fourni. Si tu veux

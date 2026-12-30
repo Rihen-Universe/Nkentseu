@@ -59,13 +59,13 @@ namespace nkentseu {
 		// Registry globale des textures Vulkan crees via NkTextureBackend.
 		//
 		// Les callbacks publies dans NkTextureBackend sont statiques (signature
-		// (uint32,uint32,const uint8*) -> uint32 etc.) — ils n'ont pas de this.
+		// (uint32,uint32,const uint8*) -> uint32 etc.) : ils n'ont pas de this.
 		// Pour exposer le VkDevice/VkQueue/VkCommandPool/Sampler aux callbacks,
 		// on capture ces handles a la fin de Initialize() dans cette registry
 		// globale ; chaque texture est conservee dans gVkTexRegistry.entries
 		// a l'index (id - 1). Id 0 reste reserve "invalide".
 		//
-		// Note : pas de mutex — NKCanvas (comme OpenGL) attend que les ops GPU
+		// Note : pas de mutex, NKCanvas (comme OpenGL) attend que les ops GPU
 		// se fassent sur le thread qui possede le contexte. Si un usage thread-
 		// pool venait a apparaitre, ajouter un NkSpinLock autour de toutes les
 		// operations sur entries (Push/Erase/lookup).
@@ -300,7 +300,7 @@ namespace nkentseu {
 
 		} // namespace
 
-		// ── Inline SPIR-V (minimal passthrough — replace with shaderc output) ────────
+		// ── Inline SPIR-V (minimal passthrough : replace with shaderc output) ────────
 		// These are placeholder word counts; real SPIR-V must be compiled from the
 		// GLSL above using glslangValidator -V or shaderc. At build time, add a
 		// CMake custom_command that runs glslangValidator and embeds the .spv into
@@ -318,7 +318,7 @@ namespace nkentseu {
 		// #include "NkRenderer2DVkSpv.inl"   // defines kVk2DVertSpv[], kVk2DFragSpv[]
 
 		// =============================================================================
-		// ── NkTextureBackend dispatch — implementations statiques ──────────────────
+		// ── NkTextureBackend dispatch : implementations statiques ──────────────────
 		// =============================================================================
 
 		// Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
@@ -434,7 +434,7 @@ namespace nkentseu {
 
 			// ── Insertion dans la registry (reutilise un slot libere si possible) ─
 			auto &entries = gVkTexRegistry.entries;
-			// Slot 0 reste reserve "invalide" — l'initialiser au 1er appel.
+			// Slot 0 reste reserve "invalide" : l'initialiser au 1er appel.
 			if (entries.Empty())
 				entries.PushBack(NkVulkanTextureEntry{});
 			for (uint32 i = 1; i < (uint32)entries.Size(); ++i) {
@@ -467,7 +467,7 @@ namespace nkentseu {
 			NkVulkanTextureEntry &e = entries[id];
 			if (e.image == VK_NULL_HANDLE)
 				return;
-			// Bornes — la sub-region doit tenir dans l'image existante.
+			// Bornes : la sub-region doit tenir dans l'image existante.
 			if (x + w > e.width || y + h > e.height)
 				return;
 			VkTexUploadPixels(e.image, x, y, w, h, rgba, false);
@@ -495,7 +495,7 @@ namespace nkentseu {
 			// (filter,wrap), (3) recreation des descriptor sets concernes.
 			//
 			// Pour A.7 on conserve mFilter cote NkTexture (utile en lecture) et on
-			// log si l'API est appelee avec une valeur non-LINEAR — comportement
+			// log si l'API est appelee avec une valeur non-LINEAR : comportement
 			// attendu pour le scope actuel (toutes les textures = LINEAR/CLAMP).
 			(void)id;
 			(void)f;
@@ -571,7 +571,7 @@ namespace nkentseu {
 
 			// NkShader sur Vulkan : un shader user-custom necessite la
 			// reconstruction du VkPipeline (shader stages immutables apres
-			// creation du pipeline). Implementation differee — stub installe
+			// creation du pipeline). Implementation differee : stub installe
 			// pour preserver la consistance API (NkShader::Compile retourne
 			// false sur Vulkan tant que le pipeline-cache user n'est pas la).
 			NkShaderInstallUnsupportedBackend("Vulkan");
@@ -1124,7 +1124,7 @@ namespace nkentseu {
 		// =============================================================================
 		void NkVulkanRenderer2D::Clear(const NkColor2D & /*col*/) {
 			// BeginFrame already sets the clear color in the render pass descriptor.
-			// Nothing extra needed here — the render pass load op handles it.
+			// Nothing extra needed here : the render pass load op handles it.
 		}
 
 		// =============================================================================
@@ -1257,7 +1257,7 @@ namespace nkentseu {
 
 			// Viewport + scissor.
 			// Y-FLIP Vulkan : le NDC Vulkan a +Y vers le BAS (inverse d'OpenGL).
-			// On utilise un viewport a HAUTEUR NEGATIVE (origine en bas) — la facon
+			// On utilise un viewport a HAUTEUR NEGATIVE (origine en bas) : la facon
 			// idiomatique de retourner Y sans toucher la matrice de projection
 			// (VK_KHR_maintenance1 / Vulkan 1.1, universel sur GPU modernes). Sans
 			// ca, tout le rendu 2D est a l'envers.
@@ -1268,7 +1268,7 @@ namespace nkentseu {
 						  0.f,
 						  1.f};
 			// Scissor : plein viewport par defaut ; si un clip est actif, on le
-			// restreint (intersection avec le viewport — VkRect2D est en pixels,
+			// restreint (intersection avec le viewport : VkRect2D est en pixels,
 			// origine haut-gauche, donc pas de flip Y).
 			VkRect2D scissor{{mViewport.left, mViewport.top}, {(uint32)mViewport.width, (uint32)mViewport.height}};
 			if (mHasClip) {

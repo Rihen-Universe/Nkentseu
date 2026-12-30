@@ -1,6 +1,6 @@
 /**
  * @file NkUIMath.h
- * @brief Vecteurs 2D/4D, rectangles, couleurs — mathématiques internes NkUI.
+ * @brief Vecteurs 2D/4D, rectangles, couleurs : mathématiques internes NkUI.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

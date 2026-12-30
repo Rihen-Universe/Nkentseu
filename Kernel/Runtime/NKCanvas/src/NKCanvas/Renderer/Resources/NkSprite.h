@@ -11,7 +11,7 @@
 #ifndef __NKENTSEU_NKCANVAS_NKSPRITE_H__
 #define __NKENTSEU_NKCANVAS_NKSPRITE_H__
 // =============================================================================
-// NkSprite.h + NkText.h — High-level 2D drawables (similar to SFML)
+// NkSprite.h + NkText.h : High-level 2D drawables (similar to SFML)
 //
 // UNIFICATION (2026-09-05) : NkSprite et NkText heritent de NkTransformable et
 // de NkDrawable, exactement comme NkShape. Trois defauts disparaissent d'un coup.
@@ -45,7 +45,7 @@ namespace nkentseu {
 		class NkRenderTarget;
 
 		// =========================================================================
-		// NkSprite — textured, transformable 2D quad
+		// NkSprite : textured, transformable 2D quad
 		// Similar to sf::Sprite
 		// =========================================================================
 		/**
@@ -202,7 +202,7 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// NkText — UTF-8 text drawable with FreeType-rasterized glyphs
+		// NkText : UTF-8 text drawable with FreeType-rasterized glyphs
 		// Similar to sf::Text
 		// =========================================================================
 		/**

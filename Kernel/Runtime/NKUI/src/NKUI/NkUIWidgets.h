@@ -1,6 +1,6 @@
 /**
  * @file NkUIWidgets.h
- * @brief Tous les widgets NkUI — API immédiat-mode.
+ * @brief Tous les widgets NkUI : API immédiat-mode.
  * @details @Paradigme
  *          Chaque widget est une fonction qui :
  *            1. Calcule son rect (via NkUILayout)
@@ -48,8 +48,8 @@ namespace nkentseu {
 		 * @brief Les deux parts d'un libellé « Texte##id » : le texte affiché et l'identifiant.
 		 */
 		struct NkUILabelParts {
-				char label[256] = {};
-				char id[128] = {};
+				char label[256] = {}; ///< la partie visible de l'étiquette
+				char id[128] = {}; ///< la partie qui sert d'identifiant
 		};
 
 		/**
@@ -80,12 +80,12 @@ namespace nkentseu {
 		 *        dans le libellé, ou nulle part.
 		 */
 		enum class NkUISliderValuePlacement : uint8 {
-			NK_UISliderValuePlacement_Above_Thumb = 0,
-			NK_UISliderValuePlacement_Below_Thumb = 1,
-			NK_UISliderValuePlacement_Left_Of_Slider = 2,
-			NK_UISliderValuePlacement_Right_Of_Slider = 3,
-			NK_UISliderValuePlacement_In_Label = 4,
-			NK_UISliderValuePlacement_Hidden = 5
+			NK_UISliderValuePlacement_Above_Thumb = 0, ///< valeur au-dessus du bouton
+			NK_UISliderValuePlacement_Below_Thumb = 1, ///< valeur au-dessous du bouton
+			NK_UISliderValuePlacement_Left_Of_Slider = 2, ///< valeur à gauche du curseur
+			NK_UISliderValuePlacement_Right_Of_Slider = 3, ///< valeur à droite du curseur
+			NK_UISliderValuePlacement_In_Label = 4, ///< valeur dans l'étiquette
+			NK_UISliderValuePlacement_Hidden = 5 ///< valeur cachée
 		};
 
 		/**
@@ -93,10 +93,11 @@ namespace nkentseu {
 		 * @brief Réglages de l'affichage de la valeur d'un curseur (position, décalage, écart, suivi du bouton).
 		 */
 		struct NkUISliderValueOptions {
+				/// @brief où la valeur s'affiche
 				NkUISliderValuePlacement placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb;
-				NkVec2 offset = {0.f, 0.f}; // Décalage relatif final (pixels)
-				float32 gap = 4.f;			// Espacement de base vis-à-vis du slider
-				bool followThumb = true;	// Above/Below: suit le thumb si true, sinon centré sur slider
+				NkVec2 offset = {0.f, 0.f}; ///< Décalage relatif final (pixels)
+				float32 gap = 4.f;			///< Espacement de base vis-à-vis du slider
+				bool followThumb = true;	///< Above/Below: suit le thumb si true, sinon centré sur slider
 		};
 
 		/**
@@ -105,15 +106,15 @@ namespace nkentseu {
 		 *        cadence en secondes), Entrée en multiligne, interligne, espacement et retour à la ligne.
 		 */
 		struct NkUITextInputOptions {
-				bool allowTextInput = true;
-				bool repeatBackspace = true;
-				bool repeatDelete = true;
-				bool allowEnterNewLine = true;
-				float32 repeatDelay = 0.35f;
-				float32 repeatRate = 0.05f;
-				float32 multilineLineSpacing = 1.2f;
-				float32 multilineCharSpacing = 0.35f;
-				bool multilineWrap = true;
+				bool allowTextInput = true; ///< le texte tapé est accepté
+				bool repeatBackspace = true; ///< la touche Retour arrière se répète
+				bool repeatDelete = true; ///< la touche Suppr se répète
+				bool allowEnterNewLine = true; ///< Entrée ajoute une ligne en multiligne
+				float32 repeatDelay = 0.35f; ///< délai avant la répétition, en secondes
+				float32 repeatRate = 0.05f; ///< intervalle entre deux répétitions, en secondes
+				float32 multilineLineSpacing = 1.2f; ///< interligne en multiligne
+				float32 multilineCharSpacing = 0.35f; ///< espacement des caractères en multiligne
+				bool multilineWrap = true; ///< retour à la ligne automatique en multiligne
 		};
 
 		/**
@@ -122,15 +123,15 @@ namespace nkentseu {
 		 *        clic, Ctrl exigé pour ajouter.
 		 */
 		struct NkUIListBoxOptions {
-				bool multiSelect = false;
-				bool toggleSelection = true;
-				bool requireCtrlForMulti = false;
-				bool *selectedMask = nullptr;
-				int32 selectedMaskCount = 0;
+				bool multiSelect = false; ///< plusieurs éléments peuvent être choisis
+				bool toggleSelection = true; ///< un clic sur un élément choisi le retire
+				bool requireCtrlForMulti = false; ///< Ctrl est exigé pour ajouter à la sélection
+				bool *selectedMask = nullptr; ///< une case par élément, pour la sélection multiple
+				int32 selectedMaskCount = 0; ///< nombre de cases de selectedMask
 		};
 
 		// ============================================================
-		// NkUIWidgets — namespace de tous les widgets
+		// NkUIWidgets : namespace de tous les widgets
 		// ============================================================
 
 		/**

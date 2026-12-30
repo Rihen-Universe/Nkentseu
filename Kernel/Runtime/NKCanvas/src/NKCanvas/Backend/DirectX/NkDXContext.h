@@ -143,7 +143,7 @@ namespace nkentseu {
 			 * @brief Attend que le GPU ait fini tout le travail envoyé (un signal sur la barrière, puis l'attente). À
 			 *        appeler avant Shutdown ou un redimensionnement fait à la main.
 			 */
-			void FlushGPU(); // WaitIdle — appeler avant Shutdown ou resize manuel
+			void FlushGPU(); // WaitIdle : appeler avant Shutdown ou resize manuel
 
 			/**
 			 * @fn KeepLastFrame
@@ -186,7 +186,7 @@ namespace nkentseu {
 			static void __stdcall DebugMessageCallback(D3D12_MESSAGE_CATEGORY category, D3D12_MESSAGE_SEVERITY severity,
 													   D3D12_MESSAGE_ID id, LPCSTR description, void *context);
 
-			// Callbacks de recréation de swapchain
+			/// @brief Callbacks de recréation de swapchain
 			NkSwapchainCallbackHandle AddCleanUpCallback(NkSwapchainCleanFn fn) override;
 			NkSwapchainCallbackHandle AddRecreateCallback(NkSwapchainRecreateFn fn) override;
 			void RemoveCleanUpCallback(NkSwapchainCallbackHandle h) override;

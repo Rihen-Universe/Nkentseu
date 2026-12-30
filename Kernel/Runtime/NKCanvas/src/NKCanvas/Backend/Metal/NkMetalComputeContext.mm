@@ -294,7 +294,7 @@ namespace nkentseu {
 		id<MTLComputeCommandEncoder> enc = [cmdb computeCommandEncoder];
 		[enc setComputePipelineState:pso];
 
-		// Lier tous les buffers bindÃ©s
+		// Lier tous les buffers bindés
 		for (uint32 i = 0; i < mBoundBufferCount; ++i) {
 			if (!mBoundBuffers[i])
 				continue;
@@ -305,29 +305,29 @@ namespace nkentseu {
 		// Taille de threadgroup optimale depuis le PSO
 		NSUInteger tgSize = pso.maxTotalThreadsPerThreadgroup;
 		if (tgSize > 256)
-			tgSize = 256; // sÃ©curitÃ© conservative
+			tgSize = 256; // sécurité conservative
 		MTLSize threadgroupSize = {tgSize, 1, 1};
 		MTLSize gridSize = {gx, gy, gz};
 
 		[enc dispatchThreadgroups:gridSize threadsPerThreadgroup:threadgroupSize];
 		[enc endEncoding];
 		[cmdb commit];
-		[cmdb waitUntilCompleted]; // synchrone â€” pour WaitIdle implicite
+		[cmdb waitUntilCompleted]; // synchrone — pour WaitIdle implicite
 	}
 
 	void NkMetalComputeContext::WaitIdle() {
-		// Dispatch() est dÃ©jÃ  synchrone (waitUntilCompleted)
+		// Dispatch() est déjà synchrone (waitUntilCompleted)
 		// Pour un usage async, remplacer par un MTLSharedEvent
 	}
 
 	void NkMetalComputeContext::MemoryBarrier() {
-		// Metal gÃ¨re les barriÃ¨res automatiquement entre encoders
+		// Metal gère les barrières automatiquement entre encoders
 		// Pour un barrier intra-dispatch : utiliser threadgroup_barrier(mem_flags::mem_device)
 		// dans le shader MSL
 	}
 
 	// =============================================================================
-	// CapacitÃ©s
+	// Capacités
 	// =============================================================================
 	NkGraphicsApi NkMetalComputeContext::GetApi() const {
 		return NkGraphicsApi::NK_GraphicsApi_Metal;

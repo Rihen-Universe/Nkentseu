@@ -18,7 +18,7 @@
  *                       GetTransform() s'il herite aussi de NkTransformable, pour
  *                       empiler son propre transform sur celui du parent).
  *
- *          COMPOSITION TRANSFORMS — pattern recommande
+ *          COMPOSITION TRANSFORMS : pattern recommande
  *            void NkSprite::Draw(NkRenderTarget& target, const NkRenderStates& states) const {
  *                NkRenderStates local = states;
  *                local.transform *= GetTransform();   // applique notre transform
@@ -45,8 +45,8 @@
 namespace nkentseu {
 	namespace renderer {
 
-		class NkRenderTarget;  // NkRenderTarget.h — pas encore livre (etape A.5)
-		struct NkRenderStates; // NkRenderStates.h  — etat compose (etape A.2, fait)
+		class NkRenderTarget;  // NkRenderTarget.h : pas encore livre (etape A.5)
+		struct NkRenderStates; // NkRenderStates.h : etat compose (etape A.2, fait)
 
 		/**
 		 * @class NkDrawable

@@ -1,6 +1,6 @@
 /**
  * @file NkUIMultiViewport.h
- * @brief Système multi-viewport pour NkUI — fenêtres OS natives ou overlays flottants.
+ * @brief Système multi-viewport pour NkUI : fenêtres OS natives ou overlays flottants.
  *
  *        COMPORTEMENT :
  *
@@ -13,7 +13,7 @@
  *            - La fenêtre flottante NkUI est rendue dans ce viewport secondaire
  *
  *          Mode DÉSACTIVÉ (enableMultiViewport = false) :
- *            Comportement standard — les fenêtres flottantes restent des overlays
+ *            Comportement standard : les fenêtres flottantes restent des overlays
  *            dans le viewport principal, même hors des bounds visuels.
  *
  *        USAGE :
@@ -57,7 +57,7 @@ namespace nkentseu {
 	namespace nkui {
 
 		// ─────────────────────────────────────────────────────────────────────
-		//  NkUIViewportState — un viewport secondaire (fenêtre OS + backend)
+		//  NkUIViewportState : un viewport secondaire (fenêtre OS + backend)
 		// ─────────────────────────────────────────────────────────────────────
 
 		/**
@@ -66,26 +66,26 @@ namespace nkentseu {
 		 *        son tampon de commandes, sa taille, vivante ou non, et ses entrées locales.
 		 */
 		struct NkUIViewportState {
-				// Fenêtre OS native
+				/// @brief Fenêtre OS native
 				NkWindow osWindow;
 
-				// Backend GPU dédié à cette fenêtre
+				/// @brief Backend GPU dédié à cette fenêtre
 				NkUINKRHIBackend backend;
 
-				// ID de la NkUIWindowState associée (dans le NkUIWindowManager)
+				/// @brief ID de la NkUIWindowState associée (dans le NkUIWindowManager)
 				NkUIID windowId = NKUI_ID_NONE;
 
-				// Commande buffer pour le rendu dans cette fenêtre
+				/// @brief Commande buffer pour le rendu dans cette fenêtre
 				NkICommandBuffer *cmd = nullptr;
 
-				// Taille courante (mise à jour sur resize)
+				/// @brief Taille courante (mise à jour sur resize)
 				uint32 width = 0;
-				uint32 height = 0;
+				uint32 height = 0; ///< hauteur courante en pixels
 
-				// Vrai quand la fenêtre est valide et ouverte
+				/// @brief Vrai quand la fenêtre est valide et ouverte
 				bool alive = false;
 
-				// Input isolé pour cette fenêtre (souris relative à la fenêtre OS)
+				/// @brief Input isolé pour cette fenêtre (souris relative à la fenêtre OS)
 				NkUIInputState localInput;
 		};
 
@@ -100,7 +100,7 @@ namespace nkentseu {
 		 */
 		class NkUIMultiViewportManager {
 			public:
-				static constexpr int32 MAX_VIEWPORTS = 16;
+				static constexpr int32 MAX_VIEWPORTS = 16; ///< nombre maximal de fenêtres secondaires
 
 				// ── Initialisation ────────────────────────────────────────────────
 				/**

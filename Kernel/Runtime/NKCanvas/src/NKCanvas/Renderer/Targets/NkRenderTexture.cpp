@@ -50,7 +50,7 @@ namespace nkentseu {
 			mRenderer = &renderer;
 			mFacade.Bind(mRenderer, this);
 			// View par defaut couvrant tout le framebuffer (origine top-left,
-			// axe Y vers le bas — coherent avec NkRenderWindow).
+			// axe Y vers le bas : coherent avec NkRenderWindow).
 			mView.center = {width * 0.5f, height * 0.5f};
 			mView.size = {(float)width, (float)height};
 			mView.rotation = 0.f;
@@ -116,7 +116,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// SetViewWithoutMarking — pose une vue sans la compter comme choix de l'utilisateur.
+		// SetViewWithoutMarking : pose une vue sans la compter comme choix de l'utilisateur.
 		// =============================================================================
 		void NkRenderTexture::SetViewWithoutMarking(const NkView2D &v) {
 			if (!mRenderer)
@@ -129,7 +129,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// RestoreCamera — rend a la cible principale la vue et le viewport qu'elle
+		// RestoreCamera : rend a la cible principale la vue et le viewport qu'elle
 		// avait avant que l'on dessine dans cette texture.
 		// =============================================================================
 		void NkRenderTexture::RestoreCamera() {
@@ -200,7 +200,7 @@ namespace nkentseu {
 
 			mRenderer->SetBlendMode(states.blendMode);
 
-			// Submit minimal — fait l'identite indices pour TRIANGLES, et delegue
+			// Submit minimal : fait l'identite indices pour TRIANGLES, et delegue
 			// l'expansion strip/fan au backend Renderer2D si ce dernier la supporte.
 			// Note : NkRenderWindow:Draw gere les conversions strip/fan vers
 			// TRIANGLES. Ici on prend le chemin court (TRIANGLES uniquement)

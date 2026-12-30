@@ -115,7 +115,7 @@ namespace nkentseu {
 			static NkIComputeContext *CreateCompute(NkGraphicsApi api, const NkContextDesc &desc = {});
 
 			// Obtient un contexte compute depuis un contexte graphique existant.
-			// Partage le device/queue — pas de création de device supplémentaire.
+			// Partage le device/queue : pas de création de device supplémentaire.
 			// Nécessite `gfx->GetDesc().compute.enable == true`.
 			/**
 			 * @fn ComputeFromGraphics

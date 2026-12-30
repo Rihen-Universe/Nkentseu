@@ -26,15 +26,16 @@
 
 namespace nkuibench {
 
-	/// Un banc inscrit : son nom, sa fonction (rend son nombre de fautes) et le suivant de la liste.
+	/// @brief Un banc inscrit : son nom, sa fonction (rend son nombre de fautes) et le suivant de la liste.
 	struct NkUIBenchCase {
-			const char *name;
-			int (*function)();
-			NkUIBenchCase *next;
+			const char *name; ///< nom du banc
+			int (*function)(); ///< fonction du banc, qui rend son nombre de fautes
+			NkUIBenchCase *next; ///< banc suivant de la liste
+			/// @brief Inscrit le banc de nom `n` et de fonction `f` dans la liste.
 			NkUIBenchCase(const char *n, int (*f)()) noexcept;
 	};
 
-	/// La tête de la liste des bancs inscrits (définie dans NkUIBenches.cpp).
+	/// @brief La tête de la liste des bancs inscrits (définie dans NkUIBenches.cpp).
 	NkUIBenchCase *&First() noexcept;
 
 } // namespace nkuibench

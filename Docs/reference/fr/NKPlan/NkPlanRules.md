@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanRules.h : les règles vérifiées comme un banc
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

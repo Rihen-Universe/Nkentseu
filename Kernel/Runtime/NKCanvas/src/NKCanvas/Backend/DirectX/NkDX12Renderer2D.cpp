@@ -297,7 +297,7 @@ namespace nkentseu {
 			barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 			gDX12Registry.uploadCmdList->ResourceBarrier(1, &barrier);
 
-			// 6) Flush synchronous (fence wait) — sinon premier draw lit du noir
+			// 6) Flush synchronous (fence wait) : sinon premier draw lit du noir
 			NkDX12FlushUpload();
 
 			// 7) Allocation du slot SRV (compteur partage avec le renderer)
@@ -354,7 +354,7 @@ namespace nkentseu {
 		}
 
 		// -----------------------------------------------------------------------------
-		// NkTextureBackend::Update — sub-region upload
+		// NkTextureBackend::Update : sub-region upload
 		// -----------------------------------------------------------------------------
 		void NkDX12Renderer2D::UpdateDX12Texture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
 			NkDX12TextureEntry *e = NkDX12GetEntry(id);
@@ -470,7 +470,7 @@ namespace nkentseu {
 		}
 
 		// -----------------------------------------------------------------------------
-		// NkTextureBackend::SetFilter — NO-OP en DX12
+		// NkTextureBackend::SetFilter : NO-OP en DX12
 		// -----------------------------------------------------------------------------
 		void NkDX12Renderer2D::SetDX12TextureFilter(uint32 id, NkTextureFilter f) {
 			// La root signature utilise un sampler unique (LINEAR + CLAMP) lie via
@@ -483,7 +483,7 @@ namespace nkentseu {
 		}
 
 		// -----------------------------------------------------------------------------
-		// NkTextureBackend::SetWrap — NO-OP en DX12 (cf. SetFilter)
+		// NkTextureBackend::SetWrap : NO-OP en DX12 (cf. SetFilter)
 		// -----------------------------------------------------------------------------
 		void NkDX12Renderer2D::SetDX12TextureWrap(uint32 id, NkTextureWrap w) {
 			NkDX12TextureEntry *e = NkDX12GetEntry(id);
@@ -520,7 +520,7 @@ namespace nkentseu {
 			if (!CreateBuffers())
 				return false;
 			// NB : CreateWhiteTexture() est volontairement DIFFEREE apres l'init
-			// de la registry d'upload (gDX12Registry.uploadCmdList) ci-dessous —
+			// de la registry d'upload (gDX12Registry.uploadCmdList) ci-dessous
 			// sinon elle se rabattait sur le cmdList du contexte (ferme a l'init)
 			// -> "API cannot be called on a closed command list" + corruption ->
 			// toutes les BeginFrame::Reset echouaient -> ecran vide.
@@ -605,7 +605,7 @@ namespace nkentseu {
 
 			// NkShader sur DX12 : compile HLSL + reconstruction du PSO (root
 			// signature partagee, mais pipeline state inclut les shaders).
-			// Implementation differee — stub installe pour preserver la
+			// Implementation differee : stub installe pour preserver la
 			// consistance API.
 			NkShaderInstallUnsupportedBackend("DX12");
 			{
@@ -1170,7 +1170,7 @@ namespace nkentseu {
 			D3D12_VIEWPORT vp{
 				(float)mViewport.left, (float)mViewport.top, (float)mViewport.width, (float)mViewport.height, 0.f, 1.f};
 			// Scissor : plein viewport par defaut ; si un clip est actif, on le
-			// restreint (intersection avec le viewport — D3D12_RECT {l,t,r,b},
+			// restreint (intersection avec le viewport : D3D12_RECT {l,t,r,b},
 			// origine haut-gauche, donc pas de flip Y).
 			D3D12_RECT scissor{mViewport.left, mViewport.top, mViewport.left + mViewport.width,
 							   mViewport.top + mViewport.height};
@@ -1244,7 +1244,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// Dispatch NkRenderTexture (offscreen) — resource RENDER_TARGET + RTV (heap
+		// Dispatch NkRenderTexture (offscreen) : resource RENDER_TARGET + RTV (heap
 		// dediee) + SRV (mSRVHeap) pour sampler. Bind/Unbind transitionnent l'etat et
 		// basculent l'OMSetRenderTargets sur la command list courante.
 		// =============================================================================

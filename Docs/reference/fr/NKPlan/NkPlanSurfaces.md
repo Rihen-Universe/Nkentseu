@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanSurfaces.h : les murs déduits des pièces et les surfaces nettes
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

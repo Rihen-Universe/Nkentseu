@@ -77,7 +77,7 @@ namespace nkentseu {
 #endif
 		}
 
-		// Lire un pixel et retourner (r,g,b,a) quel que soit l'ordre
+		/// @brief Lire un pixel et retourner (r,g,b,a) quel que soit l'ordre
 		NK_FORCE_INLINE void LoadPixel(const uint8 *__restrict p, uint8 &r, uint8 &g, uint8 &b, uint8 &a) noexcept {
 #if NK_SW_PIXEL_BGRA
 			b = p[0];
@@ -92,7 +92,7 @@ namespace nkentseu {
 #endif
 		}
 
-		// Stocker un uint32 packed RGBA dans l'ordre natif
+		/// @brief Stocker un uint32 packed RGBA dans l'ordre natif
 		NK_FORCE_INLINE uint32 PackNative(uint8 r, uint8 g, uint8 b, uint8 a = 255u) noexcept {
 #if NK_SW_PIXEL_BGRA
 			return (uint32)b | ((uint32)g << 8) | ((uint32)r << 16) | ((uint32)a << 24);

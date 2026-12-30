@@ -8,12 +8,12 @@
  *            fichier ajoute cet etage : contexte NKGui, backend, trois polices, et la
  *            liste d'affichage prete a l'emploi a chaque trame.
  *
- *          ⚠️ POURQUOI IL N'A PAS DE .cpp — CE N'EST PAS UN OUBLI
+ *          ⚠️ POURQUOI IL N'A PAS DE .cpp : CE N'EST PAS UN OUBLI
  *            Un `.cpp` dans NKCanvas force TOUS ses dependants a compiler et lier ce
  *            qu'il inclut. Si cet etage avait un `.cpp`, les quatorze dependants de
  *            NKCanvas lieraient NKGui, y compris ceux qui n'en veulent pas.
- *            C'est EXACTEMENT le mecanisme qui a fait que NKCanvas liait NKUI — module
- *            deprecie — pendant des mois : `NkUICanvasBackend.cpp` existait, et sa seule
+ *            C'est EXACTEMENT le mecanisme qui a fait que NKCanvas liait NKUI : module
+ *            deprecie : pendant des mois : `NkUICanvasBackend.cpp` existait, et sa seule
  *            existence suffisait. `NkGuiCanvasBackend.h`, lui, n'a jamais eu de `.cpp`,
  *            et c'est la seule raison pour laquelle NKGui n'a jamais ete impose.
  *            NE PAS AJOUTER DE .cpp ICI.
@@ -25,11 +25,11 @@
  *               est impossible de l'oublier.
  *            2. LA TAILLE DE POLICE SUIT L'ECRAN, et se RECHARGE a la rotation : un
  *               atlas construit pour 14 px reste flou affiche a 28 px.
- *            3. LES AIDES DE TEXTE — la vraie dette. `NkGuiDrawList::AddText` ne sait
+ *            3. LES AIDES DE TEXTE : la vraie dette. `NkGuiDrawList::AddText` ne sait
  *               ecrire qu'a la LIGNE DE BASE : ni centrer, ni caler a droite, ni
  *               mesurer une hauteur de ligne. C'est ce manque qui force chaque
  *               application a reecrire les memes quinze lignes.
- *               Mesure : TROIS copies dans le depot avant ce fichier —
+ *               Mesure : TROIS copies dans le depot avant ce fichier
  *                 Labo/Mou/src/Mou/UI/MouDraw.h
  *                 Labo/Nkoung/...
  *                 Applications/Gemcrush/src/Gemcrush/Ui/NkGemHud.cpp  (dette datee du
@@ -85,7 +85,7 @@ namespace nkentseu {
 				bool mSharpFonts = false;
 				float32 mFontGamma = 1.f;
 				/**
-				 * (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::verticalAlignment et
+				 * (27/11/2026) Le CALAGE sur la grille des pixels (NkGuiFont::verticalAlignment et
 				 * stemAlignment : hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de
 				 * couverture (NkGuiFont::coverageContrast). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
 				 */
@@ -154,7 +154,7 @@ namespace nkentseu {
 				 * etre rasterise.
 				 *
 				 * ⚠️ ZERO EST UNE REPONSE, PAS UNE PANNE. L'appelant doit pouvoir
-				 * dessiner sans logo — un splash qui refuserait de s'afficher parce
+				 * dessiner sans logo : un splash qui refuserait de s'afficher parce
 				 * qu'un decodage SVG a echoue transformerait un defaut cosmetique en
 				 * application morte.
 				 */
@@ -163,7 +163,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * Le LOGO COMPLET — le mot RIHEN dessine, pas seulement le
+				 * Le LOGO COMPLET : le mot RIHEN dessine, pas seulement le
 				 * symbole. Zero s'il n'a pas pu etre rasterise.
 				 *
 				 * Rodolf, le 13 septembre 2026 : « sur ces jeux le logo de
@@ -183,7 +183,7 @@ namespace nkentseu {
 				 *
 				 * ⚠️ AJOUTE LE 2026-09-29. Le backend est un membre PRIVE : une
 				 * application qui voulait dessiner une image devait en creer un
-				 * second (Mou le fait) — deux backends, deux jeux de textures.
+				 * second (Mou le fait) : deux backends, deux jeux de textures.
 				 * Rend false avant OnGuiInit (aucun rendu) ou si le rendu refuse.
 				 */
 				bool UploadImage(uint32 texId, const uint8 *rgba, int32 w, int32 h) noexcept {
@@ -282,20 +282,20 @@ namespace nkentseu {
 				}
 
 				// =============================================================
-				// AIDES DE TEXTE — DES RELAIS, plus des implementations.
+				// AIDES DE TEXTE : DES RELAIS, plus des implementations.
 				//
 				// ⚠️ CORRECTION DU 2026-09-01. Elles etaient ecrites ICI, en
 				// methodes protegees. Le resultat s'est mesure tout seul : les
 				// trois jeux de plateau dessinent depuis des FONCTIONS LIBRES
 				// (leur fichier d'ecran ne connait pas la classe d'application),
-				// donc aucun des trois n'a pu s'en servir — et les trois les ont
+				// donc aucun des trois n'a pu s'en servir : et les trois les ont
 				// RE-ECRITES. Une aide rangee dans une classe n'est disponible
 				// que pour ce qui herite de cette classe : c'est une PORTEE, pas
 				// un detail de style.
 				//
 				// Le corps vit desormais dans NkCanvasText.h, en fonctions
 				// libres. Ce qui reste ici n'existe que pour les appels deja
-				// ecrits — il ne doit plus jamais grossir.
+				// ecrits : il ne doit plus jamais grossir.
 				// =============================================================
 				static float32 MeasureW(nkgui::NkGuiFont *f, const char *s) noexcept {
 					return NkTextWidth(f, s);
@@ -541,7 +541,7 @@ namespace nkentseu {
 				}
 
 				void LoadFonts(float32 bodyPx) {
-					// ⚠️ texId DISTINCT par police — voir l'en-tete de fichier.
+					// ⚠️ texId DISTINCT par police : voir l'en-tete de fichier.
 					mFontBody.texId = 0x4E4B4654u;
 					mFontTitle.texId = mFontBody.texId + 1u;
 					mFontSmall.texId = mFontBody.texId + 2u;
@@ -549,7 +549,7 @@ namespace nkentseu {
 					// aucun)
 					mFontBody.sharp = mFontTitle.sharp = mFontSmall.sharp = mSharpFonts;
 					mFontBody.coverageGamma = mFontTitle.coverageGamma = mFontSmall.coverageGamma = mFontGamma;
-					// (scripts-23) le calage et le contraste
+					// le calage et le contraste
 					mFontBody.verticalAlignment = mFontTitle.verticalAlignment = mFontSmall.verticalAlignment =
 						mFontHinting;
 					mFontBody.stemAlignment = mFontTitle.stemAlignment = mFontSmall.stemAlignment = mFontHinting;

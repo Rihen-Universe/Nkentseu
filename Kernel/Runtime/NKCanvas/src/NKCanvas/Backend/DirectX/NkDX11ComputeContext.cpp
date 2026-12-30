@@ -90,7 +90,7 @@ namespace nkentseu {
 	}
 
 	// â”€â”€ Buffers (Structured Buffer + UAV + Staging readback)
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	struct NkDX11BufSet {
 			ComPtr<ID3D11Buffer> buf;
 			ComPtr<ID3D11UnorderedAccessView> uav;
@@ -114,7 +114,7 @@ namespace nkentseu {
 		bd.Usage = D3D11_USAGE_DEFAULT;
 		bd.BindFlags = D3D11_BIND_UNORDERED_ACCESS | D3D11_BIND_SHADER_RESOURCE;
 		bd.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
-		bd.StructureByteStride = 4; // uint/float de base â€” l'utilisateur gÃ¨re le layout dans HLSL
+		bd.StructureByteStride = 4; // uint/float de base — l'utilisateur gère le layout dans HLSL
 
 		D3D11_SUBRESOURCE_DATA initData{desc.initialData, 0, 0};
 		HRESULT hr = mDevice->CreateBuffer(&bd, desc.initialData ? &initData : nullptr, &bs->buf);
@@ -184,7 +184,7 @@ namespace nkentseu {
 	}
 
 	// â”€â”€ Shaders HLSL
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	NkComputeShader NkDX11ComputeContext::CreateShaderFromSource(const char *src, const char *entry) {
 		NkComputeShader s;
 		ComPtr<ID3DBlob> blob, err;
@@ -222,7 +222,7 @@ namespace nkentseu {
 	}
 
 	// â”€â”€ Pipeline = juste le shader en DX11
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	NkComputePipeline NkDX11ComputeContext::CreatePipeline(const NkComputeShader &s) {
 		NkComputePipeline p;
 		if (!s.valid)
@@ -255,12 +255,12 @@ namespace nkentseu {
 	}
 
 	void NkDX11ComputeContext::WaitIdle() {
-		// DX11 est synchrone par dÃ©faut â€” Flush suffit
+		// DX11 est synchrone par défaut — Flush suffit
 		mContext->Flush();
 	}
 
 	void NkDX11ComputeContext::MemoryBarrier() {
-		// DX11 gÃ¨re les barriÃ¨res automatiquement entre Dispatch/Map
+		// DX11 gère les barrières automatiquement entre Dispatch/Map
 	}
 
 	NkGraphicsApi NkDX11ComputeContext::GetApi() const {

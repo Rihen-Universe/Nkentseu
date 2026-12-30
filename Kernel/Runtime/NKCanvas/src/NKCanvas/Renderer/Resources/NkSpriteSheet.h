@@ -63,7 +63,7 @@ namespace nkentseu {
 				int32 lines = 1;
 				int32 marginLeft = 0, marginTop = 0, marginRight = 0, marginBottom = 0; ///< pixels
 				int32 gapX = 0, gapY = 0;												///< pixels entre deux cases
-				// Zone utile de chaque case, en fractions de la case (0..1).
+				/// @brief Zone utile de chaque case, en fractions de la case (0..1).
 				float32 usefulX = 0.f, usefulY = 0.f, usefulL = 1.f, usefulH = 1.f;
 		};
 

@@ -279,7 +279,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
-		//  Submit — rendu dans chaque viewport secondaire
+		//  Submit : rendu dans chaque viewport secondaire
 		// ─────────────────────────────────────────────────────────────────────
 
 		void NkUIMultiViewportManager::Submit(NkUIContext &ctx, NkUIWindowManager &wm) noexcept {
@@ -509,7 +509,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
-		//  SyncWindowToOS — NkUIWindowState → fenêtre OS
+		//  SyncWindowToOS : NkUIWindowState → fenêtre OS
 		// ─────────────────────────────────────────────────────────────────────
 
 		void NkUIMultiViewportManager::SyncWindowToOS(NkUIViewportState &vp, NkUIWindowState &ws) noexcept {
@@ -533,7 +533,7 @@ namespace nkentseu {
 		}
 
 		// ─────────────────────────────────────────────────────────────────────
-		//  SyncOSToWindow — fenêtre OS → NkUIWindowState
+		//  SyncOSToWindow : fenêtre OS → NkUIWindowState
 		// ─────────────────────────────────────────────────────────────────────
 
 		void NkUIMultiViewportManager::SyncOSToWindow(NkUIViewportState &vp, NkUIWindowState &ws) noexcept {

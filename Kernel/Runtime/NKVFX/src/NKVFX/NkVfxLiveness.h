@@ -59,6 +59,7 @@ namespace nkentseu {
 				return (n & 1u) ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
 			}
 
+			/// @brief Chronomètre `count` ticks consécutifs et rend le temps moyen d'un tick, en microsecondes.
 			NK_FORCE_INLINE float64 NkTimeTicks(NkLivenessTick tick, void *ctx, uint32 res, uint32 count) noexcept {
 				NkChrono timer;
 				for (uint32 k = 0; k < count; ++k)

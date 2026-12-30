@@ -1,6 +1,6 @@
 /**
  * @file NkUIMath.cpp
- * @brief Stub — fonctions implémentées dans NkUIContext.cpp et NkUIAnimation.cpp.
+ * @brief Stub : fonctions implémentées dans NkUIContext.cpp et NkUIAnimation.cpp.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

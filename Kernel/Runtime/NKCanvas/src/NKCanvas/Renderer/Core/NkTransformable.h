@@ -106,7 +106,7 @@ namespace nkentseu {
 				 * vaut quatre-vingt-dix degres, `NkAngle::FromRad(k)` des radians,
 				 * et le compilateur refuse de confondre les deux.
 				 *
-				 * C'est deja la convention des rotations 3D du moteur —
+				 * C'est deja la convention des rotations 3D du moteur
 				 * `NkQuatf::RotateZ`, `NkMat4f::Rotation` prennent un NkAngle. La
 				 * couche 2D etait la seule a prendre un flottant nu, et elle en
 				 * prenait DEUX unites : radians pour NkShape, degres pour NkSprite

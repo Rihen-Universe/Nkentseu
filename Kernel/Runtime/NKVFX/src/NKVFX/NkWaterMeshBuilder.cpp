@@ -55,7 +55,7 @@ namespace nkentseu {
 					// `NkWaterEval` rend une hauteur de vague AUTOUR DE ZÉRO : il ne
 					// connaît pas `baseY`, et n'a aucune raison de le connaître. La
 					// grille, elle, pose ses sommets SUR le plan de repos. C'est donc au
-					// producteur de composer les deux — l'oublier dessinerait l'eau à
+					// producteur de composer les deux : l'oublier dessinerait l'eau à
 					// l'altitude zéro quel que soit le plan, un défaut invisible tant
 					// qu'on ne teste qu'avec baseY = 0.
 					v.pos = math::NkVec3f{w.position.x, p.grid.baseY + w.position.y, w.position.z};

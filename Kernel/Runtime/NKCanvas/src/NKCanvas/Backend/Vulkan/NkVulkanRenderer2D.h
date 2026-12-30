@@ -69,7 +69,7 @@ namespace nkentseu {
 				}
 
 				// GPU texture ops (called by NkTexture via NkTextureBackend
-				// dispatch table — see NkTextureBackend.h).
+				// dispatch table : see NkTextureBackend.h).
 				// Les callbacks sont statiques : ils s'appuient sur une registry
 				// globale (gVkTexRegistry dans le .cpp) capturee a Initialize().
 				/**
@@ -178,8 +178,8 @@ namespace nkentseu {
 				void *mIBMap = nullptr;
 				VkDeviceSize mVBSize = 0; // capacité ring VB (octets)
 				VkDeviceSize mIBSize = 0; // capacité ring IB (octets)
-				VkDeviceSize mVBHead = 0; // tête d'écriture VB (octets) — reset/frame
-				VkDeviceSize mIBHead = 0; // tête d'écriture IB (octets) — reset/frame
+				VkDeviceSize mVBHead = 0; // tête d'écriture VB (octets) : reset/frame
+				VkDeviceSize mIBHead = 0; // tête d'écriture IB (octets) : reset/frame
 
 				// White 1x1 texture
 				VkImage mWhiteImage = VK_NULL_HANDLE;

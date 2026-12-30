@@ -60,9 +60,9 @@ namespace nkentseu {
 		 */
 		struct NkVfxPlane {
 				math::NkVec3f origin = {0.f, 0.f, 0.f}; ///< sans `readPosition`
-				math::NkVec3f axisX = {1.f, 0.f, 0.f};
-				math::NkVec3f axisY = {0.f, 1.f, 0.f};
-				NkVfxReadPosition readPosition = nullptr;
+				math::NkVec3f axisX = {1.f, 0.f, 0.f}; ///< premier axe du plan dans le monde
+				math::NkVec3f axisY = {0.f, 1.f, 0.f}; ///< second axe du plan dans le monde
+				NkVfxReadPosition readPosition = nullptr; ///< lit la position d'un émetteur ; nul : on part de `origin`
 		};
 
 		/**

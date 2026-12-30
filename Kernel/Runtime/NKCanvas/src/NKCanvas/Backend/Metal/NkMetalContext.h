@@ -12,7 +12,7 @@
 #define __NKENTSEU_NKCANVAS_NKMETALCONTEXT_H__
 // =============================================================================
 // NkMetalContext.h + NkMetalContext.mm
-// Metal (macOS/iOS) — production ready
+// Metal (macOS/iOS) : production ready
 // Compiler NkMetalContext.mm avec -x objective-c++
 // =============================================================================
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
@@ -29,14 +29,14 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkMetalContextData {
-			void *device = nullptr;			 // id<MTLDevice>
-			void *commandQueue = nullptr;	 // id<MTLCommandQueue>
-			void *layer = nullptr;			 // CAMetalLayer*
-			void *currentDrawable = nullptr; // id<CAMetalDrawable>
-			void *commandBuffer = nullptr;	 // id<MTLCommandBuffer>
-			void *currentEncoder = nullptr;	 // id<MTLRenderCommandEncoder>
-			void *depthTexture = nullptr;	 // id<MTLTexture>
-			void *library = nullptr;		 // id<MTLLibrary> (shaders compilés)
+			void *device = nullptr;			 ///< id<MTLDevice>
+			void *commandQueue = nullptr;	 ///< id<MTLCommandQueue>
+			void *layer = nullptr;			 ///< CAMetalLayer*
+			void *currentDrawable = nullptr; ///< id<CAMetalDrawable>
+			void *commandBuffer = nullptr;	 ///< id<MTLCommandBuffer>
+			void *currentEncoder = nullptr;	 ///< id<MTLRenderCommandEncoder>
+			void *depthTexture = nullptr;	 ///< id<MTLTexture>
+			void *library = nullptr;		 ///< id<MTLLibrary> (shaders compilés)
 
 			uint32 width = 0;
 			uint32 height = 0;
@@ -73,19 +73,19 @@ namespace nkentseu {
 			void *GetNativeContextData() override;
 			bool SupportsCompute() const override;
 
-			// Couleur d'effacement de la PROCHAINE image (NkRenderWindow::Clear
-			// l'appelle avant Begin) : elle etait codee en dur a 0,1 gris.
+			/// @brief Couleur d'effacement de la PROCHAINE image (NkRenderWindow::Clear
+			/// l'appelle avant Begin) : elle etait codee en dur a 0,1 gris.
 			void SetClearColor(float r, float g, float b, float a) override;
 
 			// ── Capture (2026-09-30) ─────────────────────────────────────────────
-			// Mode capture : chaque image est rendue HORS ECRAN, dans une texture
-			// du contexte, puis copiee en memoire CPU (NkRenderWindow::Capture,
-			// apres Display) ; rien n'est presente a l'ecran. Couteux (copie +
-			// attente GPU par image) : eteint par defaut. Pas de drawable lisible
-			// (framebufferOnly = NO) : le GPU paravirtualise de la CI n'en
-			// donnait plus aucun (nextDrawable nil a chaque image).
+			/// @brief Mode capture : chaque image est rendue HORS ECRAN, dans une texture
+			/// du contexte, puis copiee en memoire CPU (NkRenderWindow::Capture,
+			/// apres Display) ; rien n'est presente a l'ecran. Couteux (copie +
+			/// attente GPU par image) : eteint par defaut. Pas de drawable lisible
+			/// (framebufferOnly = NO) : le GPU paravirtualise de la CI n'en
+			/// donnait plus aucun (nextDrawable nil a chaque image).
 			void KeepLastFrame(bool keep);
-			// Derniere image presentee, en RGBA 8 bits, lignes de haut en bas.
+			/// @brief Derniere image presentee, en RGBA 8 bits, lignes de haut en bas.
 			bool ReadLastFrame(NkVector<uint8> &rgba, uint32 &width, uint32 &height) const;
 
 		private:
@@ -108,7 +108,7 @@ namespace nkentseu {
 #endif // MACOS || IOS
 
 // =============================================================================
-// NkMetalContext.mm — Implémentation Objective-C++
+// NkMetalContext.mm : Implémentation Objective-C++
 // =============================================================================
 /*
 INSTRUCTIONS DE COMPILATION :
@@ -164,7 +164,7 @@ bool NkMetalContext::Initialize(const NkWindow& window, const NkContextDesc& des
 	if (!queue) { NK_MTL_ERR("newCommandQueue failed\n"); return false; }
 	mData.commandQueue = (void*)CFBridgingRetain(queue);
 
-	// CAMetalLayer — récupérer ou créer depuis NSView/UIView
+	// CAMetalLayer : récupérer ou créer depuis NSView/UIView
 	CAMetalLayer* layer = nil;
 	if (surf.metalLayer) {
 		layer = (__bridge CAMetalLayer*)surf.metalLayer;
@@ -205,7 +205,7 @@ bool NkMetalContext::Initialize(const NkWindow& window, const NkContextDesc& des
 	mData.vramMB   = (uint32)(device.recommendedMaxWorkingSetSize / (1024*1024));
 
 	mIsValid = true;
-	NK_MTL_LOG("Ready — %s | VRAM %u MB\n", mData.renderer, mData.vramMB);
+	NK_MTL_LOG("Ready : %s | VRAM %u MB\n", mData.renderer, mData.vramMB);
 	return true;
 }
 

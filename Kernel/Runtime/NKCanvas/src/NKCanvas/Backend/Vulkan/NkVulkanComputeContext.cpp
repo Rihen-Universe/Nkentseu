@@ -1,7 +1,7 @@
 ﻿/**
  * @file NkVulkanComputeContext.cpp
  * @brief Compute Vulkan
- *        Shaders : SPIR-V (.spv) chargÃ©s depuis fichier OU compilÃ©s via glslang
+ *        Shaders : SPIR-V (.spv) chargés depuis fichier OU compilés via glslang
  *        Buffers : VkBuffer avec VK_BUFFER_USAGE_STORAGE_BUFFER_BIT
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -45,7 +45,7 @@
 		}                                                                                                              \
 	} while (0)
 
-// Nombre max de SSBO bindables simultanÃ©ment
+// Nombre max de SSBO bindables simultanément
 static constexpr nkentseu::uint32 kMaxBindings = 16;
 
 namespace nkentseu {
@@ -78,7 +78,7 @@ namespace nkentseu {
 		mData.computeFamily = vkData->computeFamily != UINT32_MAX ? vkData->computeFamily : vkData->graphicsFamily;
 		mData.ownsDevice = false;
 
-		// Command pool dÃ©diÃ© compute
+		// Command pool dédié compute
 		VkCommandPoolCreateInfo poolInfo{};
 		poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
 		poolInfo.queueFamilyIndex = mData.computeFamily;
@@ -167,8 +167,8 @@ namespace nkentseu {
 		return mIsValid;
 	}
 
-	// â”€â”€ MÃ©moire
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€ Mémoire
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	bool NkVulkanComputeContext::FindMemoryType(uint32 filter, VkMemoryPropertyFlags props, uint32 &out) {
 		VkPhysicalDeviceMemoryProperties mp;
 		vkGetPhysicalDeviceMemoryProperties(mData.physicalDevice, &mp);
@@ -207,7 +207,7 @@ namespace nkentseu {
 	}
 
 	// â”€â”€ Buffers
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	struct NkVkBufPair {
 			VkBuffer buf;
 			VkDeviceMemory mem;
@@ -321,7 +321,7 @@ namespace nkentseu {
 	}
 
 	NkComputeShader NkVulkanComputeContext::CreateShaderFromSource(const char * /*source*/, const char * /*entry*/) {
-		// Pour Vulkan, il faut du SPIR-V â€” utiliser CreateShaderFromFile(.spv)
+		// Pour Vulkan, il faut du SPIR-V — utiliser CreateShaderFromFile(.spv)
 		// ou compiler via glslang/shaderc (non inclus ici)
 		NK_VKC_ERR("Vulkan requires SPIR-V â€” use CreateShaderFromFile(.spv)\n");
 		return {};
@@ -435,12 +435,12 @@ namespace nkentseu {
 	}
 
 	void NkVulkanComputeContext::MemoryBarrier() {
-		// BarriÃ¨re via pipeline barrier dans un command buffer secondaire si nÃ©cessaire
+		// Barrière via pipeline barrier dans un command buffer secondaire si nécessaire
 		// Pour l'usage simple, WaitIdle() entre dispatches est suffisant
 	}
 
-	// â”€â”€ CapacitÃ©s
-	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+	// â”€â”€ Capacités
+	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€─
 	NkGraphicsApi NkVulkanComputeContext::GetApi() const {
 		return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 	}

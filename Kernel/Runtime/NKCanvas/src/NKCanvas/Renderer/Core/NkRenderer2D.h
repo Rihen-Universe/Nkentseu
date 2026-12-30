@@ -7,7 +7,7 @@
  *            NkIRenderer2D est l'interface abstraite implementee par les 5 backends
  *            (Software, OpenGL, Vulkan, DX11, DX12). C'est un detail d'implementation.
  *            NkRenderer2D (cette classe) est la facade publique, concrete, que les
- *            utilisateurs manipulent — c'est ce nom-la qui apparait dans le code
+ *            utilisateurs manipulent : c'est ce nom-la qui apparait dans le code
  *            client (« preferer NkRenderer2D a NkIRenderer2D », decision archi 2026-05-29).
  *
  *          HIERARCHIE
@@ -30,14 +30,14 @@
  *            r.Draw(spriteOld);                           // NkIDrawable2D compat
  *
  *          PROPRIETE
- *            NkRenderer2D ne POSSEDE pas son backend NkIRenderer2D* — le NkRenderTarget
+ *            NkRenderer2D ne POSSEDE pas son backend NkIRenderer2D* : le NkRenderTarget
  *            qui le contient est proprietaire (typiquement via memory::NkUniquePtr).
  *            Le NkRenderer2D est juste une projection. La duree de vie suit celle du
  *            NkRenderTarget englobant.
  *
  *          EVOLUTION
  *            La facade ajoute par-dessus NkIRenderer2D :
- *              - Draw(NkDrawable&, NkRenderStates) — nouveau pattern target.Draw
+ *              - Draw(NkDrawable&, NkRenderStates) : nouveau pattern target.Draw
  *              - Acces a NkRenderTarget* pour les drawables qui ont besoin d'y
  *                repasser (ex. composition parent-enfant)
  *            Aucun cout de virtualisation supplementaire : tous les appels sont
@@ -319,7 +319,7 @@ namespace nkentseu {
 					return mBackend ? mBackend->GetBlendMode() : NkBlendMode::NK_BlendMode_Alpha;
 				}
 
-				// ── Draw — nouveau pattern NkDrawable ──────────────────────────
+				// ── Draw : nouveau pattern NkDrawable ──────────────────────────
 
 				/**
 				 * @fn Draw
@@ -334,7 +334,7 @@ namespace nkentseu {
 						drawable.Draw(*mTarget, states);
 				}
 
-				// ── Draw — compat ancien NkIDrawable2D ─────────────────────────
+				// ── Draw : compat ancien NkIDrawable2D ─────────────────────────
 
 				/**
 				 * @fn Draw
@@ -346,7 +346,7 @@ namespace nkentseu {
 						mBackend->Draw(drawable);
 				}
 
-				// ── Draw — convenience primitives (forwardes au backend) ───────
+				// ── Draw : convenience primitives (forwardes au backend) ───────
 
 				/**
 				 * @fn DrawPoint
@@ -541,7 +541,7 @@ namespace nkentseu {
 					}
 				}
 
-				// ── Sprite / Text (forwardes — anciens drawables) ──────────────
+				// ── Sprite / Text (forwardes : anciens drawables) ──────────────
 				/**
 				 * @fn Draw
 				 * @brief Dessine un sprite par le moteur lié (NkIRenderer2D::Draw).

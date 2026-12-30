@@ -4,7 +4,7 @@ module: NKPlan
 ---
 # NkPlanSheet.h : la feuille A3 à la charte Rihen (en-tête interne)
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

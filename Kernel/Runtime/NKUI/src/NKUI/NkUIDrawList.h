@@ -1,6 +1,6 @@
 /**
  * @file NkUIDrawList.h
- * @brief Liste de commandes de dessin — le cœur du rendu NkUI.
+ * @brief Liste de commandes de dessin : le cœur du rendu NkUI.
  * @design NkUIDrawList est une liste de commandes de dessin qui peuvent être
  *         envoyées à n'importe quel backend (CPU NkImage, OpenGL, Vulkan, DX11).
  *         Elle offre :
@@ -43,7 +43,7 @@ namespace nkentseu {
 		struct NkUIFontManager; // NkUIFont.h inclut cet en-tête : déclaration avancée pour AddText
 
 		// ─────────────────────────────────────────────────────────────────────────────
-		//  Vertex — structure minimale pour le GPU
+		//  Vertex : structure minimale pour le GPU
 		// ─────────────────────────────────────────────────────────────────────────────
 		/**
 		 * @struct NkUIVertex
@@ -51,9 +51,9 @@ namespace nkentseu {
 		 *        (NkColor::ToU32, r dans l'octet bas).
 		 */
 		struct NkUIVertex {
-				NkVec2 pos;
-				NkVec2 uv;	// [0,1] ; NkUIDrawList écrit (-1, -1) pour une primitive pleine, sans texture
-				uint32 col; // NkColor::ToU32 : r dans l'octet bas, a dans l'octet haut
+				NkVec2 pos; ///< position à l'écran, en pixels
+				NkVec2 uv;	///< [0,1] ; NkUIDrawList écrit (-1, -1) pour une primitive pleine, sans texture
+				uint32 col; ///< NkColor::ToU32 : r dans l'octet bas, a dans l'octet haut
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -64,10 +64,10 @@ namespace nkentseu {
 		 * @brief Le genre d'une commande de dessin.
 		 */
 		enum class NkUIDrawCmdType : uint8 {
-			NK_UIDrawCmdType_Triangles,		// liste de triangles (vertex + index)
-			NK_UIDrawCmdType_Textured_Tris, // triangles avec texture
-			NK_UIDrawCmdType_Clip_Rect,		// push/pop clip rect
-			NK_UIDrawCmdType_Set_Font,		// change de police
+			NK_UIDrawCmdType_Triangles,		///< liste de triangles (vertex + index)
+			NK_UIDrawCmdType_Textured_Tris, ///< triangles avec texture
+			NK_UIDrawCmdType_Clip_Rect,		///< push/pop clip rect
+			NK_UIDrawCmdType_Set_Font,		///< change de police
 		};
 
 		/**
@@ -75,11 +75,11 @@ namespace nkentseu {
 		 * @brief Une commande : une plage d'indices à dessiner avec une texture et un rectangle de découpe.
 		 */
 		struct NKUI_API NkUIDrawCmd {
-				NkUIDrawCmdType type = NkUIDrawCmdType::NK_UIDrawCmdType_Triangles;
-				uint32 idxOffset = 0;
-				uint32 idxCount = 0;
-				uint32 texId = 0; // handle texture (atlas font ou image)
-				NkRect clipRect = {};
+				NkUIDrawCmdType type = NkUIDrawCmdType::NK_UIDrawCmdType_Triangles; ///< genre de la commande
+				uint32 idxOffset = 0; ///< premier indice de la plage
+				uint32 idxCount = 0; ///< nombre d'indices de la plage
+				uint32 texId = 0; ///< handle texture (atlas font ou image)
+				NkRect clipRect = {}; ///< rectangle de découpe en vigueur
 		};
 
 		// ─────────────────────────────────────────────────────────────────────────────
@@ -91,38 +91,39 @@ namespace nkentseu {
 		 *        de chemin.
 		 */
 		struct NKUI_API NkUIDrawList {
-				// Buffers de géométrie
+				/// @brief Buffers de géométrie
 				NkUIVertex *vtx = nullptr;
-				uint32 *idx = nullptr;
-				uint32 vtxCount = 0;
-				uint32 idxCount = 0;
-				uint32 vtxCap = 0;
-				uint32 idxCap = 0;
+				uint32 *idx = nullptr; ///< tampon des indices
+				uint32 vtxCount = 0; ///< nombre de sommets écrits
+				uint32 idxCount = 0; ///< nombre d'indices écrits
+				uint32 vtxCap = 0; ///< capacité du tampon des sommets
+				uint32 idxCap = 0; ///< capacité du tampon des indices
 
-				// Commandes
+				/// @brief Commandes
 				NkUIDrawCmd *cmds = nullptr;
-				uint32 cmdCount = 0;
-				uint32 cmdCap = 0;
+				uint32 cmdCount = 0; ///< nombre de commandes écrites
+				uint32 cmdCap = 0; ///< capacité du tableau des commandes
 
-				// Pile de clip rects (max 32)
+				/// @brief Pile de clip rects (max 32)
 				NkRect clipStack[32] = {};
-				int32 clipDepth = 0;
-				int32 clipOverflow = 0; // Push au-delà du 32e niveau, non empilés : leurs Pop ne dépilent rien
+				int32 clipDepth = 0; ///< nombre de niveaux de découpe empilés
+				int32 clipOverflow = 0; ///< Push au-delà du 32e niveau, non empilés : leurs Pop ne dépilent rien
 
-				// Rects opaques déjà dessinés (pour l'occlusion — reset par Reset())
+				/// @brief Rects opaques déjà dessinés (pour l'occlusion : reset par Reset())
 				NkRect opaqueRects[64] = {};
-				int32 opaqueCount = 0;
+				int32 opaqueCount = 0; ///< nombre de rectangles opaques retenus
 
-				// Style courant
+				/// @brief Style courant
 				NkColor fillColor = NkColor::White;
-				NkColor strokeColor = NkColor::Black;
-				float32 strokeWidth = 1.f;
-				float32 cornerRadius = 4.f;
-				uint32 fontId = 0;
+				NkColor strokeColor = NkColor::Black; ///< couleur courante des traits
+				float32 strokeWidth = 1.f; ///< épaisseur courante des traits, en pixels
+				float32 cornerRadius = 4.f; ///< rayon courant des coins, en pixels
+				uint32 fontId = 0; ///< police courante
 
-				// Polices où AddText et AddTextWrapped prennent la leur ; nullptr : ces deux-là ne dessinent rien.
-				// NkUIContext::Init le pose sur ses quatre calques ; une liste créée à part le reçoit de son
-				// propriétaire.
+				/// @brief Polices où AddText et AddTextWrapped prennent la leur ; nullptr : ces deux-là ne dessinent
+				///        rien.
+				/// NkUIContext::Init le pose sur ses quatre calques ; une liste créée à part le reçoit de son
+				/// propriétaire.
 				NkUIFontManager *fonts = nullptr;
 
 				// ── Initialisation / Reset ────────────────────────────────────────────────

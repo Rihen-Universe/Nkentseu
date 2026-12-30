@@ -1,10 +1,10 @@
-# NKCanvas — Roadmap
+# NKCanvas : Roadmap
 
 > **Renommé NKContext → NKCanvas le 2026-05-28.** Objectif : couche graphique
 > conviviale **SFML-like** (simple d'usage, ou plus avancée que SFML mais
 > accessible), par opposition à NKRHI (bas niveau) et NKRenderer (3D avancé).
 > Les symboles `NkContext*` / `NkIGraphicsContext` sont conservés (concept
-> « contexte graphique GPU » légitime — ce ne sont pas des canvas). Le kind
+> « contexte graphique GPU » légitime : ce ne sont pas des canvas). Le kind
 > jenga est désormais `canvas` (macro `NKENTSEU_CANVAS`).
 
 État actuel (mai 2026) : Abstraction GPU multi-backend (OpenGL/GLES/WebGL,
@@ -23,15 +23,15 @@ Core/, Factory/, Renderer/.
 - **renderer::NkImage supprimé** : NkTexture consomme désormais le module
   externe **NKImage** (`nkentseu::NkImage`) directement.
 - **Dossier STB supprimé** (~2 Mo, 24 headers) : NKCanvas n'utilise plus
-  stb_image/stb_truetype — tout passe par NKImage et NKFont maison.
+  stb_image/stb_truetype : tout passe par NKImage et NKFont maison.
 
-## Évolutions 2026-05-30 — Refonte SFML-like (8/10 étapes livrées)
+## Évolutions 2026-05-30 : Refonte SFML-like (8/10 étapes livrées)
 
 Couche **complète style SFML** posée par-dessus l'infrastructure existante.
 Build NKCanvas vert à chaque étape. Voir aussi [USAGE.md](USAGE.md) pour les
 exemples d'utilisation.
 
-### A.1 — Types fondamentaux (livré)
+### A.1 : Types fondamentaux (livré)
 - [`NkRenderer2DTypes.h`](src/NKCanvas/Renderer/Core/NkRenderer2DTypes.h) :
   ajout `NkPrimitiveType` (POINTS, LINES, LINE_STRIP, TRIANGLES,
   TRIANGLE_STRIP, TRIANGLE_FAN) + alias `NkVertex = NkVertex2D`.
@@ -44,18 +44,18 @@ exemples d'utilisation.
   SFML-like position/rotation/scale/origin avec cache de transform (dirty
   flag, recalcul lazy).
 
-### A.2 — VertexArray + RenderStates (livré)
+### A.2 : VertexArray + RenderStates (livré)
 - [`NkVertexArray.h`](src/NKCanvas/Renderer/Core/NkVertexArray.h) : conteneur
   `NkVector<NkVertex>` + `NkPrimitiveType`, GetBounds, Append/Resize/Clear.
 - [`NkRenderStates.h`](src/NKCanvas/Renderer/Core/NkRenderStates.h) :
   POD {transform, blendMode, texture, shader} + ctors mince + `Default()`.
 
-### A.3 — NkDrawable (livré)
+### A.3 : NkDrawable (livré)
 - [`NkDrawable.h`](src/NKCanvas/Renderer/Core/NkDrawable.h) : nouvelle
   interface `Draw(NkRenderTarget&, const NkRenderStates&)`. NkIDrawable2D
   legacy reste en place (dual heritage temporaire).
 
-### A.4 — Shapes (livré) — SFML-like
+### A.4 : Shapes (livré), SFML-like
 - [`NkShape.h/cpp`](src/NKCanvas/Renderer/Shapes/NkShape.h) : base
   abstraite NkTransformable + NkDrawable. Fill via TRIANGLE_FAN (n vertices),
   outline via LINE_STRIP (n+1 vertices, ferme la boucle).
@@ -66,7 +66,7 @@ exemples d'utilisation.
 - Support `LINE_STRIP`, `TRIANGLE_STRIP`, `TRIANGLE_FAN` ajouté dans
   `NkRenderWindow::Draw(raw vertices)` (expansion vers TRIANGLES list).
 
-### A.5 — RenderTarget + RenderWindow + RenderTexture (livré)
+### A.5 : RenderTarget + RenderWindow + RenderTexture (livré)
 - [`NkRenderTarget.h/cpp`](src/NKCanvas/Renderer/Targets/NkRenderTarget.h) :
   abstract base, Draw(drawable)/Draw(vertexArray)/Draw(raw)/Draw(NkIDrawable2D
   compat), Clear/Display/View/Viewport/MapPixelCoords.
@@ -77,12 +77,12 @@ exemples d'utilisation.
 - [`NkRenderTexture.h`](src/NKCanvas/Renderer/Targets/NkRenderTexture.h) :
   STUB (API posée, `Create()` retourne false). Impl réelle à venir.
 
-### A.6 — NkRenderer2D facade concrete (livré)
+### A.6 : NkRenderer2D facade concrete (livré)
 - [`NkRenderer2D.h`](src/NKCanvas/Renderer/Core/NkRenderer2D.h) : facade
   user-facing wrappant NkIRenderer2D. Aucune virtualisation supplémentaire,
   forwarding inline. Accessible via `target.GetRenderer2D()`.
 
-### A.7 — NkTextureSetBackend wiring 5 backends (livré)
+### A.7 : NkTextureSetBackend wiring 5 backends (livré)
 **Bug critique listé depuis 2026-05-26 enfin résolu.** Chaque backend
 appelle `NkTextureSetBackend()` à la fin de son Initialize avec ses 5
 callbacks (Create/Update/Destroy/SetFilter/SetWrap).
@@ -94,16 +94,16 @@ callbacks (Create/Update/Destroy/SetFilter/SetWrap).
 - **Vulkan** : registry globale (gVkTexRegistry) capturant device/queue/cmd
   pool ; chaque entry = VkImage + VkImageView + VkDeviceMemory ; upload via
   staging buffer + transition layouts. SetFilter/Wrap = no-op (sampler
-  immutable dans descriptor set layout — TODO pour sampler-per-texture).
+  immutable dans descriptor set layout : TODO pour sampler-per-texture).
 - **DX11** : registry globale (gDX11Registry), chaque entry = ID3D11Texture2D
   + SRV + sampler dédié. SetFilter/Wrap rebuildent le sampler. Binding
   par-batch dans SubmitBatches.
 - **DX12** : registry globale (gDX12Registry), upload synchrone via fence
   dédiée. Default heap + upload heap, transitions COPY_DEST↔PIXEL_SHADER_RESOURCE.
-  SetFilter/Wrap = no-op (root signature avec sampler unique — TODO sampler
+  SetFilter/Wrap = no-op (root signature avec sampler unique : TODO sampler
   heap multi-slots).
 
-### A.8 — Migration NkSprite/NkText vers NkDrawable (livré)
+### A.8 : Migration NkSprite/NkText vers NkDrawable (livré)
 - Dual heritage : `class NkSprite : public NkIDrawable2D, public NkDrawable`.
   Idem NkText.
 - Ancien `Draw(NkIRenderer2D&)` conservé pour compat backends.
@@ -127,7 +127,7 @@ DX11/DX12 désormais linkés par défaut sur Windows desktop clang-mingw : libs 
 toolchain). Les .exe consommateurs de NKCanvas n'ont donc plus besoin de re-déclarer ces
 libs côté app.
 
-## Extensions 2026-05-30 — NkShader / NkMaterial / NkRenderTexture / Pong refonte
+## Extensions 2026-05-30 : NkShader / NkMaterial / NkRenderTexture / Pong refonte
 
 Architecture **autonome de NKRHI** (pas de couplage NkSL/shaderc/spirv-cross). Trois nouvelles
 dispatch tables backend, parallèles à `NkTextureBackend` :
@@ -144,7 +144,7 @@ dispatch tables backend, parallèles à `NkTextureBackend` :
 - **`NkRenderTexture`** (`Renderer/Targets/NkRenderTexture.h` + `NkRenderTextureBackend.h`) :
   rendu offscreen vers texture (FBO OpenGL real), pour post-process / mini-map / blit UI.
 
-### NkShape — UV modifiable + bugfix triangulation
+### NkShape : UV modifiable + bugfix triangulation
 
 - **`mTextureRect`** est maintenant câblé (était documenté mais ignoré). `SetTextureRect()`
   remappe les UV vers une sous-région de texture.
@@ -156,7 +156,7 @@ dispatch tables backend, parallèles à `NkTextureBackend` :
   le scratch est détruit avant flush → artefacts. Triangulation côté NkShape garantit la
   durée de vie du buffer pendant tout l'appel `target.Draw`.
 
-### A.9 — Refonte Pong sur NKCanvas (livré, 2026-05-30)
+### A.9 : Refonte Pong sur NKCanvas (livré, 2026-05-30)
 
 `Applications/Pong/src/Pong/Apps.cpp` réécrit en démo NKCanvas SFML-like. **Sélection backend
 dynamique** via fichier `pong.config` :
@@ -188,7 +188,7 @@ Compile clean sur les 5 backends, mais le user a testé Pong runtime et observé
 
 | Backend | Symptôme runtime | Hypothèse |
 |---|---|---|
-| OpenGL | Rectangles « creux » (corrigé par triangulation directe NkShape côté A.9) | Buffer scratch lifetime — **FIXÉ** |
+| OpenGL | Rectangles « creux » (corrigé par triangulation directe NkShape côté A.9) | Buffer scratch lifetime : **FIXÉ** |
 | Vulkan | Crash | Init device/swapchain à investiguer (logs validation layer) |
 | DX11 | Affiche rien | Probable : sampler state ou viewport non initialisé, à inspecter |
 | DX12 | Crash | Init PSO ou descriptor heap à investiguer |
@@ -196,21 +196,21 @@ Compile clean sur les 5 backends, mais le user a testé Pong runtime et observé
 | Tous | Shutdown lent | Destructor `NkRenderWindow` attend probablement une opération GPU bloquante |
 
 Ces bugs **nécessitent validation runtime sur hardware** (logs Vulkan validation, RenderDoc /
-PIX pour DX, breakpoints debug) — non faisables depuis l'environnement de développement
+PIX pour DX, breakpoints debug) : non faisables depuis l'environnement de développement
 distant qui n'a pas de GPU. À traiter en sessions dédiées avec accès au runtime.
 
 ## À venir (futur proche)
 
-- **A.9 — Refonte Pong sur NKCanvas** : Pong utilise actuellement son propre
+- **A.9 : Refonte Pong sur NKCanvas** : Pong utilise actuellement son propre
   GLContext/GLRenderer2D/Texture2D maison ; le migrer sur NKCanvas pour en
   faire la démo vitrine SFML-like. (Idem démos NkCameraDemos.) Résout aussi
   bugs Pong (NkSafeArea include obsolète, Texture2D.cpp ancien API NkImage).
-- **A.10 — Doc/ROADMAP/mémoire finale**.
+- **A.10 : Doc/ROADMAP/mémoire finale**.
 - **`NkRenderTexture` cross-API** : implémentation réelle (FBO OpenGL,
   VkFramebuffer Vulkan, RTV DX11/12, MTLTexture Metal, framebuffer offscreen
   Software). Posera l'infra pour post-process/mini-map/blit UI.
 - **Outline épais** (`mOutlineThickness > 1`) : expansion en quads avec
-  joints miter/bevel — actuellement DrawLine thickness=1 hardcodé.
+  joints miter/bevel : actuellement DrawLine thickness=1 hardcodé.
 - **Sampler per-texture sur DX12 et Vulkan** : descriptor heap sampler
   multi-slots OU sampler cache (filter+wrap → VkSampler).
 - **Composition `states.transform`** : NkSprite/NkText/NkShape passent
@@ -246,39 +246,39 @@ distant qui n'a pas de GPU. À traiter en sessions dédiées avec accès au runt
 
 | Phase / Composant | Statut | Effort | Priorité |
 |-------------------|--------|--------|----------|
-| `NkIGraphicsContext` interface + `NkContextDesc`/`NkContextInfo` | Livré | — | — |
-| `NkContextFactory` (Create + CreateWithFallback) | Livré | — | — |
-| Backend OpenGL/GLES/WebGL (WGL + GLX + EGL + CGL) | Livré | — | — |
-| Backend Vulkan (instance + device + swapchain + sync) | Livré | — | — |
-| Backend DX11 (device + swapchain + RTV/DSV) | Livré | — | — |
-| Backend DX12 (device + cmdqueue + descriptor heaps) | Livré | — | — |
+| `NkIGraphicsContext` interface + `NkContextDesc`/`NkContextInfo` | Livré | - | - |
+| `NkContextFactory` (Create + CreateWithFallback) | Livré | - | - |
+| Backend OpenGL/GLES/WebGL (WGL + GLX + EGL + CGL) | Livré | - | - |
+| Backend Vulkan (instance + device + swapchain + sync) | Livré | - | - |
+| Backend DX11 (device + swapchain + RTV/DSV) | Livré | - | - |
+| Backend DX12 (device + cmdqueue + descriptor heaps) | Livré | - | - |
 | Backend Metal (MTLDevice + CAMetalLayer) | Partiel | M | Moyenne |
-| Backend Software (GDI / XShm / SHM / Canvas) | Livré | — | — |
-| `NkIComputeContext` interface + 6 backends compute | Livré | — | — |
-| `NkSurfaceDesc` (consommé depuis NKWindow) | Livré | — | — |
-| `NkSurfaceHints` (OpenGL/GLX pixel format prep) | Livré | — | — |
-| `NkGpuPolicy` (sélection GPU NVIDIA/AMD, hint exports) | Livré | — | — |
-| `NkIRenderer2D` API SFML-like + 5 backends | Livré | — | — |
-| `NkBatchRenderer2D` (vertex batching) | Livré | — | — |
-| Resources : `NkImage`, `NkTexture`, `NkSprite`, `NkFont` | Livré | — | — |
-| `NkVulkanShaderCompiler` (GLSL→SPIR-V via shaderc/glslang) | Livré | — | — |
-| Multi-contexte + contexte partagé (asset thread) | Livré | — | — |
-| Recreate surface (Android background/foreground) | Livré | — | — |
-| Callbacks swapchain (Clean/Recreate) | Livré | — | — |
-| STB vendored (24 headers, image/font/textedit/...) | Livré | — | — |
-| **`NkPrimitiveType` + `NkVertex` alias** (A.1, 2026-05-30) | ✅ Livré | — | — |
-| **`NkTransform` (wraps `math::NkMat4f`)** (A.1) | ✅ Livré | — | — |
-| **`NkTransformable` (base SFML-like)** (A.1) | ✅ Livré | — | — |
-| **`NkVertexArray` + `NkRenderStates`** (A.2) | ✅ Livré | — | — |
-| **`NkDrawable` (nouveau pattern target.Draw)** (A.3) | ✅ Livré | — | — |
-| **`NkShape` + Rectangle/Circle/Convex/Line** (A.4) | ✅ Livré | — | — |
-| **`NkRenderTarget` + `NkRenderWindow` concret** (A.5) | ✅ Livré | — | — |
-| **`OnResize` + `OnDpiChange` cross-API swapchain recreate** (A.5) | ✅ Livré | — | — |
+| Backend Software (GDI / XShm / SHM / Canvas) | Livré | - | - |
+| `NkIComputeContext` interface + 6 backends compute | Livré | - | - |
+| `NkSurfaceDesc` (consommé depuis NKWindow) | Livré | - | - |
+| `NkSurfaceHints` (OpenGL/GLX pixel format prep) | Livré | - | - |
+| `NkGpuPolicy` (sélection GPU NVIDIA/AMD, hint exports) | Livré | - | - |
+| `NkIRenderer2D` API SFML-like + 5 backends | Livré | - | - |
+| `NkBatchRenderer2D` (vertex batching) | Livré | - | - |
+| Resources : `NkImage`, `NkTexture`, `NkSprite`, `NkFont` | Livré | - | - |
+| `NkVulkanShaderCompiler` (GLSL→SPIR-V via shaderc/glslang) | Livré | - | - |
+| Multi-contexte + contexte partagé (asset thread) | Livré | - | - |
+| Recreate surface (Android background/foreground) | Livré | - | - |
+| Callbacks swapchain (Clean/Recreate) | Livré | - | - |
+| STB vendored (24 headers, image/font/textedit/...) | Livré | - | - |
+| **`NkPrimitiveType` + `NkVertex` alias** (A.1, 2026-05-30) | ✅ Livré | - | - |
+| **`NkTransform` (wraps `math::NkMat4f`)** (A.1) | ✅ Livré | - | - |
+| **`NkTransformable` (base SFML-like)** (A.1) | ✅ Livré | - | - |
+| **`NkVertexArray` + `NkRenderStates`** (A.2) | ✅ Livré | - | - |
+| **`NkDrawable` (nouveau pattern target.Draw)** (A.3) | ✅ Livré | - | - |
+| **`NkShape` + Rectangle/Circle/Convex/Line** (A.4) | ✅ Livré | - | - |
+| **`NkRenderTarget` + `NkRenderWindow` concret** (A.5) | ✅ Livré | - | - |
+| **`OnResize` + `OnDpiChange` cross-API swapchain recreate** (A.5) | ✅ Livré | - | - |
 | **`NkRenderTexture` stub (API posée)** (A.5) | 🔶 Partiel | M | Moyenne |
-| **`NkRenderer2D` facade concrete** (A.6) | ✅ Livré | — | — |
-| **`NkTextureSetBackend` wiring 5 backends** (A.7) | ✅ Livré | — | — |
-| **Migration `NkSprite`/`NkText` vers `NkDrawable`** (A.8) | ✅ Livré (dual) | — | — |
-| `LINE_STRIP` / `TRIANGLE_STRIP` / `TRIANGLE_FAN` dans Draw(raw) (A.4) | ✅ Livré | — | — |
+| **`NkRenderer2D` facade concrete** (A.6) | ✅ Livré | - | - |
+| **`NkTextureSetBackend` wiring 5 backends** (A.7) | ✅ Livré | - | - |
+| **Migration `NkSprite`/`NkText` vers `NkDrawable`** (A.8) | ✅ Livré (dual) | - | - |
+| `LINE_STRIP` / `TRIANGLE_STRIP` / `TRIANGLE_FAN` dans Draw(raw) (A.4) | ✅ Livré | - | - |
 | **Refonte Pong sur NKCanvas (vitrine SFML)** (A.9) | ⏳ À venir | L | Haute |
 | **`NkRenderTexture` impl cross-API réelle** (post-A.9) | ⏳ À venir | L | Moyenne |
 | **Outline épais (joints miter/bevel)** | ⏳ À venir | M | Basse |
@@ -295,7 +295,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 
 ## Livré
 
-### Phase A — Core interfaces
+### Phase A : Core interfaces
 
 #### `NkIGraphicsContext` ([Core/NkIGraphicsContext.h](src/NKContext/Core/NkIGraphicsContext.h))
 - Interface abstraite unifiée : `Initialize(window, desc)`, `Shutdown`,
@@ -304,9 +304,9 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   `GetInfo`, `GetDesc`, `GetNativeContextData` (caster via
   `NkNativeContext::XXX()`), `SupportsCompute`.
 - **Callbacks swapchain** (inspirés de l'ancien VulkanContext) :
-  - `AddCleanUpCallback(NkSwapchainCleanFn)` — appelé AVANT destruction
+  - `AddCleanUpCallback(NkSwapchainCleanFn)` appelé AVANT destruction
     (détruire pipelines).
-  - `AddRecreateCallback(NkSwapchainRecreateFn)` — appelé APRÈS recréation
+  - `AddRecreateCallback(NkSwapchainRecreateFn)` appelé APRÈS recréation
     (reconstruire pipelines).
   - Retournent un `NkSwapchainCallbackHandle` pour `Remove*` ultérieur.
   - `NkFunction<void()>` zero-STL.
@@ -338,7 +338,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - Renseignements post-init : vendor, renderer name, driver version,
   api version, max texture size, max anisotropy, supported extensions.
 
-### Phase B — Backends graphics
+### Phase B : Backends graphics
 
 #### Backend OpenGL/GLES/WebGL ([Backend/OpenGL/](src/NKContext/Backend/OpenGL/))
 - 4 plateformes context creation :
@@ -417,7 +417,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - Compute : `NkSoftwareComputeContext` fallback CPU pour les shaders
   compute (sert d'oracle pour tests cross-backend).
 
-### Phase C — `NkContextFactory` ([Factory/NkContextFactory.h](src/NKContext/Factory/NkContextFactory.h))
+### Phase C `NkContextFactory` ([Factory/NkContextFactory.h](src/NKContext/Factory/NkContextFactory.h))
 - `Create(window, desc)` switch sur `desc.api` → backend correspondant.
 - `IsApiSupported(api)` délègue à `NkGraphicsApiIsAvailable` (compile-time
   par plateforme).
@@ -430,7 +430,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   contexte graphique existant (requiert `desc.compute.enable`).
 - Pré-init via `NkGpuPolicy::ApplyPreContext` (NVIDIA Optimus / AMD switch).
 
-### Phase D — Multi-contexte
+### Phase D : Multi-contexte
 - Plusieurs contextes par application : entièrement supporté (rendu
   principal + chargement + preview).
 - Plusieurs contextes par fenêtre :
@@ -440,7 +440,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   - DX11/12 : un swap chain par HWND, plusieurs device contexts OK.
   - Metal : un CAMetalLayer par view, plusieurs command queues OK.
 
-### Phase E — `NkIComputeContext` ([Compute/NkIComputeContext.h](src/NKContext/Compute/NkIComputeContext.h))
+### Phase E `NkIComputeContext` ([Compute/NkIComputeContext.h](src/NKContext/Compute/NkIComputeContext.h))
 - Interface unifiée GPGPU avec handles opaques `NkComputeBuffer`,
   `NkComputeShader`, `NkComputePipeline`.
 - Méthodes : CreateBuffer/Destroy/Write/Read, CreateShaderFromSource/File,
@@ -456,7 +456,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - Utilisé par NKRenderer (NkML, NkAnimationSystem morph, voxel AO,
   auto-exposure V1 future).
 
-### Phase F — Renderer2D
+### Phase F : Renderer2D
 
 #### `NkIRenderer2D` ([Renderer/Core/NkIRenderer2D.h](src/NKContext/Renderer/Core/NkIRenderer2D.h))
 - API style **SFML** : `Begin/End/Flush`, `Clear(color)`,
@@ -496,7 +496,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
      précompilés requis).
 - Permet hot-edit des shaders 2D pendant le dev.
 
-### Phase G — Resources (CPU + GPU wrappers)
+### Phase G : Resources (CPU + GPU wrappers)
 
 #### `NkImage` ([Renderer/Resources/NkImage.h](src/NKContext/Renderer/Resources/NkImage.h))
 - Pixel buffer CPU style `sf::Image`. RGBA8 uniquement.
@@ -522,21 +522,21 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 
 #### `NkFont` ([Renderer/Resources/NkFont.h](src/NKContext/Renderer/Resources/NkFont.h))
 - TTF/OTF via **FreeType 2** (et non stb_truetype malgré qu'il soit
-  disponible — choix pour subpixel rendering + hinting).
+  disponible : choix pour subpixel rendering + hinting).
 - Atlas LRU dynamique par taille de point.
 - Glyphs : textureRect, bounds (bearing + size), advance.
 - `NkTextStyle` : REGULAR / BOLD / ITALIC / UNDERLINED / STRIKE_THROUGH.
 
-### Phase H — STB vendored ([STB/](src/NKContext/STB/))
+### Phase H : STB vendored ([STB/](src/NKContext/STB/))
 24 headers public domain checkés dans le repo :
-- `stb_image.h` (2.30 — JPG/PNG/TGA/BMP/PSD/GIF/HDR/PIC).
-- `stb_image_write.h` (1.16 — PNG/TGA/BMP).
-- `stb_image_resize2.h` (2.16 — qualité supérieure).
-- `stb_truetype.h` (1.26 — fallback / preview rapide).
+- `stb_image.h` (2.30 : JPG/PNG/TGA/BMP/PSD/GIF/HDR/PIC).
+- `stb_image_write.h` (1.16 : PNG/TGA/BMP).
+- `stb_image_resize2.h` (2.16 : qualité supérieure).
+- `stb_truetype.h` (1.26 : fallback / preview rapide).
 - `stb_rect_pack.h` (atlas packing).
 - `stb_sprintf.h` (formatage standalone).
 - `stb_dxt.h` (compression BC1-3, utile pour NKRenderer Phase H).
-- `stb_ds.h` (typesafe containers — pas utilisé directement, NK* préférés).
+- `stb_ds.h` (typesafe containers : pas utilisé directement, NK* préférés).
 - `stb_textedit.h` (édition texte, utilisé par NKUI).
 - `stb_perlin.h`, `stb_voxel_render.h`, `stb_hexwave.h`,
   `stb_easy_font.h`, `stb_include.h`, `stb_c_lexer.h`, `stb_divide.h`,
@@ -546,7 +546,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - LICENSE + SECURITY.md + README.md (auto-générés, ne pas modifier à
   la main).
 
-### Phase I — Surface / Native interop
+### Phase I : Surface / Native interop
 
 #### `NkSurfaceDesc` ([Core/NkSurfaceDesc.h](src/NKContext/Core/NkSurfaceDesc.h))
 - Re-export du `NkSurfaceDesc` de NKWindow pour découplage. Consommé via
@@ -645,7 +645,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   `CreateShaderFromFile`. Ajouter cache disque + hash source.
 
 ### NkSurfaceDesc : refactor opaque
-- Voir TODO côté NKWindow — proposer un `NkSurfaceHandle` opaque +
+- Voir TODO côté NKWindow : proposer un `NkSurfaceHandle` opaque +
   accessors typés pour réduire les includes natifs dans `NkSurfaceDesc`.
 
 ### Stats GPU détaillées
@@ -687,7 +687,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   ~400 fps → 100 fps en Debug build avec validation activée (cf. bug
   similaire noté dans NKRenderer roadmap).
 - **`<algorithm>` STL** : utilisé dans NkUWPWindow.cpp, NkXboxWindow.cpp,
-  NkCocoaWindow.mm — à migrer vers NKMath helpers.
+  NkCocoaWindow.mm : à migrer vers NKMath helpers.
 - **`NkTextureSetBackend` jamais appelé (BUG MAJEUR pré-existant)** :
   identifié 2026-05-27. La fonction `NkTextureSetBackend()` définie dans
   [NkTexture.cpp](src/NKContext/Renderer/Resources/NkTexture.cpp) **n'est
