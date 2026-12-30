@@ -320,6 +320,20 @@ widgets "menu" {
     // menu Édition). Deux portes = deux exécutions, et c'est mesuré.
     MenuItem "design.grouper"            { label = "Grouper", shortcut = "Ctrl+G", lierRaccourci = false }
     MenuItem "design.degrouper"          { label = "Dégrouper", shortcut = "Ctrl+Maj+G", lierRaccourci = false }
+    // (30/12) Les opérations booléennes, non destructives : la sélection devient un
+    // groupe qui porte l'opération, ses formes restent modifiables. Même règle que
+    // Grouper : la TOILE lit ces raccourcis, le menu ne les lie pas une seconde fois.
+    Menu "objet.booleen" {
+      label = "Opérations booléennes"
+      MenuItem "objet.booleenUnion"        { label = "Union", shortcut = "Ctrl+Maj+U", lierRaccourci = false }
+      MenuItem "objet.booleenSoustraction" { label = "Soustraction", shortcut = "Ctrl+Maj+P", lierRaccourci = false }
+      MenuItem "objet.booleenIntersection" { label = "Intersection", shortcut = "Ctrl+Maj+I", lierRaccourci = false }
+      MenuItem "objet.booleenExclusion"    { label = "Exclusion", shortcut = "Ctrl+Maj+X", lierRaccourci = false }
+      Separator "sepBooleen" {}
+      MenuItem "objet.booleenAplatir"      { label = "Aplatir" }
+    }
+    // (30/12) La bordure devient une forme à part (un groupe booléen : bord extérieur moins bord intérieur).
+    MenuItem "objet.vectoriserBordure"   { label = "Vectoriser la bordure", shortcut = "Ctrl+Maj+O", lierRaccourci = false }
     MenuItem "objet.convertirComposant"  { label = "Convertir en composant", shortcut = "Ctrl+K", enabled = false }
     MenuItem "objet.detacherInstance"    { label = "Détacher l'instance", enabled = false }
     MenuItem "objet.promouvoirPartage"   { label = "Promouvoir en composant partagé", enabled = false }
