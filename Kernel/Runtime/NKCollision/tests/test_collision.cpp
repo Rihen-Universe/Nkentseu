@@ -1,6 +1,6 @@
 /**
  * @file test_collision.cpp
- * @brief tests/test_collision.cpp — Self-test NKCollision (standalone, ZÉRO stdlib).
+ * @brief tests/test_collision.cpp : Self-test NKCollision (standalone, ZÉRO stdlib).
  *        Journalisation via NKLogger (pas de printf/<cstdio>). Couvre narrowphase
  *        2D/3D, world (broadphase+narrow), raycast, filtrage de layers.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -448,7 +448,7 @@ int main(int argc, char **argv) {
 			  "shapecast sphere rate (passe au-dessus)");
 	}
 
-	// ── VAGUE 7 : Dynamic AABB Tree (DBVH) — requêtes accélérées ─────────────
+	// ── VAGUE 7 : Dynamic AABB Tree (DBVH), requêtes accélérées ─────────────
 	{
 		NkDbvh tree(0.f); // marge 0 -> Query exacte (== brute force)
 		int32 proxies[9];

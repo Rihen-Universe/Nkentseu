@@ -226,7 +226,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  Manifold MULTI-POINTS 3D — box-box (OBB) : EPA (normale) + clipping de face
+		//  Manifold MULTI-POINTS 3D : box-box (OBB) : EPA (normale) + clipping de face
 		// =====================================================================
 		/**
 		 * @struct NkBoxFrame

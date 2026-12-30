@@ -74,6 +74,7 @@ namespace nkentseu {
 			 * @ingroup NKGeometry
 			 */
 			struct NkLines {
+					/// @brief position de lecture et fin du texte (le texte n'est pas possédé)
 					const char *c = nullptr, *end = nullptr;
 					uint32 number = 0u; ///< le numero de la derniere ligne lue, a partir de 1
 

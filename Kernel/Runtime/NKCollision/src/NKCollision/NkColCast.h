@@ -29,6 +29,12 @@ namespace nkentseu {
 
 		namespace detail {
 			// Support Minkowski (cœurs) avec A décalée d'un offset constant.
+			/// @brief Support de la différence de Minkowski des cœurs, la forme A étant décalée d'un vecteur constant.
+			/// @param A Première forme.
+			/// @param offA Décalage appliqué à A.
+			/// @param B Seconde forme.
+			/// @param d Direction du support.
+			/// @return Le point de support et son témoin sur A (décalage compris).
 			NK_FORCE_INLINE NkSV3 NkMinkOff3D(const NkShape &A, const NkVec3f &offA, const NkShape &B,
 											  const NkVec3f &d) noexcept {
 				NkVec3f sa = NkSupportCore3D(A, d) + offA;
@@ -37,6 +43,14 @@ namespace nkentseu {
 			}
 
 			// GJK-distance entre (A + offA) et B (cœurs). Renseigne dist/closest/witnessA/intersect.
+			/// @brief Distance GJK entre (A + offA) et B, sur les cœurs.
+			/// @param A Première forme.
+			/// @param offA Décalage appliqué à A.
+			/// @param B Seconde forme.
+			/// @param dist Reçoit la distance entre les cœurs.
+			/// @param closest Reçoit le point de la différence de Minkowski le plus proche de l'origine.
+			/// @param witnessA Reçoit le point de A le plus proche de B.
+			/// @param intersect Reçoit true si les cœurs se touchent ou se pénètrent.
 			inline void NkGJKDistOff3D(const NkShape &A, const NkVec3f &offA, const NkShape &B, float32 &dist,
 									   NkVec3f &closest, NkVec3f &witnessA, bool &intersect) noexcept {
 				intersect = false;

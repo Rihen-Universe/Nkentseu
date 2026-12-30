@@ -37,9 +37,12 @@ namespace nkentseu {
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoDriver {
-				char source = 'B';
+				char source = 'B'; ///< source visée : 'A', 'B' ou 'C'
 				char target[96] = {0}; ///< B : un modificateur ou une macro ; A : `zone:operateur`
+				/// @brief coefficients des sorties quand la valeur du paramètre est positive ou nulle
 				float32 kPos[3] = {1.f, 0.f, 0.f};
+				/// @brief coefficients des sorties quand la valeur est négative (ceux de kPos si le fichier n'en donne
+				///        pas)
 				float32 kNeg[3] = {1.f, 0.f, 0.f};
 				uint32 outputCount = 1u; ///< 1 a 3 sorties
 		};
@@ -49,11 +52,11 @@ namespace nkentseu {
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoParameter {
-				char id[48] = {0};
-				char category[24] = {0};
-				float32 minValue = -1.f, maxValue = 1.f, defaultValue = 0.f;
-				bool symmetric = false;
-				NkVector<NkGeoDriver> drivers;
+				char id[48] = {0}; ///< identifiant du paramètre, terminé par zéro (47 caractères au plus)
+				char category[24] = {0}; ///< catégorie du paramètre
+				float32 minValue = -1.f, maxValue = 1.f, defaultValue = 0.f; ///< bornes du curseur et valeur par défaut
+				bool symmetric = false; ///< true si la ligne « param » porte la marque de symétrie
+				NkVector<NkGeoDriver> drivers; ///< pilotes du paramètre, dans l'ordre du fichier
 		};
 
 		/**
@@ -61,8 +64,8 @@ namespace nkentseu {
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoDefinitions {
-				uint32 version = 0u;
-				NkVector<NkGeoParameter> params;
+				uint32 version = 0u; ///< version du format du fichier
+				NkVector<NkGeoParameter> params; ///< paramètres, dans l'ordre du fichier
 		};
 
 		/**
@@ -70,10 +73,10 @@ namespace nkentseu {
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoCommand {
-				char source = 'B';
-				char target[96] = {0};
-				float32 v[3] = {0.f, 0.f, 0.f};
-				uint32 valueCount = 1u;
+				char source = 'B'; ///< source visée : 'A', 'B' ou 'C'
+				char target[96] = {0}; ///< cible dans la source (même forme que NkGeoDriver::target)
+				float32 v[3] = {0.f, 0.f, 0.f}; ///< valeurs de la commande ; seules les valueCount premières comptent
+				uint32 valueCount = 1u; ///< nombre de valeurs utiles, de 1 à 3
 		};
 
 		/**

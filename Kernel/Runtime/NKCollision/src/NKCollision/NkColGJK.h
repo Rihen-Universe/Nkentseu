@@ -53,7 +53,7 @@ namespace nkentseu {
 			}
 		}
 
-		// ── Fonctions de support — CŒUR 3D (sans marge), monde ───────────────
+		// ── Fonctions de support : CŒUR 3D (sans marge), monde ───────────────
 
 		/**
 		 * @fn NkSupportCore3D
@@ -137,7 +137,7 @@ namespace nkentseu {
 			return p;
 		}
 
-		// ── Fonctions de support — CŒUR 2D (sans marge) ──────────────────────
+		// ── Fonctions de support : CŒUR 2D (sans marge) ──────────────────────
 
 		/**
 		 * @fn NkSupportCore2D
@@ -231,15 +231,21 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  GJK distance + EPA — 3D (sur les CŒURS)
+		//  GJK distance + EPA : 3D (sur les CŒURS)
 		// =====================================================================
 		namespace detail {
 
+			/// @brief Point de la différence de Minkowski des cœurs (A - B), avec son témoin sur A.
 			struct NkSV3 {
-					NkVec3f v;
-					NkVec3f a;
+					NkVec3f v; ///< point de A - B
+					NkVec3f a; ///< point de A qui a donné v
 			}; // point Minkowski cœur (A-B) + témoin sur A
 
+			/// @brief Support de la différence de Minkowski des cœurs en 3D.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @param d Direction du support.
+			/// @return Le point de support et son témoin sur A.
 			NK_FORCE_INLINE NkSV3 NkMinkCore3D(const NkShape &A, const NkShape &B, const NkVec3f &d) noexcept {
 				NkVec3f sa = NkSupportCore3D(A, d);
 				NkVec3f sb = NkSupportCore3D(B, d * -1.f);
@@ -247,6 +253,14 @@ namespace nkentseu {
 			}
 
 			// Point le plus proche de l'origine sur un triangle (Ericson), + barycentriques.
+			/// @brief Point d'un triangle le plus proche de l'origine (méthode d'Ericson).
+			/// @param a Premier sommet.
+			/// @param b Deuxième sommet.
+			/// @param c Troisième sommet.
+			/// @param u Reçoit le poids barycentrique de a.
+			/// @param v Reçoit le poids barycentrique de b.
+			/// @param w Reçoit le poids barycentrique de c.
+			/// @return Le point le plus proche de l'origine.
 			inline NkVec3f NkClosestTri3D(const NkVec3f &a, const NkVec3f &b, const NkVec3f &c, float32 &u, float32 &v,
 										  float32 &w) noexcept {
 				NkVec3f ab = b - a, ac = c - a, ap = a * -1.f;
@@ -398,6 +412,11 @@ namespace nkentseu {
 			}
 
 			// a x b x c = b(a·c) - a(b·c)
+			/// @brief Double produit vectoriel (a x b) x c, calculé par b(a·c) - a(b·c).
+			/// @param a Premier vecteur.
+			/// @param b Deuxième vecteur.
+			/// @param c Troisième vecteur.
+			/// @return Le vecteur résultat.
 			NK_FORCE_INLINE NkVec3f NkTriple3(const NkVec3f &a, const NkVec3f &b, const NkVec3f &c) noexcept {
 				return b * a.Dot(c) - a * b.Dot(c);
 			}
@@ -481,6 +500,12 @@ namespace nkentseu {
 			}
 
 			// GJK booléen sur les cœurs -> remplit un simplexe (tétra si possible).
+			/// @brief GJK booléen en 3D, sur les cœurs.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @param s Reçoit le simplexe final (4 points au plus ; un tétraèdre quand c'est possible).
+			/// @param n Reçoit le nombre de points du simplexe.
+			/// @return true si les cœurs se pénètrent.
 			inline bool NkGJKBool3D(const NkShape &A, const NkShape &B, NkSV3 *s, int32 &n) noexcept {
 				NkVec3f dir = NkShapeCenter3D(B) - NkShapeCenter3D(A);
 				if (dir.Dot(dir) < 1e-12f)
@@ -501,15 +526,20 @@ namespace nkentseu {
 				return false;
 			}
 
+			/// @brief Résultat d'une distance GJK en 3D.
 			struct NkGJKRes3 {
-					bool intersect;
-					float32 dist;
-					NkVec3f closest;
-					NkVec3f witnessA;
-					NkSV3 simplex[4];
-					int32 n;
+					bool intersect; ///< true si les cœurs se touchent ou se pénètrent
+					float32 dist; ///< distance entre les cœurs
+					NkVec3f closest; ///< point de A - B le plus proche de l'origine
+					NkVec3f witnessA; ///< point de A le plus proche de B
+					NkSV3 simplex[4]; ///< dernier simplexe, réutilisable par EPA
+					int32 n; ///< nombre de points du simplexe
 			};
 
+			/// @brief Distance GJK entre deux formes en 3D, sur les cœurs.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @return La distance, les points les plus proches et le dernier simplexe.
 			inline NkGJKRes3 NkGJKDist3D(const NkShape &A, const NkShape &B) noexcept {
 				NkGJKRes3 r;
 				r.intersect = false;
@@ -552,13 +582,23 @@ namespace nkentseu {
 				return r;
 			}
 
+			/// @brief Face du polytope d'EPA : trois indices de sommets, sa normale et sa distance à l'origine.
 			struct NkFace {
-					int32 a, b, c;
-					NkVec3f n;
-					float32 dist;
+					int32 a, b, c; ///< indices des trois sommets
+					NkVec3f n; ///< normale de la face
+					float32 dist; ///< distance du plan de la face à l'origine
 			};
 
 			// EPA sur les CŒURS (cœurs en pénétration). Requiert un tétraèdre.
+			/// @brief EPA en 3D, sur les cœurs en pénétration.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @param simplex Simplexe rendu par NkGJKBool3D ; un tétraèdre est requis.
+			/// @param n Nombre de points du simplexe.
+			/// @param normalOut Reçoit la normale de pénétration.
+			/// @param depthOut Reçoit la profondeur de pénétration.
+			/// @param witnessAOut Reçoit le point de contact sur A.
+			/// @return true si la profondeur a été trouvée.
 			inline bool NkEPACore3D(const NkShape &A, const NkShape &B, NkSV3 *simplex, int32 n, NkVec3f &normalOut,
 									float32 &depthOut, NkVec3f &witnessAOut) noexcept {
 				if (n < 4)
@@ -718,21 +758,31 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		//  GJK distance + EPA — 2D (sur les CŒURS)
+		//  GJK distance + EPA : 2D (sur les CŒURS)
 		// =====================================================================
 		namespace detail {
 
+			/// @brief Point de la différence de Minkowski des cœurs (A - B) en 2D, avec son témoin sur A.
 			struct NkSV2 {
-					NkVec2f v;
-					NkVec2f a;
+					NkVec2f v; ///< point de A - B
+					NkVec2f a; ///< point de A qui a donné v
 			};
 
+			/// @brief Support de la différence de Minkowski des cœurs en 2D.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @param d Direction du support.
+			/// @return Le point de support et son témoin sur A.
 			NK_FORCE_INLINE NkSV2 NkMinkCore2D(const NkShape &A, const NkShape &B, const NkVec2f &d) noexcept {
 				NkVec2f sa = NkSupportCore2D(A, d);
 				NkVec2f sb = NkSupportCore2D(B, d * -1.f);
 				return {sa - sb, sa};
 			}
 
+			/// @brief Produit vectoriel 2D (composante z).
+			/// @param a Premier vecteur.
+			/// @param b Second vecteur.
+			/// @return a.x * b.y - a.y * b.x.
 			NK_FORCE_INLINE float32 NkCross2(const NkVec2f &a, const NkVec2f &b) noexcept {
 				return a.x * b.y - a.y * b.x;
 			}
@@ -799,11 +849,22 @@ namespace nkentseu {
 				return bestC;
 			}
 
+			/// @brief Double produit vectoriel en 2D : (a x b) x c ramené dans le plan.
+			/// @param a Premier vecteur.
+			/// @param b Deuxième vecteur.
+			/// @param c Troisième vecteur.
+			/// @return Le vecteur résultat.
 			NK_FORCE_INLINE NkVec2f NkTriple2(const NkVec2f &a, const NkVec2f &b, const NkVec2f &c) noexcept {
 				return b * a.Dot(c) - a * b.Dot(c);
 			}
 
 			// GJK booléen 2D sur les cœurs -> simplexe (triangle si possible).
+			/// @brief GJK booléen en 2D, sur les cœurs.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @param s Reçoit le simplexe final (3 points au plus ; un triangle quand c'est possible).
+			/// @param n Reçoit le nombre de points du simplexe.
+			/// @return true si les cœurs se pénètrent.
 			inline bool NkGJKBool2D(const NkShape &A, const NkShape &B, NkSV2 *s, int32 &n) noexcept {
 				const NkVec2f O{0.f, 0.f};
 				NkVec2f dir = NkShapeCenter2D(B) - NkShapeCenter2D(A);
@@ -843,15 +904,20 @@ namespace nkentseu {
 				return false;
 			}
 
+			/// @brief Résultat d'une distance GJK en 2D.
 			struct NkGJKRes2 {
-					bool intersect;
-					float32 dist;
-					NkVec2f closest;
-					NkVec2f witnessA;
-					NkSV2 simplex[3];
-					int32 n;
+					bool intersect; ///< true si les cœurs se touchent ou se pénètrent
+					float32 dist; ///< distance entre les cœurs
+					NkVec2f closest; ///< point de A - B le plus proche de l'origine
+					NkVec2f witnessA; ///< point de A le plus proche de B
+					NkSV2 simplex[3]; ///< dernier simplexe, réutilisable par EPA
+					int32 n; ///< nombre de points du simplexe
 			};
 
+			/// @brief Distance GJK entre deux formes en 2D, sur les cœurs.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @return La distance, les points les plus proches et le dernier simplexe.
 			inline NkGJKRes2 NkGJKDist2D(const NkShape &A, const NkShape &B) noexcept {
 				NkGJKRes2 r;
 				r.intersect = false;
@@ -894,6 +960,15 @@ namespace nkentseu {
 			}
 
 			// EPA 2D polygonal sur les cœurs (cœurs en pénétration).
+			/// @brief EPA polygonal en 2D, sur les cœurs en pénétration.
+			/// @param A Première forme.
+			/// @param B Seconde forme.
+			/// @param simplex Simplexe rendu par NkGJKBool2D.
+			/// @param n Nombre de points du simplexe.
+			/// @param normalOut Reçoit la normale de pénétration.
+			/// @param depthOut Reçoit la profondeur de pénétration.
+			/// @param witnessAOut Reçoit le point de contact sur A.
+			/// @return true si la profondeur a été trouvée.
 			inline bool NkEPACore2D(const NkShape &A, const NkShape &B, NkSV2 *simplex, int32 n, NkVec2f &normalOut,
 									float32 &depthOut, NkVec2f &witnessAOut) noexcept {
 				if (n < 3)

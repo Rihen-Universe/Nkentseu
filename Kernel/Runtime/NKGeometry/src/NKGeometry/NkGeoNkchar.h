@@ -37,8 +37,8 @@ namespace nkentseu {
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoValue {
-				char id[48] = {0};
-				float32 v = 0.f;
+				char id[48] = {0}; ///< identifiant du paramètre, terminé par zéro (47 caractères au plus)
+				float32 v = 0.f; ///< valeur du paramètre
 		};
 
 		/**
@@ -48,19 +48,19 @@ namespace nkentseu {
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoCharacter {
-				uint32 version = 1u;
-				char source = 'B';
-				char definitions[260] = {0};
-				char base[260] = {0};
+				uint32 version = 1u; ///< version du format du fichier
+				char source = 'B'; ///< source du personnage : 'A', 'B' ou 'C'
+				char definitions[260] = {0}; ///< chemin du fichier des définitions (.nkparams)
+				char base[260] = {0}; ///< chemin de la base
 				char zones[260] = {0}; ///< les zones de la base (source A : nos zones), vide sinon
-				char style[24] = {0};
+				char style[24] = {0}; ///< nom du style
 				/**
 				 * @brief (25/11, nkcharacter-visage-2) les niveaux de subdivision Catmull-Clark APPLIQUES PAR-DESSUS la
 				 * cage deformee (0 = la cage seule) : non destructif, les reglages deforment toujours la cage. Ecrit
 				 * seulement s'il n'est pas nul (les .nkchar d'avant se relisent et se reecrivent au bit).
 				 */
 				uint32 subdivision = 0u;
-				NkVector<NkGeoValue> values;
+				NkVector<NkGeoValue> values; ///< valeurs des paramètres, dans l'ordre du fichier
 				NkVector<NkString> unknownLines; ///< lignes non comprises, gardees dans l'ordre
 		};
 

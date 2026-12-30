@@ -1,6 +1,6 @@
 /**
  * @file NkCollisionWorld.cpp
- * @brief NkCollisionWorld.cpp — Implémentation du monde de collision (ZÉRO STL).
+ * @brief NkCollisionWorld.cpp : Implémentation du monde de collision (ZÉRO STL).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
