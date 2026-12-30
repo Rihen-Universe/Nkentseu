@@ -1,26 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_integer_categories.cpp
-// =============================================================================
-// Description :
-//   Catégorie de NKReflection attribuée à chaque type entier natif.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// (26/11/2026, ecs-std-3) `char`, `long` et `unsigned long` tombaient en NK_TypeCategory_Class
-// (DetermineCategory ne connaissait que les alias nk_int*, et nk_int8 est
-// `signed char`, nk_int32 `int`, nk_int64 `long long`) : un champ de ces types
-// n'était ni lu ni écrit par NkProperty::GetValueGeneric / SetValueGeneric.
-// Écrits et mesurés rouges AVANT :
-//   (ce1) les catégories : char -> l'entier 8 bits de son signe, long et
-//         unsigned long -> l'entier de leur taille ; les alias inchangés ; une
-//         structure reste NK_TypeCategory_Class ;
-//   (ce2) un champ de chaque type écrit puis relu par la voie générique.
-// =============================================================================
+/**
+ * @file test_integer_categories.cpp
+ * @brief Catégorie de NKReflection attribuée à chaque type entier natif.
+ * @details (26/11/2026) `char`, `long` et `unsigned long` tombaient en NK_TypeCategory_Class
+ *          (DetermineCategory ne connaissait que les alias nk_int*, et nk_int8 est
+ *          `signed char`, nk_int32 `int`, nk_int64 `long long`) : un champ de ces types
+ *          n'était ni lu ni écrit par NkProperty::GetValueGeneric / SetValueGeneric.
+ *          Écrits et mesurés rouges AVANT :
+ *            (ce1) les catégories : char -> l'entier 8 bits de son signe, long et
+ *                  unsigned long -> l'entier de leur taille ; les alias inchangés ; une
+ *                  structure reste NK_TypeCategory_Class ;
+ *            (ce2) un champ de chaque type écrit puis relu par la voie générique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

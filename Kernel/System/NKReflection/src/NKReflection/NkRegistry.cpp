@@ -1,25 +1,16 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkRegistry.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Unite de compilation pour les extensions runtime de NkRegistry.
-//   Contient les implementations non-inline et les utilitaires avances.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Documentation des patterns d'enregistrement batch
-//   - Exemples d'integration avec NkBind pour les callbacks
-//   - Helpers pour la validation et le debugging du registre
-// =============================================================================
+/**
+ * @file NkRegistry.cpp
+ * @brief Implémentation de NkRegistry, le registre global des types et des classes réfléchis (NKReflection 1.1.0).
+ * @details Unité de compilation pour les extensions à l'exécution de NkRegistry.
+ *            Contient les implementations non-inline et les utilitaires avances.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Documentation des patterns d'enregistrement batch
+ *            - Exemples d'integration avec NkBind pour les callbacks
+ *            - Helpers pour la validation et le debugging du registre
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // INCLUSION DE L'EN-TETE CORRESPONDANT
@@ -73,7 +64,7 @@ namespace nkentseu {
 		// complexite justifie une separation de l'en-tete :
 
 		/*
-		// Exemple : Enregistrement batch avec validation
+		// Exemple : enregistrement par lot avec validation
 		nk_usize RegisterClassesBatch(const NkClass* const* classes, nk_usize count) {
 			auto& registry = NkRegistry::Get();
 			nk_usize registered = 0;
@@ -91,11 +82,11 @@ namespace nkentseu {
 			return registered;
 		}
 
-		// Exemple : Export du registre pour debugging
+		// Exemple : vidage du registre dans le journal, pour la mise au point
 		void DumpRegistryToLog() {
 			const auto& registry = NkRegistry::Get();
 
-			NK_FOUNDATION_LOG_INFO("=== NKReflection Registry Dump ===");
+			NK_FOUNDATION_LOG_INFO("=== Contenu du registre de NKReflection ===");
 			NK_FOUNDATION_LOG_INFO("Types: %zu / %zu",
 				registry.GetTypeCount(), NkRegistry::NK_MAX_TYPES);
 			NK_FOUNDATION_LOG_INFO("Classes: %zu / %zu",
@@ -104,17 +95,17 @@ namespace nkentseu {
 			for (nk_usize i = 0; i < registry.GetClassCount(); ++i) {
 				const auto* cls = registry.GetClassAt(i);
 				if (cls) {
-					NK_FOUNDATION_LOG_INFO("Class[%zu]: %s (size=%zu, base=%s)",
+					NK_FOUNDATION_LOG_INFO("Classe[%zu] : %s (taille=%zu, base=%s)",
 						i,
 						cls->GetName(),
 						cls->GetSize(),
-						cls->GetBaseClass() ? cls->GetBaseClass()->GetName() : "none");
+						cls->GetBaseClass() ? cls->GetBaseClass()->GetName() : "aucune");
 				}
 			}
-			NK_FOUNDATION_LOG_INFO("=== End Dump ===");
+			NK_FOUNDATION_LOG_INFO("=== Fin du contenu ===");
 		}
 
-		// Exemple : Validation de coherence des enregistrements
+		// Exemple : validation de la cohérence des enregistrements
 		nk_bool ValidateRegistryIntegrity() {
 			const auto& registry = NkRegistry::Get();
 			nk_bool allValid = true;
@@ -123,7 +114,7 @@ namespace nkentseu {
 			for (nk_usize i = 0; i < registry.GetTypeCount(); ++i) {
 				const auto* type = registry.GetTypeAt(i);
 				if (!type || !type->GetName() || type->GetName()[0] == '\0') {
-					NK_FOUNDATION_LOG_ERROR("Invalid type at index %zu", i);
+					NK_FOUNDATION_LOG_ERROR("Type invalide à l'indice %zu", i);
 					allValid = false;
 				}
 			}
@@ -132,7 +123,7 @@ namespace nkentseu {
 			for (nk_usize i = 0; i < registry.GetClassCount(); ++i) {
 				const auto* cls = registry.GetClassAt(i);
 				if (!cls || !cls->GetName() || cls->GetName()[0] == '\0') {
-					NK_FOUNDATION_LOG_ERROR("Invalid class at index %zu", i);
+					NK_FOUNDATION_LOG_ERROR("Classe invalide à l'indice %zu", i);
 					allValid = false;
 					continue;
 				}
@@ -145,7 +136,7 @@ namespace nkentseu {
 					++depth;
 				}
 				if (depth >= 128) {
-					NK_FOUNDATION_LOG_ERROR("Possible inheritance cycle involving class '%s'",
+					NK_FOUNDATION_LOG_ERROR("Cycle d'héritage possible autour de la classe '%s'",
 						cls->GetName());
 					allValid = false;
 				}
@@ -173,7 +164,7 @@ namespace nkentseu {
 		 * class RegistryLogger {
 		 * public:
 		 *     void OnRegistered(const nk_char* name, nk_bool isClass) {
-		 *         printf("Registered: %s (%s)\n", name, isClass ? "class" : "type");
+		 *         NK_FOUNDATION_LOG_INFO("Enregistré : %s (%s)", name, isClass ? "classe" : "type");
 		 *     }
 		 * };
 		 *
@@ -245,7 +236,7 @@ namespace nkentseu {
 		 * const NkClass* entities[64];
 		 * nk_usize count = CollectDerivedClasses("Entity", entities, 64);
 		 * for (nk_usize i = 0; i < count; ++i) {
-		 *     printf("Entity subtype: %s\n", entities[i]->GetName());
+		 *     NK_FOUNDATION_LOG_INFO("Sous-type d'Entity : %s", entities[i]->GetName());
 		 * }
 		 * @endcode
 		 */
@@ -324,7 +315,7 @@ namespace nkentseu {
 	// Usage :
 	// auto* enemy = factory::CreateDerivedInstance<GameObject>("Zombie");
 	// factory::ForEachDerivedType<Entity>([](const NkClass* cls) {
-	//     printf("Available entity type: %s\n", cls->GetName());
+	//     NK_FOUNDATION_LOG_INFO("Type d'entité disponible : %s", cls->GetName());
 	// });
 */
 
@@ -388,11 +379,11 @@ namespace nkentseu {
 			}
 
 			// Synchronisation requise pour l'enregistrement concurrent
-			// std::lock_guard<std::mutex> lock(g_registryMutex);
+			// threading::NkLockGuard verrou(gRegistryMutex);
 
 			plugin->RegisterTypes();
 
-			NK_FOUNDATION_LOG_INFO("Plugin '%s' registered its types",
+			NK_FOUNDATION_LOG_INFO("Le greffon '%s' a enregistré ses types",
 				plugin->GetPluginName());
 
 			return true;
@@ -402,7 +393,7 @@ namespace nkentseu {
 		void ListLoadedPlugins() {
 			auto& registry = NkRegistry::Get();
 
-			NK_FOUNDATION_LOG_INFO("Loaded reflective plugins:");
+			NK_FOUNDATION_LOG_INFO("Greffons réflexifs chargés :");
 			for (nk_usize i = 0; i < registry.GetClassCount(); ++i) {
 				const auto* cls = registry.GetClassAt(i);
 				if (cls && cls->IsSubclassOf(
@@ -417,8 +408,3 @@ namespace nkentseu {
 	} // namespace reflection
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

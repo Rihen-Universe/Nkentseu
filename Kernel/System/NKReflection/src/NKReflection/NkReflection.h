@@ -1,48 +1,33 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/include/NKReflection/NkReflection.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Point d'entree unique pour le module NKReflection.
-//   Ce fichier inclut tous les en-tetes publics du module et fournit
-//   des fonctions utilitaires de haut niveau pour l'initialisation,
-//   l'enregistrement et l'interrogation des meta-donnees de reflexion.
-//
-// USAGE RECOMMANDE :
-//   #include <NKReflection/NkReflection.h>
-//
-//   // Toutes les fonctionnalites du module sont alors disponibles :
-//   // - NkType, NkProperty, NkMethod, NkClass, NkRegistry
-//   // - Macros NKENTSEU_REFLECT_CLASS, NKENTSEU_PROPERTY, etc.
-//   // - Fonctions d'initialisation et d'inspection runtime
-//
-// DEPENDANCES :
-//   - NKCore (NkTypes, NkTraits, NkAssert)
-//   - NKPlatform (macros d'export, compatibilite multiplateforme)
-//   - NKContainers/Functional (NkFunction, NkBind pour les callbacks)
-// =============================================================================
+/**
+ * @file NkReflection.h
+ * @brief Point d'entrée unique de NKReflection : inclut tous les en-têtes publics du module (types, propriétés,
+ *        méthodes, classes, registre, énumérations, conteneurs, variant, inspecteur) et ses fonctions d'aide.
+ * @details Point d'entree unique pour le module NKReflection.
+ *            Ce fichier inclut tous les en-tetes publics du module et fournit
+ *            des fonctions utilitaires de haut niveau pour l'initialisation,
+ *            l'enregistrement et l'interrogation des meta-donnees de reflexion.
+ *
+ *          USAGE RECOMMANDE :
+ *            #include <NKReflection/NkReflection.h>
+ *
+ *            // Toutes les fonctionnalites du module sont alors disponibles :
+ *            // - NkType, NkProperty, NkMethod, NkClass, NkRegistry
+ *            // - Macros NKENTSEU_REFLECT_CLASS, NKENTSEU_PROPERTY, etc.
+ *            // - Fonctions d'initialisation et d'inspection runtime
+ *
+ *          DEPENDANCES :
+ *            - NKCore (NkTypes, NkTraits, NkAssert)
+ *            - NKPlatform (macros d'export, compatibilite multiplateforme)
+ *            - NKContainers/Functional (NkFunction, NkBind pour les callbacks)
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKREFLECTION_H
 #define NK_REFLECTION_NKREFLECTION_H
-
-/**
- * @file NkReflection.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Point d'entrée unique de NKReflection : inclut tous les en-têtes publics du module (types, propriétés,
- *        méthodes, classes, registre, énumérations, conteneurs, variant, inspecteur) et ses fonctions d'aide.
- * @ingroup ReflectionModule
- */
 
 /**
  * @defgroup ReflectionModule Module NKReflection
@@ -136,7 +121,7 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * if (!nkentseu::reflection::Initialize()) {
-		 *     NK_FOUNDATION_LOG_ERROR("Failed to initialize reflection system");
+		 *     NK_FOUNDATION_LOG_ERROR("Échec de l'initialisation du système de réflexion");
 		 *     return false;
 		 * }
 		 * @endcode
@@ -396,17 +381,17 @@ namespace nkentseu {
 	bool InitializeGameReflection() {
 		// Initialisation optionnelle du module
 		if (!nkentseu::reflection::Initialize()) {
-			NK_FOUNDATION_LOG_ERROR("Failed to initialize reflection system");
+			NK_FOUNDATION_LOG_ERROR("Échec de l'initialisation du système de réflexion");
 			return false;
 		}
 
-		// Verification de l'enregistrement d'une classe attendue
+		// Vérification de l'enregistrement d'une classe attendue
 		const auto* entityClass = nkentseu::reflection::FindClass("Entity");
 		if (!entityClass) {
-			NK_FOUNDATION_LOG_WARNING("Class 'Entity' not found in registry");
-			// Peut etre normal si l'enregistrement est differe...
+			NK_FOUNDATION_LOG_WARN("Classe 'Entity' absente du registre");
+			// Peut être normal si l'enregistrement est différé...
 		} else {
-			NK_FOUNDATION_LOG_INFO("Found class '%s' with %zu properties",
+			NK_FOUNDATION_LOG_INFO("Classe '%s' trouvée, %zu propriétés",
 				entityClass->GetName(),
 				entityClass->GetPropertyCount());
 		}
@@ -475,45 +460,45 @@ namespace nkentseu {
 	void InspectClass(const nk_char* className) {
 		const auto* classMeta = nkentseu::reflection::FindClass(className);
 		if (!classMeta) {
-			NK_FOUNDATION_LOG_WARNING("Class '%s' not found", className);
+			NK_FOUNDATION_LOG_WARN("Classe '%s' introuvable", className);
 			return;
 		}
 
-		NK_FOUNDATION_LOG_INFO("=== Class: %s ===", classMeta->GetName());
-		NK_FOUNDATION_LOG_INFO("Size: %zu bytes", classMeta->GetSize());
+		NK_FOUNDATION_LOG_INFO("=== Classe : %s ===", classMeta->GetName());
+		NK_FOUNDATION_LOG_INFO("Taille : %zu octets", classMeta->GetSize());
 
-		// Heritage
+		// Héritage
 		if (const auto* base = classMeta->GetBaseClass()) {
-			NK_FOUNDATION_LOG_INFO("Base class: %s", base->GetName());
+			NK_FOUNDATION_LOG_INFO("Classe de base : %s", base->GetName());
 		}
 
-		// Proprietes
-		NK_FOUNDATION_LOG_INFO("Properties (%zu):", classMeta->GetPropertyCount());
+		// Propriétés
+		NK_FOUNDATION_LOG_INFO("Propriétés (%zu) :", classMeta->GetPropertyCount());
 		for (nk_usize i = 0; i < classMeta->GetPropertyCount(); ++i) {
 			const auto* prop = classMeta->GetPropertyAt(i);
 			if (prop) {
 				NK_FOUNDATION_LOG_INFO("  - %s : %s%s%s",
 					prop->GetName(),
 					prop->GetType().GetName(),
-					prop->IsReadOnly() ? " [readonly]" : "",
-					prop->IsStatic() ? " [static]" : "");
+					prop->IsReadOnly() ? " [lecture seule]" : "",
+					prop->IsStatic() ? " [statique]" : "");
 			}
 		}
 
-		// Methodes
-		NK_FOUNDATION_LOG_INFO("Methods (%zu):", classMeta->GetMethodCount());
+		// Méthodes
+		NK_FOUNDATION_LOG_INFO("Méthodes (%zu) :", classMeta->GetMethodCount());
 		for (nk_usize i = 0; i < classMeta->GetMethodCount(); ++i) {
 			const auto* method = classMeta->GetMethodAt(i);
 			if (method) {
 				NK_FOUNDATION_LOG_INFO("  - %s() -> %s%s%s%s",
 					method->GetName(),
 					method->GetReturnType().GetName(),
-					method->IsStatic() ? " [static]" : "",
+					method->IsStatic() ? " [statique]" : "",
 					method->IsConst() ? " [const]" : "",
-					method->IsVirtual() ? " [virtual]" : "");
+					method->IsVirtual() ? " [virtuelle]" : "");
 			}
 		}
-		NK_FOUNDATION_LOG_INFO("=== End Class ===");
+		NK_FOUNDATION_LOG_INFO("=== Fin de la classe ===");
 	}
 */
 
@@ -531,9 +516,9 @@ namespace nkentseu {
 		registry.SetOnRegisterCallback(
 			nkentseu::reflection::NkRegistry::OnRegisterCallback(
 				[](const nk_char* name, nk_bool isClass) -> void {
-					NK_FOUNDATION_LOG_DEBUG("Registered %s: %s",
-						isClass ? "class" : "type",
-						name ? name : "<unknown>");
+					NK_FOUNDATION_LOG_DEBUG("Enregistré (%s) : %s",
+						isClass ? "classe" : "type",
+						name ? name : "<inconnu>");
 				}
 			)
 		);
@@ -554,11 +539,11 @@ namespace nkentseu {
 	void ValidateAndDumpReflection() {
 		// Validation de l'integrite du registre
 		if (!nkentseu::reflection::ValidateRegistry()) {
-			NK_FOUNDATION_LOG_ERROR("Registry validation failed!");
+			NK_FOUNDATION_LOG_ERROR("Échec de la validation du registre !");
 			return;
 		}
 
-		NK_FOUNDATION_LOG_INFO("Registry validation passed.");
+		NK_FOUNDATION_LOG_INFO("Registre validé.");
 
 		// Dump complet pour inspection
 		#ifdef NKENTSEU_DEBUG
@@ -566,7 +551,7 @@ namespace nkentseu {
 		#endif
 
 		// Statistiques
-		NK_FOUNDATION_LOG_INFO("Registered: %zu types, %zu classes",
+		NK_FOUNDATION_LOG_INFO("Enregistrés : %zu types, %zu classes",
 			nkentseu::reflection::GetRegisteredTypeCount(),
 			nkentseu::reflection::GetRegisteredClassCount());
 	}
@@ -645,7 +630,7 @@ namespace nkentseu {
 
 		if (expProp) {
 			nk_int32 currentExp = expProp->GetValue<nk_int32>(character);
-			printf("Character now has %d experience points\n", currentExp);
+			NK_FOUNDATION_LOG_INFO("Le personnage a maintenant %d points d'expérience", currentExp);
 		}
 
 		// Invocation d'une methode via reflexion (si configuree)
@@ -656,8 +641,3 @@ namespace nkentseu {
 		}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

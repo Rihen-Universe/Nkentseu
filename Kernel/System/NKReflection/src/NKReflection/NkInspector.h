@@ -1,44 +1,32 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkInspector.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-24
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   API "inspecteur" de la Phase 5 : transforme une classe reflechie + une
-//   instance en une liste de descripteurs editables (NkEditableProperty) que
-//   l'Editor Kit consomme pour generer un widget par propriete. Fournit aussi
-//   le live-edit type-erased (Set/GetPropertyByName) respectant read-only.
-//
-//   C'est la couche que l'inspecteur de l'editeur appelle :
-//
-//       for (auto& p : EnumerateEditableProperties(obj)) {
-//           // genere un widget selon p.category (slider si p.hasRange, ...)
-//           // edition -> SetPropertyByName(cls, &obj, p.name, newValue);
-//       }
-//
-//   Zero-STL : conteneurs/chaines NKContainers, allocations NKMemory.
-// =============================================================================
+/**
+ * @file NkInspector.h
+ * @brief L'API de l'inspecteur : la liste des propriétés éditables d'un objet réfléchi (NkEditableProperty), et la
+ *        lecture et l'écriture d'une propriété par son nom, en respectant la lecture seule.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.0.0
+ *
+ *            API "inspecteur" de la Phase 5 : transforme une classe reflechie + une
+ *            instance en une liste de descripteurs editables (NkEditableProperty) que
+ *            l'Editor Kit consomme pour generer un widget par propriete. Fournit aussi
+ *            le live-edit type-erased (Set/GetPropertyByName) respectant read-only.
+ *
+ *            C'est la couche que l'inspecteur de l'editeur appelle :
+ *
+ *                for (auto& p : EnumerateEditableProperties(obj)) {
+ *                    // genere un widget selon p.category (slider si p.hasRange, ...)
+ *                    // edition -> SetPropertyByName(cls, &obj, p.name, newValue);
+ *                }
+ *
+ *            Zero-STL : conteneurs/chaines NKContainers, allocations NKMemory.
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKINSPECTOR_H
 #define NK_REFLECTION_NKINSPECTOR_H
-
-/**
- * @file NkInspector.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'API de l'inspecteur : la liste des propriétés éditables d'un objet réfléchi (NkEditableProperty), et la
- *        lecture et l'écriture d'une propriété par son nom, en respectant la lecture seule.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -239,8 +227,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_REFLECTION_NKINSPECTOR_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

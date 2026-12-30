@@ -1,40 +1,28 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkEnumDescriptor.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-24
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Reflexion des enumerations (Phase 3). Un NkEnumDescriptor porte le nom de
-//   l'enum + la liste des paires {nom, valeur sous-jacente nk_int64}. Permet de
-//   serialiser un enum par son NOM symbolique (lisible/robuste au reordering) et
-//   de retrouver sa valeur. Macro NKENTSEU_REFLECT_ENUM(EnumType, V1, V2, ...).
-//
-//   Un registre d'enums (singleton) indexe les descripteurs par nom de type
-//   (typeid). NkRegistry expose des helpers de confort qui delegent ici.
-//
-//   Zero-STL : NkVector / nk_char* (literaux), aucune dependance std::.
-// =============================================================================
+/**
+ * @file NkEnumDescriptor.h
+ * @brief Réflexion des énumérations : NkEnumDescriptor (nom de l'enum et paires nom, valeur), son registre, et la
+ *        macro NKENTSEU_REFLECT_ENUM qui permet d'écrire et de relire un enum par son nom.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.0.0
+ *
+ *            Reflexion des enumerations (Phase 3). Un NkEnumDescriptor porte le nom de
+ *            l'enum + la liste des paires {nom, valeur sous-jacente nk_int64}. Permet de
+ *            serialiser un enum par son NOM symbolique (lisible/robuste au reordering) et
+ *            de retrouver sa valeur. Macro NKENTSEU_REFLECT_ENUM(EnumType, V1, V2, ...).
+ *
+ *            Un registre d'enums (singleton) indexe les descripteurs par nom de type
+ *            (typeid). NkRegistry expose des helpers de confort qui delegent ici.
+ *
+ *            Zéro STL : NkVector / nk_char* (littéraux), aucune dépendance à std::.
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKENUMDESCRIPTOR_H
 #define NK_REFLECTION_NKENUMDESCRIPTOR_H
-
-/**
- * @file NkEnumDescriptor.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Réflexion des énumérations : NkEnumDescriptor (nom de l'enum et paires nom, valeur), son registre, et la
- *        macro NKENTSEU_REFLECT_ENUM qui permet d'écrire et de relire un enum par son nom.
- * @ingroup ReflectionModule
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKReflection/NkType.h"
@@ -101,7 +89,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief (26/11/2026, scripts-7) Le NOM D'AFFICHAGE : celui qu'écrivent les scripts et l'éditeur
+				 * @brief (26/11/2026) Le NOM D'AFFICHAGE : celui qu'écrivent les scripts et l'éditeur
 				 *        (« MatchState » pour ::nkentseu::ecs::NkMatchState). nullptr : aucun. GetName garde le nom
 				 *        typeid, la clé de FindFor<E> : on ne le remplace pas. La chaîne doit vivre (un littéral).
 				 * @return Le nom d'affichage, ou nullptr s'il n'y en a pas.
@@ -184,7 +172,7 @@ namespace nkentseu {
 			private:
 				const nk_char *mName;
 				NkVector<NkEnumEntry> mEntries;
-				const nk_char *mDisplayName = nullptr; ///< (scripts-7)
+				const nk_char *mDisplayName = nullptr; ///< nom d'affichage (« MatchState »), nullptr si aucun
 		};
 
 		// =================================================================
@@ -252,7 +240,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief (scripts-7) Recherche un descripteur par son NOM D'AFFICHAGE (« MatchState »).
+				 * @brief Recherche un descripteur par son NOM D'AFFICHAGE (« MatchState »).
 				 * @param displayName Le nom d'affichage cherche ; nullptr rend nullptr.
 				 * @return Le premier descripteur qui porte ce nom d'affichage, ou nullptr.
 				 */
@@ -422,8 +410,3 @@ namespace nkentseu {
 	}
 
 #endif // NK_REFLECTION_NKENUMDESCRIPTOR_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

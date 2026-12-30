@@ -1,41 +1,29 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkProperty.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Meta-donnees runtime d'une propriete (nom, type, offset, flags), avec
-//   acces direct par offset memoire ou indirect via getter/setter encapsules
-//   dans des NkFunction pour une gestion type-safe et sans fuites memoire.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Remplacement des pointeurs de fonction bruts par NkFunction<void*(void*)>
-//   - Ajout de MakeFromMember() pour lier automatiquement via NkBind
-//   - Correction uint32 → nk_uint32 pour la coherence avec NKCore
-//   - Documentation Doxygen complete pour chaque element public
-//   - Exemples d'utilisation de NkBind en fin de fichier
-// =============================================================================
+/**
+ * @file NkProperty.h
+ * @brief NkProperty, les métadonnées d'une propriété (nom, type, décalage, drapeaux, métadonnées d'édition) et son
+ *        accès direct par décalage ou indirect par accesseurs ; NkPropertyFlags.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.1.0
+ *
+ *            Meta-donnees runtime d'une propriete (nom, type, offset, flags), avec
+ *            acces direct par offset memoire ou indirect via getter/setter encapsules
+ *            dans des NkFunction pour une gestion type-safe et sans fuites memoire.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Remplacement des pointeurs de fonction bruts par NkFunction<void*(void*)>
+ *            - Ajout de MakeFromMember() pour lier automatiquement via NkBind
+ *            - Correction uint32 → nk_uint32 pour la coherence avec NKCore
+ *            - Documentation Doxygen complete pour chaque element public
+ *            - Exemples d'utilisation de NkBind en fin de fichier
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKPROPERTY_H
 #define NK_REFLECTION_NKPROPERTY_H
-
-/**
- * @file NkProperty.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkProperty, les métadonnées d'une propriété (nom, type, décalage, drapeaux, métadonnées d'édition) et son
- *        accès direct par décalage ou indirect par accesseurs ; NkPropertyFlags.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -84,25 +72,25 @@ namespace nkentseu {
 		 * @ingroup ReflectionModule
 		 */
 		enum class NkPropertyFlags : nk_uint32 {
-			// Aucun drapeau positionne : propriete standard en lecture/ecriture
+			/// @brief Aucun drapeau positionné : propriété standard en lecture et écriture.
 			NK_PropertyFlags_None = 0,
 
-			// Propriete en lecture seule (aucun setter disponible)
+			/// @brief Propriété en lecture seule (aucun mutateur).
 			NK_PropertyFlags_Read_Only = 1 << 0,
 
-			// Propriete en ecriture seule (aucun getter disponible)
+			/// @brief Propriété en écriture seule (aucun accesseur).
 			NK_PropertyFlags_Write_Only = 1 << 1,
 
-			// Propriete statique de classe (non liee a une instance)
+			/// @brief Propriété statique de classe (non liée à une instance).
 			NK_PropertyFlags_Static = 1 << 2,
 
-			// Propriete constante (valeur immuable apres initialisation)
+			/// @brief Propriété constante (valeur immuable après initialisation).
 			NK_PropertyFlags_Const = 1 << 3,
 
-			// Propriete transiente (exclue de la serialisation persistante)
+			/// @brief Propriété transitoire (exclue de la sérialisation persistante).
 			NK_PropertyFlags_Transient = 1 << 4,
 
-			// Propriete marquee comme obsolete (depreciation)
+			/// @brief Propriété marquée comme obsolète.
 			NK_PropertyFlags_Deprecated = 1 << 5
 		};
 
@@ -276,7 +264,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------
-				// METADONNEES D'EDITION (Phase 3 — inspecteur editeur)
+				// MÉTADONNÉES D'ÉDITION (phase 3 : inspecteur de l'éditeur)
 				// ---------------------------------------------------------
 
 				/**
@@ -402,7 +390,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------
-				// CONTENEUR (Phase 3 — NkVector<T> reflechi)
+				// CONTENEUR (phase 3 : NkVector<T> réfléchi)
 				// ---------------------------------------------------------
 
 				/**
@@ -770,19 +758,19 @@ namespace nkentseu {
 				offsetof(Player, health)
 			);
 
-			// Lecture via template type-safe
+			// Lecture typée par patron
 			nk_int32 currentHealth = healthProp.GetValue<nk_int32>(&p);
-			printf("Health: %d\n", currentHealth);
+			NK_FOUNDATION_LOG_INFO("Santé : %d", currentHealth);
 
-			// Ecriture via template type-safe
+			// Écriture typée par patron
 			healthProp.SetValue<nk_int32>(&p, currentHealth + 10);
-			printf("New health: %d\n", p.health);
+			NK_FOUNDATION_LOG_INFO("Nouvelle santé : %d", p.health);
 
-			// Acces brut via pointeur (usage avance)
+			// Accès brut par pointeur (usage avancé)
 			void* rawPtr = healthProp.GetValuePtr(&p);
 			nk_int32* typedPtr = static_cast<nk_int32*>(rawPtr);
 			*typedPtr = 200;
-			printf("Direct write: %d\n", p.health);
+			NK_FOUNDATION_LOG_INFO("Écriture directe : %d", p.health);
 		}
 
 	}
@@ -790,7 +778,7 @@ namespace nkentseu {
 */
 
 // -----------------------------------------------------------------------------
-// Exemple 2 : Acces indirect via getter/setter avec lambdas
+// Exemple 2 : Accès indirect par accesseur et mutateur (lambdas)
 // -----------------------------------------------------------------------------
 /*
 	#include "NKReflection/NkProperty.h"
@@ -831,12 +819,12 @@ namespace nkentseu {
 			volumeProp.SetGetter(reflection::NkProperty::GetterFn(getter));
 			volumeProp.SetSetter(reflection::NkProperty::SetterFn(setter));
 
-			// Utilisation via l'API reflexive
+			// Utilisation par l'API réflexive
 			nk_float32 vol = volumeProp.GetValue<nk_float32>(&cfg);
-			printf("Volume: %.1f%%\n", vol);
+			NK_FOUNDATION_LOG_INFO("Volume : %.1f%%", vol);
 
 			volumeProp.SetValue<nk_float32>(&cfg, 75.0f);
-			printf("Set to 75%%, internal value: %.2f\n", cfg.GetVolume() / 100.0f);
+			NK_FOUNDATION_LOG_INFO("Réglé à 75%%, valeur interne : %.2f", cfg.GetVolume() / 100.0f);
 		}
 
 	}
@@ -874,13 +862,13 @@ namespace nkentseu {
 				boolType
 			);
 
-			// Lecture via l'API reflexive
+			// Lecture par l'API réflexive
 			nk_bool current = fsProp.GetValue<nk_bool>(&settings);
-			printf("Fullscreen: %s\n", current ? "yes" : "no");
+			NK_FOUNDATION_LOG_INFO("Plein écran : %s", current ? "oui" : "non");
 
-			// Ecriture via l'API reflexive
+			// Écriture par l'API réflexive
 			fsProp.SetValue<nk_bool>(&settings, !current);
-			printf("Toggled to: %s\n", settings.IsFullscreen() ? "yes" : "no");
+			NK_FOUNDATION_LOG_INFO("Basculé à : %s", settings.IsFullscreen() ? "oui" : "non");
 		}
 
 	}
@@ -919,13 +907,13 @@ namespace nkentseu {
 			void* staticInstance = nullptr;
 			void* valuePtr = &GameConstants::MaxPlayers;
 
-			// Lecture via acces direct (offset ignore, on utilise le pointeur fourni)
+			// Lecture par accès direct (décalage ignoré, on utilise le pointeur fourni)
 			nk_int32 max = *static_cast<nk_int32*>(valuePtr);
-			printf("Max players: %d\n", max);
+			NK_FOUNDATION_LOG_INFO("Joueurs au maximum : %d", max);
 
-			// Ecriture directe
+			// Écriture directe
 			*static_cast<nk_int32*>(valuePtr) = 32;
-			printf("Updated to: %d\n", GameConstants::MaxPlayers);
+			NK_FOUNDATION_LOG_INFO("Mis à jour : %d", GameConstants::MaxPlayers);
 		}
 
 	}
@@ -960,20 +948,20 @@ namespace nkentseu {
 				static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Read_Only)
 			);
 
-			// Lecture autorisee
+			// Lecture autorisée
 			nk_int32 currentId = idProp.GetValue<nk_int32>(&data);
-			printf("ID: %d\n", currentId);
+			NK_FOUNDATION_LOG_INFO("Identifiant : %d", currentId);
 
-			// Ecriture interdite : assertion en mode debug
+			// Écriture interdite : assertion en mode débogage
 			#ifdef NKENTSEU_DEBUG
-			// idProp.SetValue<nk_int32>(&data, 99); // Assertion failure
+			// idProp.SetValue<nk_int32>(&data, 99); // échec d'assertion
 			#endif
 
-			// Verification programmatique avant ecriture
+			// Vérification par le programme avant écriture
 			if (!idProp.IsReadOnly()) {
 				idProp.SetValue<nk_int32>(&data, 99);
 			} else {
-				printf("Property '%s' is read-only, write skipped\n", idProp.GetName());
+				NK_FOUNDATION_LOG_WARN("La propriété '%s' est en lecture seule : écriture sautée", idProp.GetName());
 			}
 		}
 
@@ -994,7 +982,7 @@ namespace nkentseu {
 		void SboPropertyExample() {
 			const reflection::NkType& intType = reflection::NkTypeOf<nk_int32>();
 
-			// Petit lambda getter : devrait tenir dans le buffer SBO (64 bytes)
+			// Petit lambda accesseur : devrait tenir dans le tampon SBO (64 octets)
 			auto simpleGetter = [](void* instance) -> void* {
 				static nk_int32 cached = 0;
 				NKENTSEU_UNUSED(instance);
@@ -1004,15 +992,15 @@ namespace nkentseu {
 			reflection::NkProperty cachedProp("cached", intType, 0);
 			cachedProp.SetGetter(reflection::NkProperty::GetterFn(simpleGetter));
 
-			// Verification de l'utilisation du Small Buffer Optimization
-			const auto& getterFn = cachedProp.GetGetter(); // Hypothetique, a ajouter si besoin
+			// Vérification de l'optimisation des petits tampons
+			const auto& getterFn = cachedProp.GetGetter(); // hypothétique, à ajouter si besoin
 			if (getterFn.UsesSbo()) {
-				printf("Getter uses SBO (no heap allocation)\n");
+				NK_FOUNDATION_LOG_INFO("L'accesseur tient dans le tampon SBO (aucune allocation sur le tas)");
 			}
 
 			#if NK_FUNCTION_ENABLE_STATS
-			// Statistiques memoire (uniquement en mode debug)
-			printf("Global heap usage for NkFunction: %zu bytes\n",
+			// Statistiques mémoire (uniquement en mode débogage)
+			NK_FOUNDATION_LOG_INFO("Tas utilisé par NkFunction : %zu octets",
 				reflection::NkProperty::GetterFn::GetGlobalStats().totalMemoryBytes);
 			#endif
 		}
@@ -1020,8 +1008,3 @@ namespace nkentseu {
 	}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

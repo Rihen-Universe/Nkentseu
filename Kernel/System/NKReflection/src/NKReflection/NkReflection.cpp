@@ -1,21 +1,12 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkReflection.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Implementation des fonctions utilitaires de haut niveau du module NKReflection.
-//   Ce fichier sert de point d'entree pour l'initialisation et les operations
-//   globales du systeme de reflexion.
-// =============================================================================
+/**
+ * @file NkReflection.cpp
+ * @brief Fonctions utilitaires de haut niveau de NKReflection : initialisation et opérations globales (version 1.0.0).
+ * @details Implémentation des fonctions utilitaires de haut niveau du module NKReflection.
+ *          Ce fichier sert de point d'entrée pour l'initialisation et les opérations
+ *          globales du systeme de reflexion.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkReflection.h"
 
@@ -185,8 +176,3 @@ namespace nkentseu {
 	} // namespace reflection
 
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

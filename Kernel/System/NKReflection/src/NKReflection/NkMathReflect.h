@@ -1,23 +1,12 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMathReflect.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-25
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
  * @file NkMathReflect.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Réflexion optionnelle des types de NKMath (vecteurs, quaternions, couleurs...) : un consommateur qui a
  *        NKMath inclut cet en-tête et appelle NkRegisterMathReflection ; NKReflection ne dépend pas de NKMath.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.1.0
  * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 // =============================================================================
@@ -94,7 +83,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		namespace detail {
 
-			// Nombre maximal de composantes supporte (Mat4 = 16 floats).
+			/// @brief Nombre maximal de composantes pris en charge (Mat4 = 16 flottants).
 			static constexpr nk_usize NK_MATH_MAX_COMPONENTS = 16;
 
 			/**
@@ -255,8 +244,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_REFLECTION_NKMATHREFLECT_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

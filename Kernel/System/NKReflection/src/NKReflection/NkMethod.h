@@ -1,40 +1,28 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMethod.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Meta-donnees runtime d'une methode (nom, type de retour, flags, liste des
-//   parametres) et point d'invocation indirecte via NkFunction pour une gestion
-//   type-safe avec Small Buffer Optimization.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Remplacement de InvokeFn raw pointer par NkFunction<void*(void*, void**)>
-//   - Ajout de MakeFromCallable() pour lier automatiquement via NkBind
-//   - Support des callables noexcept via specialization NkFunction
-//   - Exemples d'utilisation de NkBind/NkPartial en fin de fichier
-// =============================================================================
+/**
+ * @file NkMethod.h
+ * @brief NkMethod, les métadonnées d'une méthode (nom, type de retour, drapeaux, paramètres) et son appel indirect,
+ *        liée à un objet ou à sa classe ; NkMethodFlags et l'aide MakeThreadEntry.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.1.0
+ *
+ *            Meta-donnees runtime d'une methode (nom, type de retour, flags, liste des
+ *            parametres) et point d'invocation indirecte via NkFunction pour une gestion
+ *            type-safe avec Small Buffer Optimization.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Remplacement de InvokeFn raw pointer par NkFunction<void*(void*, void**)>
+ *            - Ajout de MakeFromCallable() pour lier automatiquement via NkBind
+ *            - Support des callables noexcept via specialization NkFunction
+ *            - Exemples d'utilisation de NkBind/NkPartial en fin de fichier
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKMETHOD_H
 #define NK_REFLECTION_NKMETHOD_H
-
-/**
- * @file NkMethod.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkMethod, les métadonnées d'une méthode (nom, type de retour, drapeaux, paramètres) et son appel indirect,
- *        liée à un objet ou à sa classe ; NkMethodFlags et l'aide MakeThreadEntry.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -76,30 +64,30 @@ namespace nkentseu {
 		 * @ingroup ReflectionModule
 		 */
 		enum class NkMethodFlags : nk_uint32 {
-			// Aucun drapeau positionne : methode standard
+			/// @brief Aucun drapeau positionné : méthode standard.
 			NK_MethodFlags_None = 0,
 
-			// Methode de classe statique (sans instance 'this')
+			/// @brief Méthode de classe statique (sans instance 'this').
 			NK_MethodFlags_Static = 1 << 0,
 
-			// Methode constante (ne modifie pas l'etat de l'objet)
+			/// @brief Méthode constante (ne modifie pas l'état de l'objet).
 			NK_MethodFlags_Const = 1 << 1,
 
-			// Methode virtuelle (peut etre surchargee dans les derives)
+			/// @brief Méthode virtuelle (peut être redéfinie dans les classes dérivées).
 			NK_MethodFlags_Virtual = 1 << 2,
 
-			// Methode purement virtuelle (doit etre implementee dans les derives)
+			/// @brief Méthode virtuelle pure (doit être implémentée dans les classes dérivées).
 			NK_MethodFlags_Abstract = 1 << 3,
 
-			// Methode finale (ne peut pas etre surchargee davantage)
+			/// @brief Méthode finale (ne peut plus être redéfinie).
 			NK_MethodFlags_Final = 1 << 4,
 
-			// Methode marquee comme obsolete (depreciation)
+			/// @brief Méthode marquée comme obsolète.
 			NK_MethodFlags_Deprecated = 1 << 5,
 
-			// (25/11/2026, scripts) Liaison de CLASSE : l'instance n'est pas capturee,
-			// c'est celle que recoit Invoke/InvokeVariant (MakeFromClassMember). Une
-			// seule NkMethod sert alors tous les objets de la classe (scripts, Blueprint).
+			/// @brief Liaison de CLASSE (25/11/2026) : l'instance n'est pas capturée,
+			///        c'est celle que reçoit Invoke/InvokeVariant (MakeFromClassMember). Une
+			///        seule NkMethod sert alors tous les objets de la classe (scripts, Blueprint).
 			NK_MethodFlags_Class_Bound = 1 << 6
 		};
 
@@ -285,7 +273,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief (25/11/2026, scripts) Donne les NOMS des parametres
+				 * @brief (25/11/2026) Donne les NOMS des paramètres
 				 * @param names Tableau de GetParameterCount() chaines (ou nullptr pour les oublier)
 				 * @note Pas de copie : le tableau et ses chaines doivent vivre aussi longtemps
 				 *       que la NkMethod (le generateur de liaisons emet des tableaux statiques).
@@ -447,7 +435,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------
-				// (25/11/2026, scripts) LIAISON DE CLASSE : SANS INSTANCE CAPTUREE
+				// (25/11/2026) LIAISON DE CLASSE : SANS INSTANCE CAPTURÉE
 				// ---------------------------------------------------------
 				// MakeFromMember capture UNE instance : la NkMethod n'agit que sur cet
 				// objet, et Invoke/InvokeVariant ignorent l'objet qu'on leur passe. Une
@@ -523,7 +511,7 @@ namespace nkentseu {
 				 *       (DataPtr() pointe directement leurs octets).
 				 */
 				NkReflectVariant InvokeVariant(void *instance, const NkReflectVariant *args, nk_int32 argCount) const {
-					// (25/11/2026, scripts) L'instance n'est plus ignoree (ancienne ligne :
+					// (25/11/2026) L'instance n'est plus ignorée (ancienne ligne :
 					// « NKENTSEU_UNUSED(instance); », puis mInvoke(nullptr, rawArgs) plus bas) :
 					// sans elle, une liaison de classe ne saurait pas quel objet viser.
 					if (!mInvoke.IsValid()) {
@@ -575,7 +563,7 @@ namespace nkentseu {
 					SetInvoke(InvokeFn(traits::NkMove(wrapper)));
 				}
 
-				// (25/11/2026, scripts) Liaison de CLASSE d'une methode NON const : seul le
+				// (25/11/2026) Liaison de CLASSE d'une méthode NON const : seul le
 				// pointeur de methode est capture ; l'objet est celui recu par l'invocateur.
 				template <typename ClassType, typename ReturnType, typename... Args>
 				void BindClassMember(ReturnType (ClassType::*methodPtr)(Args...)) {
@@ -590,7 +578,7 @@ namespace nkentseu {
 					SetInvoke(InvokeFn(traits::NkMove(wrapper)));
 				}
 
-				// (25/11/2026, scripts) Liaison de CLASSE d'une methode CONST.
+				// (25/11/2026) Liaison de CLASSE d'une méthode CONST.
 				template <typename ClassType, typename ReturnType, typename... Args>
 				void BindClassMemberConst(ReturnType (ClassType::*methodPtr)(Args...) const) {
 					auto wrapper = [methodPtr](void *obj, void **args) -> void * {
@@ -657,7 +645,7 @@ namespace nkentseu {
 				InvokeFn mInvoke;
 				const NkType **mParameterTypes;
 				nk_usize mParameterCount;
-				// (25/11/2026, scripts) Noms des parametres (SetParameterNames), sans copie.
+				// (25/11/2026) Noms des paramètres (SetParameterNames), sans copie.
 				const nk_char *const *mParameterNames = nullptr;
 		};
 
@@ -763,7 +751,7 @@ namespace nkentseu {
 				void* rawResult = addMethod.Invoke(nullptr, args);
 				if (rawResult != nullptr) {
 					nk_int32 result = *static_cast<nk_int32*>(rawResult);
-					printf("Add(10, 32) = %d\n", result);
+					NK_FOUNDATION_LOG_INFO("Add(10, 32) = %d", result);
 				}
 			}
 		}
@@ -823,7 +811,7 @@ namespace nkentseu {
 
 			void* rawResult = multiplyMethod.Invoke(nullptr, args);
 			if (rawResult != nullptr) {
-				printf("Multiply(6, 7) = %d\n", *static_cast<nk_int32*>(rawResult));
+				NK_FOUNDATION_LOG_INFO("Multiply(6, 7) = %d", *static_cast<nk_int32*>(rawResult));
 			}
 		}
 
@@ -853,7 +841,7 @@ namespace nkentseu {
 			auto add10_20 = add10(20);     // Fixe b=20
 			nk_int32 result = add10_20(30); // Appelle addThree(10, 20, 30)
 
-			printf("Partial add: 10 + 20 + 30 = %d\n", result);
+			NK_FOUNDATION_LOG_INFO("Addition partielle : 10 + 20 + 30 = %d", result);
 
 			// Integration avec NkMethod (conceptuel)
 			// On pourrait creer un NkMethod dont l'invokeur utilise ce callable curryfie
@@ -903,8 +891,8 @@ namespace nkentseu {
 			if (safeMethod.HasInvoke()) {
 				void* rawResult = safeMethod.Invoke(nullptr, args);
 				if (rawResult != nullptr) {
-					printf("SafeCheck(42) = %s\n",
-						*static_cast<nk_bool*>(rawResult) ? "true" : "false");
+					NK_FOUNDATION_LOG_INFO("SafeCheck(42) = %s",
+						*static_cast<nk_bool*>(rawResult) ? "vrai" : "faux");
 				}
 			}
 		}
@@ -914,7 +902,7 @@ namespace nkentseu {
 */
 
 // -----------------------------------------------------------------------------
-// Exemple 5 : Verification de l'utilisation SBO avec GetAllocationCount
+// Exemple 5 : Vérification de l'optimisation des petits tampons (SBO) avec GetAllocationCount
 // -----------------------------------------------------------------------------
 /*
 	#include "NKReflection/NkMethod.h"
@@ -926,7 +914,7 @@ namespace nkentseu {
 		void SboVerificationExample() {
 			const reflection::NkType& voidType = reflection::NkTypeOf<void>();
 
-			// Petit lambda : devrait tenir dans le buffer SBO (64 bytes par defaut)
+			// Petit lambda : devrait tenir dans le tampon SBO (64 octets par défaut)
 			auto smallLambda = [](void* instance, void** args) -> void* {
 				NKENTSEU_UNUSED(instance);
 				NKENTSEU_UNUSED(args);
@@ -936,17 +924,17 @@ namespace nkentseu {
 			reflection::NkMethod smallMethod("SmallOp", voidType, 0);
 			smallMethod.SetInvoke(reflection::NkMethod::InvokeFn(smallLambda));
 
-			// Verification de l'utilisation du Small Buffer Optimization
+			// Vérification de l'optimisation des petits tampons
 			const auto& invokeFn = smallMethod.GetInvoke();
 			if (invokeFn.UsesSbo()) {
-				printf("Small lambda uses SBO (no heap allocation)\n");
+				NK_FOUNDATION_LOG_INFO("Le petit lambda tient dans le tampon SBO (aucune allocation sur le tas)");
 			}
 
 			#if NK_FUNCTION_ENABLE_STATS
-			// Statistiques memoire (uniquement en mode debug)
-			printf("Allocations for this instance: %zu\n",
+			// Statistiques mémoire (uniquement en mode débogage)
+			NK_FOUNDATION_LOG_INFO("Allocations de cette instance : %zu",
 				invokeFn.GetAllocationCount());
-			printf("Global heap usage: %zu bytes\n",
+			NK_FOUNDATION_LOG_INFO("Tas utilisé au total : %zu octets",
 				reflection::NkMethod::InvokeFn::GetGlobalStats().totalMemoryBytes);
 			#endif
 		}
@@ -954,8 +942,3 @@ namespace nkentseu {
 	}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

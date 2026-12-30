@@ -1,38 +1,26 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkReflectVariant.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-24
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Valeur type-erased portant un NkType* + un storage. Permet de lire/ecrire
-//   une propriete reflechie SANS connaitre son type T a la compilation.
-//   Utilise un small-buffer (SBO ~32 octets) pour les primitifs et petits types
-//   et une allocation NKMemory (NkAlloc) pour les types plus volumineux.
-//
-//   Zero-STL : aucune dependance std::, allocations via nkentseu::memory::NkAlloc
-//   / NkFree, conteneurs et chaines maison (NkString).
-// =============================================================================
+/**
+ * @file NkReflectVariant.h
+ * @brief NkReflectVariant, une valeur à type effacé (un NkType et son stockage) pour lire et écrire une propriété
+ *        réfléchie sans connaître son type à la compilation, avec conversions vers entier, flottant, booléen et texte.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.0.0
+ *
+ *            Valeur type-erased portant un NkType* + un storage. Permet de lire/ecrire
+ *            une propriete reflechie SANS connaitre son type T a la compilation.
+ *            Utilise un small-buffer (SBO ~32 octets) pour les primitifs et petits types
+ *            et une allocation NKMemory (NkAlloc) pour les types plus volumineux.
+ *
+ *            Zéro STL : aucune dépendance à std::, allocations via nkentseu::memory::NkAlloc
+ *            / NkFree, conteneurs et chaines maison (NkString).
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKREFLECTVARIANT_H
 #define NK_REFLECTION_NKREFLECTVARIANT_H
-
-/**
- * @file NkReflectVariant.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkReflectVariant, une valeur à type effacé (un NkType et son stockage) pour lire et écrire une propriété
- *        réfléchie sans connaître son type à la compilation, avec conversions vers entier, flottant, booléen et texte.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -168,7 +156,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------
-				// SET / GET TYPES
+				// ÉCRITURE ET LECTURE TYPÉES
 				// ---------------------------------------------------------
 
 				/**
@@ -546,7 +534,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------
-				// UTILITAIRES OCTETS (zero-STL, pas de memcpy/memset std::)
+				// UTILITAIRES D'OCTETS (zéro STL, ni memcpy ni memset de std::)
 				// ---------------------------------------------------------
 
 				static void CopyBytes(void *dst, const void *src, nk_usize n) {
@@ -579,8 +567,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_REFLECTION_NKREFLECTVARIANT_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

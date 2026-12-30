@@ -1,35 +1,26 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkReflectMeta.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-24
-// VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// DESCRIPTION :
-//   Metadonnees d'edition pour les proprietes reflechies (Phase 3). Porte
-//   l'enumeration de flags 64 bits (issue de NKECS/Reflect::NkMetaFlag) dans
-//   NKReflection, source de verite unique de la reflexion. Ces flags pilotent
-//   l'inspecteur de l'editeur (visibilite, edition, range, tooltip, categorie,
-//   serialisation, blueprint, reseau...).
-//
-//   Zero-STL : aucune dependance std::, types primitifs NKCore.
-// =============================================================================
+/**
+ * @file NkReflectMeta.h
+ * @brief NkReflectMeta, les drapeaux d'édition sur 64 bits d'une propriété (visibilité, édition, plage, aide,
+ *        catégorie, sérialisation, Blueprint, réseau) et le bloc NkEditMeta qui les accompagne.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.0.0
+ *
+ *            Metadonnees d'edition pour les proprietes reflechies (Phase 3). Porte
+ *            l'enumeration de flags 64 bits (issue de NKECS/Reflect::NkMetaFlag) dans
+ *            NKReflection, source de verite unique de la reflexion. Ces flags pilotent
+ *            l'inspecteur de l'editeur (visibilite, edition, range, tooltip, categorie,
+ *            serialisation, blueprint, reseau...).
+ *
+ *            Zéro STL : aucune dépendance à std::, types primitifs de NKCore.
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKREFLECTMETA_H
 #define NK_REFLECTION_NKREFLECTMETA_H
-
-/**
- * @file NkReflectMeta.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkReflectMeta, les drapeaux d'édition sur 64 bits d'une propriété (visibilité, édition, plage, aide,
- *        catégorie, sérialisation, Blueprint, réseau) et le bloc NkEditMeta qui les accompagne.
- * @ingroup ReflectionModule
- */
 
 #include "NKCore/NkTypes.h"
 
@@ -56,56 +47,56 @@ namespace nkentseu {
 		 */
 		enum NkReflectMeta : nk_uint64 {
 			// -- Aucun --------------------------------------------------
-			NK_ReflectMeta_None = 0ULL,
+			NK_ReflectMeta_None = 0ULL, ///< aucun qualificatif
 
-			// -- Visibilite ---------------------------------------------
-			NK_ReflectMeta_Visible = 1ULL << 0,
-			NK_ReflectMeta_Hide_Editor = 1ULL << 1,
-			NK_ReflectMeta_Read_Only = 1ULL << 2,
-			NK_ReflectMeta_Advanced = 1ULL << 3,
+			// -- Visibilité ---------------------------------------------
+			NK_ReflectMeta_Visible = 1ULL << 0,		///< visible dans l'éditeur
+			NK_ReflectMeta_Hide_Editor = 1ULL << 1, ///< cachée dans l'éditeur
+			NK_ReflectMeta_Read_Only = 1ULL << 2,	///< affichée mais non modifiable
+			NK_ReflectMeta_Advanced = 1ULL << 3,	///< rangée dans la section avancée
 
-			// -- Serialisation ------------------------------------------
-			NK_ReflectMeta_Serialize = 1ULL << 4,
-			NK_ReflectMeta_Transient = 1ULL << 5, // = NK_MetaFlag_No_Serialize
-			NK_ReflectMeta_Serialize_Def = 1ULL << 6,
+			// -- Sérialisation ------------------------------------------
+			NK_ReflectMeta_Serialize = 1ULL << 4,	  ///< enregistrée avec l'objet
+			NK_ReflectMeta_Transient = 1ULL << 5,	  ///< jamais enregistrée (= NK_MetaFlag_No_Serialize)
+			NK_ReflectMeta_Serialize_Def = 1ULL << 6, ///< enregistrée même quand elle vaut sa valeur par défaut
 
-			// -- Edition ------------------------------------------------
-			NK_ReflectMeta_Edit_Anywhere = 1ULL << 8,
-			NK_ReflectMeta_Edit_Defaults = 1ULL << 9,
-			NK_ReflectMeta_Edit_Fixed_Size = 1ULL << 10,
-			NK_ReflectMeta_No_Edit = 1ULL << 11,
+			// -- Édition ------------------------------------------------
+			NK_ReflectMeta_Edit_Anywhere = 1ULL << 8,	 ///< modifiable sur le modèle comme sur l'instance
+			NK_ReflectMeta_Edit_Defaults = 1ULL << 9,	 ///< modifiable seulement sur les valeurs par défaut
+			NK_ReflectMeta_Edit_Fixed_Size = 1ULL << 10, ///< conteneur modifiable sans changer sa taille
+			NK_ReflectMeta_No_Edit = 1ULL << 11,		 ///< jamais modifiable dans l'éditeur
 
-			// -- Blueprint / Scripting ----------------------------------
-			NK_ReflectMeta_Bp_Read_Write = 1ULL << 16,
-			NK_ReflectMeta_Bp_Read_Only = 1ULL << 17,
-			NK_ReflectMeta_Bp_Callable = 1ULL << 18,
-			NK_ReflectMeta_Bp_Pure = 1ULL << 19,
+			// -- Blueprint / scripts ------------------------------------
+			NK_ReflectMeta_Bp_Read_Write = 1ULL << 16, ///< lue et écrite par les scripts
+			NK_ReflectMeta_Bp_Read_Only = 1ULL << 17,  ///< lue seulement par les scripts
+			NK_ReflectMeta_Bp_Callable = 1ULL << 18,   ///< fonction appelable depuis les scripts
+			NK_ReflectMeta_Bp_Pure = 1ULL << 19,	   ///< fonction pure (sans effet de bord) pour les scripts
 
-			// -- Reseau -------------------------------------------------
-			NK_ReflectMeta_Replicated = 1ULL << 24,
-			NK_ReflectMeta_Rep_Notify = 1ULL << 25,
-			NK_ReflectMeta_Rep_Skip_Owner = 1ULL << 26,
+			// -- Réseau -------------------------------------------------
+			NK_ReflectMeta_Replicated = 1ULL << 24,		///< répliquée sur le réseau
+			NK_ReflectMeta_Rep_Notify = 1ULL << 25,		///< répliquée, avec un rappel à la réception
+			NK_ReflectMeta_Rep_Skip_Owner = 1ULL << 26, ///< répliquée sauf vers le propriétaire
 
-			// -- UI / Affichage -----------------------------------------
-			NK_ReflectMeta_Range = 1ULL << 32,
-			NK_ReflectMeta_Password = 1ULL << 33,
-			NK_ReflectMeta_Multiline = 1ULL << 34,
-			NK_ReflectMeta_Color_Picker = 1ULL << 35,
+			// -- Interface / affichage ----------------------------------
+			NK_ReflectMeta_Range = 1ULL << 32,		  ///< bornée par un minimum et un maximum
+			NK_ReflectMeta_Password = 1ULL << 33,	  ///< texte masqué à la saisie
+			NK_ReflectMeta_Multiline = 1ULL << 34,	  ///< texte sur plusieurs lignes
+			NK_ReflectMeta_Color_Picker = 1ULL << 35, ///< éditée par un sélecteur de couleur
 
 			// -- Utilitaires --------------------------------------------
-			NK_ReflectMeta_Instanced = 1ULL << 40,
-			NK_ReflectMeta_Duplicate = 1ULL << 42,
-			NK_ReflectMeta_Never_Dup = 1ULL << 43,
+			NK_ReflectMeta_Instanced = 1ULL << 40, ///< sous-objet propre à chaque instance
+			NK_ReflectMeta_Duplicate = 1ULL << 42, ///< copiée quand l'objet est dupliqué
+			NK_ReflectMeta_Never_Dup = 1ULL << 43, ///< jamais copiée quand l'objet est dupliqué
 
-			// -- Reserve utilisateur ------------------------------------
-			NK_ReflectMeta_User_0 = 1ULL << 56,
-			NK_ReflectMeta_User_1 = 1ULL << 57,
-			NK_ReflectMeta_User_2 = 1ULL << 58,
-			NK_ReflectMeta_User_3 = 1ULL << 59,
-			NK_ReflectMeta_User_4 = 1ULL << 60,
-			NK_ReflectMeta_User_5 = 1ULL << 61,
-			NK_ReflectMeta_User_6 = 1ULL << 62,
-			NK_ReflectMeta_User_7 = 1ULL << 63,
+			// -- Réservé à l'utilisateur ------------------------------
+			NK_ReflectMeta_User_0 = 1ULL << 56, ///< bit libre pour l'utilisateur (0)
+			NK_ReflectMeta_User_1 = 1ULL << 57, ///< bit libre pour l'utilisateur (1)
+			NK_ReflectMeta_User_2 = 1ULL << 58, ///< bit libre pour l'utilisateur (2)
+			NK_ReflectMeta_User_3 = 1ULL << 59, ///< bit libre pour l'utilisateur (3)
+			NK_ReflectMeta_User_4 = 1ULL << 60, ///< bit libre pour l'utilisateur (4)
+			NK_ReflectMeta_User_5 = 1ULL << 61, ///< bit libre pour l'utilisateur (5)
+			NK_ReflectMeta_User_6 = 1ULL << 62, ///< bit libre pour l'utilisateur (6)
+			NK_ReflectMeta_User_7 = 1ULL << 63, ///< bit libre pour l'utilisateur (7)
 		};
 
 		// =================================================================
@@ -133,8 +124,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_REFLECTION_NKREFLECTMETA_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

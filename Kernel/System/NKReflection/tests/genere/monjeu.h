@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// Banc E1b (agent scripts, 25/11/2026) : le composant tel que le créateur l'écrit, SANS AUCUNE MACRO.
-// Copie de l'exemple Vie/Poison (Engine/Noge/tests/test_cycle_de_vie.cpp:113-124), NK_COMPONENT retiré, plus une
-// méthode pour la liaison de classe. monjeu.reflet.gen.inl, à côté, est GÉNÉRÉ depuis ce fichier par
-// Tests/agents_14-10/scripts/preuve/generer_reflet.py ; le banc banc_generer_reflet.py vérifie qu'il est à jour.
+/**
+ * @file monjeu.h
+ * @brief Banc E1b (25/11/2026) : le composant tel que le créateur l'écrit, SANS AUCUNE MACRO.
+ * @details Copie de l'exemple Vie/Poison (Engine/Noge/tests/test_cycle_de_vie.cpp:113-124), NK_COMPONENT retiré, plus
+ * une méthode pour la liaison de classe. monjeu.reflet.gen.inl, à côté, est GÉNÉRÉ depuis ce fichier par « jenga reflet
+ * » ; « jenga reflet --verifier » contrôle qu'il est à jour.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKREFLECTION_MONJEU_H__

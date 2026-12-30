@@ -1,41 +1,29 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkClass.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Meta-donnees runtime d'une classe : nom, type associe, heritage,
-//   proprietes/methodes et callbacks de construction/destruction encapsules
-//   dans des NkFunction pour une gestion type-safe et sans fuites memoire.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Remplacement des pointeurs de fonction bruts par NkFunction<void*()> et NkFunction<void(void*)>
-//   - Ajout de MakeFromClassType() pour l'enregistrement simplifie via templates
-//   - Correction usize → nk_usize pour la coherence avec NKCore
-//   - Documentation Doxygen complete pour chaque element public
-//   - Exemples d'utilisation de NkBind pour l'enregistrement de methodes/proprietes
-// =============================================================================
+/**
+ * @file NkClass.h
+ * @brief NkClass, les métadonnées d'une classe à l'exécution : nom, type associé, classe de base, propriétés,
+ *        méthodes, et fonctions de construction et de destruction.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.1.0
+ *
+ *            Meta-donnees runtime d'une classe : nom, type associe, heritage,
+ *            proprietes/methodes et callbacks de construction/destruction encapsules
+ *            dans des NkFunction pour une gestion type-safe et sans fuites memoire.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Remplacement des pointeurs de fonction bruts par NkFunction<void*()> et NkFunction<void(void*)>
+ *            - Ajout de MakeFromClassType() pour l'enregistrement simplifie via templates
+ *            - Correction usize → nk_usize pour la coherence avec NKCore
+ *            - Documentation Doxygen complete pour chaque element public
+ *            - Exemples d'utilisation de NkBind pour l'enregistrement de methodes/proprietes
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKCLASS_H
 #define NK_REFLECTION_NKCLASS_H
-
-/**
- * @file NkClass.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkClass, les métadonnées d'une classe à l'exécution : nom, type associé, classe de base, propriétés,
- *        méthodes, et fonctions de construction et de destruction.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -644,9 +632,9 @@ namespace nkentseu {
 			auto& playerClass = reflection::NkClass::MakeFromClassType<struct Player>("Player");
 
 			// Affichage des meta-donnees de base
-			printf("Class: %s\n", playerClass.GetName());
-			printf("Size: %zu bytes\n", playerClass.GetSize());
-			printf("Type category: %d\n",
+			NK_FOUNDATION_LOG_INFO("Classe : %s", playerClass.GetName());
+			NK_FOUNDATION_LOG_INFO("Taille : %zu octets", playerClass.GetSize());
+			NK_FOUNDATION_LOG_INFO("Catégorie de type : %d",
 				static_cast<int>(playerClass.GetType().GetCategory()));
 		}
 
@@ -688,7 +676,7 @@ namespace nkentseu {
 			for (nk_usize i = 0; i < playerClass.GetPropertyCount(); ++i) {
 				const reflection::NkProperty* prop = playerClass.GetPropertyAt(i);
 				if (prop) {
-					printf("Property: %s (type: %s)\n",
+					NK_FOUNDATION_LOG_INFO("Propriété : %s (type : %s)",
 						prop->GetName(),
 						prop->GetType().GetName());
 				}
@@ -724,18 +712,18 @@ namespace nkentseu {
 
 			// Verification des relations d'heritage
 			if (playerClass.IsSubclassOf(&entityClass)) {
-				printf("Player is a subclass of Entity\n");
+				NK_FOUNDATION_LOG_INFO("Player dérive d'Entity");
 			}
 
 			if (entityClass.IsSuperclassOf(&playerClass)) {
-				printf("Entity is a superclass of Player\n");
+				NK_FOUNDATION_LOG_INFO("Entity est une classe de base de Player");
 			}
 
-			// Recherche de propriete dans la hierarchie : "id" est declare dans Entity
-			// mais accessible via playerClass.GetProperty() grace a la remontee d'heritage
+			// Recherche de propriété dans la hiérarchie : "id" est déclaré dans Entity
+			// mais accessible via playerClass.GetProperty() grâce à la remontée d'héritage
 			const reflection::NkProperty* idProp = playerClass.GetProperty("id");
 			if (idProp) {
-				printf("Found property 'id' via inheritance chain\n");
+				NK_FOUNDATION_LOG_INFO("Propriété 'id' trouvée par la chaîne d'héritage");
 			}
 		}
 
@@ -786,14 +774,14 @@ namespace nkentseu {
 			if (gameClass.HasConstructor()) {
 				void* instance = gameClass.CreateInstance();
 				if (instance) {
-					printf("Created GameObject instance at %p\n", instance);
+					NK_FOUNDATION_LOG_INFO("Instance de GameObject créée en %p", instance);
 
 					// Utilisation de l'instance...
 
 					// Destruction via le systeme de reflexion
 					if (gameClass.HasDestructor()) {
 						gameClass.DestroyInstance(instance);
-						printf("Destroyed GameObject instance\n");
+						NK_FOUNDATION_LOG_INFO("Instance de GameObject détruite");
 					}
 				}
 			}
@@ -816,7 +804,7 @@ namespace nkentseu {
 		void SboConstructorExample() {
 			auto& simpleClass = reflection::NkClass::MakeFromClassType<struct Simple>("Simple");
 
-			// Petit lambda constructeur : devrait tenir dans le buffer SBO (64 bytes)
+			// Petit lambda constructeur : devrait tenir dans le tampon SBO (64 octets)
 			auto simpleCtor = []() -> void* {
 				static int dummy;
 				return &dummy;
@@ -824,16 +812,16 @@ namespace nkentseu {
 
 			simpleClass.SetConstructor(reflection::NkClass::ConstructorFn(simpleCtor));
 
-			// Verification de l'utilisation du Small Buffer Optimization
-			// Note : necessite un accesseur GetConstructor() public si besoin d'inspection
+			// Vérification de l'optimisation des petits tampons
+			// Remarque : nécessite un accesseur GetConstructor() public pour l'inspection
 			// const auto& ctorFn = simpleClass.GetConstructor();
 			// if (ctorFn.UsesSbo()) {
-			//     printf("Constructor uses SBO (no heap allocation)\n");
+			//     NK_FOUNDATION_LOG_INFO("Le constructeur tient dans le tampon SBO (aucune allocation sur le tas)");
 			// }
 
 			#if NK_FUNCTION_ENABLE_STATS
-			// Statistiques memoire (uniquement en mode debug)
-			printf("Global heap usage for NkFunction: %zu bytes\n",
+			// Statistiques mémoire (uniquement en mode débogage)
+			NK_FOUNDATION_LOG_INFO("Tas utilisé par NkFunction : %zu octets",
 				reflection::NkClass::ConstructorFn::GetGlobalStats().totalMemoryBytes);
 			#endif
 		}
@@ -862,7 +850,7 @@ namespace nkentseu {
 				for (nk_usize i = 0; i < current->GetPropertyCount(); ++i) {
 					const reflection::NkProperty* prop = current->GetPropertyAt(i);
 					if (prop && !prop->IsStatic()) {
-						printf("Property: %s (class: %s)\n",
+						NK_FOUNDATION_LOG_INFO("Propriété : %s (classe : %s)",
 							prop->GetName(),
 							current->GetName());
 						// Exemple d'acces a la valeur si le type est connu
@@ -880,8 +868,3 @@ namespace nkentseu {
 	}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

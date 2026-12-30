@@ -1,44 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKReflection/NkReflectionApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKReflection.
-//
-// Description :
-//  - Système complet de réflexion permettant l'introspection de types,
-//    classes, propriétés et méthodes. Support des macros de registration.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
-//  - Macros spécifiques NKReflection uniquement pour la configuration de build
-//  - Indépendance totale des modes de build entre modules
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Règles d'application des macros :
-//  - NKENTSEU_REFLECTION_API sur les fonctions libres et variables globales publiques
-//  - PAS sur les méthodes de classes (l'export de la classe suffit)
-//  - PAS sur les classes/structs/templates (géré par NKENTSEU_REFLECTION_CLASS_EXPORT)
-//  - PAS sur les fonctions inline définies dans les headers
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkReflectionApi.h
+ * @brief Visibilité des symboles de NKReflection : le mode de construction (partagé, statique, en-têtes seuls) et la
+ *        macro d'export NKENTSEU_REFLECTION_API, bâtis sur les macros de NKPlatform.
+ * @details Gestion de la visibilité des symboles et de l'API publique du module NKReflection.
+ *
+ *           - Système complet de réflexion permettant l'introspection de types,
+ *             classes, propriétés et méthodes. Support des macros de registration.
+ *
+ *          Design :
+ *           - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
+ *           - Macros spécifiques NKReflection uniquement pour la configuration de build
+ *           - Indépendance totale des modes de build entre modules
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_REFLECTION_API sur les fonctions libres et variables globales publiques
+ *           - PAS sur les méthodes de classes (l'export de la classe suffit)
+ *           - PAS sur les classes/structs/templates (géré par NKENTSEU_REFLECTION_CLASS_EXPORT)
+ *           - PAS sur les fonctions inline définies dans les headers
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NKENTSEU_REFLECTION_NKREFLECTIONAPI_H
 #define NKENTSEU_REFLECTION_NKREFLECTIONAPI_H
-
-/**
- * @file NkReflectionApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Visibilité des symboles de NKReflection : le mode de construction (partagé, statique, en-têtes seuls) et la
- *        macro d'export NKENTSEU_REFLECTION_API, bâtis sur les macros de NKPlatform.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : EN-TÊTES ET DÉPENDANCES
@@ -307,7 +296,7 @@
 */
 
 // -----------------------------------------------------------------------------
-// Exemple 3 : Fonctions templates et inline (PAS de macro d'export)
+// Exemple 3 : Fonctions génériques (templates) et en ligne (PAS de macro d'export)
 // -----------------------------------------------------------------------------
 /*
 	#include "NKReflection/NkReflectionApi.h"
@@ -341,8 +330,8 @@
 	cmake_minimum_required(VERSION 3.15)
 	project(NKReflection VERSION 1.0.0)
 
-	option(NKREFLECTION_BUILD_SHARED "Build NKReflection as shared library" ON)
-	option(NKREFLECTION_HEADER_ONLY "Use NKReflection in header-only mode" OFF)
+	option(NKREFLECTION_BUILD_SHARED "Construire NKReflection en bibliothèque partagée" ON)
+	option(NKREFLECTION_HEADER_ONLY "Utiliser NKReflection en en-têtes seuls" OFF)
 
 	if(NKREFLECTION_HEADER_ONLY)
 		add_definitions(-DNKENTSEU_REFLECTION_HEADER_ONLY)
@@ -437,8 +426,8 @@
 					void Clear();
 
 				private:
-					std::unordered_map<std::string, void*> m_entries;
-					mutable std::mutex m_mutex;
+					NkHashMap<NkString, void*> mEntries;
+					mutable threading::NkMutex mMutex;
 				};
 
 			}
@@ -448,7 +437,7 @@
 				NKENTSEU_REFLECTION_API bool Reflection_Serialize(
 					const void* instance,
 					const TypeMetadata& meta,
-					std::string& output);
+					NkString& output);
 
 			#endif
 
@@ -490,8 +479,3 @@
 	}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

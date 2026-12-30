@@ -1,41 +1,29 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkContainerTrait.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-24
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Reflexion des conteneurs sequentiels (Phase 3). Fournit un descripteur
-//   type-erased NkContainerDescriptor permettant d'iterer/muter un conteneur
-//   (NkVector<T>) via une instance void* sans connaitre T a la compilation :
-//   GetCount, GetElementPtr, PushBackDefault, Clear + NkType de l'element.
-//
-//   Mecanique : NkContainerOf<NkVector<T>>() genere (static local) un descripteur
-//   dont les callbacks sont des thunks templates instancies pour T. Aucune
-//   allocation : function pointers + NkType*.
-//
-//   Zero-STL : conteneurs maison, aucune dependance std::.
-// =============================================================================
+/**
+ * @file NkContainerTrait.h
+ * @brief Réflexion des conteneurs séquentiels : NkContainerDescriptor parcourt et modifie un NkVector<T> reçu en
+ *        void* (compter, lire un élément, ajouter, vider) sans connaître T à la compilation.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.0.0
+ *
+ *            Reflexion des conteneurs sequentiels (Phase 3). Fournit un descripteur
+ *            type-erased NkContainerDescriptor permettant d'iterer/muter un conteneur
+ *            (NkVector<T>) via une instance void* sans connaitre T a la compilation :
+ *            GetCount, GetElementPtr, PushBackDefault, Clear + NkType de l'element.
+ *
+ *            Mecanique : NkContainerOf<NkVector<T>>() genere (static local) un descripteur
+ *            dont les callbacks sont des thunks templates instancies pour T. Aucune
+ *            allocation : function pointers + NkType*.
+ *
+ *            Zéro STL : conteneurs maison, aucune dépendance à std::.
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKCONTAINERTRAIT_H
 #define NK_REFLECTION_NKCONTAINERTRAIT_H
-
-/**
- * @file NkContainerTrait.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Réflexion des conteneurs séquentiels : NkContainerDescriptor parcourt et modifie un NkVector<T> reçu en
- *        void* (compter, lire un élément, ajouter, vider) sans connaître T à la compilation.
- * @ingroup ReflectionModule
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKCore/NkTraits.h"
@@ -90,13 +78,13 @@ namespace nkentseu {
 				 */
 				using ResizeFn = void (*)(void *container, nk_usize count);
 
-				const NkType *elementType = nullptr; ///< NkType de l'element
-				GetCountFn getCount = nullptr;
-				GetElementFn getElement = nullptr;
-				GetElementCFn getElementC = nullptr;
-				PushBackFn pushBack = nullptr; ///< push_back(T{}) -> &element
-				ClearFn clear = nullptr;
-				ResizeFn resize = nullptr;
+				const NkType *elementType = nullptr; ///< NkType de l'élément
+				GetCountFn getCount = nullptr;		 ///< lit le nombre d'éléments
+				GetElementFn getElement = nullptr;	 ///< rend l'adresse modifiable d'un élément
+				GetElementCFn getElementC = nullptr; ///< rend l'adresse en lecture seule d'un élément
+				PushBackFn pushBack = nullptr;		 ///< push_back(T{}) -> &élément
+				ClearFn clear = nullptr;			 ///< vide le conteneur
+				ResizeFn resize = nullptr;			 ///< redimensionne le conteneur
 
 				/**
 				 * @brief Rend true si le type d'element et la lecture du nombre d'elements sont renseignes.
@@ -163,30 +151,36 @@ namespace nkentseu {
 		// =================================================================
 		namespace detail {
 
+			/// @brief Nombre d'éléments du NkVector<T> pointé par c.
 			template <typename T> nk_usize NkVecGetCount(const void *c) {
 				return static_cast<const NkVector<T> *>(c)->Size();
 			}
 
+			/// @brief Adresse modifiable de l'élément i du NkVector<T> pointé par c (sans contrôle de borne).
 			template <typename T> void *NkVecGetElement(void *c, nk_usize i) {
 				NkVector<T> *v = static_cast<NkVector<T> *>(c);
 				return &(*v)[i];
 			}
 
+			/// @brief Adresse en lecture seule de l'élément i du NkVector<T> pointé par c (sans contrôle de borne).
 			template <typename T> const void *NkVecGetElementC(const void *c, nk_usize i) {
 				const NkVector<T> *v = static_cast<const NkVector<T> *>(c);
 				return &(*v)[i];
 			}
 
+			/// @brief Ajoute un T construit par défaut à la fin et rend son adresse.
 			template <typename T> void *NkVecPushBack(void *c) {
 				NkVector<T> *v = static_cast<NkVector<T> *>(c);
 				v->PushBack(T());
 				return &(*v)[v->Size() - 1];
 			}
 
+			/// @brief Vide le NkVector<T> pointé par c.
 			template <typename T> void NkVecClear(void *c) {
 				static_cast<NkVector<T> *>(c)->Clear();
 			}
 
+			/// @brief Redimensionne à n éléments le NkVector<T> pointé par c.
 			template <typename T> void NkVecResize(void *c, nk_usize n) {
 				static_cast<NkVector<T> *>(c)->Resize(n);
 			}
@@ -256,8 +250,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_REFLECTION_NKCONTAINERTRAIT_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

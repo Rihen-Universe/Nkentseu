@@ -1,18 +1,12 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkInspector.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-06-24
-// VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// DESCRIPTION :
-//   Implementation de l'API inspecteur (Phase 5). Parcourt les proprietes d'une
-//   classe reflechie (heritage inclus), construit des NkEditableProperty et
-//   offre le live-edit Set/GetPropertyByName.
-// =============================================================================
+/**
+ * @file NkInspector.cpp
+ * @brief Implémentation de l'API de l'inspecteur : les propriétés éditables d'un objet réfléchi (NKReflection 1.0.0).
+ * @details Implémentation de l'API inspecteur (phase 5). Parcourt les propriétés d'une
+ *          classe réfléchie (héritage inclus), construit des NkEditableProperty et
+ *          offre le live-edit Set/GetPropertyByName.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkInspector.h"
 
@@ -120,8 +114,3 @@ namespace nkentseu {
 	} // namespace reflection
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

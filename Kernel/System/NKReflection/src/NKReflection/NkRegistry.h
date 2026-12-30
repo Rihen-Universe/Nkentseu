@@ -1,41 +1,29 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkRegistry.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Registre global des types/classes runtime + macros de declaration et
-//   d'enregistrement de reflection avec gestion type-safe via NkFunction.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Correction usize → nk_usize pour la coherence avec NKCore
-//   - Documentation Doxygen complete pour chaque element public
-//   - Notes de thread-safety explicites pour le registre singleton
-//   - Macros de reflection securisees avec NK_CONCAT et meilleur scoping
-//   - Helpers pour l'enregistrement batch et la validation
-//   - Exemples d'utilisation complets en fin de fichier
-// =============================================================================
+/**
+ * @file NkRegistry.h
+ * @brief NkRegistry, le registre global des types et des classes réfléchis, et les macros de déclaration et
+ *        d'enregistrement (NKENTSEU_REFLECT_CLASS, NKENTSEU_PROPERTY, NKENTSEU_REGISTER_CLASS...).
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.1.0
+ *
+ *            Registre global des types/classes runtime + macros de declaration et
+ *            d'enregistrement de reflection avec gestion type-safe via NkFunction.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Correction usize → nk_usize pour la coherence avec NKCore
+ *            - Documentation Doxygen complete pour chaque element public
+ *            - Notes de thread-safety explicites pour le registre singleton
+ *            - Macros de reflection securisees avec NK_CONCAT et meilleur scoping
+ *            - Helpers pour l'enregistrement batch et la validation
+ *            - Exemples d'utilisation complets en fin de fichier
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKREGISTRY_H
 #define NK_REFLECTION_NKREGISTRY_H
-
-/**
- * @file NkRegistry.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkRegistry, le registre global des types et des classes réfléchis, et les macros de déclaration et
- *        d'enregistrement (NKENTSEU_REFLECT_CLASS, NKENTSEU_PROPERTY, NKENTSEU_REGISTER_CLASS...).
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -747,10 +735,10 @@ public:
 			NKENTSEU_PROPERTY(nk_float32, speed)
 			NKENTSEU_PROPERTY(nk_bool, isAlive)
 
-			// Methode pour afficher l'etat (non reflechie)
+			// Méthode pour afficher l'état (non réfléchie)
 			void PrintStatus() const {
-				printf("Player: HP=%d, Speed=%.2f, Alive=%s\n",
-					health, speed, isAlive ? "yes" : "no");
+				NK_FOUNDATION_LOG_INFO("Joueur : PV=%d, vitesse=%.2f, vivant=%s",
+					health, speed, isAlive ? "oui" : "non");
 			}
 		};
 
@@ -777,7 +765,7 @@ public:
 				registry.FindClass("Player");
 
 			if (playerClass) {
-				NK_FOUNDATION_LOG_INFO("Found class: %s (size: %zu)",
+				NK_FOUNDATION_LOG_INFO("Classe trouvée : %s (taille : %zu)",
 					playerClass->GetName(),
 					playerClass->GetSize());
 
@@ -787,13 +775,13 @@ public:
 						playerClass->GetPropertyAt(i);
 
 					if (prop) {
-						NK_FOUNDATION_LOG_INFO("  Property: %s (type: %s)",
+						NK_FOUNDATION_LOG_INFO("  Propriété : %s (type : %s)",
 							prop->GetName(),
 							prop->GetType().GetName());
 					}
 				}
 			} else {
-				NK_FOUNDATION_LOG_WARNING("Class 'Player' not found in registry");
+				NK_FOUNDATION_LOG_WARN("Classe 'Player' absente du registre");
 			}
 		}
 
@@ -816,9 +804,9 @@ public:
 			registry.SetOnRegisterCallback(
 				nkentseu::reflection::NkRegistry::OnRegisterCallback(
 					[](const nk_char* name, nk_bool isClass) -> void {
-						NK_FOUNDATION_LOG_DEBUG("Registered %s: %s",
-							isClass ? "class" : "type",
-							name ? name : "<unknown>");
+						NK_FOUNDATION_LOG_DEBUG("Enregistré (%s) : %s",
+							isClass ? "classe" : "type",
+							name ? name : "<inconnu>");
 					}
 				)
 			);
@@ -882,15 +870,15 @@ public:
 				const_cast<nkentseu::reflection::NkClass*>(playerClass)
 					->SetBaseClass(characterClass);
 
-				// Verification des relations
+				// Vérification des relations
 				if (playerClass->IsSubclassOf(entityClass)) {
-					printf("Player inherits from Entity\n");
+					NK_FOUNDATION_LOG_INFO("Player dérive d'Entity");
 				}
 
-				// Recherche de propriete heritee : "id" est dans Entity
+				// Recherche de propriété héritée : "id" est dans Entity
 				const auto* idProp = playerClass->GetProperty("id");
 				if (idProp) {
-					printf("Found inherited property 'id' via Player\n");
+					NK_FOUNDATION_LOG_INFO("Propriété héritée 'id' trouvée depuis Player");
 				}
 			}
 		}
@@ -961,7 +949,7 @@ public:
 			// Creation via factory reflexive
 			void* instance = CreateInstanceByClassName("GameObject");
 			if (instance) {
-				printf("Created instance of GameObject at %p\n", instance);
+				NK_FOUNDATION_LOG_INFO("Instance de GameObject créée en %p", instance);
 				// Utilisation...
 				// Destruction via reflexion
 				if (gameClass && gameClass->HasDestructor()) {
@@ -985,7 +973,7 @@ public:
 		void ListAllRegisteredClasses() {
 			const auto& registry = nkentseu::reflection::NkRegistry::Get();
 
-			NK_FOUNDATION_LOG_INFO("Registered classes (%zu total):",
+			NK_FOUNDATION_LOG_INFO("Classes enregistrées (%zu en tout) :",
 				registry.GetClassCount());
 
 			for (nk_usize i = 0; i < registry.GetClassCount(); ++i) {
@@ -1003,8 +991,3 @@ public:
 
 	} // namespace example
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,25 +1,16 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkClass.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Unite de compilation pour les extensions runtime de NkClass.
-//   Contient les implementations non-inline et les utilitaires avances.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Utilisation de NkFunction pour la gestion memoire automatique
-//   - Exemples d'extensions avec NkBind pour l'enregistrement simplifie
-//   - Documentation des patterns d'heritage et de recherche hierarchique
-// =============================================================================
+/**
+ * @file NkClass.cpp
+ * @brief Implémentation de NkClass, les métadonnées d'une classe à l'exécution (module NKReflection, version 1.1.0).
+ * @details Unité de compilation pour les extensions à l'exécution de NkClass.
+ *            Contient les implementations non-inline et les utilitaires avances.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Utilisation de NkFunction pour la gestion memoire automatique
+ *            - Exemples d'extensions avec NkBind pour l'enregistrement simplifie
+ *            - Documentation des patterns d'heritage et de recherche hierarchique
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // INCLUSION DE L'EN-TETE CORRESPONDANT
@@ -90,7 +81,7 @@ namespace nkentseu {
 		NkClass::DestructorFn MakeLoggedDestructor() {
 			return NkClass::DestructorFn([](void* instance) -> void {
 				#ifdef NKENTSEU_DEBUG
-				NK_FOUNDATION_LOG_DEBUG("Destroying instance of %s at %p",
+				NK_FOUNDATION_LOG_DEBUG("Destruction d'une instance de %s en %p",
 					typeid(ClassType).name(), instance);
 				#endif
 				ClassType* obj = static_cast<ClassType*>(instance);
@@ -105,7 +96,7 @@ namespace nkentseu {
 			if (!derived || !base) {
 				return false;
 			}
-			// Verification que base est bien dans la chaine d'heritage de derived
+			// Vérification que base est bien dans la chaîne d'héritage de derived
 			return derived->IsSubclassOf(base);
 		}
 		*/
@@ -127,7 +118,7 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * ForEachInHierarchy(playerClass, [](const NkClass* cls) {
-		 *     printf("Visiting class: %s\n", cls->GetName());
+		 *     NK_FOUNDATION_LOG_INFO("Classe visitée : %s", cls->GetName());
 		 * });
 		 * @endcode
 		 */
@@ -202,7 +193,7 @@ namespace nkentseu {
 		 * const NkProperty* props[128];
 		 * nk_usize count = CollectAllProperties(playerClass, props, 128);
 		 * for (nk_usize i = 0; i < count; ++i) {
-		 *     printf("Property %zu: %s\n", i, props[i]->GetName());
+		 *     NK_FOUNDATION_LOG_INFO("Propriété %zu : %s", i, props[i]->GetName());
 		 * }
 		 * @endcode
 		 */
@@ -243,7 +234,7 @@ namespace nkentseu {
 		 * const NkMethod* methods[64];
 		 * nk_usize count = CollectAllMethods(playerClass, methods, 64);
 		 * for (nk_usize i = 0; i < count; ++i) {
-		 *     printf("Method %zu: %s\n", i, methods[i]->GetName());
+		 *     NK_FOUNDATION_LOG_INFO("Méthode %zu : %s", i, methods[i]->GetName());
 		 * }
 		 * @endcode
 		 */
@@ -351,7 +342,7 @@ namespace nkentseu {
 	namespace nkentseu {
 	namespace reflection {
 
-		// Registre global des classes par nom (simplifie, sans thread-safety)
+		// Registre global des classes par nom (simplifié, sans protection entre fils d'exécution)
 		class ClassRegistry {
 		public:
 			static ClassRegistry& Get() {
@@ -365,8 +356,8 @@ namespace nkentseu {
 				}
 				// Recherche de doublon par nom
 				for (nk_usize i = 0; i < m_count; ++i) {
-					if (std::strcmp(m_classes[i]->GetName(), classMeta->GetName()) == 0) {
-						return; // Doublon ignore
+					if (NkStringView(m_classes[i]->GetName()) == NkStringView(classMeta->GetName())) {
+						return; // Doublon ignoré
 					}
 				}
 				if (m_count < NK_MAX_REGISTERED_CLASSES) {
@@ -379,7 +370,7 @@ namespace nkentseu {
 					return nullptr;
 				}
 				for (nk_usize i = 0; i < m_count; ++i) {
-					if (std::strcmp(m_classes[i]->GetName(), name) == 0) {
+					if (NkStringView(m_classes[i]->GetName()) == NkStringView(name)) {
 						return m_classes[i];
 					}
 				}
@@ -416,14 +407,14 @@ namespace nkentseu {
 */
 
 // -----------------------------------------------------------------------------
-// Exemple 3 : Validation de coherence d'heritage au runtime
+// Exemple 3 : Validation de la cohérence de l'héritage à l'exécution
 // -----------------------------------------------------------------------------
 /*
 	namespace nkentseu {
 	namespace reflection {
 	namespace validation {
 
-		// Verifie qu'une chaine d'heritage ne contient pas de cycles
+		// Vérifie qu'une chaîne d'héritage ne contient pas de cycle
 		nk_bool ValidateInheritanceAcyclic(const NkClass* start) {
 			if (!start) {
 				return true;
@@ -440,7 +431,7 @@ namespace nkentseu {
 					if (visited[i] == current) {
 						// Cycle detecte !
 						NK_FOUNDATION_LOG_ERROR(
-							"Inheritance cycle detected involving class '%s'",
+							"Cycle d'héritage détecté autour de la classe '%s'",
 							current->GetName()
 						);
 						return false;
@@ -467,7 +458,7 @@ namespace nkentseu {
 					const NkProperty* prop = current->GetPropertyAt(i);
 					if (!prop || !prop->GetName() || prop->GetName()[0] == '\0') {
 						NK_FOUNDATION_LOG_ERROR(
-							"Invalid property in class '%s' at index %zu",
+							"Propriété invalide dans la classe '%s' à l'indice %zu",
 							current->GetName(), i
 						);
 						allValid = false;
@@ -483,8 +474,3 @@ namespace nkentseu {
 	} // namespace reflection
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

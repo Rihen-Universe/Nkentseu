@@ -1,26 +1,17 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkType.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Implementation du registre runtime des types.
-//
-// AMELIORATIONS APPLIQUEES :
-//   - Documentation Doxygen pour chaque fonction publique
-//   - Indentation stricte des blocs et namespaces
-//   - Une instruction par ligne pour une lisibilite optimale
-//   - Commentaires explicatifs pour la logique de validation
-//   - Exemples d'utilisation en fin de fichier
-// =============================================================================
+/**
+ * @file NkType.cpp
+ * @brief Implémentation de NkType, les métadonnées d'un type à l'exécution (module NKReflection, version 1.0.0).
+ * @details Implémentation du registre des types à l'exécution.
+ *
+ *          AMELIORATIONS APPLIQUEES :
+ *            - Documentation Doxygen pour chaque fonction publique
+ *            - Indentation stricte des blocs et namespaces
+ *            - Une instruction par ligne pour une lisibilite optimale
+ *            - Commentaires explicatifs pour la logique de validation
+ *            - Exemples d'utilisation en fin de fichier
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // INCLUSION DE L'EN-TETE CORRESPONDANT
@@ -47,12 +38,12 @@ namespace nkentseu {
 	namespace reflection {
 
 		// =====================================================================
-		// IMPLEMENTATION : NkTypeRegistry::Get
+		// IMPLÉMENTATION : NkTypeRegistry::Get
 		// =====================================================================
 		/**
-		 * @brief Implementation de l'accesseur au singleton
-		 * @return Reference statique vers l'instance unique de NkTypeRegistry
-		 * @note Pattern Meyer's Singleton : initialisation thread-safe en C++11+
+		 * @brief Implémentation de l'accès à l'instance unique.
+		 * @return Référence statique vers l'instance unique de NkTypeRegistry.
+		 * @note Singleton de Meyers : l'initialisation est sûre entre fils d'exécution depuis C++11.
 		 */
 		NkTypeRegistry &NkTypeRegistry::Get() {
 			static NkTypeRegistry registry;
@@ -181,16 +172,16 @@ namespace nkentseu {
 			const reflection::NkType* foundInt = registry.FindType(intType.GetName());
 
 			if (foundInt != nullptr) {
-				printf("Found: %s (size: %zu)\n",
+				NK_FOUNDATION_LOG_INFO("Trouvé : %s (taille : %zu)",
 					foundInt->GetName(),
 					foundInt->GetSize());
 			}
 
-			// Recherche d'un type non enregistre
+			// Recherche d'un type non enregistré
 			const reflection::NkType* notFound = registry.FindType("UnknownType");
 
 			if (notFound == nullptr) {
-				printf("Type not found in registry\n");
+				NK_FOUNDATION_LOG_INFO("Type absent du registre");
 			}
 		}
 
@@ -246,11 +237,11 @@ namespace nkentseu {
 			const reflection::NkType& customType = reflection::NkTypeOf<CustomStruct>();
 
 			// Affichage des informations de base
-			printf("CustomStruct info:\n");
-			printf("  Name: %s\n", customType.GetName());
-			printf("  Size: %zu bytes\n", customType.GetSize());
-			printf("  Alignment: %zu bytes\n", customType.GetAlignment());
-			printf("  Category: %d\n", static_cast<int>(customType.GetCategory()));
+			NK_FOUNDATION_LOG_INFO("Informations sur CustomStruct :");
+			NK_FOUNDATION_LOG_INFO("  Nom : %s", customType.GetName());
+			NK_FOUNDATION_LOG_INFO("  Taille : %zu octets", customType.GetSize());
+			NK_FOUNDATION_LOG_INFO("  Alignement : %zu octets", customType.GetAlignment());
+			NK_FOUNDATION_LOG_INFO("  Catégorie : %d", static_cast<int>(customType.GetCategory()));
 
 			// Enregistrement dans le registre global
 			reflection::NkTypeRegistry::Get().RegisterType(&customType);
@@ -260,15 +251,10 @@ namespace nkentseu {
 				reflection::NkTypeRegistry::Get().FindType(customType.GetName());
 
 			if (retrieved && retrieved == &customType) {
-				printf("Successfully registered and retrieved custom type\n");
+				NK_FOUNDATION_LOG_INFO("Type personnalisé enregistré puis retrouvé");
 			}
 		}
 
 	}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

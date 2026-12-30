@@ -1,40 +1,28 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkType.h
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Meta-donnees runtime sur les types (nom, taille, categorie) et registre
-//   de types. API sans dependance STL sur les conteneurs runtime du module.
-//
-// AMELIORATIONS APPLIQUEES :
-//   - Documentation Doxygen complete pour chaque element public
-//   - Indentation stricte des blocs conditionnels, classes et namespaces
-//   - Une instruction par ligne pour une lisibilite optimale
-//   - Separation claire des sections logiques avec en-tetes commentes
-//   - Exemples d'utilisation en fin de fichier
-// =============================================================================
+/**
+ * @file NkType.h
+ * @brief NkType, les métadonnées d'un type à l'exécution (nom, taille, alignement, catégorie NkTypeCategory), et
+ *        NkTypeOf qui les rend pour tout type C++.
+ * @details MODULE   : NKReflection
+ *          VERSION  : 1.0.0
+ *
+ *            Meta-donnees runtime sur les types (nom, taille, categorie) et registre
+ *            de types. API sans dependance STL sur les conteneurs runtime du module.
+ *
+ *          AMELIORATIONS APPLIQUEES :
+ *            - Documentation Doxygen complete pour chaque element public
+ *            - Indentation stricte des blocs conditionnels, classes et namespaces
+ *            - Une instruction par ligne pour une lisibilite optimale
+ *            - Separation claire des sections logiques avec en-tetes commentes
+ *            - Exemples d'utilisation en fin de fichier
+ * @ingroup ReflectionModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
 #ifndef NK_REFLECTION_NKTYPE_H
 #define NK_REFLECTION_NKTYPE_H
-
-/**
- * @file NkType.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkType, les métadonnées d'un type à l'exécution (nom, taille, alignement, catégorie NkTypeCategory), et
- *        NkTypeOf qui les rend pour tout type C++.
- * @ingroup ReflectionModule
- */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DEPENDANCES INTERNES
@@ -105,47 +93,47 @@ namespace nkentseu {
 		 * @ingroup ReflectionModule
 		 */
 		enum class NkTypeCategory {
-			// Types booleens
-			NK_TypeCategory_Bool,
+			// Types booléens
+			NK_TypeCategory_Bool, ///< booléen
 
-			// Types entiers signes
-			NK_TypeCategory_Int_8,
-			NK_TypeCategory_Int_16,
-			NK_TypeCategory_Int_32,
-			NK_TypeCategory_Int_64,
+			// Types entiers signés
+			NK_TypeCategory_Int_8,	///< entier signé sur 8 bits
+			NK_TypeCategory_Int_16, ///< entier signé sur 16 bits
+			NK_TypeCategory_Int_32, ///< entier signé sur 32 bits
+			NK_TypeCategory_Int_64, ///< entier signé sur 64 bits
 
-			// Types entiers non signes
-			NK_TypeCategory_Uint_8,
-			NK_TypeCategory_Uint_16,
-			NK_TypeCategory_Uint_32,
-			NK_TypeCategory_Uint_64,
+			// Types entiers non signés
+			NK_TypeCategory_Uint_8,	 ///< entier non signé sur 8 bits
+			NK_TypeCategory_Uint_16, ///< entier non signé sur 16 bits
+			NK_TypeCategory_Uint_32, ///< entier non signé sur 32 bits
+			NK_TypeCategory_Uint_64, ///< entier non signé sur 64 bits
 
 			// Types flottants
-			NK_TypeCategory_Float_32,
-			NK_TypeCategory_Float_64,
+			NK_TypeCategory_Float_32, ///< flottant simple précision
+			NK_TypeCategory_Float_64, ///< flottant double précision
 
-			// Types caracteres et chaines
-			NK_TypeCategory_Char,
-			NK_TypeCategory_String,
+			// Types caractères et chaînes
+			NK_TypeCategory_Char,	///< caractère
+			NK_TypeCategory_String, ///< chaîne de caractères
 
-			// Types composes et references
-			NK_TypeCategory_Pointer,
-			NK_TypeCategory_Reference,
-			NK_TypeCategory_Array,
-			NK_TypeCategory_Vector,
+			// Types composés et références
+			NK_TypeCategory_Pointer,   ///< pointeur
+			NK_TypeCategory_Reference, ///< référence
+			NK_TypeCategory_Array,	   ///< tableau de taille fixe
+			NK_TypeCategory_Vector,	   ///< tableau dynamique (NkVector)
 
-			// Types definis par l'utilisateur
-			NK_TypeCategory_Class,
-			NK_TypeCategory_Struct,
-			NK_TypeCategory_Enum,
-			NK_TypeCategory_Union,
+			// Types définis par l'utilisateur
+			NK_TypeCategory_Class,	///< classe
+			NK_TypeCategory_Struct, ///< structure
+			NK_TypeCategory_Enum,	///< énumération
+			NK_TypeCategory_Union,	///< union
 
-			// Types speciaux
-			NK_TypeCategory_Function,
-			NK_TypeCategory_Void,
+			// Types spéciaux
+			NK_TypeCategory_Function, ///< fonction
+			NK_TypeCategory_Void,	  ///< void
 
-			// Type par defaut pour les cas non reconnus
-			NK_TypeCategory_Unknown
+			// Type par défaut pour les cas non reconnus
+			NK_TypeCategory_Unknown ///< type non reconnu
 		};
 
 		// =================================================================
@@ -514,7 +502,7 @@ namespace nkentseu {
 				return NkTypeCategory::NK_TypeCategory_Float_64;
 			}
 
-			// (26/11/2026, ecs-std-3) Les entiers que les alias nk_int* ne nomment pas tombaient en
+			// (26/11/2026) Les entiers que les alias nk_int* ne nomment pas tombaient en
 			// NK_TypeCategory_Class : `char` (nk_int8 est `signed char`, un AUTRE type), `long` et `unsigned long`
 			// (nk_int32 est `int`, nk_int64 `long long` : `long` n'est aucun des deux, 32 bits sous Windows, 64 sous
 			// Linux et Android). Chacun prend la catégorie entière de sa taille et de son signe (le lecteur et
@@ -586,11 +574,11 @@ namespace nkentseu {
 			// Obtention des meta-donnees pour nk_int32
 			const reflection::NkType& intType = reflection::NkTypeOf<nk_int32>();
 
-			// Affichage des proprietes du type
-			printf("Type: %s\n", intType.GetName());
-			printf("Size: %zu bytes\n", intType.GetSize());
-			printf("Alignment: %zu bytes\n", intType.GetAlignment());
-			printf("IsPrimitive: %s\n", intType.IsPrimitive() ? "true" : "false");
+			// Affichage des propriétés du type
+			NK_FOUNDATION_LOG_INFO("Type : %s", intType.GetName());
+			NK_FOUNDATION_LOG_INFO("Taille : %zu octets", intType.GetSize());
+			NK_FOUNDATION_LOG_INFO("Alignement : %zu octets", intType.GetAlignment());
+			NK_FOUNDATION_LOG_INFO("Primitif : %s", intType.IsPrimitive() ? "oui" : "non");
 
 			// Obtention des meta-donnees via une instance
 			nk_float32 value = 3.14f;
@@ -598,7 +586,7 @@ namespace nkentseu {
 
 			// Verification de la categorie
 			if (floatType.GetCategory() == reflection::NkTypeCategory::NK_TypeCategory_Float_32) {
-				printf("Confirmed: float32 type detected\n");
+				NK_FOUNDATION_LOG_INFO("Confirmé : type float32 détecté");
 			}
 		}
 
@@ -627,14 +615,14 @@ namespace nkentseu {
 			const reflection::NkType* found = registry.FindType(myType.GetName());
 
 			if (found != nullptr) {
-				printf("Found type: %s\n", found->GetName());
+				NK_FOUNDATION_LOG_INFO("Type trouvé : %s", found->GetName());
 			}
 
 			// Recherche via le template GetType<T>
 			const reflection::NkType* direct = registry.GetType<nk_uint64>();
 
 			if (direct != nullptr && direct == &myType) {
-				printf("Direct lookup successful\n");
+				NK_FOUNDATION_LOG_INFO("Recherche directe réussie");
 			}
 		}
 
@@ -663,13 +651,12 @@ namespace nkentseu {
 
 			// Iteration et affichage des proprietes
 			for (const auto& type : types) {
-				printf("Type: %s\n", type.GetName());
-				printf("  Category: %d\n", static_cast<int>(type.GetCategory()));
-				printf("  IsPrimitive: %s\n", type.IsPrimitive() ? "yes" : "no");
-				printf("  IsPointer: %s\n", type.IsPointer() ? "yes" : "no");
-				printf("  IsArray: %s\n", type.IsArray() ? "yes" : "no");
-				printf("  Size: %zu, Alignment: %zu\n", type.GetSize(), type.GetAlignment());
-				printf("\n");
+				NK_FOUNDATION_LOG_INFO("Type : %s", type.GetName());
+				NK_FOUNDATION_LOG_INFO("  Catégorie : %d", static_cast<int>(type.GetCategory()));
+				NK_FOUNDATION_LOG_INFO("  Primitif : %s", type.IsPrimitive() ? "oui" : "non");
+				NK_FOUNDATION_LOG_INFO("  Pointeur : %s", type.IsPointer() ? "oui" : "non");
+				NK_FOUNDATION_LOG_INFO("  Tableau : %s", type.IsArray() ? "oui" : "non");
+				NK_FOUNDATION_LOG_INFO("  Taille : %zu, alignement : %zu", type.GetSize(), type.GetAlignment());
 			}
 		}
 
@@ -691,21 +678,21 @@ namespace nkentseu {
 			const reflection::NkType& t1 = reflection::NkTypeOf<nk_int32>();
 			const reflection::NkType& t2 = reflection::NkTypeOf<nk_int32>();
 
-			// Comparaison par egalite (devrait etre vrai)
+			// Comparaison par égalité (devrait être vraie)
 			if (t1 == t2) {
-				printf("Types are equal (same static instance)\n");
+				NK_FOUNDATION_LOG_INFO("Types égaux (même instance statique)");
 			}
 
-			// Comparaison avec un type different
+			// Comparaison avec un type différent
 			const reflection::NkType& t3 = reflection::NkTypeOf<nk_float32>();
 
 			if (t1 != t3) {
-				printf("int32 and float32 are different types\n");
+				NK_FOUNDATION_LOG_INFO("int32 et float32 sont des types différents");
 			}
 
-			// Comparaison par nom et taille (fallback si instances differentes)
+			// Comparaison par nom et taille (repli si les instances diffèrent)
 			if (t1.GetName() == t2.GetName() && t1.GetSize() == t2.GetSize()) {
-				printf("Types match by name and size\n");
+				NK_FOUNDATION_LOG_INFO("Types identiques par le nom et la taille");
 			}
 		}
 
@@ -742,15 +729,10 @@ namespace nkentseu {
 			// Recuperation des meta-donnees de classe depuis le type
 			// const reflection::NkClass* meta = classType.GetClass();
 			// if (meta != nullptr && classType.IsClass()) {
-			//     printf("Class %s has reflection metadata\n", meta->GetName());
+			//     NK_FOUNDATION_LOG_INFO("La classe %s a des métadonnées de réflexion", meta->GetName());
 			// }
 		}
 
 	}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

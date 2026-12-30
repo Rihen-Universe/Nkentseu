@@ -1,19 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// Banc E1b (agent scripts, 25/11/2026) : une structure écrite SANS MACRO
-// (genere/monjeu.h) est décrite par le code GÉNÉRÉ (genere/monjeu.reflet.gen.inl,
-// produit par generer_reflet.py) : classe, champs, décalages, valeurs lues et
-// écrites, documentation, méthodes liées à leur classe avec le nom de leurs
-// paramètres ; l'enregistrement est explicite et idempotent.
-//
-// Attendus écrits à la main d'après monjeu.h. Contre-épreuve dans le même
-// binaire : NKREFLECTION_REFLET_ATTENDU_FAUX=1 décale d'un champ l'attendu du
-// décalage de regenParS ; le cas ReflectionWithoutMacro doit alors ROUGIR.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_generated_reflection.cpp
+ * @brief Banc E1b (25/11/2026) : une structure écrite SANS MACRO
+ *        (genere/monjeu.h) est décrite par le code GÉNÉRÉ (genere/monjeu.reflet.gen.inl,
+ *        produit par generer_reflet.py) : classe, champs, décalages, valeurs lues et
+ *        écrites, documentation, méthodes liées à leur classe avec le nom de leurs
+ *        paramètres ; l'enregistrement est explicite et idempotent.
+ * @details Attendus écrits à la main d'après monjeu.h. Contre-épreuve dans le même
+ *          binaire : NKREFLECTION_REFLET_ATTENDU_FAUX=1 décale d'un champ l'attendu du
+ *          décalage de regenParS ; le cas ReflectionWithoutMacro doit alors ROUGIR.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

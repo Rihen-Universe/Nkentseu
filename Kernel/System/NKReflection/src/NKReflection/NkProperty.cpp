@@ -1,25 +1,16 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkProperty.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Unite de compilation pour les extensions runtime de NkProperty.
-//   Contient les implementations non-inline et les utilitaires avances.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Utilisation de NkFunction pour la gestion memoire automatique des accesseurs
-//   - Exemples d'extensions avec NkBind pour la liaison simplifiee
-//   - Documentation des patterns d'acces type-safe
-// =============================================================================
+/**
+ * @file NkProperty.cpp
+ * @brief Implémentation de NkProperty, les métadonnées d'une propriété et ses accesseurs (NKReflection 1.1.0).
+ * @details Unité de compilation pour les extensions à l'exécution de NkProperty.
+ *            Contient les implementations non-inline et les utilitaires avances.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Utilisation de NkFunction pour la gestion memoire automatique des accesseurs
+ *            - Exemples d'extensions avec NkBind pour la liaison simplifiee
+ *            - Documentation des patterns d'acces type-safe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // INCLUSION DE L'EN-TETE CORRESPONDANT
@@ -82,7 +73,7 @@ namespace nkentseu {
 		// complexite justifie une separation de l'en-tete :
 
 		/*
-		// Exemple : Wrapper generique pour getter membre via NkBind
+		// Exemple : enveloppe générique d'un accesseur membre par NkBind
 		template<typename ClassType, typename ValueType>
 		NkProperty::GetterFn MakeMemberGetter(
 			ClassType* instance,
@@ -102,7 +93,7 @@ namespace nkentseu {
 			);
 		}
 
-		// Exemple : Validation de coherence type a l'acces
+		// Exemple : validation de la cohérence du type à l'accès
 		template<typename ExpectedType>
 		nk_bool ValidatePropertyType(const NkProperty& prop) {
 			// Comparaison des identifiants de type via NkType
@@ -113,11 +104,11 @@ namespace nkentseu {
 				&& declared.GetSize() == expected.GetSize();
 		}
 
-		// Exemple : Logging d'acces pour le debugging
+		// Exemple : journal des accès pour la mise au point
 		template<typename T>
 		const T& DebugGetValue(const NkProperty& prop, void* instance) {
 			NK_FOUNDATION_LOG_DEBUG(
-				"Reading property '%s' of type '%s'",
+				"Lecture de la propriété '%s' de type '%s'",
 				prop.GetName(),
 				prop.GetType().GetName()
 			);
@@ -125,9 +116,9 @@ namespace nkentseu {
 			const T& value = prop.GetValue<T>(instance);
 
 			NK_FOUNDATION_LOG_DEBUG(
-				"Property '%s' read value: %s",
+				"Propriété '%s', valeur lue : %s",
 				prop.GetName(),
-				ToString(value).c_str() // Hypothetique, necessite un ToString generic
+				ToString(value).CStr() // hypothétique : demande un ToString générique
 			);
 
 			return value;
@@ -408,10 +399,10 @@ namespace nkentseu {
 					break;
 				}
 				default:
-					// Types non supportes : ecriture d'un placeholder
+					// Types non pris en charge : écriture d'une valeur nulle
 					writer.WriteNull();
-					NK_FOUNDATION_LOG_WARNING(
-						"Property '%s' has unsupported type for JSON serialization",
+					NK_FOUNDATION_LOG_WARN(
+						"La propriété '%s' a un type que la sérialisation JSON ne prend pas en charge",
 						prop.GetName()
 					);
 					break;
@@ -438,10 +429,10 @@ namespace nkentseu {
 			const NkProperty& prop,
 			void* instance
 		) {
-			// Skip si non assignable (read-only)
+			// Sauter si la propriété n'est pas modifiable (lecture seule)
 			if (prop.IsReadOnly()) {
-				NK_FOUNDATION_LOG_WARNING(
-					"Cannot deserialize read-only property '%s'",
+				NK_FOUNDATION_LOG_WARN(
+					"Impossible de désérialiser la propriété en lecture seule '%s'",
 					prop.GetName()
 				);
 				return false;
@@ -472,7 +463,7 @@ namespace nkentseu {
 
 			if (!typeMatch) {
 				NK_FOUNDATION_LOG_ERROR(
-					"Type mismatch for property '%s': expected %s, got JSON %s",
+					"Type incompatible pour la propriété '%s' : %s attendu, JSON %s reçu",
 					prop.GetName(),
 					type.GetName(),
 					jsonValue.GetTypeName()
@@ -580,8 +571,3 @@ namespace nkentseu {
 	} // namespace reflection
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,19 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// Banc (25/12/2026) : l'offsetof de NKENTSEU_REFLECT_PROPERTY (NkRegistry.h) sur des classes
-// réfléchies AVEC HÉRITAGE. NKENTSEU_REFLECT_CLASS ajoute `virtual GetClass()` : ces classes ne sont pas « standard
-// layout », et offsetof y est « conditionnellement pris en charge » (C++17), d'où -Winvalid-offsetof.
-// Le décalage rendu par la réflexion doit égaler celui mesuré sur un objet réel par un pointeur de membre (adresse
-// du membre moins adresse de l'objet), pour les membres de la base comme pour ceux de la classe dérivée.
-// Ce banc est vert avant comme après la mise en sourdine de l'avertissement dans la macro : l'avertissement
-// disparaît, le comportement ne change pas. Ce fichier ne tait AUCUN avertissement lui-même.
-// Contre-épreuve dans le même binaire : NKREFLECTION_DECALAGE_FAUX=1 décale l'attendu d'un octet ; le cas
-// OffsetsMatchActualMembers doit alors ROUGIR.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_offsetof_inheritance.cpp
+ * @brief Banc (25/12/2026) : l'offsetof de NKENTSEU_REFLECT_PROPERTY (NkRegistry.h) sur des classes
+ *        réfléchies AVEC HÉRITAGE. NKENTSEU_REFLECT_CLASS ajoute `virtual GetClass()` : ces classes ne sont pas «
+ * standard layout », et offsetof y est « conditionnellement pris en charge » (C++17), d'où -Winvalid-offsetof.
+ * @details Le décalage rendu par la réflexion doit égaler celui mesuré sur un objet réel par un pointeur de membre
+ * (adresse du membre moins adresse de l'objet), pour les membres de la base comme pour ceux de la classe dérivée. Ce
+ * banc est vert avant comme après la mise en sourdine de l'avertissement dans la macro : l'avertissement disparaît, le
+ * comportement ne change pas. Ce fichier ne tait AUCUN avertissement lui-même. Contre-épreuve dans le même binaire :
+ * NKREFLECTION_DECALAGE_FAUX=1 décale l'attendu d'un octet ; le cas OffsetsMatchActualMembers doit alors ROUGIR.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

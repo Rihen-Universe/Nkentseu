@@ -1,25 +1,16 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMethod.cpp
-// MODULE   : NKReflection
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-// Description :
-//   Unite de compilation pour les extensions runtime de NkMethod.
-//   Contient les implementations non-inline et les utilitaires avances.
-//
-// AMELIORATIONS (v1.1.0) :
-//   - Utilisation de NkFunction pour la gestion memoire automatique
-//   - Exemples d'extensions avec NkBindThreadFunc pour l'integration threads
-//   - Documentation des patterns d'invocation type-safe
-// =============================================================================
+/**
+ * @file NkMethod.cpp
+ * @brief Implémentation de NkMethod, les métadonnées d'une méthode et son appel (module NKReflection, version 1.1.0).
+ * @details Unité de compilation pour les extensions à l'exécution de NkMethod.
+ *            Contient les implementations non-inline et les utilitaires avances.
+ *
+ *          AMELIORATIONS (v1.1.0) :
+ *            - Utilisation de NkFunction pour la gestion memoire automatique
+ *            - Exemples d'extensions avec NkBindThreadFunc pour l'integration threads
+ *            - Documentation des patterns d'invocation type-safe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // INCLUSION DE L'EN-TETE CORRESPONDANT
@@ -104,7 +95,7 @@ namespace nkentseu {
 			NkMethod::InvokeFn actualInvoke
 		) {
 			NK_FOUNDATION_LOG_DEBUG(
-				"Invoking method '%s' with %zu parameters",
+				"Appel de la méthode '%s' avec %zu paramètres",
 				method.GetName(),
 				method.GetParameterCount()
 			);
@@ -112,9 +103,9 @@ namespace nkentseu {
 			void* result = actualInvoke(instance, args);
 
 			NK_FOUNDATION_LOG_DEBUG(
-				"Method '%s' returned %s",
+				"La méthode '%s' a rendu %s",
 				method.GetName(),
-				result ? "valid pointer" : "nullptr"
+				result ? "un pointeur valide" : "nullptr"
 			);
 
 			return result;
@@ -223,7 +214,7 @@ namespace nkentseu {
 			// Verification statique de la signature
 			static_assert(
 				IsSignatureCompatible<void*(void*, void**), traits::NkDecay_t<Callable>>::value,
-				"Callable must match signature: void*(void* instance, void** args)"
+				"L'appelable doit avoir la signature void*(void* instance, void** args)"
 			);
 
 			return NkMethod::MakeFromCallable(
@@ -305,8 +296,3 @@ namespace nkentseu {
 	} // namespace reflection
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
