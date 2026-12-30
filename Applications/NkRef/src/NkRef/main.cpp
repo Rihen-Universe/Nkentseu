@@ -807,7 +807,7 @@ int nkmain(const NkEntryState &state) {
 				srcBytes.Resize(pngLen);
 				for (usize i = 0; i < pngLen; ++i)
 					srcBytes[i] = png[i];
-				memory::NkFree(png); // alloué via NkAlloc (contrat NKIResource)
+				memory::NkFree(png); // alloué via NkAlloc (contrat NkIResource)
 			}
 		}
 		board.AddItem(world, clip.width, clip.height, NkString());

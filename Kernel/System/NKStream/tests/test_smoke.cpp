@@ -15,9 +15,8 @@
 
 #include "NKStream/NkBinaryStream.h"
 #include "NKStream/NkFileStream.h"
-
-#include <cstdio>
-#include <cstring>
+#include "NKContainers/String/NkStringView.h"
+#include "NKFileSystem/NkFile.h"
 
 using namespace nkentseu;
 
@@ -37,17 +36,17 @@ TEST_CASE(NKStreamSmoke, FileStreamReadWrite) {
 	const char *path = "nk_stream_test.tmp";
 
 	NkFileStream w;
-	ASSERT_TRUE(w.Open(path, NkStream::NK_WRITE_MODE | NkStream::NK_BINARY_MODE));
+	ASSERT_TRUE(w.Open(path, NkStream::NK_OpenMode_Write | NkStream::NK_OpenMode_Binary));
 	const char payload[] = "hello-stream";
 	ASSERT_EQUAL(static_cast<int>(sizeof(payload) - 1), static_cast<int>(w.WriteRaw(payload, sizeof(payload) - 1)));
 	w.Close();
 
 	NkFileStream r;
-	ASSERT_TRUE(r.Open(path, NkStream::NK_READ_MODE | NkStream::NK_BINARY_MODE));
+	ASSERT_TRUE(r.Open(path, NkStream::NK_OpenMode_Read | NkStream::NK_OpenMode_Binary));
 	char out[32] = {};
 	ASSERT_EQUAL(static_cast<int>(sizeof(payload) - 1), static_cast<int>(r.ReadRaw(out, sizeof(payload) - 1)));
-	ASSERT_EQUAL(0, ::strcmp(payload, out));
+	ASSERT_TRUE(NkStringView(payload) == out);
 	r.Close();
 
-	::remove(path);
+	ASSERT_TRUE(NkFile::Delete(path));
 }

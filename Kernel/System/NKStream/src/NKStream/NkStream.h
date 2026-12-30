@@ -20,7 +20,7 @@
 /**
  * @defgroup NKStream NKStream
  * @brief Les flux d'octets : un fichier (NkFileStream), un tampon en mémoire (NkBinaryStream), la console
- *        (NkConsoleStream), tous derrière le même contrat NkStream ; et le contrat des ressources média (NKIResource).
+ *        (NkConsoleStream), tous derrière le même contrat NkStream ; et le contrat des ressources média (NkIResource).
  */
 
 /**
@@ -34,7 +34,6 @@
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
 #include "NKStream/NkStreamExport.h"
-#include <cstddef>
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include <windows.h>
@@ -58,14 +57,14 @@ namespace nkentseu {
 	NKSTREAM_API const char *NkStreamVersion();
 
 	/**
-	 * @enum Encoding
+	 * @enum NkEncoding
 	 * @brief Encodage du texte d'un flux. Déclaré par l'interface, peu exploité à ce jour (voir ROADMAP.md).
 	 */
-	enum class Encoding {
-		NK_SYSTEM_DEFAULT = 0, ///< Encodage du système (celui du terminal pour la console).
-		NK_UTF8,			   ///< UTF-8.
-		NK_UTF16_LE,		   ///< UTF-16, petit-boutiste.
-		NK_UTF16_BE,		   ///< UTF-16, gros-boutiste.
+	enum class NkEncoding {
+		NK_Encoding_System_Default = 0, ///< Encodage du système (celui du terminal pour la console).
+		NK_Encoding_UTF8,				///< UTF-8.
+		NK_Encoding_UTF16_LE,			///< UTF-16, petit-boutiste.
+		NK_Encoding_UTF16_BE,			///< UTF-16, gros-boutiste.
 	};
 
 	// =========================================================================
@@ -88,14 +87,14 @@ namespace nkentseu {
 		public:
 			/**
 			 * @enum OpenMode
-			 * @brief Drapeaux d'ouverture, combinables par OU binaire (`NK_READ_MODE | NK_BINARY_MODE`).
+			 * @brief Drapeaux d'ouverture, combinables par OU binaire (`NK_OpenMode_Read | NK_OpenMode_Binary`).
 			 */
 			enum OpenMode {
-				NK_READ_MODE = 0x01,   ///< Lecture. (Autrefois nommé Read.)
-				NK_WRITE_MODE = 0x02,  ///< Écriture. (Autrefois nommé Write.)
-				NK_APPEND_MODE = 0x04, ///< Écriture à la fin du contenu existant.
-				NK_BINARY_MODE = 0x08, ///< Octets bruts, sans traduction des fins de ligne.
-				NK_TEXT_MODE = 0x10,   ///< Texte.
+				NK_OpenMode_Read = 0x01,   ///< Lecture. (Autrefois nommé Read.)
+				NK_OpenMode_Write = 0x02,  ///< Écriture. (Autrefois nommé Write.)
+				NK_OpenMode_Append = 0x04, ///< Écriture à la fin du contenu existant.
+				NK_OpenMode_Binary = 0x08, ///< Octets bruts, sans traduction des fins de ligne.
+				NK_OpenMode_Text = 0x10,   ///< Texte.
 			};
 
 			/** @brief Destructeur virtuel : un flux se détruit par un pointeur sur NkStream. */
@@ -197,17 +196,17 @@ namespace nkentseu {
 			 * @brief Choisit l'encodage du texte. Par défaut : accepté sans effet.
 			 * @return true si l'encodage est pris en compte.
 			 */
-			virtual bool SetEncoding(Encoding) {
+			virtual bool SetEncoding(NkEncoding) {
 				return true;
 			}
 
 			/**
 			 * @fn GetEncoding
 			 * @brief Encodage du texte du flux. Par défaut : celui du système.
-			 * @return L'encodage retenu (Encoding::NK_SYSTEM_DEFAULT par défaut).
+			 * @return L'encodage retenu (NkEncoding::NK_Encoding_System_Default par défaut).
 			 */
-			virtual Encoding GetEncoding() const {
-				return Encoding::NK_SYSTEM_DEFAULT;
+			virtual NkEncoding GetEncoding() const {
+				return NkEncoding::NK_Encoding_System_Default;
 			}
 
 		protected:

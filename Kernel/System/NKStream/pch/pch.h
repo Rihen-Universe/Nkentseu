@@ -3,7 +3,7 @@
 // pch.h
 // =============================================================================
 // Description :
-//   En-tête précompilé du module : en-têtes C seulement.
+//   En-tête précompilé du module : les types du noyau.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
@@ -15,11 +15,7 @@
 #ifndef __NKENTSEU_NKSTREAM_PCH_H__
 #define __NKENTSEU_NKSTREAM_PCH_H__
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
+// Les types du noyau, pas la bibliothèque standard : aucun .cpp du module n'appelle de fonction de la libc.
+#include "NKCore/NkTypes.h"
 
 #endif // __NKENTSEU_NKSTREAM_PCH_H__

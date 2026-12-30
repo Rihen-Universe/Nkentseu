@@ -35,8 +35,6 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKStream/NkStream.h"
 
-#include <cstddef>
-
 namespace nkentseu {
 
 	///////////////////////////////////////////////////////////////////////////////
@@ -63,10 +61,10 @@ namespace nkentseu {
 			}
 
 			// ── Mapping NkStream mode -> NkFileMode ──────────────────────────
-			// NK_READ_MODE   (0x01) -> NK_FileMode_Read
-			// NK_WRITE_MODE  (0x02) -> NK_WRITE  (+ NK_FileMode_Truncate par defaut sauf append)
-			// NK_APPEND_MODE        -> NK_FileMode_Append
-			// On force NK_SerializationFormat_Binary pour usage stream (pas de conversion newline).
+			// NK_OpenMode_Read   (0x01) -> NK_FileMode_Read
+			// NK_OpenMode_Write  (0x02) -> NK_FileMode_Write  (+ NK_FileMode_Truncate par defaut sauf append)
+			// NK_OpenMode_Append        -> NK_FileMode_Append
+			// On force NK_FileMode_Binary pour usage stream (pas de conversion newline).
 			// ─────────────────────────────────────────────────────────────────
 			/**
 			 * @brief Ouvre un fichier.
@@ -79,12 +77,13 @@ namespace nkentseu {
 				mOpenMode = mode;
 
 				NkFileMode fmode = NkFileMode::NK_FileMode_Binary;
-				const bool wantRead = (mode & NK_READ_MODE) != 0;
-				const bool wantWrite = (mode & NK_WRITE_MODE) != 0;
-				const bool wantAppend = (mode & NK_APPEND_MODE) != 0;
+				const bool wantRead = (mode & NK_OpenMode_Read) != 0;
+				const bool wantWrite = (mode & NK_OpenMode_Write) != 0;
+				const bool wantAppend = (mode & NK_OpenMode_Append) != 0;
 
 				if (wantRead && wantWrite) {
-					fmode = wantAppend ? (NkFileMode::NK_FileMode_Read | NkFileMode::NK_FileMode_Append | NkFileMode::NK_FileMode_Binary)
+					fmode = wantAppend ? (NkFileMode::NK_FileMode_Read | NkFileMode::NK_FileMode_Append |
+										  NkFileMode::NK_FileMode_Binary)
 									   : NkFileMode::NK_FileMode_Read_Write_Binary;
 				} else if (wantRead) {
 					fmode = NkFileMode::NK_FileMode_Read_Binary;
@@ -172,36 +171,37 @@ namespace nkentseu {
 			 * @param encoding Encodage voulu.
 			 * @return false sous Windows pour un encodage non pris en charge (l'encodage retombe sur le défaut).
 			 */
-			bool SetEncoding(Encoding encoding) override {
+			bool SetEncoding(NkEncoding encoding) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				constexpr uint16 UTF16_BOM = 0xFEFF;
 				constexpr uint8 UTF8_BOM[] = {0xEF, 0xBB, 0xBF};
 
 				switch (encoding) {
-					case Encoding::NK_UTF16_LE:
+					case NkEncoding::NK_Encoding_UTF16_LE:
 						if (IsWriteMode()) {
 							WriteRaw(&UTF16_BOM, sizeof(UTF16_BOM));
 						}
 						mEncoding = encoding;
 						return true;
-					case Encoding::NK_UTF8:
+					case NkEncoding::NK_Encoding_UTF8:
 						if (IsWriteMode()) {
 							WriteRaw(UTF8_BOM, sizeof(UTF8_BOM));
 						}
 						mEncoding = encoding;
 						return true;
 					default:
-						mEncoding = Encoding::NK_SYSTEM_DEFAULT;
+						mEncoding = NkEncoding::NK_Encoding_System_Default;
 						return false;
 				}
 #else
-				mEncoding = (encoding == Encoding::NK_SYSTEM_DEFAULT) ? Encoding::NK_UTF8 : encoding;
+				mEncoding =
+					(encoding == NkEncoding::NK_Encoding_System_Default) ? NkEncoding::NK_Encoding_UTF8 : encoding;
 				return true;
 #endif
 			}
 
 			/** @brief Encodage retenu par SetEncoding (défaut : celui du système). */
-			Encoding GetEncoding() const override {
+			NkEncoding GetEncoding() const override {
 				return mEncoding;
 			}
 
@@ -227,14 +227,14 @@ namespace nkentseu {
 		private:
 			/**
 			 * @brief Dit si le flux a été ouvert en écriture ou en ajout.
-			 * @return true si mOpenMode porte NK_WRITE_MODE ou NK_APPEND_MODE.
+			 * @return true si mOpenMode porte NK_OpenMode_Write ou NK_OpenMode_Append.
 			 */
 			bool IsWriteMode() const {
-				return (mOpenMode & (NK_WRITE_MODE | NK_APPEND_MODE)) != 0;
+				return (mOpenMode & (NK_OpenMode_Write | NK_OpenMode_Append)) != 0;
 			}
 
 			NkFile mFile; ///< Le fichier sous-jacent (avec le repli AAsset sous Android).
-			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT; ///< Encodage retenu par SetEncoding.
+			NkEncoding mEncoding = NkEncoding::NK_Encoding_System_Default; ///< Encodage retenu par SetEncoding.
 
 			// Remarque (24/12/2026, documentation) : ce membre MASQUE NkStream::mOpenMode (même nom) ; Open et
 			// IsWriteMode lisent et écrivent celui-ci, celui de la base reste à 0. Comportement gardé tel quel.

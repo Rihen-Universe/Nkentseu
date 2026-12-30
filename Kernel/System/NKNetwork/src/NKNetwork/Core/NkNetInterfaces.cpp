@@ -16,16 +16,16 @@
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-#define NK_NET_CARTES_WIN32 1
+#define NK_NET_ADAPTERS_WIN32 1
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-#define NK_NET_CARTES_ANDROID 1
+#define NK_NET_ADAPTERS_ANDROID 1
 #include <net/if.h>
 #include <netinet/in.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #elif defined(NKENTSEU_PLATFORM_POSIX) && !defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && !defined(__EMSCRIPTEN__)
-#define NK_NET_CARTES_POSIX 1
+#define NK_NET_ADAPTERS_POSIX 1
 #include <ifaddrs.h>
 #include <net/if.h>
 #endif
@@ -34,7 +34,7 @@ namespace nkentseu {
 	namespace net {
 
 		namespace {
-			bool Commence(const char *name, const char *start) noexcept {
+			bool HasPrefix(const char *name, const char *start) noexcept {
 				uint32 i = 0u;
 				while (start[i] != '\0') {
 					if (name[i] != start[i]) {
@@ -46,13 +46,13 @@ namespace nkentseu {
 			}
 
 			/// Range `c` à sa place : le rang d'abord, l'ordre du système ensuite.
-			void Ranger(NkVector<NkNetInterface> &output, const NkNetInterface &c) {
+			void InsertRanked(NkVector<NkNetInterface> &output, const NkNetInterface &c) {
 				for (usize i = 0u; i < output.Size(); ++i) {
-					bool pareille = true;
+					bool same = true;
 					for (uint32 k = 0u; k < 4u; ++k) {
-						pareille = pareille && output[i].address[k] == c.address[k];
+						same = same && output[i].address[k] == c.address[k];
 					}
-					if (pareille) {
+					if (same) {
 						return;
 					}
 				}
@@ -81,26 +81,26 @@ namespace nkentseu {
 				"rmnet", "r_rmnet", "v4-",	 "ccmni",  "pdp",  "wwan", "clat",	"tun",	 "tap",	 "ppp", "ipsec",
 				"utun",	 "wg",		"dummy", "docker", "veth", "br-",  "virbr", "vmnet", "awdl", "llw", "lo"};
 			for (const char *d : kDiscarded) {
-				if (Commence(name, d)) {
+				if (HasPrefix(name, d)) {
 					return -1;
 				}
 			}
 			static const char *const kShared[] = {"ap", "swlan", "softap", "bridge"};
 			for (const char *d : kShared) {
-				if (Commence(name, d)) {
+				if (HasPrefix(name, d)) {
 					return 0;
 				}
 			}
 			static const char *const kLocals[] = {"wl", "wifi", "en", "eth"};
 			for (const char *d : kLocals) {
-				if (Commence(name, d)) {
+				if (HasPrefix(name, d)) {
 					return 1;
 				}
 			}
 			return 2;
 		}
 
-#if defined(NK_NET_CARTES_WIN32)
+#if defined(NK_NET_ADAPTERS_WIN32)
 
 		bool NkNetLocalInterfaces(NkVector<NkNetInterface> &out) noexcept {
 			out.Clear();
@@ -140,21 +140,21 @@ namespace nkentseu {
 					continue;
 				}
 				NkNetInterface one;
-				const uint8 *adresse = reinterpret_cast<const uint8 *>(&c.iiAddress.AddressIn.sin_addr);
+				const uint8 *address = reinterpret_cast<const uint8 *>(&c.iiAddress.AddressIn.sin_addr);
 				const uint8 *mask = reinterpret_cast<const uint8 *>(&c.iiNetmask.AddressIn.sin_addr);
 				bool byDefault = true;
 				for (uint32 k = 0u; k < 4u; ++k) {
-					one.address[k] = adresse[k];
-					byDefault = byDefault && adresse[k] == isDefault[k];
+					one.address[k] = address[k];
+					byDefault = byDefault && address[k] == isDefault[k];
 				}
 				Broadcast(one, mask);
 				one.rank = byDefault ? 0 : 1;
-				Ranger(out, one);
+				InsertRanked(out, one);
 			}
 			return !out.Empty();
 		}
 
-#elif defined(NK_NET_CARTES_ANDROID)
+#elif defined(NK_NET_ADAPTERS_ANDROID)
 
 		// (21/12/2026) La bibliothèque C d'Android n'a getifaddrs qu'à partir du niveau 24, et nos APK se compilent
 		// pour le 21 : plus aucun APK ne se construisait. Les demandes SIOCGIF* existent partout et sont permises à
@@ -179,9 +179,9 @@ namespace nkentseu {
 				if (c.ifr_addr.sa_family != AF_INET) {
 					continue;
 				}
-				ifreq drapeaux = c;
-				if (::ioctl(s, SIOCGIFFLAGS, &drapeaux) != 0 || (drapeaux.ifr_flags & IFF_UP) == 0 ||
-					(drapeaux.ifr_flags & IFF_LOOPBACK) != 0) {
+				ifreq flagsRequest = c;
+				if (::ioctl(s, SIOCGIFFLAGS, &flagsRequest) != 0 || (flagsRequest.ifr_flags & IFF_UP) == 0 ||
+					(flagsRequest.ifr_flags & IFF_LOOPBACK) != 0) {
 					continue;
 				}
 				NkNetInterface one;
@@ -190,23 +190,23 @@ namespace nkentseu {
 				if (one.rank < 0) {
 					continue;
 				}
-				const uint8 *adresse =
+				const uint8 *address =
 					reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&c.ifr_addr)->sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
-					one.address[k] = adresse[k];
+					one.address[k] = address[k];
 				}
 				ifreq mask = c;
 				if (::ioctl(s, SIOCGIFNETMASK, &mask) == 0) {
 					Broadcast(one, reinterpret_cast<const uint8 *>(
 									   &reinterpret_cast<const sockaddr_in *>(&mask.ifr_netmask)->sin_addr));
 				}
-				Ranger(out, one);
+				InsertRanked(out, one);
 			}
 			(void)::close(s);
 			return !out.Empty();
 		}
 
-#elif defined(NK_NET_CARTES_POSIX)
+#elif defined(NK_NET_ADAPTERS_POSIX)
 
 		bool NkNetLocalInterfaces(NkVector<NkNetInterface> &out) noexcept {
 			out.Clear();
@@ -225,16 +225,16 @@ namespace nkentseu {
 				if (one.rank < 0) {
 					continue;
 				}
-				const uint8 *adresse =
+				const uint8 *address =
 					reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(c->ifa_addr)->sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
-					one.address[k] = adresse[k];
+					one.address[k] = address[k];
 				}
 				if (c->ifa_netmask != nullptr) {
 					Broadcast(one, reinterpret_cast<const uint8 *>(
 									   &reinterpret_cast<const sockaddr_in *>(c->ifa_netmask)->sin_addr));
 				}
-				Ranger(out, one);
+				InsertRanked(out, one);
 			}
 			::freeifaddrs(liste);
 			return !out.Empty();

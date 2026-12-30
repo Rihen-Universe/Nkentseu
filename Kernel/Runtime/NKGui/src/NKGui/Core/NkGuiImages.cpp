@@ -3,7 +3,7 @@
  * @brief Le cache d'images du monteur : un nom, un numero de texture, une seule
  *        fois -- et le compte de tout ce qui n'arrive pas.
  * @details ⚠️ AUCUN DECODAGE ICI, ET C'EST LE GRAPHE DE DEPENDANCES QUI LE VEUT : `NkImage.h`
- *          tire `NKStream/NKIResource.h`, hors des chemins d'inclusion de NKGui. Le
+ *          tire `NKStream/NkIResource.h`, hors des chemins d'inclusion de NKGui. Le
  *          chargeur vit dans `Integrations/NKGui/`. Voir l'en-tete de `NkGuiImages.h`.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

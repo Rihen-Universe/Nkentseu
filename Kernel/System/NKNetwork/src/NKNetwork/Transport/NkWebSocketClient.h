@@ -137,9 +137,9 @@ namespace nkentseu {
 				/**
 				 * @fn PollAt
 				 * @brief La même chose, avec l'heure de l'appelant en millisecondes (bancs). Ne pas mélanger les deux.
-				 * @param maintenantMs l'heure courante, en millisecondes
+				 * @param nowMs l'heure courante, en millisecondes
 				 */
-				void PollAt(uint64 maintenantMs);
+				void PollAt(uint64 nowMs);
 				/**
 				 * @fn NextEvent
 				 * @brief Retire l'evenement le plus ancien de la file.
@@ -158,11 +158,11 @@ namespace nkentseu {
 				/**
 				 * @fn SendBinary
 				 * @brief Met un message binaire en file d'envoi.
-				 * @param octets les octets
+				 * @param bytes les octets
 				 * @param size le nombre d'octets
 				 * @return vrai si le message est mis en file
 				 */
-				bool SendBinary(const void *octets, usize size);
+				bool SendBinary(const void *bytes, usize size);
 
 				/**
 				 * @fn Close
@@ -225,16 +225,16 @@ namespace nkentseu {
 				 * @return vrai si le certificat du serveur a ete refuse
 				 */
 				bool TlsCertificateRejected() const noexcept {
-					return mTlsCertificatRefuse;
+					return mTlsCertificateRefused;
 				}
 
 			private:
 				void RequestOpening();
 				void Read();
-				usize ReadResponse(const uint8 *octets, usize size);
-				void ReadFrames(const uint8 *octets, usize size);
-				bool Send(NkWebSocketOpcode code, const void *octets, usize size);
-				void Append(NkWebSocketOpcode code, const void *octets, usize size);
+				usize ReadResponse(const uint8 *bytes, usize size);
+				void ReadFrames(const uint8 *bytes, usize size);
+				bool Send(NkWebSocketOpcode code, const void *bytes, usize size);
+				void Append(NkWebSocketOpcode code, const void *bytes, usize size);
 				void Drain();
 				void Delays();
 				void Finish(uint16 code, const NkString &reason, const NkString &received = NkString());
@@ -243,13 +243,13 @@ namespace nkentseu {
 				/// wss:// : la poignée de main TLS (faux : fini, l'événement Closed dit pourquoi), et
 				/// la lecture qui passe par le TLS quand il y en a un.
 				bool OpenTls();
-				NkNetResult Receive(uint8 *octets, uint32 size, uint32 &read);
+				NkNetResult Receive(uint8 *bytes, uint32 size, uint32 &read);
 
 				NkSocket mSocket;
-				NkTlsClient mTls;				   ///< wss:// seulement
-				bool mTlsEnCours = false;		   ///< la poignée de main TLS avance, un pas par Poll
-				bool mTlsCertificatRefuse = false; ///< voir TlsCertificateRejected
-				NkAddress mServeur;
+				NkTlsClient mTls;					 ///< wss:// seulement
+				bool mTlsInProgress = false;		 ///< la poignée de main TLS avance, un pas par Poll
+				bool mTlsCertificateRefused = false; ///< voir TlsCertificateRejected
+				NkAddress mServer;
 				NkWebSocketClientOptions mOptions;
 				NkWebSocketClientState mState = NkWebSocketClientState::NK_WebSocketClientState_Closed;
 				NkString mError;
@@ -261,14 +261,14 @@ namespace nkentseu {
 				usize mSent = 0u;
 				NkVector<uint8> mBuffer;
 				NkVector<NkWebSocketEvent> mEvents;
-				usize mPremier = 0u;
+				usize mFirst = 0u;
 
 				/// Des masques tirés d'avance : un appel au système pour 64 trames, pas pour chacune.
 				uint8 mMasks[256] = {};
 				usize mMasksTaken = sizeof(mMasks);
 
 				NkChrono mClock;
-				uint64 mMaintenant = 0u;
+				uint64 mNow = 0u;
 				uint64 mSince = 0u;
 				uint64 mLastReceived = 0u;
 				uint64 mPingA = 0u;

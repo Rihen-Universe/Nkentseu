@@ -1281,7 +1281,7 @@ int nkmain(const NkEntryState &state) {
 	std::string loadedTexturePath = FindTextureInResources();
 
 	if (!loadedTexturePath.empty()) {
-		// Load() est une methode d'instance (NKIResource) : allouer puis charger.
+		// Load() est une methode d'instance (NkIResource) : allouer puis charger.
 		loadedTextureImage = NkImage::Alloc(1, 1, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 		if (loadedTextureImage.IsValid() && !loadedTextureImage.Load(loadedTexturePath.c_str(), 4)) {
 			loadedTextureImage.Unload();

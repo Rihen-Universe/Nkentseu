@@ -16,10 +16,10 @@
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
-#define NK_NET_ALEA_WIN32 1
+#define NK_NET_RANDOM_WIN32 1
 #include <windows.h>
 #elif defined(__unix__) || defined(__APPLE__)
-#define NK_NET_ALEA_POSIX 1
+#define NK_NET_RANDOM_POSIX 1
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -28,7 +28,7 @@
 namespace nkentseu {
 	namespace net {
 
-#if defined(NK_NET_ALEA_WIN32)
+#if defined(NK_NET_RANDOM_WIN32)
 		namespace {
 			using NkFnRtlGenRandom = BOOLEAN(WINAPI *)(PVOID, ULONG);
 
@@ -52,7 +52,7 @@ namespace nkentseu {
 			if (bytes == nullptr) {
 				return false;
 			}
-#if defined(NK_NET_ALEA_WIN32)
+#if defined(NK_NET_RANDOM_WIN32)
 			static const NkFnRtlGenRandom draw = Load();
 			if (draw == nullptr) {
 				return false;
@@ -67,7 +67,7 @@ namespace nkentseu {
 				done += chunk;
 			}
 			return true;
-#elif defined(NK_NET_ALEA_POSIX)
+#elif defined(NK_NET_RANDOM_POSIX)
 #if defined(O_CLOEXEC)
 			const int source = ::open("/dev/urandom", O_RDONLY | O_CLOEXEC);
 #else
@@ -78,14 +78,14 @@ namespace nkentseu {
 			}
 			usize done = 0u;
 			while (done < size) {
-				const ssize_t lu = ::read(source, bytes + done, static_cast<size_t>(size - done));
-				if (lu < 0 && errno == EINTR) {
+				const ssize_t readCount = ::read(source, bytes + done, static_cast<size_t>(size - done));
+				if (readCount < 0 && errno == EINTR) {
 					continue;
 				}
-				if (lu <= 0) {
+				if (readCount <= 0) {
 					break;
 				}
-				done += static_cast<usize>(lu);
+				done += static_cast<usize>(readCount);
 			}
 			::close(source);
 			return done == size;

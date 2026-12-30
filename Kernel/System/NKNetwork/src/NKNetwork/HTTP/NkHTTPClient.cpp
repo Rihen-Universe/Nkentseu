@@ -404,7 +404,7 @@ namespace {
 	/// Un caractere en minuscule, sans passer par la locale. ⚠️ `tolower` de la
 	/// libc depend de `setlocale` ; un en-tete HTTP est de l'ASCII et ne doit pas
 	/// dependre du fr-FR de la machine.
-	inline char NkBasMin(char c) noexcept {
+	inline char NkToLowerAscii(char c) noexcept {
 		return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
 	}
 
@@ -419,7 +419,7 @@ namespace {
 			return NkString::npos;
 		for (NkString::SizeType i = 0; i + n <= end; ++i) {
 			NkString::SizeType k = 0;
-			while (k < n && NkBasMin(text.Data()[i + k]) == pattern[k])
+			while (k < n && NkToLowerAscii(text.Data()[i + k]) == pattern[k])
 				++k;
 			if (k == n)
 				return i;
@@ -447,14 +447,14 @@ namespace {
 		p += 15u; // longueur de "content-length:"
 		while (p < headersEnd && (raw.Data()[p] == ' ' || raw.Data()[p] == '\t'))
 			++p;
-		bool unChiffre = false;
+		bool anyDigit = false;
 		uint32 v = 0u;
 		while (p < headersEnd && raw.Data()[p] >= '0' && raw.Data()[p] <= '9') {
 			v = v * 10u + static_cast<uint32>(raw.Data()[p] - '0');
-			unChiffre = true;
+			anyDigit = true;
 			++p;
 		}
-		if (!unChiffre)
+		if (!anyDigit)
 			return false;
 		expected = v;
 		return true;
@@ -479,9 +479,9 @@ namespace {
 			if (j + 1 >= raw.Length())
 				return false; // la ligne de taille n'est pas encore entiere
 			uint32 size = 0u;
-			bool unChiffre = false;
+			bool anyDigit = false;
 			for (NkString::SizeType k = i; k < j; ++k) {
-				const char c = NkBasMin(raw.Data()[k]);
+				const char c = NkToLowerAscii(raw.Data()[k]);
 				if (c >= '0' && c <= '9')
 					size = size * 16u + static_cast<uint32>(c - '0');
 				else if (c >= 'a' && c <= 'f')
@@ -490,9 +490,9 @@ namespace {
 					break; // extension de morceau : la taille s'arrete la
 				else
 					return false; // ligne de taille illisible : on n'invente pas
-				unChiffre = true;
+				anyDigit = true;
 			}
-			if (!unChiffre)
+			if (!anyDigit)
 				return false;
 			if (size == 0u)
 				return true;		// morceau terminal atteint : le corps est entier
@@ -540,7 +540,7 @@ namespace {
 			bool chunked = false;
 			NkString::SizeType pos = 0;
 			uint32 chunkRemaining = 0u;
-			bool sauterCRLF = false;
+			bool skipCRLF = false;
 			bool finished = false;
 			bool stopped = false;
 
@@ -567,7 +567,7 @@ namespace {
 				ready = true;
 			}
 
-			bool Rendre(const char *d, uint32 n) noexcept {
+			bool Deliver(const char *d, uint32 n) noexcept {
 				if (n == 0u)
 					return true;
 				if (!(*cb)(status, d, n)) {
@@ -587,7 +587,7 @@ namespace {
 					if (n > pos) {
 						const NkString::SizeType start = pos;
 						pos = n;
-						return Rendre(d + start, static_cast<uint32>(n - start));
+						return Deliver(d + start, static_cast<uint32>(n - start));
 					}
 					return true;
 				}
@@ -602,16 +602,16 @@ namespace {
 						pos += take;
 						chunkRemaining -= take;
 						if (chunkRemaining == 0u)
-							sauterCRLF = true;
-						if (!Rendre(d + start, take))
+							skipCRLF = true;
+						if (!Deliver(d + start, take))
 							return false;
 						continue;
 					}
-					if (sauterCRLF) {
+					if (skipCRLF) {
 						if (n - pos < 2u)
 							return true;
 						pos += 2u;
-						sauterCRLF = false;
+						skipCRLF = false;
 						continue;
 					}
 					NkString::SizeType j = pos;
@@ -621,7 +621,7 @@ namespace {
 						return true; // la ligne de taille n'est pas encore entiere
 					uint32 size = 0u;
 					for (NkString::SizeType k = pos; k < j; ++k) {
-						const char c = NkBasMin(d[k]);
+						const char c = NkToLowerAscii(d[k]);
 						if (c >= '0' && c <= '9')
 							size = size * 16u + static_cast<uint32>(c - '0');
 						else if (c >= 'a' && c <= 'f')
@@ -1214,7 +1214,7 @@ namespace nkentseu {
 					continue;
 				if (NkString(h.value).Find("chunked") == NkString::npos)
 					continue;
-				NkString recolle;
+				NkString joined;
 				NkString::SizeType i = 0;
 				bool healthy = true;
 				while (i < resp.body.Length()) {
@@ -1227,7 +1227,7 @@ namespace nkentseu {
 						break;
 					}
 					uint32 size = 0u;
-					bool unChiffre = false;
+					bool anyDigit = false;
 					for (NkString::SizeType k = i; k < j; ++k) {
 						const char c = resp.body.Data()[k];
 						const char m = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
@@ -1241,9 +1241,9 @@ namespace nkentseu {
 							healthy = false;
 							break;
 						}
-						unChiffre = true;
+						anyDigit = true;
 					}
-					if (!healthy || !unChiffre) {
+					if (!healthy || !anyDigit) {
 						healthy = false;
 						break;
 					}
@@ -1253,14 +1253,14 @@ namespace nkentseu {
 						healthy = false;
 						break;
 					}
-					recolle.Append(resp.body.Data() + j + 2u, size);
+					joined.Append(resp.body.Data() + j + 2u, size);
 					i = j + 2u + size + 2u;
 				}
 				// ⚠️ ON NE REMPLACE QUE SI LE RECOLLAGE A ABOUTI. Rendre un corps
 				//    vide sur un decoupage qu'on n'a pas su lire transformerait un
 				//    defaut d'analyse en « le serveur n'a rien dit ».
 				if (healthy)
-					resp.body = recolle;
+					resp.body = joined;
 				break;
 			}
 

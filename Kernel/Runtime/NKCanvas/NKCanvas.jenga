@@ -48,7 +48,7 @@ with project("NKCanvas"):
     #    NKEvent (`Core/NkGraphicsApi.h`).
     #    🔴 ET UNE MESURE QUI M'A PRIS EN DEFAUT, dite : j'ai d'abord RETIRE NKStream,
     #       NKTime et NKThreading, qu'aucun `#include` de `src/` ne nomme. Le build est
-    #       tombe sur `NKStream/NKIResource.h` -- il est inclus par `NKFont/NkFont.h` et
+    #       tombe sur `NKStream/NkIResource.h` -- il est inclus par `NKFont/NkFont.h` et
     #       `NKImage/Core/NkImage.h`, que NKCanvas inclut. *Compter les `#include` d'un
     #       module ne suffit pas : une dependance peut n'exister que par la chaine
     #       d'en-tetes de ses voisins.* Les trois restent donc declarees ; ce qui a ete

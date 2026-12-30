@@ -52,14 +52,14 @@ namespace nkentseu {
 			// lecture) donne 1 marche, le minimum et le maximum ; plus de 2^32
 			// marches (conversion float -> uint32 indefinie) est plafonne.
 			uint32 NkWalksQuantization(float32 range, float32 prec) noexcept {
-				const float32 marches = (range / prec) + 0.5f;
-				if (!(marches >= 1.f)) {
+				const float32 steps = (range / prec) + 0.5f;
+				if (!(steps >= 1.f)) {
 					return 1u;
 				}
-				if (marches >= 4294967040.f) { // plus grand float32 sous 2^32
+				if (steps >= 4294967040.f) { // plus grand float32 sous 2^32
 					return 4294967040u;
 				}
-				return static_cast<uint32>(marches);
+				return static_cast<uint32>(steps);
 			}
 
 		} // namespace

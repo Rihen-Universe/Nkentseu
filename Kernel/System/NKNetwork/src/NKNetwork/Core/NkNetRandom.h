@@ -36,7 +36,7 @@ namespace nkentseu {
 		 * @param octets les octets
 		 * @param size le nombre d'octets
 		 */
-		[[nodiscard]] NKENTSEU_NETWORK_API bool NkNetRandomBytes(uint8 *octets, usize size) noexcept;
+		[[nodiscard]] NKENTSEU_NETWORK_API bool NkNetRandomBytes(uint8 *bytes, usize size) noexcept;
 
 	} // namespace net
 } // namespace nkentseu

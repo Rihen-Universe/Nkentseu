@@ -42,9 +42,8 @@
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkThread.h"
 
-// En-têtes standards C/C++ pour opérations bas-niveau
-#include <cstring>
-#include <cstdint>
+// (29/12/2026) <cstring> et <cstdint> retirés : le code du module n'en appelle rien (types du noyau, copies par
+// NKMemory) ; seuls les exemples en commentaire, en fin de fichier, citent memcpy et uint16_t.
 
 // -------------------------------------------------------------------------
 // SECTION 2 : DÉTECTION ET CONFIGURATION DE PLATEFORME
@@ -278,8 +277,8 @@ namespace nkentseu {
 				static void ResetToDefaults() noexcept;
 
 			private:
-				static NkNetworkConfig sConfig;
-				static threading::NkMutex sConfigMutex;
+				static NkNetworkConfig mConfig;
+				static threading::NkMutex mConfigMutex;
 		};
 
 		// =================================================================

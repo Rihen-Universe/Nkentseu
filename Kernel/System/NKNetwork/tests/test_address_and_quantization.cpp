@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// test_adresse_et_quantification.cpp
+// test_address_and_quantization.cpp
 //
 // Deux retours d'apprenants du 21/10/2026 sur NKNetwork.
 //
@@ -70,23 +70,23 @@ namespace {
 		return x < 0.f ? -x : x;
 	}
 
-	struct Range {
+	struct NkQuantRange {
 			float32 minV;
 			float32 maxV;
 			float32 prec;
 	};
 
-	const Range kRanges[] = {
+	const NkQuantRange kRanges[] = {
 		{-500.f, 500.f, 0.01f},		  {0.f, 360.f, 0.1f},		{0.f, 360.f, 0.5f},
 		{-0.7072f, 0.7072f, 0.0001f}, {-1000.f, 1000.f, 0.01f}, {0.f, 1.f, 0.3f},
 	};
 
 	// Meme calcul que l'ecriture : le nombre de marches, arrondi.
-	uint32 Walks(const Range &p) {
+	uint32 Walks(const NkQuantRange &p) {
 		return static_cast<uint32>(((p.maxV - p.minV) / p.prec) + 0.5f);
 	}
 
-	float32 RoundTrip(float32 v, const Range &p) {
+	float32 RoundTrip(float32 v, const NkQuantRange &p) {
 		uint8 buffer[16] = {};
 		NkBitWriter w(buffer, sizeof(buffer));
 		w.WriteF32Q(v, p.minV, p.maxV, p.prec);
@@ -105,7 +105,7 @@ TEST_CASE(NKNetworkReturns, N1_AddressIPv4AsText) {
 }
 
 TEST_CASE(NKNetworkReturns, Q1_ExactMinimumAndMaximum) {
-	for (const Range &p : kRanges) {
+	for (const NkQuantRange &p : kRanges) {
 		const float32 lmin = RoundTrip(p.minV, p);
 		const float32 lmax = RoundTrip(p.maxV, p);
 		ASSERT_TRUE_MSG(lmin == p.minV, NkFormat("min {} relu {}", p.minV, lmin).CStr());
@@ -114,19 +114,19 @@ TEST_CASE(NKNetworkReturns, Q1_ExactMinimumAndMaximum) {
 }
 
 TEST_CASE(NKNetworkReturns, Q2_ErrorAtMostHalfStep) {
-	for (const Range &p : kRanges) {
+	for (const NkQuantRange &p : kRanges) {
 		const uint32 steps = Walks(p);
 		const float32 range = p.maxV - p.minV;
 		const float32 step = range / static_cast<float32>(steps);
 		const float32 tol = 0.5f * step + 1e-6f * (Abs(p.minV) + Abs(p.maxV));
-		float32 pire = 0.f;
-		float32 pireV = 0.f;
+		float32 worst = 0.f;
+		float32 worstV = 0.f;
 		for (uint32 i = 0; i <= 4000u; ++i) {
 			const float32 v = p.minV + range * (static_cast<float32>(i) / 4000.f);
 			const float32 e = Abs(RoundTrip(v, p) - v);
-			if (e > pire) {
-				pire = e;
-				pireV = v;
+			if (e > worst) {
+				worst = e;
+				worstV = v;
 			}
 		}
 		for (uint32 k = 0; k < 50u; ++k) {
@@ -135,19 +135,19 @@ TEST_CASE(NKNetworkReturns, Q2_ErrorAtMostHalfStep) {
 				break; // peu de marches (0..1 au pas de 0,3) : on sortirait de la plage, ecretee
 			}
 			const float32 e = Abs(RoundTrip(v, p) - v);
-			if (e > pire) {
-				pire = e;
-				pireV = v;
+			if (e > worst) {
+				worst = e;
+				worstV = v;
 			}
 		}
-		ASSERT_TRUE_MSG(pire <= tol, NkFormat("plage [{}, {}] pas {} : erreur {} a v = {} (tolerance {})", p.minV,
-											  p.maxV, p.prec, pire, pireV, tol)
-										 .CStr());
+		ASSERT_TRUE_MSG(worst <= tol, NkFormat("plage [{}, {}] pas {} : erreur {} a v = {} (tolerance {})", p.minV,
+											   p.maxV, p.prec, worst, worstV, tol)
+										  .CStr());
 	}
 }
 
 TEST_CASE(NKNetworkReturns, Q3_WireFormatUnchanged) {
-	const Range p = {-500.f, 500.f, 0.01f};
+	const NkQuantRange p = {-500.f, 500.f, 0.01f};
 	const uint32 steps = Walks(p);
 	ASSERT_EQUAL(100000u, steps);
 
@@ -172,7 +172,7 @@ TEST_CASE(NKNetworkReturns, Q3_WireFormatUnchanged) {
 }
 
 TEST_CASE(NKNetworkReturns, Q4_OutOfRangeClamped) {
-	const Range p = {-500.f, 500.f, 0.01f};
+	const NkQuantRange p = {-500.f, 500.f, 0.01f};
 	ASSERT_TRUE(RoundTrip(600.f, p) == 500.f);
 	ASSERT_TRUE(RoundTrip(-600.f, p) == -500.f);
 }
@@ -206,14 +206,14 @@ TEST_CASE(NKNetworkReturns, Q6_InvalidParametersStayAligned) {
 TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 	(void)NkSocket::PlatformInit();
 	const uint16 port = 47911;
-	NkSocket listen, client, serveur;
+	NkSocket listen, client, server;
 	ASSERT_TRUE(listen.Create(NkAddress(127, 0, 0, 1, port), NkSocket::Type::NK_Socket_TCP) ==
 				NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(listen.Listen(1) == NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(client.Create(NkAddress::Any(0), NkSocket::Type::NK_Socket_TCP) == NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(client.Connect(NkAddress(127, 0, 0, 1, port)) == NkNetResult::NK_NetResult_OK);
-	NkAddress de;
-	ASSERT_TRUE(listen.Accept(serveur, de) == NkNetResult::NK_NetResult_OK);
+	NkAddress from;
+	ASSERT_TRUE(listen.Accept(server, from) == NkNetResult::NK_NetResult_OK);
 	ASSERT_TRUE(client.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
 
 	// Remplir : des blocs de 64 Ko numerotes octet par octet (octet k = k % 251), jusqu'au refus.
@@ -241,16 +241,16 @@ TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 
 	// Lire tout ce qui est parti, et verifier la suite des octets. Lecture non bloquante : si l'envoi a
 	// annonce plus qu'il n'a envoye, la lecture s'arrete (500 ms sans rien) au lieu d'attendre toujours.
-	ASSERT_TRUE(serveur.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
+	ASSERT_TRUE(server.SetNonBlocking(true) == NkNetResult::NK_NetResult_OK);
 	static uint8 read[65536];
 	uint64 received = 0;
 	bool validSuite = true;
 	for (uint32 turn = 0; turn < 1000000u && received < sent; ++turn) {
 		uint32 n = 0;
-		if (serveur.Recv(read, sizeof(read), n) != NkNetResult::NK_NetResult_OK)
+		if (server.Recv(read, sizeof(read), n) != NkNetResult::NK_NetResult_OK)
 			break;
 		if (n == 0u) {
-			NkSocket *tab[1] = {&serveur};
+			NkSocket *tab[1] = {&server};
 			NkVector<uint32> ready;
 			if (NkSocket::Select(NkSpan<NkSocket *>(tab, 1), 500u, ready) != NkNetResult::NK_NetResult_OK ||
 				ready.Empty())
@@ -267,12 +267,12 @@ TEST_CASE(NKNetworkReturns, S1_SendSomeReportsWhatWasSent) {
 	// rien, quel que soit SO_SNDBUF) ; Linux et macOS en rendent. Le compte reste juste dans les deux cas.
 	(void)partial;
 	client.Close();
-	serveur.Close();
+	server.Close();
 	listen.Close();
 }
 
 TEST_CASE(NKNetworkReturns, Q7_RangeSmallerThanHalfStep) {
-	const Range p = {0.f, 0.1f, 1.f}; // (0,1 / 1) arrondi = 0 marche
+	const NkQuantRange p = {0.f, 0.1f, 1.f}; // (0,1 / 1) arrondi = 0 marche
 	const float32 lmin = RoundTrip(0.f, p);
 	const float32 lmax = RoundTrip(0.1f, p);
 	ASSERT_TRUE_MSG(lmin == 0.f, NkFormat("min relu {}", lmin).CStr());

@@ -23,8 +23,7 @@
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
-#include <cstddef>
-#include <cstring>
+#include "NKMemory/NkFunction.h" // memory::NkCopy : les copies d'octets passent par le noyau, pas par <cstring>
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include <windows.h>
@@ -103,7 +102,7 @@ namespace nkentseu {
 				const usize available = mSize - mPosition;
 				const usize toRead = (byteCount > available) ? available : byteCount;
 
-				::memcpy(buffer, mBuffer + mPosition, toRead);
+				memory::NkCopy(buffer, mBuffer + mPosition, toRead);
 				mPosition += toRead;
 				return toRead;
 			}
@@ -115,7 +114,7 @@ namespace nkentseu {
 			usize WriteRaw(const void *data, usize byteCount) override {
 				EnsureCapacity(mPosition + byteCount);
 
-				::memcpy(mBuffer + mPosition, data, byteCount);
+				memory::NkCopy(mBuffer + mPosition, data, byteCount);
 				mPosition += byteCount;
 				if (mPosition > mSize) {
 					mSize = mPosition;
@@ -214,7 +213,7 @@ namespace nkentseu {
 			void Reallocate(usize newCapacity) {
 				uint8 *newBuffer = new uint8[newCapacity];
 				if (mBuffer && mSize > 0) {
-					::memcpy(newBuffer, mBuffer, mSize);
+					memory::NkCopy(newBuffer, mBuffer, mSize);
 				}
 
 				// Un tampon emprunté n'est jamais libéré ici : il reste à l'appelant.

@@ -38,7 +38,7 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKFileSystem/NkDirectory.h" // T6 : le dossier d'autorités fait sur place
 #include "NKFileSystem/NkFile.h"
-#include "NKNetwork/Transport/NkTlsAutorites.h" // T6
+#include "NKNetwork/Transport/NkTlsAuthorities.h" // T6
 #include "NKNetwork/Transport/NkWebSocketClient.h"
 #include "NKNetwork/Transport/NkWebSocketHost.h"
 #include "NKPlatform/NkEnv.h"
@@ -51,7 +51,7 @@ namespace {
 
 	using KindTls = NkWebSocketEventKind;
 
-	struct BenchTls {
+	struct NkTlsBench {
 			bool present = false;
 			uint16 portTls = 0;
 			uint16 clearPort = 0;
@@ -80,8 +80,8 @@ namespace {
 	}
 
 	/// NK_BANC_TLS = « <port TLS>:<port clair>:<certificat DER> » (le chemin peut contenir « : » : « C:/... »).
-	BenchTls ReadBench() {
-		BenchTls b;
+	NkTlsBench ReadBench() {
+		NkTlsBench b;
 		const char *v = env::GetEnvVar("NK_BANC_TLS");
 		if (v == nullptr || v[0] == '\0') {
 			return b;
@@ -113,7 +113,7 @@ namespace {
 		return b;
 	}
 
-	struct Issue {
+	struct NkTlsIssue {
 			bool opened = false;	 ///< le client a vu son ouverture WebSocket
 			bool hostOpened = false; ///< l'hôte, derrière le relais, a vu une ouverture
 			bool closed = false;
@@ -121,20 +121,20 @@ namespace {
 			NkString reason;
 			NkString hostReceived;
 			NkString clientReceived;
-			bool certRefuse = false; ///< client.TlsCertificateRejected() à la fin
-			float64 pollMaxMs = 0.0; ///< le plus long Poll du client AVANT l'ouverture
-			float64 openingMs = 0.0; ///< de Connect à l'événement Opened
-			int32 openingPolls = 0;	 ///< nombre de Poll avant l'ouverture
+			bool certRefused = false; ///< client.TlsCertificateRejected() à la fin
+			float64 pollMaxMs = 0.0;  ///< le plus long Poll du client AVANT l'ouverture
+			float64 openingMs = 0.0;  ///< de Connect à l'événement Opened
+			int32 openingPolls = 0;	  ///< nombre de Poll avant l'ouverture
 	};
 
 	const char *const kText = "bonjour par wss, é à ç";
 
 	/// Un hôte clair au port du relais, un client vers le port TLS : un texte, sa réponse, l'adieu. 10 s au plus.
-	/// `port` : 0 = le port TLS du relais, sinon un autre (le mandataire à retard) ; `unSeulTenant` :
+	/// `port` : 0 = le port TLS du relais, sinon un autre (le mandataire à retard) ; `singleTenant` :
 	/// la poignée de main d'avant le 23/12 (contre-épreuve). Chaque Poll du client est chronométré jusqu'à l'ouverture.
-	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u,
-				   bool singleBlock = false) {
-		Issue r;
+	NkTlsIssue Exchange(const NkTlsBench &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u,
+						bool singleBlock = false) {
+		NkTlsIssue r;
 		NkWebSocketHost host;
 		if (!host.Start(NkAddress("127.0.0.1", b.clearPort))) {
 			r.reason = NkString("hôte : ") + host.LastError();
@@ -154,9 +154,9 @@ namespace {
 		const NkChrono since;
 		while (!r.closed && since.Elapsed().seconds < 10.0) {
 			if (!r.opened) {
-				const NkChrono unPoll;
+				const NkChrono pollClock;
 				client.Poll();
-				const float64 ms = unPoll.Elapsed().ToMilliseconds();
+				const float64 ms = pollClock.Elapsed().ToMilliseconds();
 				r.pollMaxMs = ms > r.pollMaxMs ? ms : r.pollMaxMs;
 				++r.openingPolls;
 			} else {
@@ -188,7 +188,7 @@ namespace {
 			}
 			NkChrono::SleepMilliseconds(1);
 		}
-		r.certRefuse = client.TlsCertificateRejected(); //
+		r.certRefused = client.TlsCertificateRejected(); //
 		// L'hôte reçoit encore l'adieu : quelques tours de plus, pour qu'il voie tout ce qui a passé.
 		for (int32 k = 0; k < 50; ++k) {
 			host.Poll();
@@ -204,83 +204,83 @@ namespace {
 		return r;
 	}
 
-	bool Skip(const BenchTls &b, const char *witness) {
+	bool Skip(const NkTlsBench &b, const char *witness) {
 		if (!b.present) {
 			NkPrintfOutput("[tls] %s saute : NK_BANC_TLS absent (le banc wss le donne)\n", witness);
 		}
 		return !b.present;
 	}
 
-	void Dire(const char *witness, const Issue &r) {
+	void Report(const char *witness, const NkTlsIssue &r) {
 		NkPrintfOutput(
 			"[tls] %s VU : ouvert=%d hote_ouvert=%d code=%u raison=« %s » recu_hote=« %s » recu_client=« %s »\n",
 			witness, r.opened ? 1 : 0, r.hostOpened ? 1 : 0, static_cast<unsigned>(r.code), r.reason.CStr(),
 			r.hostReceived.CStr(), r.clientReceived.CStr());
 		// le refus du certificat, et le temps de l'ouverture (millisecondes entières)
 		NkPrintfOutput("[tls] %s MESURE : cert_refuse=%d poll_max_ms=%u ouverture_ms=%u polls=%d\n", witness,
-					   r.certRefuse ? 1 : 0, static_cast<unsigned>(r.pollMaxMs), static_cast<unsigned>(r.openingMs),
+					   r.certRefused ? 1 : 0, static_cast<unsigned>(r.pollMaxMs), static_cast<unsigned>(r.openingMs),
 					   static_cast<int>(r.openingPolls));
 	}
 
 } // namespace
 
 TEST_CASE(NKNetworkWebSocketTls, T1_CorrectPin) {
-	const BenchTls b = ReadBench();
+	const NkTlsBench b = ReadBench();
 	if (Skip(b, "T1")) {
 		return;
 	}
-	const Issue r = Exchange(b, b.pin, true);
-	Dire("T1", r);
+	const NkTlsIssue r = Exchange(b, b.pin, true);
+	Report("T1", r);
 	ASSERT_TRUE_MSG(r.opened, r.reason.CStr());
 	ASSERT_TRUE(r.hostOpened);
 	ASSERT_TRUE(r.hostReceived == NkString(kText));
 	ASSERT_TRUE(r.clientReceived == NkString("réponse de l'hôte : ") + kText);
 	ASSERT_TRUE(r.closed && r.code == 1000u);
-	ASSERT_FALSE(r.certRefuse); //
+	ASSERT_FALSE(r.certRefused); //
 }
 
 TEST_CASE(NKNetworkWebSocketTls, T2_WrongPin) {
-	const BenchTls b = ReadBench();
+	const NkTlsBench b = ReadBench();
 	if (Skip(b, "T2")) {
 		return;
 	}
 	NkVector<uint8> wrong = b.pin;
 	wrong[wrong.Size() / 2u] = static_cast<uint8>(wrong[wrong.Size() / 2u] ^ 0x5Au);
-	const Issue r = Exchange(b, wrong, true);
-	Dire("T2", r);
+	const NkTlsIssue r = Exchange(b, wrong, true);
+	Report("T2", r);
 	ASSERT_FALSE(r.opened);
 	ASSERT_FALSE(r.hostOpened);
 	ASSERT_TRUE_MSG(r.closed && r.reason.Contains("certificat"), r.reason.CStr());
-	ASSERT_TRUE(r.certRefuse); //
+	ASSERT_TRUE(r.certRefused); //
 }
 
 TEST_CASE(NKNetworkWebSocketTls, T3_ClearOnTlsPort) {
-	const BenchTls b = ReadBench();
+	const NkTlsBench b = ReadBench();
 	if (Skip(b, "T3")) {
 		return;
 	}
-	const Issue r = Exchange(b, b.pin, false);
-	Dire("T3", r);
+	const NkTlsIssue r = Exchange(b, b.pin, false);
+	Report("T3", r);
 	ASSERT_FALSE(r.opened);
 	ASSERT_FALSE(r.hostOpened);
 }
 
 TEST_CASE(NKNetworkWebSocketTls, T4_NoPinUnknownAuthority) {
-	const BenchTls b = ReadBench();
+	const NkTlsBench b = ReadBench();
 	if (Skip(b, "T4")) {
 		return;
 	}
-	const Issue r = Exchange(b, NkVector<uint8>(), true);
-	Dire("T4", r);
+	const NkTlsIssue r = Exchange(b, NkVector<uint8>(), true);
+	Report("T4", r);
 	ASSERT_FALSE(r.opened);
 	ASSERT_FALSE(r.hostOpened);
 	ASSERT_TRUE_MSG(r.closed && r.reason.Contains("certificat"), r.reason.CStr());
-	ASSERT_TRUE(r.certRefuse); //
+	ASSERT_TRUE(r.certRefused); //
 }
 
 // (23/12/2026) La poignée de main à travers un réseau lent : Poll n'attend jamais le serveur.
 TEST_CASE(NKNetworkWebSocketTls, T5_HandshakeWithoutFreeze) {
-	const BenchTls b = ReadBench();
+	const NkTlsBench b = ReadBench();
 	if (Skip(b, "T5")) {
 		return;
 	}
@@ -289,15 +289,15 @@ TEST_CASE(NKNetworkWebSocketTls, T5_HandshakeWithoutFreeze) {
 		return;
 	}
 	const char *m = env::GetEnvVar("NK_BANC_TLS_MUTATION");
-	const bool unSeulTenant = m != nullptr && NkString(m) == NkString("un-seul-tenant");
-	const Issue r = Exchange(b, b.pin, true, b.slowPort, unSeulTenant);
-	Dire("T5", r);
+	const bool singleTenant = m != nullptr && NkString(m) == NkString("un-seul-tenant");
+	const NkTlsIssue r = Exchange(b, b.pin, true, b.slowPort, singleTenant);
+	Report("T5", r);
 	NkPrintfOutput("[tls] T5 BORNE : retard=%u ms ; il faut ouverture_ms >= %u et poll_max_ms < %u%s\n",
 				   static_cast<unsigned>(b.delayMs), static_cast<unsigned>(2u * b.delayMs),
-				   static_cast<unsigned>(b.delayMs / 3u), unSeulTenant ? " (MUTATION un-seul-tenant)" : "");
+				   static_cast<unsigned>(b.delayMs / 3u), singleTenant ? " (MUTATION un-seul-tenant)" : "");
 	ASSERT_TRUE_MSG(r.opened, r.reason.CStr());
 	ASSERT_TRUE(r.clientReceived == NkString("réponse de l'hôte : ") + kText);
-	ASSERT_FALSE(r.certRefuse);
+	ASSERT_FALSE(r.certRefused);
 	ASSERT_TRUE(r.openingMs >= static_cast<float64>(2u * b.delayMs)); // le retard était sur le chemin
 	ASSERT_TRUE(r.pollMaxMs < static_cast<float64>(b.delayMs / 3u));  // aucun Poll ne l'a attendu
 }
@@ -325,12 +325,12 @@ TEST_CASE(NKNetworkWebSocketTls, T6_AndroidAuthoritiesApexFirst) {
 		NkPrintfOutput("[tls] T6b saute : le moteur mbed-TLS n'est pas compile ici (Windows : Schannel)\n");
 		return;
 	}
-	const NkString magasin = NkFile::ReadAllText("/etc/ssl/certs/ca-certificates.crt");
-	const usize start = magasin.Find("-----BEGIN CERTIFICATE-----");
+	const NkString store = NkFile::ReadAllText("/etc/ssl/certs/ca-certificates.crt");
+	const usize start = store.Find("-----BEGIN CERTIFICATE-----");
 	const char *kEnd = "-----END CERTIFICATE-----";
-	const usize end = start != NkString::npos ? magasin.Find(kEnd, start) : NkString::npos;
+	const usize end = start != NkString::npos ? store.Find(kEnd, start) : NkString::npos;
 	ASSERT_TRUE_MSG(end != NkString::npos, "T6b : aucun certificat dans /etc/ssl/certs/ca-certificates.crt");
-	const NkString pem = magasin.SubStr(start, end + NkStringView(kEnd).Size() - start);
+	const NkString pem = store.SubStr(start, end + NkStringView(kEnd).Size() - start);
 	const NkString text(
 		"Certificate:\n    Data:\n        Version: 3 (0x2)\n        Signature Algorithm: sha256WithRSAEncryption\n");
 	const NkString base("/tmp/nk_tls_t6/");

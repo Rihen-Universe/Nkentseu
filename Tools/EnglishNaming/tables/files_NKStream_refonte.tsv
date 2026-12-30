@@ -1,0 +1,4 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKStream : noms de fichiers (refonte, 29/12/2026), appliquée par nk_rename_files.py --table.
+NKStream	Kernel/System/NKStream/src/NKStream/NKIResource.h	Kernel/System/NKStream/src/NKStream/NkIResource.h			le fichier prend le nom de sa classe NkIResource (casse seule : sous Windows, deux passes par un nom provisoire)

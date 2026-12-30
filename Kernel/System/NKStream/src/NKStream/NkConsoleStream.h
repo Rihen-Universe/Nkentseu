@@ -23,7 +23,6 @@
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKPlatform/NkPlatformInline.h"
 #include "NKCore/NkTypes.h"
-#include <cstddef>
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 #include <windows.h>
@@ -62,25 +61,25 @@ namespace nkentseu {
 			 * @brief Le flux standard visé.
 			 */
 			enum StreamType {
-				NK_INPUT,  ///< Entrée standard.
-				NK_OUTPUT, ///< Sortie standard.
-				NK_ERROR   ///< Erreur standard.
+				NK_StreamType_Input,  ///< Entrée standard.
+				NK_StreamType_Output, ///< Sortie standard.
+				NK_StreamType_Error	  ///< Erreur standard.
 			};
 
 			/**
 			 * @brief Flux sur un flux standard.
 			 * @param type Entrée, sortie ou erreur.
-			 * @note (24/12/2026, constat) Sous Windows, NK_ERROR donne ici le handle de la SORTIE (le second test
-			 *       compare à NK_INPUT au lieu de NK_ERROR). Sans effet aujourd'hui : ReadRaw et WriteRaw redemandent
-			 *       le bon handle à chaque appel et n'utilisent pas mHandle. Gardé tel quel.
+			 * @note (24/12/2026, constat) Sous Windows, NK_StreamType_Error donne ici le handle de la SORTIE (le second
+			 * test compare à NK_StreamType_Input au lieu de NK_StreamType_Error). Sans effet aujourd'hui : ReadRaw et
+			 * WriteRaw redemandent le bon handle à chaque appel et n'utilisent pas mHandle. Gardé tel quel.
 			 */
 			NkConsoleStream(StreamType type) : mType(type) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-				mHandle = GetStdHandle(type == NK_INPUT	  ? STD_INPUT_HANDLE
-									   : type == NK_INPUT ? STD_ERROR_HANDLE
-														  : STD_OUTPUT_HANDLE);
+				mHandle = GetStdHandle(type == NK_StreamType_Input	 ? STD_INPUT_HANDLE
+									   : type == NK_StreamType_Input ? STD_ERROR_HANDLE
+																	 : STD_OUTPUT_HANDLE);
 #else
-				mHandle = type == NK_INPUT ? 0 : type == NK_ERROR ? 2 : 1;
+				mHandle = type == NK_StreamType_Input ? 0 : type == NK_StreamType_Error ? 2 : 1;
 #endif
 			}
 
@@ -108,7 +107,7 @@ namespace nkentseu {
 			usize ReadRaw(void *buffer, usize byteCount) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				DWORD read = 0;
-				if (mType == NK_INPUT) {
+				if (mType == NK_StreamType_Input) {
 					ReadConsoleW(GetStdHandle(STD_INPUT_HANDLE), buffer, byteCount / sizeof(wchar_t), &read, NULL);
 					return read * sizeof(wchar_t);
 				}
@@ -125,9 +124,10 @@ namespace nkentseu {
 			usize WriteRaw(const void *data, usize byteCount) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				DWORD written = 0;
-				const HANDLE hConsole = GetStdHandle(mType == NK_ERROR ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
+				const HANDLE hConsole =
+					GetStdHandle(mType == NK_StreamType_Error ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
 
-				if (mEncoding == Encoding::NK_UTF16_LE) {
+				if (mEncoding == NkEncoding::NK_Encoding_UTF16_LE) {
 					WriteConsoleW(hConsole, data, byteCount / sizeof(wchar_t), &written, NULL);
 					return written * sizeof(wchar_t);
 				} else {
@@ -194,37 +194,37 @@ namespace nkentseu {
 			 *
 			 * @return true si l'encodage demandé est celui qui s'applique.
 			 */
-			bool SetEncoding(Encoding encoding) override {
+			bool SetEncoding(NkEncoding encoding) override {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				switch (encoding) {
-					case Encoding::NK_UTF8:
+					case NkEncoding::NK_Encoding_UTF8:
 						SetConsoleOutputCP(CP_UTF8);
 						mEncoding = encoding;
 						return true;
 
-					case Encoding::NK_UTF16_LE:
+					case NkEncoding::NK_Encoding_UTF16_LE:
 						mEncoding = encoding;
 						return true; // Utilise WriteConsoleW automatiquement
 
 					default:
 						SetConsoleOutputCP(CP_ACP); // ANSI par défaut
-						mEncoding = Encoding::NK_SYSTEM_DEFAULT;
+						mEncoding = NkEncoding::NK_Encoding_System_Default;
 						return false;
 				}
 #else
 				// Sous Unix, on suppose UTF-8 pour la console
-				mEncoding = Encoding::NK_UTF8;
-				return (encoding == Encoding::NK_UTF8 || encoding == Encoding::NK_SYSTEM_DEFAULT);
+				mEncoding = NkEncoding::NK_Encoding_UTF8;
+				return (encoding == NkEncoding::NK_Encoding_UTF8 || encoding == NkEncoding::NK_Encoding_System_Default);
 #endif
 			}
 
 			/** @brief Encodage retenu par SetEncoding. */
-			Encoding GetEncoding() const override {
+			NkEncoding GetEncoding() const override {
 				return mEncoding;
 			}
 
 		private:
-			Encoding mEncoding = Encoding::NK_SYSTEM_DEFAULT; ///< Encodage retenu par SetEncoding.
+			NkEncoding mEncoding = NkEncoding::NK_Encoding_System_Default; ///< Encodage retenu par SetEncoding.
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			HANDLE mHandle; ///< Handle du flux standard (non utilisé par ReadRaw et WriteRaw, voir le constructeur).
 #else

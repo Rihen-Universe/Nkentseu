@@ -20,7 +20,7 @@
 
 #include "NkImageExport.h"
 #include "NKMath/NKMath.h"		  // math::NkColor, math::NkIntRect
-#include "NKStream/NKIResource.h" // interface ressource CPU commune
+#include "NKStream/NkIResource.h" // interface ressource CPU commune
 #include <cstdio>
 
 namespace nkentseu {
@@ -179,7 +179,7 @@ namespace nkentseu {
 	 *   Le stride (bytes par ligne) est aligné sur 4 octets : stride = (w*bpp+3)&~3.
 	 *   Utiliser RowPtr(y) pour accéder à la ligne y de façon portable.
 	 */
-	class NKENTSEU_IMAGE_API NkImage : public NKIResource {
+	class NKENTSEU_IMAGE_API NkImage : public NkIResource {
 		public:
 			// ── Cycle de vie ──────────────────────────────────────────────────────────
 
@@ -190,7 +190,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Détruit l'image et libère ses pixels si elle les possède (pas pour une vue Wrap()).
-			 * Virtuel (hérité de NKIResource). C'est le SEUL chemin de libération des
+			 * Virtuel (hérité de NkIResource). C'est le SEUL chemin de libération des
 			 * pixels avec Unload() : il n'y a plus de Free() ni d'instance du tas.
 			 */
 			~NkImage() noexcept override;
@@ -237,7 +237,7 @@ namespace nkentseu {
 			 */
 			bool Create(uint32 width, uint32 height, math::NkColor color, int32 desiredChannels = 4) noexcept;
 
-			// ── NKIResource : surcharges « minces » (signatures EXACTES de
+			// ── NkIResource : surcharges « minces » (signatures EXACTES de
 			//    l'interface). Elles délèguent aux versions riches ci-dessous.
 			//    Important : les versions riches n'ont PLUS de paramètre par
 			//    défaut, afin que LoadFromMemory(data, size) (2 args) résolve
@@ -245,7 +245,7 @@ namespace nkentseu {
 			//    version à 3 arguments (sinon name-hiding + classe abstraite).
 
 			/**
-			 * @brief Charge un fichier image en gardant ses canaux natifs (interface NKIResource ; appelle Load(path,
+			 * @brief Charge un fichier image en gardant ses canaux natifs (interface NkIResource ; appelle Load(path,
 			 * 0)).
 			 * @param path Chemin UTF-8 du fichier.
 			 * @return true si le chargement et le décodage ont réussi.
@@ -255,7 +255,7 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Charge une image encodée depuis un tampon mémoire, canaux natifs (interface NKIResource).
+			 * @brief Charge une image encodée depuis un tampon mémoire, canaux natifs (interface NkIResource).
 			 * @param data Données encodées, lues pendant l'appel seulement.
 			 * @param size Taille de `data` en octets.
 			 * @return true si le décodage a réussi.
@@ -266,7 +266,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Charge une image depuis un flux : revient au début, lit tout le flux puis le décode (interface
-			 * NKIResource).
+			 * NkIResource).
 			 * @param stream Flux à lire ; sa position change.
 			 * @return true si au moins 4 octets ont été lus et que le décodage a réussi.
 			 */
@@ -350,14 +350,14 @@ namespace nkentseu {
 			 */
 			static NkImage Create(uint32 width, uint32 height, NkImagePixelFormat fmt, uint32 color = 0) noexcept;
 
-			// ── NKIResource : surcharges Save « minces » (signatures exactes) ───────────
+			// ── NkIResource : surcharges Save « minces » (signatures exactes) ───────────
 			//    Délèguent aux variantes riches. SaveToMemory encode en PNG par défaut
 			//    (lossless universel) ; `out` est alloué via NkAlloc → NkFree (voir
 			//    EncodePNG). Le format de SaveToFile/Stream est PNG si l'extension
 			//    n'est pas explicite (SaveToStream) ou déduit de l'extension (SaveToFile).
 
 			/**
-			 * @brief Sauvegarde l'image dans le format déduit de l'extension, qualité JPEG 90 (interface NKIResource).
+			 * @brief Sauvegarde l'image dans le format déduit de l'extension, qualité JPEG 90 (interface NkIResource).
 			 * @param path Chemin du fichier à écrire.
 			 * @return true si l'écriture a réussi (voir Save()).
 			 */
@@ -366,7 +366,7 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Encode l'image en PNG dans un tampon mémoire (interface NKIResource).
+			 * @brief Encode l'image en PNG dans un tampon mémoire (interface NkIResource).
 			 * @param out Reçoit le tampon alloué par NkAlloc ; l'appelant le libère avec memory::NkFree.
 			 * @param size Reçoit la taille du tampon en octets.
 			 * @return true si l'encodage a réussi.
@@ -376,7 +376,7 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Encode l'image en PNG et écrit le résultat dans le flux (interface NKIResource).
+			 * @brief Encode l'image en PNG et écrit le résultat dans le flux (interface NkIResource).
 			 * @param stream Flux de destination.
 			 * @return true si l'image est valide, l'encodage a réussi et tous les octets ont été écrits.
 			 */
@@ -827,7 +827,7 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Dit si l'image contient des pixels utilisables (interface NKIResource).
+			 * @brief Dit si l'image contient des pixels utilisables (interface NkIResource).
 			 * @return true si les pixels existent et que la largeur et la hauteur sont positives.
 			 */
 			NKIMG_INLINE bool IsValid() const noexcept override {
@@ -1151,7 +1151,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Libère les pixels (s'ils appartiennent à l'image) et remet *this à l'état « image vide »
-			 * (interface NKIResource).
+			 * (interface NkIResource).
 			 * L'image reste réutilisable : un Load() ultérieur repart proprement. Une vue créée par Wrap() ne libère
 			 * rien, elle oublie seulement le tampon.
 			 */

@@ -58,7 +58,7 @@
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"
 
-// Flux NkStream (LoadFromStream / SaveToStream — NKIResource). Interface 100 %
+// Flux NkStream (LoadFromStream / SaveToStream — NkIResource). Interface 100 %
 // virtuelle pure : appels indirects, aucun symbole NKStream.lib requis ici.
 #include "NKStream/NkStream.h"
 
@@ -1485,7 +1485,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// [NKIResource] Unload — libère les pixels et remet *this à l'état vide,
+	// [NkIResource] Unload — libère les pixels et remet *this à l'état vide,
 	// SANS libérer le struct (contrairement à Free). Sûr sur pile comme heap.
 	// -------------------------------------------------------------------------
 	void NkImage::Unload() noexcept {
@@ -1501,7 +1501,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// [NKIResource] LoadFromStream — lit l'intégralité du flux dans un buffer
+	// [NkIResource] LoadFromStream — lit l'intégralité du flux dans un buffer
 	// temporaire puis décode via LoadFromMemory (détection auto du format).
 	// -------------------------------------------------------------------------
 	bool NkImage::LoadFromStream(NkStream &stream) {
@@ -1522,7 +1522,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// [NKIResource] SaveToStream — encode en PNG (lossless universel) et écrit
+	// [NkIResource] SaveToStream — encode en PNG (lossless universel) et écrit
 	// le résultat dans le flux. Le buffer PNG (NkAlloc) est libéré via nkFree.
 	// -------------------------------------------------------------------------
 	bool NkImage::SaveToStream(NkStream &stream) const {

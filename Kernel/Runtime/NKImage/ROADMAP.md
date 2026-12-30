@@ -1,6 +1,6 @@
 # NKImage — Roadmap
 
-État actuel (mai 2026) : module image runtime mature, 12 codecs intégrés from-scratch (PNG, JPEG, BMP, TGA, HDR, EXR, PPM, QOI, GIF, ICO, WebP, SVG), sortie pixels LDR + HDR, pipeline complet stb_image-style sans dépendance externe. **2026-05-29** : `NkImage` implémente désormais `NKIResource` (interface CPU de NKStream) — `LoadFromFile/Memory/Stream` + `SaveToFile/Memory/Stream` + `IsValid/Unload`, sans casser les API riches `Load(path, channels)` ni `LoadFromMemory(d, s, channels)`. Manquent : formats GPU compressés (KTX2/BC/ASTC), mipmaps, atlasing et hot-reload.
+État actuel (mai 2026) : module image runtime mature, 12 codecs intégrés from-scratch (PNG, JPEG, BMP, TGA, HDR, EXR, PPM, QOI, GIF, ICO, WebP, SVG), sortie pixels LDR + HDR, pipeline complet stb_image-style sans dépendance externe. **2026-05-29** : `NkImage` implémente désormais `NkIResource` (interface CPU de NKStream) — `LoadFromFile/Memory/Stream` + `SaveToFile/Memory/Stream` + `IsValid/Unload`, sans casser les API riches `Load(path, channels)` ni `LoadFromMemory(d, s, channels)`. Manquent : formats GPU compressés (KTX2/BC/ASTC), mipmaps, atlasing et hot-reload.
 
 ---
 

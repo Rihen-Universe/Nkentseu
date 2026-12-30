@@ -8,7 +8,7 @@ NKStream donne une seule interface, `NkStream`, pour lire et écrire des octets 
 soit la source : un fichier, un tampon en mémoire, la console. Un code qui écrit dans un `NkStream` (un sérialiseur,
 un codec d'image) écrit donc pareil dans un fichier ou en mémoire.
 
-Le module porte aussi `NKIResource`, le contrat commun des ressources média décodées en mémoire centrale (images,
+Le module porte aussi `NkIResource`, le contrat commun des ressources média décodées en mémoire centrale (images,
 polices, sons) : chargement depuis un fichier, un tampon ou un flux, sauvegarde optionnelle.
 
 ## Ce qu'il contient (`src/NKStream/`)
@@ -19,7 +19,7 @@ polices, sons) : chargement depuis un fichier, un tampon ou un flux, sauvegarde 
 | `NkFileStream.h` | Flux fichier au-dessus de `NkFile` (NKFileSystem), toujours en binaire ; repli sur les `assets/` de l'APK sous Android. |
 | `NkBinaryStream.h` | Flux en mémoire : tampon emprunté ou possédé, qui grandit à l'écriture. |
 | `NkConsoleStream.h` | Flux console (entrée, sortie, erreur standard). Attention : la classe est encore abstraite (IsEOF manque), voir son commentaire. |
-| `NKIResource.h` | Contrat des ressources média CPU (NkImage, NkFont, NkAudioSample...). |
+| `NkIResource.h` | Contrat des ressources média CPU (NkImage, NkFont, NkAudioSample...). |
 | `NkStreamExport.h` | Macros d'export (`NKSTREAM_API`). |
 
 ## Dépendances

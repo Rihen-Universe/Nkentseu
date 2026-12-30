@@ -16,7 +16,8 @@
 #include "NKStream/NkBinaryStream.h"
 #include "NKPlatform/NkFoundationLog.h"
 
-#include <cstdio>
+// <ctime> gardé : timespec_get est l'horloge témoin du banc, indépendante du code mesuré (NKTime n'est pas une
+// dépendance de NKStream).
 #include <ctime>
 
 using namespace nkentseu;

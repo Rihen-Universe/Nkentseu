@@ -19,9 +19,10 @@ int main() {
 	NkString chemin = (dossier / "scores.bin").ToString();
 
 	// [extrait:ecrire]
-	// Open prend le chemin et un mode. NK_WRITE_MODE crée le fichier, ou le vide s'il existe.
+	// Open prend le chemin et un mode. NK_OpenMode_Write crée le fichier, ou le vide s'il existe.
 	NkFileStream sortie;
-	NkPrintln("ouvert en écriture : {}", sortie.Open(chemin.CStr(), NkStream::NK_WRITE_MODE | NkStream::NK_BINARY_MODE));
+	NkPrintln("ouvert en écriture : {}",
+			  sortie.Open(chemin.CStr(), NkStream::NK_OpenMode_Write | NkStream::NK_OpenMode_Binary));
 	NkPrintln("flux ouvert : {}", sortie.IsOpen());
 
 	const int32 scores[4] = {120, 340, 90, 560};
@@ -31,9 +32,10 @@ int main() {
 	// [/extrait]
 
 	// [extrait:lire]
-	// NK_READ_MODE ouvre un fichier existant. Size() donne sa taille en octets.
+	// NK_OpenMode_Read ouvre un fichier existant. Size() donne sa taille en octets.
 	NkFileStream entree;
-	NkPrintln("ouvert en lecture : {}", entree.Open(chemin.CStr(), NkStream::NK_READ_MODE | NkStream::NK_BINARY_MODE));
+	NkPrintln("ouvert en lecture : {}",
+			  entree.Open(chemin.CStr(), NkStream::NK_OpenMode_Read | NkStream::NK_OpenMode_Binary));
 	NkPrintln("taille du fichier : {} octets", entree.Size());
 
 	int32 lus[4] = {0, 0, 0, 0};
@@ -50,15 +52,16 @@ int main() {
 	// [/extrait]
 
 	// [extrait:ajouter]
-	// NK_APPEND_MODE écrit à la fin du fichier, sans effacer ce qui existe.
+	// NK_OpenMode_Append écrit à la fin du fichier, sans effacer ce qui existe.
 	NkFileStream ajout;
-	ajout.Open(chemin.CStr(), NkStream::NK_WRITE_MODE | NkStream::NK_APPEND_MODE | NkStream::NK_BINARY_MODE);
+	ajout.Open(chemin.CStr(),
+			   NkStream::NK_OpenMode_Write | NkStream::NK_OpenMode_Append | NkStream::NK_OpenMode_Binary);
 	const int32 dernier = 777;
 	ajout.Write(&dernier, 1);
 	ajout.Close();
 
 	NkFileStream relu;
-	relu.Open(chemin.CStr(), NkStream::NK_READ_MODE | NkStream::NK_BINARY_MODE);
+	relu.Open(chemin.CStr(), NkStream::NK_OpenMode_Read | NkStream::NK_OpenMode_Binary);
 	NkPrintln("taille après l'ajout : {} octets", relu.Size());
 	relu.Seek(16);
 	int32 cinquieme = 0;
@@ -70,7 +73,8 @@ int main() {
 	// [extrait:echec]
 	// Un fichier qui n'existe pas ne s'ouvre pas en lecture : Open rend false.
 	NkFileStream absent;
-	NkPrintln("ouvrir un fichier absent : {}", absent.Open((dossier / "absent.bin").ToString().CStr(), NkStream::NK_READ_MODE));
+	NkPrintln("ouvrir un fichier absent : {}",
+			  absent.Open((dossier / "absent.bin").ToString().CStr(), NkStream::NK_OpenMode_Read));
 	// [/extrait]
 
 	NkDirectory::Delete(dossier, true);

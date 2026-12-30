@@ -103,7 +103,7 @@ namespace nkentseu {
 		 * @param size le nombre d'octets
 		 */
 		NKENTSEU_NETWORK_API void NkWebSocketAppendFrame(NkVector<uint8> &output, NkWebSocketOpcode code,
-														 const void *data, usize size, const uint8 *masque);
+														 const void *data, usize size, const uint8 *mask);
 
 		/**
 		 * @fn NkWebSocketClosePayload
@@ -181,11 +181,11 @@ namespace nkentseu {
 				/**
 				 * @fn Read
 				 * @brief Lit jusqu'au premier événement. @return Le nombre d'octets pris ; rappeler avec le reste.
-				 * @param octets les octets
+				 * @param bytes les octets
 				 * @param size le nombre d'octets
 				 * @param result recoit le resultat de la lecture
 				 */
-				usize Read(const uint8 *octets, usize size, NkWebSocketReadResult &result);
+				usize Read(const uint8 *bytes, usize size, NkWebSocketReadResult &result);
 
 				/**
 				 * @fn Binary

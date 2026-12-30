@@ -75,23 +75,23 @@ namespace nkentseu {
 			const usize total = start + n + size;
 			if (total > output.Capacity()) {
 				// Reserve prend la taille exacte : sans doubler, une longue file se recopierait à chaque trame.
-				const usize double_ = output.Capacity() * 2u;
-				output.Reserve(total > double_ ? total : double_);
+				const usize doubled = output.Capacity() * 2u;
+				output.Reserve(total > doubled ? total : doubled);
 			}
 			output.Resize(total);
-			uint8 *ou = output.Data() + start;
-			memory::NkCopy(ou, header, n);
+			uint8 *out = output.Data() + start;
+			memory::NkCopy(out, header, n);
 			if (size == 0u) {
 				return;
 			}
-			ou += n;
+			out += n;
 			const uint8 *bytes = static_cast<const uint8 *>(data);
 			if (mask == nullptr) {
-				memory::NkCopy(ou, bytes, size);
+				memory::NkCopy(out, bytes, size);
 				return;
 			}
 			for (usize i = 0u; i < size; ++i) {
-				ou[i] = static_cast<uint8>(bytes[i] ^ mask[i & 3u]);
+				out[i] = static_cast<uint8>(bytes[i] ^ mask[i & 3u]);
 			}
 		}
 
@@ -135,20 +135,20 @@ namespace nkentseu {
 				while (end < request.Length() && request[end] != '\n') {
 					++end;
 				}
-				usize bout = end;
-				while (bout > start && (request[bout - 1u] == '\r' || IsSpace(request[bout - 1u]))) {
-					--bout;
+				usize trimmedEnd = end;
+				while (trimmedEnd > start && (request[trimmedEnd - 1u] == '\r' || IsSpace(request[trimmedEnd - 1u]))) {
+					--trimmedEnd;
 				}
 				const usize after = start + search.Length();
-				if (after < bout && request[after] == ':' &&
+				if (after < trimmedEnd && request[after] == ':' &&
 					NkStringView(request.CStr() + start, search.Length()).EqualsIgnoreCase(search)) {
 					++found;
 					if (found == 1u) {
 						usize i = after + 1u;
-						while (i < bout && IsSpace(request[i])) {
+						while (i < trimmedEnd && IsSpace(request[i])) {
 							++i;
 						}
-						value = NkString(request.CStr() + i, bout - i);
+						value = NkString(request.CStr() + i, trimmedEnd - i);
 					}
 				}
 				start = end + 1u;
@@ -159,22 +159,22 @@ namespace nkentseu {
 			return value;
 		}
 
-		bool NkHttpListContains(const NkString &liste, const char *mot) {
-			const NkStringView search(mot != nullptr ? mot : "");
+		bool NkHttpListContains(const NkString &list, const char *word) {
+			const NkStringView search(word != nullptr ? word : "");
 			usize i = 0u;
-			while (i < liste.Length()) {
-				while (i < liste.Length() && (liste[i] == ',' || IsSpace(liste[i]))) {
+			while (i < list.Length()) {
+				while (i < list.Length() && (list[i] == ',' || IsSpace(list[i]))) {
 					++i;
 				}
 				usize end = i;
-				while (end < liste.Length() && liste[end] != ',') {
+				while (end < list.Length() && list[end] != ',') {
 					++end;
 				}
-				usize bout = end;
-				while (bout > i && IsSpace(liste[bout - 1u])) {
-					--bout;
+				usize trimmedEnd = end;
+				while (trimmedEnd > i && IsSpace(list[trimmedEnd - 1u])) {
+					--trimmedEnd;
 				}
-				if (bout > i && NkStringView(liste.CStr() + i, bout - i).EqualsIgnoreCase(search)) {
+				if (trimmedEnd > i && NkStringView(list.CStr() + i, trimmedEnd - i).EqualsIgnoreCase(search)) {
 					return true;
 				}
 				i = end;
@@ -184,8 +184,8 @@ namespace nkentseu {
 
 		// ── NkWebSocketReader ──
 
-		void NkWebSocketReader::Reset(bool masked_frames, uint32 bytesMax) {
-			mMasked = masked_frames;
+		void NkWebSocketReader::Reset(bool maskedFrames, uint32 bytesMax) {
+			mMasked = maskedFrames;
 			mMaxBytes = bytesMax;
 			mHeaderSize = 0u;
 			mHeaderNeeded = 2u;
@@ -210,7 +210,7 @@ namespace nkentseu {
 		bool NkWebSocketReader::ReadHeader() {
 			const uint8 b0 = mHeader[0];
 			const uint8 b1 = mHeader[1];
-			const uint8 court = static_cast<uint8>(b1 & 0x7Fu);
+			const uint8 shortLength = static_cast<uint8>(b1 & 0x7Fu);
 			if (mHeaderSize == 2u) {
 				mFinal = (b0 & 0x80u) != 0u;
 				mCode = static_cast<uint8>(b0 & 0x0Fu);
@@ -225,7 +225,7 @@ namespace nkentseu {
 					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
 								  mMasked ? "trame non masquée" : "trame masquée par un serveur");
 				}
-				if (IsControl(mCode) && (!mFinal || court > kControlMax)) {
+				if (IsControl(mCode) && (!mFinal || shortLength > kControlMax)) {
 					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
 								  "trame de contrôle coupée en morceaux ou trop longue");
 				}
@@ -234,21 +234,21 @@ namespace nkentseu {
 								  mMessageOpen ? "nouveau message avant la fin du précédent"
 											   : "suite de message sans début");
 				}
-				const uint32 length = court == 126u ? 2u : (court == 127u ? 8u : 0u);
+				const uint32 length = shortLength == 126u ? 2u : (shortLength == 127u ? 8u : 0u);
 				mHeaderNeeded = 2u + length + (masked ? 4u : 0u);
 				if (mHeaderNeeded > 2u) {
 					return true;
 				}
 			}
-			uint64 size = court;
+			uint64 size = shortLength;
 			uint32 i = 2u;
-			if (court >= 126u) {
-				const uint32 end = court == 126u ? 4u : 10u;
+			if (shortLength >= 126u) {
+				const uint32 end = shortLength == 126u ? 4u : 10u;
 				for (size = 0u; i < end; ++i) {
 					size = (size << 8) | mHeader[i];
 				}
 				// RFC 6455 § 5.2 : la forme la plus courte est obligatoire.
-				if (size < (court == 126u ? 126u : 0x10000u)) {
+				if (size < (shortLength == 126u ? 126u : 0x10000u)) {
 					return Refuse(End::NK_WebSocketCloseCode_Protocol_Error,
 								  "trame mal formée : longueur écrite trop long");
 				}

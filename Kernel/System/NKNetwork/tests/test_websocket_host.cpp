@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// test_websocket_hote.cpp
+// test_websocket_host.cpp
 //
 // NkWebSocketHost (le serveur à plusieurs clients) et NkWebSocketClient (le client natif), 16/12/2026, lot E1 de
 // NKORA_SERVEUR_PLAN_S0.md. De vraies connexions TCP, sur 127.0.0.1 seulement, sur un port choisi par le système.
@@ -17,7 +17,7 @@
 // (H7) texte invalide ; (H8) fragments et ping ; (H9) client lent ; (H10) coupure au milieu d'une trame ; (H11)
 // ouverture trop lente ; (H12) client muet ; (H13) messages par seconde ; (H14) octets par seconde ; (H15) fermetures
 // propres ; (H16) origine et jeton ; (H17) mauvaises ouvertures ; (H18) le journal ne répète rien ; (H19) réglages
-// refusés ; (H20) le client natif se méfie aussi. CONTRE-ÉPREUVES : tests/outils/contre_epreuves_websocket.py retire
+// refusés ; (H20) le client natif se méfie aussi. CONTRE-ÉPREUVES : tests/tools/websocket_counter_checks.py retire
 // chaque borne dans une copie du produit ; son témoin rougit.
 // =============================================================================
 
@@ -47,7 +47,7 @@ namespace {
 	constexpr uint8 kGoodbye = 0x88u;
 
 	/// Des débits hors d'atteinte : chaque témoin n'éprouve que SA borne.
-	NkWebSocketLimits Larges() {
+	NkWebSocketLimits WideLimits() {
 		NkWebSocketLimits b;
 		b.messagesPerSecond = 1000000u;
 		b.bytesPerSecond = 1000000000u;
@@ -55,7 +55,7 @@ namespace {
 	}
 
 	/// Le serveur, son heure, et ce qu'il a dit.
-	struct Bench {
+	struct NkHostBench {
 			NkWebSocketHost host;
 			uint64 hour = 100000u;
 			NkVector<NkWebSocketEvent> received;
@@ -84,17 +84,17 @@ namespace {
 			}
 
 			/// Laisse passer un peu de temps réel : ce qui doit arriver arrive, ce qui ne doit pas a eu sa chance.
-			void Laisser(int32 turns = 20) {
+			void LetTimePass(int32 turns = 20) {
 				for (int32 i = 0; i < turns; ++i) {
 					Turn();
 					NkChrono::SleepMilliseconds(1);
 				}
 			}
 
-			uint32 CountOf(Kind genre, uint32 client = 0u) const {
+			uint32 CountOf(Kind kind, uint32 client = 0u) const {
 				uint32 n = 0u;
 				for (usize i = 0u; i < received.Size(); ++i) {
-					n += received[i].kind == genre && (client == 0u || received[i].client == client) ? 1u : 0u;
+					n += received[i].kind == kind && (client == 0u || received[i].client == client) ? 1u : 0u;
 				}
 				return n;
 			}
@@ -103,9 +103,9 @@ namespace {
 				return CountOf(Kind::NK_WebSocketEventKind_Message);
 			}
 
-			const NkWebSocketEvent *Last(Kind genre) const {
+			const NkWebSocketEvent *Last(Kind kind) const {
 				for (usize i = received.Size(); i > 0u; --i) {
-					if (received[i - 1u].kind == genre) {
+					if (received[i - 1u].kind == kind) {
 						return &received[i - 1u];
 					}
 				}
@@ -146,27 +146,27 @@ namespace {
 	}
 
 	/// Un client qui n'obéit à personne : une prise TCP et des octets.
-	struct Raw {
+	struct NkRawClient {
 			NkSocket socket;
 			NkVector<uint8> received;
 			usize read = 0u;
 			bool gone = false;
 
-			bool Attach(Bench &banc) {
-				if (socket.OpenConnection(NkAddress::Loopback(banc.host.Port())) != NkNetResult::NK_NetResult_OK) {
+			bool Attach(NkHostBench &bench) {
+				if (socket.OpenConnection(NkAddress::Loopback(bench.host.Port())) != NkNetResult::NK_NetResult_OK) {
 					return false;
 				}
 				NkNetResult r = NkNetResult::NK_NetResult_OK;
-				return banc.Until([&]() {
+				return bench.Until([&]() {
 					// Attendre que la connexion soit établie ou refusée.
 					return socket.ConnectionSettled(r);
 				}) && r == NkNetResult::NK_NetResult_OK;
 			}
 
 			/// Envoie tout ; le serveur tourne si le tampon est plein.
-			bool Write(Bench &banc, const void *bytes, usize size) {
+			bool Write(NkHostBench &bench, const void *bytes, usize size) {
 				usize parts = 0u;
-				return banc.Until([&]() {
+				return bench.Until([&]() {
 					uint32 n = 0u;
 					while (parts < size &&
 						   socket.SendSome(static_cast<const uint8 *>(bytes) + parts, static_cast<uint32>(size - parts),
@@ -178,12 +178,12 @@ namespace {
 				});
 			}
 
-			bool Write(Bench &banc, const NkVector<uint8> &v) {
-				return Write(banc, v.Data(), v.Size());
+			bool Write(NkHostBench &bench, const NkVector<uint8> &v) {
+				return Write(bench, v.Data(), v.Size());
 			}
 
-			bool Write(Bench &banc, const NkString &s) {
-				return Write(banc, s.CStr(), s.Length());
+			bool Write(NkHostBench &bench, const NkString &s) {
+				return Write(bench, s.CStr(), s.Length());
 			}
 
 			void Read() {
@@ -231,18 +231,18 @@ namespace {
 				return true;
 			}
 
-			bool Wait(Bench &banc, uint8 &b0, NkString &charge) {
-				return banc.Until([&]() {
+			bool Wait(NkHostBench &bench, uint8 &b0, NkString &charge) {
+				return bench.Until([&]() {
 					Read();
 					return Next(b0, charge);
 				});
 			}
 
 			/// Le code de l'adieu du serveur, ou 0.
-			uint32 Goodbye(Bench &banc) {
+			uint32 Goodbye(NkHostBench &bench) {
 				uint8 b0 = 0u;
 				NkString charge;
-				while (Wait(banc, b0, charge)) {
+				while (Wait(bench, b0, charge)) {
 					if (b0 == kGoodbye && charge.Length() >= 2u) {
 						return (static_cast<uint32>(static_cast<uint8>(charge[0])) << 8) |
 							   static_cast<uint8>(charge[1]);
@@ -252,9 +252,9 @@ namespace {
 			}
 
 			/// Attend la réponse HTTP entière et la rend ; ce qui suit reste à lire.
-			NkString Response(Bench &banc) {
+			NkString Response(NkHostBench &bench) {
 				NkString r;
-				(void)banc.Until([&]() {
+				(void)bench.Until([&]() {
 					Read();
 					const NkString t = Text();
 					const usize end = t.Find("\r\n\r\n");
@@ -274,17 +274,17 @@ namespace {
 			   lines + "\r\n";
 	}
 
-	bool Open(Bench &banc, Raw &client, const char *lines = "") {
-		return client.Attach(banc) && client.Write(banc, Request(lines)) &&
-			   client.Response(banc).StartsWith("HTTP/1.1 101 ");
+	bool Open(NkHostBench &bench, NkRawClient &client, const char *lines = "") {
+		return client.Attach(bench) && client.Write(bench, Request(lines)) &&
+			   client.Response(bench).StartsWith("HTTP/1.1 101 ");
 	}
 
-	uint64 Count(const Bench &banc, Refusal reason) {
-		return banc.host.Refusals(reason);
+	uint64 Count(const NkHostBench &bench, Refusal reason) {
+		return bench.host.Refusals(reason);
 	}
 
 	/// Un client natif, et ce qu'il a entendu.
-	struct Natif {
+	struct NkNativeClient {
 			NkWebSocketClient client;
 			NkVector<NkWebSocketEvent> received;
 
@@ -322,18 +322,19 @@ namespace {
 			}
 	};
 
-	bool Open(Bench &banc, Natif &natif, const NkWebSocketClientOptions &options = NkWebSocketClientOptions()) {
-		if (!natif.client.Connect(NkAddress::Loopback(banc.host.Port()), options)) {
+	bool Open(NkHostBench &bench, NkNativeClient &native,
+			  const NkWebSocketClientOptions &options = NkWebSocketClientOptions()) {
+		if (!native.client.Connect(NkAddress::Loopback(bench.host.Port()), options)) {
 			return false;
 		}
-		return banc.Until([&]() {
-			natif.Turn(banc.hour);
-			return natif.client.IsOpen();
+		return bench.Until([&]() {
+			native.Turn(bench.hour);
+			return native.client.IsOpen();
 		});
 	}
 
 	/// Garde en mémoire ce que le moteur écrit au journal.
-	class Listener : public NkISink {
+	class NkHostListener : public NkISink {
 		public:
 			NkString all;
 			uint32 lines = 0u;
@@ -364,41 +365,41 @@ namespace {
 } // namespace
 
 TEST_CASE(NKNetworkWebSocketHost, H1_RealPortReadBackAndTakenPortReported) {
-	Bench banc;
-	ASSERT_TRUE_MSG(banc.host.Start(0), banc.host.LastError().CStr());
-	ASSERT_TRUE(banc.host.Port() != 0u);
-	ASSERT_TRUE(banc.host.Address().IsLoopback());
+	NkHostBench bench;
+	ASSERT_TRUE_MSG(bench.host.Start(0), bench.host.LastError().CStr());
+	ASSERT_TRUE(bench.host.Port() != 0u);
+	ASSERT_TRUE(bench.host.Address().IsLoopback());
 	// Le port relu est bien celui qui écoute.
-	Raw client;
-	ASSERT_TRUE(Open(banc, client));
+	NkRawClient client;
+	ASSERT_TRUE(Open(bench, client));
 	// Un second serveur sur le même port : refusé, et la raison nomme le port.
 	NkWebSocketHost second;
-	ASSERT_FALSE(second.Start(banc.host.Port()));
+	ASSERT_FALSE(second.Start(bench.host.Port()));
 	ASSERT_TRUE_MSG(second.LastError().Contains("est déjà pris"), second.LastError().CStr());
 	ASSERT_FALSE(second.IsRunning());
 	// Arrêté, il rend le port aussitôt, même avec des connexions toutes fraîches.
-	const uint16 port = banc.host.Port();
-	banc.host.Stop(0);
-	ASSERT_TRUE(banc.host.Port() == 0u);
+	const uint16 port = bench.host.Port();
+	bench.host.Stop(0);
+	ASSERT_TRUE(bench.host.Port() == 0u);
 	ASSERT_TRUE_MSG(second.Start(port), second.LastError().CStr());
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H2_SixtyFourClientsAnd65thRefused) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
-	NkVector<Natif *> clients;
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
+	NkVector<NkNativeClient *> clients;
 	for (int32 i = 0; i < 64; ++i) {
-		Natif *n = memory::NkGetDefaultAllocator().New<Natif>();
-		ASSERT_TRUE(n->client.Connect(NkAddress::Loopback(banc.host.Port())));
+		NkNativeClient *n = memory::NkGetDefaultAllocator().New<NkNativeClient>();
+		ASSERT_TRUE(n->client.Connect(NkAddress::Loopback(bench.host.Port())));
 		clients.PushBack(n);
 	}
-	const auto tourner = [&]() {
+	const auto spin = [&]() {
 		for (usize i = 0u; i < clients.Size(); ++i) {
-			clients[i]->Turn(banc.hour);
+			clients[i]->Turn(bench.hour);
 		}
 	};
-	const bool open = banc.Until([&]() {
-		tourner();
+	const bool open = bench.Until([&]() {
+		spin();
 		uint32 n = 0u;
 		for (usize i = 0u; i < clients.Size(); ++i) {
 			n += clients[i]->client.IsOpen() ? 1u : 0u;
@@ -406,31 +407,31 @@ TEST_CASE(NKNetworkWebSocketHost, H2_SixtyFourClientsAnd65thRefused) {
 		return n == 64u;
 	});
 	ASSERT_TRUE(open);
-	ASSERT_TRUE(banc.host.ClientCount() == 64u);
+	ASSERT_TRUE(bench.host.ClientCount() == 64u);
 
 	// Chacun parle, le serveur répond à chacun ce qu'il a dit : personne n'entend un autre.
 	for (usize i = 0u; i < clients.Size(); ++i) {
 		ASSERT_TRUE(clients[i]->client.SendText(NkString::Format("je suis %u", static_cast<unsigned>(i))));
 	}
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 64u;
+		return bench.Messages() == 64u;
 	}));
-	for (usize i = 0u; i < banc.received.Size(); ++i) {
-		if (banc.received[i].kind == Kind::NK_WebSocketEventKind_Message) {
-			ASSERT_TRUE(banc.host.SendText(banc.received[i].client, banc.received[i].data));
+	for (usize i = 0u; i < bench.received.Size(); ++i) {
+		if (bench.received[i].kind == Kind::NK_WebSocketEventKind_Message) {
+			ASSERT_TRUE(bench.host.SendText(bench.received[i].client, bench.received[i].data));
 		}
 	}
-	ASSERT_TRUE(banc.host.BroadcastText("à tous") == 64u);
-	const bool tous = banc.Until([&]() {
-		tourner();
+	ASSERT_TRUE(bench.host.BroadcastText("à tous") == 64u);
+	const bool allDone = bench.Until([&]() {
+		spin();
 		uint32 n = 0u;
 		for (usize i = 0u; i < clients.Size(); ++i) {
 			n += clients[i]->Messages() >= 2u ? 1u : 0u;
 		}
 		return n == 64u;
 	});
-	ASSERT_TRUE(tous);
+	ASSERT_TRUE(allDone);
 	uint32 correct = 0u;
 	for (usize i = 0u; i < clients.Size(); ++i) {
 		const bool good = clients[i]->Messages() == 2u &&
@@ -441,32 +442,32 @@ TEST_CASE(NKNetworkWebSocketHost, H2_SixtyFourClientsAnd65thRefused) {
 	ASSERT_TRUE(correct == 64u);
 
 	// Le 65e : refusé, compté, et il sait pourquoi. Les 64 autres restent.
-	Natif last;
-	ASSERT_TRUE(last.client.Connect(NkAddress::Loopback(banc.host.Port())));
-	ASSERT_TRUE(banc.Until([&]() {
-		last.Turn(banc.hour);
+	NkNativeClient last;
+	ASSERT_TRUE(last.client.Connect(NkAddress::Loopback(bench.host.Port())));
+	ASSERT_TRUE(bench.Until([&]() {
+		last.Turn(bench.hour);
 		return last.End() != nullptr || last.client.IsOpen();
 	}));
 	ASSERT_TRUE(last.End() != nullptr);
 	ASSERT_TRUE(last.End() != nullptr && last.End()->reason == "le serveur est complet");
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Full) == 1u);
-	ASSERT_TRUE(banc.host.ClientCount() == 64u);
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Full) == 1u);
+	ASSERT_TRUE(bench.host.ClientCount() == 64u);
 
 	// Une place se libère : il entre.
 	clients[7]->client.Close();
-	ASSERT_TRUE(banc.Until([&]() {
-		tourner();
-		return banc.host.ClientCount() == 63u &&
+	ASSERT_TRUE(bench.Until([&]() {
+		spin();
+		return bench.host.ClientCount() == 63u &&
 			   clients[7]->client.State() == NkWebSocketClientState::NK_WebSocketClientState_Closed;
 	}));
-	banc.Laisser(3);
-	Natif retour;
-	ASSERT_TRUE(Open(banc, retour));
-	ASSERT_TRUE(banc.host.ClientCount() == 64u);
+	bench.LetTimePass(3);
+	NkNativeClient returning;
+	ASSERT_TRUE(Open(bench, returning));
+	ASSERT_TRUE(bench.host.ClientCount() == 64u);
 
 	const NkChrono chrono;
 	for (int32 i = 0; i < 1000; ++i) {
-		banc.host.PollAt(banc.hour);
+		bench.host.PollAt(bench.hour);
 	}
 	NkPrintfOutput("    mesure : un tour à vide de 64 clients, %.1f microsecondes\n",
 				   chrono.Elapsed().ToMilliseconds());
@@ -476,226 +477,227 @@ TEST_CASE(NKNetworkWebSocketHost, H2_SixtyFourClientsAnd65thRefused) {
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H3_SplitAtEveryByte) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.maxMessageBytes = 100000u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw client;
-	ASSERT_TRUE(client.Attach(banc));
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.maxMessageBytes = 100000u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient client;
+	ASSERT_TRUE(client.Attach(bench));
 	// L'ouverture elle-même, octet par octet, un tour de serveur entre chacun.
-	const NkString demande = Request();
-	for (usize i = 0u; i < demande.Length(); ++i) {
-		ASSERT_TRUE(client.Write(banc, demande.CStr() + i, 1u));
-		banc.Turn();
+	const NkString request = Request();
+	for (usize i = 0u; i < request.Length(); ++i) {
+		ASSERT_TRUE(client.Write(bench, request.CStr() + i, 1u));
+		bench.Turn();
 	}
-	ASSERT_TRUE(client.Response(banc).StartsWith("HTTP/1.1 101 "));
+	ASSERT_TRUE(client.Response(bench).StartsWith("HTTP/1.1 101 "));
 	// Trois formes de longueur ; la dernière en morceaux de 997 octets, qui tombent n'importe où.
-	const NkString court("bonjour à toi");
-	const NkString moyen = Repeat('m', 300u);
+	const NkString shortText("bonjour à toi");
+	const NkString medium = Repeat('m', 300u);
 	const NkString heavy = Repeat('l', 70000u);
 	NkVector<uint8> v;
-	Frame(v, kText, court);
-	Frame(v, kText, moyen);
+	Frame(v, kText, shortText);
+	Frame(v, kText, medium);
 	for (usize i = 0u; i < v.Size(); ++i) {
-		ASSERT_TRUE(client.Write(banc, v.Data() + i, 1u));
-		banc.Turn();
+		ASSERT_TRUE(client.Write(bench, v.Data() + i, 1u));
+		bench.Turn();
 	}
 	v.Clear();
 	Frame(v, kText, heavy);
 	for (usize i = 0u; i < v.Size(); i += 997u) {
-		ASSERT_TRUE(client.Write(banc, v.Data() + i, v.Size() - i < 997u ? v.Size() - i : 997u));
-		banc.Turn();
+		ASSERT_TRUE(client.Write(bench, v.Data() + i, v.Size() - i < 997u ? v.Size() - i : 997u));
+		bench.Turn();
 	}
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 3u;
+		return bench.Messages() == 3u;
 	}));
-	ASSERT_TRUE(banc.received.Size() == 4u);
-	ASSERT_TRUE(banc.received.Size() == 4u && banc.received[1].data == court && banc.received[2].data == moyen &&
-				banc.received[3].data == heavy);
-	ASSERT_TRUE(banc.host.RefusalCount() == 0u);
+	ASSERT_TRUE(bench.received.Size() == 4u);
+	ASSERT_TRUE(bench.received.Size() == 4u && bench.received[1].data == shortText &&
+				bench.received[2].data == medium && bench.received[3].data == heavy);
+	ASSERT_TRUE(bench.host.RefusalCount() == 0u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H4_FiftyFramesGluedTogether) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
-	Raw client;
-	ASSERT_TRUE(Open(banc, client));
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
+	NkRawClient client;
+	ASSERT_TRUE(Open(bench, client));
 	NkVector<uint8> v;
 	for (int32 i = 0; i < 50; ++i) {
 		Frame(v, kText, NkString::Format("numéro %d", i));
 	}
 	Frame(v, kPing, "toujours là ?");
-	ASSERT_TRUE(client.Write(banc, v));
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(client.Write(bench, v));
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 50u;
+		return bench.Messages() == 50u;
 	}));
 	uint32 inOrder = 0u;
-	for (usize i = 1u; i < banc.received.Size(); ++i) {
-		inOrder += banc.received[i].data == NkString::Format("numéro %d", static_cast<int>(i) - 1) ? 1u : 0u;
+	for (usize i = 1u; i < bench.received.Size(); ++i) {
+		inOrder += bench.received[i].data == NkString::Format("numéro %d", static_cast<int>(i) - 1) ? 1u : 0u;
 	}
 	ASSERT_TRUE(inOrder == 50u);
 	uint8 b0 = 0u;
 	NkString charge;
-	ASSERT_TRUE(client.Wait(banc, b0, charge));
+	ASSERT_TRUE(client.Wait(bench, b0, charge));
 	ASSERT_TRUE(b0 == kPong && charge == "toujours là ?");
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H5_TooLongCutAtAnnouncement) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.maxMessageBytes = 1000u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw correct;
-	ASSERT_TRUE(Open(banc, correct));
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.maxMessageBytes = 1000u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient correct;
+	ASSERT_TRUE(Open(bench, correct));
 	NkVector<uint8> v;
 	Frame(v, kText, Repeat('x', 1000u));
-	ASSERT_TRUE(correct.Write(banc, v));
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(correct.Write(bench, v));
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 1u;
+		return bench.Messages() == 1u;
 	}));
 	// Mille et un : l'en-tête SEUL part, la charge n'est jamais envoyée ; le serveur coupe sans l'attendre.
-	Raw long_;
-	ASSERT_TRUE(Open(banc, long_));
+	NkRawClient long_;
+	ASSERT_TRUE(Open(bench, long_));
 	v.Clear();
 	Frame(v, kText, Repeat('x', 1001u));
-	ASSERT_TRUE(long_.Write(banc, v.Data(), 8u));
-	ASSERT_TRUE(long_.Goodbye(banc) == 1009u);
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Message_Too_Long) == 1u);
+	ASSERT_TRUE(long_.Write(bench, v.Data(), 8u));
+	ASSERT_TRUE(long_.Goodbye(bench) == 1009u);
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Message_Too_Long) == 1u);
 	// Une longueur absurde (2^63) : même réponse, aucune mémoire prise.
-	Raw absurde;
-	ASSERT_TRUE(Open(banc, absurde));
+	NkRawClient absurd;
+	ASSERT_TRUE(Open(bench, absurd));
 	const uint8 header[14] = {kText, 0xFFu, 0x80u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 1u, 2u, 3u, 4u};
-	ASSERT_TRUE(absurde.Write(banc, header, sizeof(header)));
-	ASSERT_TRUE(absurde.Goodbye(banc) == 1009u);
+	ASSERT_TRUE(absurd.Write(bench, header, sizeof(header)));
+	ASSERT_TRUE(absurd.Goodbye(bench) == 1009u);
 	// En morceaux : 600 + 600 dépassent aussi.
-	Raw chunks;
-	ASSERT_TRUE(Open(banc, chunks));
+	NkRawClient chunks;
+	ASSERT_TRUE(Open(bench, chunks));
 	v.Clear();
 	Frame(v, 0x01u, Repeat('a', 600u));
 	Frame(v, 0x80u, Repeat('b', 600u));
-	ASSERT_TRUE(chunks.Write(banc, v));
-	ASSERT_TRUE(chunks.Goodbye(banc) == 1009u);
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Message_Too_Long) == 3u);
-	ASSERT_TRUE(banc.Messages() == 1u);
-	ASSERT_TRUE(banc.host.ClientCount() == 1u);
+	ASSERT_TRUE(chunks.Write(bench, v));
+	ASSERT_TRUE(chunks.Goodbye(bench) == 1009u);
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Message_Too_Long) == 3u);
+	ASSERT_TRUE(bench.Messages() == 1u);
+	ASSERT_TRUE(bench.host.ClientCount() == 1u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H6_MalformedFrames) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
 
 	const struct {
 			const char *name;
 			uint8 b0;
 			usize size;
 			bool masked;
-			uint32 forme;
-	} cas[] = {{"non masquée", kText, 5u, false, 0u},		{"bit réservé", 0xC1u, 5u, true, 0u},
-			   {"code inconnu", 0x83u, 5u, true, 0u},		{"ping trop long", kPing, 126u, true, 0u},
-			   {"ping en morceaux", 0x09u, 5u, true, 0u},	{"suite sans début", 0x80u, 5u, true, 0u},
-			   {"longueur sur 2", kText, 5u, true, 126u},	{"longueur sur 8", kText, 5u, true, 127u},
-			   {"adieu d'un octet", kGoodbye, 1u, true, 0u}};
+			uint32 shape;
+	} cases[] = {{"non masquée", kText, 5u, false, 0u},		  {"bit réservé", 0xC1u, 5u, true, 0u},
+				 {"code inconnu", 0x83u, 5u, true, 0u},		  {"ping trop long", kPing, 126u, true, 0u},
+				 {"ping en morceaux", 0x09u, 5u, true, 0u},	  {"suite sans début", 0x80u, 5u, true, 0u},
+				 {"longueur sur 2", kText, 5u, true, 126u},	  {"longueur sur 8", kText, 5u, true, 127u},
+				 {"adieu d'un octet", kGoodbye, 1u, true, 0u}};
 
 	uint32 n = 0u;
-	for (const auto &c : cas) {
-		Raw client;
-		ASSERT_TRUE_MSG(Open(banc, client), c.name);
+	for (const auto &c : cases) {
+		NkRawClient client;
+		ASSERT_TRUE_MSG(Open(bench, client), c.name);
 		NkVector<uint8> v;
-		Frame(v, c.b0, Repeat('x', c.size), c.masked, c.forme);
-		ASSERT_TRUE_MSG(client.Write(banc, v), c.name);
-		ASSERT_TRUE_MSG(client.Goodbye(banc) == 1002u, c.name);
+		Frame(v, c.b0, Repeat('x', c.size), c.masked, c.shape);
+		ASSERT_TRUE_MSG(client.Write(bench, v), c.name);
+		ASSERT_TRUE_MSG(client.Goodbye(bench) == 1002u, c.name);
 		++n;
-		ASSERT_TRUE_MSG(Count(banc, Refusal::NK_WebSocketRefusal_Bad_Frame) == n, c.name);
+		ASSERT_TRUE_MSG(Count(bench, Refusal::NK_WebSocketRefusal_Bad_Frame) == n, c.name);
 	}
-	ASSERT_TRUE(banc.Messages() == 0u);
-	ASSERT_TRUE(banc.host.ClientCount() == 0u);
+	ASSERT_TRUE(bench.Messages() == 0u);
+	ASSERT_TRUE(bench.host.ClientCount() == 0u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H7_InvalidTextRefused) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
-	const char *const faux[] = {"\xC3\x28", "\xC0\x80", "\xED\xA0\x80", "fin coup\xC3", "\xF5\x80\x80\x80", "\xFF"};
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
+	const char *const invalidTexts[] = {"\xC3\x28",		"\xC0\x80",			"\xED\xA0\x80",
+										"fin coup\xC3", "\xF5\x80\x80\x80", "\xFF"};
 	uint32 n = 0u;
-	for (const char *text : faux) {
-		Raw client;
-		ASSERT_TRUE(Open(banc, client));
+	for (const char *text : invalidTexts) {
+		NkRawClient client;
+		ASSERT_TRUE(Open(bench, client));
 		NkVector<uint8> v;
 		Frame(v, kText, text);
-		ASSERT_TRUE(client.Write(banc, v));
-		ASSERT_TRUE(client.Goodbye(banc) == 1007u);
+		ASSERT_TRUE(client.Write(bench, v));
+		ASSERT_TRUE(client.Goodbye(bench) == 1007u);
 		++n;
-		ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Invalid_Text) == n);
+		ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Invalid_Text) == n);
 	}
-	ASSERT_TRUE(banc.Messages() == 0u);
+	ASSERT_TRUE(bench.Messages() == 0u);
 	// Un « é » coupé entre deux morceaux est juste ; les mêmes octets faux passent en binaire.
-	Raw good;
-	ASSERT_TRUE(Open(banc, good));
+	NkRawClient good;
+	ASSERT_TRUE(Open(bench, good));
 	NkVector<uint8> v;
 	Frame(v, 0x01u, "\xC3");
 	Frame(v, 0x80u, "\xA9");
 	Frame(v, 0x82u, "\xFF");
-	ASSERT_TRUE(good.Write(banc, v));
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(good.Write(bench, v));
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 2u;
+		return bench.Messages() == 2u;
 	}));
-	const NkWebSocketEvent *last = banc.Last(Kind::NK_WebSocketEventKind_Message);
+	const NkWebSocketEvent *last = bench.Last(Kind::NK_WebSocketEventKind_Message);
 	ASSERT_TRUE(last != nullptr && last->binary && last->data == "\xFF");
 	// Le serveur non plus n'envoie pas de texte faux.
-	ASSERT_FALSE(banc.host.SendText(last->client, "\xC3\x28"));
-	ASSERT_TRUE(banc.host.IsConnected(last->client));
+	ASSERT_FALSE(bench.host.SendText(last->client, "\xC3\x28"));
+	ASSERT_TRUE(bench.host.IsConnected(last->client));
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H8_FragmentsAndPingInTheMiddle) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
-	Raw client;
-	ASSERT_TRUE(Open(banc, client));
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
+	NkRawClient client;
+	ASSERT_TRUE(Open(bench, client));
 	NkVector<uint8> v;
 	Frame(v, 0x01u, "en trois ");
 	Frame(v, kPing, "écho");
 	Frame(v, 0x00u, "mor");
 	Frame(v, 0x80u, "ceaux");
-	ASSERT_TRUE(client.Write(banc, v));
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(client.Write(bench, v));
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 1u;
+		return bench.Messages() == 1u;
 	}));
-	ASSERT_TRUE(banc.Last(Kind::NK_WebSocketEventKind_Message)->data == "en trois morceaux");
+	ASSERT_TRUE(bench.Last(Kind::NK_WebSocketEventKind_Message)->data == "en trois morceaux");
 	uint8 b0 = 0u;
 	NkString charge;
-	ASSERT_TRUE(client.Wait(banc, b0, charge));
+	ASSERT_TRUE(client.Wait(bench, b0, charge));
 	ASSERT_TRUE(b0 == kPong && charge == "écho");
 	// Un message neuf au milieu d'un autre : faute.
 	v.Clear();
 	Frame(v, 0x01u, "début");
 	Frame(v, kText, "autre");
-	ASSERT_TRUE(client.Write(banc, v));
-	ASSERT_TRUE(client.Goodbye(banc) == 1002u);
-	ASSERT_TRUE(banc.Messages() == 1u);
+	ASSERT_TRUE(client.Write(bench, v));
+	ASSERT_TRUE(client.Goodbye(bench) == 1002u);
+	ASSERT_TRUE(bench.Messages() == 1u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H9_SlowClientCut) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.maxSendQueueBytes = 200000u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw slow;
-	ASSERT_TRUE(Open(banc, slow));
-	const uint32 number = banc.received[0].client;
-	Raw vif;
-	ASSERT_TRUE(Open(banc, vif));
-	const uint32 other = banc.received[1].client;
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.maxSendQueueBytes = 200000u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient slow;
+	ASSERT_TRUE(Open(bench, slow));
+	const uint32 number = bench.received[0].client;
+	NkRawClient lively;
+	ASSERT_TRUE(Open(bench, lively));
+	const uint32 other = bench.received[1].client;
 	// `lent` ne lit jamais. 64 Kio à la fois, 256 Mio au plus : sans la borne, la mémoire du serveur les garderait
 	// tous.
 	const NkString charge = Repeat('z', 65000u);
 	usize longest = 0u;
 	uint32 sends = 0u;
-	while (sends < 4096u && banc.host.SendText(number, charge)) {
-		const usize file = banc.host.SendQueueBytes(number);
+	while (sends < 4096u && bench.host.SendText(number, charge)) {
+		const usize file = bench.host.SendQueueBytes(number);
 		longest = file > longest ? file : longest;
 		++sends;
 	}
@@ -703,252 +705,252 @@ TEST_CASE(NKNetworkWebSocketHost, H9_SlowClientCut) {
 				   static_cast<unsigned>(sends), static_cast<unsigned>(longest));
 	ASSERT_TRUE(sends < 4096u);
 	ASSERT_TRUE(longest <= 200000u);
-	ASSERT_FALSE(banc.host.IsConnected(number));
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Slow_Client) == 1u);
-	banc.Turn();
-	const NkWebSocketEvent *end = banc.Last(Kind::NK_WebSocketEventKind_Closed);
+	ASSERT_FALSE(bench.host.IsConnected(number));
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Slow_Client) == 1u);
+	bench.Turn();
+	const NkWebSocketEvent *end = bench.Last(Kind::NK_WebSocketEventKind_Closed);
 	ASSERT_TRUE(end != nullptr && end->client == number);
 	// L'autre n'a rien senti.
-	ASSERT_TRUE(banc.host.SendText(other, "toujours servi"));
+	ASSERT_TRUE(bench.host.SendText(other, "toujours servi"));
 	uint8 b0 = 0u;
 	NkString received;
-	ASSERT_TRUE(vif.Wait(banc, b0, received));
+	ASSERT_TRUE(lively.Wait(bench, b0, received));
 	ASSERT_TRUE(received == "toujours servi");
 	// Un message plus long que la file entière : refusé, sans couper personne.
-	ASSERT_FALSE(banc.host.SendText(other, Repeat('y', 300000u)));
-	ASSERT_TRUE(banc.host.IsConnected(other));
+	ASSERT_FALSE(bench.host.SendText(other, Repeat('y', 300000u)));
+	ASSERT_TRUE(bench.host.IsConnected(other));
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H10_CutInTheMiddleOfAFrame) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
-	Raw rest;
-	ASSERT_TRUE(Open(banc, rest));
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
+	NkRawClient rest;
+	ASSERT_TRUE(Open(bench, rest));
 	{
-		Raw cut;
-		ASSERT_TRUE(Open(banc, cut));
+		NkRawClient cut;
+		ASSERT_TRUE(Open(bench, cut));
 		NkVector<uint8> v;
 		Frame(v, kText, "cette phrase n'arrivera pas entière");
-		ASSERT_TRUE(cut.Write(banc, v.Data(), v.Size() / 2u));
-		banc.Laisser(3);
+		ASSERT_TRUE(cut.Write(bench, v.Data(), v.Size() / 2u));
+		bench.LetTimePass(3);
 		cut.socket.Close();
 	}
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre l'évènement de fermeture.
-		return banc.CountOf(Kind::NK_WebSocketEventKind_Closed) == 1u;
+		return bench.CountOf(Kind::NK_WebSocketEventKind_Closed) == 1u;
 	}));
-	const NkWebSocketEvent *end = banc.Last(Kind::NK_WebSocketEventKind_Closed);
+	const NkWebSocketEvent *end = bench.Last(Kind::NK_WebSocketEventKind_Closed);
 	ASSERT_TRUE(end != nullptr && end->code == 1006u && end->client == 2u);
-	ASSERT_TRUE(banc.Messages() == 0u);
-	ASSERT_TRUE(banc.host.ClientCount() == 1u);
-	ASSERT_FALSE(banc.host.SendText(2u, "trop tard"));
+	ASSERT_TRUE(bench.Messages() == 0u);
+	ASSERT_TRUE(bench.host.ClientCount() == 1u);
+	ASSERT_FALSE(bench.host.SendText(2u, "trop tard"));
 	// Écrire à un client parti SANS que le serveur ait encore tourné : sous Linux, SIGPIPE tuerait ce programme.
 	{
-		Raw gone;
-		ASSERT_TRUE(Open(banc, gone));
+		NkRawClient gone;
+		ASSERT_TRUE(Open(bench, gone));
 		gone.socket.Close();
 	}
 	bool served = true;
 	for (int32 i = 0; i < 100 && served; ++i) {
-		served = banc.host.SendText(3u, "es-tu là ?");
+		served = bench.host.SendText(3u, "es-tu là ?");
 		NkChrono::SleepMilliseconds(5);
 	}
 	ASSERT_FALSE(served);
-	ASSERT_TRUE(banc.host.SendText(1u, "oui"));
+	ASSERT_TRUE(bench.host.SendText(1u, "oui"));
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H11_OpeningTooSlow) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.openingMs = 5000u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw silent;
-	Raw drop;
-	ASSERT_TRUE(silent.Attach(banc) && drop.Attach(banc));
-	banc.Laisser(5);
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.openingMs = 5000u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient silent;
+	NkRawClient drop;
+	ASSERT_TRUE(silent.Attach(bench) && drop.Attach(bench));
+	bench.LetTimePass(5);
 	// Un octet toutes les 500 ms : il vit, mais ne finit pas. Le délai compte depuis l'arrivée.
-	const NkString demande = Request();
+	const NkString request = Request();
 	for (int32 i = 0; i < 9; ++i) {
-		banc.hour += 500u;
-		ASSERT_TRUE(drop.Write(banc, demande.CStr() + i, 1u));
-		banc.Laisser(2);
+		bench.hour += 500u;
+		ASSERT_TRUE(drop.Write(bench, request.CStr() + i, 1u));
+		bench.LetTimePass(2);
 	}
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Slow_Opening) == 0u);
-	banc.hour += 500u;
-	banc.Turn();
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Slow_Opening) == 2u);
-	ASSERT_TRUE(silent.Response(banc).StartsWith("HTTP/1.1 408 "));
-	ASSERT_TRUE(banc.received.Empty());
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Slow_Opening) == 0u);
+	bench.hour += 500u;
+	bench.Turn();
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Slow_Opening) == 2u);
+	ASSERT_TRUE(silent.Response(bench).StartsWith("HTTP/1.1 408 "));
+	ASSERT_TRUE(bench.received.Empty());
 	// Trois ouvertures à la fois au plus : les autres attendent, aucune n'est perdue.
-	bornes.maxOpening = 3u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw busy[3];
-	for (Raw &o : busy) {
-		ASSERT_TRUE(o.Attach(banc));
+	bounds.maxOpening = 3u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient busy[3];
+	for (NkRawClient &o : busy) {
+		ASSERT_TRUE(o.Attach(bench));
 	}
-	banc.Laisser(5);
-	Raw patient;
-	ASSERT_TRUE(patient.Attach(banc) && patient.Write(banc, Request()));
-	banc.Laisser(10);
-	ASSERT_TRUE(banc.host.ClientCount() == 0u);
+	bench.LetTimePass(5);
+	NkRawClient patient;
+	ASSERT_TRUE(patient.Attach(bench) && patient.Write(bench, Request()));
+	bench.LetTimePass(10);
+	ASSERT_TRUE(bench.host.ClientCount() == 0u);
 	busy[1].socket.Close();
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre que le client soit compté par l'hôte.
-		return banc.host.ClientCount() == 1u;
+		return bench.host.ClientCount() == 1u;
 	}));
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H12_SilentClientCut) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.pingAfterMs = 15000u;
-	bornes.pongWaitMs = 10000u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw silent;
-	ASSERT_TRUE(Open(banc, silent));
-	Natif present;
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.pingAfterMs = 15000u;
+	bounds.pongWaitMs = 10000u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient silent;
+	ASSERT_TRUE(Open(bench, silent));
+	NkNativeClient present;
 	NkWebSocketClientOptions options;
 	options.pingAfterMs = 1000000u;
-	ASSERT_TRUE(Open(banc, present, options));
-	banc.hour += 14999u;
-	banc.Laisser(5);
+	ASSERT_TRUE(Open(bench, present, options));
+	bench.hour += 14999u;
+	bench.LetTimePass(5);
 	silent.Read();
 	ASSERT_TRUE(silent.Text().Empty());
-	banc.hour += 1u;
+	bench.hour += 1u;
 	uint8 b0 = 0u;
 	NkString charge;
-	ASSERT_TRUE(silent.Wait(banc, b0, charge) && b0 == kPing);
+	ASSERT_TRUE(silent.Wait(bench, b0, charge) && b0 == kPing);
 	// Le client natif répond tout seul au ping ; le muet, non.
 	for (int32 i = 0; i < 30; ++i) {
-		present.Turn(banc.hour);
-		banc.Laisser(1);
+		present.Turn(bench.hour);
+		bench.LetTimePass(1);
 	}
-	banc.hour += 9999u;
-	banc.Turn();
-	ASSERT_TRUE(banc.host.ClientCount() == 2u);
-	banc.hour += 1u;
-	banc.Turn();
-	ASSERT_TRUE(banc.host.ClientCount() == 1u);
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Silent_Client) == 1u);
-	ASSERT_TRUE(banc.host.IsConnected(2u) && !banc.host.IsConnected(1u));
+	bench.hour += 9999u;
+	bench.Turn();
+	ASSERT_TRUE(bench.host.ClientCount() == 2u);
+	bench.hour += 1u;
+	bench.Turn();
+	ASSERT_TRUE(bench.host.ClientCount() == 1u);
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Silent_Client) == 1u);
+	ASSERT_TRUE(bench.host.IsConnected(2u) && !bench.host.IsConnected(1u));
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H13_MessagesPerSecond) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.messagesPerSecond = 10u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw client;
-	ASSERT_TRUE(Open(banc, client));
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.messagesPerSecond = 10u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient client;
+	ASSERT_TRUE(Open(bench, client));
 	const auto send = [&](int32 howMany) {
 		NkVector<uint8> v;
 		for (int32 i = 0; i < howMany; ++i) {
 			Frame(v, kText, "x");
 		}
-		return client.Write(banc, v);
+		return client.Write(bench, v);
 	};
 	ASSERT_TRUE(send(15));
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre le refus pour trop de messages.
-		return Count(banc, Refusal::NK_WebSocketRefusal_Too_Many_Messages) == 5u;
+		return Count(bench, Refusal::NK_WebSocketRefusal_Too_Many_Messages) == 5u;
 	}));
-	ASSERT_TRUE(banc.Messages() == 10u);
-	ASSERT_TRUE(banc.host.ClientCount() == 1u);
+	ASSERT_TRUE(bench.Messages() == 10u);
+	ASSERT_TRUE(bench.host.ClientCount() == 1u);
 	// Une demi-seconde plus tard : cinq de plus, pas six.
-	banc.hour += 500u;
+	bench.hour += 500u;
 	ASSERT_TRUE(send(6));
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre le refus suivant.
-		return Count(banc, Refusal::NK_WebSocketRefusal_Too_Many_Messages) == 6u;
+		return Count(bench, Refusal::NK_WebSocketRefusal_Too_Many_Messages) == 6u;
 	}));
-	ASSERT_TRUE(banc.Messages() == 15u);
+	ASSERT_TRUE(bench.Messages() == 15u);
 	// Il insiste : coupé, pour inondation.
 	ASSERT_TRUE(send(200));
-	ASSERT_TRUE(client.Goodbye(banc) == 1008u);
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Flood) == 1u);
-	ASSERT_TRUE(banc.host.ClientCount() == 0u);
-	ASSERT_TRUE(banc.Messages() == 15u);
+	ASSERT_TRUE(client.Goodbye(bench) == 1008u);
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Flood) == 1u);
+	ASSERT_TRUE(bench.host.ClientCount() == 0u);
+	ASSERT_TRUE(bench.Messages() == 15u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H14_BytesPerSecondLosingNothing) {
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.bytesPerSecond = 1000u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
-	Raw client;
-	ASSERT_TRUE(Open(banc, client));
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.bytesPerSecond = 1000u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
+	NkRawClient client;
+	ASSERT_TRUE(Open(bench, client));
 	NkVector<uint8> v;
 	for (int32 i = 0; i < 5; ++i) {
 		Frame(v, kText, Repeat(static_cast<char>('a' + i), 500u)); // 508 octets chacune
 	}
-	ASSERT_TRUE(client.Write(banc, v));
-	banc.Laisser(40);
-	ASSERT_TRUE(banc.Messages() == 1u); // mille octets : une trame, et le début de la suivante
-	banc.hour += 1000u;
-	banc.Laisser(40);
-	ASSERT_TRUE(banc.Messages() == 3u);
-	banc.hour += 1000u;
-	ASSERT_TRUE(banc.Until([&]() {
+	ASSERT_TRUE(client.Write(bench, v));
+	bench.LetTimePass(40);
+	ASSERT_TRUE(bench.Messages() == 1u); // mille octets : une trame, et le début de la suivante
+	bench.hour += 1000u;
+	bench.LetTimePass(40);
+	ASSERT_TRUE(bench.Messages() == 3u);
+	bench.hour += 1000u;
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre jusqu'à ce que le banc ait reçu le compte voulu.
-		return banc.Messages() == 5u;
+		return bench.Messages() == 5u;
 	}));
-	ASSERT_TRUE(banc.Last(Kind::NK_WebSocketEventKind_Message)->data == Repeat('e', 500u));
-	ASSERT_TRUE(banc.host.RefusalCount() == 0u);
+	ASSERT_TRUE(bench.Last(Kind::NK_WebSocketEventKind_Message)->data == Repeat('e', 500u));
+	ASSERT_TRUE(bench.host.RefusalCount() == 0u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H15_CleanCloses) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
 	// Le client part.
-	Natif a;
-	ASSERT_TRUE(Open(banc, a));
+	NkNativeClient a;
+	ASSERT_TRUE(Open(bench, a));
 	a.client.Close(1000u, "au revoir");
-	ASSERT_TRUE(banc.Until([&]() {
-		a.Turn(banc.hour);
-		return banc.CountOf(Kind::NK_WebSocketEventKind_Closed) == 1u &&
+	ASSERT_TRUE(bench.Until([&]() {
+		a.Turn(bench.hour);
+		return bench.CountOf(Kind::NK_WebSocketEventKind_Closed) == 1u &&
 			   a.client.State() == NkWebSocketClientState::NK_WebSocketClientState_Closed;
 	}));
-	ASSERT_TRUE(banc.Last(Kind::NK_WebSocketEventKind_Closed)->code == 1000u);
-	ASSERT_TRUE(banc.Last(Kind::NK_WebSocketEventKind_Closed)->data == "au revoir");
+	ASSERT_TRUE(bench.Last(Kind::NK_WebSocketEventKind_Closed)->code == 1000u);
+	ASSERT_TRUE(bench.Last(Kind::NK_WebSocketEventKind_Closed)->data == "au revoir");
 	ASSERT_TRUE(a.End() != nullptr && a.End()->code == 1000u);
 	// Le serveur le renvoie.
-	Natif b;
-	ASSERT_TRUE(Open(banc, b));
-	banc.host.Disconnect(2u, 4000u, "partie finie");
-	ASSERT_FALSE(banc.host.SendText(2u, "après"));
-	ASSERT_TRUE(banc.Until([&]() {
-		b.Turn(banc.hour);
+	NkNativeClient b;
+	ASSERT_TRUE(Open(bench, b));
+	bench.host.Disconnect(2u, 4000u, "partie finie");
+	ASSERT_FALSE(bench.host.SendText(2u, "après"));
+	ASSERT_TRUE(bench.Until([&]() {
+		b.Turn(bench.hour);
 		return b.End() != nullptr;
 	}));
 	ASSERT_TRUE(b.End() != nullptr && b.End()->code == 4000u && b.End()->data == "partie finie");
 	// Un client qui ne répond jamais à l'adieu : raccroché au bout de closingMs, sa place rendue.
-	Raw deaf;
-	ASSERT_TRUE(Open(banc, deaf));
-	banc.host.Disconnect(3u);
-	banc.Laisser(5);
+	NkRawClient deaf;
+	ASSERT_TRUE(Open(bench, deaf));
+	bench.host.Disconnect(3u);
+	bench.LetTimePass(5);
 	deaf.Read();
 	ASSERT_FALSE(deaf.gone);
-	banc.hour += 2000u;
-	banc.Turn();
-	ASSERT_TRUE(banc.Until([&]() {
+	bench.hour += 2000u;
+	bench.Turn();
+	ASSERT_TRUE(bench.Until([&]() {
 		deaf.Read();
 		return deaf.gone;
 	}));
 	// L'arrêt du serveur prévient tout le monde.
-	Natif c;
-	Natif d;
-	ASSERT_TRUE(Open(banc, c) && Open(banc, d));
-	banc.host.Stop(0u);
-	ASSERT_FALSE(banc.host.IsRunning());
+	NkNativeClient c;
+	NkNativeClient d;
+	ASSERT_TRUE(Open(bench, c) && Open(bench, d));
+	bench.host.Stop(0u);
+	ASSERT_FALSE(bench.host.IsRunning());
 	NkWebSocketEvent e;
 	uint32 ends = 0u;
-	while (banc.host.NextEvent(e)) {
+	while (bench.host.NextEvent(e)) {
 		ends += e.kind == Kind::NK_WebSocketEventKind_Closed ? 1u : 0u;
 	}
 	ASSERT_TRUE(ends == 2u);
-	ASSERT_TRUE(banc.Until([&]() {
-		c.Turn(banc.hour);
-		d.Turn(banc.hour);
+	ASSERT_TRUE(bench.Until([&]() {
+		c.Turn(bench.hour);
+		d.Turn(bench.hour);
 		return c.End() != nullptr && d.End() != nullptr;
 	}));
 	ASSERT_TRUE(c.End() != nullptr && c.End()->code == 1001u && c.End()->data == "serveur arrêté");
@@ -956,53 +958,53 @@ TEST_CASE(NKNetworkWebSocketHost, H15_CleanCloses) {
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H16_OriginAndToken) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
 	// Une page web quelconque, ouverte dans un navigateur de cette machine.
-	Raw page;
-	ASSERT_TRUE(page.Attach(banc) && page.Write(banc, Request("Origin: https://exemple.com\r\n")));
-	ASSERT_TRUE(page.Response(banc).StartsWith("HTTP/1.1 403 "));
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Origin) == 1u);
-	banc.host.AllowOrigin("https://exemple.com");
-	Raw allowed;
-	ASSERT_TRUE(Open(banc, allowed, "Origin: https://Exemple.com\r\n"));
-	Raw other;
-	ASSERT_TRUE(other.Attach(banc) && other.Write(banc, Request("Origin: https://exemple.com.mechant.net\r\n")));
-	ASSERT_TRUE(other.Response(banc).StartsWith("HTTP/1.1 403 "));
+	NkRawClient page;
+	ASSERT_TRUE(page.Attach(bench) && page.Write(bench, Request("Origin: https://exemple.com\r\n")));
+	ASSERT_TRUE(page.Response(bench).StartsWith("HTTP/1.1 403 "));
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Origin) == 1u);
+	bench.host.AllowOrigin("https://exemple.com");
+	NkRawClient allowed;
+	ASSERT_TRUE(Open(bench, allowed, "Origin: https://Exemple.com\r\n"));
+	NkRawClient other;
+	ASSERT_TRUE(other.Attach(bench) && other.Write(bench, Request("Origin: https://exemple.com.mechant.net\r\n")));
+	ASSERT_TRUE(other.Response(bench).StartsWith("HTTP/1.1 403 "));
 	// Le jeton : absent, faux, juste. Et le sous-protocole demandé.
-	banc.host.RequireHeader("X-Jeton", "0123456789abcdef");
-	banc.host.AcceptProtocol("jeu.v1");
-	Raw without;
-	ASSERT_TRUE(without.Attach(banc) && without.Write(banc, Request()));
-	ASSERT_TRUE(without.Response(banc).StartsWith("HTTP/1.1 401 "));
+	bench.host.RequireHeader("X-Jeton", "0123456789abcdef");
+	bench.host.AcceptProtocol("jeu.v1");
+	NkRawClient without;
+	ASSERT_TRUE(without.Attach(bench) && without.Write(bench, Request()));
+	ASSERT_TRUE(without.Response(bench).StartsWith("HTTP/1.1 401 "));
 	NkWebSocketClientOptions options;
 	options.headerName = "x-jeton";
 	options.headerValue = "0123456789abcdee";
 	options.protocol = "jeu.v1";
-	Natif faux;
-	ASSERT_TRUE(faux.client.Connect(NkAddress::Loopback(banc.host.Port()), options));
-	ASSERT_TRUE(banc.Until([&]() {
-		faux.Turn(banc.hour);
-		return faux.End() != nullptr;
+	NkNativeClient impostor;
+	ASSERT_TRUE(impostor.client.Connect(NkAddress::Loopback(bench.host.Port()), options));
+	ASSERT_TRUE(bench.Until([&]() {
+		impostor.Turn(bench.hour);
+		return impostor.End() != nullptr;
 	}));
-	ASSERT_TRUE(faux.End() != nullptr && faux.End()->reason.Contains("jeton"));
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Header) == 2u);
+	ASSERT_TRUE(impostor.End() != nullptr && impostor.End()->reason.Contains("jeton"));
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Header) == 2u);
 	options.headerValue = "0123456789abcdef";
-	Natif correct;
-	ASSERT_TRUE(Open(banc, correct, options));
+	NkNativeClient correct;
+	ASSERT_TRUE(Open(bench, correct, options));
 	ASSERT_TRUE(correct.client.Protocol() == "jeu.v1");
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H17_BadOpenings) {
-	Bench banc;
-	ASSERT_TRUE(banc.host.Start(0, Larges()));
-	const NkString bonne = Request();
-	const auto replace = [&](const char *old, const char *neuf) {
-		const usize ou = bonne.Find(old);
+	NkHostBench bench;
+	ASSERT_TRUE(bench.host.Start(0, WideLimits()));
+	const NkString good = Request();
+	const auto replace = [&](const char *old, const char *replacement) {
+		const usize at = good.Find(old);
 		const usize n = NkString(old).Length();
-		return NkString(bonne.CStr(), ou) + neuf + NkString(bonne.CStr() + ou + n, bonne.Length() - ou - n);
+		return NkString(good.CStr(), at) + replacement + NkString(good.CStr() + at + n, good.Length() - at - n);
 	};
-	const NkString cas[] = {
+	const NkString cases[] = {
 		replace("GET /", "POST /"),
 		replace("HTTP/1.1", "HTTP/1.0"),
 		replace("Host: 127.0.0.1\r\n", ""),
@@ -1013,86 +1015,86 @@ TEST_CASE(NKNetworkWebSocketHost, H17_BadOpenings) {
 		replace("Sec-WebSocket-Version", "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version"),
 		NkString("\x16\x03\x01 ceci est du TLS\r\n\r\n")};
 	uint32 n = 0u;
-	for (const NkString &text : cas) {
-		Raw client;
-		ASSERT_TRUE(client.Attach(banc) && client.Write(banc, text));
-		ASSERT_TRUE_MSG(client.Response(banc).StartsWith("HTTP/1.1 400 "), text.CStr());
-		ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Bad_Opening) == ++n);
+	for (const NkString &text : cases) {
+		NkRawClient client;
+		ASSERT_TRUE(client.Attach(bench) && client.Write(bench, text));
+		ASSERT_TRUE_MSG(client.Response(bench).StartsWith("HTTP/1.1 400 "), text.CStr());
+		ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Bad_Opening) == ++n);
 	}
-	Raw old;
-	ASSERT_TRUE(old.Attach(banc) && old.Write(banc, replace("Version: 13", "Version: 8")));
-	ASSERT_TRUE(old.Response(banc).Contains("426 Upgrade Required\r\nSec-WebSocket-Version: 13"));
+	NkRawClient old;
+	ASSERT_TRUE(old.Attach(bench) && old.Write(bench, replace("Version: 13", "Version: 8")));
+	ASSERT_TRUE(old.Response(bench).Contains("426 Upgrade Required\r\nSec-WebSocket-Version: 13"));
 	// Un en-tête sans fin : coupé à 8 Ko.
-	Raw chatty;
-	ASSERT_TRUE(chatty.Attach(banc) && chatty.Write(banc, NkString("GET / HTTP/1.1\r\nX: ") + Repeat('x', 8300u)));
-	ASSERT_TRUE(banc.Until([&]() {
+	NkRawClient chatty;
+	ASSERT_TRUE(chatty.Attach(bench) && chatty.Write(bench, NkString("GET / HTTP/1.1\r\nX: ") + Repeat('x', 8300u)));
+	ASSERT_TRUE(bench.Until([&]() {
 		// Attendre le refus de la mauvaise ouverture.
-		return Count(banc, Refusal::NK_WebSocketRefusal_Bad_Opening) == n + 2u;
+		return Count(bench, Refusal::NK_WebSocketRefusal_Bad_Opening) == n + 2u;
 	}));
-	ASSERT_TRUE(banc.received.Empty());
+	ASSERT_TRUE(bench.received.Empty());
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H18_LogRepeatsNothing) {
-	memory::NkSharedPtr<Listener> oreille = memory::NkMakeShared<Listener>();
-	NkLog::Instance().AddSink(oreille);
-	Bench banc;
-	NkWebSocketLimits bornes = Larges();
-	bornes.messagesPerSecond = 2u;
-	ASSERT_TRUE(banc.host.Start(0, bornes));
+	memory::NkSharedPtr<NkHostListener> listener = memory::NkMakeShared<NkHostListener>();
+	NkLog::Instance().AddSink(listener);
+	NkHostBench bench;
+	NkWebSocketLimits bounds = WideLimits();
+	bounds.messagesPerSecond = 2u;
+	ASSERT_TRUE(bench.host.Start(0, bounds));
 	const char *const secret = "SECRET-4d7a";
 	{
-		Raw opening;
-		ASSERT_TRUE(opening.Attach(banc) &&
-					opening.Write(banc, NkString("GET /SECRET-4d7a HTTP/1.1\r\nX-Jeton: SECRET-4d7a\r\n\r\n")));
-		(void)opening.Response(banc);
-		Raw invalid;
-		ASSERT_TRUE(Open(banc, invalid, "X-Jeton: SECRET-4d7a\r\n"));
+		NkRawClient opening;
+		ASSERT_TRUE(opening.Attach(bench) &&
+					opening.Write(bench, NkString("GET /SECRET-4d7a HTTP/1.1\r\nX-Jeton: SECRET-4d7a\r\n\r\n")));
+		(void)opening.Response(bench);
+		NkRawClient invalid;
+		ASSERT_TRUE(Open(bench, invalid, "X-Jeton: SECRET-4d7a\r\n"));
 		NkVector<uint8> v;
 		Frame(v, kText, "SECRET-4d7a \xC3\x28");
-		ASSERT_TRUE(invalid.Write(banc, v));
-		ASSERT_TRUE(invalid.Goodbye(banc) == 1007u);
-		Raw bare;
-		ASSERT_TRUE(Open(banc, bare));
+		ASSERT_TRUE(invalid.Write(bench, v));
+		ASSERT_TRUE(invalid.Goodbye(bench) == 1007u);
+		NkRawClient bare;
+		ASSERT_TRUE(Open(bench, bare));
 		v.Clear();
 		Frame(v, kText, secret, false);
-		ASSERT_TRUE(bare.Write(banc, v));
-		ASSERT_TRUE(bare.Goodbye(banc) == 1002u);
-		Raw chatty;
-		ASSERT_TRUE(Open(banc, chatty));
+		ASSERT_TRUE(bare.Write(bench, v));
+		ASSERT_TRUE(bare.Goodbye(bench) == 1002u);
+		NkRawClient chatty;
+		ASSERT_TRUE(Open(bench, chatty));
 		v.Clear();
 		for (int32 i = 0; i < 4; ++i) {
 			Frame(v, kText, secret);
 		}
 		Frame(v, kGoodbye, "\x03\xE8SECRET-4d7a");
-		ASSERT_TRUE(chatty.Write(banc, v));
-		ASSERT_TRUE(chatty.Goodbye(banc) == 1000u);
+		ASSERT_TRUE(chatty.Write(bench, v));
+		ASSERT_TRUE(chatty.Goodbye(bench) == 1000u);
 	}
-	ASSERT_TRUE(oreille->all.Contains("texte invalide"));
-	ASSERT_TRUE(oreille->all.Contains("127.0.0.1:"));
-	ASSERT_FALSE(oreille->all.Contains(secret));
+	ASSERT_TRUE(listener->all.Contains("texte invalide"));
+	ASSERT_TRUE(listener->all.Contains("127.0.0.1:"));
+	ASSERT_FALSE(listener->all.Contains(secret));
 	// Quarante refus dans la même seconde : tous comptés, dix écrits au plus, le reste en une ligne.
-	banc.hour += 5000u;
-	banc.Turn();
-	const uint32 before = oreille->lines;
-	const uint64 counts = Count(banc, Refusal::NK_WebSocketRefusal_Bad_Opening);
+	bench.hour += 5000u;
+	bench.Turn();
+	const uint32 before = listener->lines;
+	const uint64 counts = Count(bench, Refusal::NK_WebSocketRefusal_Bad_Opening);
 	for (int32 i = 0; i < 40; ++i) {
-		Raw intrus;
-		ASSERT_TRUE(intrus.Attach(banc) && intrus.Write(banc, NkString("rien\r\n\r\n")));
-		(void)intrus.Response(banc);
+		NkRawClient intruder;
+		ASSERT_TRUE(intruder.Attach(bench) && intruder.Write(bench, NkString("rien\r\n\r\n")));
+		(void)intruder.Response(bench);
 	}
-	ASSERT_TRUE(Count(banc, Refusal::NK_WebSocketRefusal_Bad_Opening) == counts + 40u);
-	ASSERT_TRUE(oreille->lines == before + 10u);
-	banc.hour += 1000u;
-	banc.Turn();
-	ASSERT_TRUE(oreille->lines == before + 11u);
-	ASSERT_TRUE(oreille->all.Contains("30 autre(s) refus"));
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Bad_Opening) == counts + 40u);
+	ASSERT_TRUE(listener->lines == before + 10u);
+	bench.hour += 1000u;
+	bench.Turn();
+	ASSERT_TRUE(listener->lines == before + 11u);
+	ASSERT_TRUE(listener->all.Contains("30 autre(s) refus"));
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H19_SettingsRefusedAndReported) {
 	NkWebSocketHost host;
-	NkWebSocketLimits bornes;
-	bornes.maxSendQueueBytes = 0u;
-	ASSERT_FALSE(host.Start(0, bornes));
+	NkWebSocketLimits bounds;
+	bounds.maxSendQueueBytes = 0u;
+	ASSERT_FALSE(host.Start(0, bounds));
 	ASSERT_TRUE_MSG(host.LastError().Contains("maxSendQueueBytes"), host.LastError().CStr());
 	ASSERT_FALSE(host.Start(NkAddress("n'importe quoi", 7777)));
 	ASSERT_TRUE(host.LastError().Contains("mal écrite"));
@@ -1108,13 +1110,13 @@ TEST_CASE(NKNetworkWebSocketHost, H19_SettingsRefusedAndReported) {
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H20_NativeClientIsWaryToo) {
-	const auto finir = [](Natif &natif) {
+	const auto finish = [](NkNativeClient &native) {
 		const NkChrono chrono;
-		while (natif.End() == nullptr && chrono.Elapsed().ToMilliseconds() < 8000.0) {
-			natif.Turn(1000u);
+		while (native.End() == nullptr && chrono.Elapsed().ToMilliseconds() < 8000.0) {
+			native.Turn(1000u);
 			NkChrono::SleepMilliseconds(1);
 		}
-		return natif.End() != nullptr;
+		return native.End() != nullptr;
 	};
 	NkSocket listen;
 	ASSERT_TRUE(listen.OpenListener(NkAddress::Loopback(0u)) == NkNetResult::NK_NetResult_OK);
@@ -1125,44 +1127,44 @@ TEST_CASE(NKNetworkWebSocketHost, H20_NativeClientIsWaryToo) {
 			const char *response;
 			const char *reason;
 			// clang-format off
-	} cas[] = {{"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", "HTTP 200"},
+	} cases[] = {{"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", "HTTP 200"},
 			   {"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: AAAAAAAAAAAAAAAAAAAAAAAAAAA=\r\n\r\n",
 				"ne correspond pas"}};
 
 	// clang-format on
-	for (const auto &c : cas) {
-		Natif natif;
-		ASSERT_TRUE(natif.client.Connect(NkAddress::Loopback(port)));
-		NkSocket pris;
-		NkAddress qui;
-		NkString demande;
+	for (const auto &c : cases) {
+		NkNativeClient native;
+		ASSERT_TRUE(native.client.Connect(NkAddress::Loopback(port)));
+		NkSocket taken;
+		NkAddress sender;
+		NkString request;
 		const NkChrono chrono;
-		while (demande.Find("\r\n\r\n") == NkString::npos && chrono.Elapsed().ToMilliseconds() < 8000.0) {
-			natif.Turn(1000u);
-			if (!pris.IsValid()) {
-				(void)listen.Accept(pris, qui);
-				(void)pris.SetNonBlocking(true);
+		while (request.Find("\r\n\r\n") == NkString::npos && chrono.Elapsed().ToMilliseconds() < 8000.0) {
+			native.Turn(1000u);
+			if (!taken.IsValid()) {
+				(void)listen.Accept(taken, sender);
+				(void)taken.SetNonBlocking(true);
 			}
 			char buffer[1024];
 			uint32 read = 0u;
-			if (pris.IsValid() && pris.Recv(buffer, sizeof(buffer), read) == NkNetResult::NK_NetResult_OK) {
-				demande.Append(buffer, read);
+			if (taken.IsValid() && taken.Recv(buffer, sizeof(buffer), read) == NkNetResult::NK_NetResult_OK) {
+				request.Append(buffer, read);
 			}
 			NkChrono::SleepMilliseconds(1);
 		}
-		ASSERT_TRUE(demande.StartsWith("GET / HTTP/1.1\r\n"));
-		ASSERT_FALSE(demande.Contains("Origin:"));
-		ASSERT_TRUE(pris.Send(c.response, static_cast<uint32>(NkString(c.response).Length())) ==
+		ASSERT_TRUE(request.StartsWith("GET / HTTP/1.1\r\n"));
+		ASSERT_FALSE(request.Contains("Origin:"));
+		ASSERT_TRUE(taken.Send(c.response, static_cast<uint32>(NkString(c.response).Length())) ==
 					NkNetResult::NK_NetResult_OK);
-		ASSERT_TRUE(finir(natif));
-		ASSERT_TRUE_MSG(natif.End() != nullptr && natif.End()->reason.Contains(c.reason),
-						natif.client.LastError().CStr());
+		ASSERT_TRUE(finish(native));
+		ASSERT_TRUE_MSG(native.End() != nullptr && native.End()->reason.Contains(c.reason),
+						native.client.LastError().CStr());
 	}
 	// Plus personne à cette adresse.
 	listen.Close();
-	Natif single;
+	NkNativeClient single;
 	ASSERT_TRUE(single.client.Connect(NkAddress::Loopback(port)));
-	ASSERT_TRUE(finir(single));
+	ASSERT_TRUE(finish(single));
 	ASSERT_TRUE_MSG(single.End() != nullptr && single.End()->code == 1006u, single.client.LastError().CStr());
 	// Un retour à la ligne glissé dans une option ajouterait un en-tête : refusé avant de partir.
 	NkWebSocketClientOptions options;

@@ -1,0 +1,8 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKNetwork : noms de fichiers (refonte, 29/12/2026), appliquée par nk_rename_files.py --table.
+NKNetwork	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsAutorites.h	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkTlsAuthorities.h			nom français : les autorités de confiance d Android
+NKNetwork	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	Kernel/System/NKNetwork/tests/test_address_and_quantization.cpp			nom français
+NKNetwork	Kernel/System/NKNetwork/tests/test_websocket_entete_exige.cpp	Kernel/System/NKNetwork/tests/test_websocket_required_header.cpp			nom français
+NKNetwork	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	Kernel/System/NKNetwork/tests/test_websocket_host.cpp			nom français
+NKNetwork	Kernel/System/NKNetwork/tests/outils/contre_epreuves_websocket.py	Kernel/System/NKNetwork/tests/tools/websocket_counter_checks.py			dossier et nom français

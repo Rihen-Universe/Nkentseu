@@ -146,8 +146,8 @@ namespace {
 
 		// Score ELO : proximité du rating moyen vs joueur
 		{
-			const float32 eloDiff_ = static_cast<float32>(result.avgELO) - static_cast<float32>(params.myELO);
-			const float32 eloDiff = (eloDiff_ < 0.f ? -eloDiff_ : eloDiff_);
+			const float32 signedEloDiff = static_cast<float32>(result.avgELO) - static_cast<float32>(params.myELO);
+			const float32 eloDiff = (signedEloDiff < 0.f ? -signedEloDiff : signedEloDiff);
 			const float32 eloScore = NkMax(0.f, 1.f - (eloDiff / 500.f)); // 500 points = score 0
 			score += kELOWeight * eloScore;
 		}

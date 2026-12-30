@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// test_websocket_entete_exige.cpp
+// test_websocket_required_header.cpp
 //
 // NkWebSocketServer::RequireHeader (22/10/2026) : le pont IDE de NKCode exige le jeton de Claude Code dans
 // l'en-tete « x-claude-code-ide-authorization » ; un client sans lui doit etre REFUSE (401 puis fermeture), sans
@@ -42,7 +42,7 @@ namespace {
 	const char *const kToken = "0123456789abcdef0123456789abcdef";
 
 	/// Ce qu'un client recoit en reponse a son ouverture : « 101 », « 401 », ou vide (rien en 2 s).
-	struct Response {
+	struct NkHeaderResponse {
 			NkString text;
 			bool connected = false;
 	};
@@ -64,8 +64,8 @@ namespace {
 
 	/// Ouvre une connexion WebSocket au serveur avec `headerLine` (« Nom: valeur », ou nullptr), fait avancer le
 	/// serveur jusqu'a la reponse, et rend ce que le client a lu. `client` reste ouvert (l'appelant le ferme).
-	Response Open(NkWebSocketServer &srv, NkSocket &client, const char *headerLine) {
-		Response r;
+	NkHeaderResponse Open(NkWebSocketServer &srv, NkSocket &client, const char *headerLine) {
+		NkHeaderResponse r;
 		if (client.Create(NkAddress(127, 0, 0, 1, 0), NkSocket::Type::NK_Socket_TCP) != NkNetResult::NK_NetResult_OK)
 			return r;
 		if (client.Connect(NkAddress(127, 0, 0, 1, srv.Port())) != NkNetResult::NK_NetResult_OK)
@@ -93,11 +93,11 @@ namespace {
 		return r;
 	}
 
-	bool Accepted(const Response &r) {
+	bool Accepted(const NkHeaderResponse &r) {
 		return Contains(r.text, "101 Switching Protocols");
 	}
 
-	bool Refuse(const Response &r) {
+	bool Refuse(const NkHeaderResponse &r) {
 		return Contains(r.text, "401 Unauthorized");
 	}
 
@@ -107,7 +107,7 @@ TEST_CASE(NKNetworkWebSocketHeader, W1_NoRequirementNothingChanges) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
 	NkSocket c;
-	const Response r = Open(srv, c, nullptr);
+	const NkHeaderResponse r = Open(srv, c, nullptr);
 	ASSERT_TRUE_MSG(r.connected, "connexion TCP impossible");
 	ASSERT_TRUE_MSG(Accepted(r), r.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
@@ -122,7 +122,7 @@ TEST_CASE(NKNetworkWebSocketHeader, W2_GoodTokenAccepted) {
 	srv.RequireHeader(kHeader, NkString(kToken));
 	NkSocket c;
 	const NkString line = NkString(kHeader) + ": " + kToken;
-	const Response r = Open(srv, c, line.CStr());
+	const NkHeaderResponse r = Open(srv, c, line.CStr());
 	ASSERT_TRUE_MSG(Accepted(r), r.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
 	ASSERT_TRUE(srv.AuthenticationRefusal() == 0u);
@@ -134,19 +134,19 @@ TEST_CASE(NKNetworkWebSocketHeader, W3_BadTokenRefusedThenSlotFree) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
 	srv.RequireHeader(kHeader, NkString(kToken));
-	NkSocket intrus;
-	const NkString faux = NkString(kHeader) + ": ffffffffffffffffffffffffffffffff";
-	const Response r = Open(srv, intrus, faux.CStr());
+	NkSocket intruder;
+	const NkString wrongHeader = NkString(kHeader) + ": ffffffffffffffffffffffffffffffff";
+	const NkHeaderResponse r = Open(srv, intruder, wrongHeader.CStr());
 	ASSERT_TRUE_MSG(Refuse(r), r.text.CStr());
 	ASSERT_FALSE(srv.HasClient());
 	ASSERT_TRUE(srv.AuthenticationRefusal() == 1u);
-	intrus.Close();
-	NkSocket vrai;
+	intruder.Close();
+	NkSocket genuine;
 	const NkString good = NkString(kHeader) + ": " + kToken;
-	const Response r2 = Open(srv, vrai, good.CStr());
+	const NkHeaderResponse r2 = Open(srv, genuine, good.CStr());
 	ASSERT_TRUE_MSG(Accepted(r2), r2.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
-	vrai.Close();
+	genuine.Close();
 	srv.Stop();
 }
 
@@ -155,7 +155,7 @@ TEST_CASE(NKNetworkWebSocketHeader, W4_MissingTokenRefused) {
 	ASSERT_TRUE(srv.Start(0));
 	srv.RequireHeader(kHeader, NkString(kToken));
 	NkSocket c;
-	const Response r = Open(srv, c, nullptr);
+	const NkHeaderResponse r = Open(srv, c, nullptr);
 	ASSERT_TRUE_MSG(Refuse(r), r.text.CStr());
 	ASSERT_FALSE(srv.HasClient());
 	ASSERT_TRUE(srv.AuthenticationRefusal() == 1u);
@@ -169,7 +169,7 @@ TEST_CASE(NKNetworkWebSocketHeader, W5_NameCaseInsensitive) {
 	srv.RequireHeader(kHeader, NkString(kToken));
 	NkSocket c;
 	const NkString line = NkString("X-Claude-Code-Ide-Authorization: ") + kToken;
-	const Response r = Open(srv, c, line.CStr());
+	const NkHeaderResponse r = Open(srv, c, line.CStr());
 	ASSERT_TRUE_MSG(Accepted(r), r.text.CStr());
 	ASSERT_TRUE(srv.HasClient());
 	c.Close();
@@ -184,16 +184,16 @@ TEST_CASE(NKNetworkWebSocketHeader, W6_McpSubprotocolReturned) {
 	// comme le CLI : le jeton (casse du CLI) ET le sous-protocole demande
 	NkSocket c;
 	const NkString lines = NkString("X-Claude-Code-Ide-Authorization: ") + kToken + "\r\nSec-WebSocket-Protocol: mcp";
-	const Response r = Open(srv, c, lines.CStr());
+	const NkHeaderResponse r = Open(srv, c, lines.CStr());
 	ASSERT_TRUE_MSG(Accepted(r), r.text.CStr());
 	ASSERT_TRUE_MSG(Contains(r.text, "Sec-WebSocket-Protocol: mcp\r\n"), r.text.CStr());
 	ASSERT_TRUE(srv.Subprotocol() == NkString("mcp"));
 	c.Close();
 	// dans une liste
 	NkSocket c2;
-	const NkString liste =
+	const NkString list =
 		NkString("X-Claude-Code-Ide-Authorization: ") + kToken + "\r\nSec-WebSocket-Protocol: chat, mcp";
-	const Response r2 = Open(srv, c2, liste.CStr());
+	const NkHeaderResponse r2 = Open(srv, c2, list.CStr());
 	ASSERT_TRUE_MSG(Contains(r2.text, "Sec-WebSocket-Protocol: mcp\r\n"), r2.text.CStr());
 	c2.Close();
 	srv.Stop();
@@ -203,7 +203,7 @@ TEST_CASE(NKNetworkWebSocketHeader, W7_NoAcceptanceNoSubprotocol) {
 	NkWebSocketServer srv;
 	ASSERT_TRUE(srv.Start(0));
 	NkSocket c;
-	const Response r = Open(srv, c, "Sec-WebSocket-Protocol: mcp");
+	const NkHeaderResponse r = Open(srv, c, "Sec-WebSocket-Protocol: mcp");
 	ASSERT_TRUE_MSG(Accepted(r), r.text.CStr());
 	ASSERT_FALSE(Contains(r.text, "Sec-WebSocket-Protocol"));
 	ASSERT_TRUE(srv.Subprotocol().Empty());

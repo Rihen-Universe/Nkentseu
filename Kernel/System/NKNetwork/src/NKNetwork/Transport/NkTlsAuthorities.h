@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkTlsAutorites.h
+// NkTlsAuthorities.h
 //
 // (23/12/2026) Les autorités de certification du système que lit le moteur mbed-TLS de NkTlsClient
 // (hors Windows : Linux, Android ; NKNetwork construit avec NK_ENABLE_TLS=1). Sous Windows, Schannel lit le magasin du
@@ -19,8 +19,8 @@
 
 #pragma once
 
-#ifndef __NKENTSEU_NKNETWORK_NKTLSAUTORITES_H__
-#define __NKENTSEU_NKNETWORK_NKTLSAUTORITES_H__
+#ifndef __NKENTSEU_NKNETWORK_NKTLSAUTHORITIES_H__
+#define __NKENTSEU_NKNETWORK_NKTLSAUTHORITIES_H__
 
 #include "NKNetwork/NkNetworkApi.h"
 #include "NKCore/NkTypes.h"
@@ -50,4 +50,4 @@ namespace nkentseu {
 	} // namespace net
 } // namespace nkentseu
 
-#endif // __NKENTSEU_NKNETWORK_NKTLSAUTORITES_H__
+#endif // __NKENTSEU_NKNETWORK_NKTLSAUTHORITIES_H__

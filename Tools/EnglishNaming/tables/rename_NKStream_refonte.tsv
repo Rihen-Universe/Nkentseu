@@ -1,0 +1,17 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKStream : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKStream	enum	nkentseu::Encoding	NkEncoding		
+NKStream	class	nkentseu::NKIResource	NkIResource		
+NKStream	enumerator	nkentseu::NkConsoleStream::StreamType::NK_INPUT	NK_StreamType_Input		
+NKStream	enumerator	nkentseu::NkConsoleStream::StreamType::NK_OUTPUT	NK_StreamType_Output		
+NKStream	enumerator	nkentseu::NkConsoleStream::StreamType::NK_ERROR	NK_StreamType_Error		
+NKStream	enumerator	nkentseu::Encoding::NK_SYSTEM_DEFAULT	NK_Encoding_System_Default		
+NKStream	enumerator	nkentseu::Encoding::NK_UTF8	NK_Encoding_UTF8		
+NKStream	enumerator	nkentseu::Encoding::NK_UTF16_LE	NK_Encoding_UTF16_LE		
+NKStream	enumerator	nkentseu::Encoding::NK_UTF16_BE	NK_Encoding_UTF16_BE		
+NKStream	enumerator	nkentseu::NkStream::OpenMode::NK_READ_MODE	NK_OpenMode_Read		
+NKStream	enumerator	nkentseu::NkStream::OpenMode::NK_WRITE_MODE	NK_OpenMode_Write		
+NKStream	enumerator	nkentseu::NkStream::OpenMode::NK_APPEND_MODE	NK_OpenMode_Append		
+NKStream	enumerator	nkentseu::NkStream::OpenMode::NK_BINARY_MODE	NK_OpenMode_Binary		
+NKStream	enumerator	nkentseu::NkStream::OpenMode::NK_TEXT_MODE	NK_OpenMode_Text		

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// NKIResource.h
+// NkIResource.h
 // =============================================================================
 // Description :
 //   Contrat de chargement et de sauvegarde des ressources média décodées en mémoire centrale.
@@ -16,7 +16,7 @@
 #define __NKENTSEU_NKSTREAM_NKIRESOURCE_H__
 
 /**
- * @file NKIResource.h
+ * @file NkIResource.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le contrat des ressources média décodées en mémoire centrale : charger depuis un fichier, un tampon ou un
  *        flux, et sauvegarder si le codec sait écrire le format.
@@ -24,7 +24,7 @@
  */
 
 // =============================================================================
-// NKIResource.h — Interface commune des ressources média (CPU)
+// NkIResource.h — Interface commune des ressources média (CPU)
 //
 // Contrat de chargement/sauvegarde partagé par toutes les ressources média
 // décodables côté CPU : NkImage (PNG/JPG/HDR/...), NkFont (TTF/OTF),
@@ -34,7 +34,7 @@
 // Les ressources GPU (NkTexture de NKCanvas, textures de NKRHI / NKRenderer)
 // N'IMPLÉMENTENT PAS cette interface : chaque couche de rendu a son propre
 // "device" de création (NkIRenderer2D pour NKCanvas, NkIDevice pour NKRHI,
-// son propre renderer pour NKRenderer). Elles CONSOMMENT une NKIResource CPU
+// son propre renderer pour NKRenderer). Elles CONSOMMENT une NkIResource CPU
 // (ex. NkImage), puis uploadent avec leur device propre. Voir l'analyse
 // d'architecture du 2026-05-28 : pas d'interface GPU commune cross-couche.
 //
@@ -52,10 +52,10 @@ namespace nkentseu {
 	class NkStream; // NKStream/NkStream.h — flux binaire/fichier/mémoire
 
 	// -------------------------------------------------------------------------
-	// NKIResource — ressource média chargeable/sauvegardable (CPU)
+	// NkIResource — ressource média chargeable/sauvegardable (CPU)
 	// -------------------------------------------------------------------------
 	/**
-	 * @class NKIResource
+	 * @class NkIResource
 	 * @brief Ressource média décodée en mémoire centrale (image, police, son...) : chargement et sauvegarde.
 	 *
 	 * Le chargement est obligatoire (trois sources : fichier, mémoire, flux) ; la sauvegarde est optionnelle et
@@ -63,10 +63,10 @@ namespace nkentseu {
 	 *
 	 * @ingroup NKStream
 	 */
-	class NKIResource {
+	class NkIResource {
 		public:
-			/** @brief Destructeur virtuel : une ressource se détruit par un pointeur sur NKIResource. */
-			virtual ~NKIResource() = default;
+			/** @brief Destructeur virtuel : une ressource se détruit par un pointeur sur NkIResource. */
+			virtual ~NkIResource() = default;
 
 			// ── Chargement (obligatoire) ─────────────────────────────────────
 			/**

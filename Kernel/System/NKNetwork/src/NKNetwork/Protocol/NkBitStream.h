@@ -87,9 +87,8 @@
 #include "NKMath/NkQuat.h"
 #include "NKCore/Assert/NkAssert.h"
 
-// En-têtes standards pour opérations mémoire
-#include <cstring>
-#include <cstdint>
+// (29/12/2026) <cstring> et <cstdint> retirés : le code du flux de bits n'en appelle rien (types du noyau) ; seuls
+// les exemples en commentaire, en fin de fichier, les citent.
 
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE PRINCIPAL ET DÉCLARATIONS
@@ -249,7 +248,7 @@ namespace nkentseu {
 				 * @note Économie typique : 10-18 bits au lieu de 32 bits pour un float.
 				 * @note (21/10/2026) steps = arrondi((maxV - minV) / prec) ; codes 0 .. steps sur
 				 *       BitsRequired(steps) bits ; minV et maxV reviennent exacts, l'erreur ne
-				 *       dépasse pas un demi-pas (banc NKNetwork/tests/test_adresse_et_quantification.cpp).
+				 *       dépasse pas un demi-pas (banc NKNetwork/tests/test_address_and_quantization.cpp).
 				 * @example
 				 * @code
 				 * // Position avec précision 1cm sur plage [-1000m, +1000m]

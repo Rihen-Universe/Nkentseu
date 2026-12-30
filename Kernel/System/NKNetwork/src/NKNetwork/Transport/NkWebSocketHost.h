@@ -185,7 +185,7 @@ namespace nkentseu {
 				 * @return vrai si l'ecoute est active
 				 */
 				bool IsRunning() const noexcept {
-					return mEnMarche;
+					return mRunning;
 				}
 
 				/**
@@ -203,7 +203,7 @@ namespace nkentseu {
 				 * @return le port, 0 si l'ecoute est fermee
 				 */
 				uint16 Port() const noexcept {
-					return mEnMarche ? mAddress.Port() : static_cast<uint16>(0u);
+					return mRunning ? mAddress.Port() : static_cast<uint16>(0u);
 				}
 
 				/**
@@ -226,9 +226,9 @@ namespace nkentseu {
 				 * @fn PollAt
 				 * @brief La même chose, avec l'heure de l'appelant, en millisecondes : elle ne recule jamais. Pour un
 				 * banc, ou un programme qui a son horloge. Ne pas mélanger les deux.
-				 * @param maintenantMs l'heure courante, en millisecondes
+				 * @param nowMs l'heure courante, en millisecondes
 				 */
-				void PollAt(uint64 maintenantMs);
+				void PollAt(uint64 nowMs);
 				/**
 				 * @fn NextEvent
 				 * @brief Prend l'événement suivant. Le serveur cesse de lire ses clients si personne ne les prend.
@@ -251,11 +251,11 @@ namespace nkentseu {
 				 * @fn SendBinary
 				 * @brief Met un message binaire en file d'envoi.
 				 * @param client l'identifiant du client
-				 * @param octets les octets
+				 * @param bytes les octets
 				 * @param size le nombre d'octets
 				 * @return vrai si le message est mis en file
 				 */
-				bool SendBinary(uint32 client, const void *octets, usize size);
+				bool SendBinary(uint32 client, const void *bytes, usize size);
 				/**
 				 * @fn BroadcastText
 				 * @brief @return Le nombre de clients servis. @param sauf Un client à passer (0 : aucun).
@@ -341,14 +341,14 @@ namespace nkentseu {
 				void Accept();
 				void Serve(NkLink &link);
 				void Read(NkLink &link);
-				void ReadOpening(NkLink &link, const uint8 *octets, usize size);
-				void ReadFrames(NkLink &link, const uint8 *octets, usize size);
+				void ReadOpening(NkLink &link, const uint8 *bytes, usize size);
+				void ReadFrames(NkLink &link, const uint8 *bytes, usize size);
 				void Open(NkLink &link, const NkString &request);
 				void ReceiveMessage(NkLink &link);
 				bool MessageToken(NkLink &link);
 				void Reload(NkLink &link);
 				void Delays(NkLink &link);
-				bool Send(NkLink &link, NkWebSocketOpcode code, const void *octets, usize size);
+				bool Send(NkLink &link, NkWebSocketOpcode code, const void *bytes, usize size);
 				void Drain(NkLink &link);
 				void RefuseOpening(NkLink &link, NkWebSocketRefusal reason, const char *response);
 				void RefuseClient(NkLink &link, NkWebSocketRefusal reason, uint16 code, const char *detail);
@@ -361,24 +361,24 @@ namespace nkentseu {
 				NkLink *FindOpen(uint32 client) const noexcept;
 				void Push(NkWebSocketEvent &&event);
 
-				usize EnAttente() const noexcept {
-					return mEvents.Size() - mPremier;
+				usize PendingEvents() const noexcept {
+					return mEvents.Size() - mFirst;
 				}
 
 				NkSocket mListen;
 				NkAddress mAddress;
 				NkWebSocketLimits mBounds;
 				NkString mError;
-				bool mEnMarche = false;
+				bool mRunning = false;
 				bool mStop = false;
 
 				NkString mProtocol;
 				NkString mHeader;
 				NkString mHeaderValue;
-				NkVector<NkString> mOrigines;
+				NkVector<NkString> mOrigins;
 
 				NkChrono mClock;
-				uint64 mMaintenant = 0u;
+				uint64 mNow = 0u;
 
 				/// Rangés par numéro croissant : un numéro se retrouve par moitiés.
 				NkVector<NkLink *> mLinks;
@@ -389,7 +389,7 @@ namespace nkentseu {
 
 				NkVector<uint8> mBuffer;
 				NkVector<NkWebSocketEvent> mEvents;
-				usize mPremier = 0u;
+				usize mFirst = 0u;
 				usize mPendingBytes = 0u;
 
 				uint64 mRefusal[static_cast<usize>(NkWebSocketRefusal::NK_WebSocketRefusal_Count)] = {};

@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 """
-contre_epreuves_websocket.py : une borne retirée fait-elle rougir son témoin ?
-==============================================================================
-Le banc (tests/test_websocket_hote.cpp, témoins H1 à H20) est vert. Un banc vert ne prouve quelque chose que s'il sait
+websocket_counter_checks.py : une borne retirée fait-elle rougir son témoin ?
+=============================================================================
+Le banc (tests/test_websocket_host.cpp, témoins H1 à H20) est vert. Un banc vert ne prouve quelque chose que s'il sait
 rougir : ce script retire UNE borne dans une COPIE du fichier source, recompile cette copie, la lie devant la bibliothèque
 NKNetwork déjà construite, relance le banc, et exige que le témoin annoncé tombe. Aucun interrupteur de banc ne vit donc dans
 le produit, et rien n'est écrit dans Build.
@@ -13,7 +13,7 @@ Avant : `jenga build --target NKNetwork_Tests --config Debug --force-tests`, dep
 commandes exactes de Build/compile_commands.json, et les objets du banc). Si ce fichier manque (Linux) :
 `jenga gen --compile-commands --config Debug --platform Linux --output Build`, avec les options de la construction.
 
-    python Kernel/System/NKNetwork/tests/outils/contre_epreuves_websocket.py --dossier DOSSIER [--config Debug]
+    python Kernel/System/NKNetwork/tests/tools/websocket_counter_checks.py --dossier DOSSIER [--config Debug]
                                                                              [--seules NOM,NOM] [--verrou DOSSIER_VERROU]
 
 --verrou : un dossier créé le temps de chaque compilation (plusieurs constructions sur la même machine). Une compilation à la
@@ -36,25 +36,28 @@ HOTE, CLIENT, TRAMES, PRISE = T + "NkWebSocketHost.cpp", T + "NkWebSocketClient.
 
 # (nom, fichier, texte, texte sans la borne, le témoin qui doit tomber, systèmes)
 BORNES = [
-    ("port-reel", HOTE, "mAdresse = mEcoute.GetLocalAddr();", "mAdresse = adresse;", "H1_", "WL"),
-    ("clients-au-plus", HOTE, "if (mPlaces >= mBornes.maxClients) {", "if (false) {", "H2_", "WL"),
+    # (29/12/2026) Textes remis sur les noms anglais du code (refonte des noms) : un texte absent ne mute rien.
+    ("port-reel", HOTE, "mAddress = mListen.GetLocalAddr();", "mAddress = address;", "H1_", "WL"),
+    ("clients-au-plus", HOTE, "if (mSlots >= mBounds.maxClients) {", "if (false) {", "H2_", "WL"),
     ("longueur", TRAMES, "if (size > mMaxBytes || mMessage.Length() + size > mMaxBytes) {", "if (false) {", "H5_", "WL"),
-    ("masque", TRAMES, "if (masquee != mMasked) {", "if (false) {", "H6_", "WL"),
+    ("masque", TRAMES, "if (masked != mMasked) {", "if (false) {", "H6_", "WL"),
     ("texte-juste", TRAMES, "if (!Binary() && !NkWebSocketTextIsValid(mMessage)) {", "if (false) {", "H7_", "WL"),
-    ("file-d-envoi", HOTE, "+ size + kHeader > mBornes.maxSendQueueBytes) {", "+ size + kHeader > static_cast<usize>(-1)) {", "H9_", "WL"),
-    ("ouvertures-en-cours", HOTE, "mOuvertures < mBornes.maxOpening && ", "", "H11_", "WL"),
-    ("delai-d-ouverture", HOTE, "if (mMaintenant - lien.since >= mBornes.openingMs) {", "if (false) {", "H11_", "WL"),
-    ("client-muet", HOTE, "} else if (mMaintenant - lien.pingA >= mBornes.pongWaitMs) {", "} else if (false) {", "H12_", "WL"),
-    ("messages-par-seconde", HOTE, "if (lien.jetonsMessages >= 1.0) {", "if (true) {", "H13_", "WL"),
-    ("inondation", HOTE, "if (lien.patience < 1.0) {", "if (false) {", "H13_", "WL"),
-    ("octets-par-seconde", HOTE, "voulu = lien.jetonsOctets < static_cast<float64>(voulu) ? static_cast<uint32>(lien.jetonsOctets) : voulu;", "", "H14_", "WL"),
-    ("delai-de-fermeture", HOTE, "|| mMaintenant >= lien.closeEnd) {", "|| false) {", "H15_", "WL"),
-    ("origine", HOTE, "if (!admise) {", "if (false) {", "H16_", "WL"),
-    ("jeton", HOTE, "if (!mEnTete.Empty() && !MemeSecret(", "if (false && !MemeSecret(", "H16_", "WL"),
+    ("file-d-envoi", HOTE, "+ size + kHeader > mBounds.maxSendQueueBytes) {", "+ size + kHeader > static_cast<usize>(-1)) {", "H9_", "WL"),
+    ("ouvertures-en-cours", HOTE, "mOpenings < mBounds.maxOpening && ", "", "H11_", "WL"),
+    ("delai-d-ouverture", HOTE, "if (mNow - link.since >= mBounds.openingMs) {", "if (false) {", "H11_", "WL"),
+    ("client-muet", HOTE, "} else if (mNow - link.pingA >= mBounds.pongWaitMs) {", "} else if (false) {", "H12_", "WL"),
+    ("messages-par-seconde", HOTE, "if (link.tokensMessages >= 1.0) {", "if (true) {", "H13_", "WL"),
+    ("inondation", HOTE, "if (link.patience < 1.0) {", "if (false) {", "H13_", "WL"),
+    # L'instruction tient sur deux lignes : la condition passe à faux, `wanted` reste ce qui était demandé.
+    ("octets-par-seconde", HOTE, "wanted = link.tokensBytes < static_cast<float64>(wanted) ? static_cast<uint32>(link.tokensBytes)",
+     "wanted = false ? static_cast<uint32>(link.tokensBytes)", "H14_", "WL"),
+    ("delai-de-fermeture", HOTE, "|| mNow >= link.closeEnd) {", "|| false) {", "H15_", "WL"),
+    ("origine", HOTE, "if (!allowed) {", "if (false) {", "H16_", "WL"),
+    ("jeton", HOTE, "if (!mHeader.Empty() && !SameSecret(", "if (false && !SameSecret(", "H16_", "WL"),
     ("requete-d-ouverture", HOTE, "> kOpeningMax) {", "> kOpeningMax * 1000u) {", "H17_", "WL"),
     ("lignes-du-journal", HOTE, "if (mLogLines >= kLinesPerSecond) {", "if (false) {", "H18_", "WL"),
-    ("preuve-du-serveur", CLIENT, "const bool prouve = NkHttpHeaderValue(response, \"Sec-WebSocket-Accept\") == NkWebSocketAcceptKey(mKey);",
-     "const bool prouve = true;", "H20_", "WL"),
+    ("preuve-du-serveur", CLIENT, "const bool proved = NkHttpHeaderValue(response, \"Sec-WebSocket-Accept\") == NkWebSocketAcceptKey(mKey);",
+     "const bool proved = true;", "H20_", "WL"),
     # Linux : écrire à un client parti envoie SIGPIPE, qui tue le programme ; un port fermé reste pris une minute.
     ("client-parti", PRISE, "static constexpr int kNkSendFlags = MSG_NOSIGNAL;", "static constexpr int kNkSendFlags = 0;", "H10_", "L"),
     ("port-rouvert", PRISE, "SetOption(mHandle, SOL_SOCKET, SO_REUSEADDR);", "(void)0;", "H1_", "L"),

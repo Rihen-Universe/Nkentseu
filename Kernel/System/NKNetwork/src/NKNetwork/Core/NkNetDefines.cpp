@@ -49,35 +49,35 @@ namespace nkentseu {
 
 	namespace net {
 
-		NkNetworkConfig NkNetworkConfigManager::sConfig = {};
-		threading::NkMutex NkNetworkConfigManager::sConfigMutex;
+		NkNetworkConfig NkNetworkConfigManager::mConfig = {};
+		threading::NkMutex NkNetworkConfigManager::mConfigMutex;
 
 		void NkNetworkConfigManager::Configure(const NkNetworkConfig &cfg) noexcept {
-			threading::NkScopedLockMutex lock(sConfigMutex);
+			threading::NkScopedLockMutex lock(mConfigMutex);
 			// Validation des valeurs
 			if (cfg.maxConnections > 0 && cfg.maxConnections <= 65536) {
-				sConfig.maxConnections = cfg.maxConnections;
+				mConfig.maxConnections = cfg.maxConnections;
 			}
 			if (cfg.socketBufferSize >= 64u * 1024u) { // Minimum 64KB
-				sConfig.socketBufferSize = cfg.socketBufferSize;
+				mConfig.socketBufferSize = cfg.socketBufferSize;
 			}
 			if (cfg.connectionTimeoutMs >= 1000u) { // Minimum 1s
-				sConfig.connectionTimeoutMs = cfg.connectionTimeoutMs;
+				mConfig.connectionTimeoutMs = cfg.connectionTimeoutMs;
 			}
 			if (cfg.heartbeatIntervalMs >= 50u && cfg.heartbeatIntervalMs <= 5000u) {
-				sConfig.heartbeatIntervalMs = cfg.heartbeatIntervalMs;
+				mConfig.heartbeatIntervalMs = cfg.heartbeatIntervalMs;
 			}
 		}
 
 		const NkNetworkConfig &NkNetworkConfigManager::Get() noexcept {
 			// Lecture sans lock car configuration immutable après initialisation
 			// (pattern "initialize once, read many" thread-safe en C++11+)
-			return sConfig;
+			return mConfig;
 		}
 
 		void NkNetworkConfigManager::ResetToDefaults() noexcept {
-			threading::NkScopedLockMutex lock(sConfigMutex);
-			sConfig = NkNetworkConfig{}; // Valeurs par défaut du struct
+			threading::NkScopedLockMutex lock(mConfigMutex);
+			mConfig = NkNetworkConfig{}; // Valeurs par défaut du struct
 		}
 
 		// =====================================================================

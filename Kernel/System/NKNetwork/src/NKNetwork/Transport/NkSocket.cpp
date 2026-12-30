@@ -1052,9 +1052,9 @@ namespace nkentseu {
 #endif
 			}
 
-			void SetOption(NkNativeSocketHandle socket, int niveau, int option) noexcept {
-				const int oui = 1;
-				(void)::setsockopt(socket, niveau, option, reinterpret_cast<const char *>(&oui), sizeof(oui));
+			void SetOption(NkNativeSocketHandle socket, int level, int option) noexcept {
+				const int enabled = 1;
+				(void)::setsockopt(socket, level, option, reinterpret_cast<const char *>(&enabled), sizeof(enabled));
 			}
 		} // namespace
 
@@ -1076,22 +1076,22 @@ namespace nkentseu {
 			if (localAddr.IsIPv6()) {
 				SetOption(mHandle, IPPROTO_IPV6, IPV6_V6ONLY);
 			}
-			sockaddr_storage adresse = {};
+			sockaddr_storage address = {};
 			socklen_t size = 0;
-			localAddr.ToSockAddr(adresse, size);
-			bool opened = ::bind(mHandle, reinterpret_cast<sockaddr *>(&adresse), size) == 0;
+			localAddr.ToSockAddr(address, size);
+			bool opened = ::bind(mHandle, reinterpret_cast<sockaddr *>(&address), size) == 0;
 			opened = opened && ::listen(mHandle, static_cast<int>(backlog)) == 0;
 			opened = opened && SetNonBlocking(true) == NkNetResult::NK_NetResult_OK;
-			size = sizeof(adresse);
-			opened = opened && ::getsockname(mHandle, reinterpret_cast<sockaddr *>(&adresse), &size) == 0;
+			size = sizeof(address);
+			opened = opened && ::getsockname(mHandle, reinterpret_cast<sockaddr *>(&address), &size) == 0;
 			if (!opened) {
 				const int code = NkGetLastSocketError();
 				Close();
 				RestoreError(code);
 				return NkNetResult::NK_NetResult_Socket_Error;
 			}
-			mLocalAddr = localAddr.IsIPv6() ? NkAddress(reinterpret_cast<const sockaddr_in6 &>(adresse))
-											: NkAddress(reinterpret_cast<const sockaddr_in &>(adresse));
+			mLocalAddr = localAddr.IsIPv6() ? NkAddress(reinterpret_cast<const sockaddr_in6 &>(address))
+											: NkAddress(reinterpret_cast<const sockaddr_in &>(address));
 			return NkNetResult::NK_NetResult_OK;
 		}
 
@@ -1133,8 +1133,8 @@ namespace nkentseu {
 			FD_ZERO(&errors);
 			FD_SET(mHandle, &writes);
 			FD_SET(mHandle, &errors);
-			const timeval aussitot = {};
-			const int ready = ::select(0, nullptr, &writes, &errors, &aussitot);
+			const timeval immediate = {};
+			const int ready = ::select(0, nullptr, &writes, &errors, &immediate);
 #else
 			// poll() et non select() : FD_SET écrit hors de sa table dès qu'un descripteur passe 1024.
 			pollfd attente = {};

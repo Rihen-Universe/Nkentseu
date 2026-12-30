@@ -77,10 +77,10 @@ namespace nkentseu {
 			// resterait donc a 0. Or ce port doit etre publie : c'est par lui que le
 			// client nous trouve. On BALAYE donc une plage et on garde le premier port
 			// libre — celui qu'on connait est alors celui qu'on ecoute.
-			const uint16 premier = (port != 0) ? port : static_cast<uint16>(42000);
+			const uint16 first = (port != 0) ? port : static_cast<uint16>(42000);
 			const uint16 last = (port != 0) ? port : static_cast<uint16>(42099);
 			bool opened = false;
-			for (uint16 p = premier; p <= last; ++p) {
+			for (uint16 p = first; p <= last; ++p) {
 				const NkAddress addr(127, 0, 0, 1, p);
 				if (mListen.Create(addr, NkSocket::Type::NK_Socket_TCP) != NkNetResult::NK_NetResult_OK)
 					continue; // port occupe : on essaie le suivant

@@ -20,11 +20,11 @@ coordonnées de texture.
 L'atlas possède ses polices : elles vivent jusqu'à `Clear` ou jusqu'à la destruction de l'atlas. Un seul fil à la fois
 rasterise (le verrou `nkfont::NkFontLock`), mais un atlas ne se partage pas entre fils sans ton propre verrou.
 
-### Pourquoi l'atlas n'est pas une NKIResource
+### Pourquoi l'atlas n'est pas une NkIResource
 
-`NKIResource` (NKStream/NKIResource.h) modélise « un fichier, un état » (NkImage, NkAudioSample...). Un `NkFontAtlas`
+`NkIResource` (NKStream/NkIResource.h) modélise « un fichier, un état » (NkImage, NkAudioSample...). Un `NkFontAtlas`
 est au contraire fait pour plusieurs ressources : `AddFontFromFile` et `AddFontFromMemory` s'appellent N fois pour
-empiler plusieurs polices et tailles dans la même texture, puis `Build` rasterise l'ensemble. Forcer `NKIResource` avec
+empiler plusieurs polices et tailles dans la même texture, puis `Build` rasterise l'ensemble. Forcer `NkIResource` avec
 un seul `LoadFromFile` imposerait des défauts arbitraires (taille en pixels, plage de glyphes) et perdrait cet usage.
 
 [[NkFont]] (la police produite) ne se suffit pas à elle-même : elle est détenue par son `containerAtlas`, qui lit le

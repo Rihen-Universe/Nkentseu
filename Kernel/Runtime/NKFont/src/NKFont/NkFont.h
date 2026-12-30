@@ -180,9 +180,9 @@ namespace nkentseu {
 	// NkFontAtlas
 	// ============================================================
 	//
-	// DOCTRINE — NkFontAtlas / NkFont n'implementent PAS NKIResource (NKStream/NKIResource.h) : le texte
+	// DOCTRINE — NkFontAtlas / NkFont n'implementent PAS NkIResource (NKStream/NkIResource.h) : le texte
 	// (decision du 29/05/2026) est dans Docs/reference/fr/NKFont/NkFontAtlas.md, « Pourquoi l'atlas n'est
-	// pas une NKIResource ».
+	// pas une NkIResource ».
 	//
 	// ============================================================
 
@@ -201,7 +201,7 @@ namespace nkentseu {
 	 * @struct NkFontAtlas
 	 * @brief Une texture qui réunit les glyphes de plusieurs polices et tailles : on ajoute les polices, puis Build
 	 *        rasterise tout.
-	 * @note Copie interdite. NkFontAtlas n'est pas une NKIResource (plusieurs polices par texture) :
+	 * @note Copie interdite. NkFontAtlas n'est pas une NkIResource (plusieurs polices par texture) :
 	 *       Docs/reference/fr/NKFont/NkFontAtlas.md
 	 * @ingroup NKFont
 	 */

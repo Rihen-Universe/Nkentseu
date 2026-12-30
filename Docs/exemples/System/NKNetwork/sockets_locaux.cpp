@@ -1,6 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKNetwork) : NkSocket en UDP et en TCP, entre deux sockets du même programme, sur 127.0.0.1 seulement.
-// Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à sockets_locaux.attendu.
+// Exemple de la documentation (NKNetwork) : NkSocket en UDP et en TCP, entre deux sockets du même programme, sur
+// 127.0.0.1 seulement. Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à
+// sockets_locaux.attendu.
 
 #include "NKNetwork/Transport/NkSocket.h"
 #include "NKContainers/String/NkString.h"
@@ -13,14 +14,14 @@ using namespace nkentseu;
 using namespace nkentseu::net;
 
 static bool Ok(NkNetResult r) {
-	return r == NkNetResult::NK_NET_OK;
+	return r == NkNetResult::NK_NetResult_OK;
 }
 
 // Attend jusqu'à une seconde que le socket ait quelque chose à lire.
-static bool AttendreLecture(NkSocket& socket) {
-	NkSocket* liste[1] = {&socket};
+static bool AttendreLecture(NkSocket &socket) {
+	NkSocket *liste[1] = {&socket};
 	NkVector<uint32> prets;
-	NkSocket::Select(NkSpan<NkSocket*>(liste, 1), 1000, prets);
+	NkSocket::Select(NkSpan<NkSocket *>(liste, 1), 1000, prets);
 	return prets.Size() > 0;
 }
 
@@ -34,12 +35,12 @@ int main() {
 	// UDP : des datagrammes, sans connexion. Un socket écoute, un autre envoie.
 	// Le port 0 veut dire : le système choisit un port libre. GetLocalAddr() le dit.
 	NkSocket serveur;
-	NkPrintln("serveur créé : {}", Ok(serveur.Create(NkAddress::Loopback(0), NkSocket::Type::NK_UDP)));
+	NkPrintln("serveur créé : {}", Ok(serveur.Create(NkAddress::Loopback(0), NkSocket::Type::NK_Socket_UDP)));
 	NkAddress adresseServeur = NkAddress::Loopback(serveur.GetLocalAddr().Port());
 	NkPrintln("le serveur a un port : {}", adresseServeur.Port() != 0);
 
 	NkSocket client;
-	client.Create(NkAddress::Loopback(0), NkSocket::Type::NK_UDP);
+	NkPrintln("client créé : {}", Ok(client.Create(NkAddress::Loopback(0), NkSocket::Type::NK_Socket_UDP)));
 	const char message[] = "bonjour";
 	NkPrintln("envoyé : {}", Ok(client.SendTo(message, sizeof(message) - 1, adresseServeur)));
 
@@ -55,12 +56,12 @@ int main() {
 	// [extrait:tcp]
 	// TCP : une connexion, un flux d'octets fiable. Le serveur écoute puis accepte, le client se connecte.
 	NkSocket ecoute;
-	ecoute.Create(NkAddress::Loopback(0), NkSocket::Type::NK_TCP);
+	NkPrintln("écoute créée : {}", Ok(ecoute.Create(NkAddress::Loopback(0), NkSocket::Type::NK_Socket_TCP)));
 	NkPrintln("écoute : {}", Ok(ecoute.Listen()));
 	NkAddress adresseTcp = NkAddress::Loopback(ecoute.GetLocalAddr().Port());
 
 	NkSocket moi;
-	moi.Create(NkAddress::Loopback(0), NkSocket::Type::NK_TCP);
+	NkPrintln("client TCP créé : {}", Ok(moi.Create(NkAddress::Loopback(0), NkSocket::Type::NK_Socket_TCP)));
 	NkPrintln("connecté : {}", Ok(moi.Connect(adresseTcp)));
 
 	NkSocket accepte;
@@ -68,18 +69,18 @@ int main() {
 	NkPrintln("accepté : {}", Ok(ecoute.Accept(accepte, qui)));
 
 	const char ping[] = "ping";
-	moi.Send(ping, sizeof(ping) - 1);
+	NkPrintln("ping envoyé : {}", Ok(moi.Send(ping, sizeof(ping) - 1)));
 	AttendreLecture(accepte);
 	char lu[16] = {};
 	uint32 nombre = 0;
-	accepte.Recv(lu, 15, nombre);
+	NkPrintln("ping lu : {}", Ok(accepte.Recv(lu, 15, nombre)));
 	NkPrintln("le serveur a reçu {} octets : {}", nombre, lu);
 
 	const char pong[] = "pong";
-	accepte.Send(pong, sizeof(pong) - 1);
+	NkPrintln("pong envoyé : {}", Ok(accepte.Send(pong, sizeof(pong) - 1)));
 	AttendreLecture(moi);
 	char reponse[16] = {};
-	moi.Recv(reponse, 15, nombre);
+	NkPrintln("pong lu : {}", Ok(moi.Recv(reponse, 15, nombre)));
 	NkPrintln("le client a reçu {} octets : {}", nombre, reponse);
 	// [/extrait]
 
@@ -90,7 +91,7 @@ int main() {
 
 	// Se connecter à un port où personne n'écoute échoue.
 	NkSocket seul;
-	seul.Create(NkAddress::Loopback(0), NkSocket::Type::NK_TCP);
+	NkPrintln("dernier socket créé : {}", Ok(seul.Create(NkAddress::Loopback(0), NkSocket::Type::NK_Socket_TCP)));
 	NkAddress personne = NkAddress::Loopback(adresseTcp.Port());
 	ecoute.Close();
 	accepte.Close();
