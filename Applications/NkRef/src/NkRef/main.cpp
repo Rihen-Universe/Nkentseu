@@ -1,30 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// ============================================================================
-// main.cpp — NkRef, Étape 1 : des IMAGES sur la planche.
-// ----------------------------------------------------------------------------
-// GLUE fenêtre + boucle + entrées + rendu. Le modèle vit dans NkRefBoard.h
-// (pur), la caméra dans NkRefView.h (pure) : c'est eux qu'on garde.
-//
-// Ce que fait l'Étape 1 (et rien de plus) :
-//   - glisser-déposer des fichiers image → NkSprite posé au point de dépôt ;
-//   - Ctrl+V : colle l'image du presse-papiers (GetClipboardImage, chantier
-//     NKWindow de cette branche) sous le curseur ;
-//   - clic = sélection (Ctrl = ajouter), glisser = déplacer la sélection,
-//     glisser sur le vide = rectangle de sélection ;
-//   - poignées d'échelle aux coins (ancre = coin opposé, échelle UNIFORME),
-//     poignée de rotation au-dessus (Maj = crans de 15°) ;
-//   - X / Y = miroir, Suppr = supprimer, PgUp/PgDn ou Ctrl+molette = ordre Z ;
-//   - pan (clic milieu, Espace+glisser), zoom molette centré curseur, grille
-//     adaptative, Début = origine — l'Étape 0 inchangée.
-//
-// Rendu en ESPACE ÉCRAN (la vue transforme elle-même, pas de SetView) : les
-// sprites reçoivent position/échelle/rotation en pixels — un seul chemin de
-// transformation, vérifiable au pixel sur les captures.
-//
-// L'ordre du tableau d'items EST l'ordre de profondeur ; la glue tient un
-// tableau de NkTexture* ALIGNÉ SUR LES INDEX — toute opération qui réordonne
-// ou supprime applique le même mouvement aux deux (cf. NkRefBoard.h).
-// ============================================================================
+/**
+ * @file main.cpp
+ * @brief NkRef, Étape 1 : des IMAGES sur la planche.
+ * @details GLUE fenêtre + boucle + entrées + rendu. Le modèle vit dans NkRefBoard.h
+ *          (pur), la caméra dans NkRefView.h (pure) : c'est eux qu'on garde.
+ *
+ *          Ce que fait l'Étape 1 (et rien de plus) :
+ *            - glisser-déposer des fichiers image → NkSprite posé au point de dépôt ;
+ *            - Ctrl+V : colle l'image du presse-papiers (GetClipboardImage, chantier
+ *              NKWindow de cette branche) sous le curseur ;
+ *            - clic = sélection (Ctrl = ajouter), glisser = déplacer la sélection,
+ *              glisser sur le vide = rectangle de sélection ;
+ *            - poignées d'échelle aux coins (ancre = coin opposé, échelle UNIFORME),
+ *              poignée de rotation au-dessus (Maj = crans de 15°) ;
+ *            - X / Y = miroir, Suppr = supprimer, PgUp/PgDn ou Ctrl+molette = ordre Z ;
+ *            - pan (clic milieu, Espace+glisser), zoom molette centré curseur, grille
+ *              adaptative, Début = origine — l'Étape 0 inchangée.
+ *
+ *          Rendu en ESPACE ÉCRAN (la vue transforme elle-même, pas de SetView) : les
+ *          sprites reçoivent position/échelle/rotation en pixels — un seul chemin de
+ *          transformation, vérifiable au pixel sur les captures.
+ *
+ *          L'ordre du tableau d'items EST l'ordre de profondeur ; la glue tient un
+ *          tableau de NkTexture* ALIGNÉ SUR LES INDEX — toute opération qui réordonne
+ *          ou supprime applique le même mouvement aux deux (cf. NkRefBoard.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
@@ -61,8 +62,8 @@
 
 #include "NKWindow/Core/NkDialogs.h" // Ouvrir/Enregistrer natifs
 #include "NKCore/NkTraits.h"		 // NkMove (transferts d'octets sans copie)
-#include "NKPlatform/NkEnv.h"		 // (20/11/2026) env::GetEnvVar : NK_AGENT_DEPOT, NK_FENETRE_CACHEE, NK_NKREF_MUTATION
-#include "NKCore/Text/NkOutput.h"	 // (20/11/2026) NkPrintfOutput : la ligne du depot simule, sans libc
+#include "NKPlatform/NkEnv.h"	  // (20/11/2026) env::GetEnvVar : NK_AGENT_DEPOT, NK_FENETRE_CACHEE, NK_NKREF_MUTATION
+#include "NKCore/Text/NkOutput.h" // (20/11/2026) NkPrintfOutput : la ligne du depot simule, sans libc
 
 #include "NkRef/NkRefView.h"
 #include "NkRef/NkRefBoard.h"
@@ -264,6 +265,7 @@ namespace {
 					float32 px = 0.0f, py = 0.0f;
 					char path[260] = {};
 			};
+
 			Drop drops[kMax];
 			int32 dropCount = 0;
 
@@ -271,6 +273,7 @@ namespace {
 					int32 frame = -1;
 					float32 px = 0.0f, py = 0.0f;
 			};
+
 			Click clicks[kMax];
 			int32 clickCount = 0;
 
@@ -285,13 +288,14 @@ namespace {
 			int32 menuFrame = -1; ///< NK_AGENT_MENU="n:px:py" : ouvre le menu clic droit
 			float32 menuPx = 0.0f, menuPy = 0.0f;
 			int32 settingsFrame = -1; ///< NK_AGENT_SETTINGS=n : ouvre Réglages
-			int32 saveFrame = -1; ///< NK_AGENT_SAVEAS="n:chemin" : enregistre (même chemin que Ctrl+S)
+			int32 saveFrame = -1;	  ///< NK_AGENT_SAVEAS="n:chemin" : enregistre (même chemin que Ctrl+S)
 			char savePath[260] = {};
 			int32 openFrame = -1; ///< NK_AGENT_OPEN="n:chemin" : ouvre (même chemin que Ctrl+O)
 			char openPath[260] = {};
-			/// (20/11/2026) NK_AGENT_DEPOT="n:px:py:chemin" : un VRAI evenement de depot (NkDropFileEvent) pose a la frame n
-			/// dans la file d'evenements de la fenetre, comme Windows la remplit : il passe par le MEME traitement que le
-			/// glisser-deposer de la souris (NK_AGENT_DROP, lui, appelle addImageFromFile sans passer par l'evenement).
+			/// (20/11/2026) NK_AGENT_DEPOT="n:px:py:chemin" : un VRAI evenement de depot (NkDropFileEvent) pose a la
+			/// frame n dans la file d'evenements de la fenetre, comme Windows la remplit : il passe par le MEME
+			/// traitement que le glisser-deposer de la souris (NK_AGENT_DROP, lui, appelle addImageFromFile sans passer
+			/// par l'evenement).
 			int32 depotFrame = -1;
 			int32 depotPx = 0, depotPy = 0;
 			char depotPath[520] = {};
@@ -473,20 +477,20 @@ namespace {
 	// les poignées de l'item ACTIF.
 	NkRefColors MakeDarkColors() {
 		NkRefColors c;
-		c.clear = {13, 17, 23, 255};		 // #0d1117
+		c.clear = {13, 17, 23, 255}; // #0d1117
 		c.gridMinor = {240, 246, 252, 10};
 		c.gridMajor = {240, 246, 252, 24};
 		c.axis = {247, 154, 40, 80};
-		c.barBg = {22, 27, 34, 242};		 // #161b22
-		c.barLine = {48, 54, 61, 255};		 // #30363d
-		c.barText = {230, 237, 243, 255};	 // #e6edf3
-		c.barGlyph = {201, 209, 217, 255};	 // #c9d1d9
+		c.barBg = {22, 27, 34, 242};	   // #161b22
+		c.barLine = {48, 54, 61, 255};	   // #30363d
+		c.barText = {230, 237, 243, 255};  // #e6edf3
+		c.barGlyph = {201, 209, 217, 255}; // #c9d1d9
 		c.barHover = {48, 54, 61, 200};
-		c.barClose = {218, 54, 51, 235};	 // #da3633
-		c.tabBg = {33, 38, 45, 240};		 // #21262d
-		c.tabGlyph = {88, 166, 255, 255};	 // #58a6ff
-		c.selected = {88, 166, 255, 255};	 // sélection bleue GitHub
-		c.active = {247, 154, 40, 255};		 // actif = orange Rihen
+		c.barClose = {218, 54, 51, 235};  // #da3633
+		c.tabBg = {33, 38, 45, 240};	  // #21262d
+		c.tabGlyph = {88, 166, 255, 255}; // #58a6ff
+		c.selected = {88, 166, 255, 255}; // sélection bleue GitHub
+		c.active = {247, 154, 40, 255};	  // actif = orange Rihen
 		c.rectFill = {88, 166, 255, 24};
 		c.rectRim = {88, 166, 255, 160};
 		return c;
@@ -640,7 +644,7 @@ int nkmain(const NkEntryState &state) {
 		gui.font = guiFontPtr.Get();
 		guiBackend.UploadFontGray8(guiFontPtr->TexId(), guiFontPtr->pixels, guiFontPtr->atlasW, guiFontPtr->atlasH);
 	}
-	bool panelOpen = false;			 // le tiroir ne gâche l'espace QUE s'il est ouvert
+	bool panelOpen = false;				// le tiroir ne gâche l'espace QUE s'il est ouvert
 	constexpr float32 kPanelW = 340.0f; // largeur du tiroir (les sliders NKGui ont un label à droite)
 	// Le conflit « glisser le vide » (question de Rihen) tranché par un RÉGLAGE :
 	// coché (défaut, geste PureRef) = déplacer la FENÊTRE, et le rectangle passe
@@ -660,7 +664,7 @@ int nkmain(const NkEntryState &state) {
 	math::NkVec2f ctxMenuPix{0.0f, 0.0f};
 	int32 ctxSub = 0; // 0 aucun, 1 Fenêtre, 3 Image
 	bool settingsOpen = false;
-	int32 settingsTab = 0; // 0 Préférences, 1 Couleurs, 2 Raccourcis
+	int32 settingsTab = 0;	   // 0 Préférences, 1 Couleurs, 2 Raccourcis
 	bool autoDownscale = true; // préférence réelle : plafond d'import 4096 px
 	// Largeurs relevees apres le test d'usage du 14/09 : "Nouvelle planche
 	// (Ctrl+K)" debordait du menu, et le tiroir coupait "Opacite fen..." et
@@ -679,13 +683,13 @@ int nkmain(const NkEntryState &state) {
 	math::NkVec2f mousePix{640.0f, 400.0f}; // dernière position curseur (client)
 	math::NkVec2f rectStartPix{0.0f, 0.0f}; // départ du rectangle de sélection
 	bool rectAdditive = false;
-	int32 grabCorner = -1;					 // coin d'échelle saisi (0..3)
-	math::NkVec2f grabAnchorWorld{0, 0};	 // coin OPPOSÉ (ancre d'échelle)
-	math::NkVec2f grabCenterWorld{0, 0};	 // centre de l'item à la prise
-	float32 grabScale = 1.0f;				 // échelle à la prise
-	float32 grabDist = 1.0f;				 // distance ancre→souris à la prise
-	float32 grabRotDeg = 0.0f;				 // rotation à la prise
-	float32 grabAngleDeg = 0.0f;			 // angle centre→souris à la prise
+	int32 grabCorner = -1;				 // coin d'échelle saisi (0..3)
+	math::NkVec2f grabAnchorWorld{0, 0}; // coin OPPOSÉ (ancre d'échelle)
+	math::NkVec2f grabCenterWorld{0, 0}; // centre de l'item à la prise
+	float32 grabScale = 1.0f;			 // échelle à la prise
+	float32 grabDist = 1.0f;			 // distance ancre→souris à la prise
+	float32 grabRotDeg = 0.0f;			 // rotation à la prise
+	float32 grabAngleDeg = 0.0f;		 // angle centre→souris à la prise
 	bool homeWasDown = false;
 	int32 titleCooldown = 0;
 	// Ce que le titre AFFICHE deja : sans ces deux temoins il gardait jusqu'a
@@ -752,8 +756,8 @@ int nkmain(const NkEntryState &state) {
 								 NkResizeFilter::NK_ResizeFilter_Bicubic);
 			aReduit = resized.IsValid();
 			if (aReduit)
-				logger.Info("[NkRef] image reduite %dx%d -> %dx%d : %s", img.Width(), img.Height(),
-							resized.Width(), resized.Height(), path);
+				logger.Info("[NkRef] image reduite %dx%d -> %dx%d : %s", img.Width(), img.Height(), resized.Width(),
+							resized.Height(), path);
 		}
 		const NkImage &srcImg = aReduit ? resized : img;
 		NkTexture *tex = alloc.New<NkTexture>();
@@ -837,6 +841,7 @@ int nkmain(const NkEntryState &state) {
 	};
 
 	auto moveSelectionByPixels = [&](float32 dx, float32 dy) {
+		// Le déplacement en pixels est ramené à l'échelle du tableau.
 		board.MoveSelected({dx / view.zoom, dy / view.zoom});
 	};
 
@@ -890,9 +895,9 @@ int nkmain(const NkEntryState &state) {
 	// ── Fenêtre sans bordure : en-tête escamotable + bords de resize ────────
 	// L'en-tête (30 px) n'apparaît que quand le curseur s'approche du haut —
 	// le reste du temps, le canevas EST la fenêtre (philosophie PureRef).
-	constexpr float32 kBarH = 30.0f;   // hauteur de l'en-tête
-	constexpr float32 kBtnW = 40.0f;   // largeur d'un bouton (− □ ×)
-	constexpr float32 kEdge = 6.0f;	   // épaisseur des bords de redimensionnement
+	constexpr float32 kBarH = 30.0f;	// hauteur de l'en-tête
+	constexpr float32 kBtnW = 40.0f;	// largeur d'un bouton (− □ ×)
+	constexpr float32 kEdge = 6.0f;		// épaisseur des bords de redimensionnement
 	constexpr float32 kBarShow = 40.0f; // zone d'approche qui révèle l'en-tête
 
 	// 0 = rien, 1 = zone de drag, 2 = réduire, 3 = agrandir, 4 = fermer.
@@ -950,11 +955,10 @@ int nkmain(const NkEntryState &state) {
 	auto menuHit = [&](float32 px, float32 py) -> bool {
 		if (!ctxMenuOpen)
 			return false;
-		if (px >= ctxMenuPix.x && px <= ctxMenuPix.x + kMenuW && py >= ctxMenuPix.y &&
-			py <= ctxMenuPix.y + kMenuH)
+		if (px >= ctxMenuPix.x && px <= ctxMenuPix.x + kMenuW && py >= ctxMenuPix.y && py <= ctxMenuPix.y + kMenuH)
 			return true;
-		if (ctxSub != 0 && px >= ctxMenuPix.x + kMenuW && px <= ctxMenuPix.x + kMenuW + kSubW &&
-			py >= ctxMenuPix.y && py <= ctxMenuPix.y + kSubH)
+		if (ctxSub != 0 && px >= ctxMenuPix.x + kMenuW && px <= ctxMenuPix.x + kMenuW + kSubW && py >= ctxMenuPix.y &&
+			py <= ctxMenuPix.y + kSubH)
 			return true;
 		return false;
 	};
@@ -980,8 +984,7 @@ int nkmain(const NkEntryState &state) {
 						same = false;
 						break;
 					}
-				if (same && px >= m.rect.x && px <= m.rect.x + m.rect.w && py >= m.rect.y &&
-					py <= m.rect.y + m.rect.h)
+				if (same && px >= m.rect.x && px <= m.rect.x + m.rect.w && py >= m.rect.y && py <= m.rect.y + m.rect.h)
 					return true;
 			}
 		}
@@ -1276,7 +1279,10 @@ int nkmain(const NkEntryState &state) {
 					if (bh == 4)
 						demandeFermeture = true;
 					else if (bh == 3)
-						(window.IsMaximized() ? window.Restore() : window.Maximize()); // (17/12, W1) explicite : Maximize() ne bascule plus (ANCIEN : window.Maximize(); // bascule agrandir/restaurer (Win32))
+						(window.IsMaximized()
+							 ? window.Restore()
+							 : window.Maximize()); // (17/12, W1) explicite : Maximize() ne bascule plus (ANCIEN :
+												   // window.Maximize(); // bascule agrandir/restaurer (Win32))
 					else if (bh == 2)
 						window.Minimize();
 					else
@@ -1317,8 +1323,8 @@ int nkmain(const NkEntryState &state) {
 								mode = NkMode::Rotate;
 								grabRotDeg = it.rotationDeg;
 								const math::NkVec2f mw2 = view.PixelToWorld({px, py}, vp);
-								grabAngleDeg = math::NkAtan2(mw2.y - it.pos.y, mw2.x - it.pos.x) *
-											   (180.0f / math::NK_PI_F);
+								grabAngleDeg =
+									math::NkAtan2(mw2.y - it.pos.y, mw2.x - it.pos.x) * (180.0f / math::NK_PI_F);
 								onHandle = true;
 							}
 						}
@@ -1345,7 +1351,9 @@ int nkmain(const NkEntryState &state) {
 				// Double-clic dans la zone de drag de l'en-tête = agrandir/restaurer,
 				// le geste universel des barres de titre.
 				if (dc->IsLeft() && barHit((float32)dc->GetX(), (float32)dc->GetY(), vp) == 1)
-					(window.IsMaximized() ? window.Restore() : window.Maximize()); // (17/12, W1) ANCIEN : window.Maximize(); (bascule Win32)
+					(window.IsMaximized()
+						 ? window.Restore()
+						 : window.Maximize()); // (17/12, W1) ANCIEN : window.Maximize(); (bascule Win32)
 			}
 
 			if (auto *mr = ev->As<NkMouseButtonReleaseEvent>()) {
@@ -1408,8 +1416,8 @@ int nkmain(const NkEntryState &state) {
 						if (board.active >= 0 && board.active < (int32)board.items.Size()) {
 							nkref::NkRefItem &it = board.items[(usize)board.active];
 							const math::NkVec2f mw2 = view.PixelToWorld({px, py}, vp);
-							const float32 a = math::NkAtan2(mw2.y - it.pos.y, mw2.x - it.pos.x) *
-											  (180.0f / math::NK_PI_F);
+							const float32 a =
+								math::NkAtan2(mw2.y - it.pos.y, mw2.x - it.pos.x) * (180.0f / math::NK_PI_F);
 							float32 rot = grabRotDeg + (a - grabAngleDeg);
 							if (mm->GetModifiers().shift) { // Maj = crans de 15°
 								rot = (float32)((int32)(rot / 15.0f + (rot >= 0 ? 0.5f : -0.5f))) * 15.0f;
@@ -1486,13 +1494,13 @@ int nkmain(const NkEntryState &state) {
 					if (!plancheOuverte)
 						plancheOuverte = openBoardFrom(df->data.paths[i]);
 					else
-						logger.Warn("[NkRef] une seule planche s'ouvre a la fois : %s ignoree", df->data.paths[i].CStr());
+						logger.Warn("[NkRef] une seule planche s'ouvre a la fois : %s ignoree",
+									df->data.paths[i].CStr());
 				}
 				// Chaque image au point de dépôt, en cascade de 24 px pour
 				// que plusieurs fichiers ne s'empilent pas exactement (la vue est
 				// lue APRES l'ouverture : une planche ouverte apporte la sienne).
-				const math::NkVec2f base = view.PixelToWorld(
-					{(float32)df->data.x, (float32)df->data.y}, vp);
+				const math::NkVec2f base = view.PixelToWorld({(float32)df->data.x, (float32)df->data.y}, vp);
 				int32 k = 0;
 				for (uint32 i = 0; i < df->data.Count(); ++i) {
 					if (estPlanche(df->data.paths[i]))
@@ -1526,8 +1534,7 @@ int nkmain(const NkEntryState &state) {
 			view.ZoomAtPixel(agent.zoomFactor, {agent.zoomPx, agent.zoomPy}, vp);
 		for (int32 i = 0; i < agent.dropCount; ++i) {
 			if (agent.drops[i].frame > 0 && agentFrame == agent.drops[i].frame)
-				addImageFromFile(agent.drops[i].path,
-								 view.PixelToWorld({agent.drops[i].px, agent.drops[i].py}, vp));
+				addImageFromFile(agent.drops[i].path, view.PixelToWorld({agent.drops[i].px, agent.drops[i].py}, vp));
 		}
 		for (int32 i = 0; i < agent.clickCount; ++i) {
 			if (agent.clicks[i].frame > 0 && agentFrame == agent.clicks[i].frame)
@@ -1553,15 +1560,16 @@ int nkmain(const NkEntryState &state) {
 		if (agent.openFrame > 0 && agentFrame == agent.openFrame)
 			openBoardFrom(NkString(agent.openPath)); // même chemin que Ctrl+O
 		if (agent.depotFrame > 0 && agentFrame == agent.depotFrame) {
-			// (20/11/2026) LE DEPOT : la file d'evenements de la fenetre, comme Windows la remplit (NkWin32DropTarget) ;
-			// l'evenement est lu a la prochaine PollEvent par le traitement de NkDropFileEvent ci-dessus.
+			// (20/11/2026) LE DEPOT : la file d'evenements de la fenetre, comme Windows la remplit (NkWin32DropTarget)
+			// ; l'evenement est lu a la prochaine PollEvent par le traitement de NkDropFileEvent ci-dessus.
 			NkDropFileData dd;
 			dd.x = agent.depotPx;
 			dd.y = agent.depotPy;
 			dd.AddPath(NkString(agent.depotPath));
 			NkDropFileEvent e(dd, window.GetId());
-			events.Enqueue_Public(e, window.GetId());
-			NkPrintfOutput("[NkRef] depot simule : %s au pixel (%d, %d)\n", agent.depotPath, (int)agent.depotPx, (int)agent.depotPy);
+			events.EnqueuePublic(e, window.GetId());
+			NkPrintfOutput("[NkRef] depot simule : %s au pixel (%d, %d)\n", agent.depotPath, (int)agent.depotPx,
+						   (int)agent.depotPy);
 			NkFflush(NkStdStream::NK_StdStream_Output);
 		}
 		if (agent.themeFrame > 0 && agentFrame == agent.themeFrame) {
@@ -1606,9 +1614,8 @@ int nkmain(const NkEntryState &state) {
 							++selCount;
 					char line[96];
 					NkSnprintf(line, sizeof(line), "%d image%s - %d selectionnee%s - %d trait%s",
-								  (int)board.items.Size(), board.items.Size() > 1 ? "s" : "", (int)selCount,
-								  selCount > 1 ? "s" : "", (int)board.strokes.Size(),
-								  board.strokes.Size() > 1 ? "s" : "");
+							   (int)board.items.Size(), board.items.Size() > 1 ? "s" : "", (int)selCount,
+							   selCount > 1 ? "s" : "", (int)board.strokes.Size(), board.strokes.Size() > 1 ? "s" : "");
 					nkgui::Text(gui, line);
 				}
 				if (nkgui::Button(gui, "Pack (Ctrl+P)")) {
@@ -1627,6 +1634,7 @@ int nkmain(const NkEntryState &state) {
 							const char *name;
 							uint8 r, g, b;
 					};
+
 					static const PenColor kPen[] = {
 						{"Orange", 247, 154, 40}, {"Petrole", 22, 140, 155}, {"Rouge", 225, 60, 50},
 						{"Vert", 80, 190, 100},	  {"Bleu", 70, 130, 230},	 {"Blanc", 240, 242, 245},
@@ -1736,14 +1744,21 @@ int nkmain(const NkEntryState &state) {
 					struct Bind {
 							const char *action, *keys;
 					};
+
 					static const Bind kBinds[] = {
-						{"Coller une image", "Ctrl+V"},	   {"Copier l'image active", "Ctrl+C"},
-						{"Pack (rangement)", "Ctrl+P"},	   {"Crayon", "D"},
-						{"Miroir X / Y", "X / Y"},		   {"Supprimer", "Suppr"},
+						{"Coller une image", "Ctrl+V"},
+						{"Copier l'image active", "Ctrl+C"},
+						{"Pack (rangement)", "Ctrl+P"},
+						{"Crayon", "D"},
+						{"Miroir X / Y", "X / Y"},
+						{"Supprimer", "Suppr"},
 						{"Ordre : monter/descendre", "PgUp / PgDn"},
-						{"Ordre (souris)", "Ctrl+molette"}, {"Origine", "Debut"},
-						{"Toujours devant", "T"},		   {"Opacite fenetre", "1..9, 0"},
-						{"Zoom", "Molette"},			   {"Pan", "Milieu ou Espace+glisser"},
+						{"Ordre (souris)", "Ctrl+molette"},
+						{"Origine", "Debut"},
+						{"Toujours devant", "T"},
+						{"Opacite fenetre", "1..9, 0"},
+						{"Zoom", "Molette"},
+						{"Pan", "Milieu ou Espace+glisser"},
 						{"Rectangle de selection", "Ctrl+glisser"},
 						{"Agrandir/Restaurer", "Double-clic en-tete"},
 					};
@@ -1913,7 +1928,8 @@ int nkmain(const NkEntryState &state) {
 				nkgui::SetNextWindowPos(gui, (vp.x - 470.0f) * 0.5f, (vp.y - 180.0f) * 0.5f);
 				nkgui::SetNextWindowSize(gui, 470.0f, 180.0f);
 				bool ouverte = true;
-				if (nkgui::Begin(gui, "Fermer NkRef", &ouverte, nkgui::NkGuiWindowFlags::NK_GuiWindowFlags_No_Collapse)) {
+				if (nkgui::Begin(gui, "Fermer NkRef", &ouverte,
+								 nkgui::NkGuiWindowFlags::NK_GuiWindowFlags_No_Collapse)) {
 					nkgui::Text(gui, "Cette planche a change depuis le dernier enregistrement.");
 					nkgui::Separator(gui);
 					if (nkgui::Button(gui, "Enregistrer et fermer")) {
@@ -1943,7 +1959,6 @@ int nkmain(const NkEntryState &state) {
 		// ── Rendu : fond + grille + images + sélection, en espace écran ─────
 		target.Clear(th.clear);
 		NkRenderer2D &r = target.GetRenderer2D();
-
 
 		// Grille ET axes sous le même drapeau : « cacher la grille » veut dire
 		// un fond nu, pas un fond nu barré de deux axes.
@@ -2124,6 +2139,7 @@ int nkmain(const NkEntryState &state) {
 					const char *texte;
 					uint32 taille;
 			};
+
 			static const Ligne kAccueil[] = {
 				{"Collez une image : Ctrl+V", 20},
 				{"ou ouvrez une planche : Ctrl+O", 16},
@@ -2259,20 +2275,19 @@ int nkmain(const NkEntryState &state) {
 			// L'état « fenêtre discrète » se lit dans le titre (pas encore de menu).
 			if (window.IsAlwaysOnTop() && window.GetOpacity() < 1.0f)
 				NkSnprintf(extra, sizeof(extra), " - devant - opacite %d%%",
-							  (int)(window.GetOpacity() * 100.0f + 0.5f));
+						   (int)(window.GetOpacity() * 100.0f + 0.5f));
 			else if (window.IsAlwaysOnTop())
 				NkSnprintf(extra, sizeof(extra), " - devant");
 			else if (window.GetOpacity() < 1.0f)
-				NkSnprintf(extra, sizeof(extra), " - opacite %d%%",
-							  (int)(window.GetOpacity() * 100.0f + 0.5f));
+				NkSnprintf(extra, sizeof(extra), " - opacite %d%%", (int)(window.GetOpacity() * 100.0f + 0.5f));
 			char avis[80] = "";
 			if (avisTicks > 0 && avisTexte[0])
 				NkSnprintf(avis, sizeof(avis), " - %s", avisTexte);
 			char fails[64] = "";
 			if (loadFailCount > 0 && loadFailTicks > 0)
 				NkSnprintf(fails, sizeof(fails), " - %d fichier%s refuse%s (%s)", (int)loadFailCount,
-							  loadFailCount > 1 ? "s" : "", loadFailCount > 1 ? "s" : "",
-							  loadFailWhy[0] ? loadFailWhy : "format");
+						   loadFailCount > 1 ? "s" : "", loadFailCount > 1 ? "s" : "",
+						   loadFailWhy[0] ? loadFailWhy : "format");
 			// Nom de la planche + étoile « non enregistré » (même langage
 			// visuel que le modeleur), avant le zoom et le compte.
 			const char *bn = "sans titre";
@@ -2285,8 +2300,7 @@ int nkmain(const NkEntryState &state) {
 			}
 			char t2[160];
 			NkSnprintf(t2, sizeof(t2), "NkRef - %s%s - %d%% - %d image%s", bn, boardDirty ? "*" : "",
-						  (int)(view.zoom * 100.0f + 0.5f), (int)board.items.Size(),
-						  board.items.Size() > 1 ? "s" : "");
+					   (int)(view.zoom * 100.0f + 0.5f), (int)board.items.Size(), board.items.Size() > 1 ? "s" : "");
 			NkSnprintf(windowTitle, sizeof(windowTitle), "%s%s%s%s", t2, extra, avis, fails);
 			window.SetTitle(windowTitle); // barre des tâches / Alt+Tab
 			titleCooldown = 15;

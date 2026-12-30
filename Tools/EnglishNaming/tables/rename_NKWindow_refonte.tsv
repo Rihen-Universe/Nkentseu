@@ -1,6 +1,8 @@
 module	kind	old_name	new_name	scope	note
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # NKWindow : noms, table préparée hors de l'arbre (29/12/2026)
+# Gardés exprès (30/12/2026) : nkmain, point d'entrée de toutes les applications comme main et android_main (le
+# renommer toucherait chaque application sans gain) ; android_main (exigé par Android) ; abort et signal (fonctions C).
 NKWindow	struct	(anonymous)::Bac	NkBac	Kernel/Runtime/NKWindow/tests/test_bindings_text.cpp	
 NKWindow	parameter	fenetreNative	nativeWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h	
 NKWindow	struct	nkentseu::(anonymous)::Buffer	NkBuffer	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrashWatcher.cpp	
