@@ -36,7 +36,7 @@ namespace nkentseu {
 
 				// Le maximum d'Otsu est souvent un PLATEAU (aucun pixel n'a de
 				// valeur entre les deux modes : tous ces seuils séparent
-				// pareil). Prendre le premier donnerait ici 0 — et « plus
+				// pareil). Prendre le premier donnerait ici 0 : et « plus
 				// sombre que 0 » n'est jamais vrai, donc AUCUN pixel sombre :
 				// le détecteur rendait zéro sans rien pouvoir dire. On garde
 				// donc les deux bornes du plateau et on rend son MILIEU.
@@ -73,7 +73,7 @@ namespace nkentseu {
 			// Le seuil de chaque pixel est la moyenne de son voisinage, moins
 			// une marge. L'image intégrale (somme des préfixes) donne la somme
 			// de n'importe quelle fenêtre en 4 lectures : le coût ne dépend
-			// donc PAS de la taille de fenêtre — sans elle, une fenêtre 41×41
+			// donc PAS de la taille de fenêtre : sans elle, une fenêtre 41×41
 			// coûterait 1681 lectures par pixel et la caméra ramerait.
 			void AdaptiveThreshold(const uint8 *gray, uint32 width, uint32 height, uint32 window, int32 bias,
 								   uint8 *outMask, memory::NkAllocator &allocator) {
@@ -174,7 +174,7 @@ namespace nkentseu {
 
 			// ── Homographie par DLT sur 4 correspondances ────────────────────
 			// h33 = 1 (l'homographie est définie à un facteur près) : il reste
-			// 8 inconnues pour 8 équations — un système carré, pas de moindres
+			// 8 inconnues pour 8 équations : un système carré, pas de moindres
 			// carrés à faire.
 			bool ComputeHomography(const NkVec2f *from, const NkVec2f *to, float64 *outH) {
 				float64 a[64] = {};
@@ -261,7 +261,7 @@ namespace nkentseu {
 		// ── Les quatre coins de la grille sont RÉSERVÉS ─────────────────
 		// (0,0) est BLANC, les trois autres NOIRS : une seule rotation
 		// satisfait cette signature, donc l'orientation du marqueur est
-		// DÉTERMINÉE — et avec elle l'identifiant ET la pose.
+		// DÉTERMINÉE : et avec elle l'identifiant ET la pose.
 		// Sans cette marque, la lecture retenait « la première rotation qui
 		// donne un code non nul » : l'identifiant dépendait alors de
 		// l'ordre des coins trouvés, donc du seuillage. Ça marchait par
@@ -313,7 +313,7 @@ namespace nkentseu {
 			// puis la bordure noire, puis les cellules utiles.
 			// Elle n'est pas décorative : sans elle, un marqueur affiché sur un
 			// fond SOMBRE (visionneuse en thème noir, écran éteint autour) voit
-			// sa bordure noire se fondre dans le fond — il n'y a plus de
+			// sa bordure noire se fondre dans le fond : il n'y a plus de
 			// contour fermé à suivre, et rien n'est détecté. Constaté sur
 			// l'écran de Rihen, image de diagnostic à l'appui. Tous les
 			// systèmes de marqueurs (ArUco, AprilTag, QR) l'imposent.
@@ -408,7 +408,7 @@ namespace nkentseu {
 			NkVector<NkVec2f> polygon;
 
 			// Balayage : on part d'un pixel sombre dont le voisin de gauche est
-			// clair — c'est un bord gauche de composante, donc un départ sûr.
+			// clair : c'est un bord gauche de composante, donc un départ sûr.
 			for (uint32 y = 1; y + 1u < height; ++y) {
 				for (uint32 x = 1; x + 1u < width; ++x) {
 					const uint32 index = y * width + x;
@@ -613,7 +613,7 @@ namespace nkentseu {
 					// VOTE sur plusieurs points du CENTRE de chaque cellule, au
 					// lieu d'un point unique : sur un marqueur affiché à
 					// l'écran, les cases blanches saturent et BAVENT sur leurs
-					// voisines — un seul échantillon mal placé inverse alors un
+					// voisines : un seul échantillon mal placé inverse alors un
 					// bit et le code entier devient faux. On reste au centre
 					// (±25 % de la cellule) pour ne jamais mordre sur le voisin.
 					const uint32 samples =
@@ -626,8 +626,8 @@ namespace nkentseu {
 							// ── Les cellules du BORD sont échantillonnées vers
 							// l'INTÉRIEUR ────────────────────────────────────────
 							// La bordure noire jouxte les cellules du pourtour sur
-							// un ou deux côtés, et sur une photo — écran brillant,
-							// perspective, flou — elle DÉBORDE sur elles. Ce sont
+							// un ou deux côtés, et sur une photo : écran brillant,
+							// perspective, flou : elle DÉBORDE sur elles. Ce sont
 							// précisément les quatre coins qui portent la marque
 							// d'orientation : un seul coin mal lu rend deux
 							// rotations également plausibles, et la lecture est
@@ -699,7 +699,7 @@ namespace nkentseu {
 					// Signature des coins : (0,0) clair, les trois autres
 					// sombres. On note CHAQUE rotation sur 4 et on retient la
 					// meilleure, à condition qu'elle soit STRICTEMENT meilleure
-					// que les autres — une case mal lue (bavure d'un écran
+					// que les autres : une case mal lue (bavure d'un écran
 					// saturé) ne doit pas faire perdre tout le marqueur, mais
 					// une égalité voudrait dire que l'orientation est
 					// indécidable, et une pose tournée de 90° serait pire que
@@ -824,7 +824,7 @@ namespace nkentseu {
 			}
 
 			// Les deux premières colonnes sont deux axes de rotation à un
-			// facteur d'échelle près — commun aux deux, donc moyenné.
+			// facteur d'échelle près : commun aux deux, donc moyenné.
 			const float64 n1 = math::NkSqrt(m[0] * m[0] + m[3] * m[3] + m[6] * m[6]);
 			const float64 n2 = math::NkSqrt(m[1] * m[1] + m[4] * m[4] + m[7] * m[7]);
 			if (n1 < 1e-9 || n2 < 1e-9) {
@@ -838,7 +838,7 @@ namespace nkentseu {
 
 			// Ici on est encore dans le repère PINHOLE STANDARD (Y vers le
 			// BAS, +Z devant) : c'est celui qu'impose la formule des pixels.
-			// Le marqueur est devant, donc t.z doit y être POSITIF — sinon
+			// Le marqueur est devant, donc t.z doit y être POSITIF : sinon
 			// c'est la solution miroir que l'homographie admet aussi.
 			if (t.z < 0.f) {
 				r1 = r1 * -1.f;
@@ -856,7 +856,7 @@ namespace nkentseu {
 			// NKXR/OpenXR : Y vers le HAUT, avant = -Z. Le changement de base
 			// est diag(1,-1,-1), appliqué À LA FOIS à la translation et aux
 			// axes de la rotation. Sans lui, un marqueur vu de face rendait
-			// une orientation à 180° et un décalage X de signe faux — les
+			// une orientation à 180° et un décalage X de signe faux : les
 			// distances, elles, restaient justes, ce qui rendait le défaut
 			// discret : c'est exactement ce que le test a attrapé.
 			x = NkVec3f(x.x, -x.y, -x.z);

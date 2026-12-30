@@ -1,4 +1,4 @@
-# NKXR — Guide d'utilisation
+# NKXR : Guide d'utilisation
 
 > Le runtime VR/AR/XR de Nkentseu, **écrit from scratch**, posé sur le loader
 > OpenXR pour parler aux casques. Ce guide est fait pour être lu par quelqu'un
@@ -20,13 +20,13 @@ ouvert, batterie vide. Une application qui ignore ces états est tuée sans
 sommation par le casque.
 
 **2. Deux yeux = deux caméras, à la même date.** Chaque œil a sa position, son
-orientation et son champ de vision — et ce champ est **décentré** (l'œil ne
+orientation et son champ de vision : et ce champ est **décentré** (l'œil ne
 regarde pas au milieu de son image, la lentille impose un frustum asymétrique).
 
 **3. Le temps est une donnée d'entrée.** On ne demande jamais « où est la tête
 maintenant ? » mais « où sera-t-elle à l'instant où l'image sera affichée ? ».
 Le runtime donne cet instant (`predictedDisplayTime`) ; s'en servir est la
-différence entre une image collée à la tête et une image qui traîne — c'est de
+différence entre une image collée à la tête et une image qui traîne : c'est de
 là que vient la nausée.
 
 **4. Les entrées sont des ACTIONS, pas des touches.** L'application déclare
@@ -42,7 +42,7 @@ des lentilles, reprojection si l'on est en retard).
 
 ---
 
-## 2. Démarrer sans casque — le simulateur
+## 2. Démarrer sans casque : le simulateur
 
 Le backend simulateur existe pour qu'on **développe et teste l'XR sans
 matériel** : fenêtre de bureau, souris = tête, clavier = déplacement. Tout ce
@@ -103,7 +103,7 @@ endInfo.displayTime = frame.predictedDisplayTime;
 session->EndFrame(endInfo);
 ```
 
-⚠️ **`shouldRender` faux n'autorise pas à sauter `EndFrame`** — casque posé,
+⚠️ **`shouldRender` faux n'autorise pas à sauter `EndFrame`** : casque posé,
 application masquée : on soumet une frame vide, sinon le runtime considère
 l'application perdue.
 
@@ -123,7 +123,7 @@ cd.fovUp   = views[eye].fov.angleUp;     cd.fovDown  = views[eye].fov.angleDown;
 
 **Convention spatiale** (identique OpenXR et NKXR, donc aucune conversion) :
 main droite, **l'avant regarde −Z**, +Y vers le haut, +X à droite, **unité = le
-mètre**. Attention : `NkQuat::Forward()` du moteur rend +Z — utiliser
+mètre**. Attention : `NkQuat::Forward()` du moteur rend +Z, utiliser
 `NkXrForward/NkXrUp/NkXrRight`, qui fixent la convention une fois pour toutes.
 
 ### Les trois espaces, et lequel choisir
@@ -132,7 +132,7 @@ mètre**. Attention : `NkQuat::Forward()` du moteur rend +Z — utiliser
 |---|---|---|
 | `NK_XrSpaceType_View` | entre les deux yeux, suit la tête | réticule, HUD collé au visage |
 | `NK_XrSpaceType_Local` | la tête au moment du `Begin()` | expérience assise |
-| `NK_XrSpaceType_Stage` | **le SOL**, au centre de la zone de jeu | roomscale — le seul où `y = 0` est le plancher |
+| `NK_XrSpaceType_Stage` | **le SOL**, au centre de la zone de jeu | roomscale : le seul où `y = 0` est le plancher |
 
 Pour poser une scène à l'échelle humaine : **STAGE**. S'accroupir change alors
 réellement la hauteur des yeux.
@@ -166,7 +166,7 @@ nkxr::NkXrPose main;
 session->LocateActionPose(aim, stage, frame.predictedDisplayTime, main);
 ```
 
-**Correspondance des usages** — les usages sans suffixe désignent la main
+**Correspondance des usages** : les usages sans suffixe désignent la main
 **droite**, ceux en `_LEFT` la **gauche** ; les deux mains sont servies à
 égalité (un pupitre, un volant, un levier se manipulent à deux mains).
 
@@ -176,11 +176,11 @@ session->LocateActionPose(aim, stage, frame.predictedDisplayTime, main);
 | `GRAB` / `GRAB_LEFT` | grip droit / gauche | clic droit / Maj gauche |
 | `AIM_POSE` / `_LEFT` | visée droite / gauche | main simulée, décalée du bon côté |
 | `GRIP_POSE` / `_LEFT` | paume droite / gauche | idem, plus près du corps |
-| `HAPTIC` / `HAPTIC_LEFT` | vibration droite / gauche | — |
+| `HAPTIC` / `HAPTIC_LEFT` | vibration droite / gauche | - |
 | `MOVE` / `MOVE_RIGHT` | stick gauche / droit | flèches / IJKL |
 | `MENU` | bouton menu gauche | Tab |
 
-**Accrocher un objet à la main** : la pose est un simple point d'ancrage 6DoF —
+**Accrocher un objet à la main** : la pose est un simple point d'ancrage 6DoF
 y placer n'importe quel maillage (arme sur `AIM_POSE` dont l'axe est la visée,
 gant ou levier sur `GRIP_POSE` qui est la paume) est un handle de maillage à
 changer, rien de plus.
@@ -198,7 +198,7 @@ if (session->LocateHand(nkxr::NkXrHandSide::NK_XrHandSide_Right, stage,
 Rend `false` si le runtime n'a pas l'extension **ou** si la main n'est pas vue :
 retomber sur les manettes est le comportement normal, pas une erreur.
 ⚠️ Sur Quest via Link, activer « Fonctionnalités du runtime pour développeurs »
-(Meta Horizon → Paramètres → Bêta) — sinon l'extension n'est pas offerte.
+(Meta Horizon → Paramètres → Bêta) : sinon l'extension n'est pas offerte.
 
 ---
 
@@ -224,7 +224,7 @@ boucle) est **identique au simulateur**.
 
 ---
 
-## 6. Réglages — les crochets d'environnement
+## 6. Réglages : les crochets d'environnement
 
 | Variable | Effet | Défaut |
 |---|---|---|
@@ -237,8 +237,8 @@ boucle) est **identique au simulateur**.
 | `NK_XR_DEPTH_LAYER` | soumettre la profondeur (reprojection positionnelle) | `1` |
 | `NK_XR_SSAO`, `NK_XR_BLOOM` | effets écran (coupés en VR par défaut) | `0` |
 | `NK_XR_SHADOW`, `NK_XR_SHADOW_RES`, `NK_XR_SHADOW_CASCADES` | coût des ombres | `1`, `1024`, `2` |
-| `NK_XR_LIST_EXT=1` | lister les extensions offertes par le runtime | — |
-| `NK_XR_SYNC_COPY=1` | attente immédiate de la copie (diagnostic) | — |
+| `NK_XR_LIST_EXT=1` | lister les extensions offertes par le runtime | - |
+| `NK_XR_SYNC_COPY=1` | attente immédiate de la copie (diagnostic) | - |
 | **Simulateur** | | |
 | `NK_XR_SIM_POSE="yaw,pitch,x,y,z"` | fige la tête (captures reproductibles) | libre |
 | `NK_XR_SIM_FOV="l,r,u,d"` | FOV asymétrique de test (degrés signés) | symétrique |
@@ -246,7 +246,7 @@ boucle) est **identique au simulateur**.
 
 ---
 
-## 7. Mesurer — et ne jamais deviner
+## 7. Mesurer : et ne jamais deviner
 
 ```cpp
 nkxr::NkXrPerfMetrics m;
@@ -274,35 +274,35 @@ tout mesuré sur Quest 2 via Link + RTX 3070 Laptop bridée à 1100 MHz :
 |---|---|---|---|---|
 | TAA + 0,60 | 1248×1257 | 66-68 i/s | 3,1 ms | lisse mais **flou** |
 | TAA + 0,75 | 1560×1572 | 68-69 i/s | 4,7 ms | bon compromis |
-| **TAA + 0,85** | **1768×1781** | **66-70 i/s** | **6,1 ms** | ✅ **retenu** — net ET lissé |
+| **TAA + 0,85** | **1768×1781** | **66-70 i/s** | **6,1 ms** | ✅ **retenu** : net ET lissé |
 | TAA + 0,90 | 1872×1886 | 21-25 i/s | 27,7 ms | ⛔ **falaise** (voir ci-dessous) |
 | sans TAA + 0,90 | 1872×1886 | 68-71 i/s | 11 ms | net mais **crénelé** |
 | sans TAA + 1,00 | 2080×2096 | 32-42 i/s | 18 ms | le GPU décroche |
 
 ⚠️ **La falaise entre 0,85 et 0,90 avec TAA n'est pas une pente** : le coût GPU
 passe de 6 à 27 ms pour 12 % de pixels en plus. Un seuil est franchi (mémoire
-vidéo ou cache) — à ne pas confondre avec un coût qui monterait doucement. Sur
+vidéo ou cache) : à ne pas confondre avec un coût qui monterait doucement. Sur
 une machine à plus de VRAM, ce seuil sera ailleurs : **remesurer plutôt que
 recopier ces chiffres**.
 
 | Autre technique | Verdict |
 |---|---|
-| **MSAA** | ⛔ n'existe pas dans le moteur : `NkRendererConfig::msaaSamples` est un champ **jamais lu**. Le brancher est un chantier (cibles multi-échantillonnées + résolution dans les passes, 4 backends) — note de coordination posée dans la ROADMAP de NKRenderer. |
+| **MSAA** | ⛔ n'existe pas dans le moteur : `NkRendererConfig::msaaSamples` est un champ **jamais lu**. Le brancher est un chantier (cibles multi-échantillonnées + résolution dans les passes, 4 backends), note de coordination posée dans la ROADMAP de NKRenderer. |
 | **FXAA** | 🔶 actif, utile en complément, insuffisant seul contre le scintillement d'un casque. |
 
 ### Peut-on monter à « 2K ou 4K » par œil ?
 
-Oui — mais c'est une question de MACHINE, pas de moteur. `NK_XR_RENDER_SCALE`
+Oui : mais c'est une question de MACHINE, pas de moteur. `NK_XR_RENDER_SCALE`
 n'a pas de plafond logiciel (borné à 2,0 par prudence) : le Quest 2 recommande
-déjà 2080×2096 par œil, soit **8,7 mégapixels par image** pour les deux yeux —
+déjà 2080×2096 par œil, soit **8,7 mégapixels par image** pour les deux yeux
 davantage qu'un écran 4K (8,3 Mpx), et **72 fois par seconde**. La limite
 mesurée ici est celle d'une RTX 3070 Laptop **bridée à 1100 MHz** (bridage de
 sécurité contre les extinctions machine). Trois leviers, dans l'ordre :
-1. **lever le bridage GPU** — le plus direct, si la machine le supporte ;
+1. **lever le bridage GPU** : le plus direct, si la machine le supporte ;
 2. **rendu deux-vues en une passe** (ombres et culling calculés une fois au
    lieu de deux) : aujourd'hui presque tout est payé deux fois ;
 3. **masque de visibilité** : 15-25 % des pixels ne sont jamais vus à travers
-   la lentille — les récupérer finance directement la résolution.
+   la lentille : les récupérer finance directement la résolution.
 Les points 2 et 3 sont des chantiers NKRenderer, déjà notés dans sa ROADMAP.
 
 ---
@@ -311,7 +311,7 @@ Les points 2 et 3 sont des chantiers NKRenderer, déjà notés dans sa ROADMAP.
 
 | Ce qu'on voit | Cause réelle | Remède |
 |---|---|---|
-| Fenêtre blanche qui ne s'ouvre jamais | la boucle attend un état que le backend n'émettra pas | vérifier le journal `[NKXR]` — la sonde dit toujours où elle s'arrête |
+| Fenêtre blanche qui ne s'ouvre jamais | la boucle attend un état que le backend n'émettra pas | vérifier le journal `[NKXR]` la sonde dit toujours où elle s'arrête |
 | Déchirures/saccades dans le casque, **miroir PC propre** | cadence irrégulière : le compositeur alterne ses modes de reprojection | mesurer (§7) ; verrou demi-cadence en attendant |
 | Taches noires scintillantes sur les modèles | SSAO (effet écran) sous les micro-mouvements de tête | `NK_XR_SSAO=0` (défaut en VR) |
 | Bords d'ombre qui clignotent en se déplaçant | cascades recalées sur la caméra à chaque frame | `autoFitDirectional = true` (cascade ancrée au monde) |
@@ -332,12 +332,12 @@ de visibilité, vue moniteur, et le simulateur pour tout faire sans casque.
 **Ensuite** : anti-aliasing (MSAA par œil), rendu deux-vues en une passe,
 intégration à Noge (l'XR comme capacité du framework), main gauche symétrique,
 postes distants (état répliqué NKNetwork ou flux H.264 NKMedia), APK Quest
-natif — puis **l'AR** (caméra plein écran, marqueurs from scratch, IMU),
+natif : puis **l'AR** (caméra plein écran, marqueurs from scratch, IMU),
 qui recevra son propre chapitre dans ce guide.
 
 ---
 
-## 10. AR — deux faits en attendant le chapitre
+## 10. AR : deux faits en attendant le chapitre
 
 > ⚠️ **Ceci n'est pas le chapitre AR**, qui viendra à part. Ce sont deux faits
 > **déjà mesurés**, posés ici parce qu'ils coûtent cher à découvrir seul.
@@ -346,14 +346,14 @@ qui recevra son propre chapitre dans ce guide.
 
 L'AR from scratch demande d'**imprimer** deux images. Elles ne sont pas dans le
 dépôt, et c'est volontaire : elles sont **produites** par la démo, donc toujours
-à jour de son code. Lancer la démo suffit — elle les écrit au démarrage :
+à jour de son code. Lancer la démo suffit : elle les écrit au démarrage :
 
 ```bash
 jenga build --target NKARDemo --config Release
 Build/Bin/Release-Windows/NKARDemo/NKARDemo.exe
 ```
 
-Les deux fichiers sont écrits **dans le répertoire courant** — celui d'où vous
+Les deux fichiers sont écrits **dans le répertoire courant** : celui d'où vous
 lancez la commande, pas celui de l'exécutable :
 
 ```
@@ -366,7 +366,7 @@ nkar_planche_calibration.png   la planche pour calibrer la caméra
 Imprimer **sans mise à l'échelle** (100 %), sur du papier **mat** : un marqueur
 brillant renvoie la lumière et le détecteur le rejette au seuillage.
 
-### `NkArFlow` décroche au-delà d'environ 60 °/s — et c'est normal
+### `NkArFlow` décroche au-delà d'environ 60 °/s : et c'est normal
 
 Le suivi par l'image, entre deux vues d'un marqueur, est exact **jusqu'à environ
 60 °/s de rotation** (mesuré le 2026-08-17, Galaxy S22+).

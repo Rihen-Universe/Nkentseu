@@ -3,20 +3,20 @@
  * @brief Le backend des vrais casques, par OpenXR, chargé à l'exécution.
  * @details Le backend n°2 de NKXR : les VRAIS casques, via le protocole OpenXR
  *            (Quest, Pico, runtimes PC). Étape 2a livrée ici : chargement DYNAMIQUE,
- *            négociation, instance, système, tailles recommandées — le « bonjour » au
+ *            négociation, instance, système, tailles recommandées : le « bonjour » au
  *            casque. Étape 2b (liaison Vulkan : session, swapchains, boucle de frame)
  *            viendra ensuite ; chaque appel non couvert le DIT au journal au lieu de
  *            faire semblant.
  *
  *          Caractéristiques :
  *            - AUCUN link statique : le loader (openxr_loader.dll / libopenxr_loader.so
- *              de Meta sur Quest) est chargé à l'exécution — le pattern XInput du
+ *              de Meta sur Quest) est chargé à l'exécution : le pattern XInput du
  *              moteur, qui évite qu'une DLL absente empêche l'exe de DÉMARRER.
  *            - À défaut de loader, sur Windows, DÉCOUVERTE DIRECTE du runtime actif
  *              (registre Khronos → manifeste json → bibliothèque → négociation) :
  *              code Nkentseu, ce qui permet de tester sans expédier de loader.
  *            - Ce header n'expose AUCUN type OpenXR : l'état vit dans un struct opaque
- *              alloué par le .cpp — les consommateurs de NKXR ne voient jamais
+ *              alloué par le .cpp : les consommateurs de NKXR ne voient jamais
  *              l'API C d'OpenXR, c'est la frontière promise par la mission.
  *
  *          Crochets d'environnement :
@@ -153,12 +153,12 @@ namespace nkentseu {
 
 			private:
 				// Tout l'état OpenXR (handles, pointeurs de fonctions) vit dans
-				// ce struct opaque défini par le .cpp — voir « frontière ».
+				// ce struct opaque défini par le .cpp : voir « frontière ».
 				struct OxrState;
 				OxrState *mOxr = nullptr;
 
 				// Crée jeu d'actions + liaisons (profils Touch et simple) puis
-				// attache — appelé dès que session ET descriptions existent.
+				// attache : appelé dès que session ET descriptions existent.
 				void SetupActions();
 
 				NkXrSessionDesc mDesc{};

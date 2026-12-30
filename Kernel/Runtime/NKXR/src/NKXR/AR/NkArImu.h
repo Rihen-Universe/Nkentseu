@@ -2,8 +2,8 @@
  * @file NkArImu.h
  * @brief La centrale inertielle : la rotation de l'appareil par ses capteurs (Android).
  * @details Pourquoi ce fichier existe :
- *            Tout le travail fait sur `NkArFlow` — retrouver la rotation en comparant
- *            deux images — n'existe que parce qu'une webcam de bureau n'a pas de
+ *            Tout le travail fait sur `NkArFlow` : retrouver la rotation en comparant
+ *            deux images : n'existe que parce qu'une webcam de bureau n'a pas de
  *            capteurs. Un téléphone, lui, porte un gyroscope : il donne la rotation
  *            directement, à deux cents mesures par seconde, sans avoir besoin de la
  *            moindre texture, et sans se laisser tromper par quelqu'un qui traverse le
@@ -40,24 +40,24 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArImuSample {
-				bool valid = false;
+				bool valid = false; ///< La lecture a abouti.
 
-				/// Rotation accumulée depuis la dernière lecture, dans le repère de
+				/// @brief Rotation accumulée depuis la dernière lecture, dans le repère de
 				/// l'appareil. C'est un INCRÉMENT : l'appelant le compose, il ne le
 				/// remplace pas.
 				NkQuatf deltaRotation{};
 
-				/// Direction de la pesanteur dans le repère de l'appareil, normalisée.
+				/// @brief Direction de la pesanteur dans le repère de l'appareil, normalisée.
 				/// Utile telle quelle : elle dit où est le bas, donc l'inclinaison
 				/// réelle de l'appareil, sans aucune image.
 				NkVec3f gravity{0.f, -1.f, 0.f};
-				bool hasGravity = false;
+				bool hasGravity = false; ///< `gravity` est renseignée.
 				uint32 samples = 0; ///< Mesures consommées depuis le dernier appel.
 		};
 
 		// ── La centrale inertielle ───────────────────────────────────────────
 		// Implémentée sur Android (ASensorManager) ; ailleurs, elle rend
-		// poliment « pas disponible » — une application peut donc l'appeler
+		// poliment « pas disponible » : une application peut donc l'appeler
 		// partout sans se garder elle-même.
 		/**
 		 * @class NkArImu

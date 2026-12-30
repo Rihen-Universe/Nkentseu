@@ -88,7 +88,7 @@ int main() {
 	{
 		// Cas symétrique : doit coïncider coefficient par coefficient avec la
 		// Perspective du moteur (même FOV vertical, aspect depuis les tangentes)
-		// — c'est la preuve que NKXR et NKRenderer parlent la même projection.
+		// c'est la preuve que NKXR et NKRenderer parlent la même projection.
 		const float32 halfV = 30.f * kDeg;
 		const float32 aspect = 16.f / 9.f;
 		const float32 halfH = math::NkAtan(math::NkTan(halfV) * aspect);
@@ -146,7 +146,7 @@ int main() {
 		const NkQuatf to = NkQuatf(math::NkMat4f::RotationY(math::NkAngle::FromRad(30.f * kDeg))).Normalized();
 		const math::NkVec3f omega = NkXrAngularVelocity(from, to, 0.1f);
 
-		// 30° en 0,1 s = 5,236 rad/s autour de Y — le signe de l'axe compte.
+		// 30° en 0,1 s = 5,236 rad/s autour de Y : le signe de l'axe compte.
 		CHECK(Near(omega.y, (30.f * kDeg) / 0.1f, 1e-2f) && Near(omega.x, 0.f) && Near(omega.z, 0.f),
 			  "vitesse angulaire : 30°/0,1s autour de +Y");
 
@@ -157,7 +157,7 @@ int main() {
 		CHECK(Near(math::NkAbs(ahead.orientation.Dot(to)), 1.f, 1e-4f), "extrapolation 0,1s retombe sur RotY(30°)");
 
 		// La fenêtre de prédiction est bornée à 100 ms : au-delà, même
-		// résultat — un modèle qui extrapole 10 s serait un générateur de mal
+		// résultat : un modèle qui extrapole 10 s serait un générateur de mal
 		// des transports, pas un prédicteur.
 		NkXrTimedPose timed;
 		timed.pose = pose;
@@ -196,7 +196,7 @@ int main() {
 		CHECK(Near(gap.z, -desc.ipdMeters, 1e-4f) && Near(gap.x, 0.f, 1e-4f),
 			  "écart porté par la droite TOURNÉE de la tête");
 
-		// FOV : symétrique par défaut (l'étage 0 l'assume — NKRenderer ne
+		// FOV : symétrique par défaut (l'étage 0 l'assume, NKRenderer ne
 		// consomme pas encore l'asymétrie), identique pour les deux yeux.
 		CHECK(views[0].fov.IsSymmetric() && views[1].fov.IsSymmetric(), "FOV simulateur symétrique par défaut");
 
@@ -230,7 +230,7 @@ int main() {
 
 		// Prédiction de bout en bout : deux échantillons synthétiques à
 		// 1 rad/s de yaw, la vue demandée 50 ms plus tard doit avoir tourné
-		// de ~0,15 rad — un LocateViews qui ignore displayTime rend 0,10.
+		// de ~0,15 rad : un LocateViews qui ignore displayTime rend 0,10.
 		NkXrPose sample;
 		sample.position = {0.f, 1.7f, 0.f};
 		sample.orientation = NkQuatf{};

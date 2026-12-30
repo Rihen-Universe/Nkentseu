@@ -1,6 +1,6 @@
 /**
  * @file measure_groups.cpp
- * @brief Banc de mesure n°2 — R8 point 4 :
+ * @brief Banc de mesure n°2 : R8 point 4 :
  *        (a) le registre de types accepte-t-il un type enregistre A L'EXECUTION ?
  * @details (b) le « groupe » (definition + instances) existe-t-il deja dans le modele ?
  *          (c) la definition est-elle ecrite UNE SEULE FOIS a la serialisation ?

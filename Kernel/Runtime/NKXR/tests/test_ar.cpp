@@ -4,7 +4,7 @@
  * @details Méthode : on SYNTHÉTISE l'image qu'une caméra verrait d'un marqueur à une
  *          pose CONNUE (projection perspective exacte, remplissage par homographie
  *          inverse), puis on demande à la chaîne de détection de retrouver cette pose.
- *          L'écart mesuré est l'erreur de la chaîne complète — c'est le même principe
+ *          L'écart mesuré est l'erreur de la chaîne complète : c'est le même principe
  *          que le simulateur XR : prouver sans matériel, et savoir de combien on se
  *          trompe plutôt que d'espérer.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -49,7 +49,7 @@ static bool Near(float32 a, float32 b, float32 e) {
 // Un fond texture, NON periodique : des valeurs tirees sur une grille grossiere
 // puis interpolees. Le suivi par l'image a besoin de relief pour s'accrocher ;
 // un motif repetitif, lui, se recollerait a la mauvaise periode et donnerait un
-// faux mouvement — d'ou le tirage pseudo-aleatoire plutot qu'un damier.
+// faux mouvement : d'ou le tirage pseudo-aleatoire plutot qu'un damier.
 static void MakeTexture(uint8 *out, uint32 w, uint32 h, uint32 step = 3, uint32 seedIn = 0x1234567u) {
 	const uint32 gw = w / step + 2u;
 	const uint32 gh = h / step + 2u;
@@ -127,7 +127,7 @@ static void SynthesizeView(uint8 *out, uint32 w, uint32 h, const NkArCameraIntri
 	const float32 deg = math::NK_PI_F / 180.f;
 	const math::NkMat4f rot = math::NkMat4f::RotationY(math::NkAngle::FromRad(yawDeg * deg)) *
 							  math::NkMat4f::RotationX(math::NkAngle::FromRad(pitchDeg * deg));
-	// Les 4 coins du marqueur, projetés — l'ordre suit celui de la détection
+	// Les 4 coins du marqueur, projetés : l'ordre suit celui de la détection
 	// (sens horaire, coin 0 en haut à gauche du motif).
 	const float32 half = sizeMeters * 0.5f;
 	const math::NkVec3f local[4] = {{-half, half, 0.f}, {half, half, 0.f}, {half, -half, 0.f}, {-half, -half, 0.f}};
@@ -215,7 +215,7 @@ int main() {
 			CHECK(NkArPoseFromDetection(found[0], BlackSquareOf(size, 4), K, pose), "face : pose calculee");
 
 			// 1 cm de tolérance sur 1 m : la chaîne est faite pour l'AR, pas
-			// pour la métrologie — mais 1 % est un vrai critere.
+			// pour la métrologie : mais 1 % est un vrai critere.
 			CHECK(Near(pose.position.z, truth.z, 0.02f), "face : distance ~1 m");
 			CHECK(Near(pose.position.x, 0.f, 0.02f) && Near(pose.position.y, 0.f, 0.02f), "face : centre");
 
@@ -281,7 +281,7 @@ int main() {
 		CHECK(small[(64 / 8) * 64 + (64 / 8) + 2] == 0, "motif : bordure noire sous la marge");
 	}
 
-	// ── Cas 6 : la SESSION — suivi, perte, tolerance, formats couleur ───────
+	// ── Cas 6 : la SESSION, suivi, perte, tolerance, formats couleur ───────
 	{
 		const int32 id = 0x2D;
 		const float32 size = 0.20f;
@@ -309,7 +309,7 @@ int main() {
 		CHECK(m != nullptr && Near(m->pose.position.z, -1.f, 0.03f), "session : pose exposee correcte");
 
 		// Image VIDE : le marqueur doit SURVIVRE quelques frames, pas
-		// disparaitre — sinon un objet virtuel clignoterait sans cesse.
+		// disparaitre : sinon un objet virtuel clignoterait sans cesse.
 		for (uint32 i = 0; i < W * H; ++i) {
 			image[i] = 180;
 		}
@@ -326,7 +326,7 @@ int main() {
 		allocator.Deallocate(rgba);
 	}
 
-	// ── Cas 7 : mode ANCRE — poser une fois, garder pour toujours ───────────
+	// ── Cas 7 : mode ANCRE, poser une fois, garder pour toujours ───────────
 	{
 		const int32 id = 0x2D;
 		const float32 size = 0.20f;
@@ -366,7 +366,7 @@ int main() {
 		CHECK(!session.Forget(id), "ancre : Forget d'un inconnu rend false");
 	}
 
-	// ── Cas 8 : le MONDE — l'objet reste en place quand la camera bouge ─────
+	// ── Cas 8 : le MONDE, l'objet reste en place quand la camera bouge ─────
 	// Le test qui compte vraiment : on pose un objet, on DEPLACE la camera,
 	// et l'objet doit se retrouver AILLEURS dans l'image mais AU MEME ENDROIT
 	// dans le monde. C'est toute la difference entre « colle a l'objectif » et
@@ -401,7 +401,7 @@ int main() {
 		CHECK(world.GetAnchorInCamera(anchor, seenBefore), "monde : objet visible depuis la camera");
 		CHECK(Near(seenBefore.position.z, -0.5f, 0.01f), "monde : objet a 0,5 m devant, comme demande");
 
-		// Vue 2 : LA CAMERA A BOUGE — le marqueur apparait decale et plus loin.
+		// Vue 2 : LA CAMERA A BOUGE, le marqueur apparait decale et plus loin.
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.20f, 0.f, -1.40f));
 		session.ProcessFrame(image, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray8);
 		CHECK(world.Update(session), "monde : camera re-localisee apres deplacement");
@@ -432,7 +432,7 @@ int main() {
 
 	// ── Cas 8bis : une detection FUGACE ne fonde pas le monde ───────────────
 	// Defaut mesure sur telephone : le monde s'est fonde sur un « marqueur 0 »
-	// inexistant, apparu le temps d'une image. Tout en decoulait — l'objet
+	// inexistant, apparu le temps d'une image. Tout en decoulait : l'objet
 	// ancre sur un fantome, incapable de coller au vrai marqueur, et paraissant
 	// suivre la camera. Fonder l'origine engage TOUTE la session : cela ne se
 	// donne pas a une apparition d'une image.
@@ -474,7 +474,7 @@ int main() {
 		CHECK(world.GetMap().Size() == 1u, "fugace : et il est le seul dans la carte");
 	}
 
-	// ── Cas 9 : la camera TOURNE sans marqueur — suivi par l'image ──────────
+	// ── Cas 9 : la camera TOURNE sans marqueur, suivi par l'image ──────────
 	// Le defaut a corriger : sans marqueur, l'objet restait colle a l'ecran
 	// pendant que la camera pivotait. On mesure donc la rotation SUR L'IMAGE.
 	// Sous rotation pure, l'image se transforme exactement par K.R.K^-1, quelle
@@ -497,7 +497,7 @@ int main() {
 		world.Initialize({});
 
 		// Vue 1 : le marqueur sur ce fond texture (le fond donne au suivi de
-		// quoi s'accrocher — un mur parfaitement uni ne dit rien de la camera,
+		// quoi s'accrocher : un mur parfaitement uni ne dit rien de la camera,
 		// et c'est une limite REELLE, pas un artefact du test).
 		SynthesizeView(image, W, H, K, id, 4, size, 0.f, 0.f, math::NkVec3f(0.f, 0.f, -1.f));
 		for (uint32 i = 0; i < W * H; ++i) {
@@ -520,7 +520,7 @@ int main() {
 
 		// Vue 2 : la camera a tourne de 2 degres a gauche. Le marqueur est
 		// RETIRE de la source pour forcer le systeme a se debrouiller avec
-		// l'image seule — c'est precisement le cas que l'on repare.
+		// l'image seule : c'est precisement le cas que l'on repare.
 		const float32 yaw = 2.f * math::NK_PI_F / 180.f;
 		WarpByRotation(background, second, W, H, K, yaw, 0.f, 0.f);
 		session.ProcessFrame(second, W, H, W, NkArImageFormat::NK_ArImageFormat_Gray8);
@@ -550,7 +550,7 @@ int main() {
 		CHECK(Near(after.position.Len(), before.position.Len(), 0.02f),
 			  "suivi image : la DISTANCE ne bouge pas (une rotation ne rapproche rien)");
 
-		// LE SUJET QUI SUIT LA CAMERA — le cas qui echouait chez Rihen.
+		// LE SUJET QUI SUIT LA CAMERA : le cas qui echouait chez Rihen.
 		// Quelqu'un qui se filme en tournant sur place occupe toujours la meme
 		// part de l'image : son visage, le plus contraste de la scene, ne bouge
 		// PAS d'une image a l'autre pendant que la piece defile derriere. Ses
@@ -564,7 +564,7 @@ int main() {
 			WarpByRotation(background, second, W, H, K, sceneYaw, 0.f, 0.f);
 
 			// Le sujet est une texture ALEATOIRE fine et tres contrastee : plus
-			// de relief que le fond, donc choisie en priorite — exactement comme
+			// de relief que le fond, donc choisie en priorite : exactement comme
 			// un visage. Surtout PAS un damier : un motif periodique s'apparie a
 			// la mauvaise periode et fabriquerait un faux mouvement, ce qui
 			// testerait autre chose que ce que l'on veut prouver (mesure : un
@@ -600,7 +600,7 @@ int main() {
 			allocator.Deallocate(subject);
 		}
 
-		// PANORAMIQUE LENT SUR LA DUREE — le cas reel, celui des captures.
+		// PANORAMIQUE LENT SUR LA DUREE : le cas reel, celui des captures.
 		// Douze images de 0,15 degre : moins d'un pixel et demi a chaque fois,
 		// soit le niveau du bruit d'une webcam en faible lumiere. Mesuree image
 		// par image, chacune se perd ; c'est le CUMUL qui doit etre juste,
@@ -632,7 +632,7 @@ int main() {
 			allocator.Deallocate(frame);
 		}
 
-		// SCENE PAUVRE — un mur presque uni, comme la piece de Rihen. Toute la
+		// SCENE PAUVRE : un mur presque uni, comme la piece de Rihen. Toute la
 		// texture est concentree dans un coin (un ecran, un cadre, une porte).
 		// Le quota par region, utile quand la texture abonde, jetterait ici les
 		// rares points exploitables : on mesurait 19 points trouves et ZERO
@@ -678,7 +678,7 @@ int main() {
 		}
 
 		// Camera IMMOBILE : la MEME image deux fois de suite. Le suivi ne doit
-		// inventer aucune rotation — le defaut symetrique serait bien pire qu'un
+		// inventer aucune rotation : le defaut symetrique serait bien pire qu'un
 		// suivi paresseux : un objet pose deriverait tout seul, sans que
 		// personne n'ait bouge.
 		WarpByRotation(background, second, W, H, K, 0.f, 0.f, 0.f);
@@ -712,7 +712,7 @@ int main() {
 		allocator.Deallocate(second);
 	}
 
-	// ── Cas 10 : CALIBRATION — retrouver une focale CONNUE ──────────────────
+	// ── Cas 10 : CALIBRATION, retrouver une focale CONNUE ──────────────────
 	// On ne teste pas « ca donne un chiffre » mais « ca donne LE chiffre ». On
 	// fabrique donc des vues d'une planche avec des intrinseques CHOISIES, puis
 	// on verifie que la calibration les retrouve. Sans cette verite connue, une
@@ -727,7 +727,7 @@ int main() {
 		board.spacingMeters = 0.06f;
 
 		// Intrinseques de reference, volontairement DIFFERENTES du champ suppose
-		// de 60 degres — sinon le test passerait meme si le solveur ne faisait
+		// de 60 degres : sinon le test passerait meme si le solveur ne faisait
 		// rien d'autre que recopier son entree.
 		NkArCameraIntrinsics truth;
 		truth.fx = 900.f;
@@ -819,11 +819,11 @@ int main() {
 		logger.Infof("  [info] planche : %u marqueurs relus sur %u\n", uint32(found.Size()), board.cols * board.rows);
 		CHECK(found.Size() >= board.cols * board.rows - 1u, "calibration : la planche est relisible par le detecteur");
 
-		// ── La meme planche, FLOUE — comme une photo d'ecran ─────────────
+		// ── La meme planche, FLOUE : comme une photo d'ecran ─────────────
 		// C'est le cas reel : la bordure noire bave sur les cellules du
 		// pourtour, dont les quatre coins portent la marque d'orientation.
 		// Un seul coin mal lu rendait deux rotations egalement plausibles et
-		// la lecture etait refusee — neuf marqueurs trouves, neuf rejetes.
+		// la lecture etait refusee : neuf marqueurs trouves, neuf rejetes.
 		uint8 *blurred = static_cast<uint8 *>(allocator.Allocate(sheet * sheet, 1));
 		for (uint32 y = 0; y < sheet; ++y) {
 			for (uint32 x = 0; x < sheet; ++x) {
@@ -852,10 +852,10 @@ int main() {
 			  "calibration : la planche reste lisible MEME FLOUE (photo d'ecran)");
 		allocator.Deallocate(blurred);
 
-		// ── La meme planche avec HALO — le vrai phenomene d'un ecran ─────
+		// ── La meme planche avec HALO : le vrai phenomene d'un ecran ─────
 		// Un ecran ne floute pas symetriquement : il RAYONNE. Le blanc deborde
 		// sur le noir, jamais l'inverse. Le flou gaussien du test precedent ne
-		// reproduisait donc PAS ce que voit Rihen — et c'est pour cela qu'il
+		// reproduisait donc PAS ce que voit Rihen : et c'est pour cela qu'il
 		// passait alors que la planche reelle echouait. On simule ici le halo
 		// par une dilatation du blanc, qui est exactement sa nature.
 		uint8 *bloom = static_cast<uint8 *>(allocator.Allocate(sheet * sheet, 1));

@@ -4,12 +4,12 @@
  *        découverte directe du runtime), instance, système. Étape 2b.1 : liaison
  *        Vulkan (le runtime impose extensions et physical device), session réelle,
  *        machine d'états pilotée par les événements du runtime, boucle
- *        xrWaitFrame/Begin/End (SANS couches — l'image dans le casque est la
+ *        xrWaitFrame/Begin/End (SANS couches : l'image dans le casque est la
  *        2b.2), espaces de référence et poses réelles via xrLocateViews.
  * @details Caractéristiques :
  *          - XR_NO_PROTOTYPES : aucun symbole lié, tout est résolu à l'exécution.
  *          - Temps : les XrTime du runtime (epoch runtime) transitent TELS QUELS
- *            dans NkXrTime — l'app ne doit dater ses requêtes de pose qu'avec le
+ *            dans NkXrTime : l'app ne doit dater ses requêtes de pose qu'avec le
  *            predictedDisplayTime du WaitFrame, jamais avec NkXrSession::Now().
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -30,7 +30,7 @@
 #include <openxr/openxr_loader_negotiation.h>
 
 #include <windows.h>
-#include <cstdio> // fopen : lire ~200 octets de manifeste json — une
+#include <cstdio> // fopen : lire ~200 octets de manifeste json, une
 				  // dépendance NKFileSystem entière serait disproportionnée.
 #include <cstring>
 #include <cstdlib>
@@ -47,7 +47,7 @@ namespace nkentseu {
 				XrSession session = XR_NULL_HANDLE;
 				XrViewConfigurationView views[2]{};
 
-				// Espaces de référence : [0]=VIEW [1]=LOCAL [2]=STAGE — même
+				// Espaces de référence : [0]=VIEW [1]=LOCAL [2]=STAGE, même
 				// ordre que NkXrSpaceType pour un mapping direct.
 				XrSpace spaces[3]{XR_NULL_HANDLE, XR_NULL_HANDLE, XR_NULL_HANDLE};
 				bool vulkanEnableExt = false;
@@ -56,13 +56,13 @@ namespace nkentseu {
 
 				// Mode de fusion RÉELLEMENT soumis à `xrEndFrame`. Décidé UNE
 				// fois, à l'initialisation, à partir de ce que le runtime
-				// annonce — plus une constante écrite en dur au site de
+				// annonce : plus une constante écrite en dur au site de
 				// soumission. Repli `OPAQUE` : c'est le comportement d'avant le
 				// 2026-08-17, donc l'inaction ne change rien.
 				XrEnvironmentBlendMode blendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
 
 				// NOTE : un booléen « l'énumération a-t-elle répondu ? » a été
-				// écrit ici puis retiré — il avait 1 écrivain et 0 lecteur,
+				// écrit ici puis retiré : il avait 1 écrivain et 0 lecteur,
 				// c'est-à-dire exactement le réglage fantôme que ce dépôt
 				// traque depuis une semaine. Les trois cas (annoncé / échoué /
 				// absent) sont déjà séparés par trois messages distincts, au
@@ -119,7 +119,7 @@ namespace nkentseu {
 
 				// Couche de PROFONDEUR (XR_KHR_composition_layer_depth) : elle
 				// donne au compositeur de quoi reprojeter en TRANSLATION et
-				// pas seulement en rotation — une frame manquee se voit alors
+				// pas seulement en rotation : une frame manquee se voit alors
 				// a peine. Les structures doivent survivre jusqu'a EndFrame.
 				bool depthLayerExt = false;
 				XrSwapchain depthSwapchains[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
@@ -130,10 +130,10 @@ namespace nkentseu {
 
 				// Diagnostic : attendre la copie tout de suite (sert si l'on
 				// soupçonne un jour une file séparée). Champ, pas variable
-				// d'environnement — comme tout le reste.
+				// d'environnement : comme tout le reste.
 				bool syncCopyDiagnostic = false;
 
-				// Vulkan dynamique : AUCUN link — vulkan-1.dll chargée comme le
+				// Vulkan dynamique : AUCUN link, vulkan-1.dll chargée comme le
 				// loader, mêmes raisons (une DLL absente ne doit pas empêcher
 				// l'exe de démarrer).
 				HMODULE vulkanLib = nullptr;
@@ -204,7 +204,7 @@ namespace nkentseu {
 
 			// Extrait "library_path" du manifeste json d'un runtime OpenXR.
 			// Scan borné et non un vrai parseur : le manifeste est un fichier
-			// MACHINE (généré par l'installeur du runtime, ~5 clés plates) —
+			// MACHINE (généré par l'installeur du runtime, ~5 clés plates)
 			// embarquer NKSerialization dans NKXR pour ça inverserait le
 			// rapport coût/bénéfice. Si un runtime exotique casse ce scan, le
 			// journal donne le chemin du manifeste pour diagnostiquer.
@@ -346,7 +346,7 @@ namespace nkentseu {
 				if (mOxr->library == nullptr) {
 					// Un chemin explicite introuvable est une DEMANDE NON TENUE.
 					// Les voies 2 et 3 répondront quand même, et la trace finale
-					// nommera le vrai chemin chargé — donc rien n'est faux, mais
+					// nommera le vrai chemin chargé : donc rien n'est faux, mais
 					// personne ne dit que le loader nommé a été ignoré. Mesuré le
 					// 16/08/2026 : un NK_XR_OPENXR_LOADER bidon laisse la course
 					// atteindre le Quest 2 sans un mot.
@@ -386,7 +386,7 @@ namespace nkentseu {
 
 						// TOUT 1.x, pas la version de nos en-têtes : cette
 						// fourchette décrit ce que NOUS savons accueillir, et
-						// nous ne consommons que le cœur 1.0 — annoncer
+						// nous ne consommons que le cœur 1.0 : annoncer
 						// 1.1.49 a fait refuser le runtime Meta 1.1.59
 						// (constaté par Rihen, journal « ICD version not
 						// supported by caller »).
@@ -431,7 +431,7 @@ namespace nkentseu {
 					enumInstanceExt(nullptr, extCount, &extCount, props);
 
 					// NK_XR_LIST_EXT : dresser la liste de ce que le runtime
-					// offre VRAIMENT — la seule façon de trancher entre « notre
+					// offre VRAIMENT : la seule façon de trancher entre « notre
 					// code ne demande pas » et « le runtime ne propose pas »
 					// (cas vécu : suivi des mains absent via Link).
 					const bool listExtensions = desc.listExtensions;
@@ -526,7 +526,7 @@ namespace nkentseu {
 			createInfo.applicationInfo.applicationVersion = 1;
 			createInfo.applicationInfo.engineVersion = 1;
 
-			// 1.0 et non CURRENT : on ne demande que ce qu'on consomme — un
+			// 1.0 et non CURRENT : on ne demande que ce qu'on consomme, un
 			// runtime 1.0 (vieux Quest) doit rester éligible.
 			createInfo.applicationInfo.apiVersion = XR_MAKE_VERSION(1, 0, 0);
 			createInfo.enabledExtensionCount = enabledExtensionCount;
@@ -624,7 +624,7 @@ namespace nkentseu {
 										   ? mOxr->getSystem(mOxr->instance, &systemInfo, &mOxr->systemId)
 										   : XR_ERROR_FUNCTION_UNSUPPORTED;
 			if (XR_FAILED(sysResult)) {
-				// FORM_FACTOR_UNAVAILABLE = runtime là, casque absent — sur
+				// FORM_FACTOR_UNAVAILABLE = runtime là, casque absent : sur
 				// Quest 2 : Link doit être LANCÉ DEPUIS LE CASQUE.
 				logger.Errorf("[NKXR/OpenXR] Pas de casque disponible (XrResult %d — Link lancé dans le casque ?).\n",
 							  int(sysResult));
@@ -681,7 +681,7 @@ namespace nkentseu {
 			//
 			// Pourquoi ceci existe : jusqu'au 2026-08-17, le module ne posait
 			// jamais la question. `XR_ENVIRONMENT_BLEND_MODE_OPAQUE` était écrit
-			// EN DUR à la soumission — et « opaque » veut dire que le monde réel
+			// EN DUR à la soumission : et « opaque » veut dire que le monde réel
 			// est masqué, donc pas de passthrough, donc pas de MR.
 			// Une capacité refusée sans le dire est plus difficile à voir qu'une
 			// promesse non tenue : personne ne va chercher le passthrough dans
@@ -689,7 +689,7 @@ namespace nkentseu {
 			//
 			// ⚠️ Choisir ALPHA_BLEND ou ADDITIVE **quand OPAQUE est disponible**
 			// changerait ce que voit TOUTE application XR du dépôt. Ça ne se
-			// décide pas dans le même geste que la mesure qui le rend possible —
+			// décide pas dans le même geste que la mesure qui le rend possible
 			// et ce n'est PAS ce que le code ci-dessous fait.
 			//
 			// ── CE QUE LA SÉLECTION FAIT, ET CE QU'ELLE NE FAIT PAS ─────────
@@ -705,8 +705,8 @@ namespace nkentseu {
 			//      casques AR à écran transparent, qui n'annoncent qu'ADDITIVE.
 			//   3. l'énumération échoue ou est absente -> OPAQUE, comme avant.
 			//
-			// Autrement dit : sur tout runtime qui annonce OPAQUE — c'est-à-dire
-			// tout ce que ce dépôt peut exercer aujourd'hui — ce correctif est
+			// Autrement dit : sur tout runtime qui annonce OPAQUE, c'est-à-dire
+			// tout ce que ce dépôt peut exercer aujourd'hui : ce correctif est
 			// inerte. Il ne devient utile que là où l'ancien code était fautif.
 			//
 			// ⚠️ Ceci ne rend le passthrough NI disponible NI plus proche. Le
@@ -736,7 +736,7 @@ namespace nkentseu {
 									 "le passthrough n'est pas disponible ici.\n");
 					}
 
-					// Sélection — une seule fois, ici. `EndFrame` ne fait que
+					// Sélection : une seule fois, ici. `EndFrame` ne fait que
 					// relire le résultat : rien de tout ceci ne se rejoue par
 					// image, et rien ne se journalise à 60 Hz.
 					bool opaqueOffered = false;
@@ -858,7 +858,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Obligatoire AVANT xrCreateSession (la spec l'exige — un runtime
+			// Obligatoire AVANT xrCreateSession (la spec l'exige : un runtime
 			// strict refuse la session sinon) ; on en profite pour journaliser
 			// la fourchette Vulkan attendue.
 			XrGraphicsRequirementsVulkanKHR requirements{};
@@ -945,7 +945,7 @@ namespace nkentseu {
 			}
 
 			// Espaces de référence. STAGE peut manquer (pas de zone de jeu
-			// configurée) : repli LOCAL, DIT — l'app verra le sol au mauvais
+			// configurée) : repli LOCAL, DIT, l'app verra le sol au mauvais
 			// endroit plutôt que pas de poses du tout.
 			const XrReferenceSpaceType types[3] = {XR_REFERENCE_SPACE_TYPE_VIEW, XR_REFERENCE_SPACE_TYPE_LOCAL,
 												   XR_REFERENCE_SPACE_TYPE_STAGE};
@@ -964,7 +964,7 @@ namespace nkentseu {
 			}
 
 			// Outillage Vulkan de la composition (2b.2) : queue, pool, fence.
-			// vulkan-1.dll chargée dynamiquement — même politique que le
+			// vulkan-1.dll chargée dynamiquement : même politique que le
 			// loader, aucun symbole lié.
 			mOxr->vkDevice = static_cast<VkDevice>(binding.device);
 			mOxr->vulkanLib = LoadLibraryA("vulkan-1.dll");
@@ -1043,7 +1043,7 @@ namespace nkentseu {
 			}
 
 			// Le format est négocié : R8G8B8A8 exigé (SRGB de préférence) car
-			// la remise d'image se fait par COPIE BRUTE (vkCmdCopyImage) — nos
+			// la remise d'image se fait par COPIE BRUTE (vkCmdCopyImage) : nos
 			// octets sont déjà encodés sRGB par le tonemap ACES ; un blit avec
 			// conversion les ré-encoderait (image délavée, le piège classique).
 			int64 formats[64];
@@ -1106,7 +1106,7 @@ namespace nkentseu {
 			}
 
 			// Swapchains de PROFONDEUR (une par oeil) : meme taille, format
-			// D32_SFLOAT — celui de nos cibles NKRenderer, pour que la copie
+			// D32_SFLOAT : celui de nos cibles NKRenderer, pour que la copie
 			// reste une copie et non une conversion.
 			if (mOxr->depthLayerExt && mDesc.submitDepthLayer) {
 				for (uint32 eye = 0; eye < NK_XR_EYE_COUNT; ++eye) {
@@ -1180,7 +1180,7 @@ namespace nkentseu {
 
 			// Attendre la copie de la frame PRÉCÉDENTE, pas celle-ci : le CPU
 			// garde une frame d'avance. La correction ne repose pas sur cette
-			// attente mais sur l'ORDRE DE SOUMISSION — notre copie part sur la
+			// attente mais sur l'ORDRE DE SOUMISSION : notre copie part sur la
 			// MÊME file graphique que le rendu, donc elle s'exécute forcément
 			// après le rendu qui l'a précédée et avant celui qui la suit.
 			// Mesuré (XR_META_performance_metrics) : attendre tout de suite
@@ -1227,7 +1227,7 @@ namespace nkentseu {
 				barriers[0].sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
 
 				// MEMORY_WRITE et pas SHADER_READ : ce sont les ÉCRITURES du
-				// rendu qu'il faut rendre visibles au transfert — ne flusher
+				// rendu qu'il faut rendre visibles au transfert : ne flusher
 				// que les lectures laissait la copie lire des données
 				// partielles (déchirures possibles sous contention).
 				barriers[0].srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
@@ -1415,7 +1415,7 @@ namespace nkentseu {
 
 			// On dépile jusqu'au premier événement qui NOUS concerne : les
 			// autres (recentrage, perte d'interaction…) viendront quand NKXR
-			// saura les représenter — les taire ici serait les perdre, on les
+			// saura les représenter : les taire ici serait les perdre, on les
 			// journalise donc au passage.
 			XrEventDataBuffer event{};
 			event.type = XR_TYPE_EVENT_DATA_BUFFER;
@@ -1521,7 +1521,7 @@ namespace nkentseu {
 
 			// Décidé à l'initialisation à partir de ce que le runtime annonce
 			// (voir `Initialize`), plus écrit en dur ici. Vaut OPAQUE tant que
-			// l'énumération n'a rien dit d'autre — donc identique à avant sur
+			// l'énumération n'a rien dit d'autre : donc identique à avant sur
 			// tout runtime que ce dépôt peut exercer. Simple lecture : aucune
 			// interrogation ni journalisation par image.
 			endInfo.environmentBlendMode = mOxr->blendMode;
@@ -1572,14 +1572,14 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Sans orientation valide, une pose est un mensonge — refuser.
+			// Sans orientation valide, une pose est un mensonge : refuser.
 			if ((viewState.viewStateFlags & XR_VIEW_STATE_ORIENTATION_VALID_BIT) == 0) {
 				return false;
 			}
 
 			for (uint32 eye = 0; eye < NK_XR_EYE_COUNT; ++eye) {
 				// Conventions IDENTIQUES (main droite, -Z avant, radians
-				// signés) : copie directe, aucune transformation — c'est le
+				// signés) : copie directe, aucune transformation, c'est le
 				// dividende de l'étage 0.
 				outViews[eye].position =
 					NkVec3f(views[eye].pose.position.x, views[eye].pose.position.y, views[eye].pose.position.z);
@@ -1665,7 +1665,7 @@ namespace nkentseu {
 				actionInfo.type = XR_TYPE_ACTION_CREATE_INFO;
 
 				// Nom technique GÉNÉRÉ (contrainte [a-z0-9_]) ; le nom de
-				// l'app, libre, part dans le localisé — unique par l'index.
+				// l'app, libre, part dans le localisé : unique par l'index.
 				nkentseu::NkSnprintf(actionInfo.actionName, XR_MAX_ACTION_NAME_SIZE, "action_%u", i);
 				nkentseu::NkSnprintf(actionInfo.localizedActionName, XR_MAX_LOCALIZED_ACTION_NAME_SIZE, "%u %s", i,
 									 (desc.name != nullptr && desc.name[0] != '\0') ? desc.name : "action");
@@ -1830,7 +1830,7 @@ namespace nkentseu {
 			syncInfo.activeActionSets = &activeSet;
 
 			// XR_SESSION_NOT_FOCUSED est un code de SUCCÈS : les états passent
-			// simplement inactifs — exactement le contrat de notre API.
+			// simplement inactifs : exactement le contrat de notre API.
 			return XR_SUCCEEDED(mOxr->syncActions(mOxr->session, &syncInfo));
 		}
 
@@ -2002,7 +2002,7 @@ namespace nkentseu {
 			}
 
 			// isActive false = main hors champ des caméras : ce n'est pas une
-			// erreur, c'est « je ne la vois pas » — l'app doit pouvoir
+			// erreur, c'est « je ne la vois pas » : l'app doit pouvoir
 			// distinguer les deux (false ici, mais sans journal alarmiste).
 			if (locations.isActive != XR_TRUE) {
 				return false;
@@ -2151,7 +2151,7 @@ namespace nkentseu {
 			}
 
 			// Deux passes : le runtime dit d'abord COMBIEN, on alloue, on
-			// redemande — le protocole d'énumération d'OpenXR.
+			// redemande : le protocole d'énumération d'OpenXR.
 			XrVisibilityMaskKHR mask{};
 			mask.type = XR_TYPE_VISIBILITY_MASK_KHR;
 			if (XR_FAILED(mOxr->getVisibilityMask(mOxr->session, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, uint32(eye),
@@ -2170,7 +2170,7 @@ namespace nkentseu {
 			mask.vertexCapacityInput = mask.vertexCountOutput;
 			mask.indexCapacityInput = mask.indexCountOutput;
 
-			// XrVector2f et NkVec2f : deux float32 contigus, même disposition —
+			// XrVector2f et NkVec2f : deux float32 contigus, même disposition
 			// le reinterpret évite une copie intermédiaire de milliers de
 			// sommets à chaque interrogation.
 			mask.vertices = reinterpret_cast<XrVector2f *>(&outMask.vertices[0]);
@@ -2186,7 +2186,7 @@ namespace nkentseu {
 			return true;
 		}
 
-#else // !NKENTSEU_PLATFORM_WINDOWS — Android (Quest) branchera ce même backend
+#else // !NKENTSEU_PLATFORM_WINDOWS : Android (Quest) branchera ce même backend
 	  // sur le libopenxr_loader.so de Meta ; les autres OS attendront un besoin.
 
 namespace nkentseu {

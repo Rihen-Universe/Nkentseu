@@ -10,10 +10,10 @@
  *              par des chemins-chaînes façon OpenXR (« /user/hand/... ») : à l'étage 0
  *              il n'y a rien à parser, le simulateur mappe l'enum sur souris/clavier,
  *              et l'étage 2 traduira l'enum vers les chemins des profils d'interaction
- *              — la traduction vivra dans LE backend OpenXR, pas dans les apps.
+ *              la traduction vivra dans LE backend OpenXR, pas dans les apps.
  *            - États à la OpenXR (valeur + changé-depuis-la-dernière-sync + actif) :
  *              « changé » est ce qui distingue un front d'un niveau, et c'est ce dont
- *              un jeu a besoin pour un clic — le fournir évite à chaque app de
+ *              un jeu a besoin pour un clic : le fournir évite à chaque app de
  *              re-bricoler sa détection de front.
  * @ingroup NKXR
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -39,17 +39,17 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrActionType : uint8 {
-			NK_XrActionType_Bool = 0,
-			NK_XrActionType_Float = 1,
-			NK_XrActionType_Vec2 = 2,
-			NK_XrActionType_Pose = 3,
+			NK_XrActionType_Bool = 0, ///< Bouton : vrai ou faux.
+			NK_XrActionType_Float = 1, ///< Axe : un nombre (gâchette).
+			NK_XrActionType_Vec2 = 2, ///< Deux axes : un stick.
+			NK_XrActionType_Pose = 3, ///< Position et orientation.
 			NK_XrActionType_Haptic = 4, ///< Sortie : vibration de la manette.
 		};
 
 		// ── Usage sémantique : ce que l'action VEUT DIRE ─────────────────────
 		// Convention de mains : les usages SANS suffixe désignent la main
 		// DROITE (la dominante par défaut), ceux en _LEFT la gauche. MOVE et
-		// MENU restent à gauche — le schéma VR classique : la droite agit, la
+		// MENU restent à gauche : le schéma VR classique : la droite agit, la
 		// gauche déplace. Les deux mains sont servies à égalité : un pupitre
 		// de train, un volant ou un levier se manipulent à DEUX mains.
 		/**
@@ -67,11 +67,11 @@ namespace nkentseu {
 			NK_XrActionUsage_Grip_Pose = 5, ///< Pose de la paume de la main droite.
 			NK_XrActionUsage_Haptic = 6,	///< Vibration de la manette droite.
 			// ── Main GAUCHE (symétrique) ─────────────────────────────────
-			NK_XrActionUsage_Select_Left = 7,
-			NK_XrActionUsage_Grab_Left = 8,
-			NK_XrActionUsage_Aim_Pose_Left = 9,
-			NK_XrActionUsage_Grip_Pose_Left = 10,
-			NK_XrActionUsage_Haptic_Left = 11,
+			NK_XrActionUsage_Select_Left = 7, ///< Le « clic » principal, main gauche.
+			NK_XrActionUsage_Grab_Left = 8, ///< Attraper, main gauche.
+			NK_XrActionUsage_Aim_Pose_Left = 9, ///< Pose de visée de la main gauche.
+			NK_XrActionUsage_Grip_Pose_Left = 10, ///< Pose de la paume de la main gauche.
+			NK_XrActionUsage_Haptic_Left = 11, ///< Vibration de la manette gauche.
 			NK_XrActionUsage_Move_Right = 12, ///< Stick droit (rotation/regard).
 		};
 
@@ -92,8 +92,8 @@ namespace nkentseu {
 		 */
 		struct NkXrActionDesc {
 				const char *name = ""; ///< Diagnostic/journal uniquement.
-				NkXrActionType type = NkXrActionType::NK_XrActionType_Bool;
-				NkXrActionUsage usage = NkXrActionUsage::NK_XrActionUsage_Select;
+				NkXrActionType type = NkXrActionType::NK_XrActionType_Bool; ///< Type de la valeur.
+				NkXrActionUsage usage = NkXrActionUsage::NK_XrActionUsage_Select; ///< Ce que l'action veut dire.
 		};
 
 		// ── États rendus par la session après SyncActions ────────────────────
@@ -104,10 +104,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionStateBool {
-				bool current = false;
+				bool current = false; ///< Valeur à la dernière sync.
 				bool changed = false; ///< A basculé depuis la sync précédente.
 				bool active = false;  ///< Une source matérielle est liée.
-				NkXrTime lastChangeTime = 0;
+				NkXrTime lastChangeTime = 0; ///< Instant du dernier changement.
 		};
 
 		/**
@@ -116,9 +116,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionStateFloat {
-				float32 current = 0.f;
-				bool changed = false;
-				bool active = false;
+				float32 current = 0.f; ///< Valeur à la dernière sync.
+				bool changed = false; ///< A changé depuis la sync précédente.
+				bool active = false; ///< Une source matérielle est liée.
 		};
 
 		/**
@@ -127,13 +127,13 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrActionStateVec2 {
-				NkVec2f current{0.f, 0.f};
-				bool changed = false;
-				bool active = false;
+				NkVec2f current{0.f, 0.f}; ///< Valeur à la dernière sync.
+				bool changed = false; ///< A changé depuis la sync précédente.
+				bool active = false; ///< Une source matérielle est liée.
 		};
 
 		// ── Vraies mains (hand tracking, sans manettes) ──────────────────────
-		// 26 articulations par main — la disposition standard d'OpenXR
+		// 26 articulations par main : la disposition standard d'OpenXR
 		// (XR_EXT_hand_tracking) : 0=paume, 1=poignet, puis 5 doigts de la
 		// base à l'ongle. Reprise telle quelle : le jour venu, un maillage de
 		// main squelettique se skinne directement dessus.
@@ -146,8 +146,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrHandSide : uint8 {
-			NK_XrHandSide_Left = 0,
-			NK_XrHandSide_Right = 1,
+			NK_XrHandSide_Left = 0, ///< Main gauche.
+			NK_XrHandSide_Right = 1, ///< Main droite.
 		};
 
 		/**
@@ -156,10 +156,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrHandJoint {
-				NkVec3f position{0.f, 0.f, 0.f};
-				NkQuatf orientation{};
+				NkVec3f position{0.f, 0.f, 0.f}; ///< Position de l'articulation.
+				NkQuatf orientation{}; ///< Orientation de l'articulation.
 				float32 radius = 0.f; ///< Rayon de l'articulation (mètres).
-				bool valid = false;
+				bool valid = false; ///< Le tracking a fourni l'articulation.
 		};
 
 		/**
@@ -170,13 +170,13 @@ namespace nkentseu {
 		 */
 		struct NkXrHand {
 				bool active = false; ///< La main est vue par le tracking.
-				NkXrHandJoint joints[NK_XR_HAND_JOINT_COUNT]{};
+				NkXrHandJoint joints[NK_XR_HAND_JOINT_COUNT]{}; ///< Les articulations, dans l'ordre d'OpenXR.
 		};
 
 		// ── Jeu d'actions : le paquet que l'app déclare puis attache ─────────
 		// Un seul jeu attachable à l'étage 0 : les jeux multiples d'OpenXR
 		// (par contexte de gameplay) viendront quand un besoin réel les
-		// justifiera — les empiler aujourd'hui serait de l'architecture morte.
+		// justifiera : les empiler aujourd'hui serait de l'architecture morte.
 		/**
 		 * @class NkXrActionSet
 		 * @brief Le jeu d'actions que l'application déclare puis attache à la session ; on n'y retire jamais rien.
@@ -195,7 +195,7 @@ namespace nkentseu {
 					mActions.PushBack(desc);
 
 					// Le handle est l'index + 1 : stable car un jeu d'actions
-					// est déclaratif — on n'y retire jamais rien.
+					// est déclaratif : on n'y retire jamais rien.
 					return NkXrActionHandle(mActions.Size());
 				}
 

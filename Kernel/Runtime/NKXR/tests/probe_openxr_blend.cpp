@@ -40,8 +40,8 @@
  *               annoncee. C'est le defaut que le correctif elimine.
  *
  *          ETAT DES CHEMINS, mesure le 2026-08-17 (casque non connecte) :
- *            code 2  EXERCE — nominal : runtime negocie, instance creee, pas de casque.
- *            code 1  EXERCE — XR_RUNTIME_JSON sur un chemin inexistant.
+ *            code 2  EXERCE : nominal : runtime negocie, instance creee, pas de casque.
+ *            code 1  EXERCE : XR_RUNTIME_JSON sur un chemin inexistant.
  *            codes 3 et 4  NON EXERCES : ils exigent un casque presente par le runtime.
  *          Un override NK_XR_OPENXR_LOADER bidon retombe sur la voie 3 et rend 2 : c'est
  *          le repli attendu, pas un echec de la sonde.

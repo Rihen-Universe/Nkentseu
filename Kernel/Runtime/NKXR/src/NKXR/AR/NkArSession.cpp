@@ -36,7 +36,7 @@ namespace nkentseu {
 			mTracked.Clear();
 			mIntrinsics = config.intrinsics;
 			if (mIntrinsics.fx <= 0.f) {
-				// Non calibrée : on suppose un champ. Approximatif et ASSUMÉ —
+				// Non calibrée : on suppose un champ. Approximatif et ASSUMÉ
 				// les distances seront justes à ~10 % près, l'orientation bien
 				// mieux. Une calibration au damier viendra.
 				mIntrinsics = NkArCameraIntrinsics::FromFovX(imageWidth, imageHeight, config.fallbackFovXDegrees);
@@ -138,7 +138,7 @@ namespace nkentseu {
 				++visible;
 
 				// Appariement par IDENTIFIANT : c'est ce que le marqueur porte
-				// en propre, donc l'appariement le plus sûr qui soit — pas
+				// en propre, donc l'appariement le plus sûr qui soit : pas
 				// besoin de proximité ni de prédiction.
 				NkArTrackedMarker *tracked = nullptr;
 				for (nk_size i = 0; i < mTracked.Size(); ++i) {
@@ -172,7 +172,7 @@ namespace nkentseu {
 						//
 						// Les deux cas se séparent par l'AMPLITUDE : le bruit de
 						// mesure est petit, un geste ne l'est pas. On lisse donc
-						// beaucoup les petits écarts et presque pas les grands —
+						// beaucoup les petits écarts et presque pas les grands
 						// le filtre s'efface dès que le mouvement est réel.
 						const float32 delta = (pose.position - tracked->pose.position).Len();
 						const float32 motion = math::NkClamp(delta / mConfig.motionReferenceMeters, 0.f, 1.f);
@@ -180,7 +180,7 @@ namespace nkentseu {
 						tracked->pose.position = tracked->pose.position * adaptive + pose.position * (1.f - adaptive);
 						// L'ORIENTATION a son propre critère, et il le faut :
 						// elle peut vibrer alors que la position ne bouge pas.
-						// C'est même le cas le plus courant — vue de face, la
+						// C'est même le cas le plus courant : vue de face, la
 						// géométrie d'un marqueur plan contraint mal son
 						// inclinaison, si bien qu'un bruit d'un pixel sur un
 						// coin fait basculer le cube de plusieurs degrés.

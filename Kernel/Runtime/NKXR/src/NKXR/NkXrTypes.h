@@ -6,10 +6,10 @@
  *            vision asymétriques, vues par œil, état de frame, états de session.
  *
  *          Caractéristiques :
- *            - ZÉRO STL — repose sur NKMath/NKCore uniquement.
+ *            - ZÉRO STL : repose sur NKMath/NKCore uniquement.
  *            - Conventions spatiales : MAIN DROITE, l'avant regarde -Z, +Y vers le
  *              haut, +X vers la droite (mêmes conventions qu'OpenXR ET que la matrice
- *              de vue du moteur — NkMat4::LookAt regarde -Z). Attention : le +Z de
+ *              de vue du moteur : NkMat4::LookAt regarde -Z). Attention : le +Z de
  *              NkQuat::Forward() est l'ARRIÈRE d'une pose XR, d'où les helpers
  *              NkXrForward/NkXrUp/NkXrRight qui fixent la convention une fois pour
  *              toutes au lieu de la laisser se redécider à chaque appelant.
@@ -19,7 +19,7 @@
  *
  *          Algorithmes implémentés :
  *            - Projection perspective ASYMÉTRIQUE depuis 4 demi-angles (l'équivalent
- *              de xrCreateProjectionFov) — absente de NKMath, écrite ici pour ne pas
+ *              de xrCreateProjectionFov) : absente de NKMath, écrite ici pour ne pas
  *              toucher un module partagé par tout le moteur.
  * @ingroup NKXR
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -56,7 +56,7 @@ namespace nkentseu {
 		// Nanosecondes monotones, origine arbitraire (celle de NkChrono).
 		// Entier signé et non flottant : les horodatages servent à des
 		// SOUSTRACTIONS (prédiction) où l'erreur d'un float32 serait déjà
-		// visible, et OpenXR (XrTime) impose de toute façon l'entier 64 bits —
+		// visible, et OpenXR (XrTime) impose de toute façon l'entier 64 bits
 		// autant que l'étage 2 n'ait aucune conversion à inventer.
 		/**
 		 * @typedef NkXrTime
@@ -72,8 +72,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrEye : uint8 {
-			NK_XrEye_Left = 0,
-			NK_XrEye_Right = 1,
+			NK_XrEye_Left = 0, ///< Œil gauche.
+			NK_XrEye_Right = 1, ///< Œil droit.
 		};
 
 		/** @brief Le nombre d'yeux d'une vue stéréo (2), taille des tableaux de vues. */
@@ -91,9 +91,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrSpaceType : uint8 {
-			NK_XrSpaceType_View = 0,
-			NK_XrSpaceType_Local = 1,
-			NK_XrSpaceType_Stage = 2,
+			NK_XrSpaceType_View = 0, ///< Solidaire de la tête.
+			NK_XrSpaceType_Local = 1, ///< Origine à la pose initiale de la tête.
+			NK_XrSpaceType_Stage = 2, ///< Origine au sol, au centre de la zone de jeu.
 		};
 
 		// ── Cycle de vie de session ──────────────────────────────────────────
@@ -123,8 +123,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrEventType : uint8 {
-			NK_XrEventType_None = 0,
-			NK_XrEventType_State_Changed = 1,
+			NK_XrEventType_None = 0, ///< Aucun événement.
+			NK_XrEventType_State_Changed = 1, ///< L'état de la session a changé.
 		};
 
 		/**
@@ -133,14 +133,14 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrEvent {
-				NkXrEventType type = NkXrEventType::NK_XrEventType_None;
-				NkXrSessionState state = NkXrSessionState::NK_XrSessionState_Idle;
-				NkXrTime time = 0;
+				NkXrEventType type = NkXrEventType::NK_XrEventType_None; ///< Genre de l'événement.
+				NkXrSessionState state = NkXrSessionState::NK_XrSessionState_Idle; ///< Le nouvel état.
+				NkXrTime time = 0; ///< Instant de l'événement.
 		};
 
 		// ── Champ de vision asymétrique (radians signés) ─────────────────────
 		// angleLeft/angleDown sont NÉGATIFS pour un frustum qui s'étend à
-		// gauche/en bas — la convention XrFovf, gardée à l'identique pour que
+		// gauche/en bas : la convention XrFovf, gardée à l'identique pour que
 		// l'étage 2 recopie les valeurs du runtime sans transformation.
 		/**
 		 * @struct NkXrFov
@@ -149,10 +149,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrFov {
-				float32 angleLeft = 0.f;
-				float32 angleRight = 0.f;
-				float32 angleUp = 0.f;
-				float32 angleDown = 0.f;
+				float32 angleLeft = 0.f; ///< Demi-angle gauche, négatif.
+				float32 angleRight = 0.f; ///< Demi-angle droit.
+				float32 angleUp = 0.f; ///< Demi-angle haut.
+				float32 angleDown = 0.f; ///< Demi-angle bas, négatif.
 
 				// Frustum symétrique depuis deux demi-angles positifs (radians).
 				/**
@@ -185,10 +185,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrView {
-				// Pose de l'œil DANS l'espace de référence demandé.
+				/// @brief Pose de l'œil DANS l'espace de référence demandé.
 				NkVec3f position{0.f, 0.f, 0.f};
-				NkQuatf orientation{};
-				NkXrFov fov{};
+				NkQuatf orientation{}; ///< Orientation de l'œil.
+				NkXrFov fov{}; ///< Champ de vision de l'œil.
 		};
 
 		// ── État de frame (WaitFrame) ────────────────────────────────────────
@@ -198,14 +198,14 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrFrameState {
-				// Instant PRÉDIT d'affichage : c'est pour CET instant que les poses
-				// doivent être demandées, pas pour « maintenant » — sinon l'image
-				// est en retard d'une frame sur la tête (la nausée vient de là).
+				/// @brief Instant PRÉDIT d'affichage : c'est pour CET instant que les poses
+				/// doivent être demandées, pas pour « maintenant » : sinon l'image
+				/// est en retard d'une frame sur la tête (la nausée vient de là).
 				NkXrTime predictedDisplayTime = 0;
-				NkXrTime predictedDisplayPeriod = 0;
+				NkXrTime predictedDisplayPeriod = 0; ///< Période d'affichage prédite.
 
-				// false = ne pas rendre (fenêtre réduite, casque posé) : soumettre
-				// quand même EndFrame pour garder la boucle synchronisée.
+				/// @brief false = ne pas rendre (fenêtre réduite, casque posé) : soumettre
+				/// quand même EndFrame pour garder la boucle synchronisée.
 				bool shouldRender = false;
 		};
 
@@ -216,8 +216,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrViewConfigView {
-				uint32 recommendedWidth = 0;
-				uint32 recommendedHeight = 0;
+				uint32 recommendedWidth = 0; ///< Largeur recommandée, en pixels.
+				uint32 recommendedHeight = 0; ///< Hauteur recommandée, en pixels.
 		};
 
 		// ── Description du système XR ────────────────────────────────────────
@@ -227,10 +227,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrSystemInfo {
-				// Nom lisible du « matériel » (simulateur : « NKXR Simulator »).
+				/// @brief Nom lisible du « matériel » (simulateur : « NKXR Simulator »).
 				const char *systemName = "";
-				NkXrViewConfigView views[NK_XR_EYE_COUNT]{};
-				float32 ipdMeters = 0.063f;
+				NkXrViewConfigView views[NK_XR_EYE_COUNT]{}; ///< Taille recommandée, par œil.
+				float32 ipdMeters = 0.063f; ///< Écart interpupillaire, en mètres.
 		};
 
 		// ── Conventions directionnelles d'une orientation XR ─────────────────
@@ -269,7 +269,7 @@ namespace nkentseu {
 		// ── Projection perspective asymétrique ───────────────────────────────
 		// L'équivalent de xrCreateProjectionFov : matrice colonne-majeure,
 		// main droite (w_clip = -z_vue), profondeur [-1,1] (GL) ou [0,1]
-		// (Vulkan/DX) selon depthZeroToOne — le même interrupteur que
+		// (Vulkan/DX) selon depthZeroToOne : le même interrupteur que
 		// NkMat4::Perspective pour que les deux se substituent sans surprise.
 		// Vit dans NKXR et pas dans NKMath : un HMD est le seul consommateur
 		// de frustums décentrés aujourd'hui, et NKMath est partagé par tout.

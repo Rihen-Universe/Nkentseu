@@ -45,8 +45,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexAIMessage {
-				NkTexAIRole role = NkTexAIRole::NK_TexAIRole_User;
-				NkString text;
+				NkTexAIRole role = NkTexAIRole::NK_TexAIRole_User; ///< qui parle
+				NkString text; ///< ce qui est dit
 		};
 
 		/**

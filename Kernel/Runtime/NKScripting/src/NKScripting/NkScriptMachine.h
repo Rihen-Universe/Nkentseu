@@ -48,13 +48,13 @@ namespace nkentseu {
 		 * @ingroup NKScripting
 		 */
 		enum class NkValueKind : uint8 {
-			NK_ValueKind_None = 0,
-			NK_ValueKind_Real,
-			NK_ValueKind_Integer,
-			NK_ValueKind_Boolean,
-			NK_ValueKind_Text,
-			NK_ValueKind_Entity,
-			NK_ValueKind_Vec2
+			NK_ValueKind_None = 0, ///< Aucune valeur.
+			NK_ValueKind_Real, ///< Un nombre réel, dans `x`.
+			NK_ValueKind_Integer, ///< Un entier, dans `x` (converti en réel) et dans `entity`.
+			NK_ValueKind_Boolean, ///< Un booléen : `x` vaut 0 ou 1.
+			NK_ValueKind_Text, ///< Un texte, dans `text`, non possédé.
+			NK_ValueKind_Entity, ///< Une entité du moteur, dans `entity`.
+			NK_ValueKind_Vec2 ///< Un vecteur à deux composantes, `x` et `y`.
 		};
 
 		/**

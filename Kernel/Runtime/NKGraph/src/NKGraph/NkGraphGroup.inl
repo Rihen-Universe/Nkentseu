@@ -156,7 +156,7 @@ namespace nkentseu {
 		//
 		// L'ordre des etapes n'est pas negociable, et chacune depend de la
 		// precedente :
-		//   1. valider — AVANT de toucher au document, pour qu'un refus ne
+		//   1. valider : AVANT de toucher au document, pour qu'un refus ne
 		//      laisse rien derriere lui ;
 		//   2. calculer la frontiere sur le graphe INTACT ;
 		//   3. creer le sous-graphe et y recopier la selection ;
@@ -168,7 +168,7 @@ namespace nkentseu {
 		// reference obtenue par `GraphAt()` AVANT cet appel devient pendante.
 		// C'est pour ca qu'on ne garde aucune reference longue ici et qu'on
 		// redemande le graphe apres la creation. Le defaut serait silencieux et
-		// dependrait de la capacite du vecteur — donc invisible sur les petits
+		// dependrait de la capacite du vecteur : donc invisible sur les petits
 		// documents, et brutal sur les gros.
 		/**
 		 * @fn NkGroup
@@ -227,7 +227,7 @@ namespace nkentseu {
 
 				// ENTREES : la cle de deduplication est la PRISE SOURCE
 				// EXTERIEURE. Deux fils partant de la meme prise ne font qu'une
-				// entree — sans ca, grouper une constante partagee par cinq
+				// entree : sans ca, grouper une constante partagee par cinq
 				// noeuds creerait cinq entrees identiques.
 				for (uint32 i = 0; i < (uint32)incoming.Size(); ++i) {
 					detail::GroupCrossing &c = incoming[i];
@@ -284,7 +284,7 @@ namespace nkentseu {
 				}
 			}
 
-			// L'ORDRE, puis la desambiguisation des homonymes DANS cet ordre —
+			// L'ORDRE, puis la desambiguisation des homonymes DANS cet ordre
 			// c'est ce qui la rend stable elle aussi (R9, pieges 3 et 4).
 			// ⚠️ Le tri deplace les elements : les index `socket` releves plus haut
 			// deviennent faux. On les rattrape par la CLE (prise source), qui,
@@ -355,7 +355,7 @@ namespace nkentseu {
 			}
 
 			// les deux noeuds de frontiere. Leurs prises SONT l'interface vue de
-			// l'exterieur — c'est la solution de Blender, et elle evite
+			// l'exterieur : c'est la solution de Blender, et elle evite
 			// d'inventer un second mecanisme.
 			const NkNodeId edgeIn = doc.GraphAt(childIdx).AddNode(NK_NODE_GROUP_IN, "Entrees du groupe");
 			const NkNodeId edgeOut = doc.GraphAt(childIdx).AddNode(NK_NODE_GROUP_OUT, "Sorties du groupe");
@@ -522,7 +522,7 @@ namespace nkentseu {
 					if (p->sockets[i].dir == NkSocketDir::NK_SocketDir_Output)
 						nameSocketOut.PushBack(p->sockets[i].name);
 			}
-			// et les destinataires exterieurs de chaque sortie — il peut y en
+			// et les destinataires exterieurs de chaque sortie : il peut y en
 			// avoir PLUSIEURS pour une seule prise, c'est tout l'interet de la
 			// deduplication faite au regroupement.
 			NkVector<NkString> destSocketNames; ///< nom de la prise du groupe
@@ -545,7 +545,7 @@ namespace nkentseu {
 			}
 
 			// Le registre de l'enfant peut porter des types que le parent
-			// n'a pas — un groupe importe, par exemple. On complete, sans
+			// n'a pas : un groupe importe, par exemple. On complete, sans
 			// jamais retirer.
 			detail::GroupCopyRegistry(doc.GraphAt(childIdx), doc.GraphAt(graphIdx));
 

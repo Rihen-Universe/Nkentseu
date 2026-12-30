@@ -11,7 +11,7 @@
  *            - ZÉRO STL, zéro dépendance vision. Entrée = une image en niveaux de gris.
  *            - Testable SANS caméra : une image de synthèse d'un marqueur à pose connue
  *              suffit à vérifier la chaîne complète (même méthode que le simulateur XR
- *              pour la VR — c'est ce qui permet d'avancer sans matériel).
+ *              pour la VR : c'est ce qui permet d'avancer sans matériel).
  *            - Le dictionnaire est une grille de N×N bits avec bordure noire ; la
  *              lecture essaie les 4 rotations, ce qui donne l'orientation du marqueur
  *              en même temps que son identité.
@@ -55,7 +55,7 @@ namespace nkentseu {
 				float32 cy = 0.f; ///< Centre optique Y (souvent hauteur/2).
 
 				// Estimation utilisable quand la caméra n'est pas calibrée : un
-				// champ horizontal supposé. Approximatif et ASSUMÉ — une vraie
+				// champ horizontal supposé. Approximatif et ASSUMÉ : une vraie
 				// calibration viendra (damier), mais mieux vaut une pose à 10 %
 				// près que pas d'AR du tout.
 				/**
@@ -105,26 +105,26 @@ namespace nkentseu {
 				uint32 samplesPerCell = 3; ///< Échantillons par cellule (médiane).
 
 				// ── Seuillage ────────────────────────────────────────────────
-				// OTSU GLOBAL par défaut : éprouvé (23/23 au self-test), rapide,
-				// suffisant sous éclairage uniforme.
-				// ADAPTATIF (opt-in) : seuil calculé LOCALEMENT dans une fenêtre
-				// autour de chaque pixel, par image intégrale — fait pour les cas
-				// où un seuil global échoue : marqueur affiché sur un ÉCRAN
-				// (halos, reflets), éclairage de biais, ombre portée sur la
-				// feuille. ⚠️ ÉTAT HONNÊTE : il RATE sur nos images de SYNTHÈSE
-				// (fonds parfaitement uniformes, où la moyenne locale égale le
-				// pixel), donc il n'est pas activé par défaut et n'est pas encore
-				// couvert par le self-test. À valider sur caméra réelle, cas pour
-				// lequel il a été écrit.
+				/// @brief OTSU GLOBAL par défaut : éprouvé (23/23 au self-test), rapide,
+				/// suffisant sous éclairage uniforme.
+				/// ADAPTATIF (opt-in) : seuil calculé LOCALEMENT dans une fenêtre
+				/// autour de chaque pixel, par image intégrale : fait pour les cas
+				/// où un seuil global échoue : marqueur affiché sur un ÉCRAN
+				/// (halos, reflets), éclairage de biais, ombre portée sur la
+				/// feuille. ⚠️ ÉTAT HONNÊTE : il RATE sur nos images de SYNTHÈSE
+				/// (fonds parfaitement uniformes, où la moyenne locale égale le
+				/// pixel), donc il n'est pas activé par défaut et n'est pas encore
+				/// couvert par le self-test. À valider sur caméra réelle, cas pour
+				/// lequel il a été écrit.
 				bool adaptive = false;
 				uint32 adaptiveWindow = 41; ///< côté de la fenêtre, impair
 				int32 adaptiveBias = 7;		///< marge sous la moyenne locale
 				bool useOtsu = true;		///< si adaptive == false
-				uint8 fixedThreshold = 128;
+				uint8 fixedThreshold = 128; ///< Seuil fixe, utilisé si ni adaptatif ni Otsu.
 
-				// Journalise OÙ la chaîne abandonne (contours, quads, bordure,
-				// code). Un champ et non une variable d'environnement : une
-				// application doit pouvoir l'allumer depuis son interface.
+				/// @brief Journalise OÙ la chaîne abandonne (contours, quads, bordure,
+				/// code). Un champ et non une variable d'environnement : une
+				/// application doit pouvoir l'allumer depuis son interface.
 				bool debugCounters = false;
 		};
 
@@ -135,7 +135,7 @@ namespace nkentseu {
 		// outMask (optionnel, width*height octets) reçoit le masque binaire
 		// APRÈS seuillage : 255 = sombre (ce que la chaîne considère comme de
 		// l'encre). C'est LA façon de savoir pourquoi un marqueur n'est pas vu
-		// — on regarde ce que le détecteur regarde, au lieu de supposer.
+		// on regarde ce que le détecteur regarde, au lieu de supposer.
 		/**
 		 * @fn NkArDetectMarkers
 		 * @brief Détecte les marqueurs d'une image en niveaux de gris (seuillage, contours, quadrilatères, lecture du
@@ -169,7 +169,7 @@ namespace nkentseu {
 								   const NkArCameraIntrinsics &intrinsics, NkXrPose &outPose);
 
 		// Fabrique l'image d'un marqueur (pour l'imprimer, et pour les tests) :
-		// MARGE BLANCHE d'une cellule (indispensable — sans elle, un marqueur
+		// MARGE BLANCHE d'une cellule (indispensable : sans elle, un marqueur
 		// affiché sur fond sombre n'a plus de contour fermé), puis la bordure
 		// noire d'une cellule, puis gridBits × gridBits cellules utiles.
 		// Le carré NOIR mesure donc (gridBits+2)/(gridBits+4) de l'image.

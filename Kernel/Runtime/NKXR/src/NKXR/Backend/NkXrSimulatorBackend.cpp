@@ -5,7 +5,7 @@
  * @details Caractéristiques :
  *          - La lecture des entrées vit dans WaitFrame : c'est l'instant OpenXR où
  *            le tracking est échantillonné, et ça garantit un échantillon par frame
- *            exactement (ni plus — dérive —, ni moins — poses figées).
+ *            exactement (ni plus : dérive, , ni moins, poses figées).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -43,7 +43,7 @@ namespace nkentseu {
 			// ici. Une application règle par le code ; le développeur qui veut
 			// l'environnement appelle NkXrApplyEnvOverrides AVANT de créer la
 			// session. Un backend qui irait chercher un réglage en douce
-			// rendrait l'application non pilotable — c'est la règle.
+			// rendrait l'application non pilotable : c'est la règle.
 			mIpdMeters = desc.ipdMeters;
 			mEyeHeight = desc.simulator.eyeHeightMeters;
 			mMoveSpeed = desc.simulator.moveSpeed;
@@ -84,7 +84,7 @@ namespace nkentseu {
 
 			// Le « système » simulé est prêt dès la création : READY tout de
 			// suite, mais via la MÊME mécanique d'événement que le futur
-			// backend OpenXR — l'app ne doit pas pouvoir faire la différence.
+			// backend OpenXR : l'app ne doit pas pouvoir faire la différence.
 			mState = NkXrSessionState::NK_XrSessionState_Idle;
 			QueueStateChange(NkXrSessionState::NK_XrSessionState_Ready, now);
 			return true;
@@ -102,7 +102,7 @@ namespace nkentseu {
 			info.systemName = "NKXR Simulator";
 			info.ipdMeters = mIpdMeters;
 
-			// Recommandation : une moitié de fenêtre par œil — c'est la
+			// Recommandation : une moitié de fenêtre par œil, c'est la
 			// définition même du côte à côte.
 			uint32 width = 1280u;
 			uint32 height = 720u;
@@ -170,7 +170,7 @@ namespace nkentseu {
 			mLocalAnchor.orientation = NkQuatf(NkMat4f::RotationY(math::NkAngle::FromRad(mYawRad))).Normalized();
 
 			// La progression SYNCHRONIZED → VISIBLE → FOCUSED est immédiate
-			// ici, mais l'app la voit passer événement par événement — la
+			// ici, mais l'app la voit passer événement par événement : la
 			// même séquence qu'un vrai runtime, dans le même ordre.
 			QueueStateChange(NkXrSessionState::NK_XrSessionState_Synchronized, now);
 			QueueStateChange(NkXrSessionState::NK_XrSessionState_Visible, now);
@@ -237,7 +237,7 @@ namespace nkentseu {
 			mAccumRawDX = 0;
 			mAccumRawDY = 0;
 
-			// Souris/clavier — seulement en FOCUSED (le contrat des entrées)
+			// Souris/clavier : seulement en FOCUSED (le contrat des entrées)
 			// et jamais en pose scriptée.
 			if (!mFixedPose && mDesc.window != nullptr && mState == NkXrSessionState::NK_XrSessionState_Focused) {
 				mYawRad -= float32(rawDX) * kMouseSensitivityRad;
@@ -316,7 +316,7 @@ namespace nkentseu {
 
 			// Le simulateur ne compose pas (l'app rend déjà côte à côte dans
 			// la fenêtre) : il VALIDE. Une projection sans swapchains est une
-			// soumission vide déguisée — la dire tout de suite.
+			// soumission vide déguisée : la dire tout de suite.
 			if (info.projection != nullptr) {
 				for (uint32 eye = 0u; eye < NK_XR_EYE_COUNT; ++eye) {
 					if (info.projection->views[eye].swapchain == nullptr) {
@@ -371,7 +371,7 @@ namespace nkentseu {
 
 			// Poser la tête est une TÉLÉPORTATION de test : la vitesse déduite
 			// du saut serait énorme et l'extrapolation la reprojetterait sur
-			// les poses suivantes — un test deviendrait flou par contagion.
+			// les poses suivantes : un test deviendrait flou par contagion.
 			mSamples[mSampleHead].velocity = NkXrVelocity{};
 		}
 
@@ -382,7 +382,7 @@ namespace nkentseu {
 			}
 
 			// Latence simulée : on rend l'échantillon d'il y a « latence »
-			// secondes — la prédiction doit alors combler l'écart, et c'est
+			// secondes : la prédiction doit alors combler l'écart, et c'est
 			// exactement ce qu'un test mesure.
 			const NkXrTime target = now - NkXrTime(float64(mLatencySeconds) * 1e9);
 			uint32 index = mSampleHead;
@@ -451,7 +451,7 @@ namespace nkentseu {
 			}
 
 			// Défaut : symétrique, horizontal dérivé de l'aspect d'une moitié
-			// de fenêtre — pixels carrés, image non étirée. C'est HONNÊTE pour
+			// de fenêtre : pixels carrés, image non étirée. C'est HONNÊTE pour
 			// l'étage 0 : NKRenderer ne sait consommer que des frustums
 			// symétriques (l'asymétrie attend l'étage 1).
 			float32 aspect = 0.5f * 1280.f / 720.f;
@@ -541,7 +541,7 @@ namespace nkentseu {
 						}
 						case NkXrActionUsage::NK_XrActionUsage_Move: {
 							// Flèches, PAS ZQSD/WASD : ceux-là appartiennent au
-							// déplacement de la tête simulée — les partager
+							// déplacement de la tête simulée : les partager
 							// ferait bouger la tête ET le stick à chaque appui.
 							if (NkInput.IsKeyDown(NkKey::NK_Key_Right)) {
 								vec2Value.x += 1.f;

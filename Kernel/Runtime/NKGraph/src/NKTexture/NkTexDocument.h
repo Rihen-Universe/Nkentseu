@@ -44,15 +44,15 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexOverlay {
-				NkString name, pattern = NkString("taches");
-				float32 color[3] = {0.f, 0.f, 0.f};
-				bool aColor = false;
+				NkString name, pattern = NkString("taches"); ///< le nom de la couche et son motif
+				float32 color[3] = {0.f, 0.f, 0.f}; ///< la couleur, lineaire
+				bool aColor = false; ///< `color` est renseignee
 				float32 quantity = 0.3f; ///< la part couverte, mesuree sur le motif (quantile)
 				float32 scale = 0.f;	 ///< 0 : celle du motif
-				float32 opacity = 1.f;
+				float32 opacity = 1.f; ///< l'opacite, de 0 a 1
 				float32 roughness = -1.f, metal = -1.f; ///< negatif : la carte n'est pas touchee
 				float32 relief = 0.f;					///< -1..1, en part de la hauteur
-				bool aRelief = false;
+				bool aRelief = false; ///< `relief` est renseigne
 				int32 seed = -1;   ///< -1 : tiree du nombre de noeuds
 				NkString material; ///< un modele de la bibliotheque : la couche est CETTE matiere (lierre : feuillage)
 		};
@@ -116,7 +116,7 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexHost {
-				void *data = nullptr;
+				void *data = nullptr; ///< ce que l'application veut retrouver dans ses rappels
 				/**
 				 * @brief Pose la matiere sur l'objet nomme (vide : l'objet choisi). `answer` dit quoi, ou pourquoi non.
 				 */
@@ -363,16 +363,16 @@ namespace nkentseu {
 				 * refaire.
 				 */
 				struct Export {
-						uint32 version = 0;
-						int32 size = 0;
-						NkString base, answer;
+						uint32 version = 0; ///< la version du document exportee
+						int32 size = 0; ///< la taille des cartes, en pixels
+						NkString base, answer; ///< le chemin de base et la reponse de l'application
 						bool baked = false; ///< l'application a fait les siens a partir de ceux-la
 				};
 
-				Export exported;
+				Export exported; ///< le dernier export
 
-				NkTexHost host;
-				NkTexEvaluator evaluator;
+				NkTexHost host; ///< ce que l'application prete au document
+				NkTexEvaluator evaluator; ///< le calcul du graphe
 
 			private:
 				struct State {
@@ -515,7 +515,7 @@ namespace nkentseu {
 		 */
 		struct NkTexPreset {
 				const char *key; ///< « bois »
-				const char *title;
+				const char *title; ///< le titre affiche
 				const char *wordsKeys; ///< « parquet|planche|chene » : pour choisir d'apres une phrase
 				const char *text;	   ///< le document
 		};

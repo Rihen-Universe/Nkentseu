@@ -15,20 +15,20 @@
  *            def  <idNoeud> <0=entree|1=sortie> <nomPrise> <valeur...>
  *            lien <id> <deNoeud> <nomPriseSortie> <versNoeud> <nomPriseEntree>
  *
- *          VERSION 2 (2026-08-23) — UNE PRISE SE DESIGNE PAR SON NOM, PLUS PAR SON RANG
+ *          VERSION 2 (2026-08-23) : UNE PRISE SE DESIGNE PAR SON NOM, PLUS PAR SON RANG
  *
  *          ⚠️ CE QUI A ETE MESURE, ET QUI A DECIDE. En version 1, `lien` et `def` ne
  *          portaient que des NOMBRES : le rang de la prise dans l'ordre d'ecriture des
  *          lignes `sock`. Le cas `graphe/index-de-prise-contre-nom` a montre qu'une
  *          ligne `sock` glissee AVANT une autre repointe le lien vers une prise
- *          differente — et que `Deserialize` rendait `true`, `Validate` ZERO
+ *          differente : et que `Deserialize` rendait `true`, `Validate` ZERO
  *          diagnostic. Un graphe silencieusement recable, avec un verdict vert.
  *
  *          Ce n'etait pas une hypothese : le cas le FAIT et lit le nouveau nom.
  *
  *          🔴 ET CE QUI NOUS PROTEGEAIT N'ETAIT PAS LE FORMAT, C'ETAIT D'EN ETRE LE SEUL
  *          ECRIVAIN. Notre ecrivain emet toujours prises et liens dans un etat coherent,
- *          donc l'aller-retour etait sur — une propriete de l'unique producteur qui se
+ *          donc l'aller-retour etait sur : une propriete de l'unique producteur qui se
  *          lisait comme une propriete du format. Un outil tiers, une edition a la main
  *          ou une fusion de fichiers la faisait tomber, SANS MESSAGE.
  *
@@ -44,16 +44,16 @@
  *             remplit `outError` avec le nom demande et le noeud. Jamais de repli sur
  *             une prise voisine : ce serait « rien » charge comme « la prise 0 ».
  *          3. LA VERSION 1 SE LIT ENCORE, par les index, sans conversion. La migration
- *             est EXERCEE — neuf fichiers ecrits a la main dans NkMatGraphCheck sont en
+ *             est EXERCEE : neuf fichiers ecrits a la main dans NkMatGraphCheck sont en
  *             version 1 et doivent continuer de charger a l'identique.
  *
  *          ⚠️ EN MEMOIRE, `NkLink` GARDE SON INDEX. Le nom est la cle SUR DISQUE ; la
  *          resolution se fait UNE FOIS au chargement. Un format se lit une fois, un
- *          graphe s'evalue a chaque image — payer une recherche par nom a chaque
+ *          graphe s'evalue a chaque image : payer une recherche par nom a chaque
  *          evaluation serait echanger un defaut rare contre un cout permanent.
  *
  *          LA LIGNE `compteurs` EST LA PLUS IMPORTANTE DU FICHIER. Sans elle, un graphe
- *          recharge REATTRIBUERAIT les identifiants liberes par une suppression — et une
+ *          recharge REATTRIBUERAIT les identifiants liberes par une suppression : et une
  *          courbe d'animation ou une reference sauvegardee ailleurs pointerait
  *          silencieusement sur un autre noeud. C'est un defaut qui ne se voit qu'au
  *          resultat, longtemps apres.
@@ -101,7 +101,7 @@ namespace nkentseu {
 
 			// ⚠️ FORMATEUR SEPARE POUR LES VALEURS, et la raison est mesurable :
 			// `%.6f` PERD de l'information. Un tiers s'ecrit « 0.333333 » et se
-			// relit 0.333333f, qui n'est pas le flottant de depart — l'egalite
+			// relit 0.333333f, qui n'est pas le flottant de depart : l'egalite
 			// exacte de `NkGraphValue::Equals` echouerait alors sur un
 			// aller-retour pourtant correct. `%.9g` est le nombre de chiffres
 			// significatifs qui garantit qu'un `float` traverse texte -> binaire
@@ -119,7 +119,7 @@ namespace nkentseu {
 
 			// Ecrit la charge utile commune a `def` et `prop` :
 			//     <idType> <nbReels> <r0> ... [texte]
-			// Le texte vient EN DERNIER et occupe le reste de la ligne — meme
+			// Le texte vient EN DERNIER et occupe le reste de la ligne : meme
 			// convention que les libelles, pour la meme raison : aucun
 			// echappement a mal gerer. Il n'est ecrit que s'il n'est pas vide,
 			// sinon la ligne trainerait une espace finale.
@@ -222,7 +222,7 @@ namespace nkentseu {
 				// Borne DURE. Le compte vient du FICHIER : un fichier corrompu
 				// annoncant quatre milliards de reels ferait exploser la memoire avant
 				// que la moindre validation n'ait la parole. On borne donc a la LECTURE,
-				// la ou le nombre entre — valider apres serait deja trop tard.
+				// la ou le nombre entre : valider apres serait deja trop tard.
 				const uint32 kMax = 4096u;
 				const uint32 count = n < kMax ? n : kMax;
 				for (uint32 i = 0; i < count; ++i)
@@ -253,7 +253,7 @@ namespace nkentseu {
 		// ── ECRITURE ────────────────────────────────────────────────────────────
 		inline void NkNodeGraph::Serialize(NkString &out) const {
 			// ⚠️ LA VERSION VIENT DE LA CONSTANTE, PAS D'UN LITTERAL. Deux endroits qui
-			// decideraient du meme numero finiraient par ne plus s'accorder — et
+			// decideraient du meme numero finiraient par ne plus s'accorder : et
 			// c'est l'ecrivain qui aurait raison contre le lecteur, en silence.
 			out = NkString("nkgraph ");
 			detail::PutU32(out, NK_NKGRAPH_VERSION);
@@ -313,7 +313,7 @@ namespace nkentseu {
 				out.Append('\n');
 			}
 
-			// Les noeuds morts ne sont PAS ecrits — mais la ligne `compteurs`
+			// Les noeuds morts ne sont PAS ecrits : mais la ligne `compteurs`
 			// ci-dessus garde leur identifiant hors d'atteinte.
 			for (uint32 i = 0; i < (uint32)mNodes.Size(); ++i) {
 				const NkNode &n = mNodes[i];
@@ -348,7 +348,7 @@ namespace nkentseu {
 					// Une valeur JAMAIS RENSEIGNEE n'ecrit AUCUNE ligne. C'est ce qui evite
 					// le defaut paye par l'agent NkUIDesign dans la nuit du 21 au 22/08 :
 					// un ecrivain qui emet quand meme sa ligne ecrirait un type 0 et zero
-					// reel, et la relecture rendrait une valeur « renseignee a vide » —
+					// reel, et la relecture rendrait une valeur « renseignee a vide »
 					// indiscernable a l'oeil, differente au sens, et SANS erreur.
 					if (!pr.value.IsSet())
 						continue;
@@ -409,7 +409,7 @@ namespace nkentseu {
 					// meme defaut que les liens : reordonner les `sock` posait la
 					// valeur sur une prise QUI N'EST PAS LA SIENNE. Le commentaire
 					// d'origine disait « il vaut l'ordre d'ecriture des prises, et
-					// rien d'autre » — c'etait exact, et c'etait le probleme.
+					// rien d'autre » : c'etait exact, et c'etait le probleme.
 					if (s.defaultValue.IsSet()) {
 						out.Append("def ");
 						detail::PutU32(out, n.id);
@@ -428,7 +428,7 @@ namespace nkentseu {
 					continue;
 				// ⚠️ LES DEUX PRISES SE DESIGNENT PAR LEUR NOM (version 2). Le sens
 				// n'a pas besoin d'etre ecrit : `de` est forcement une SORTIE et
-				// `vers` une ENTREE — c'est la seule forme qu'un lien puisse
+				// `vers` une ENTREE : c'est la seule forme qu'un lien puisse
 				// prendre, et `Connect` refuse tout le reste.
 				//
 				// Un lien dont une extremite ne se resout pas s'ecrit avec un nom
@@ -500,7 +500,7 @@ namespace nkentseu {
 			// ── LA VERSION, LUE AVANT TOUT LE RESTE ──────────────────────────
 			// Elle decide comment `lien` et `def` designent leur prise : par
 			// INDEX en version 1, par NOM a partir de la 2. Une version qu'on ne
-			// reconnait pas est REFUSEE en se nommant — lire un fichier futur
+			// reconnait pas est REFUSEE en se nommant : lire un fichier futur
 			// « au mieux » produirait un graphe plausible et faux.
 			uint32 versionFile = 0;
 			{
@@ -526,7 +526,7 @@ namespace nkentseu {
 			// une seule passe elle ne le faisait qu'a moitie : l'ecrivain emet
 			// chaque `def` JUSTE APRES sa prise, donc reordonner les `sock` place
 			// des `def` AVANT la prise qu'ils nomment. Le cas
-			// `fichier/ordre-des-sock` l'a fait tomber du premier coup — refus
+			// `fichier/ordre-des-sock` l'a fait tomber du premier coup : refus
 			// nomme, ce qui est correct, mais ce n'est pas « charger a
 			// l'identique », et c'etait bien la promesse.
 			//
@@ -536,7 +536,7 @@ namespace nkentseu {
 			// MOMENT. Ce sont deux choses, et la premiere cache la seconde.
 			//
 			// Passe 1 : la MATIERE (types, noeuds, prises, proprietes).
-			// Passe 2 : les REFERENCES (valeurs par defaut, liens) — a ce
+			// Passe 2 : les REFERENCES (valeurs par defaut, liens), a ce
 			//           moment, toutes les prises existent, quel que soit
 			//           l'ordre dans lequel le fichier les a ecrites.
 			// ⚠️ TROIS PASSES DEPUIS LA VERSION 5, et la troisieme existe pour la
@@ -700,7 +700,7 @@ namespace nkentseu {
 						detail::TakeValue(p, v);
 						NkNode *n = Find(nest);
 						// HORS BORNES : ON LAISSE TOMBER, ON NE RABAT PAS. Rabattre l'index sur
-						// la derniere prise — ou sur zero — poserait la valeur sur une prise QUI
+						// la derniere prise : ou sur zero, poserait la valeur sur une prise QUI
 						// N'EST PAS LA SIENNE : le graphe paraitrait sain et calculerait autre
 						// chose. Une valeur perdue finit par se voir ; une valeur DEPLACEE, non.
 						//
@@ -742,7 +742,7 @@ namespace nkentseu {
 								dstNode ? dstNode->FindSocket(nameTo.CStr(), NkSocketDir::NK_SocketDir_Input) : -1;
 							// 🔴 REFUS NOMME. Rabattre sur la prise 0, ou laisser tomber le
 							// lien, rendrait un graphe qui CHARGE et qui calcule autre
-							// chose — precisement le defaut que la version 2 elimine.
+							// chose : precisement le defaut que la version 2 elimine.
 							if (l.fromSocket < 0 || l.toSocket < 0) {
 								NkString q("lien ");
 								detail::PutU32(q, l.id);

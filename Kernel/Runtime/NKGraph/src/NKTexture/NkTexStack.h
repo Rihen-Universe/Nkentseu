@@ -62,12 +62,12 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexLayerCategory : uint8 {
-			NK_TexLayerCategory_Color = 0,
-			NK_TexLayerCategory_Material,
-			NK_TexLayerCategory_Image,
-			NK_TexLayerCategory_Pattern,
-			NK_TexLayerCategory_Setting,
-			NK_TexLayerCategory_Paint
+			NK_TexLayerCategory_Color = 0, ///< une couleur
+			NK_TexLayerCategory_Material, ///< une matiere de la bibliotheque
+			NK_TexLayerCategory_Image, ///< une image
+			NK_TexLayerCategory_Pattern, ///< un motif
+			NK_TexLayerCategory_Setting, ///< un reglage de ce qu'il y a dessous
+			NK_TexLayerCategory_Paint ///< de la peinture
 		};
 		/**
 		 * @fn NkTexLayerCategoryName

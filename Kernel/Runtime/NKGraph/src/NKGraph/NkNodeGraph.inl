@@ -1,6 +1,6 @@
 /**
  * @file NkNodeGraph.inl
- * @brief Implantation du coeur de graphe. Incluse par NkNodeGraph.h — le module
+ * @brief Implantation du coeur de graphe. Incluse par NkNodeGraph.h : le module
  *        reste EN-TETE PUR tant qu'aucun consommateur ne le lie.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -428,7 +428,7 @@ namespace nkentseu {
 				return false;
 			n->alive = false;
 			// Les liens incidents meurent AVEC le noeud. Un lien pendant ferait
-			// paraitre le graphe valide alors qu'il s'evaluerait faux — exactement le
+			// paraitre le graphe valide alors qu'il s'evaluerait faux : exactement le
 			// genre de defaut qui ne se voit qu'au resultat.
 			for (uint32 i = 0; i < (uint32)mLinks.Size(); ++i)
 				if (mLinks[i].alive && (mLinks[i].fromNode == id || mLinks[i].toNode == id))
@@ -765,7 +765,7 @@ namespace nkentseu {
 			uint32 emitted = 0;
 			uint32 guard = 0;
 			// Passes successives : on emet ce qui n'a plus de dependance. Si une passe
-			// n'emet RIEN alors qu'il reste des noeuds, c'est un cycle — on le DIT au
+			// n'emet RIEN alors qu'il reste des noeuds, c'est un cycle : on le DIT au
 			// lieu de rendre un ordre arbitraire.
 			while (emitted < total && guard++ <= total + 1) {
 				const uint32 before = emitted;

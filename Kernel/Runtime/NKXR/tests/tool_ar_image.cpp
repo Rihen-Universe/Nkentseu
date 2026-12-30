@@ -2,26 +2,26 @@
  * @file tool_ar_image.cpp
  * @brief passer le détecteur sur une VRAIE image.
  * @details ⚠️ CE N'EST PAS UN TEST. C'est un INSTRUMENT, et il ne compte dans aucun
- *          total d'auto-tests. Il s'appelait `test_ar_image.cpp` jusqu'au 2026-08-17 —
+ *          total d'auto-tests. Il s'appelait `test_ar_image.cpp` jusqu'au 2026-08-17
  *          dans un dossier `tests/`, construit par `build_tests.sh`, il avait tout d'un
  *          test sans en être un.
  *
  *          LA RAISON, ET ELLE EST PLUS FORTE QUE « il attend un argument » :
  *              ce programme N'A AUCUN VERDICT. Il journalise ce qu'il trouve et rend 0,
  *              qu'il détecte cinq marqueurs ou zéro. Il ne peut donc pas échouer.
- *          L'ajouter au décompte aurait créé un contrôle incapable de tomber — c'est-à-
+ *          L'ajouter au décompte aurait créé un contrôle incapable de tomber : c'est-à-
  *          dire du repos acheté, pas de l'information. Tant qu'il n'a pas d'attendu, il
  *          reste dehors, et c'est écrit ici plutôt que déduit de son nom.
  *
- *          Pourquoi cet instrument existe : les images de synthèse passaient toutes —
- *          nette, floue, avec halo — pendant que la planche réelle échouait à l'écran.
+ *          Pourquoi cet instrument existe : les images de synthèse passaient toutes
+ *          nette, floue, avec halo : pendant que la planche réelle échouait à l'écran.
  *          Une simulation qui ne reproduit pas le défaut ne prouve rien ; il faut donc
  *          pouvoir donner au détecteur l'image EXACTE qui lui résiste, et regarder à
  *          quelle étape elle est rejetée.
  *
  *          Usage : tool_ar_image <image.png> [gridBits] [minEdgePixels]
  *
- *          CODES DE SORTIE — aucun ne signifie « détection réussie » :
+ *          CODES DE SORTIE : aucun ne signifie « détection réussie » :
  *              0  l'analyse est allée au bout. Le nombre de marqueurs trouvés est dans
  *                 le journal, et il peut parfaitement être zéro. 0 = « j'ai tourné »,
  *                 PAS « j'ai réussi ».

@@ -10,7 +10,7 @@
  *              OPAQUES (uint64) posés par l'app. Ce n'est pas un trou dans le design,
  *              c'est le design : à l'étage 2 c'est le runtime OpenXR qui FOURNIT les
  *              images, et ce qui doit être en place côté application d'ici là, c'est
- *              précisément la discipline d'acquisition — elle, est déjà réelle ici
+ *              précisément la discipline d'acquisition : elle, est déjà réelle ici
  *              (double Acquire refusé, Release exigé avant soumission).
  *            - Zéro allocation : tableau d'images à taille fixe. Quatre suffisent, les
  *              runtimes réels en donnent 2 ou 3.
@@ -35,14 +35,14 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrSwapchainDesc {
-				uint32 width = 0;
-				uint32 height = 0;
+				uint32 width = 0; ///< Largeur en pixels.
+				uint32 height = 0; ///< Hauteur en pixels.
 
-				// 1 image = rendu direct dans une cible unique (le cas simulateur :
-				// le compositeur lit la cible après le rendu, pas en parallèle).
+				/// @brief 1 image = rendu direct dans une cible unique (le cas simulateur :
+				/// le compositeur lit la cible après le rendu, pas en parallèle).
 				uint32 imageCount = 1;
-				NkXrEye eye = NkXrEye::NK_XrEye_Left;
-				const char *name = "";
+				NkXrEye eye = NkXrEye::NK_XrEye_Left; ///< L'œil servi.
+				const char *name = ""; ///< Nom lisible.
 		};
 
 		/**
@@ -120,7 +120,7 @@ namespace nkentseu {
 					return mDesc.eye;
 				}
 
-				// L'application enregistre SES images GPU (handle opaque —
+				// L'application enregistre SES images GPU (handle opaque
 				// NkTexHandle, id RHI, peu importe : la swapchain ne les
 				// interprète pas, elle les restitue à la composition).
 				/**

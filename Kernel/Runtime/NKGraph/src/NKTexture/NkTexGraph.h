@@ -39,12 +39,15 @@
 namespace nkentseu {
 	namespace textures {
 
-		// Les deux types de prises, enregistres dans le NkNodeGraph. Les deux
-		// conversions sont permises (gris vers couleur : repete ; couleur vers gris :
-		// luminance). Une image garde ses canaux : un flou de gris rend du gris.
+		/// @brief Les deux types de prises, enregistres dans le NkNodeGraph. Les deux
+		/// conversions sont permises (gris vers couleur : repete ; couleur vers gris :
+		/// luminance). Une image garde ses canaux : un flou de gris rend du gris.
 		static const char *const NK_TT_GRAY = "tex.gris";
+		/// @brief Le type de prise d'une image en couleur (voir NK_TT_GRAY).
 		static const char *const NK_TT_COLOR = "tex.couleur";
+		/// @brief Le type d'un reglage reel.
 		static const char *const NK_TT_REAL = "tex.reel";
+		/// @brief Le type d'un reglage de texte.
 		static const char *const NK_TT_TEXT = "tex.texte";
 
 		/**
@@ -62,8 +65,11 @@ namespace nkentseu {
 		 */
 		static const char *const NK_TP_UNKNOWN = "inconnus";
 
+		/// @brief Le nombre maximal d'entrees d'un type de noeud.
 		static constexpr uint32 NK_TEX_INPUTS_MAX = 7;
+		/// @brief Le nombre maximal de sorties d'un type de noeud.
 		static constexpr uint32 NK_TEX_OUTPUTS_MAX = 5;
+		/// @brief Le nombre maximal de reglages d'un type de noeud.
 		static constexpr uint32 NK_TEX_SETTINGS_MAX = 24;
 
 		/**
@@ -73,12 +79,12 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexCategory : uint8 {
-			NK_TexCategory_Real = 0,
-			NK_TexCategory_Integer,
-			NK_TexCategory_Choice,
-			NK_TexCategory_Color,
-			NK_TexCategory_Ramp,
-			NK_TexCategory_Text
+			NK_TexCategory_Real = 0, ///< un reel borne
+			NK_TexCategory_Integer, ///< un entier
+			NK_TexCategory_Choice, ///< un choix parmi des mots
+			NK_TexCategory_Color, ///< une couleur
+			NK_TexCategory_Ramp, ///< une rampe
+			NK_TexCategory_Text ///< un texte
 		};
 
 		/**
@@ -88,7 +94,7 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexSocket {
-				const char *name = nullptr;
+				const char *name = nullptr; ///< le nom de la prise
 				bool color = false;		///< le type de la prise (gris sinon)
 				float32 fallback = 0.f; ///< la constante d'une entree libre (0..1)
 				bool optional = false;	///< libre, elle est ABSENTE (pas une constante)
@@ -100,15 +106,15 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexSetting {
-				const char *name = nullptr;
-				NkTexCategory category = NkTexCategory::NK_TexCategory_Real;
-				float32 minimum = 0.f, maximum = 1.f, fallback = 0.f;
+				const char *name = nullptr; ///< le nom du reglage
+				NkTexCategory category = NkTexCategory::NK_TexCategory_Real; ///< son genre
+				float32 minimum = 0.f, maximum = 1.f, fallback = 0.f; ///< ses bornes et son defaut
 				/**
 				 * @brief CHOIX : « a|b|c » (le premier est le defaut) ; COULEUR, RAMPE, TEXTE : la
 				 * valeur par defaut.
 				 */
 				const char *text = nullptr;
-				const char *help = nullptr;
+				const char *help = nullptr; ///< son aide, une phrase
 				/**
 				 * @brief Un reglage de CALQUE (l'oeil, le dossier, le rang) : la pile le tient ; il ne se montre ni
 				 * dans les reglages du noeud ni dans la documentation donnee a une IA.
@@ -140,12 +146,12 @@ namespace nkentseu {
 				const char *category = nullptr; ///< Source, Motif, Filtre, Melange, Sortie
 				const char *help = nullptr;		///< une phrase, pour l'utilisateur et pour l'IA
 				const char *synonyms = nullptr; ///< « noise|fbm » : ce qu'un petit modele ecrit
-				NkTexSocket inputs[NK_TEX_INPUTS_MAX];
-				uint32 nInputs = 0;
-				NkTexSocket outputs[NK_TEX_OUTPUTS_MAX];
-				uint32 nOutputs = 0;
-				NkTexSetting settings[NK_TEX_SETTINGS_MAX];
-				uint32 nSettings = 0;
+				NkTexSocket inputs[NK_TEX_INPUTS_MAX]; ///< les prises d'entree
+				uint32 nInputs = 0; ///< leur nombre
+				NkTexSocket outputs[NK_TEX_OUTPUTS_MAX]; ///< les prises de sortie
+				uint32 nOutputs = 0; ///< leur nombre
+				NkTexSetting settings[NK_TEX_SETTINGS_MAX]; ///< les reglages
+				uint32 nSettings = 0; ///< leur nombre
 				/**
 				 * @brief Son calcul (NkTex*Nodes.cpp) ; nul : un noeud du premier catalogue, calcule dans
 				 * NkTexGraph.cpp.
@@ -222,8 +228,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexImage {
-				int32 w = 0, h = 0, channels = 0;
-				NkVector<float32> px;
+				int32 w = 0, h = 0, channels = 0; ///< largeur, hauteur et nombre de canaux
+				NkVector<float32> px; ///< les pixels, canaux entrelaces
 
 				/**
 				 * @fn Valid
@@ -269,7 +275,7 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexMaps {
-				NkTexImage color, normal, orm, height;
+				NkTexImage color, normal, orm, height; ///< les quatre cartes
 				/**
 				 * @brief Ce qui est plein (1) ou troue (0) : une feuille decoupee. VIDE quand la matiere ne dit rien de
 				 * son opacite.
@@ -323,8 +329,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexRampStop {
-				float32 t = 0.f;
-				float32 c[3] = {0.f, 0.f, 0.f};
+				float32 t = 0.f; ///< la position, de 0 a 1
+				float32 c[3] = {0.f, 0.f, 0.f}; ///< la couleur, lineaire
 		};
 
 		/**

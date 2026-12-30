@@ -1,6 +1,6 @@
 /**
  * @file NkNodeGraph.h
- * @brief Coeur du substrat de graphe de noeuds — modele de donnees PUR.
+ * @brief Coeur du substrat de graphe de noeuds : modele de donnees PUR.
  * @details Le pourquoi (un seul systeme de graphe en trois couches, le garde-fou n°1 :
  *          aucun type metier dans le coeur, le nom NkNodeGraph, l'en-tete pur) est dans
  *          le manuel : Docs/reference/fr/NKGraph/NkNodeGraph.md (deplace le 24/12/2026).
@@ -320,7 +320,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkGraphIssue : uint8 {
-			NK_GraphIssue_OK = 0,
+			NK_GraphIssue_OK = 0, ///< aucun probleme
 			NK_GraphIssue_Link_Unknown_Node,		///< un lien designe un noeud absent ou mort
 			NK_GraphIssue_Link_Socket_Out_Of_Range, ///< index de socket hors des bornes du noeud
 			NK_GraphIssue_Link_Direction,			///< la source n'est pas une sortie, ou la cible pas une entree

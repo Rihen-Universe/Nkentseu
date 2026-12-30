@@ -9,7 +9,7 @@
  *            - La couche de projection reprend pose + FOV utilisés AU RENDU : le
  *              compositeur d'un vrai casque s'en sert pour la reprojection (timewarp)
  *              quand la tête a bougé entre le rendu et l'affichage. Les transmettre
- *              dès l'étage 0 — même si le simulateur ne reprojette pas — garantit que
+ *              dès l'étage 0 : même si le simulateur ne reprojette pas, garantit que
  *              l'application les a sous la main le jour où ça compte.
  *            - Pointeurs non possédants : les couches décrivent, la session consomme
  *              pendant EndFrame, rien ne survit à l'appel.
@@ -40,8 +40,8 @@ namespace nkentseu {
 		struct NkXrProjectionLayerView {
 				NkXrPose pose{}; ///< Pose de l'œil utilisée au rendu.
 				NkXrFov fov{};	 ///< FOV utilisé au rendu.
-				NkXrSwapchain *swapchain = nullptr;
-				uint32 imageIndex = 0;
+				NkXrSwapchain *swapchain = nullptr; ///< Swapchain rendue ; non possédée.
+				uint32 imageIndex = 0; ///< Indice de l'image dans la swapchain.
 		};
 
 		// ── Couche de projection : la scène stéréo ───────────────────────────
@@ -51,9 +51,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrLayerProjection {
-				// Espace dans lequel les poses des vues sont exprimées.
+				/// @brief Espace dans lequel les poses des vues sont exprimées.
 				NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Stage;
-				NkXrProjectionLayerView views[NK_XR_EYE_COUNT]{};
+				NkXrProjectionLayerView views[NK_XR_EYE_COUNT]{}; ///< Une vue par œil.
 		};
 
 		// ── Couche quad : un rectangle dans le monde ─────────────────────────
@@ -63,11 +63,11 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrLayerQuad {
-				NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Local;
+				NkXrSpaceType space = NkXrSpaceType::NK_XrSpaceType_Local; ///< Espace dans lequel le quad est posé.
 				NkXrPose pose{}; ///< Centre du quad dans l'espace.
-				NkVec2f sizeMeters{1.f, 1.f};
-				NkXrSwapchain *swapchain = nullptr;
-				uint32 imageIndex = 0;
+				NkVec2f sizeMeters{1.f, 1.f}; ///< Largeur et hauteur, en mètres.
+				NkXrSwapchain *swapchain = nullptr; ///< Swapchain affichée ; non possédée.
+				uint32 imageIndex = 0; ///< Indice de l'image dans la swapchain.
 		};
 
 		// ── Ce qu'EndFrame reçoit ────────────────────────────────────────────
@@ -78,12 +78,12 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrFrameEndInfo {
-				// Reprendre le predictedDisplayTime du WaitFrame de CETTE frame :
-				// c'est lui qui date les poses soumises.
+				/// @brief Reprendre le predictedDisplayTime du WaitFrame de CETTE frame :
+				/// c'est lui qui date les poses soumises.
 				NkXrTime displayTime = 0;
-				const NkXrLayerProjection *projection = nullptr;
-				const NkXrLayerQuad *quads = nullptr;
-				uint32 quadCount = 0;
+				const NkXrLayerProjection *projection = nullptr; ///< La scène stéréo ; nul : aucune.
+				const NkXrLayerQuad *quads = nullptr; ///< Tableau de `quadCount` quads.
+				uint32 quadCount = 0; ///< Nombre de quads.
 		};
 
 	} // namespace xr

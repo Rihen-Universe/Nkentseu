@@ -16,7 +16,7 @@ namespace nkentseu {
 			// Relief local : somme des écarts horizontaux et verticaux sur une
 			// petite fenêtre. Une vignette sans relief se recolle n'importe où,
 			// et une seule fausse correspondance suffit à faire pivoter tout le
-			// monde — mieux vaut la refuser dès la sélection.
+			// monde : mieux vaut la refuser dès la sélection.
 			uint32 GradientScore(const uint8 *img, uint32 w, uint32 h, uint32 cx, uint32 cy) {
 				if (cx < 2u || cy < 2u || cx + 2u >= w || cy + 2u >= h) {
 					return 0;
@@ -197,7 +197,7 @@ namespace nkentseu {
 					bool found = false;
 
 					// Un point sur trois suffit à repérer la case la plus
-					// texturée : c'est un choix de coût, pas de précision — le
+					// texturée : c'est un choix de coût, pas de précision, le
 					// raffinement se fait ensuite à l'appariement.
 					for (uint32 y = margin + cy * cellH; y < margin + (cy + 1u) * cellH; y += 3u) {
 						for (uint32 x = margin + cx * cellW; x < margin + (cx + 1u) * cellW; x += 3u) {
@@ -222,7 +222,7 @@ namespace nkentseu {
 			// Classement par relief DÉCROISSANT, et on ne garde que les meilleurs.
 			// Choix ADAPTATIF, et c'est le point important : un seuil absolu
 			// convient à une scène et affame la suivante. Une pièce aux murs
-			// clairs n'offre pas ce qu'offre une bibliothèque — mais dans les deux
+			// clairs n'offre pas ce qu'offre une bibliothèque : mais dans les deux
 			// cas, ses meilleurs points sont les moins mauvais dont on dispose.
 			for (nk_size i = 1; i < candGrad.Size(); ++i) {
 				const uint32 g = candGrad[i];
@@ -244,7 +244,7 @@ namespace nkentseu {
 			// QUOTA PAR RÉGION, et c'est indispensable : sans lui, le classement
 			// par relief laisse l'objet le plus contrasté monopoliser TOUS les
 			// points. Quelqu'un qui se filme en tournant sur place en est le cas
-			// type — son visage rafle la sélection, ne bouge pas d'une image à
+			// type : son visage rafle la sélection, ne bouge pas d'une image à
 			// l'autre, et le fond qui défile n'a plus un seul représentant pour
 			// le contredire. On découpe donc l'image en neuf et l'on plafonne ce
 			// que chaque neuvième peut fournir : la caméra tourne partout, il
@@ -274,7 +274,7 @@ namespace nkentseu {
 			}
 
 			// Le quota est une PRÉCAUTION contre la monopolisation, pas une
-			// punition. Sur une scène pauvre — mur uni, faible lumière — les
+			// punition. Sur une scène pauvre : mur uni, faible lumière, les
 			// rares points texturés sont naturellement groupés, et le quota les
 			// jetterait alors qu'ils sont tout ce dont on dispose : on se
 			// retrouvait avec dix-neuf points trouvés et zéro retenu, donc
@@ -295,7 +295,7 @@ namespace nkentseu {
 
 			// Relief médian des points retenus : c'est LUI qui sert de référence
 			// au vote d'immobilité, et non un chiffre décidé d'avance. Par
-			// construction, la moitié des points le franchit toujours — la règle
+			// construction, la moitié des points le franchit toujours : la règle
 			// ne peut donc jamais tout rejeter, ce qui était le défaut de la
 			// version précédente (« 16 textures, 16 ambigus, 0 retenus »).
 			const uint32 medianGrad = (kept > 0) ? candGrad[kept / 2u] : 0u;
@@ -375,7 +375,7 @@ namespace nkentseu {
 					++result.candidates;
 
 					// Pic mou : la vignette s'accorde presque aussi bien ailleurs.
-					// Elle ne sait pas où elle est allée — la laisser voter, c'est
+					// Elle ne sait pas où elle est allée : la laisser voter, c'est
 					// précisément ce qui produisait une fausse « rotation nulle ».
 					if (secondSad != 0xFFFFFFFFu && float32(bestSad) > mConfig.ambiguityRatio * float32(secondSad)) {
 						++result.ambiguous;
@@ -395,7 +395,7 @@ namespace nkentseu {
 					// ── Affinage SOUS-PIXEL ───────────────────────────────────
 					// Décisif, et voici pourquoi : un panoramique lent déplace
 					// l'image d'un ou deux pixels par image. Arrondi à l'entier,
-					// ce mouvement se perd — la moitié du temps il tombe à zéro —
+					// ce mouvement se perd : la moitié du temps il tombe à zéro
 					// et la rotation cumulée n'avance jamais, alors même que la
 					// pièce défile sous les yeux. Mesuré sur les captures de
 					// Rihen : 450 px de défilement réel, 0,3° annoncés.
@@ -454,7 +454,7 @@ namespace nkentseu {
 			// ── 3) Choisir le mouvement du FOND, pas celui du sujet ───────────
 			// Une rotation de la caméra déplace TOUTE l'image ; un objet qui
 			// bouge n'en déplace qu'une région. Or l'objet le mieux texturé
-			// d'une scène est souvent celui qui suit la caméra — quelqu'un qui
+			// d'une scène est souvent celui qui suit la caméra : quelqu'un qui
 			// se filme lui-même en tournant sur place en est l'exemple parfait :
 			// son visage reste au même endroit de l'image pendant que la pièce
 			// défile derrière. Ses points, les plus contrastés, forment alors la
@@ -497,7 +497,7 @@ namespace nkentseu {
 				const float32 varY = sumYY / n - (sumY / n) * (sumY / n);
 				const float32 spread = math::NkSqrt(varX + varY) / imageDiag;
 
-				// Le nombre compte encore — mais il ne suffit plus à lui seul.
+				// Le nombre compte encore : mais il ne suffit plus à lui seul.
 				const float32 score = n * (0.20f + spread);
 				if (score > bestScore) {
 					bestScore = score;

@@ -20,7 +20,7 @@
  *              déterministes de la boucle d'agent (NK_XR_SIM_POSE).
  *
  *          Crochets d'environnement (tous optionnels) :
- *            NK_XR_SIM_POSE="yaw,pitch,x,y,z"  pose FIGÉE (degrés, mètres) — entrées ignorées
+ *            NK_XR_SIM_POSE="yaw,pitch,x,y,z"  pose FIGÉE (degrés, mètres) : entrées ignorées
  *            NK_XR_SIM_LATENCY_MS=<f>          latence de tracking simulée (défaut 0)
  *            NK_XR_SIM_HZ=<f>                  cadence d'affichage simulée (défaut 72)
  *            NK_XR_SIM_FOV="l,r,u,d"           FOV œil GAUCHE en degrés signés (défaut :
@@ -121,7 +121,7 @@ namespace nkentseu {
 									  NkXrPose &outPose) override;
 
 				// ── Crochets de test (déterministes, sans fenêtre) ───────────
-				// Poser la tête directement — ce que fait NK_XR_SIM_POSE, mais
+				// Poser la tête directement : ce que fait NK_XR_SIM_POSE, mais
 				// pilotable depuis un test numérique sans environnement.
 				/**
 				 * @fn DebugSetHead
@@ -161,7 +161,7 @@ namespace nkentseu {
 				NkXrSessionDesc mDesc{};
 				NkXrSessionState mState = NkXrSessionState::NK_XrSessionState_Idle;
 
-				// File d'événements : anneau fixe — le producteur (nous) et le
+				// File d'événements : anneau fixe, le producteur (nous) et le
 				// consommateur (l'app) vivent sur le même thread, 16 suffisent.
 				static constexpr uint32 kMaxEvents = 16u;
 				NkXrEvent mEvents[kMaxEvents]{};

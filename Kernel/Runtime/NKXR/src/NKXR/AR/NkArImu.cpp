@@ -20,7 +20,7 @@ namespace nkentseu {
 
 		namespace {
 			// Cadence demandée : 200 Hz. Bien plus que les 30 images par seconde
-			// de la caméra, et c'est voulu — c'est précisément ce qui permet de
+			// de la caméra, et c'est voulu : c'est précisément ce qui permet de
 			// suivre un geste vif que l'image, elle, verrait flou.
 			constexpr int32 kSamplingPeriodUs = 5000;
 			constexpr int32 kLooperId = 0x4E4B; // « NK »
@@ -30,7 +30,7 @@ namespace nkentseu {
 			// ASensorManager_getInstance et non ...ForPackage : cette dernière
 			// n'existe qu'à partir d'Android 8, alors que l'application vise
 			// Android 7. Elle est marquée obsolète mais reste fonctionnelle sur
-			// toutes les versions — préférer une fonction qui marche partout à
+			// toutes les versions : préférer une fonction qui marche partout à
 			// une plus récente qui exclut des appareils.
 			ASensorManager *manager = ASensorManager_getInstance();
 			if (manager == nullptr) {
@@ -129,7 +129,7 @@ namespace nkentseu {
 
 					mLastTimestamp = event.timestamp;
 				} else if (event.type == ASENSOR_TYPE_ACCELEROMETER) {
-					// À l'arrêt, l'accéléromètre ne mesure que la pesanteur —
+					// À l'arrêt, l'accéléromètre ne mesure que la pesanteur
 					// donc la verticale, gratuitement. En mouvement il mesure
 					// aussi le geste : c'est pourquoi cette valeur sert à
 					// s'orienter, jamais à se déplacer.

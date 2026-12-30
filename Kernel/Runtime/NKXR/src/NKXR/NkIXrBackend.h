@@ -4,13 +4,13 @@
  * @details Le contrat qu'un backend XR doit remplir. Deux implémentations prévues :
  *            le SIMULATEUR desktop (étage 0, aucun matériel) et OpenXR (étage 2,
  *            Quest/Pico). L'API publique de NKXR ne doit RIEN laisser transparaître
- *            du backend — c'est cette interface qui tient la frontière.
+ *            du backend : c'est cette interface qui tient la frontière.
  *
  *          Caractéristiques :
  *            - Les espaces sont passés par TYPE (pas par objet) à cette frontière :
  *              le backend est le seul à savoir ce qu'un espace « est » chez lui.
  *            - Convention moteur : préfixe NKI pour les interfaces, destruction via
- *              la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr —
+ *              la fabrique (NkXrBackendFactory) qui remet le pointeur à nullptr
  *              même geste que NkDeviceFactory de NKRHI.
  * @ingroup NKXR
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -40,8 +40,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkXrBackendType : uint8 {
-			NK_XrBackendType_Simulator = 0,
-			NK_XrBackendType_OpenXR = 1, ///< Étage 2 — pas encore implémenté.
+			NK_XrBackendType_Simulator = 0, ///< Casque simulé dans une fenêtre.
+			NK_XrBackendType_OpenXR = 1, ///< Étage 2 : pas encore implémenté.
 		};
 
 		// ── Description de session ───────────────────────────────────────────
@@ -53,20 +53,20 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrSimulatorConfig {
-				// Pose figée : pour les captures reproductibles (les entrées sont
-				// alors ignorées). Angles en DEGRÉS, position en mètres.
+				/// @brief Pose figée : pour les captures reproductibles (les entrées sont
+				/// alors ignorées). Angles en DEGRÉS, position en mètres.
 				bool poseFixed = false;
-				float32 yawDegrees = 0.f;
-				float32 pitchDegrees = 0.f;
-				NkVec3f position{0.f, 1.70f, 0.f};
+				float32 yawDegrees = 0.f; ///< Lacet de la pose figée, en degrés.
+				float32 pitchDegrees = 0.f; ///< Tangage de la pose figée, en degrés.
+				NkVec3f position{0.f, 1.70f, 0.f}; ///< Position de la pose figée, en mètres.
 
-				// FOV imposé (sinon symétrique, dérivé de l'aspect de la fenêtre).
+				/// @brief FOV imposé (sinon symétrique, dérivé de l'aspect de la fenêtre).
 				bool fovOverride = false;
-				NkXrFov fov{};
-				float32 eyeHeightMeters = 1.70f;
+				NkXrFov fov{}; ///< Champ imposé si `fovOverride`.
+				float32 eyeHeightMeters = 1.70f; ///< Hauteur des yeux, en mètres.
 				float32 moveSpeed = 2.5f;	  ///< m/s
 				float32 latencySeconds = 0.f; ///< latence de tracking simulée
-				float32 displayHz = 72.f;
+				float32 displayHz = 72.f; ///< Cadence d'affichage simulée, en Hz.
 		};
 
 		/**
@@ -77,16 +77,16 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrSessionDesc {
-				NkXrBackendType backend = NkXrBackendType::NK_XrBackendType_Simulator;
+				NkXrBackendType backend = NkXrBackendType::NK_XrBackendType_Simulator; ///< Le backend demandé.
 
-				// Fenêtre hôte du simulateur (stéréo côte à côte + souris/clavier).
-				// nullptr accepté : mode « sans tête » pour les tests numériques —
-				// le simulateur tourne alors sur sa pose scriptée, sans entrées.
+				/// @brief Fenêtre hôte du simulateur (stéréo côte à côte + souris/clavier).
+				/// nullptr accepté : mode « sans tête » pour les tests numériques
+				/// le simulateur tourne alors sur sa pose scriptée, sans entrées.
 				NkWindow *window = nullptr;
 				float32 ipdMeters = 0.063f; ///< Écart interpupillaire.
 
-				// Profondeur de la projection recommandée par GetSystemInfo — le
-				// backend n'impose rien, il mémorise pour qui la lui demande.
+				/// @brief Profondeur de la projection recommandée par GetSystemInfo : le
+				/// backend n'impose rien, il mémorise pour qui la lui demande.
 				bool depthZeroToOne = false;
 
 				// ── Réglages de restitution ──────────────────────────────────────
@@ -99,11 +99,11 @@ namespace nkentseu {
 				bool submitDepthLayer = true;		  ///< profondeur au compositeur
 				float32 requestedRefreshRateHz = 0.f; ///< 0 = laisser le runtime décider
 
-				// Chemin d'un loader OpenXR à charger en priorité (nullptr = auto).
+				/// @brief Chemin d'un loader OpenXR à charger en priorité (nullptr = auto).
 				const char *openXrLoaderPath = nullptr;
 				bool listExtensions = false; ///< journaliser les extensions du runtime
 
-				NkXrSimulatorConfig simulator;
+				NkXrSimulatorConfig simulator; ///< Réglages du casque simulé.
 		};
 
 		// Applique par-dessus une description les variables d'environnement de
@@ -133,10 +133,10 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrVulkanRequirements {
-				// Listes d'extensions au format OpenXR : noms séparés par des
-				// espaces (c'est ce que rendent les fonctions xrGetVulkan*).
+				/// @brief Listes d'extensions au format OpenXR : noms séparés par des
+				/// espaces (c'est ce que rendent les fonctions xrGetVulkan*).
 				char instanceExtensions[1024] = {};
-				char deviceExtensions[1024] = {};
+				char deviceExtensions[1024] = {}; ///< Extensions de device, séparées par des espaces.
 		};
 
 		/**
@@ -149,8 +149,8 @@ namespace nkentseu {
 				void *instance = nullptr;		///< VkInstance
 				void *physicalDevice = nullptr; ///< VkPhysicalDevice
 				void *device = nullptr;			///< VkDevice
-				uint32 queueFamilyIndex = 0;
-				uint32 queueIndex = 0;
+				uint32 queueFamilyIndex = 0; ///< Indice de la famille de files.
+				uint32 queueIndex = 0; ///< Indice de la file dans sa famille.
 		};
 
 		// ── Métriques de performance du compositeur ──────────────────────────
@@ -164,13 +164,13 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrPerfMetrics {
-				float32 appCpuMs = -1.f;
-				float32 appGpuMs = -1.f;
-				float32 compositorCpuMs = -1.f;
-				float32 compositorGpuMs = -1.f;
-				float32 appMotionToPhotonMs = -1.f;
+				float32 appCpuMs = -1.f; ///< Temps CPU de l'application, en ms.
+				float32 appGpuMs = -1.f; ///< Temps GPU de l'application, en ms.
+				float32 compositorCpuMs = -1.f; ///< Temps CPU du compositeur, en ms.
+				float32 compositorGpuMs = -1.f; ///< Temps GPU du compositeur, en ms.
+				float32 appMotionToPhotonMs = -1.f; ///< Délai du mouvement à l'image, en ms.
 				int32 staleFrames = -1; ///< Frames que le compositeur a dû réafficher.
-				bool available = false;
+				bool available = false; ///< Le runtime a servi des mesures.
 		};
 
 		// ── Masque de visibilité (zones invisibles à travers la lentille) ────
@@ -184,9 +184,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrVisibilityMask {
-				NkVector<NkVec2f> vertices;
-				NkVector<uint32> indices;
-				bool valid = false;
+				NkVector<NkVec2f> vertices; ///< Sommets du masque, en tangentes d'angle.
+				NkVector<uint32> indices; ///< Indices des triangles.
+				bool valid = false; ///< Le masque est renseigné.
 		};
 
 		// ── Le contrat backend ───────────────────────────────────────────────
@@ -216,7 +216,7 @@ namespace nkentseu {
 				 */
 				virtual void Shutdown() = 0;
 
-				// Liaison graphique — défauts NEUTRES : le simulateur rend des
+				// Liaison graphique : défauts NEUTRES : le simulateur rend des
 				// exigences vides et accepte la liaison sans rien en faire, si
 				// bien qu'une app écrite pour le casque tourne telle quelle
 				// sur lui. false = le backend EXIGE la liaison et ne l'a pas.
@@ -256,9 +256,9 @@ namespace nkentseu {
 					return true;
 				}
 
-				// Swapchains du CASQUE (2b.2) — le backend possède les images
+				// Swapchains du CASQUE (2b.2) : le backend possède les images
 				// du compositeur ; l'app rend chez elle puis lui REMET ses
-				// images d'œil (handles natifs opaques — VkImage sous Vulkan)
+				// images d'œil (handles natifs opaques : VkImage sous Vulkan)
 				// et il compose : copie vers l'image acquise + couche de
 				// projection au prochain EndFrame. Le simulateur accepte tout
 				// sans rien faire : son « casque » est la fenêtre, déjà servie.
@@ -279,7 +279,7 @@ namespace nkentseu {
 				// depthLeft/Right = 0 : pas de profondeur soumise. La fournir
 				// permet au compositeur une reprojection POSITIONNELLE (et
 				// pas seulement en rotation) : une frame manquée se voit
-				// alors à peine — c'est le remède aux « sauts ».
+				// alors à peine : c'est le remède aux « sauts ».
 				/**
 				 * @fn SubmitEyes
 				 * @brief Remet au compositeur les images d'œil rendues par l'application ; il les copie et les compose
@@ -483,10 +483,10 @@ namespace nkentseu {
 				virtual bool LocateActionPose(NkXrActionHandle handle, NkXrSpaceType space, NkXrTime time,
 											  NkXrPose &outPose) = 0;
 
-				// Vraies mains (XR_EXT_hand_tracking). Défaut : pas de mains —
+				// Vraies mains (XR_EXT_hand_tracking). Défaut : pas de mains
 				// le simulateur et les runtimes sans l'extension répondent
 				// false, l'app retombe sur les manettes.
-				// Métriques du compositeur — défaut : indisponibles.
+				// Métriques du compositeur : défaut : indisponibles.
 				/**
 				 * @fn GetPerfMetrics
 				 * @brief Les mesures de performance du compositeur. Par défaut : indisponibles.

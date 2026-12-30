@@ -260,7 +260,7 @@ namespace nkentseu {
 
 				// Ordre des coins de la détection : horaire, coin 0 en haut à
 				// gauche du motif. Même ordre côté planche, sinon on apparierait
-				// des points qui ne se correspondent pas — et l'homographie
+				// des points qui ne se correspondent pas : et l'homographie
 				// serait fausse sans que rien ne le signale.
 				const NkVec2f local[4] = {
 					{cx - half, cy + half}, {cx + half, cy + half}, {cx + half, cy - half}, {cx - half, cy - half}};
@@ -289,7 +289,7 @@ namespace nkentseu {
 			// son centre et son échelle avant de la comparer aux précédentes.
 			//
 			// Mesuré le 13 août : avec une comparaison en pixels bruts, six vues
-			// ont été retenues en un sixième de seconde — six fois le même point
+			// ont été retenues en un sixième de seconde : six fois le même point
 			// de vue, à un tremblement de main près. Le système, sous-déterminé,
 			// a rendu une focale absurde, heureusement refusée par l'erreur de
 			// reprojection.
@@ -563,7 +563,7 @@ namespace nkentseu {
 									  : (float32(outHeight) / boardH);
 			// ⚠️ Le motif rendu comprend une MARGE BLANCHE d'une cellule de
 			// chaque côté : le carré NOIR n'occupe que (bits+2)/(bits+4) de son
-			// étendue. Or `markerSizeMeters` désigne le carré NOIR — c'est lui
+			// étendue. Or `markerSizeMeters` désigne le carré NOIR : c'est lui
 			// qu'on mesure à la règle et lui que le détecteur suit. On agrandit
 			// donc la boîte de dessin d'autant, faute de quoi la planche produite
 			// ne correspondrait pas à sa propre description : l'échelle serait

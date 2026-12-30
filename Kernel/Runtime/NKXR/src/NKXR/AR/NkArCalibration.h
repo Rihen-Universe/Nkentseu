@@ -7,7 +7,7 @@
  *            Jusqu'ici la chaîne AR devinait la focale à partir d'un champ de vision
  *            « probablement 60° ». Cette supposition se paie partout : la distance
  *            annoncée est fausse de plusieurs pour cent, la perspective ne colle pas à
- *            l'image, et l'inclinaison des objets pivote — ce que Rihen résume d'un
+ *            l'image, et l'inclinaison des objets pivote : ce que Rihen résume d'un
  *            « l'orientation et la perspective ne sont pas vraiment top ». Aucun
  *            filtrage ne rattrape une focale fausse : il faut la MESURER.
  *
@@ -17,11 +17,11 @@
  *            planche et l'image ; deux contraintes s'en déduisent sur la matrice de
  *            l'objectif, et trois vues suffisent à la résoudre (méthode de Zhang).
  *
- *            La planche est faite de NOS marqueurs, à positions connues — pas d'un
+ *            La planche est faite de NOS marqueurs, à positions connues : pas d'un
  *            damier. Deux raisons : le détecteur de marqueurs existe déjà et il est
  *            éprouvé, et surtout chaque marqueur porte son IDENTITÉ, donc on sait quel
  *            coin est lequel même si la planche est partiellement visible ou tournée.
- *            Un damier, lui, exige de retrouver l'ordre des coins — un problème de plus,
+ *            Un damier, lui, exige de retrouver l'ordre des coins : un problème de plus,
  *            sans rapport avec ce qu'on cherche.
  *
  *          Ce que la calibration NE fait PAS :
@@ -55,16 +55,16 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArCalibrationBoard {
-				uint32 cols = 3;
-				uint32 rows = 3;
-				uint32 gridBits = 4;
-				int32 firstId = 100;
+				uint32 cols = 3; ///< Nombre de colonnes de marqueurs.
+				uint32 rows = 3; ///< Nombre de lignes de marqueurs.
+				uint32 gridBits = 4; ///< Côté de la grille de bits d'un marqueur.
+				int32 firstId = 100; ///< Code du premier marqueur de la planche.
 
-				/// Côté du CARRÉ NOIR d'un marqueur, en mètres, tel qu'il est
+				/// @brief Côté du CARRÉ NOIR d'un marqueur, en mètres, tel qu'il est
 				/// affiché ou imprimé. C'est lui qui donne l'échelle.
 				float32 markerSizeMeters = 0.04f;
 
-				/// Distance entre les CENTRES de deux marqueurs voisins.
+				/// @brief Distance entre les CENTRES de deux marqueurs voisins.
 				float32 spacingMeters = 0.06f;
 
 				/**
@@ -86,17 +86,17 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArCalibrationResult {
-				bool valid = false;
-				NkArCameraIntrinsics intrinsics{};
-				uint32 viewsUsed = 0;
+				bool valid = false; ///< false tant que la calibration n'a pas abouti.
+				NkArCameraIntrinsics intrinsics{}; ///< Les intrinsèques résolues.
+				uint32 viewsUsed = 0; ///< Nombre de vues prises en compte.
 
-				/// Erreur moyenne de reprojection, en pixels. C'est LE chiffre qui
+				/// @brief Erreur moyenne de reprojection, en pixels. C'est LE chiffre qui
 				/// dit si la calibration vaut quelque chose : sous un pixel, elle
 				/// est bonne ; au-delà de trois, quelque chose cloche (planche non
 				/// plane, vues trop semblables, détections fausses).
 				float32 reprojectionErrorPixels = 0.f;
 
-				/// Champ horizontal correspondant, en degrés — pour comparer d'un
+				/// @brief Champ horizontal correspondant, en degrés : pour comparer d'un
 				/// coup d'œil à la valeur qu'on supposait.
 				float32 fovXDegrees = 0.f;
 		};
@@ -130,7 +130,7 @@ namespace nkentseu {
 				 * @fn AddView
 				 * @brief Ajoute une vue depuis les marqueurs détectés dans une image.
 				 * Rend false si la vue n'apporte rien (trop peu de marqueurs,
-				 * ou point de vue trop proche d'une vue déjà prise — deux vues
+				 * ou point de vue trop proche d'une vue déjà prise : deux vues
 				 * identiques donnent deux fois la même équation, donc aucune
 				 * information supplémentaire).
 				 * @param detections Les marqueurs détectés dans l'image ; ceux qui n'appartiennent pas à la planche
@@ -182,7 +182,7 @@ namespace nkentseu {
 				// Volontairement SANS lecture ni écriture de fichier : un module
 				// de calcul géométrique n'a pas à connaître le disque, et NKXR ne
 				// dépend pas du système de fichiers. C'est à l'application de
-				// ranger le résultat où elle veut — quatre nombres suffisent.
+				// ranger le résultat où elle veut : quatre nombres suffisent.
 
 			private:
 				struct View {
@@ -208,7 +208,7 @@ namespace nkentseu {
 				/// 0,10 vaut dix pour cent de l'étendue apparente de la planche :
 				/// bien au-delà d'un tremblement de main, atteignable d'un simple
 				/// mouvement du poignet. Mesuré : à 0,05 six vues étaient retenues
-				/// en un sixième de seconde — six fois le même point de vue.
+				/// en un sixième de seconde : six fois le même point de vue.
 				float32 mMinShapeDifference = 0.14f;
 				bool mAssumeCentered = true;
 		};

@@ -38,10 +38,10 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAgentRole : uint8 {
-			NK_TexAgentRole_System = 0,
-			NK_TexAgentRole_User,
-			NK_TexAgentRole_Assistant,
-			NK_TexAgentRole_Tool
+			NK_TexAgentRole_System = 0, ///< la consigne
+			NK_TexAgentRole_User, ///< l'utilisateur
+			NK_TexAgentRole_Assistant, ///< le modele
+			NK_TexAgentRole_Tool ///< le resultat d'un outil
 		};
 
 		/**
@@ -75,9 +75,9 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAgentState : uint8 {
-			NK_TexAgentState_Rest = 0,
-			NK_TexAgentState_Model,
-			NK_TexAgentState_Tools
+			NK_TexAgentState_Rest = 0, ///< rien en cours
+			NK_TexAgentState_Model, ///< en attente de la reponse du modele
+			NK_TexAgentState_Tools ///< des outils s'executent
 		};
 		/**
 		 * @enum NkTexAgentIssue
@@ -85,11 +85,11 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexAgentIssue : uint8 {
-			NK_TexAgentIssue_Nothing = 0,
-			NK_TexAgentIssue_Finished,
-			NK_TexAgentIssue_Cap,
-			NK_TexAgentIssue_Stop,
-			NK_TexAgentIssue_Failure
+			NK_TexAgentIssue_Nothing = 0, ///< aucune demande finie
+			NK_TexAgentIssue_Finished, ///< le modele a repondu
+			NK_TexAgentIssue_Cap, ///< le plafond de tours est atteint
+			NK_TexAgentIssue_Stop, ///< arretee par l'utilisateur
+			NK_TexAgentIssue_Failure ///< le service a echoue
 		};
 
 		/**
@@ -123,7 +123,9 @@ namespace nkentseu {
 					Wait();
 				}
 
+				/// @brief Pas de copie : l'assistant tient son atelier et son fil.
 				NkTexAgent(const NkTexAgent &) = delete;
+				/// @brief Pas d'affectation par copie.
 				NkTexAgent &operator=(const NkTexAgent &) = delete;
 
 				/**

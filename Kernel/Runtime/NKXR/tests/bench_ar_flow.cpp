@@ -3,13 +3,13 @@
  * @brief Ce que vaut `NkArImageFlow`, mesuré séparément.
  * @details POURQUOI : les 748 lignes de `NkArFlow` tournent sur le téléphone depuis le
  *          13 août, mais **n'ont jamais été mesurées seules**. Elles sont pourtant ce
- *          qui tient la scène entre deux marqueurs — donc ce qu'un étudiant verra en
+ *          qui tient la scène entre deux marqueurs : donc ce qu'un étudiant verra en
  *          premier quand il détournera la caméra du marqueur. On ne peut pas promettre
  *          ce qu'on n'a pas mesuré.
  *
  *          LE PROTOCOLE, et sa limite écrite avant ses chiffres :
  *            - image RÉELLE prise par la caméra du téléphone (`nkar_diag_gris.png`,
- *              1280×720) — vraie texture, vrai bruit de capteur, vrai éclairage ;
+ *              1280×720) : vraie texture, vrai bruit de capteur, vrai éclairage ;
  *            - rotations SIMULÉES par décalage ENTIER de pixels. Sous le modèle
  *              sténopé, une rotation de lacet θ déplace l'image de Δx = fx·tan(θ) ;
  *              on impose donc Δx entier et on en déduit la vérité θ = atan(Δx/fx).
@@ -17,7 +17,7 @@
  *              a imposé.
  *
  *          ⚠️ CE QUE CE BANC NE MESURE PAS, et il faut le lire avant les résultats :
- *            un décalage entier est le cas le PLUS FAVORABLE — pas de rééchantillonnage,
+ *            un décalage entier est le cas le PLUS FAVORABLE : pas de rééchantillonnage,
  *            donc pas de flou d'interpolation. Le monde réel ajoute le flou de bougé,
  *            l'obturateur déroulant, les changements d'éclairage et la parallaxe d'une
  *            translation. **Les chiffres ci-dessous sont une BORNE SUPÉRIEURE de la
@@ -113,11 +113,11 @@ int main() {
 		DecalerX(gray.Data(), decalee.Data(), w, h, dx);
 		const NkArFlowResult r = flow.Track(decalee.Data(), w, h, k);
 
-		// SIGNE — corrigé le 2026-08-17, après m'être trompé une première fois.
+		// SIGNE : corrigé le 2026-08-17, après m'être trompé une première fois.
 		// Le contenu décalé vers la DROITE signifie que la caméra a tourné vers
 		// la GAUCHE (tournez la tête à gauche : la scène défile à droite). Or
 		// `NkArFlowResult::yawRad` déclare « tourner à gauche > 0 ». La vérité
-		// est donc POSITIVE, et mon premier signe était faux — pas le code.
+		// est donc POSITIVE, et mon premier signe était faux : pas le code.
 		const float32 truthDeg = atanf((float32)dx / k.fx) * 180.f / 3.14159265f;
 		const float32 mesureDeg = r.yawRad * 180.f / 3.14159265f;
 		const float32 errorDeg = r.valid ? (mesureDeg - truthDeg) : 0.f;

@@ -30,7 +30,7 @@ namespace nkentseu {
 				}
 				case NkXrBackendType::NK_XrBackendType_OpenXR: {
 					// Étape 2a : négociation + instance + système. La session
-					// de casque (liaison Vulkan) arrive en 2b — Initialize
+					// de casque (liaison Vulkan) arrive en 2b : Initialize
 					// échoue proprement si aucun runtime/casque n'est là.
 					backend = memory::NkGetDefaultAllocator().New<NkXrOpenXRBackend>();
 					break;
@@ -80,7 +80,7 @@ namespace nkentseu {
 			}
 
 			// Les swapchains survivantes sont libérées ici : l'app qui oublie
-			// les siennes ne fuit pas, mais le journal le dit — c'est un bug
+			// les siennes ne fuit pas, mais le journal le dit : c'est un bug
 			// d'app, pas un service.
 			if (session->mSwapchains.Size() != 0u) {
 				logger.Warnf("[NKXR] %u swapchain(s) non détruite(s) à la destruction de la session.\n",
@@ -273,7 +273,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Les entrées ne sont routées qu'en FOCUSED — c'est le contrat qui
+			// Les entrées ne sont routées qu'en FOCUSED : c'est le contrat qui
 			// évite qu'une app reçoive les clics pendant qu'un menu système
 			// (ou une autre app du casque) a la main.
 			if (mBackend->GetState() != NkXrSessionState::NK_XrSessionState_Focused) {

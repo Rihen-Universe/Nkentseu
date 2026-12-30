@@ -42,8 +42,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexPixels {
-				int32 w = 0, h = 0;
-				NkVector<uint8> px;
+				int32 w = 0, h = 0; ///< largeur et hauteur, en pixels
+				NkVector<uint8> px; ///< les pixels RGBA
 				/**
 				 * @fn From
 				 * @brief Remplit l'image a montrer depuis une image calculee ; chaque pixel est la moyenne de ceux
@@ -61,8 +61,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexProposal {
-				NkString title, commands, document;
-				NkTexPixels image;
+				NkString title, commands, document; ///< le titre, les commandes et le document de la variante
+				NkTexPixels image; ///< son image
 		};
 
 		/**
@@ -74,7 +74,7 @@ namespace nkentseu {
 		 */
 		class NkTexWorkshop {
 			public:
-				NkTexDocument doc;
+				NkTexDocument doc; ///< la matiere ouverte
 				graph::NkNodeGraph canvas; ///< CE QUE LE CANEVAS EDITE : une copie, jamais le document
 				bool open = false;		   ///< faux : l'accueil (choisir un modele ou ecrire une phrase)
 				NkString path;			   ///< le fichier de la matiere ; vide : jamais enregistree
@@ -166,7 +166,7 @@ namespace nkentseu {
 				void SyncCanvas();
 
 				// ── Les variantes proposees ──────────────────────────────────────
-				NkVector<NkTexProposal> proposals;
+				NkVector<NkTexProposal> proposals; ///< les variantes a choisir
 				/**
 				 * @fn TakeProposal
 				 * @brief La variante choisie devient la matiere, en un cran.
@@ -298,8 +298,8 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		struct NkTexThumbnail {
-				graph::NkNodeId node = graph::NK_NODE_INVALID;
-				NkTexPixels im;
+				graph::NkNodeId node = graph::NK_NODE_INVALID; ///< le noeud montre
+				NkTexPixels im; ///< son image
 		};
 
 		/**
@@ -310,7 +310,7 @@ namespace nkentseu {
 		 */
 		struct NkTexView {
 				int32 map = -1; ///< un canal (NkTexChannel) ; -1 : la matiere
-				graph::NkNodeId node = graph::NK_NODE_INVALID;
+				graph::NkNodeId node = graph::NK_NODE_INVALID; ///< le noeud montre, s'il y en a un
 
 				/**
 				 * @fn operator==
@@ -345,11 +345,11 @@ namespace nkentseu {
 				uint32 version = 0; ///< celle du document
 				bool sketch = true; ///< le premier jet, petit ; le rendu fin suit
 				NkTexView view;		///< ce que `flat` et `repeat` montrent
-				NkTexPixels flat, repeat, object;
+				NkTexPixels flat, repeat, object; ///< l'apercu a plat, la matiere repetee et l'objet
 				NkVector<NkTexThumbnail> thumbnails; ///< avec l'esquisse seulement
 				NkTexPixels maps[NK_TEX_CHANNELS];	 ///< avec l'esquisse : couleur, rugosite, metal, hauteur, occlusion
-				NkString error;
-				float32 ms = 0.f;
+				NkString error; ///< pourquoi le calcul a echoue ; vide : reussi
+				float32 ms = 0.f; ///< la duree du calcul, en ms
 		};
 
 		/**
@@ -360,7 +360,7 @@ namespace nkentseu {
 		 */
 		class NkTexRenderWorker {
 			public:
-				int32 sizeThumbnail = 96, sizeFine = 512;
+				int32 sizeThumbnail = 96, sizeFine = 512; ///< le cote des vignettes et celui du rendu fin, en pixels
 
 				/**
 				 * @brief Arrete le fil de calcul (voir Stop).

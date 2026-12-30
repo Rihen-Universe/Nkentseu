@@ -10,7 +10,7 @@
  *          Caractéristiques :
  *            - Pas de dépendance à NKCamera : l'application fournit les octets. Une
  *              webcam, un téléphone, un fichier ou une image de synthèse marchent donc
- *              à l'identique — c'est ce qui a permis de tout prouver sans caméra.
+ *              à l'identique : c'est ce qui a permis de tout prouver sans caméra.
  *            - Le suivi donne à chaque marqueur une VIE : apparu, suivi, perdu. Sans
  *              lui, un objet virtuel disparaîtrait à la première image ratée ; avec
  *              lui, il tient quelques images le temps que la détection revienne.
@@ -40,8 +40,8 @@ namespace nkentseu {
 		 */
 		enum class NkArImageFormat : uint8 {
 			NK_ArImageFormat_Gray8 = 0, ///< Déjà en niveaux de gris : rien à convertir.
-			NK_ArImageFormat_RGBA8 = 1,
-			NK_ArImageFormat_BGRA8 = 2,
+			NK_ArImageFormat_RGBA8 = 1, ///< Quatre octets par pixel, dans l'ordre RVBA.
+			NK_ArImageFormat_BGRA8 = 2, ///< Quatre octets par pixel, dans l'ordre BVRA.
 		};
 
 		// ── Que fait-on d'un marqueur qu'on ne voit plus ? ───────────────────
@@ -53,20 +53,20 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkArAnchorMode : uint8 {
-			// SUIVI : l'objet colle au marqueur et disparaît quand il s'en va
-			// (après lostToleranceFrames). Pour manipuler un objet en le
-			// bougeant à la main.
+			/// @brief SUIVI : l'objet colle au marqueur et disparaît quand il s'en va
+			/// (après lostToleranceFrames). Pour manipuler un objet en le
+			/// bougeant à la main.
 			NK_ArAnchorMode_Tracked = 0,
-			// ANCRÉ : le marqueur sert à POSER la scène une fois ; ensuite il
-			// peut disparaître, la scène reste — pour toute la durée de
-			// l'application, jusqu'à Forget(). C'est le modèle « carte qui
-			// fait apparaître un système solaire » : on montre la carte, on la
-			// range, la scène demeure.
-			// ⚠️ Valable tant que la CAMÉRA NE BOUGE PAS (poste fixe, borne,
-			// cabine). Si la caméra se déplace, garder l'objet à sa place dans
-			// le MONDE demanderait de suivre le mouvement de la caméra —
-			// c'est du SLAM, que nous n'avons pas : l'objet resterait figé par
-			// rapport à l'objectif, ce qui se voit immédiatement.
+			/// @brief ANCRÉ : le marqueur sert à POSER la scène une fois ; ensuite il
+			/// peut disparaître, la scène reste : pour toute la durée de
+			/// l'application, jusqu'à Forget(). C'est le modèle « carte qui
+			/// fait apparaître un système solaire » : on montre la carte, on la
+			/// range, la scène demeure.
+			/// ⚠️ Valable tant que la CAMÉRA NE BOUGE PAS (poste fixe, borne,
+			/// cabine). Si la caméra se déplace, garder l'objet à sa place dans
+			/// le MONDE demanderait de suivre le mouvement de la caméra
+			/// c'est du SLAM, que nous n'avons pas : l'objet resterait figé par
+			/// rapport à l'objectif, ce qui se voit immédiatement.
 			NK_ArAnchorMode_Persistent = 1,
 		};
 
@@ -79,18 +79,19 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArSessionConfig {
+				/// @brief Sort d'un marqueur qu'on ne voit plus.
 				NkArAnchorMode anchorMode = NkArAnchorMode::NK_ArAnchorMode_Tracked;
-				NkArDetectorConfig detector;
+				NkArDetectorConfig detector; ///< Les réglages du détecteur de marqueurs.
 				NkArCameraIntrinsics intrinsics;	///< fx=0 → déduites du FOV ci-dessous
 				float32 fallbackFovXDegrees = 60.f; ///< champ supposé si non calibrée
 				float32 markerSizeMeters = 0.10f;	///< côté du marqueur imprimé
 
-				// Combien d'images un marqueur survit sans être revu. 0 = il
-				// disparaît dès la première image ratée (scintillement garanti).
+				/// @brief Combien d'images un marqueur survit sans être revu. 0 = il
+				/// disparaît dès la première image ratée (scintillement garanti).
 				uint32 lostToleranceFrames = 8;
 
-				// Lissage : 0 = pose brute (tremble), 1 = figée. 0,35 tient le
-				// compromis entre stabilité et réactivité, mesuré à l'œil.
+				/// @brief Lissage : 0 = pose brute (tremble), 1 = figée. 0,35 tient le
+				/// compromis entre stabilité et réactivité, mesuré à l'œil.
 				float32 smoothing = 0.35f;
 
 				// Déplacement à partir duquel le lissage s'efface COMPLÈTEMENT.
@@ -98,13 +99,14 @@ namespace nkentseu {
 				// au-delà, comme un vrai geste et suivi sans retard. 2 cm sépare
 				// bien les deux à distance de bras : le tremblement d'une pose
 				// mesurée reste millimétrique, un mouvement de la main non.
+				/// @brief Déplacement, en mètres, à partir duquel le lissage s'efface.
 				float32 motionReferenceMeters = 0.015f;
 
-				// Même principe pour la ROTATION, avec sa propre référence : vue de
-				// face, un marqueur plan contraint mal son inclinaison, et un bruit
-				// d'un pixel sur un coin fait basculer l'objet de plusieurs degrés.
-				// En deçà de ~12°, on tient le changement pour du bruit et on le
-				// filtre fort ; au-delà, c'est un vrai geste, on le suit.
+				/// @brief Même principe pour la ROTATION, avec sa propre référence : vue de
+				/// face, un marqueur plan contraint mal son inclinaison, et un bruit
+				/// d'un pixel sur un coin fait basculer l'objet de plusieurs degrés.
+				/// En deçà de ~12°, on tient le changement pour du bruit et on le
+				/// filtre fort ; au-delà, c'est un vrai geste, on le suit.
 				float32 turnReferenceRadians = 0.20f;
 		};
 
@@ -116,11 +118,11 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArTrackedMarker {
-				int32 id = -1;
+				int32 id = -1; ///< Code du marqueur ; -1 : aucun.
 				NkXrPose pose{};	  ///< Lissée, dans le repère caméra.
 				NkVec2f corners[4]{}; ///< Derniers coins vus, en pixels.
-				bool visibleThisFrame = false;
-				uint32 framesSinceSeen = 0;
+				bool visibleThisFrame = false; ///< Revu dans l'image en cours.
+				uint32 framesSinceSeen = 0; ///< Nombre d'images écoulées depuis la dernière vue.
 				uint32 framesTracked = 0; ///< Ancienneté : un marqueur jeune est moins sûr.
 		};
 
@@ -169,7 +171,7 @@ namespace nkentseu {
 
 				// Tous les marqueurs suivis, y compris ceux momentanément
 				// perdus (framesSinceSeen > 0) : à l'application de décider si
-				// elle les affiche encore — elle a le chiffre pour trancher.
+				// elle les affiche encore : elle a le chiffre pour trancher.
 				/**
 				 * @fn GetTracked
 				 * @brief Tous les marqueurs suivis, y compris ceux momentanément perdus (framesSinceSeen > 0) :
@@ -190,7 +192,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn GetDetections
-				 * @brief Les détections BRUTES de la dernière image — sans suivi ni
+				 * @brief Les détections BRUTES de la dernière image : sans suivi ni
 				 * lissage. La calibration en a besoin telles quelles : lisser
 				 * des coins avant de mesurer la géométrie de l'objectif
 				 * reviendrait à calibrer le filtre en même temps que l'optique.
@@ -201,7 +203,7 @@ namespace nkentseu {
 				}
 
 				// Oublier une ancre (ou toutes) : le pendant indispensable du
-				// mode ANCRÉ — sans lui, une scène posée par erreur ne
+				// mode ANCRÉ : sans lui, une scène posée par erreur ne
 				// pourrait plus jamais être retirée.
 				/**
 				 * @fn Forget
@@ -229,7 +231,7 @@ namespace nkentseu {
 				}
 
 				// Masque après seuillage (255 = encre) : à enregistrer en image
-				// quand un marqueur n'est pas vu — c'est le seul moyen de
+				// quand un marqueur n'est pas vu : c'est le seul moyen de
 				// savoir si le problème est le seuillage ou la géométrie.
 				/**
 				 * @fn GetMask

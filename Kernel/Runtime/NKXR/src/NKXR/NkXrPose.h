@@ -2,17 +2,17 @@
  * @file NkXrPose.h
  * @brief Les poses XR (position et orientation), leurs vitesses, et leur prédiction dans le temps.
  * @details La pose XR : position + orientation (quaternion unitaire), horodatée, et
- *            son outillage — matrices monde/vue, composition, vitesses, extrapolation.
+ *            son outillage : matrices monde/vue, composition, vitesses, extrapolation.
  *
  *          Caractéristiques :
  *            - Une pose LOCALISE une entité dans un espace de base :
  *              p_espace = orientation * p_entité + position (rotation PUIS translation,
  *              la convention XrPosef). La matrice de VUE est donc l'INVERSE de la pose
- *              de l'œil — écrite ici une seule fois pour que personne ne la re-dérive.
+ *              de l'œil : écrite ici une seule fois pour que personne ne la re-dérive.
  *            - Prédiction par extrapolation à vitesses constantes (linéaire +
  *              angulaire). C'est le modèle honnête d'un étage 0 : les vrais runtimes
- *              filtrent l'IMU en plus, mais l'API — « donne-moi la pose à l'instant
- *              T futur » — est déjà la bonne, et c'est elle qui structure l'appelant.
+ *              filtrent l'IMU en plus, mais l'API : « donne-moi la pose à l'instant
+ *              T futur » : est déjà la bonne, et c'est elle qui structure l'appelant.
  *
  *          Algorithmes implémentés :
  *            - Vitesse angulaire depuis deux quaternions horodatés (log du delta,
@@ -40,8 +40,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrPose {
-				NkVec3f position{0.f, 0.f, 0.f};
-				NkQuatf orientation{};
+				NkVec3f position{0.f, 0.f, 0.f}; ///< Position, en mètres.
+				NkQuatf orientation{}; ///< Orientation.
 
 				/**
 				 * @fn Identity
@@ -64,7 +64,7 @@ namespace nkentseu {
 
 				// Matrice de VUE si cette pose est celle d'un œil : l'inverse
 				// analytique (conjugué + translation opposée) plutôt que
-				// NkMat4::Inverse() — exacte, et sans le garde-fou « singulière »
+				// NkMat4::Inverse() : exacte, et sans le garde-fou « singulière »
 				// qui rendrait silencieusement l'identité en cas de bug amont.
 				/**
 				 * @fn ToViewMatrix
@@ -131,7 +131,7 @@ namespace nkentseu {
 
 		// Vitesse angulaire moyenne entre deux orientations séparées de dt
 		// secondes : axe-angle du delta (to * from^-1, delta dans l'espace de
-		// BASE — cohérent avec l'extrapolation ci-dessous), divisé par dt.
+		// BASE : cohérent avec l'extrapolation ci-dessous), divisé par dt.
 		/**
 		 * @fn NkXrAngularVelocity
 		 * @brief La vitesse angulaire moyenne entre deux orientations séparées de dtSeconds (axe-angle du delta, chemin
@@ -197,9 +197,9 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkXrTimedPose {
-				NkXrPose pose{};
-				NkXrVelocity velocity{};
-				NkXrTime time = 0;
+				NkXrPose pose{}; ///< La pose.
+				NkXrVelocity velocity{}; ///< Ses vitesses.
+				NkXrTime time = 0; ///< L'instant de la pose.
 
 				// Pose prédite à l'instant demandé. La fenêtre d'extrapolation est
 				// bornée : au-delà de 100 ms le modèle « vitesses constantes » ment

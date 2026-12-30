@@ -3,13 +3,13 @@
  * @brief La session XR, le point d'entrée unique de l'application.
  * @details La session XR : le point d'entrée unique de l'application. Cycle de vie,
  *            boucle de frame (WaitFrame → BeginFrame → LocateViews → rendu →
- *            EndFrame), espaces, swapchains, actions — tout passe par elle.
+ *            EndFrame), espaces, swapchains, actions : tout passe par elle.
  *
  *          Caractéristiques :
  *            - Enveloppe mince et VIGILANTE autour du backend : c'est ici que les
  *              transitions d'état illégales et les frames mal imbriquées sont
  *              refusées ET DITES (journal), pour que la démo se comporte déjà comme
- *              l'exigera un runtime de casque — qui, lui, sanctionnera en silence.
+ *              l'exigera un runtime de casque : qui, lui, sanctionnera en silence.
  *            - Possède les swapchains (création/destruction par NKMemory) ; le
  *              backend, lui, ne possède que le tracking et le matériel.
  * @ingroup NKXR
@@ -299,7 +299,7 @@ namespace nkentseu {
 				bool ApplyHaptic(NkXrActionHandle handle, float32 amplitude, float32 durationSeconds,
 								 float32 frequencyHz = 0.f);
 
-				// Vraies mains (sans manettes) — false si le tracking des mains
+				// Vraies mains (sans manettes) : false si le tracking des mains
 				// n'existe pas ou ne voit pas la main : retomber sur les manettes.
 				/**
 				 * @fn LocateHand
@@ -364,7 +364,7 @@ namespace nkentseu {
 				static NkXrTime Now();
 
 				// Constructeurs publics pour l'allocateur (New<T> fait le
-				// placement new hors de la classe) — mais le chemin documenté
+				// placement new hors de la classe) : mais le chemin documenté
 				// reste Create/Destroy, qui seuls gèrent backend et swapchains.
 				/** @brief Constructeur public pour l'allocateur seulement : passer par Create. */
 				NkXrSession() = default;

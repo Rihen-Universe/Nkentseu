@@ -76,6 +76,7 @@ namespace nkentseu {
 		const NkTexKind *NkTexBlendNodes(uint32 &n);
 
 		namespace texcompute {
+			/// @brief Pi, pour les calculs des noeuds.
 			constexpr float32 kPi = 3.14159265f;
 			extern bool gNotPeriodic; ///< la contre-epreuve du raccord
 
@@ -303,17 +304,18 @@ namespace nkentseu {
 			 * @ingroup NKTexture
 			 */
 			struct View {
-					const graph::NkNode *n = nullptr;
-					const NkTexKind *nat = nullptr;
-					int32 size = 0;
+					const graph::NkNode *n = nullptr; ///< le noeud calcule
+					const NkTexKind *nat = nullptr; ///< son type
+					int32 size = 0; ///< le cote de l'image, en pixels
 					float32 instant = 0.f; ///< en secondes ; lu par les seuls noeuds `nat->temps`
-					const NkTexImage *in[NK_TEX_INPUTS_MAX] = {};
-					float32 def[NK_TEX_INPUTS_MAX][3] = {};
-					bool defColor[NK_TEX_INPUTS_MAX] = {};
+					const NkTexImage *in[NK_TEX_INPUTS_MAX] = {}; ///< les images des entrees ; nul : entree libre
+					float32 def[NK_TEX_INPUTS_MAX][3] = {}; ///< la constante d'une entree libre
+					bool defColor[NK_TEX_INPUTS_MAX] = {}; ///< cette constante est une couleur
 					float32 r[NK_TEX_SETTINGS_MAX] = {}; ///< nombre, ou rang du choix
-					const char *t[NK_TEX_SETTINGS_MAX] = {};
+					const char *t[NK_TEX_SETTINGS_MAX] = {}; ///< le texte des reglages
 					const NkTexImage *pim[NK_TEX_SETTINGS_MAX] =
 						{}; ///< l'image branchee sur un reglage (semeurs seulement)
+					/// @brief les bornes noire et blanche, par reglage
 					float32 pblack[NK_TEX_SETTINGS_MAX] = {}, pwhite[NK_TEX_SETTINGS_MAX] = {};
 
 					/**

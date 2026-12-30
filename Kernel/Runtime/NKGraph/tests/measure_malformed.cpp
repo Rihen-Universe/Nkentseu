@@ -1,6 +1,6 @@
 /**
  * @file measure_malformed.cpp
- * @brief Banc n°3 : une directive CONNUE mais MAL FORMEE — le troisieme cas
+ * @brief Banc n°3 : une directive CONNUE mais MAL FORMEE, le troisieme cas
  *        (corruption silencieuse) existe-t-il ?
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

@@ -40,7 +40,7 @@ namespace nkentseu {
 					return false;
 				}
 
-				// « 0 » ou « false » désarment ; toute autre valeur arme —
+				// « 0 » ou « false » désarment ; toute autre valeur arme
 				// y compris une variable définie à vide côté shell.
 				target = !(text[0] == '0' || strcmp(text, "false") == 0);
 				return true;

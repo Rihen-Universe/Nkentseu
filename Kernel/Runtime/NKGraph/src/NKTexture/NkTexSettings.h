@@ -32,10 +32,10 @@ namespace nkentseu {
 		 * @ingroup NKTexture
 		 */
 		enum class NkTexFamily : uint8 {
-			NK_TexFamily_Shape = 0,
-			NK_TexFamily_Random,
-			NK_TexFamily_Color,
-			NK_TexFamily_Number
+			NK_TexFamily_Shape = 0, ///< la forme
+			NK_TexFamily_Random, ///< le hasard
+			NK_TexFamily_Color, ///< la couleur
+			NK_TexFamily_Number ///< les nombres
 		};
 		/**
 		 * @fn NkTexFamilyOf

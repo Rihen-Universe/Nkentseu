@@ -2,7 +2,7 @@
  * @file NkArWorld.h
  * @brief Le monde AR : une carte de marqueurs, la pose de la caméra dans ce monde, et des objets posés.
  * @details Le MONDE de l'AR : un repère commun, stable, indépendant de la caméra.
- *            Les objets y sont posés une fois et y restent — la caméra peut se
+ *            Les objets y sont posés une fois et y restent : la caméra peut se
  *            déplacer, sortir, revenir : elle les retrouve à leur place.
  *
  *          Le principe, sans SLAM :
@@ -10,13 +10,13 @@
  *            L'OBJECTIF ». C'est insuffisant : si la caméra bouge, cette pose change
  *            alors que le marqueur n'a pas bougé. On inverse donc le raisonnement.
  *            Le PREMIER marqueur vu définit l'origine du monde. Voir un marqueur connu
- *            donne alors la pose de la CAMÉRA dans ce monde — et non l'inverse. Les
+ *            donne alors la pose de la CAMÉRA dans ce monde : et non l'inverse. Les
  *            objets, eux, sont rangés en coordonnées de MONDE : ils ne dépendent plus
  *            de ce que voit l'objectif à cet instant.
  *            Quand un marqueur INCONNU apparaît en même temps qu'un marqueur connu, on
  *            déduit sa place dans le monde et on l'ajoute à la carte. De proche en
  *            proche, la pièce entière devient repérable : on peut se déplacer d'un
- *            marqueur à l'autre — de planète en planète — sans jamais perdre la scène.
+ *            marqueur à l'autre : de planète en planète, sans jamais perdre la scène.
  *
  *          Ce que cela permet (et que le mode ancre simple ne permettait pas) :
  *            - décoration d'intérieur : un meuble posé reste à SA place dans la pièce ;
@@ -25,7 +25,7 @@
  *              virtuelle partagent un même repère, donc les deux tiennent ensemble.
  *
  *          La limite, dite franchement : entre deux marqueurs visibles, la pose de la
- *          caméra n'est plus mesurée — on garde la dernière connue. Combler ces trous
+ *          caméra n'est plus mesurée : on garde la dernière connue. Combler ces trous
  *          demande une centrale inertielle (étage 3, Android) puis du SLAM (recherche).
  *          Autrement dit : ce module rend le monde PERSISTANT, pas le suivi CONTINU.
  * @ingroup NKXR
@@ -53,7 +53,7 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArMapEntry {
-				int32 id = -1;
+				int32 id = -1; ///< Code du marqueur ; -1 : aucun.
 				NkXrPose poseInWorld{};	 ///< Où est ce marqueur, dans le monde.
 				bool isOrigin = false;	 ///< Le premier vu : il DÉFINIT le monde.
 				uint32 observations = 0; ///< Combien de fois confirmé (confiance).
@@ -66,8 +66,8 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArAnchor {
-				uint32 handle = 0;
-				NkXrPose poseInWorld{};
+				uint32 handle = 0; ///< Handle de l'ancre, non nul quand elle existe.
+				NkXrPose poseInWorld{}; ///< Sa pose dans le monde.
 		};
 
 		/**
@@ -77,62 +77,62 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		struct NkArWorldConfig {
-				// Étendre la carte : un marqueur inconnu vu EN MÊME TEMPS qu'un
-				// connu entre dans la carte. Sans cela, seul le premier marqueur
-				// compte et l'on ne peut pas parcourir une pièce.
+				/// @brief Étendre la carte : un marqueur inconnu vu EN MÊME TEMPS qu'un
+				/// connu entre dans la carte. Sans cela, seul le premier marqueur
+				/// compte et l'on ne peut pas parcourir une pièce.
 				bool extendMap = true;
 
-				// Un marqueur vu de très loin ou de trop biais donne une pose
-				// imprécise : l'inscrire dans la carte propagerait l'erreur à tout
-				// ce qui sera posé ensuite. On exige une taille minimale à l'image.
+				/// @brief Un marqueur vu de très loin ou de trop biais donne une pose
+				/// imprécise : l'inscrire dans la carte propagerait l'erreur à tout
+				/// ce qui sera posé ensuite. On exige une taille minimale à l'image.
 				float32 minEdgePixelsToMap = 60.f;
 
-				// Nombre d'images consécutives pendant lesquelles un marqueur doit
-				// être vu AVANT qu'on ne lui confie quoi que ce soit.
-				//
-				// Ce garde-fou n'est pas un luxe : fonder l'origine du monde est un
-				// engagement pour toute la session, et une détection fugace suffit
-				// à le prendre. Mesuré sur téléphone le 2026-08-12 — le monde s'est
-				// fondé sur un « marqueur 0 » qui n'existe pas, alors que le vrai
-				// portait le numéro 45. Tout en découlait : l'objet ancré sur un
-				// fantôme, incapable de coller au vrai marqueur, et paraissant
-				// suivre la caméra. Une fausse détection est fugace ; un vrai
-				// marqueur persiste. Exiger la durée les sépare sans rien coûter.
+				/// @brief Nombre d'images consécutives pendant lesquelles un marqueur doit
+				/// être vu AVANT qu'on ne lui confie quoi que ce soit.
+				///
+				/// Ce garde-fou n'est pas un luxe : fonder l'origine du monde est un
+				/// engagement pour toute la session, et une détection fugace suffit
+				/// à le prendre. Mesuré sur téléphone le 2026-08-12 : le monde s'est
+				/// fondé sur un « marqueur 0 » qui n'existe pas, alors que le vrai
+				/// portait le numéro 45. Tout en découlait : l'objet ancré sur un
+				/// fantôme, incapable de coller au vrai marqueur, et paraissant
+				/// suivre la caméra. Une fausse détection est fugace ; un vrai
+				/// marqueur persiste. Exiger la durée les sépare sans rien coûter.
 				uint32 minFramesToTrust = 5;
 
-				// Suivre la ROTATION de la caméra par l'image quand aucun marqueur
-				// n'est visible. Sans cela, l'objet reste collé à l'écran dès qu'on
-				// pivote — le défaut le plus voyant de l'AR par marqueurs. Ne couvre
-				// PAS la translation (voir NkArFlow, qui l'explique).
+				/// @brief Suivre la ROTATION de la caméra par l'image quand aucun marqueur
+				/// n'est visible. Sans cela, l'objet reste collé à l'écran dès qu'on
+				/// pivote : le défaut le plus voyant de l'AR par marqueurs. Ne couvre
+				/// PAS la translation (voir NkArFlow, qui l'explique).
 				bool trackByImage = true;
-				NkArFlowConfig flow;
+				NkArFlowConfig flow; ///< Réglages du suivi de rotation par l'image.
 
-				// Préférer les CAPTEURS à l'image quand l'appareil en a. Un
-				// gyroscope mesure la rotation sans texture, sans lumière, et sans
-				// se laisser tromper par quelqu'un qui traverse le champ ; tout le
-				// travail fait sur l'image n'existe que faute de mieux. Là où les
-				// deux sont disponibles, mesurer l'emporte sur deviner.
-				//
-				// ⚠️ COUPÉ PAR DÉFAUT tant que `NkArImu` n'est pas réparé. Sa file
-				// d'événements s'attache au même `Looper` que la boucle de
-				// l'application et en perturbe la pompe : la boucle se fige à la
-				// première image. Constaté, mesuré et isolé le 13 août — mais isolé
-				// DANS UNE DÉMO, ce qui laissait tout autre consommateur hériter du
-				// gel puisque ce défaut valait `true`.
-				// Neutraliser chez soi n'est pas corriger : la valeur par défaut
-				// d'un module est ce que reçoivent ceux qui ne savent pas.
-				// À rebasculer le jour où l'IMU tournera sur son propre fil, avec sa
-				// propre boucle d'événements.
+				/// @brief Préférer les CAPTEURS à l'image quand l'appareil en a. Un
+				/// gyroscope mesure la rotation sans texture, sans lumière, et sans
+				/// se laisser tromper par quelqu'un qui traverse le champ ; tout le
+				/// travail fait sur l'image n'existe que faute de mieux. Là où les
+				/// deux sont disponibles, mesurer l'emporte sur deviner.
+				///
+				/// ⚠️ COUPÉ PAR DÉFAUT tant que `NkArImu` n'est pas réparé. Sa file
+				/// d'événements s'attache au même `Looper` que la boucle de
+				/// l'application et en perturbe la pompe : la boucle se fige à la
+				/// première image. Constaté, mesuré et isolé le 13 août : mais isolé
+				/// DANS UNE DÉMO, ce qui laissait tout autre consommateur hériter du
+				/// gel puisque ce défaut valait `true`.
+				/// Neutraliser chez soi n'est pas corriger : la valeur par défaut
+				/// d'un module est ce que reçoivent ceux qui ne savent pas.
+				/// À rebasculer le jour où l'IMU tournera sur son propre fil, avec sa
+				/// propre boucle d'événements.
 				bool preferSensors = false;
 
-				// Au-delà de ce résidu d'ajustement, on refuse le mouvement estimé :
-				// la scène a changé (objet qui passe, forte parallaxe) plutôt que la
-				// caméra. Mieux vaut figer que partir n'importe où.
+				/// @brief Au-delà de ce résidu d'ajustement, on refuse le mouvement estimé :
+				/// la scène a changé (objet qui passe, forte parallaxe) plutôt que la
+				/// caméra. Mieux vaut figer que partir n'importe où.
 				float32 maxFlowResidualPixels = 2.5f;
 
-				// Images sans aucun repère AVANT de déclarer la pose perdue. 0 =
-				// jamais. Passé ce délai, une pose entretenue à l'estime ne vaut
-				// plus rien : l'afficher tromperait l'utilisateur.
+				/// @brief Images sans aucun repère AVANT de déclarer la pose perdue. 0 =
+				/// jamais. Passé ce délai, une pose entretenue à l'estime ne vaut
+				/// plus rien : l'afficher tromperait l'utilisateur.
 				uint32 maxBlindFrames = 240;
 		};
 
@@ -218,7 +218,7 @@ namespace nkentseu {
 				// La caméra est suivie PAR L'IMAGE à cette image : aucun
 				// marqueur en vue, mais sa rotation vient d'être mesurée. La
 				// place affichée reste crédible en rotation, elle dérive en
-				// translation — état à montrer, pas à taire.
+				// translation : état à montrer, pas à taire.
 				/**
 				 * @fn IsTrackingByImage
 				 * @brief Dit si la rotation de la caméra a été mesurée PAR L'IMAGE à cette image (aucun marqueur en
@@ -232,7 +232,7 @@ namespace nkentseu {
 				/**
 				 * @fn IsTrackingBySensors
 				 * @brief La rotation vient-elle des CAPTEURS à cette image ? Le dire
-				 * permet à l'application d'afficher sur quoi elle s'appuie —
+				 * permet à l'application d'afficher sur quoi elle s'appuie
 				 * et ce n'est pas cosmétique : un suivi par capteur est fiable
 				 * dans le noir, un suivi par image ne l'est pas.
 				 * @return true si les capteurs ont donné la rotation à cette image.
@@ -347,7 +347,7 @@ namespace nkentseu {
 				// CARTE plutôt que sa détection : la détection n'existe que tant
 				// qu'on voit le marqueur, la carte le garde. Un objet dessiné
 				// depuis la carte ne disparaît donc pas quand on cache le
-				// marqueur — il reste à sa place tant que la caméra sait où elle
+				// marqueur : il reste à sa place tant que la caméra sait où elle
 				// est.
 				/**
 				 * @fn ToCamera

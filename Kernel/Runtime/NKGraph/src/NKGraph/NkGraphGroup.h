@@ -1,6 +1,6 @@
 /**
  * @file NkGraphGroup.h
- * @brief REGROUPER / DEGROUPER — l'operation qui fabrique un groupe.
+ * @brief REGROUPER / DEGROUPER : l'operation qui fabrique un groupe.
  * @details Le pourquoi (la demande de Rodolf du 2026-08-22, pourquoi dans le coeur, pourquoi
  *          un fichier a part, et le piege des registres de types recopies) est dans le
  *          manuel : Docs/reference/fr/NKGraph/NkGraphDocument.md, « Regrouper et
@@ -29,7 +29,7 @@ namespace nkentseu {
 		 * @ingroup NKGraph
 		 */
 		enum class NkGroupError : uint8 {
-			NK_GroupError_OK = 0,
+			NK_GroupError_OK = 0, ///< aucune erreur
 			NK_GroupError_Empty_Selection,	///< rien a empaqueter
 			NK_GroupError_Unknown_Node,		///< un identifiant de la selection n'est pas dans ce graphe
 			NK_GroupError_Unknown_Graph,	///< l'index de graphe n'existe pas dans le document
@@ -74,23 +74,24 @@ namespace nkentseu {
 		namespace detail {
 
 			// ── L'ORDRE DES PRISES, ET POURQUOI IL EST ECRIT ICI ──────────────
-			// R9, piege 3 : « grouper deux fois la meme selection donne deux
-			// noeuds de formes differentes » si l'ordre emerge du parcours. Il
-			// doit donc venir d'une propriete DU GRAPHE, jamais de l'ordre dans
-			// lequel la main a clique.
-			//
-			// L'ordre retenu : position VERTICALE du noeud interne concerne,
-			// puis horizontale, puis l'indice de la prise, puis l'identifiant du
-			// noeud. Les trois derniers ne sont pas de la coquetterie : deux
-			// noeuds peuvent partager une position au pixel pres, et il faut
-			// quand meme que deux executions s'accordent.
+			/// @brief R9, piege 3 : « grouper deux fois la meme selection donne deux
+			/// noeuds de formes differentes » si l'ordre emerge du parcours. Il
+			/// doit donc venir d'une propriete DU GRAPHE, jamais de l'ordre dans
+			/// lequel la main a clique.
+			///
+			/// L'ordre retenu : position VERTICALE du noeud interne concerne,
+			/// puis horizontale, puis l'indice de la prise, puis l'identifiant du
+			/// noeud. Les trois derniers ne sont pas de la coquetterie : deux
+			/// noeuds peuvent partager une position au pixel pres, et il faut
+			/// quand meme que deux executions s'accordent.
 			struct GroupRank {
-					float32 y = 0.f;
-					float32 x = 0.f;
-					int32 socket = 0;
-					NkNodeId node = NK_NODE_INVALID;
+					float32 y = 0.f; ///< position verticale du noeud interne
+					float32 x = 0.f; ///< position horizontale
+					int32 socket = 0; ///< indice de la prise
+					NkNodeId node = NK_NODE_INVALID; ///< le noeud, dernier departage
 			};
 
+			/// @brief Dit si le rang `a` passe avant le rang `b` : hauteur, puis abscisse, puis prise, puis noeud.
 			inline bool GroupRankBefore(const GroupRank &a, const GroupRank &b) {
 				if (a.y != b.y)
 					return a.y < b.y;
@@ -101,20 +102,21 @@ namespace nkentseu {
 				return a.node < b.node;
 			}
 
-			// Une prise de l'interface en construction.
+			/// @brief Une prise de l'interface en construction.
 			struct GroupSocket {
-					// Le cote EXTERIEUR : pour une entree, la prise source hors
-					// de la selection ; pour une sortie, la prise source dans la
-					// selection. C'est LA CLE DE DEDUPLICATION (R9, pieges 1
-					// et 2) : deux fils partant de la meme prise ne font qu'une
-					// prise de groupe.
+					/// @brief Le cote EXTERIEUR : pour une entree, la prise source hors
+					/// de la selection ; pour une sortie, la prise source dans la
+					/// selection. C'est LA CLE DE DEDUPLICATION (R9, pieges 1
+					/// et 2) : deux fils partant de la meme prise ne font qu'une
+					/// prise de groupe.
 					NkNodeId srcNode = NK_NODE_INVALID;
-					int32 srcSocket = -1;
+					int32 srcSocket = -1; ///< indice de la prise source ; -1 : aucune
 					NkString name;					 ///< nom retenu, desambiguise
 					NkTypeId type = NK_TYPE_INVALID; ///< dans le registre du PARENT
-					GroupRank rank;
+					GroupRank rank; ///< ou la prise se range dans l'interface
 			};
 
+			/// @brief Dit si le noeud `id` est parmi les `n` identifiants de la selection.
 			inline bool GroupInSelection(const NkNodeId *sel, uint32 n, NkNodeId id) {
 				for (uint32 i = 0; i < n; ++i)
 					if (sel[i] == id)
@@ -122,8 +124,8 @@ namespace nkentseu {
 				return false;
 			}
 
-			// Cherche une prise deja retenue pour cette source. Rend son index,
-			// ou -1.
+			/// @brief Cherche une prise deja retenue pour cette source. Rend son index,
+			/// ou -1.
 			inline int32 GroupFindSocket(const NkVector<GroupSocket> &v, NkNodeId n, int32 s) {
 				for (uint32 i = 0; i < (uint32)v.Size(); ++i)
 					if (v[i].srcNode == n && v[i].srcSocket == s)
@@ -131,9 +133,9 @@ namespace nkentseu {
 				return -1;
 			}
 
-			// Le nom est celui de la prise INTERNE (R9, piege 4). Deux prises
-			// internes homonymes exigent une desambiguisation, et elle doit etre
-			// stable — elle l'est, parce qu'elle suit l'ordre deja fige.
+			/// @brief Le nom est celui de la prise INTERNE (R9, piege 4). Deux prises
+			/// internes homonymes exigent une desambiguisation, et elle doit etre
+			/// stable : elle l'est, parce qu'elle suit l'ordre deja fige.
 			inline NkString GroupUniqueName(const NkVector<GroupSocket> &already, const NkString &wanted) {
 				bool free = true;
 				for (uint32 i = 0; i < (uint32)already.Size(); ++i)
@@ -171,6 +173,7 @@ namespace nkentseu {
 				return wanted;
 			}
 
+			/// @brief Trie les prises par rang (tri par insertion, l'ordre des egales est garde).
 			inline void GroupSortSockets(NkVector<GroupSocket> &v) {
 				for (uint32 i = 1; i < (uint32)v.Size(); ++i) {
 					GroupSocket key = v[i];
@@ -183,13 +186,13 @@ namespace nkentseu {
 				}
 			}
 
-			// Recopie le registre de types ET les conversions dirigees du parent
-			// vers l'enfant. Voir l'avertissement en tete de fichier : sans ca,
-			// l'enfant refuse a l'interieur ce que le parent acceptait.
-			//
-			// ⚠️ Les IDENTIFIANTS ne sont pas garantis egaux — c'est voulu, et le
-			// controle d'interface de NkGraphDocument compare deja les NOMS pour
-			// cette raison exacte. On rend donc une table de correspondance.
+			/// @brief Recopie le registre de types ET les conversions dirigees du parent
+			/// vers l'enfant. Voir l'avertissement en tete de fichier : sans ca,
+			/// l'enfant refuse a l'interieur ce que le parent acceptait.
+			///
+			/// ⚠️ Les IDENTIFIANTS ne sont pas garantis egaux : c'est voulu, et le
+			/// controle d'interface de NkGraphDocument compare deja les NOMS pour
+			/// cette raison exacte. On rend donc une table de correspondance.
 			inline void GroupCopyRegistry(const NkNodeGraph &src, NkNodeGraph &dst) {
 				for (NkTypeId t = 1;; ++t) {
 					const NkString *n = src.TypeName(t);
@@ -210,12 +213,13 @@ namespace nkentseu {
 				}
 			}
 
-			// Traduit un type d'un registre vers l'autre PAR SON NOM.
+			/// @brief Traduit un type d'un registre vers l'autre PAR SON NOM.
 			inline NkTypeId GroupTranslateType(const NkNodeGraph &src, const NkNodeGraph &dst, NkTypeId t) {
 				const NkString *n = src.TypeName(t);
 				return n ? dst.FindType(n->CStr()) : NK_TYPE_INVALID;
 			}
 
+			/// @brief La valeur `v` avec son type traduit du registre de `src` vers celui de `dst` ; une valeur absente est rendue telle quelle.
 			inline NkGraphValue GroupTranslateValue(const NkNodeGraph &src, const NkNodeGraph &dst,
 													const NkGraphValue &v) {
 				NkGraphValue o = v;
@@ -224,9 +228,9 @@ namespace nkentseu {
 				return o;
 			}
 
-			// Recopie un noeud d'un graphe vers un autre : type, libelle,
-			// position, prises (avec leurs defauts) et proprietes. On ne recopie
-			// PAS l'identifiant — il appartient au graphe qui accueille.
+			/// @brief Recopie un noeud d'un graphe vers un autre : type, libelle,
+			/// position, prises (avec leurs defauts) et proprietes. On ne recopie
+			/// PAS l'identifiant : il appartient au graphe qui accueille.
 			inline NkNodeId GroupCopyNode(const NkNodeGraph &src, NkNodeGraph &dst, const NkNode &n) {
 				const NkNodeId id = dst.AddNode(n.type.CStr(), n.label.CStr());
 				if (id == NK_NODE_INVALID)
@@ -247,11 +251,13 @@ namespace nkentseu {
 				return id;
 			}
 
+			/// @brief Un noeud recopie : son identifiant d'avant et celui d'apres.
 			struct GroupMatch {
-					NkNodeId before = NK_NODE_INVALID;
-					NkNodeId after = NK_NODE_INVALID;
+					NkNodeId before = NK_NODE_INVALID; ///< dans le graphe d'origine
+					NkNodeId after = NK_NODE_INVALID; ///< dans le graphe d'accueil
 			};
 
+			/// @brief Le nouvel identifiant du noeud `a` d'apres la table, NK_NODE_INVALID s'il n'y est pas.
 			inline NkNodeId GroupFollows(const NkVector<GroupMatch> &m, NkNodeId a) {
 				for (uint32 i = 0; i < (uint32)m.Size(); ++i)
 					if (m[i].before == a)
@@ -259,6 +265,7 @@ namespace nkentseu {
 				return NK_NODE_INVALID;
 			}
 
+			/// @brief Le nom de la prise `s` du noeud, nul si le noeud manque ou si l'indice sort des bornes.
 			inline const char *GroupSocketName(const NkNode *n, int32 s) {
 				if (!n || s < 0 || s >= (int32)n->sockets.Size())
 					return nullptr;

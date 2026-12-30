@@ -104,7 +104,7 @@ namespace nkentseu {
 
 			// ── 1) Origine : le PREMIER marqueur vu définit le monde ─────────
 			// Choix assumé : il devient l'origine, sa pose dans le monde est
-			// l'identité. Tout le reste s'exprime par rapport à lui — c'est ce
+			// l'identité. Tout le reste s'exprime par rapport à lui : c'est ce
 			// qui rend le repère STABLE et indépendant de la caméra.
 			if (!mHasOrigin) {
 				for (nk_size i = 0; i < tracked.Size(); ++i) {
@@ -136,7 +136,7 @@ namespace nkentseu {
 			// de l'objectif). On veut l'inverse du raisonnement :
 			//   T_monde_camera = T_monde_marqueur * inverse(T_camera_marqueur)
 			// Le plus GRAND marqueur à l'image est retenu : plus il occupe de
-			// pixels, plus sa pose est précise — un marqueur lointain
+			// pixels, plus sa pose est précise : un marqueur lointain
 			// entraînerait tout le monde dans son erreur.
 			const NkArTrackedMarker *best = nullptr;
 			const NkArMapEntry *bestEntry = nullptr;
@@ -173,13 +173,13 @@ namespace nkentseu {
 				// pire que d'admettre qu'on l'ignore.
 				// Le suivi ne CONCLUT pas à chaque image : il attend que le
 				// glissement sorte du bruit. Ne pas conclure n'est donc pas une
-				// panne — il faut distinguer « il travaille et se tait » de « il
+				// panne : il faut distinguer « il travaille et se tait » de « il
 				// ne voit rien ». Sans cette distinction, l'état affiché
 				// clignoterait à chaque image et la pose serait déclarée perdue
 				// alors que le suivi se porte bien.
 				// ── Le CAPTEUR d'abord ───────────────────────────────────────
 				// Quand le gyroscope a parlé, on ne consulte pas l'image : sa
-				// mesure est meilleure sur tous les plans — plus rapide, plus
+				// mesure est meilleure sur tous les plans : plus rapide, plus
 				// fine, insensible à la texture, à la lumière et aux objets qui
 				// passent. L'image reste le recours des appareils qui n'ont pas
 				// de capteurs, c'est-à-dire des postes de travail.
@@ -213,7 +213,7 @@ namespace nkentseu {
 			// ── 3) Étendre la carte ──────────────────────────────────────────
 			// Un marqueur INCONNU vu alors que la caméra est localisée entre
 			// dans la carte : T_monde_nouveau = T_monde_camera * T_camera_nouveau.
-			// De proche en proche, la pièce devient repérable — c'est ce qui
+			// De proche en proche, la pièce devient repérable : c'est ce qui
 			// permet de se déplacer d'un marqueur à l'autre sans perdre la scène.
 			if (mConfig.extendMap && mLocalizedThisFrame) {
 				for (nk_size i = 0; i < tracked.Size(); ++i) {
@@ -281,14 +281,14 @@ namespace nkentseu {
 		bool NkArWorld::ToCamera(const NkXrPose &poseInWorld, NkXrPose &outPose) const {
 			// Pose trop vieille pour être crue : refuser, plutôt que de laisser
 			// l'application dessiner un objet à une place inventée. C'est le
-			// refus qui rend l'AR honnête — un objet qui reste à l'écran alors
+			// refus qui rend l'AR honnête : un objet qui reste à l'écran alors
 			// que la caméra est partie ailleurs détruit la crédibilité entière.
 			if (!IsPoseUsable()) {
 				return false;
 			}
 
 			// Le passage inverse : du monde vers l'objectif. La pose de caméra
-			// utilisée peut dater (aucun marqueur en vue) — c'est délibéré, et
+			// utilisée peut dater (aucun marqueur en vue) : c'est délibéré, et
 			// c'est à l'appelant de le DIRE à l'utilisateur via IsLocalizedNow().
 			outPose = mCameraInWorld.Inverted() * poseInWorld;
 			return true;

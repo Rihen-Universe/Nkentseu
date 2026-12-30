@@ -73,7 +73,7 @@ namespace nkentseu {
 			// LA COMPARAISON PORTE SUR LES NOMS DE TYPE, JAMAIS SUR LEURS
 			// IDENTIFIANTS. Chaque graphe tient son propre registre : le numero 1
 			// peut designer « flux » ici et « maillage » la. Un controle par
-			// identifiant laisserait donc passer le cas le PLUS dangereux — celui ou
+			// identifiant laisserait donc passer le cas le PLUS dangereux : celui ou
 			// les deux cotes portent le meme numero et croient s'accorder.
 			//
 			// C'est ce controle qui manquait, et non un registre partage : partager
@@ -390,7 +390,7 @@ namespace nkentseu {
 			const NkString path = mNames[mRoot];
 			const NkPlanError e = detail::GraphExpand(ctx, mRoot, noIn, rootOut, path, 0u);
 			if (e != NkPlanError::NK_PlanError_OK) {
-				// On vide les etapes — un plan partiel serait pire qu'aucun plan —
+				// On vide les etapes : un plan partiel serait pire qu'aucun plan
 				// mais on GARDE le message : c'est tout ce qui reste a montrer.
 				const NkString why = out.errorDetail;
 				out.Clear();
