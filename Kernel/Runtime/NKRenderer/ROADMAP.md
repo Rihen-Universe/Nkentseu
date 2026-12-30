@@ -3262,3 +3262,27 @@ orbites creusées) ; l'entrée des deux bancs dans `NKEditMeshHarness` ; la dist
 rayons est approchée (rayon interpolé le long du segment), comme celle de l'ellipsoïde hors sphère ; le
 gradient est pris par différences centrées ; une case traversée par deux nappes à la fois (parois plus
 fines que le pas) n'a qu'un sommet : le pas doit rester sous l'épaisseur la plus fine.
+
+### Suite du lot P1 (2026-12-30, après-midi) : les bancs dans le harnais, la recette, le mannequin
+
+- Les deux bancs à part sont ENTRÉS dans `NKEditMeshHarness` (les projets `NKImplicitVolumeBench` et
+  `NKRingTubeBench` cités plus haut n'existent plus) : modes à part `--volumes-implicites`, `--tube-anneaux`
+  et `--mannequin <recette.txt> <sortie.obj>`, sans aucune ligne dans `editmesh_baseline.txt`
+  (sources : `Applications/NKEditMeshHarness/src/NkBenchImplicitVolume.cpp`, `NkBenchRingTube.cpp`,
+  `NkBenchVolumes.h`).
+- Le critère de l'orbite, lu sur un seul sommet, est remplacé par une ZONE : 133 sommets à moins de 0,25 de
+  l'axe, tous sur la sphère creusée (écart 0, borne h/10). Contre-épreuve neuve `NK_IMPLICIT_MUTE=3`
+  (soustractions ignorées) : rouge, écart 0,400, fond à 0,972 au lieu de 0,600.
+- Une forme se décrit en TEXTE, par une recette (la table de paramètres) : une ligne par volume
+  (`ellipsoide` ou `capsule`, `miroir` pour les deux côtés, opération `+`, `-`, `&`, mesures, fondu,
+  région). On règle une forme sans recompiler. Exemple : `Applications/NKEditMeshHarness/mannequin_p1.txt`.
+- Le mannequin de contrôle (30 volumes, orbites soustraites, pas de 6 mm) : 62 242 quads, variété fermée,
+  Euler 2, 0 face retournée, plus grand |f| 1e-7, 2 soustractions sur 2 ont creusé ; maillé en 30 s environ.
+- `NkImplicitVolume` lit sa variable de contre-épreuve une fois par maillage, plus une fois par point.
+- `--check` du harnais : 17 divergences sur 309 cas, IDENTIQUES avec et sans ce lot (harnais du HEAD seul
+  construit à part, sorties comparées ligne à ligne). La référence est périmée par d'autres travaux ; ce lot
+  n'y ajoute ni n'y retire rien.
+
+**Leçon du mannequin, à l'œil** : unir deux capsules de mêmes rayons avec un fondu fait un BOURRELET au
+raccord (le fondu gonfle de k/4) ; un raccord de même section veut un fondu court. Le fondu large sert là où
+une pièce sort d'une autre (épaule, hanche, cou).

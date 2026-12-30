@@ -37,6 +37,9 @@
  *            NKEditMeshHarness --baseline   -> ecrit editmesh_baseline.txt
  *            NKEditMeshHarness --check      -> compare a editmesh_baseline.txt, code de
  *                                              sortie 1 si divergence (utilisable en CI)
+ *            NKEditMeshHarness --volumes-implicites | --tube-anneaux | --mannequin <recette.txt> <sortie.obj>
+ *                                           -> les bancs du lot P1 (NkBenchVolumes.h), modes a part :
+ *                                              aucune ligne dans la reference
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -61,6 +64,7 @@
 #include "NKTime/NkChrono.h"			  // mesure de cout, derriere --perf uniquement
 #include "NKLogger/NkLog.h"
 #include "NkBenchRoot.h"
+#include "NkBenchVolumes.h" // les bancs du lot P1 : volumes implicites, tube d'anneaux, mannequin
 
 #include <math.h>
 #include <stdarg.h>
@@ -11275,6 +11279,20 @@ int main(int argc, char **argv) {
 								"repertoire courant ni depuis {0}",
 								NkBenchArgv0());
 		return 3;
+	}
+
+	// Les bancs du lot P1 (NkBenchVolumes.h) : des modes a part, qui ne posent AUCUNE ligne dans la signature,
+	// donc `--check` reste octet pour octet ce qu'il etait.
+	for (int32 i = 1; i < argc; ++i) {
+		if (strcmp(argv[i], "--volumes-implicites") == 0) {
+			return NkBenchImplicitVolumeRun();
+		}
+		if (strcmp(argv[i], "--tube-anneaux") == 0) {
+			return NkBenchRingTubeRun();
+		}
+		if (strcmp(argv[i], "--mannequin") == 0) {
+			return NkBenchMannequinExport(i + 1 < argc ? argv[i + 1] : nullptr, i + 2 < argc ? argv[i + 2] : nullptr);
+		}
 	}
 
 	for (int32 i = 1; i < argc; ++i)

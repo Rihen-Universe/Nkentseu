@@ -838,12 +838,9 @@ with workspace("Nkentseu", location="."):
         pass
     with include("Applications/NKEditMeshHarness/NKEditMeshHarness.jenga"):
         pass
-    # Le tube d'anneaux en quads (NkRingTube) : banc console a part, calcul pur.
-    with include("Applications/NKRingTubeBench/NKRingTubeBench.jenga"):
-        pass
-    # Les volumes implicites fondus (NkImplicitVolume) : banc console a part, calcul pur.
-    with include("Applications/NKImplicitVolumeBench/NKImplicitVolumeBench.jenga"):
-        pass
+    # (30/12/2026) Les bancs du tube d'anneaux et des volumes implicites (lot P1) sont ENTRES dans
+    # NKEditMeshHarness (modes --tube-anneaux, --volumes-implicites, --mannequin) : leurs deux projets a part,
+    # Applications/NKRingTubeBench et Applications/NKImplicitVolumeBench, n'existent plus.
     # R32 (G0 du generateur de creatures, NKCraft doc 04) : adresses stables et
     # pile d'operations rejouee. Banc console, calcul pur.
     with includeprive("Labo/NKR32Harness/NKR32Harness.jenga"):

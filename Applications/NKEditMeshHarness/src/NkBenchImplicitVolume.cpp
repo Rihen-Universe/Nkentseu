@@ -1,19 +1,27 @@
 /**
- * @file main.cpp
- * @brief Le banc des volumes implicites (NkImplicitVolume) : sphère, col fondu, orbite creusée, lentille, capsule.
- * @details Toutes les formes sont SYNTHÉTIQUES. Chaque critère affiche OK ou ROUGE avec sa mesure ; le code de
- *          sortie est 1 dès qu'un critère est rouge.
+ * @file NkBenchImplicitVolume.cpp
+ * @brief Le banc des volumes implicites (NkImplicitVolume) et le mannequin de contrôle en capsules.
+ * @details Modes `--volumes-implicites` et `--mannequin` du harnais. Toutes les formes sont SYNTHÉTIQUES (le
+ *          mannequin est un gabarit neutre, lu dans la recette `mannequin_p1.txt`, tiré d'aucune planche). Chaque
+ * critère affiche OK ou ROUGE avec sa mesure ; le code rendu est 1 dès qu'un critère est rouge.
  *
  *          Le banc doit pouvoir échouer : NK_IMPLICIT_MUTE=1 (reprojection coupée) doit rougir l'écart à la sphère
  *          (au-delà de h / 4) ; NK_IMPLICIT_MUTE=2 (fondu nul) doit rougir le col (il retombe au cercle d'intersection
- *          des deux sphères, une arête vive).
+ *          des deux sphères, une arête vive) ; NK_IMPLICIT_MUTE=3 (soustraction ignorée) doit rougir la zone creusée
+ *          de l'orbite.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
+#include "NkBenchVolumes.h"
+
 #include "NKRenderer/Mesh/NkImplicitVolume.h"
 #include "NKRenderer/Mesh/NkMeshAnalysis.h"
 
+#include "NKFileSystem/NkFile.h"
+#include "NKContainers/String/NkString.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
+#include "NKContainers/String/NkStringView.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKMath/NkFunctions.h"
@@ -225,21 +233,31 @@ namespace {
 			return;
 		}
 		CheckClosedSurface("orbite", volume, mesh);
-		// Le fond du creux, sur l'axe : la sphère de 1 moins la sphère de 0,4 centrée en x = 1 laisse x = 0,6.
-		float32 deepest = 0.f;
+		// La ZONE creusée : tous les sommets du côté x > 0 à moins de 0,25 de l'axe. Le fondu (0,1) n'agit qu'au
+		// bord du creux (au-delà de 0,25 de l'axe) : dans la zone, la surface EST la sphère de 0,4 centrée en x = 1.
+		// Un seul sommet sur l'axe ne jugeait que le fond ; la zone juge la forme du creux, sur des dizaines de
+		// sommets, et un creux absent la laisse sur la sphère de rayon 1 (écart de 0,2 à 0,4).
+		float32 worstGap = 0.f;
+		float32 deepest = 2.f;
 		uint32 count = 0u;
 		for (usize v = 0u; v < mesh.positions.Size(); ++v) {
 			const NkVec3f &p = mesh.positions[v];
-			if (p.x > 0.f && p.y * p.y + p.z * p.z < 0.5625f * cellSize * cellSize) {
-				deepest += p.x;
+			if (p.x > 0.f && p.y * p.y + p.z * p.z < 0.0625f) {
+				const float32 dx = p.x - 1.f;
+				const float32 gap = Abs(math::NkSqrt(dx * dx + p.y * p.y + p.z * p.z) - 0.4f);
+				worstGap = gap > worstGap ? gap : worstGap;
+				deepest = p.x < deepest ? p.x : deepest;
 				++count;
 			}
 		}
-		const float32 measured = count > 0u ? deepest / (float32)count : 0.f;
 		char detail[NK_BENCH_DETAIL_MAX];
-		NkSnprintf(detail, sizeof(detail), "fond du creux à x = %.4f sur %u sommets (attendu 0.6000, borne h/5 = %.4f)",
-				   (double)measured, count, (double)(cellSize * 0.2f));
-		Check(count > 0u && Abs(measured - 0.6f) < cellSize * 0.2f, "orbite/fond-du-creux", detail);
+		NkSnprintf(
+			detail, sizeof(detail),
+			"%u sommets dans la zone (au moins 40 attendus), pire écart à la sphère creusée %.5f (borne h/10 = %.5f), "
+			"fond à x = %.4f (attendu 0.6000)",
+			count, (double)worstGap, (double)(cellSize * 0.1f), (double)deepest);
+		Check(count >= 40u && worstGap < cellSize * 0.1f && Abs(deepest - 0.6f) < cellSize * 0.2f,
+			  "orbite/zone-creusee", detail);
 		const float32 worstField = WorstField(volume, mesh);
 		NkSnprintf(detail, sizeof(detail), "plus grand |f| %.7f (borne 1e-4)", (double)worstField);
 		Check(worstField < 1e-4f, "orbite/sur-f-egale-0", detail);
@@ -339,10 +357,229 @@ namespace {
 		Check(refused == cases && named == cases, "refus/entrees-fausses", detail);
 	}
 
+	/** @brief Lit le mot suivant de la ligne [cursor, end) ; rend faux quand la ligne est finie. */
+	bool NextWord(const char *text, usize end, usize &cursor, NkStringView &word) {
+		while (cursor < end && (text[cursor] == ' ' || text[cursor] == '\t' || text[cursor] == '\r')) {
+			++cursor;
+		}
+		if (cursor >= end) {
+			return false;
+		}
+		const usize start = cursor;
+		while (cursor < end && text[cursor] != ' ' && text[cursor] != '\t' && text[cursor] != '\r') {
+			++cursor;
+		}
+		word = NkStringView(text + start, cursor - start);
+		return true;
+	}
+
+	/** @brief Vrai si le mot est exactement le littéral. */
+	bool WordIs(const NkStringView &word, const char *literal) {
+		usize length = 0u;
+		while (literal[length] != 0) {
+			++length;
+		}
+		if (word.Length() != length) {
+			return false;
+		}
+		for (usize i = 0u; i < length; ++i) {
+			if (word.Data()[i] != literal[i]) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** @brief Lit `count` nombres à la suite sur la ligne ; rend faux s'il en manque un ou si l'un est mal écrit. */
+	bool NextNumbers(const char *text, usize end, usize &cursor, float32 *values, uint32 count) {
+		for (uint32 i = 0u; i < count; ++i) {
+			NkStringView word;
+			if (!NextWord(text, end, cursor, word) || !string::NkParseFloat(word, values[i])) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * @brief Lit une RECETTE de volumes : la table de paramètres d'une forme, en texte.
+	 * @details Une ligne par volume ; `#` ouvre un commentaire ; les longueurs sont en mètres.
+	 *            pas h
+	 *            [miroir] ellipsoide OP cx cy cz rx ry rz fondu region
+	 *            [miroir] capsule    OP ax ay az bx by bz rayonA rayonB fondu region
+	 *          OP vaut `+` (unir), `-` (creuser) ou `&` (intersecter). `miroir` pose le volume deux fois, la seconde
+	 *          avec x opposé. L'ordre des lignes est l'ordre d'application.
+	 * @return false avec la ligne fautive dans `why`.
+	 */
+	bool ReadRecipe(const NkString &text, NkImplicitVolume &volume, float32 &cellSize, char *why, uint32 cap) {
+		const char *data = text.CStr();
+		const usize size = text.Length();
+		usize lineStart = 0u;
+		uint32 lineNumber = 0u;
+		while (lineStart < size) {
+			usize lineEnd = lineStart;
+			while (lineEnd < size && data[lineEnd] != '\n') {
+				++lineEnd;
+			}
+			++lineNumber;
+			usize cursor = lineStart;
+			lineStart = lineEnd + 1u;
+			NkStringView word;
+			if (!NextWord(data, lineEnd, cursor, word) || word.Data()[0] == '#') {
+				continue;
+			}
+			if (WordIs(word, "pas")) {
+				if (!NextNumbers(data, lineEnd, cursor, &cellSize, 1u)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `pas` attend un nombre", lineNumber);
+					return false;
+				}
+				continue;
+			}
+			bool mirrored = false;
+			if (WordIs(word, "miroir")) {
+				mirrored = true;
+				if (!NextWord(data, lineEnd, cursor, word)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `miroir` sans volume", lineNumber);
+					return false;
+				}
+			}
+			NkImplicitPrimitive primitive;
+			const bool isEllipsoid = WordIs(word, "ellipsoide");
+			if (!isEllipsoid && !WordIs(word, "capsule")) {
+				NkSnprintf(why, (usize)cap, "ligne %u : volume inconnu (ellipsoide ou capsule attendu)", lineNumber);
+				return false;
+			}
+			NkStringView operation;
+			if (!NextWord(data, lineEnd, cursor, operation) || operation.Length() != 1u) {
+				NkSnprintf(why, (usize)cap, "ligne %u : opération attendue (+, - ou &)", lineNumber);
+				return false;
+			}
+			if (operation.Data()[0] == '+') {
+				primitive.operation = NkImplicitOperation::NK_ImplicitOperation_Union;
+			} else if (operation.Data()[0] == '-') {
+				primitive.operation = NkImplicitOperation::NK_ImplicitOperation_Subtract;
+			} else if (operation.Data()[0] == '&') {
+				primitive.operation = NkImplicitOperation::NK_ImplicitOperation_Intersect;
+			} else {
+				NkSnprintf(why, (usize)cap, "ligne %u : opération inconnue (+, - ou &)", lineNumber);
+				return false;
+			}
+			float32 n[10];
+			const uint32 expected = isEllipsoid ? 8u : 10u;
+			if (!NextNumbers(data, lineEnd, cursor, n, expected)) {
+				NkSnprintf(why, (usize)cap, "ligne %u : %u nombres attendus", lineNumber, expected);
+				return false;
+			}
+			if (isEllipsoid) {
+				primitive.shape = NkImplicitShape::NK_ImplicitShape_Ellipsoid;
+				primitive.a = V3(n[0], n[1], n[2]);
+				primitive.halfAxes = V3(n[3], n[4], n[5]);
+				primitive.blend = n[6];
+				primitive.region = (uint32)n[7];
+			} else {
+				primitive.shape = NkImplicitShape::NK_ImplicitShape_Capsule;
+				primitive.a = V3(n[0], n[1], n[2]);
+				primitive.b = V3(n[3], n[4], n[5]);
+				primitive.radiusA = n[6];
+				primitive.radiusB = n[7];
+				primitive.blend = n[8];
+				primitive.region = (uint32)n[9];
+			}
+			volume.primitives.PushBack(primitive);
+			if (mirrored) {
+				primitive.a.x = -primitive.a.x;
+				primitive.b.x = -primitive.b.x;
+				volume.primitives.PushBack(primitive);
+			}
+		}
+		return true;
+	}
+
 } // namespace
 
-int main(int, char **) {
-	NkPrintfOutput("NKImplicitVolumeBench : volumes fondus maillés en quads, sur des formes synthétiques\n");
+nkentseu::int32 NkBenchMannequinExport(const char *recipePath, const char *objPath) {
+	nkFailures = 0;
+	nkChecks = 0;
+	NkPrintfOutput("mannequin de contrôle : une recette de volumes fondus, maillée en quads\n");
+	char detail[NK_BENCH_DETAIL_MAX];
+	char why[NK_BENCH_DETAIL_MAX] = {0};
+	NkImplicitVolume volume;
+	float32 cellSize = 0.008f;
+	bool read = false;
+	if (recipePath && objPath) {
+		const NkString text = NkFile::ReadAllText(recipePath);
+		read = text.Length() > 0u && ReadRecipe(text, volume, cellSize, why, NK_BENCH_DETAIL_MAX);
+	}
+	NkSnprintf(detail, sizeof(detail), "%u volumes, pas %.4f %s", (uint32)volume.primitives.Size(), (double)cellSize,
+			   why);
+	Check(read && volume.primitives.Size() > 0u, "mannequin/recette-lue", detail);
+	NkImplicitMesh mesh;
+	if (!read || !Build("mannequin", volume, cellSize, mesh)) {
+		NkPrintfOutput("usage : --mannequin <recette.txt> <sortie.obj>\n");
+		NkFflushAll();
+		return 1;
+	}
+	CheckClosedSurface("mannequin", volume, mesh);
+	const float32 worstField = WorstField(volume, mesh);
+	NkSnprintf(detail, sizeof(detail), "plus grand |f| %.7f (borne 1e-4)", (double)worstField);
+	Check(worstField < 1e-4f, "mannequin/sur-f-egale-0", detail);
+
+	// Chaque soustraction doit avoir creusé : des sommets du maillage reposent SUR le volume soustrait. Sa distance
+	// se lit en le posant seul dans une forme (le premier volume d'une liste est toujours une union).
+	uint32 subtractions = 0u;
+	uint32 carved = 0u;
+	uint32 fewest = 0xFFFFFFFFu;
+	for (usize i = 1u; i < volume.primitives.Size(); ++i) {
+		if (volume.primitives[i].operation != NkImplicitOperation::NK_ImplicitOperation_Subtract) {
+			continue;
+		}
+		++subtractions;
+		NkImplicitVolume alone;
+		alone.primitives.PushBack(volume.primitives[i]);
+		uint32 onIt = 0u;
+		for (usize v = 0u; v < mesh.positions.Size(); ++v) {
+			if (Abs(NkImplicitEvaluate(alone, mesh.positions[v])) < 0.1f * cellSize) {
+				++onIt;
+			}
+		}
+		carved += onIt >= 6u ? 1u : 0u;
+		fewest = onIt < fewest ? onIt : fewest;
+	}
+	NkSnprintf(detail, sizeof(detail),
+			   "%u soustractions sur %u ont creusé (au moins 6 sommets chacune ; la moins servie : %u)", carved,
+			   subtractions, subtractions > 0u ? fewest : 0u);
+	Check(carved == subtractions, "mannequin/soustractions-creusees", detail);
+
+	bool written = false;
+	NkFile file;
+	if (file.Open(objPath, NkFileMode::NK_FileMode_Write_Binary)) {
+		char line[128];
+		bool ok = true;
+		for (usize v = 0u; ok && v < mesh.positions.Size(); ++v) {
+			const NkVec3f &p = mesh.positions[v];
+			const int length =
+				NkSnprintf(line, sizeof(line), "v %.6f %.6f %.6f\n", (double)p.x, (double)p.y, (double)p.z);
+			ok = length > 0 && file.Write(line, (usize)length) == (usize)length;
+		}
+		for (usize f = 0u; ok && f < mesh.quads.Size() / 4u; ++f) {
+			const int length =
+				NkSnprintf(line, sizeof(line), "f %u %u %u %u\n", mesh.quads[f * 4u] + 1u, mesh.quads[f * 4u + 1u] + 1u,
+						   mesh.quads[f * 4u + 2u] + 1u, mesh.quads[f * 4u + 3u] + 1u);
+			ok = length > 0 && file.Write(line, (usize)length) == (usize)length;
+		}
+		// Une écriture n'est réussie qu'une fois la fermeture réussie.
+		written = file.Close() && ok;
+	}
+	Check(written, "mannequin/fichier-ecrit", objPath);
+	NkPrintfOutput("%d critères, %d rouges\n", nkChecks, nkFailures);
+	NkFflushAll();
+	return nkFailures == 0 ? 0 : 1;
+}
+
+nkentseu::int32 NkBenchImplicitVolumeRun() {
+	nkFailures = 0;
+	nkChecks = 0;
+	NkPrintfOutput("volumes implicites : NkImplicitVolume fondu et maillé en quads, sur des formes synthétiques\n");
 	BenchSphere();
 	BenchNeck();
 	BenchSocket();

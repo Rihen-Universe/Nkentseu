@@ -1,14 +1,17 @@
 /**
- * @file main.cpp
+ * @file NkBenchRingTube.cpp
  * @brief Le banc du tube d'anneaux (NkRingTube) : topologie, orientation, adresses, table qui régénère, refus.
- * @details Toutes les données sont SYNTHÉTIQUES (un fuseau décrit par une table écrite ici). Chaque critère
- *          affiche OK ou ROUGE avec sa mesure ; le code de sortie est 1 dès qu'un critère est rouge.
+ * @details Mode `--tube-anneaux` du harnais. Toutes les données sont SYNTHÉTIQUES (un fuseau décrit par une table
+ *          écrite ici). Chaque critère affiche OK ou ROUGE avec sa mesure ; le code rendu est 1 dès qu'un critère
+ *          est rouge.
  *
  *          Le banc doit pouvoir échouer : lancé avec NK_RINGTUBE_MUTE=1, 2 ou 3 (voir NkRingTube.h), il doit
  *          rougir sur l'orientation des bandes, sur la coiffe de fin, puis sur la table qui régénère.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#include "NkBenchVolumes.h"
 
 #include "NKRenderer/Mesh/NkRingTube.h"
 #include "NKRenderer/Mesh/NkMeshAnalysis.h"
@@ -370,8 +373,10 @@ namespace {
 
 } // namespace
 
-int main(int, char **) {
-	NkPrintfOutput("NKRingTubeBench : le tube d'anneaux en quads, sur des tables synthétiques\n");
+nkentseu::int32 NkBenchRingTubeRun() {
+	nkFailures = 0;
+	nkChecks = 0;
+	NkPrintfOutput("tube d'anneaux : NkRingTube en quads, sur des tables synthétiques\n");
 
 	// Repère par défaut : largeur x, profondeur z, axe y. Largeur x profondeur = -y : repère INDIRECT.
 	NkRingTableFrame indirect;

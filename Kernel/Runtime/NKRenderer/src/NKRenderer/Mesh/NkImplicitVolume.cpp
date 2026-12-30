@@ -151,14 +151,69 @@ namespace nkentseu {
 				return !(primitive.radiusA > 0.f) || !(primitive.radiusB > 0.f);
 			}
 
+			/**
+			 * @brief Le champ en un point, la contre-épreuve étant déjà lue.
+			 * @details La variable d'environnement se lit UNE fois par maillage, pas une fois par point : un maillage
+			 *          évalue le champ des millions de fois.
+			 */
+			float32 Field(const NkImplicitVolume &volume, const NkVec3f &p, uint32 *region, uint32 mutation) {
+				const bool sharp = mutation == 2u;
+				float32 field = NK_IMPLICIT_FAR;
+				float32 nearest = NK_IMPLICIT_FAR;
+				uint32 nearestRegion = 0u;
+				const usize count = volume.primitives.Size();
+				for (usize i = 0u; i < count; ++i) {
+					const NkImplicitPrimitive &primitive = volume.primitives[i];
+					const float32 distance = PrimitiveDistance(primitive, p);
+					const float32 blend = sharp ? 0.f : primitive.blend;
+					NkImplicitOperation operation = primitive.operation;
+					if (i == 0u) {
+						operation = NkImplicitOperation::NK_ImplicitOperation_Union;
+					}
+					if (operation == NkImplicitOperation::NK_ImplicitOperation_Union) {
+						field = NkImplicitSmoothUnion(field, distance, blend);
+						if (distance < nearest) {
+							nearest = distance;
+							nearestRegion = primitive.region;
+						}
+					} else if (operation == NkImplicitOperation::NK_ImplicitOperation_Subtract) {
+						if (mutation == 3u) {
+							continue;
+						}
+						// Creuser, c'est intersecter avec l'extérieur du volume : max(f, -d) = -min(-f, d).
+						field = -NkImplicitSmoothUnion(-field, distance, blend);
+					} else {
+						field = -NkImplicitSmoothUnion(-field, -distance, blend);
+					}
+				}
+				if (region) {
+					*region = nearestRegion;
+				}
+				return field;
+			}
+
+			/** @brief Le gradient du champ par différences centrées, la contre-épreuve étant déjà lue. */
+			NkVec3f FieldGradient(const NkImplicitVolume &volume, const NkVec3f &p, float32 step, uint32 mutation) {
+				const float32 e = step > 0.f ? step : 1e-3f;
+				const float32 dx = Field(volume, V3(p.x + e, p.y, p.z), nullptr, mutation) -
+								   Field(volume, V3(p.x - e, p.y, p.z), nullptr, mutation);
+				const float32 dy = Field(volume, V3(p.x, p.y + e, p.z), nullptr, mutation) -
+								   Field(volume, V3(p.x, p.y - e, p.z), nullptr, mutation);
+				const float32 dz = Field(volume, V3(p.x, p.y, p.z + e), nullptr, mutation) -
+								   Field(volume, V3(p.x, p.y, p.z - e), nullptr, mutation);
+				const float32 scale = 0.5f / e;
+				return V3(dx * scale, dy * scale, dz * scale);
+			}
+
 			/** @brief Ramène un point sur f = 0 par des pas de Newton le long du gradient, bornés à un pas de grille.
 			 */
-			NkVec3f Project(const NkImplicitVolume &volume, const NkVec3f &start, uint32 steps, float32 cellSize) {
+			NkVec3f Project(const NkImplicitVolume &volume, const NkVec3f &start, uint32 steps, float32 cellSize,
+							uint32 mutation) {
 				NkVec3f p = start;
 				const float32 gradientStep = cellSize * 0.01f;
 				for (uint32 s = 0u; s < steps; ++s) {
-					const float32 value = NkImplicitEvaluate(volume, p);
-					const NkVec3f gradient = NkImplicitGradient(volume, p, gradientStep);
+					const float32 value = Field(volume, p, nullptr, mutation);
+					const NkVec3f gradient = FieldGradient(volume, p, gradientStep, mutation);
 					const float32 slope2 = Dot(gradient, gradient);
 					if (slope2 < 1e-12f) {
 						break;
@@ -189,7 +244,7 @@ namespace nkentseu {
 			/** @brief Une passe de détente tangente : chaque sommet glisse vers la moyenne de ses voisins, sans quitter
 			 * son plan tangent. */
 			void RelaxOnce(const NkImplicitVolume &volume, NkImplicitMesh &mesh, NkVector<NkVec3f> &sums,
-						   NkVector<uint32> &counts) {
+						   NkVector<uint32> &counts, uint32 mutation) {
 				const usize vertexCount = mesh.positions.Size();
 				for (usize v = 0u; v < vertexCount; ++v) {
 					sums[v] = V3(0.f, 0.f, 0.f);
@@ -210,7 +265,7 @@ namespace nkentseu {
 						continue;
 					}
 					const NkVec3f target = Scale(sums[v], 1.f / (float32)counts[v]);
-					const NkVec3f normal = Unit(NkImplicitGradient(volume, mesh.positions[v], gradientStep));
+					const NkVec3f normal = Unit(FieldGradient(volume, mesh.positions[v], gradientStep, mutation));
 					NkVec3f slide = Sub(target, mesh.positions[v]);
 					slide = Sub(slide, Scale(normal, Dot(slide, normal)));
 					// La moitié du chemin : la détente régularise sans faire fondre les reliefs fins.
@@ -235,48 +290,11 @@ namespace nkentseu {
 		}
 
 		float32 NkImplicitEvaluate(const NkImplicitVolume &volume, const NkVec3f &p, uint32 *region) {
-			const bool sharp = Mutation() == 2u;
-			float32 field = NK_IMPLICIT_FAR;
-			float32 nearest = NK_IMPLICIT_FAR;
-			uint32 nearestRegion = 0u;
-			const usize count = volume.primitives.Size();
-			for (usize i = 0u; i < count; ++i) {
-				const NkImplicitPrimitive &primitive = volume.primitives[i];
-				const float32 distance = PrimitiveDistance(primitive, p);
-				const float32 blend = sharp ? 0.f : primitive.blend;
-				NkImplicitOperation operation = primitive.operation;
-				if (i == 0u) {
-					operation = NkImplicitOperation::NK_ImplicitOperation_Union;
-				}
-				if (operation == NkImplicitOperation::NK_ImplicitOperation_Union) {
-					field = NkImplicitSmoothUnion(field, distance, blend);
-					if (distance < nearest) {
-						nearest = distance;
-						nearestRegion = primitive.region;
-					}
-				} else if (operation == NkImplicitOperation::NK_ImplicitOperation_Subtract) {
-					// Creuser, c'est intersecter avec l'extérieur du volume : max(f, -d) = -min(-f, d).
-					field = -NkImplicitSmoothUnion(-field, distance, blend);
-				} else {
-					field = -NkImplicitSmoothUnion(-field, -distance, blend);
-				}
-			}
-			if (region) {
-				*region = nearestRegion;
-			}
-			return field;
+			return Field(volume, p, region, Mutation());
 		}
 
 		NkVec3f NkImplicitGradient(const NkImplicitVolume &volume, const NkVec3f &p, float32 step) {
-			const float32 e = step > 0.f ? step : 1e-3f;
-			const float32 dx =
-				NkImplicitEvaluate(volume, V3(p.x + e, p.y, p.z)) - NkImplicitEvaluate(volume, V3(p.x - e, p.y, p.z));
-			const float32 dy =
-				NkImplicitEvaluate(volume, V3(p.x, p.y + e, p.z)) - NkImplicitEvaluate(volume, V3(p.x, p.y - e, p.z));
-			const float32 dz =
-				NkImplicitEvaluate(volume, V3(p.x, p.y, p.z + e)) - NkImplicitEvaluate(volume, V3(p.x, p.y, p.z - e));
-			const float32 scale = 0.5f / e;
-			return V3(dx * scale, dy * scale, dz * scale);
+			return FieldGradient(volume, p, step, Mutation());
 		}
 
 		bool NkImplicitBounds(const NkImplicitVolume &volume, NkVec3f &boundsMin, NkVec3f &boundsMax) {
@@ -338,6 +356,7 @@ namespace nkentseu {
 					return Refuse(why, cap, "volume dégénéré : rayon, demi-axe ou repère nul, ou fondu négatif", i);
 				}
 			}
+			const uint32 mutation = Mutation();
 			const float32 h = params.cellSize;
 			if (!(h > 0.f)) {
 				return Refuse(why, cap, "pas de grille nul ou négatif", 0u);
@@ -367,7 +386,7 @@ namespace nkentseu {
 				for (uint32 j = 0u; j <= ny; ++j) {
 					for (uint32 i = 0u; i <= nx; ++i) {
 						const NkVec3f p = V3(low.x + h * (float32)i, low.y + h * (float32)j, low.z + h * (float32)k);
-						values[(usize)(i + rowNodes * j + sliceNodes * k)] = NkImplicitEvaluate(volume, p);
+						values[(usize)(i + rowNodes * j + sliceNodes * k)] = Field(volume, p, nullptr, mutation);
 					}
 				}
 			}
@@ -433,18 +452,18 @@ namespace nkentseu {
 			out.cellSize = h;
 
 			const usize vertexCount = out.positions.Size();
-			if (Mutation() != 1u) {
+			if (mutation != 1u) {
 				for (usize v = 0u; v < vertexCount; ++v) {
-					out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h);
+					out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation);
 				}
 				NkVector<NkVec3f> sums;
 				NkVector<uint32> counts;
 				sums.Resize(vertexCount);
 				counts.Resize(vertexCount);
 				for (uint32 pass = 0u; pass < params.relaxPasses; ++pass) {
-					RelaxOnce(volume, out, sums, counts);
+					RelaxOnce(volume, out, sums, counts, mutation);
 					for (usize v = 0u; v < vertexCount; ++v) {
-						out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h);
+						out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation);
 					}
 				}
 			}
@@ -452,7 +471,7 @@ namespace nkentseu {
 			out.regions.Resize(vertexCount);
 			for (usize v = 0u; v < vertexCount; ++v) {
 				uint32 region = 0u;
-				NkImplicitEvaluate(volume, out.positions[v], &region);
+				Field(volume, out.positions[v], &region, mutation);
 				out.regions[v] = region;
 			}
 			return true;

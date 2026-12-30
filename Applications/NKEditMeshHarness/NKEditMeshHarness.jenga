@@ -16,7 +16,7 @@ with project("NKEditMeshHarness"):
     language("C++")
     cppdialect("C++17")
     location(".")
-    files(["src/main.cpp"])
+    files(["src/main.cpp", "src/NkBenchImplicitVolume.cpp", "src/NkBenchRingTube.cpp", "src/NkBenchVolumes.h"])
 
     # NKAI (ML) + NKRenderer (NkEditMesh/couche de commandes) + le noyau transitif.
     nkentseudependson(

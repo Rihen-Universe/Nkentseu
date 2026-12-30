@@ -1,0 +1,38 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# Recette du mannequin de controle du lot P1 (NkImplicitVolume) : un gabarit neutre SYNTHETIQUE de 1,75 m.
+# y vers le haut, z vers l'avant, en metres. Une ligne par volume, appliquee dans l'ordre :
+#   pas h
+#   [miroir] ellipsoide OP cx cy cz rx ry rz fondu region
+#   [miroir] capsule    OP ax ay az bx by bz rayonA rayonB fondu region
+# OP : + unir, - creuser, & intersecter. Regions : 1 tronc, 2 tete, 3 bras, 4 jambes.
+# Usage : NKEditMeshHarness --mannequin Applications/NKEditMeshHarness/mannequin_p1.txt <sortie.obj>
+pas 0.006
+
+# Le tronc : bassin, ventre, cage, puis la ligne des epaules (clavicules et trapezes).
+ellipsoide + 0 0.955 0      0.150 0.105 0.100  0     1
+ellipsoide + 0 1.110 0.005  0.128 0.150 0.092  0.08  1
+ellipsoide + 0 1.300 0      0.160 0.150 0.108  0.08  1
+miroir capsule + 0 1.445 -0.012  0.165 1.410 -0.008  0.046 0.046  0.07  1
+
+# Le cou et la tete : crane, machoire, arcade, arete du nez. Le fondu du cou est large : il s'evase vers les trapezes.
+capsule    + 0 1.440 -0.008  0 1.585 0.008  0.054 0.047  0.07  2
+ellipsoide + 0 1.668 0.008  0.080 0.104 0.097  0.03  2
+ellipsoide + 0 1.608 0.026  0.055 0.052 0.062  0.05  2
+ellipsoide + 0 1.698 0.082  0.050 0.009 0.016  0.022 2
+capsule    + 0 1.682 0.096  0 1.640 0.110  0.008 0.012  0.015 2
+miroir ellipsoide + 0.083 1.655 0  0.013 0.030 0.020  0.012 2
+
+# Le bras : epaule fondue large dans le tronc, coude et poignet sans bourrelet (memes rayons, fondu court).
+miroir ellipsoide + 0.180 1.392 0  0.046 0.046 0.050  0.08  3
+miroir capsule + 0.200 1.385 0       0.270 1.120 -0.005  0.047 0.038  0.05  3
+miroir capsule + 0.270 1.120 -0.005  0.315 0.870 0.030   0.038 0.027  0.015 3
+miroir ellipsoide + 0.328 0.790 0.045  0.022 0.072 0.040  0.025 3
+
+# La jambe : cuisse fondue large dans le bassin, genou sans bourrelet, mollet en arriere, pied.
+miroir capsule + 0.082 0.920 0      0.095 0.520 0.005  0.076 0.052  0.07  4
+miroir capsule + 0.095 0.520 0.005  0.098 0.100 -0.010 0.052 0.034  0.015 4
+miroir ellipsoide + 0.097 0.350 -0.022  0.040 0.100 0.044  0.03  4
+miroir ellipsoide + 0.100 0.040 0.060   0.044 0.040 0.118  0.035 4
+
+# Les orbites, en dernier : rien ne vient les reboucher.
+miroir ellipsoide - 0.034 1.672 0.100  0.022 0.015 0.024  0.010 2

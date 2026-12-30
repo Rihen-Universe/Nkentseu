@@ -23,7 +23,8 @@
  *
  *          Contre-épreuves (variable NK_IMPLICIT_MUTE, lue à chaque maillage ou évaluation) :
  *            1 = la reprojection est coupée (les sommets restent au centre de leur case) ;
- *            2 = tous les rayons de fondu valent 0 (les raccords deviennent des arêtes vives).
+ *            2 = tous les rayons de fondu valent 0 (les raccords deviennent des arêtes vives) ;
+ *            3 = les soustractions sont ignorées (rien n'est creusé).
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
