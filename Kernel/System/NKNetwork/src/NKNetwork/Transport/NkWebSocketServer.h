@@ -1,41 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkWebSocketServer.h
+ * @brief Serveur WebSocket (RFC 6455) minimal et sans dependance externe.
+ * @details NKNetwork savait deja faire du TCP serveur (NkSocket : Listen/Accept) et
+ *          mentionnait WebSocket dans sa feuille de route, sans l'implementer — hors
+ *          WebAssembly, ou c'est le NAVIGATEUR qui le fournit (emscripten/websocket.h).
+ *          Cette brique comble ce manque cote natif.
+ *
+ *          Perimetre VOLONTAIREMENT restreint a ce qu'un IDE local echange :
+ *            - poignee de main HTTP « Upgrade » (Sec-WebSocket-Key -> Accept) ;
+ *            - trames TEXTE, ping/pong, close ;
+ *            - un seul client a la fois, en boucle non bloquante.
+ *          (16/12/2026) Plusieurs clients, des bornes et un client natif : NkWebSocketHost.h et NkWebSocketClient.h, a cote.
+ *          Pas de TLS, pas de compression, pas de multiplexage : sur une boucle locale,
+ *          ils n'apportent rien et chacun serait une source de bugs supplementaire.
+ *
+ *          La poignee de main REUTILISE la cryptographie du moteur (NkHashSHA1 et
+ *          NkBase64) : il n'y a aucune raison de reecrire SHA-1, et une deuxieme
+ *          implementation serait une deuxieme chose a maintenir juste.
+ *
+ *          Usage :
+ *              NkWebSocketServer ws;
+ *              ws.Start(0);                       // 0 = port libre choisi par l'OS
+ *              ws.Poll();                         // a appeler regulierement
+ *              if (ws.HasClient()) ws.SendText("{...}");
+ *              NkString msg;
+ *              while (ws.PopMessage(msg)) { ... } // messages recus depuis le dernier Poll
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKNETWORK_NKWEBSOCKETSERVER_H__
 #define __NKENTSEU_NKNETWORK_NKWEBSOCKETSERVER_H__
-// -----------------------------------------------------------------------------
-// @File    NkWebSocketServer.h
-// @Brief   Serveur WebSocket (RFC 6455) minimal et sans dependance externe.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// NKNetwork savait deja faire du TCP serveur (NkSocket : Listen/Accept) et
-// mentionnait WebSocket dans sa feuille de route, sans l'implementer — hors
-// WebAssembly, ou c'est le NAVIGATEUR qui le fournit (emscripten/websocket.h).
-// Cette brique comble ce manque cote natif.
-//
-// Perimetre VOLONTAIREMENT restreint a ce qu'un IDE local echange :
-//   - poignee de main HTTP « Upgrade » (Sec-WebSocket-Key -> Accept) ;
-//   - trames TEXTE, ping/pong, close ;
-//   - un seul client a la fois, en boucle non bloquante.
-// (16/12/2026) Plusieurs clients, des bornes et un client natif : NkWebSocketHost.h et NkWebSocketClient.h, a cote.
-// Pas de TLS, pas de compression, pas de multiplexage : sur une boucle locale,
-// ils n'apportent rien et chacun serait une source de bugs supplementaire.
-//
-// La poignee de main REUTILISE la cryptographie du moteur (NkHashSHA1 et
-// NkBase64) : il n'y a aucune raison de reecrire SHA-1, et une deuxieme
-// implementation serait une deuxieme chose a maintenir juste.
-//
-// Usage :
-//     NkWebSocketServer ws;
-//     ws.Start(0);                       // 0 = port libre choisi par l'OS
-//     ws.Poll();                         // a appeler regulierement
-//     if (ws.HasClient()) ws.SendText("{...}");
-//     NkString msg;
-//     while (ws.PopMessage(msg)) { ... } // messages recus depuis le dernier Poll
-// -----------------------------------------------------------------------------
 #include "NKNetwork/Transport/NkSocket.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -51,10 +48,14 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketServer {
 			public:
+				/// @brief Construit un serveur arrêté ; Start() ouvre l'écoute.
 				NkWebSocketServer() noexcept = default;
+				/// @brief Détruit le serveur ; appelle Stop() (ferme l'écoute et le client).
 				~NkWebSocketServer() noexcept;
 
+				/// @brief Copie supprimée : le serveur possède ses sockets.
 				NkWebSocketServer(const NkWebSocketServer &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkWebSocketServer &operator=(const NkWebSocketServer &) = delete;
 
 				// Ecoute sur 127.0.0.1:port. `port` = 0 -> l'OS en choisit un libre,

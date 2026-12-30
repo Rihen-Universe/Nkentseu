@@ -1,38 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/Transport/NkSocket.h
-// =============================================================================
-// DESCRIPTION :
-//   Adresse réseau (IP + port) et socket brut UDP/TCP cross-platform.
-//
-// FONCTIONNALITÉS :
-//   - Abstraction unifiée des sockets pour Windows, POSIX et WebAssembly
-//   - Gestion des adresses IPv4/IPv6 avec résolution DNS
-//   - Support UDP (datagrammes) et TCP (flux) avec configuration avancée
-//   - API non-bloquante optimisée pour les boucles de jeu temps réel
-//
-// DÉPENDANCES :
-//   - NKCore/NkNetDefines.h : Types fondamentaux et macros réseau
-//   - NKPlatform : Détection de plateforme et headers système
-//
-// RÈGLES D'UTILISATION :
-//   - Toujours appeler NkSocket::PlatformInit() avant toute utilisation
-//   - Utiliser SetNonBlocking(true) pour les applications interactives
-//   - Vérifier les codes de retour NkNetResult pour chaque opération
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkSocket.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'adresse réseau (IP et port) et le socket brut UDP/TCP multiplateforme.
+ * @details FONCTIONNALITÉS :
+ *            - Abstraction unifiée des sockets pour Windows, POSIX et WebAssembly
+ *            - Gestion des adresses IPv4/IPv6 avec résolution DNS
+ *            - Support UDP (datagrammes) et TCP (flux) avec configuration avancée
+ *            - API non-bloquante optimisée pour les boucles de jeu temps réel
+ *
+ *          DÉPENDANCES :
+ *            - NKCore/NkNetDefines.h : Types fondamentaux et macros réseau
+ *            - NKPlatform : Détection de plateforme et headers système
+ *
+ *          RÈGLES D'UTILISATION :
+ *            - Toujours appeler NkSocket::PlatformInit() avant toute utilisation
+ *            - Utiliser SetNonBlocking(true) pour les applications interactives
+ *            - Vérifier les codes de retour NkNetResult pour chaque opération
+ *
+ *          VERSION  : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -81,7 +68,7 @@
  */
 using NkNativeSocketHandle = SOCKET;
 
-// Valeur constante représentant un socket invalide sous Windows.
+/// @brief Valeur constante représentant un socket invalide sous Windows.
 static constexpr NkNativeSocketHandle kNkNativeInvalidSocket = INVALID_SOCKET;
 
 // Macro de fermeture de socket spécifique à Windows.
@@ -106,10 +93,10 @@ static constexpr NkNativeSocketHandle kNkNativeInvalidSocket = INVALID_SOCKET;
 #include <netdb.h>
 #include <errno.h>
 
-// Alias de type pour le handle de socket POSIX (descripteur de fichier).
+/// @brief Alias de type pour le handle de socket POSIX (descripteur de fichier).
 using NkNativeSocketHandle = int;
 
-// Valeur constante représentant un socket invalide sous POSIX.
+/// @brief Valeur constante représentant un socket invalide sous POSIX.
 static constexpr NkNativeSocketHandle kNkNativeInvalidSocket = -1;
 
 // Macro de fermeture de socket spécifique à POSIX.
@@ -126,10 +113,10 @@ static constexpr NkNativeSocketHandle kNkNativeInvalidSocket = -1;
 // Header Emscripten pour l'API WebSocket (UDP natif non disponible).
 #include <emscripten/websocket.h>
 
-// Alias de type pour le handle de socket Web (WebSocket ID).
+/// @brief Alias de type pour le handle de socket Web (WebSocket ID).
 using NkNativeSocketHandle = int;
 
-// Valeur constante représentant un socket invalide pour le Web.
+/// @brief Valeur constante représentant un socket invalide pour le Web.
 static constexpr NkNativeSocketHandle kNkNativeInvalidSocket = -1;
 
 // Macro de fermeture de socket pour Web (code 1000 = fermeture normale).
@@ -467,26 +454,26 @@ namespace nkentseu {
 				// Données du paquet
 				// -------------------------------------------------------------
 
-				/// Buffer de données inline — évite toute allocation dynamique.
+				/// @brief Buffer de données inline — évite toute allocation dynamique.
 				uint8 data[kNkMaxPacketSize] = {};
 
-				/// Nombre d'octets valides dans le buffer (0 à kNkMaxPacketSize).
+				/// @brief Nombre d'octets valides dans le buffer (0 à kNkMaxPacketSize).
 				uint32 size = 0;
 
 				// -------------------------------------------------------------
 				// Métadonnées de transport
 				// -------------------------------------------------------------
 
-				/// Adresse source du paquet (remplie automatiquement à la réception).
+				/// @brief Adresse source du paquet (remplie automatiquement à la réception).
 				NkAddress from;
 
-				/// Numéro de séquence pour protocole RUDP (gestion des pertes/duplications).
+				/// @brief Numéro de séquence pour protocole RUDP (gestion des pertes/duplications).
 				uint32 seqNum = 0;
 
-				/// Masque de bits ACK pour acquitter les 32 derniers paquets reçus.
+				/// @brief Masque de bits ACK pour acquitter les 32 derniers paquets reçus.
 				uint32 ackMask = 0;
 
-				/// Canal logique utilisé pour ce paquet (garanties de livraison).
+				/// @brief Canal logique utilisé pour ce paquet (garanties de livraison).
 				NkNetChannel channel = NkNetChannel::NK_NetChannel_Unreliable;
 
 				// -------------------------------------------------------------
@@ -578,8 +565,9 @@ namespace nkentseu {
 				 */
 				~NkSocket() noexcept;
 
-				// Suppression de la copie — un socket ne peut être dupliqué implicitement.
+				/// @brief Copie supprimée : un socket ne peut être dupliqué implicitement.
 				NkSocket(const NkSocket &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkSocket &operator=(const NkSocket &) = delete;
 
 				/**
@@ -1320,8 +1308,3 @@ namespace nkentseu {
 	- Utiliser GetLastError() uniquement pour debugging plateforme-specific
 	- Toujours logger les erreurs avec contexte pour facilité de diagnostic
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

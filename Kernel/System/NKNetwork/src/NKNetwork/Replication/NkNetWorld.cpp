@@ -1,16 +1,11 @@
-// =============================================================================
-// NKNetwork/Replication/NkNetWorld.cpp
-// =============================================================================
-// Implémentation de la couche de réplication : NkNetInterpolator, NkNetSystem
-// (hooks par défaut) et NkNetWorld (registre + snapshots delta/keyframe +
-// inputs). Voir NkNetWorld.h pour l'architecture et le protocole filaire.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-07-12
-// LICENCE  : usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkNetWorld.cpp
+ * @brief Implémentation de la couche de réplication : NkNetInterpolator, NkNetSystem
+ *        (hooks par défaut) et NkNetWorld (registre + snapshots delta/keyframe +
+ *        inputs). Voir NkNetWorld.h pour l'architecture et le protocole filaire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKNetwork/Replication/NkNetWorld.h"
@@ -628,8 +623,3 @@ namespace nkentseu {
 	} // namespace net
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

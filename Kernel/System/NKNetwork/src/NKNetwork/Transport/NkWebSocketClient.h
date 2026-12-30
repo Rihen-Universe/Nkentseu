@@ -1,48 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWebSocketClient.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un client WebSocket (RFC 6455) natif, pour un jeu ou un outil.
+ * @details Un client WebSocket (RFC 6455) NATIF : un jeu ou un outil, pas une page web.
+ *            Il parle à NkWebSocketHost comme à tout serveur WebSocket.
+ *
+ *              NkWebSocketClient client;
+ *              client.Connect(NkAddress::Loopback(7777));
+ *              while (tourne) {
+ *                  client.Poll();                               // à chaque tour de boucle
+ *                  NkWebSocketEvent e;
+ *                  while (client.NextEvent(e)) {
+ *                      // Opened : on peut envoyer. Message : e.data. Closed : e.code, e.reason.
+ *                  }
+ *              }
+ *              client.Close();
+ *
+ *          Caractéristiques :
+ *            - JAMAIS D'ATTENTE : Connect part et rend la main ; la suite vient par les
+ *              événements. Un serveur absent donne un événement Closed, avec sa raison.
+ *            - Les mêmes événements que le serveur (NkWebSocketProtocol.h), `client` à 0.
+ *            - Un seul fil, comme le serveur.
+ *            - Avant le 23/12/2026 : « PAS DE CHIFFREMENT ici (ws://, pas wss://). »
+ *              wss:// avec `options.tls` : NkTlsClient (Schannel sous Windows, mbed-TLS ailleurs si
+ *              NKNetwork est construit avec NK_ENABLE_TLS=1). Avant le 23/12 : « La poignée de main TLS se fait d'UN SEUL
+ *              TENANT, dans le Poll où la connexion TCP aboutit ». Elle se fait PAR ÉTAPES : chaque Poll
+ *              l'avance avec ce qui est arrivé et rend la main (NkTlsClient::HandshakeStep) ; le tout reste borné par
+ *              openingMs. La prise est bloquante dès la connexion TCP faite, et la lecture n'a lieu que si elle est prête
+ *              (Select à 0 ms) : Poll n'attend pas le serveur.
+ *            - Dans un navigateur (WebAssembly), c'est le navigateur qui ouvre les
+ *              WebSocket : ce client-ci n'y sert pas.
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-//
-// NkWebSocketClient.h
-// =============================================================================
-// Description :
-//   Un client WebSocket (RFC 6455) NATIF : un jeu ou un outil, pas une page web.
-//   Il parle à NkWebSocketHost comme à tout serveur WebSocket.
-//
-//     NkWebSocketClient client;
-//     client.Connect(NkAddress::Loopback(7777));
-//     while (tourne) {
-//         client.Poll();                               // à chaque tour de boucle
-//         NkWebSocketEvent e;
-//         while (client.NextEvent(e)) {
-//             // Opened : on peut envoyer. Message : e.data. Closed : e.code, e.reason.
-//         }
-//     }
-//     client.Close();
-//
-// Caractéristiques :
-//   - JAMAIS D'ATTENTE : Connect part et rend la main ; la suite vient par les
-//     événements. Un serveur absent donne un événement Closed, avec sa raison.
-//   - Les mêmes événements que le serveur (NkWebSocketProtocol.h), `client` à 0.
-//   - Un seul fil, comme le serveur.
-//   - Avant le 23/12/2026 : « PAS DE CHIFFREMENT ici (ws://, pas wss://). »
-//     wss:// avec `options.tls` : NkTlsClient (Schannel sous Windows, mbed-TLS ailleurs si
-//     NKNetwork est construit avec NK_ENABLE_TLS=1). Avant le 23/12 : « La poignée de main TLS se fait d'UN SEUL
-//     TENANT, dans le Poll où la connexion TCP aboutit ». Elle se fait PAR ÉTAPES : chaque Poll
-//     l'avance avec ce qui est arrivé et rend la main (NkTlsClient::HandshakeStep) ; le tout reste borné par
-//     openingMs. La prise est bloquante dès la connexion TCP faite, et la lecture n'a lieu que si elle est prête
-//     (Select à 0 ms) : Poll n'attend pas le serveur.
-//   - Dans un navigateur (WebAssembly), c'est le navigateur qui ouvre les
-//     WebSocket : ce client-ci n'y sert pas.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 
@@ -65,33 +55,36 @@ namespace nkentseu {
 		 * @brief Reglages d'une connexion WebSocket cliente : chemin, en-tetes, sous-protocole, limites.
 		 */
 		struct NkWebSocketClientOptions {
-				/// Le chemin demandé (« /salon »).
+				/// @brief Le chemin demandé (« /salon »).
 				NkString path = "/";
-				/// Le nom du serveur écrit dans la demande ; vide : son adresse.
+				/// @brief Le nom du serveur écrit dans la demande ; vide : son adresse.
 				NkString host;
-				/// Le sous-protocole demandé ; vide : aucun.
+				/// @brief Le sous-protocole demandé ; vide : aucun.
 				NkString protocol;
-				/// Un en-tête de plus (un jeton) : son nom, sa valeur. Vide : aucun.
+				/// @brief Un en-tête de plus (un jeton) : son nom. Vide : aucun.
 				NkString headerName;
+				/// @brief La valeur de l'en-tête de plus nommé par headerName.
 				NkString headerValue;
-				/// Le temps donné au serveur pour répondre à l'ouverture, en millisecondes.
+				/// @brief Le temps donné au serveur pour répondre à l'ouverture, en millisecondes.
 				uint32 openingMs = 5000u;
-				/// Le plus long message admis du serveur.
+				/// @brief Le plus long message admis du serveur.
 				uint32 maxMessageBytes = 1048576u;
-				/// Ce qui attend d'être envoyé, au plus. Au-delà, SendText rend false et rien n'est ajouté.
+				/// @brief Ce qui attend d'être envoyé, au plus. Au-delà, SendText rend false et rien n'est ajouté.
 				uint32 maxSendQueueBytes = 1048576u;
-				/// Sans nouvelle du serveur pendant ce temps : un ping ; sans réponse ensuite dans `pongWaitMs` :
+				/// @brief Sans nouvelle du serveur pendant ce temps : un ping ; sans réponse ensuite dans `pongWaitMs` :
 				/// fermé.
 				uint32 pingAfterMs = 20000u;
+				/// @brief Le délai de réponse au ping, en millisecondes ; passé ce délai, la connexion est fermée.
 				uint32 pongWaitMs = 15000u;
+				/// @brief Le temps laissé au serveur pour répondre à une fermeture, en millisecondes.
 				uint32 closingMs = 2000u;
-				/// (23/12/2026) wss:// : le TLS sur la connexion. `host` est alors aussi le nom attendu
+				/// @brief (23/12/2026) wss:// : le TLS sur la connexion. `host` est alors aussi le nom attendu
 				/// dans le certificat (et le SNI) ; vide : l'adresse. Faux (défaut) : ws://, comme avant.
 				bool tls = false;
-				/// L'ÉPINGLE (les bancs : un certificat fait sur place, jamais mis dans un magasin de confiance) : les
+				/// @brief L'ÉPINGLE (les bancs : un certificat fait sur place, jamais mis dans un magasin de confiance) : les
 				/// octets DER exacts du certificat du serveur. Vide : les autorités du système.
 				NkVector<uint8> tlsPinnedDer;
-				/// (23/12/2026) Contre-épreuve des bancs SEULEMENT : la poignée de main TLS d'un seul tenant,
+				/// @brief (23/12/2026) Contre-épreuve des bancs SEULEMENT : la poignée de main TLS d'un seul tenant,
 				/// comme avant le 23/12 (Poll attend le serveur). Faux : par étapes, Poll ne l'attend jamais.
 				bool tlsMutationOneShot = false;
 		};
@@ -101,11 +94,11 @@ namespace nkentseu {
 		 * @brief Etat d'un client WebSocket, de la connexion a la fermeture.
 		 */
 		enum class NkWebSocketClientState : uint8 {
-			NK_WebSocketClientState_Closed = 0,
+			NK_WebSocketClientState_Closed = 0, ///< aucune connexion
 			NK_WebSocketClientState_Connecting, ///< la connexion TCP est en route
 			NK_WebSocketClientState_Opening,	///< l'ouverture WebSocket est demandée
-			NK_WebSocketClientState_Open,
-			NK_WebSocketClientState_Closing
+			NK_WebSocketClientState_Open,		///< ouvert : les messages passent
+			NK_WebSocketClientState_Closing		///< la fermeture est demandée, la réponse attendue
 		};
 
 		/**
@@ -114,9 +107,13 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketClient {
 			public:
+				/// @brief Construit un client fermé.
 				NkWebSocketClient() = default;
+				/// @brief Détruit le client ; coupe la connexion s'il y en a une.
 				~NkWebSocketClient() noexcept;
+				/// @brief Copie supprimée : le client possède sa connexion.
 				NkWebSocketClient(const NkWebSocketClient &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkWebSocketClient &operator=(const NkWebSocketClient &) = delete;
 
 				/**

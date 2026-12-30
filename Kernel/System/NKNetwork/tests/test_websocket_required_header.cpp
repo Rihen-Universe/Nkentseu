@@ -1,29 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_websocket_required_header.cpp
-//
-// NkWebSocketServer::RequireHeader (22/10/2026) : le pont IDE de NKCode exige le jeton de Claude Code dans
-// l'en-tete « x-claude-code-ide-authorization » ; un client sans lui doit etre REFUSE (401 puis fermeture), sans
-// prendre la place du vrai client. Les clients de ce banc sont de vraies sockets TCP sur 127.0.0.1.
-//
-// PRE-ENREGISTREMENT :
-//   (w1) SANS exigence (tout autre utilisateur du serveur) : un client sans jeton est ACCEPTE (101) -- rien ne
-//        change pour qui n'appelle pas RequireHeader ;
-//   (w2) avec exigence, le BON jeton : 101, HasClient() vrai, aucun refus compte ;
-//   (w3) un MAUVAIS jeton : 401, HasClient() faux, un refus compte ; puis un client au bon jeton entre (la
-//        place est restee libre) ;
-//   (w4) le jeton ABSENT : 401, HasClient() faux ;
-//   (w5) le NOM de l'en-tete sans tenir compte de la casse (comme HTTP) : « X-Claude-Code-Ide-Authorization »
-//        au bon jeton est accepte.
-//   (w6) (22/10) AcceptSubprotocol("mcp") : un client qui demande « mcp » (seul, ou dans une liste) le recoit
-//        dans « Sec-WebSocket-Protocol » -- le CLI de Claude Code (Bun, `protocols:["mcp"]`) refuse sinon ;
-//   (w7) sans AcceptSubprotocol : la reponse ne porte AUCUN sous-protocole (rien ne change pour les autres).
-// Contre-epreuve (w6) : sans la reponse du sous-protocole dans TryHandshake, (w6) ROUGIT.
-// Contre-epreuve (faite a la main le 22/10, voir Tests/agents_14-10/ETAT_nkcode-analyse.md) : sans le test de
-// l'en-tete dans TryHandshake, (w3) et (w4) ROUGISSENT ; (w1), (w2), (w5) restent verts.
-// =============================================================================
+/**
+ * @file test_websocket_required_header.cpp
+ * @brief NkWebSocketServer::RequireHeader (22/10/2026) : le pont IDE de NKCode exige le jeton de Claude Code dans
+ *        l'en-tete « x-claude-code-ide-authorization » ; un client sans lui doit etre REFUSE (401 puis fermeture), sans
+ *        prendre la place du vrai client. Les clients de ce banc sont de vraies sockets TCP sur 127.0.0.1.
+ * @details PRE-ENREGISTREMENT :
+ *            (w1) SANS exigence (tout autre utilisateur du serveur) : un client sans jeton est ACCEPTE (101) -- rien ne
+ *                 change pour qui n'appelle pas RequireHeader ;
+ *            (w2) avec exigence, le BON jeton : 101, HasClient() vrai, aucun refus compte ;
+ *            (w3) un MAUVAIS jeton : 401, HasClient() faux, un refus compte ; puis un client au bon jeton entre (la
+ *                 place est restee libre) ;
+ *            (w4) le jeton ABSENT : 401, HasClient() faux ;
+ *            (w5) le NOM de l'en-tete sans tenir compte de la casse (comme HTTP) : « X-Claude-Code-Ide-Authorization »
+ *                 au bon jeton est accepte.
+ *            (w6) (22/10) AcceptSubprotocol("mcp") : un client qui demande « mcp » (seul, ou dans une liste) le recoit
+ *                 dans « Sec-WebSocket-Protocol » -- le CLI de Claude Code (Bun, `protocols:["mcp"]`) refuse sinon ;
+ *            (w7) sans AcceptSubprotocol : la reponse ne porte AUCUN sous-protocole (rien ne change pour les autres).
+ *          Contre-epreuve (w6) : sans la reponse du sous-protocole dans TryHandshake, (w6) ROUGIT.
+ *          Contre-epreuve (faite a la main le 22/10, voir Tests/agents_14-10/ETAT_nkcode-analyse.md) : sans le test de
+ *          l'en-tete dans TryHandshake, (w3) et (w4) ROUGISSENT ; (w1), (w2), (w5) restent verts.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

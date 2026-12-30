@@ -1,24 +1,15 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKNetwork/src/NKNetwork/NkNetDefines.h
-// MODULE   : NKNetwork
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// DESCRIPTION :
-//   Types fondamentaux, macros et détection de plateforme pour NKNetwork.
-//   Abstraction cross-platform des sockets, identifiants réseau, et canaux
-//   de communication avec garanties configurables.
-// =============================================================================
-
 /**
  * @file NkNetDefines.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types, les constantes et les codes de résultat communs à tout le module réseau.
+ * @details MODULE   : NKNetwork
+ *          VERSION  : 1.0.0
+ *
+ *            Types fondamentaux, macros et détection de plateforme pour NKNetwork.
+ *            Abstraction cross-platform des sockets, identifiants réseau, et canaux
+ *            de communication avec garanties configurables.
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -73,7 +64,7 @@
  */
 using NkSocketHandle = SOCKET;
 
-/// Valeur invalide pour socket Windows.
+/// @brief Valeur invalide pour socket Windows.
 static constexpr NkSocketHandle kNkInvalidSocket = INVALID_SOCKET;
 
 /// Macro de fermeture de socket pour Windows.
@@ -94,10 +85,10 @@ static constexpr NkSocketHandle kNkInvalidSocket = INVALID_SOCKET;
 // Note : UDP natif non disponible dans les navigateurs
 #include <emscripten/websocket.h>
 
-/// Type opaque pour handle de socket Web (WebSocket ID).
+/// @brief Type opaque pour handle de socket Web (WebSocket ID).
 using NkSocketHandle = int;
 
-/// Valeur invalide pour socket Web.
+/// @brief Valeur invalide pour socket Web.
 static constexpr NkSocketHandle kNkInvalidSocket = -1;
 
 /// Macro de fermeture de socket pour Web (code 1000 = normal closure).
@@ -119,10 +110,10 @@ static constexpr NkSocketHandle kNkInvalidSocket = -1;
 #include <netdb.h>
 #include <errno.h>
 
-/// Type opaque pour handle de socket POSIX (descripteur de fichier).
+/// @brief Type opaque pour handle de socket POSIX (descripteur de fichier).
 using NkSocketHandle = int;
 
-/// Valeur invalide pour socket POSIX.
+/// @brief Valeur invalide pour socket POSIX.
 static constexpr NkSocketHandle kNkInvalidSocket = -1;
 
 /// Macro de fermeture de socket pour POSIX.
@@ -152,40 +143,40 @@ static constexpr NkSocketHandle kNkInvalidSocket = -1;
 // -------------------------------------------------------------------------
 // Valeurs configurables pour tuning des performances et contraintes réseau.
 
-/// Nombre maximal de connexions simultanées supportées par instance.
+/// @brief Nombre maximal de connexions simultanées supportées par instance.
 static constexpr nkentseu::uint32 kNkMaxConnections = 256u;
 
-/// Taille maximale d'un paquet UDP (MTU-safe pour éviter fragmentation IP).
+/// @brief Taille maximale d'un paquet UDP (MTU-safe pour éviter fragmentation IP).
 static constexpr nkentseu::uint32 kNkMaxPacketSize = 1400u;
 
-/// Taille maximale de payload utile après soustraction des headers réseau.
+/// @brief Taille maximale de payload utile après soustraction des headers réseau.
 static constexpr nkentseu::uint32 kNkMaxPayloadSize = 1380u;
 
-/// Taille du buffer d'envoi en octets (tuning pour throughput élevé).
+/// @brief Taille du buffer d'envoi en octets (tuning pour throughput élevé).
 static constexpr nkentseu::uint32 kNkSendBufferSize = 512u * 1024u;
 
-/// Taille du buffer de réception en octets (tuning pour burst traffic).
+/// @brief Taille du buffer de réception en octets (tuning pour burst traffic).
 static constexpr nkentseu::uint32 kNkRecvBufferSize = 512u * 1024u;
 
-/// Nombre maximal de canaux de communication logiques par connexion.
+/// @brief Nombre maximal de canaux de communication logiques par connexion.
 static constexpr nkentseu::uint32 kNkMaxChannels = 8u;
 
-/// Intervalle entre deux heartbeats en millisecondes (détection de déconnexion).
+/// @brief Intervalle entre deux heartbeats en millisecondes (détection de déconnexion).
 static constexpr nkentseu::uint32 kNkHeartbeatIntervalMs = 250u;
 
-/// Délai de timeout sans heartbeat avant déconnexion forcée en millisecondes.
+/// @brief Délai de timeout sans heartbeat avant déconnexion forcée en millisecondes.
 static constexpr nkentseu::uint32 kNkTimeoutMs = 10000u;
 
-/// Nombre maximal de tentatives de retransmission pour paquets fiables.
+/// @brief Nombre maximal de tentatives de retransmission pour paquets fiables.
 static constexpr nkentseu::uint32 kNkMaxRetransmits = 5u;
 
-/// Taille de la fenêtre de séquences pour protocole RUDP (contrôle de flux).
+/// @brief Taille de la fenêtre de séquences pour protocole RUDP (contrôle de flux).
 static constexpr nkentseu::uint32 kNkWindowSize = 64u;
 
-/// Nombre maximal de fragments pour reassembly de gros paquets.
+/// @brief Nombre maximal de fragments pour reassembly de gros paquets.
 static constexpr nkentseu::uint32 kNkMaxFragments = 16u;
 
-/// Taille de l'historique de réplication pour rollback/netcode prédictif.
+/// @brief Taille de l'historique de réplication pour rollback/netcode prédictif.
 static constexpr nkentseu::uint32 kNkReplicationHistorySize = 60u;
 
 // -------------------------------------------------------------------------
@@ -236,17 +227,17 @@ namespace nkentseu {
 		 * @brief Reglages globaux du reseau : taille des paquets, delais, limites par defaut.
 		 */
 		struct NkNetworkConfig {
-				/// Nombre maximal de connexions simultanées (défaut: 256)
+				/// @brief Nombre maximal de connexions simultanées (défaut: 256)
 				/// @note Ajuster selon la mémoire disponible et le cas d'usage
 				uint32 maxConnections = 256;
 
-				/// Taille des buffers socket en octets (défaut: 512KB)
+				/// @brief Taille des buffers socket en octets (défaut: 512KB)
 				uint32 socketBufferSize = 512u * 1024u;
 
-				/// Timeout de connexion en millisecondes (défaut: 10s)
+				/// @brief Timeout de connexion en millisecondes (défaut: 10s)
 				uint32 connectionTimeoutMs = 10000u;
 
-				/// Intervalle de heartbeat en millisecondes (défaut: 250ms)
+				/// @brief Intervalle de heartbeat en millisecondes (défaut: 250ms)
 				uint32 heartbeatIntervalMs = 250u;
 		};
 
@@ -371,7 +362,7 @@ namespace nkentseu {
 				// Membres publics
 				// -------------------------------------------------------------
 
-				/// Valeur numérique opaque de l'identifiant.
+				/// @brief Valeur numérique opaque de l'identifiant.
 				uint64 value = 0;
 
 				// -------------------------------------------------------------
@@ -471,10 +462,10 @@ namespace nkentseu {
 				// Membres publics
 				// -------------------------------------------------------------
 
-				/// Compteur global d'entités réseau (unique par session).
+				/// @brief Compteur global d'entités réseau (unique par session).
 				uint32 id = 0;
 
-				/// Identifiant simplifié du propriétaire (0 = serveur).
+				/// @brief Identifiant simplifié du propriétaire (0 = serveur).
 				uint8 owner = 0;
 
 				// -------------------------------------------------------------
@@ -577,23 +568,23 @@ namespace nkentseu {
 		 * @see NkNetResult Pour codes de retour des opérations par canal
 		 */
 		enum class NkNetChannel : uint8 {
-			/// UDP pur : aucune garantie, latence minimale.
+			/// @brief UDP pur : aucune garantie, latence minimale.
 			/// Usage : positions, inputs, animations — données éphémères.
 			NK_NetChannel_Unreliable = 0,
 
-			/// TCP-like : garantit livraison + ordre d'arrivée.
+			/// @brief TCP-like : garantit livraison + ordre d'arrivée.
 			/// Usage : chat, événements gameplay, commandes critiques.
 			NK_NetChannel_Reliable_Ordered,
 
-			/// Garantit livraison mais pas l'ordre.
+			/// @brief Garantit livraison mais pas l'ordre.
 			/// Usage : transferts de fichiers, chunks de données indépendants.
 			NK_NetChannel_Reliable_Unordered,
 
-			/// Séquencé : seul le paquet le plus récent est livré.
+			/// @brief Séquencé : seul le paquet le plus récent est livré.
 			/// Usage : états continus (health, mana) — les anciens sont obsolètes.
 			NK_NetChannel_Sequenced,
 
-			/// Réservé au moteur : handshake, heartbeat, disconnect.
+			/// @brief Réservé au moteur : handshake, heartbeat, disconnect.
 			/// Usage interne uniquement — comportement non défini si utilisé.
 			NK_NetChannel_System
 		};
@@ -883,8 +874,3 @@ namespace nkentseu {
 	- NkPeerId::Generate() et NkNetNowMs() peuvent avoir un état interne
 	- Protéger l'accès concurrent avec NkMutex si nécessaire
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

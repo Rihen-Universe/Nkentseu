@@ -1,27 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/Protocol/NkBitStream.cpp
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation des méthodes de NkBitWriter et NkBitReader qui ne sont
-//   pas définies inline dans le header pour raisons de compilation ou de taille.
-//
-// NOTES D'IMPLÉMENTATION :
-//   • La majorité des méthodes restent inline dans le header pour performance
-//   • Ce fichier contient uniquement les méthodes trop complexes pour l'inlining
-//   • Toutes les méthodes sont noexcept — gestion d'erreur via flags internes
-//
-// DÉPENDANCES INTERNES :
-//   • NkBitStream.h : Déclarations des classes implémentées
-//   • NkNetDefines.h : Types fondamentaux (uint8, float32, etc.)
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkBitStream.cpp
+ * @brief Implémentation des méthodes de NkBitWriter et NkBitReader qui ne sont
+ *        pas définies inline dans le header pour raisons de compilation ou de taille.
+ * @details NOTES D'IMPLÉMENTATION :
+ *            • La majorité des méthodes restent inline dans le header pour performance
+ *            • Ce fichier contient uniquement les méthodes trop complexes pour l'inlining
+ *            • Toutes les méthodes sont noexcept — gestion d'erreur via flags internes
+ *
+ *          DÉPENDANCES INTERNES :
+ *            • NkBitStream.h : Déclarations des classes implémentées
+ *            • NkNetDefines.h : Types fondamentaux (uint8, float32, etc.)
+ *
+ *          VERSION  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -663,8 +656,3 @@ namespace nkentseu {
 	- Huffman coding : encodage variable-length pour données à distribution non-uniforme
 	- Chiffrement intégré : WriteBytes chiffrés avec clé de session
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

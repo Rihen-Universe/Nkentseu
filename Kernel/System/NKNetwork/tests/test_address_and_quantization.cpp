@@ -1,40 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_address_and_quantization.cpp
-//
-// Deux retours d'apprenants du 21/10/2026 sur NKNetwork.
-//
-// (1) NkAddress::ToString() rendait « 172.172.172.172:172 » : la cause est dans
-//     NkFormat (chaque « {} » relisait l'argument 0), voir
-//     NKContainers/tests/test_format_braces.cpp. Ici, le temoin cote reseau :
-//     l'adresse 172.16.0.1:8080 que l'enonce fait afficher.
-//
-// (2) WriteF32Q bornait le code a steps - 1 : la derniere marche n'etait jamais
-//     codee (500 m revenait 499,99 ; 360 degres revenait 359,5 au pas de 0,5).
-//
-// PRE-ENREGISTREMENT (ecrit avant la correction) :
-//   (n1) NkAddress(172,16,0,1,8080) : ToString() == "172.16.0.1:8080",
-//        HostString() == "172.16.0.1"
-//   (q1) le minimum et le maximum reviennent EXACTS (egalite de float32) pour
-//        (-500, 500, 0,01), (0, 360, 0,1), (0, 360, 0,5), (-0,7072, 0,7072, 1e-4)
-//   (q2) balayage de 4 001 valeurs par plage (et les 50 dernieres marches
-//        avant le maximum) : |lu - ecrit| <= demi-pas + bruit du float32
-//        (bruit = 1e-6 x (|min| + |max|), bien plus petit qu'un demi-pas)
-//   (q3) le FORMAT SUR LE FIL ne change pas : meme nombre de bits
-//        (BitsRequired(steps), 17 pour (-500, 500, 0,01)) et le code k vaut
-//        toujours min + k x (max - min) / steps ; seul le code « steps » (le
-//        maximum), jamais emis avant, est maintenant emis
-//   (q4) hors plage : ecreté au minimum et au maximum exacts
-//   (q5) code corrompu (> steps) : la lecture rend le maximum, pas au-dela
-//   (q6) parametres invalides (plage nulle) : ecriture et lecture consomment
-//        le MEME bit ; la valeur suivante se relit intacte
-//   (q7) plage plus petite qu'un demi-pas (steps arrondi a 0) : plus de
-//        division par zero ; minimum et maximum exacts
-// Contre-epreuve : remettre « if (quant >= steps) quant = steps - 1; » rend
-// (q1), (q2) et (q3) rouges.
-// =============================================================================
+/**
+ * @file test_address_and_quantization.cpp
+ * @brief Deux retours d'apprenants du 21/10/2026 sur NKNetwork.
+ * @details (1) NkAddress::ToString() rendait « 172.172.172.172:172 » : la cause est dans
+ *              NkFormat (chaque « {} » relisait l'argument 0), voir
+ *              NKContainers/tests/test_format_braces.cpp. Ici, le temoin cote reseau :
+ *              l'adresse 172.16.0.1:8080 que l'enonce fait afficher.
+ *
+ *          (2) WriteF32Q bornait le code a steps - 1 : la derniere marche n'etait jamais
+ *              codee (500 m revenait 499,99 ; 360 degres revenait 359,5 au pas de 0,5).
+ *
+ *          PRE-ENREGISTREMENT (ecrit avant la correction) :
+ *            (n1) NkAddress(172,16,0,1,8080) : ToString() == "172.16.0.1:8080",
+ *                 HostString() == "172.16.0.1"
+ *            (q1) le minimum et le maximum reviennent EXACTS (egalite de float32) pour
+ *                 (-500, 500, 0,01), (0, 360, 0,1), (0, 360, 0,5), (-0,7072, 0,7072, 1e-4)
+ *            (q2) balayage de 4 001 valeurs par plage (et les 50 dernieres marches
+ *                 avant le maximum) : |lu - ecrit| <= demi-pas + bruit du float32
+ *                 (bruit = 1e-6 x (|min| + |max|), bien plus petit qu'un demi-pas)
+ *            (q3) le FORMAT SUR LE FIL ne change pas : meme nombre de bits
+ *                 (BitsRequired(steps), 17 pour (-500, 500, 0,01)) et le code k vaut
+ *                 toujours min + k x (max - min) / steps ; seul le code « steps » (le
+ *                 maximum), jamais emis avant, est maintenant emis
+ *            (q4) hors plage : ecreté au minimum et au maximum exacts
+ *            (q5) code corrompu (> steps) : la lecture rend le maximum, pas au-dela
+ *            (q6) parametres invalides (plage nulle) : ecriture et lecture consomment
+ *                 le MEME bit ; la valeur suivante se relit intacte
+ *            (q7) plage plus petite qu'un demi-pas (steps arrondi a 0) : plus de
+ *                 division par zero ; minimum et maximum exacts
+ *          Contre-epreuve : remettre « if (quant >= steps) quant = steps - 1; » rend
+ *          (q1), (q2) et (q3) rouges.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

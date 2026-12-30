@@ -1,29 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/Lobby/NkLobby.cpp
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation du système de lobby, sessions et matchmaking pour jeux
-//   multijoueurs, avec gestion complète du cycle de vie des parties.
-//
-// NOTES D'IMPLÉMENTATION :
-//   • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
-//   • Gestion d'erreur robuste : logging + retour gracieux sans crash
-//   • Thread-safety : mutex sur les structures partagées (mPlayers, mState)
-//   • Aucune allocation heap dans les chemins critiques pour performance temps réel
-//
-// DÉPENDANCES INTERNES :
-//   • NkLobby.h : Déclarations des classes implémentées
-//   • NkConnection.h : Gestion des connexions réseau peer-to-peer
-//   • NkNetDefines.h : Types fondamentaux et constantes réseau
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkLobby.cpp
+ * @brief Implémentation du système de lobby, sessions et matchmaking pour jeux
+ *        multijoueurs, avec gestion complète du cycle de vie des parties.
+ * @details NOTES D'IMPLÉMENTATION :
+ *            • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
+ *            • Gestion d'erreur robuste : logging + retour gracieux sans crash
+ *            • Thread-safety : mutex sur les structures partagées (mPlayers, mState)
+ *            • Aucune allocation heap dans les chemins critiques pour performance temps réel
+ *
+ *          DÉPENDANCES INTERNES :
+ *            • NkLobby.h : Déclarations des classes implémentées
+ *            • NkConnection.h : Gestion des connexions réseau peer-to-peer
+ *            • NkNetDefines.h : Types fondamentaux et constantes réseau
+ *
+ *          VERSION  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -1123,8 +1116,3 @@ namespace nkentseu {
 	- Utiliser des asserts pour validation des invariants (ex: mPlayerCount ≤ kMaxPlayers)
 	- Tester les scénarios de déconnexion inattendue pour robustesse du nettoyage
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

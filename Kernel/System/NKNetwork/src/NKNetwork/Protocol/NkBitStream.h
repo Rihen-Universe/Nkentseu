@@ -1,73 +1,67 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkBitStream.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La sérialisation bit à bit des messages réseau, pour réduire la bande passante.
+ * @details Sérialisation bit à bit des messages réseau.
+ *
+ *          OBJECTIF PRINCIPAL :
+ *            Réduire la bande passante en encodant les données au niveau du bit plutôt qu'au niveau de l'octet :
+ *            - Booléen : 1 bit au lieu de 8 (1 octet)
+ *            - Entier borné [0..3] : 2 bits au lieu de 32 (4 octets)
+ *            - Flottant quantifié : précision configurable, nombre de bits adapté
+ *
+ *          CAS D'USAGE TYPIQUES :
+ *            - PacketHeader : seqNum(uint16) + ackMask(uint32) + flags(uint8) = 7 octets
+ *            - Position 3D : float16 × 3 = 6 octets au lieu de float32 × 3 = 12 octets
+ *            - Écart de position : int8 × 3 = 3 octets pour les petits mouvements
+ *            - Quaternion : compression « smallest 3 » = 32 bits au lieu de 128
+ *
+ *          SÉCURITÉ ET ROBUSTESSE :
+ *            - Les méthodes Read* rendent une valeur par défaut quand le tampon est épuisé
+ *            - Tester IsOverflowed() après lecture pour détecter une corruption ou une troncature
+ *            - WriteBits/ReadBits gèrent l'alignement bit à bit automatiquement
+ *            - Le drapeau mOverflow protège des dépassements de tampon
+ *
+ *          UTILISATION DE BASE :
+ *          @code
+ *          // Écriture dans un tampon
+ *          uint8 buffer[256];
+ *          NkBitWriter writer(buffer, sizeof(buffer));
+ *          writer.WriteU32(sequenceNumber);
+ *          writer.WriteBool(isPlayerAlive);
+ *          writer.WriteF32Q(playerX, -1000.f, 1000.f, 0.01f);  // Précision 1 cm
+ *          writer.WriteString(playerName);
+ *          if (writer.IsOverflowed()) {
+ *              // Gérer l'erreur
+ *          }
+ *
+ *          // Lecture depuis un tampon
+ *          NkBitReader reader(receivedBuffer, receivedSize);
+ *          uint32 seq = reader.ReadU32();
+ *          bool alive = reader.ReadBool();
+ *          float x = reader.ReadF32Q(-1000.f, 1000.f, 0.01f);
+ *          NkString name; reader.ReadString(name);
+ *          if (reader.IsOverflowed()) {
+ *              // Données corrompues
+ *          }
+ *          @endcode
+ *
+ *          DÉPENDANCES :
+ *            - NkNetDefines.h : les types fondamentaux (uint8, float32, etc.) et les macros
+ *            - NKContainers/String/NkString.h : les chaînes sérialisées
+ *            - NKMath (NkFunctions.h, NkVec.h, NkQuat.h) : fonctions, vecteurs et quaternions
+ *
+ *          RÈGLES D'UTILISATION :
+ *            - Allouer un tampon assez grand avant de créer l'écrivain ou le lecteur
+ *            - Vérifier IsOverflowed() après chaque séquence d'écriture ou de lecture
+ *            - Utiliser WriteF32Q/ReadF32Q pour les flottants dont la plage est connue
+ *            - Aligner sur l'octet avant WriteBytes/ReadBytes, pour la vitesse
+ *            - Les méthodes sont noexcept : les erreurs se lisent par IsOverflowed()
+ *
+ *          VERSION : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// =============================================================================
-// NKNetwork/Protocol/NkBitStream.h
-// =============================================================================
-// DESCRIPTION :
-//   Sérialisation bit-à-bit haute performance pour les messages réseau.
-//
-// OBJECTIF PRINCIPAL :
-//   Réduire la bande passante réseau en encodant les données au niveau du bit
-//   plutôt qu'au niveau de l'octet, permettant des économies significatives :
-//   • Booléen : 1 bit au lieu de 8 bits (1 byte)
-//   • Entier borné [0..3] : 2 bits au lieu de 32 bits (4 bytes)
-//   • Float quantifié : précision configurable, bits adaptatifs
-//
-// CAS D'USAGE TYPIQUES :
-//   • PacketHeader : seqNum(uint16) + ackMask(uint32) + flags(uint8) = 7 bytes
-//   • Position 3D : float16 × 3 = 6 bytes au lieu de float32 × 3 = 12 bytes
-//   • Delta position : int8 × 3 = 3 bytes pour petits mouvements
-//   • Quaternion : compression "smallest 3" = 32 bits au lieu de 128 bits
-//
-// SÉCURITÉ ET ROBUSTESSE :
-//   • Méthodes Read* retournent des valeurs par défaut si buffer épuisé
-//   • Tester IsOverflowed() après lecture pour détecter corruption/troncation
-//   • WriteBits/ReadBits gèrent l'alignement bit-à-bit automatiquement
-//   • Protection contre les dépassements de buffer via flag mOverflow
-//
-// UTILISATION BASIQUE :
-//   // Écriture dans un buffer
-//   uint8 buffer[256];
-//   NkBitWriter writer(buffer, sizeof(buffer));
-//   writer.WriteU32(sequenceNumber);
-//   writer.WriteBool(isPlayerAlive);
-//   writer.WriteF32Q(playerX, -1000.f, 1000.f, 0.01f);  // Précision 1cm
-//   writer.WriteString(playerName);
-//   if (writer.IsOverflowed()) { /* Gérer erreur */ }
-//
-//   // Lecture depuis un buffer
-//   NkBitReader reader(receivedBuffer, receivedSize);
-//   uint32 seq = reader.ReadU32();
-//   bool alive = reader.ReadBool();
-//   float x = reader.ReadF32Q(-1000.f, 1000.f, 0.01f);
-//   NkString name; reader.ReadString(name);
-//   if (reader.IsOverflowed()) { /* Données corrompues */ }
-//
-// DÉPENDANCES :
-//   • NkNetDefines.h    : Types fondamentaux (uint8, float32, etc.) et macros
-//   • NKContainers/String/NkString.h : Gestion des chaînes pour sérialisation
-//   • NKMath/NkMath.h   : Fonctions mathématiques (NkAbs, NkSqrt, etc.)
-//
-// RÈGLES D'UTILISATION :
-//   • Allouer un buffer suffisamment grand avant création du writer/reader
-//   • Vérifier IsOverflowed() après chaque séquence d'écriture/lecture
-//   • Utiliser WriteF32Q/ReadF32Q pour les floats avec plage connue (économie)
-//   • Aligner sur byte avant WriteBytes/ReadBytes pour performances optimales
-//   • Les méthodes sont noexcept — gérer les erreurs via IsOverflowed()
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 
 #pragma once
 

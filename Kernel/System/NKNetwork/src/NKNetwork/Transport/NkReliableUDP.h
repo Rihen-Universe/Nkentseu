@@ -1,66 +1,55 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkReliableUDP.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La couche de fiabilité sur UDP : accusés de réception, retransmission et ordre configurables.
+ * @details Couche de fiabilité sur UDP (RUDP — Reliable UDP) pour communications
+ *            temps réel avec garanties configurables de livraison et d'ordre.
+ *
+ *          PROBLÈMES UDP RÉSOLUS :
+ *            • Perte de paquets     → retransmission + accusés de réception (ACK)
+ *            • Duplication          → déduplication par numéro de séquence unique
+ *            • Réordonnancement     → file d'attente ordonnée pour canaux fiables
+ *            • Fragmentation        → découpage et réassemblage des gros messages
+ *
+ *          ALGORITHME (inspiré de ENet / GameNetworkingSockets / RakNet) :
+ *            Chaque paquet transporte un en-tête RUDP contenant :
+ *              • seqNum   : numéro de séquence monotone incrémenté par canal
+ *              • ackNum   : dernier numéro de séquence reçu de l'autre pair
+ *              • ackMask  : masque de 32 bits pour ACK sélectif des paquets récents
+ *
+ *            Mécanisme d'envoi fiable :
+ *              1. Attribution d'un seqNum unique au paquet
+ *              2. Stockage dans NkSendWindow (buffer circulaire de taille fixe)
+ *              3. Enregistrement du timestamp d'envoi pour calcul de timeout
+ *              4. Retransmission si aucun ACK reçu après RTT × facteur de sécurité
+ *
+ *            Mécanisme de réception :
+ *              1. Extraction et validation de l'en-tête RUDP
+ *              2. Mise à jour des ACKs → libération des buffers confirmés
+ *              3. Pour canaux ORDERED : livraison strictement dans l'ordre des seqNum
+ *              4. Pour canaux UNORDERED : livraison immédiate dès réception valide
+ *
+ *          CANAUX SUPPORTÉS (via NkNetChannel) :
+ *            • Unreliable          : UDP pur, aucune garantie, latence minimale
+ *            • ReliableOrdered     : ACK + retransmission + livraison dans l'ordre
+ *            • ReliableUnordered   : ACK + retransmission, ordre non garanti
+ *            • Sequenced           : Seul le paquet le plus récent est livré (état continu)
+ *
+ *          DÉPENDANCES :
+ *            • NkSocket.h          : Abstraction socket UDP pour transport bas-niveau
+ *            • NkNetDefines.h      : Types fondamentaux et constantes réseau
+ *            • NKThreading/NkMutex : Protection thread-safe optionnelle pour accès concurrents
+ *
+ *          RÈGLES D'UTILISATION :
+ *            • Une instance NkReliableUDP par connexion peer-to-peer
+ *            • Appeler Update(dt) chaque frame pour gérer retransmissions et ACKs
+ *            • Vérifier les codes de retour NkNetResult pour chaque opération Send()
+ *            • Utiliser Drain() pour récupérer les paquets livrés prêts à traitement
+ *
+ *          VERSION  : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// =============================================================================
-// NKNetwork/Transport/NkReliableUDP.h
-// =============================================================================
-// DESCRIPTION :
-//   Couche de fiabilité sur UDP (RUDP — Reliable UDP) pour communications
-//   temps réel avec garanties configurables de livraison et d'ordre.
-//
-// PROBLÈMES UDP RÉSOLUS :
-//   • Perte de paquets     → retransmission + accusés de réception (ACK)
-//   • Duplication          → déduplication par numéro de séquence unique
-//   • Réordonnancement     → file d'attente ordonnée pour canaux fiables
-//   • Fragmentation        → découpage et réassemblage des gros messages
-//
-// ALGORITHME (inspiré de ENet / GameNetworkingSockets / RakNet) :
-//   Chaque paquet transporte un en-tête RUDP contenant :
-//     • seqNum   : numéro de séquence monotone incrémenté par canal
-//     • ackNum   : dernier numéro de séquence reçu de l'autre pair
-//     • ackMask  : masque de 32 bits pour ACK sélectif des paquets récents
-//
-//   Mécanisme d'envoi fiable :
-//     1. Attribution d'un seqNum unique au paquet
-//     2. Stockage dans NkSendWindow (buffer circulaire de taille fixe)
-//     3. Enregistrement du timestamp d'envoi pour calcul de timeout
-//     4. Retransmission si aucun ACK reçu après RTT × facteur de sécurité
-//
-//   Mécanisme de réception :
-//     1. Extraction et validation de l'en-tête RUDP
-//     2. Mise à jour des ACKs → libération des buffers confirmés
-//     3. Pour canaux ORDERED : livraison strictement dans l'ordre des seqNum
-//     4. Pour canaux UNORDERED : livraison immédiate dès réception valide
-//
-// CANAUX SUPPORTÉS (via NkNetChannel) :
-//   • Unreliable          : UDP pur, aucune garantie, latence minimale
-//   • ReliableOrdered     : ACK + retransmission + livraison dans l'ordre
-//   • ReliableUnordered   : ACK + retransmission, ordre non garanti
-//   • Sequenced           : Seul le paquet le plus récent est livré (état continu)
-//
-// DÉPENDANCES :
-//   • NkSocket.h          : Abstraction socket UDP pour transport bas-niveau
-//   • NkNetDefines.h      : Types fondamentaux et constantes réseau
-//   • NKThreading/NkMutex : Protection thread-safe optionnelle pour accès concurrents
-//
-// RÈGLES D'UTILISATION :
-//   • Une instance NkReliableUDP par connexion peer-to-peer
-//   • Appeler Update(dt) chaque frame pour gérer retransmissions et ACKs
-//   • Vérifier les codes de retour NkNetResult pour chaque opération Send()
-//   • Utiliser Drain() pour récupérer les paquets livrés prêts à traitement
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 
 #pragma once
 
@@ -122,44 +111,44 @@ namespace nkentseu {
 				// Constantes de protocole
 				// -------------------------------------------------------------
 
-				/// Signature magique pour validation rapide des paquets entrants.
+				/// @brief Signature magique pour validation rapide des paquets entrants.
 				static constexpr uint8 kMagic = 0x4E; // Caractère ASCII 'N'
 
-				/// Taille fixe de l'en-tête en bytes (sans payload).
+				/// @brief Taille fixe de l'en-tête en bytes (sans payload).
 				static constexpr uint32 kSize = 20u;
 
 				// -------------------------------------------------------------
 				// Champs de l'en-tête (ordre mémoire = ordre réseau)
 				// -------------------------------------------------------------
 
-				/// Signature de validation : doit valoir kMagic à la réception.
+				/// @brief Signature de validation : doit valoir kMagic à la réception.
 				uint8 magic = kMagic;
 
-				/// Bits de contrôle combinant plusieurs flags NkRUDPFlags.
+				/// @brief Bits de contrôle combinant plusieurs flags NkRUDPFlags.
 				uint8 flags = 0;
 
-				/// Identifiant du canal logique utilisé pour ce paquet.
+				/// @brief Identifiant du canal logique utilisé pour ce paquet.
 				uint8 channel = 0;
 
-				/// Index du fragment dans un message fragmenté (0-based, 0 si non fragmenté).
+				/// @brief Index du fragment dans un message fragmenté (0-based, 0 si non fragmenté).
 				uint8 fragIdx = 0;
 
-				/// Nombre total de fragments pour ce message (1 si non fragmenté).
+				/// @brief Nombre total de fragments pour ce message (1 si non fragmenté).
 				uint8 fragCount = 1;
 
-				/// Octet réservé pour alignement ou extensions futures du protocole.
+				/// @brief Octet réservé pour alignement ou extensions futures du protocole.
 				uint8 reserved = 0;
 
-				/// Taille utile des données suivant l'en-tête, en bytes (network order).
+				/// @brief Taille utile des données suivant l'en-tête, en bytes (network order).
 				uint16 dataSize = 0;
 
-				/// Numéro de séquence unique pour ce paquet dans son canal (network order).
+				/// @brief Numéro de séquence unique pour ce paquet dans son canal (network order).
 				uint32 seqNum = 0;
 
-				/// Numéro de séquence du dernier paquet reçu du pair distant (ACK cumulatif).
+				/// @brief Numéro de séquence du dernier paquet reçu du pair distant (ACK cumulatif).
 				uint32 ackNum = 0;
 
-				/// Masque de 32 bits pour ACK sélectif des paquets précédant ackNum.
+				/// @brief Masque de 32 bits pour ACK sélectif des paquets précédant ackNum.
 				uint32 ackMask = 0;
 
 				// -------------------------------------------------------------
@@ -204,28 +193,28 @@ namespace nkentseu {
 		 * @see NkRUDPHeader Pour l'utilisation dans l'en-tête
 		 */
 		enum NkRUDPFlags : uint8 {
-			/// Paquet fiable : nécessite un accusé de réception (ACK) du destinataire.
+			/// @brief Paquet fiable : nécessite un accusé de réception (ACK) du destinataire.
 			NK_RUDPFlags_Reliable = 1u << 0u,
 
-			/// Paquet ordonné : doit être livré dans l'ordre strict des seqNum.
+			/// @brief Paquet ordonné : doit être livré dans l'ordre strict des seqNum.
 			NK_RUDPFlags_Ordered = 1u << 1u,
 
-			/// Paquet ACK pur : ne contient pas de payload, seulement des accusés.
+			/// @brief Paquet ACK pur : ne contient pas de payload, seulement des accusés.
 			NK_RUDPFlags_Ack = 1u << 2u,
 
-			/// Paquet de handshake : utilisé pour l'établissement de connexion.
+			/// @brief Paquet de handshake : utilisé pour l'établissement de connexion.
 			NK_RUDPFlags_Handshake = 1u << 3u,
 
-			/// Paquet de déconnexion : signal de fin de session gracieuse.
+			/// @brief Paquet de déconnexion : signal de fin de session gracieuse.
 			NK_RUDPFlags_Disconnect = 1u << 4u,
 
-			/// Paquet heartbeat/ping : utilisé pour mesurer le RTT et détecter les déconnexions.
+			/// @brief Paquet heartbeat/ping : utilisé pour mesurer le RTT et détecter les déconnexions.
 			NK_RUDPFlags_Ping = 1u << 5u,
 
-			/// Paquet fragmenté : fait partie d'un message découpé en plusieurs datagrammes.
+			/// @brief Paquet fragmenté : fait partie d'un message découpé en plusieurs datagrammes.
 			NK_RUDPFlags_Fragment = 1u << 6u,
 
-			/// Payload chiffré : les données suivant l'en-tête sont chiffrées.
+			/// @brief Payload chiffré : les données suivant l'en-tête sont chiffrées.
 			NK_RUDPFlags_Encrypted = 1u << 7u
 		};
 
@@ -247,29 +236,29 @@ namespace nkentseu {
 				// Données du paquet
 				// -------------------------------------------------------------
 
-				/// Buffer inline contenant le paquet complet (en-tête + payload).
+				/// @brief Buffer inline contenant le paquet complet (en-tête + payload).
 				uint8 data[kNkMaxPacketSize] = {};
 
-				/// Taille totale du paquet en bytes (en-tête RUDP inclus).
+				/// @brief Taille totale du paquet en bytes (en-tête RUDP inclus).
 				uint32 size = 0;
 
 				// -------------------------------------------------------------
 				// Métadonnées de suivi
 				// -------------------------------------------------------------
 
-				/// Numéro de séquence assigné à ce paquet (pour matching avec ACK).
+				/// @brief Numéro de séquence assigné à ce paquet (pour matching avec ACK).
 				uint32 seqNum = 0;
 
-				/// Timestamp d'envoi initial en millisecondes (pour calcul de timeout).
+				/// @brief Timestamp d'envoi initial en millisecondes (pour calcul de timeout).
 				NkTimestampMs sentAt = 0;
 
-				/// Nombre de tentatives de retransmission déjà effectuées.
+				/// @brief Nombre de tentatives de retransmission déjà effectuées.
 				uint32 retransmits = 0;
 
-				/// Indicateur de réception d'ACK : true = paquet confirmé, peut être libéré.
+				/// @brief Indicateur de réception d'ACK : true = paquet confirmé, peut être libéré.
 				bool acked = false;
 
-				/// Canal logique associé (pour gestion par canal dans NkReliableChannel).
+				/// @brief Canal logique associé (pour gestion par canal dans NkReliableChannel).
 				NkNetChannel channel = NkNetChannel::NK_NetChannel_Unreliable;
 		};
 
@@ -293,20 +282,20 @@ namespace nkentseu {
 				// Données du paquet
 				// -------------------------------------------------------------
 
-				/// Buffer inline contenant le payload utile (sans en-tête RUDP).
+				/// @brief Buffer inline contenant le payload utile (sans en-tête RUDP).
 				uint8 data[kNkMaxPacketSize] = {};
 
-				/// Taille du payload utile en bytes (exclut l'en-tête RUDP de 20 bytes).
+				/// @brief Taille du payload utile en bytes (exclut l'en-tête RUDP de 20 bytes).
 				uint32 size = 0;
 
 				// -------------------------------------------------------------
 				// Métadonnées de séquençage
 				// -------------------------------------------------------------
 
-				/// Numéro de séquence du paquet (pour ordonnancement et déduplication).
+				/// @brief Numéro de séquence du paquet (pour ordonnancement et déduplication).
 				uint32 seqNum = 0;
 
-				/// Indicateur de validité : true = entrée active, false = slot libre.
+				/// @brief Indicateur de validité : true = entrée active, false = slot libre.
 				bool valid = false;
 		};
 
@@ -654,8 +643,9 @@ namespace nkentseu {
 				 */
 				~NkReliableUDP() noexcept = default;
 
-				// Suppression de la copie — une connexion RUDP ne peut être dupliquée.
+				/// @brief Copie supprimée : une connexion RUDP ne peut être dupliquée.
 				NkReliableUDP(const NkReliableUDP &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkReliableUDP &operator=(const NkReliableUDP &) = delete;
 
 				// -------------------------------------------------------------
@@ -1146,8 +1136,3 @@ namespace nkentseu {
 	- Logger les retransmissions excessives (indicateur de congestion)
 	- Vérifier la cohérence des seqNum pour détecter les bugs de protocole
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,21 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkTlsAuthorities.h
-//
-// (23/12/2026) Les autorités de certification du système que lit le moteur mbed-TLS de NkTlsClient
-// (hors Windows : Linux, Android ; NKNetwork construit avec NK_ENABLE_TLS=1). Sous Windows, Schannel lit le magasin du
-// système : rien ici ne le concerne.
-//
-// ANDROID 14 ET PLUS : Conscrypt (le TLS d'Android) est un module APEX que Google Play met à jour ; ses autorités À
-// JOUR vivent dans /apex/com.android.conscrypt/cacerts. /system/etc/security/cacerts reste, figé à la version du
-// téléphone (une autorité retirée y resterait, une nouvelle n'y entre pas). NkTlsClient essaie donc l'APEX D'ABORD,
-// puis /system (avant Android 14, seul /system existe). Le premier dossier qui donne au moins une autorité l'emporte.
-//
-// Format d'un dossier d'Android : un certificat par fichier, nommé par l'empreinte du sujet (« 5ed36f99.0 »), le texte
-// d'openssl puis le bloc PEM. mbed-TLS (mbedtls_x509_crt_parse_path) saute le texte et lit le PEM.
-// =============================================================================
+/**
+ * @file NkTlsAuthorities.h
+ * @brief (23/12/2026) Les autorités de certification du système que lit le moteur mbed-TLS de NkTlsClient
+ *        (hors Windows : Linux, Android ; NKNetwork construit avec NK_ENABLE_TLS=1). Sous Windows, Schannel lit le magasin du
+ *        système : rien ici ne le concerne.
+ * @details ANDROID 14 ET PLUS : Conscrypt (le TLS d'Android) est un module APEX que Google Play met à jour ; ses autorités À
+ *          JOUR vivent dans /apex/com.android.conscrypt/cacerts. /system/etc/security/cacerts reste, figé à la version du
+ *          téléphone (une autorité retirée y resterait, une nouvelle n'y entre pas). NkTlsClient essaie donc l'APEX D'ABORD,
+ *          puis /system (avant Android 14, seul /system existe). Le premier dossier qui donne au moins une autorité l'emporte.
+ *
+ *          Format d'un dossier d'Android : un certificat par fichier, nommé par l'empreinte du sujet (« 5ed36f99.0 »), le texte
+ *          d'openssl puis le bloc PEM. mbed-TLS (mbedtls_x509_crt_parse_path) saute le texte et lit le PEM.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

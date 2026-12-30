@@ -1,17 +1,12 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKNetwork/src/NKNetwork/NkNetDefines.cpp
-// MODULE   : NKNetwork
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation des méthodes et fonctions de NkNetDefines.h.
-//   Gestion des identifiants réseau, timestamps, et conversion de byte-order.
-// =============================================================================
+/**
+ * @file NkNetDefines.cpp
+ * @brief MODULE   : NKNetwork
+ *        VERSION  : 1.0.0
+ * @details Implémentation des méthodes et fonctions de NkNetDefines.h.
+ *          Gestion des identifiants réseau, timestamps, et conversion de byte-order.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -311,8 +306,3 @@ namespace nkentseu {
 	- Détection runtime de l'endianness pour fallback plus robuste
 	- Version SIMD des conversions byte-order pour traitement de buffers massifs
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

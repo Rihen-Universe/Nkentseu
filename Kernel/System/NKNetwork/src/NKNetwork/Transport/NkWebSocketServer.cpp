@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// NkWebSocketServer.cpp — RFC 6455, cote serveur, perimetre « IDE local ».
-// -----------------------------------------------------------------------------
+/**
+ * @file NkWebSocketServer.cpp
+ * @brief RFC 6455, cote serveur, perimetre « IDE local ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKNetwork/Transport/NkWebSocketServer.h"
 #include "NKContainers/String/NkStringHash.h"	   // NkHashSHA1
 #include "NKContainers/String/Encoding/NkBase64.h" // NkBase64::NkEncode

@@ -1,93 +1,96 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NKNetwork.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le point d'entrée unique du module réseau : il inclut toutes les couches (Core, Transport, Protocol, HTTP,
- * RPC, Lobby, Replication).
+ *        RPC, Lobby, Replication).
+ * @details ARCHITECTURE EN COUCHES (de bas en haut) :
+ *          @verbatim
+ *          ┌─────────────────────────────────────────────────────────────────┐
+ *          │  COUCHE APPLICATION                                              │
+ *          │  NkLobby  •  NkSession  •  NkMatchmaker  •  NkDiscovery        │
+ *          │  NkHTTPClient  •  NkLeaderboard                                 │
+ *          ├─────────────────────────────────────────────────────────────────┤
+ *          │  COUCHE JEUX (ECS)                                               │
+ *          │  NkNetWorld  •  NkNetSystem  •  NkNetInterpolator               │
+ *          │  NkRPCRouter  •  NkNetEntity  •  NkNetInput  •  NkNetSnapshot  │
+ *          ├─────────────────────────────────────────────────────────────────┤
+ *          │  COUCHE PROTOCOLE                                                │
+ *          │  NkConnection  •  NkConnectionManager  •  NkBitStream           │
+ *          ├─────────────────────────────────────────────────────────────────┤
+ *          │  COUCHE TRANSPORT                                                │
+ *          │  NkReliableUDP  •  NkSocket  •  NkAddress  •  NkPacket         │
+ *          ├─────────────────────────────────────────────────────────────────┤
+ *          │  COUCHE SYSTÈME                                                  │
+ *          │  NkNetDefines  •  NkPeerId  •  NkNetId  •  NkTimestampMs       │
+ *          └─────────────────────────────────────────────────────────────────┘
+ *          @endverbatim
+ *
+ *          USAGE RAPIDE, SERVEUR :
+ *          @code
+ *          NkSocket::PlatformInit();
+ *          NkConnectionManager server;
+ *          server.onPeerConnected    = [](NkPeerId p) { printf("Joueur connecté: %llu\n", p.value); };
+ *          server.onPeerDisconnected = [](NkPeerId p, const char* r) { ... };
+ *          server.StartServer(7777, 64);  // Port 7777, 64 clients au plus
+ *
+ *          NkNetWorld netWorld;
+ *          netWorld.Init(&ecsWorld, &server, true);  // isServer=true
+ *
+ *          // Boucle de jeu :
+ *          while (running) {
+ *              float dt = timer.DeltaTime();
+ *              netWorld.Update(dt);  // Réplique les entités
+ *
+ *              NkVector<NkReceiveMsg> msgs;
+ *              server.DrainAll(msgs);
+ *              for (auto& msg : msgs) {
+ *                  // traiter les messages
+ *              }
+ *          }
+ *          @endcode
+ *
+ *          USAGE RAPIDE, CLIENT :
+ *          @code
+ *          NkSocket::PlatformInit();
+ *          NkConnectionManager client;
+ *          client.onPeerConnected = [](NkPeerId) { printf("Connecté au serveur!\n"); };
+ *          client.Connect(NkAddress("192.168.1.100", 7777));
+ *
+ *          NkNetWorld netWorld;
+ *          netWorld.Init(&ecsWorld, &client, false);  // isServer=false
+ *
+ *          // Boucle de jeu :
+ *          while (running) {
+ *              netWorld.Update(dt);  // Prédiction + réception du serveur
+ *          }
+ *          @endcode
+ *
+ *          USAGE RAPIDE, LOBBY ET MATCHMAKING :
+ *          @code
+ *          NkLobby& lobby = NkLobby::Global();
+ *          lobby.CreateSession({"Ma Partie", "de_dust2", "Deathmatch", 10});
+ *          lobby.GetSession().SetReady(true);
+ *          // ou :
+ *          NkMatchmaker mm;
+ *          mm.SearchAsync({.gameMode="Deathmatch", .myELO=1200},
+ *              [](const NkMatchmaker::SearchResult& r) { client.Connect(r.serverAddr); },
+ *              [](NkNetResult err) { printf("Matchmaking échoué: %s\n", NkNetResultStr(err)); });
+ *          @endcode
+ *
+ *          USAGE RAPIDE, HTTP :
+ *          @code
+ *          NkHTTPClient http;
+ *          auto r = http.Get("https://api.myjeu.com/version");
+ *          if (r.IsOK()) printf("Version: %s\n", r.body.CStr());
+ *          @endcode
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
 
 #ifndef __NKENTSEU_NKNETWORK_NKNETWORK_H__
 #define __NKENTSEU_NKNETWORK_NKNETWORK_H__
-// =============================================================================
-// NKNetwork/NKNetwork.h — Point d'entrée unique du module réseau
-// =============================================================================
-//
-// ARCHITECTURE EN COUCHES (bas → haut) :
-//
-//   ┌─────────────────────────────────────────────────────────────────┐
-//   │  COUCHE APPLICATION                                              │
-//   │  NkLobby  •  NkSession  •  NkMatchmaker  •  NkDiscovery        │
-//   │  NkHTTPClient  •  NkLeaderboard                                 │
-//   ├─────────────────────────────────────────────────────────────────┤
-//   │  COUCHE JEUX (ECS)                                               │
-//   │  NkNetWorld  •  NkNetSystem  •  NkNetInterpolator               │
-//   │  NkRPCRouter  •  NkNetEntity  •  NkNetInput  •  NkNetSnapshot  │
-//   ├─────────────────────────────────────────────────────────────────┤
-//   │  COUCHE PROTOCOLE                                                │
-//   │  NkConnection  •  NkConnectionManager  •  NkBitStream           │
-//   ├─────────────────────────────────────────────────────────────────┤
-//   │  COUCHE TRANSPORT                                                │
-//   │  NkReliableUDP  •  NkSocket  •  NkAddress  •  NkPacket         │
-//   ├─────────────────────────────────────────────────────────────────┤
-//   │  COUCHE SYSTÈME                                                  │
-//   │  NkNetDefines  •  NkPeerId  •  NkNetId  •  NkTimestampMs       │
-//   └─────────────────────────────────────────────────────────────────┘
-//
-// USAGE RAPIDE — Serveur :
-//   NkSocket::PlatformInit();
-//   NkConnectionManager server;
-//   server.onPeerConnected    = [](NkPeerId p) { printf("Joueur connecté: %llu\n", p.value); };
-//   server.onPeerDisconnected = [](NkPeerId p, const char* r) { ... };
-//   server.StartServer(7777, 64);  // Port 7777, max 64 clients
-//
-//   NkNetWorld netWorld;
-//   netWorld.Init(&ecsWorld, &server, true);  // isServer=true
-//
-//   // Game loop :
-//   while (running) {
-//       float dt = timer.DeltaTime();
-//       netWorld.Update(dt);  // Réplique les entités
-//
-//       NkVector<NkReceiveMsg> msgs;
-//       server.DrainAll(msgs);
-//       for (auto& msg : msgs) { /* traiter messages */ }
-//   }
-//
-// USAGE RAPIDE — Client :
-//   NkSocket::PlatformInit();
-//   NkConnectionManager client;
-//   client.onPeerConnected = [](NkPeerId) { printf("Connecté au serveur!\n"); };
-//   client.Connect(NkAddress("192.168.1.100", 7777));
-//
-//   NkNetWorld netWorld;
-//   netWorld.Init(&ecsWorld, &client, false);  // isServer=false
-//
-//   // Game loop :
-//   while (running) {
-//       netWorld.Update(dt);  // Prediction + réception serveur
-//   }
-//
-// USAGE RAPIDE — Lobby + Matchmaking :
-//   NkLobby& lobby = NkLobby::Global();
-//   lobby.CreateSession({"Ma Partie", "de_dust2", "Deathmatch", 10});
-//   lobby.GetSession().SetReady(true);
-//   // ou :
-//   NkMatchmaker mm;
-//   mm.SearchAsync({.gameMode="Deathmatch", .myELO=1200},
-//       [](const NkMatchmaker::SearchResult& r) { client.Connect(r.serverAddr); },
-//       [](NkNetResult err) { printf("Matchmaking échoué: %s\n", NkNetResultStr(err)); });
-//
-// USAGE RAPIDE — HTTP :
-//   NkHTTPClient http;
-//   auto r = http.Get("https://api.myjeu.com/version");
-//   if (r.IsOK()) printf("Version: %s\n", r.body.CStr());
-//
-// =============================================================================
 
 // ── Système ───────────────────────────────────────────────────────────────────
 #include "Core/NkNetDefines.h"

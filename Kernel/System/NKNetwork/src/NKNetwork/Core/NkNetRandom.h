@@ -1,22 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-//
-// NkNetRandom.h
-// =============================================================================
-// Description :
-//   Des octets tirés par le générateur du SYSTÈME : clés, masques, secrets.
-//
-// Caractéristiques :
-//   - Jamais de repli sur un générateur ordinaire : si le système refuse, la
-//     fonction rend false et l'appelant s'arrête.
-//   - Même source que NKEditorKit (Packages/NkRandom.cpp). NKNetwork est un
-//     module du Kernel et ne peut pas dépendre de NKEditorKit, qui est au-dessus.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkNetRandom.h
+ * @brief Des octets tirés par le générateur du SYSTÈME : clés, masques, secrets.
+ * @details Caractéristiques :
+ *          - Jamais de repli sur un générateur ordinaire : si le système refuse, la
+ *            fonction rend false et l'appelant s'arrête.
+ *          - Même source que NKEditorKit (Packages/NkRandom.cpp). NKNetwork est un
+ *            module du Kernel et ne peut pas dépendre de NKEditorKit, qui est au-dessus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

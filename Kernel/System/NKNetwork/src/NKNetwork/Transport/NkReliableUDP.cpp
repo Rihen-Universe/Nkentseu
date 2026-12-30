@@ -1,29 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/Transport/NkReliableUDP.cpp
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation de la couche RUDP (Reliable UDP) pour communications
-//   temps réel avec garanties configurables de livraison et d'ordre.
-//
-// NOTES D'IMPLÉMENTATION :
-//   • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
-//   • Gestion d'erreur unifiée via macros NK_NET_LOG_* et codes standardisés
-//   • Aucune allocation heap dans les chemins critiques (performance temps réel)
-//   • Respect strict du RAII pour gestion automatique des ressources internes
-//
-// DÉPENDANCES INTERNES :
-//   • NkReliableUDP.h : Déclarations des classes implémentées
-//   • NkNetDefines.h : Constantes et types fondamentaux réseau
-//   • NkSocket.h : Abstraction socket pour transport bas-niveau
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkReliableUDP.cpp
+ * @brief Implémentation de la couche RUDP (Reliable UDP) pour communications
+ *        temps réel avec garanties configurables de livraison et d'ordre.
+ * @details NOTES D'IMPLÉMENTATION :
+ *            • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
+ *            • Gestion d'erreur unifiée via macros NK_NET_LOG_* et codes standardisés
+ *            • Aucune allocation heap dans les chemins critiques (performance temps réel)
+ *            • Respect strict du RAII pour gestion automatique des ressources internes
+ *
+ *          DÉPENDANCES INTERNES :
+ *            • NkReliableUDP.h : Déclarations des classes implémentées
+ *            • NkNetDefines.h : Constantes et types fondamentaux réseau
+ *            • NkSocket.h : Abstraction socket pour transport bas-niveau
+ *
+ *          VERSION  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -964,8 +957,3 @@ namespace nkentseu {
 	- QoS : priorisation des canaux en cas de congestion
 	- Statistics : export des métriques pour monitoring/telemetry
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,61 +1,50 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkConnection.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les connexions réseau et leur machine à états (établissement, maintien, fermeture).
+ * @details Gestion des connexions réseau avec machine à états complète pour
+ *            l'établissement, le maintien et la fermeture gracieuse des sessions.
+ *
+ *          MACHINE À ÉTATS DE CONNEXION :
+ *            • NK_ConnectionState_Disconnected  : État initial / après fermeture
+ *            • NK_ConnectionState_Syn_Sent      : Client : SYN envoyé, attente SYN-ACK
+ *            • NK_ConnectionState_Syn_Received  : Serveur : SYN reçu, SYN-ACK envoyé
+ *            • NK_ConnectionState_Established   : Connexion active, échange de données
+ *            • NK_ConnectionState_Disconnecting : Déconnexion gracieuse en cours (FIN)
+ *            • NK_ConnectionState_Timed_Out     : Délai d'inactivité dépassé
+ *
+ *          PROTOCOLE DE HANDSHAKE (3-way simplifié) :
+ *            1. Client → Serveur : SYN (challenge + version + PeerId local)
+ *            2. Serveur → Client : SYN-ACK (challenge réponse + token session)
+ *            3. Client → Serveur : ACK (confirmation finale)
+ *            → Connexion établie des deux côtés, état NK_ConnectionState_Established
+ *
+ *          MÉCANISME DE HEARTBEAT :
+ *            • Envoi périodique de PING toutes les kNkHeartbeatIntervalMs (250ms)
+ *            • Détection de déconnexion si aucune réponse en kNkTimeoutMs (10s)
+ *            • Mise à jour automatique de mLastActivityAt à chaque paquet reçu
+ *
+ *          MODÈLE DE THREADING :
+ *            • NkConnectionManager : thread-safe via NkMutex sur la map des connexions
+ *            • NkConnection individuelle : utilisée depuis un seul thread (réseau)
+ *            • Callbacks (OnReceive, OnConnect, OnDisconnect) : appelés depuis thread réseau
+ *            • Utiliser NkGameplayEventBus pour différer vers le thread jeu si nécessaire
+ *
+ *          DÉPENDANCES :
+ *            • NkReliableUDP.h    : Couche RUDP pour fiabilité du transport
+ *            • NKThreading/NkMutex : Protection des accès concurrents aux structures partagées
+ *            • NkNetDefines.h     : Types fondamentaux et constantes réseau
+ *
+ *          RÈGLES D'UTILISATION :
+ *            • Initialiser via InitAsServer() ou InitAsClient() avant tout usage
+ *            • Appeler Update(dt) chaque frame depuis le thread réseau
+ *            • Vérifier IsConnected() avant tout envoi de données applicatives
+ *            • Utiliser DrainReceived() pour récupérer les messages prêts à traitement
+ *
+ *          VERSION  : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// =============================================================================
-// NKNetwork/Protocol/NkConnection.h
-// =============================================================================
-// DESCRIPTION :
-//   Gestion des connexions réseau avec machine à états complète pour
-//   l'établissement, le maintien et la fermeture gracieuse des sessions.
-//
-// MACHINE À ÉTATS DE CONNEXION :
-//   • NK_ConnectionState_Disconnected  : État initial / après fermeture
-//   • NK_ConnectionState_Syn_Sent      : Client : SYN envoyé, attente SYN-ACK
-//   • NK_ConnectionState_Syn_Received  : Serveur : SYN reçu, SYN-ACK envoyé
-//   • NK_ConnectionState_Established   : Connexion active, échange de données
-//   • NK_ConnectionState_Disconnecting : Déconnexion gracieuse en cours (FIN)
-//   • NK_ConnectionState_Timed_Out     : Délai d'inactivité dépassé
-//
-// PROTOCOLE DE HANDSHAKE (3-way simplifié) :
-//   1. Client → Serveur : SYN (challenge + version + PeerId local)
-//   2. Serveur → Client : SYN-ACK (challenge réponse + token session)
-//   3. Client → Serveur : ACK (confirmation finale)
-//   → Connexion établie des deux côtés, état NK_ConnectionState_Established
-//
-// MÉCANISME DE HEARTBEAT :
-//   • Envoi périodique de PING toutes les kNkHeartbeatIntervalMs (250ms)
-//   • Détection de déconnexion si aucune réponse en kNkTimeoutMs (10s)
-//   • Mise à jour automatique de mLastActivityAt à chaque paquet reçu
-//
-// MODÈLE DE THREADING :
-//   • NkConnectionManager : thread-safe via NkMutex sur la map des connexions
-//   • NkConnection individuelle : utilisée depuis un seul thread (réseau)
-//   • Callbacks (OnReceive, OnConnect, OnDisconnect) : appelés depuis thread réseau
-//   • Utiliser NkGameplayEventBus pour différer vers le thread jeu si nécessaire
-//
-// DÉPENDANCES :
-//   • NkReliableUDP.h    : Couche RUDP pour fiabilité du transport
-//   • NKThreading/NkMutex : Protection des accès concurrents aux structures partagées
-//   • NkNetDefines.h     : Types fondamentaux et constantes réseau
-//
-// RÈGLES D'UTILISATION :
-//   • Initialiser via InitAsServer() ou InitAsClient() avant tout usage
-//   • Appeler Update(dt) chaque frame depuis le thread réseau
-//   • Vérifier IsConnected() avant tout envoi de données applicatives
-//   • Utiliser DrainReceived() pour récupérer les messages prêts à traitement
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 
 #pragma once
 
@@ -109,27 +98,27 @@ namespace nkentseu {
 		 * @see NkConnStateStr() Pour logging et debugging
 		 */
 		enum class NkConnectionState : uint8 {
-			/// État initial : aucune connexion active.
+			/// @brief État initial : aucune connexion active.
 			/// Transition : vers SynSent (Connect()) ou SynReceived (SYN reçu).
 			NK_ConnectionState_Disconnected = 0,
 
-			/// Client : SYN envoyé, en attente de SYN-ACK du serveur.
+			/// @brief Client : SYN envoyé, en attente de SYN-ACK du serveur.
 			/// Timeout : retour à Disconnected si pas de réponse en kNkTimeoutMs.
 			NK_ConnectionState_Syn_Sent,
 
-			/// Serveur : SYN reçu d'un client, SYN-ACK envoyé, attente ACK final.
+			/// @brief Serveur : SYN reçu d'un client, SYN-ACK envoyé, attente ACK final.
 			/// Timeout : retour à Disconnected si pas d'ACK en kNkTimeoutMs.
 			NK_ConnectionState_Syn_Received,
 
-			/// Connexion établie : handshake terminé, échange de données possible.
+			/// @brief Connexion établie : handshake terminé, échange de données possible.
 			/// État stable : maintien via heartbeats, fermeture via Disconnect().
 			NK_ConnectionState_Established,
 
-			/// Déconnexion gracieuse en cours : envoi de FIN, attente d'acquittement.
+			/// @brief Déconnexion gracieuse en cours : envoi de FIN, attente d'acquittement.
 			/// Transition automatique vers Disconnected après confirmation ou timeout.
 			NK_ConnectionState_Disconnecting,
 
-			/// Délai d'inactivité dépassé : aucune réponse aux heartbeats.
+			/// @brief Délai d'inactivité dépassé : aucune réponse aux heartbeats.
 			/// État terminal : nécessite ré-initialisation pour nouvelle connexion.
 			NK_ConnectionState_Timed_Out
 		};
@@ -183,39 +172,39 @@ namespace nkentseu {
 				// Métriques de volume — trafic total depuis l'établissement
 				// -------------------------------------------------------------
 
-				/// Nombre total d'octets envoyés sur cette connexion.
+				/// @brief Nombre total d'octets envoyés sur cette connexion.
 				uint64 bytesSent = 0;
 
-				/// Nombre total d'octets reçus sur cette connexion.
+				/// @brief Nombre total d'octets reçus sur cette connexion.
 				uint64 bytesReceived = 0;
 
-				/// Nombre total de paquets envoyés (inclut retransmissions).
+				/// @brief Nombre total de paquets envoyés (inclut retransmissions).
 				uint64 packetsSent = 0;
 
-				/// Nombre total de paquets reçus et validés.
+				/// @brief Nombre total de paquets reçus et validés.
 				uint64 packetsReceived = 0;
 
-				/// Nombre total de retransmissions effectuées (indicateur de perte).
+				/// @brief Nombre total de retransmissions effectuées (indicateur de perte).
 				uint64 retransmits = 0;
 
 				// -------------------------------------------------------------
 				// Métriques de qualité — estimation en temps réel
 				// -------------------------------------------------------------
 
-				/// RTT moyen estimé en millisecondes (lissage exponentiel).
+				/// @brief RTT moyen estimé en millisecondes (lissage exponentiel).
 				float32 rttMs = 0.f;
 
-				/// Jitter estimé en millisecondes (variation du RTT).
+				/// @brief Jitter estimé en millisecondes (variation du RTT).
 				float32 jitterMs = 0.f;
 
-				/// Taux de perte estimé [0.0 à 1.0] (moyenne glissante).
+				/// @brief Taux de perte estimé [0.0 à 1.0] (moyenne glissante).
 				float32 packetLoss = 0.f;
 
 				// -------------------------------------------------------------
 				// Métriques temporelles — durée et activité
 				// -------------------------------------------------------------
 
-				/// Timestamp d'établissement de la connexion (session start).
+				/// @brief Timestamp d'établissement de la connexion (session start).
 				NkTimestampMs connectedSince = 0;
 		};
 
@@ -242,23 +231,23 @@ namespace nkentseu {
 				// Données du message — payload applicatif
 				// -------------------------------------------------------------
 
-				/// Buffer inline contenant les données reçues (sans en-têtes réseau).
+				/// @brief Buffer inline contenant les données reçues (sans en-têtes réseau).
 				uint8 data[kNkMaxPayloadSize] = {};
 
-				/// Nombre d'octets valides dans le buffer (0 à kNkMaxPayloadSize).
+				/// @brief Nombre d'octets valides dans le buffer (0 à kNkMaxPayloadSize).
 				uint32 size = 0;
 
 				// -------------------------------------------------------------
 				// Métadonnées de routage et de timing
 				// -------------------------------------------------------------
 
-				/// Identifiant du pair ayant envoyé ce message.
+				/// @brief Identifiant du pair ayant envoyé ce message.
 				NkPeerId from;
 
-				/// Canal logique utilisé pour la réception (garanties de livraison).
+				/// @brief Canal logique utilisé pour la réception (garanties de livraison).
 				NkNetChannel channel = NkNetChannel::NK_NetChannel_Unreliable;
 
-				/// Timestamp de réception en millisecondes depuis début de session.
+				/// @brief Timestamp de réception en millisecondes depuis début de session.
 				NkTimestampMs receivedAt = 0;
 		};
 
@@ -334,8 +323,9 @@ namespace nkentseu {
 				 */
 				~NkConnection() noexcept;
 
-				// Suppression de la copie — une connexion ne peut être dupliquée.
+				/// @brief Copie supprimée : une connexion ne peut être dupliquée.
 				NkConnection(const NkConnection &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkConnection &operator=(const NkConnection &) = delete;
 
 				// -------------------------------------------------------------
@@ -566,10 +556,10 @@ namespace nkentseu {
 				 */
 				using DisconnectCb = NkFunction<void(NkPeerId peer, const char *reason)>;
 
-				/// Callback invoqué quand la connexion est établie avec succès.
+				/// @brief Callback invoqué quand la connexion est établie avec succès.
 				ConnectCb onConnected;
 
-				/// Callback invoqué quand la connexion est fermée (gracieuse ou erreur).
+				/// @brief Callback invoqué quand la connexion est fermée (gracieuse ou erreur).
 				DisconnectCb onDisconnected;
 
 			private:
@@ -677,23 +667,27 @@ namespace nkentseu {
 		 * @brief Compteurs de trafic d'une connexion : octets, paquets, pertes, delai aller-retour.
 		 */
 		struct NkNetworkMetrics {
-				/// Connexions actives / maximales
+				/// @brief Nombre de connexions actives.
 				uint32 activeConnections = 0;
+				/// @brief Nombre maximal de connexions atteint (pic).
 				uint32 peakConnections = 0;
 
-				/// Trafic réseau (octets)
+				/// @brief Trafic réseau : octets envoyés.
 				uint64 bytesSent = 0;
+				/// @brief Trafic réseau : octets reçus.
 				uint64 bytesReceived = 0;
 
-				/// Performance
+				/// @brief Performance : latence moyenne en millisecondes.
 				float32 avgLatencyMs = 0.f;
+				/// @brief Performance : taux de perte de paquets, en pourcentage.
 				uint32 packetLossPercent = 0; // 0-100
 
-				/// Erreurs
+				/// @brief Erreurs : nombre d'échecs de connexion.
 				uint32 connectionErrors = 0;
+				/// @brief Erreurs : nombre de délais d'attente dépassés.
 				uint32 timeoutErrors = 0;
 
-				/// Timestamp de dernière mise à jour
+				/// @brief Timestamp de dernière mise à jour.
 				NkTimestampMs lastUpdate = 0;
 		};
 
@@ -782,8 +776,9 @@ namespace nkentseu {
 				 */
 				~NkConnectionManager() noexcept;
 
-				// Suppression de la copie — un gestionnaire ne peut être dupliqué.
+				/// @brief Copie supprimée : un gestionnaire ne peut être dupliqué.
 				NkConnectionManager(const NkConnectionManager &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkConnectionManager &operator=(const NkConnectionManager &) = delete;
 
 				// -------------------------------------------------------------
@@ -960,17 +955,17 @@ namespace nkentseu {
 				// Callbacks — notification d'événements globaux de connexion
 				// -------------------------------------------------------------
 
-				/// Callback invoqué quand un nouveau pair se connecte au serveur.
+				/// @brief Callback invoqué quand un nouveau pair se connecte au serveur.
 				NkConnection::ConnectCb onPeerConnected;
 
-				/// Callback invoqué quand un pair se déconnecte (gracieux ou erreur).
+				/// @brief Callback invoqué quand un pair se déconnecte (gracieux ou erreur).
 				NkConnection::DisconnectCb onPeerDisconnected;
 
 				// -------------------------------------------------------------
 				// Configuration — paramètres ajustables du gestionnaire
 				// -------------------------------------------------------------
 
-				/// Nombre maximal de connexions simultanées autorisées.
+				/// @brief Nombre maximal de connexions simultanées autorisées.
 				/// @note Doit être ≤ kNkMaxConnections (256) défini dans NkNetDefines.h.
 				uint32 maxConnections = kNkMaxConnections;
 
@@ -1391,8 +1386,3 @@ namespace nkentseu {
 	- Utiliser Stats() pour monitoring en temps réel des performances réseau
 	- Tester les scénarios de perte/ping élevé avec outils de simulation réseau
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

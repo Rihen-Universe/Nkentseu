@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWebSocketProtocol.h
-// =============================================================================
-// Description :
-//   Ce que le serveur (NkWebSocketHost) et le client (NkWebSocketClient) ont en
-//   commun : les événements qu'un programme reçoit, et la RFC 6455 elle-même.
-//
-// Caractéristiques :
-//   - UN SEUL MODÈLE des deux côtés : on appelle Poll(), puis on vide
-//     NextEvent() : ouvert, message, fermé.
-//   - Lecture STRICTE et sans attente : les octets arrivent en morceaux de
-//     n'importe quelle taille, une trame trop longue est refusée dès son en-tête,
-//     avant que sa charge n'entre en mémoire.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkWebSocketProtocol.h
+ * @brief Ce que le serveur (NkWebSocketHost) et le client (NkWebSocketClient) ont en
+ *        commun : les événements qu'un programme reçoit, et la RFC 6455 elle-même.
+ * @details Caractéristiques :
+ *          - UN SEUL MODÈLE des deux côtés : on appelle Poll(), puis on vide
+ *            NextEvent() : ouvert, message, fermé.
+ *          - Lecture STRICTE et sans attente : les octets arrivent en morceaux de
+ *            n'importe quelle taille, une trame trop longue est refusée dès son en-tête,
+ *            avant que sa charge n'entre en mémoire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -48,17 +42,18 @@ namespace nkentseu {
 		 * @brief Un evenement WebSocket : genre, client concerne, message ou code de fermeture.
 		 */
 		struct NkWebSocketEvent {
+				/// @brief Le genre de l'événement (voir NkWebSocketEventKind).
 				NkWebSocketEventKind kind = NkWebSocketEventKind::NK_WebSocketEventKind_Message;
-				/// Chez le serveur : le numéro du client (jamais 0, jamais réutilisé). Chez le client : 0.
+				/// @brief Chez le serveur : le numéro du client (jamais 0, jamais réutilisé). Chez le client : 0.
 				uint32 client = 0u;
-				/// Message : vrai si l'autre bout l'a envoyé en binaire. Faux : du texte, UTF-8 vérifié.
+				/// @brief Message : vrai si l'autre bout l'a envoyé en binaire. Faux : du texte, UTF-8 vérifié.
 				bool binary = false;
-				/// Message : les octets reçus. Closed : la phrase que l'autre bout a jointe à sa fermeture, souvent
+				/// @brief Message : les octets reçus. Closed : la phrase que l'autre bout a jointe à sa fermeture, souvent
 				/// vide. Dans les deux cas, du contenu REÇU : à ne pas croire, à ne pas recopier dans un journal.
 				NkString data;
-				/// Closed : le code de la RFC 6455 (1000 normal, 1001 le serveur s'arrête, 1006 coupé sans adieu...).
+				/// @brief Closed : le code de la RFC 6455 (1000 normal, 1001 le serveur s'arrête, 1006 coupé sans adieu...).
 				uint16 code = 0u;
-				/// Closed : la raison, dite par NOTRE bout, en clair. Elle peut aller dans un journal.
+				/// @brief Closed : la raison, dite par NOTRE bout, en clair. Elle peut aller dans un journal.
 				NkString reason;
 		};
 
@@ -67,13 +62,21 @@ namespace nkentseu {
 		 * @brief Les codes de fermeture de la RFC 6455, § 7.4.1.
 		 */
 		enum class NkWebSocketCloseCode : uint16 {
+			/// @brief Fermeture normale : le but de la connexion est atteint.
 			NK_WebSocketCloseCode_Normal = 1000,
+			/// @brief Un bout s'en va (serveur qui s'arrête, page quittée).
 			NK_WebSocketCloseCode_Going_Away = 1001,
+			/// @brief Erreur de protocole de l'autre bout.
 			NK_WebSocketCloseCode_Protocol_Error = 1002,
+			/// @brief Aucun code reçu dans la trame de fermeture ; ne s'envoie jamais.
 			NK_WebSocketCloseCode_No_Status = 1005,
+			/// @brief Connexion coupée sans trame de fermeture ; ne s'envoie jamais.
 			NK_WebSocketCloseCode_Abnormal = 1006,
+			/// @brief Données incohérentes avec le type du message (texte qui n'est pas de l'UTF-8).
 			NK_WebSocketCloseCode_Invalid_Text = 1007,
+			/// @brief Message contraire à la politique du bout qui ferme.
 			NK_WebSocketCloseCode_Policy = 1008,
+			/// @brief Message trop grand pour être traité.
 			NK_WebSocketCloseCode_Too_Big = 1009
 		};
 
@@ -84,18 +87,24 @@ namespace nkentseu {
 		 * @brief Code d'operation d'une trame WebSocket (RFC 6455, section 5.2).
 		 */
 		enum class NkWebSocketOpcode : uint8 {
+			/// @brief Suite d'un message découpé en plusieurs trames.
 			NK_WebSocketOpcode_Continuation = 0x0,
+			/// @brief Trame de texte (UTF-8).
 			NK_WebSocketOpcode_Text = 0x1,
+			/// @brief Trame binaire.
 			NK_WebSocketOpcode_Binary = 0x2,
+			/// @brief Trame de fermeture (code, puis phrase).
 			NK_WebSocketOpcode_Close = 0x8,
+			/// @brief Ping : l'autre bout doit répondre par un pong.
 			NK_WebSocketOpcode_Ping = 0x9,
+			/// @brief Pong : la réponse à un ping.
 			NK_WebSocketOpcode_Pong = 0xA
 		};
 
 		/**
 		 * @fn NkWebSocketAppendFrame
-		 * @brief Ajoute une trame entière à `sortie`.
-		 * @param masque Quatre octets tirés au hasard (un client doit masquer), ou nullptr (un serveur ne masque
+		 * @brief Ajoute une trame entière à `output`.
+		 * @param mask Quatre octets tirés au hasard (un client doit masquer), ou nullptr (un serveur ne masque
 		 * jamais).
 		 * @param output recoit les octets ajoutes
 		 * @param code le code (RFC 6455)
@@ -160,7 +169,7 @@ namespace nkentseu {
 			NK_WebSocketReadResult_Need_More = 0, ///< tout est lu, rien n'est encore complet
 			NK_WebSocketReadResult_Message,		  ///< un message entier : Message(), Binary()
 			NK_WebSocketReadResult_Ping,		  ///< Control() est à renvoyer dans un pong
-			NK_WebSocketReadResult_Pong,
+			NK_WebSocketReadResult_Pong,		  ///< un pong est reçu, réponse à un ping
 			NK_WebSocketReadResult_Close,  ///< CloseCode(), CloseText()
 			NK_WebSocketReadResult_Refused ///< faute de l'autre bout : RefusalCode(), RefusalText(). Ne plus rien lire.
 		};

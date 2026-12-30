@@ -1,28 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/Transport/NkSocket.cpp
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation des méthodes de NkAddress et NkSocket.
-//   Gestion cross-platform des sockets UDP/TCP et des adresses réseau.
-//
-// NOTES D'IMPLÉMENTATION :
-//   - Toutes les méthodes publiques retournent NkNetResult pour cohérence API
-//   - Gestion d'erreur unifiée via macros NK_NET_LOG_* et codes plateforme
-//   - Aucune allocation heap dans les chemins critiques (performance)
-//   - Respect strict du RAII pour gestion automatique des ressources
-//
-// DÉPENDANCES INTERNES :
-//   - NkSocket.h : Déclarations des classes implémentées
-//   - NkNetDefines.h : Constantes et types fondamentaux réseau
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkSocket.cpp
+ * @brief Implémentation des méthodes de NkAddress et NkSocket.
+ *        Gestion cross-platform des sockets UDP/TCP et des adresses réseau.
+ * @details NOTES D'IMPLÉMENTATION :
+ *            - Toutes les méthodes publiques retournent NkNetResult pour cohérence API
+ *            - Gestion d'erreur unifiée via macros NK_NET_LOG_* et codes plateforme
+ *            - Aucune allocation heap dans les chemins critiques (performance)
+ *            - Respect strict du RAII pour gestion automatique des ressources
+ *
+ *          DÉPENDANCES INTERNES :
+ *            - NkSocket.h : Déclarations des classes implémentées
+ *            - NkNetDefines.h : Constantes et types fondamentaux réseau
+ *
+ *          VERSION  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -1395,8 +1388,3 @@ namespace nkentseu {
 	- Modèle async Emscripten incompatible avec select() bloquant
 	- Envisager une abstraction Web-specific pour le WebAssembly
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

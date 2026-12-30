@@ -1,34 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTlsClient.h
+ * @brief Le TLS d'un client, sur une socket TCP déjà connectée (Schannel sous Windows, mbed-TLS ailleurs).
+ * @details Pour le RTMPS qu'exige Facebook (le Direct de NKCode), et pour tout client de NKNetwork qui en aura besoin.
+ *          Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
+ *          (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
+ *          Handshake() le dit (NK_NetResult_Platform_Unsupported) : rien n'est promis.
+ *          (23/12/2026) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
+ *          NKNetwork est construit avec NK_ENABLE_TLS=1 (il lie alors NKMbedTLS, licence Apache-2.0 retenue). Memes promesses
+ *          que Schannel : certificat verifie (autorites du systeme et nom d'hote), ou l'epingle ; TLS 1.2 et 1.3. Sans
+ *          NK_ENABLE_TLS, hors Windows, rien ne change (IsSupported() faux). Windows garde Schannel et sa disposition a l'octet.
+ *
+ *            NkSocket s;  s.Create(...); s.Connect(adresse);          // le TCP d'abord
+ *            NkTlsClient tls;
+ *            if (tls.Handshake(s, "live-api-s.facebook.com") != NkNetResult::NK_NetResult_OK)  tls.LastError() ...
+ *            tls.Send(octets, n);  tls.Recv(tampon, taille, lus);  tls.Close();
+ *
+ *          LE CERTIFICAT DU SERVEUR est verifie par Windows (son magasin de confiance, le nom d'hote attendu, les dates).
+ *          Un refus est DIT : LastError() le nomme, CertificateRejected() est vrai.
+ *          L'EPINGLE (pin) : si `pinnedDer` est donne, le certificat du serveur doit etre EXACTEMENT ces octets DER, et rien
+ *          d'autre n'est cru -- c'est ainsi que les bancs eprouvent le TLS contre un certificat de test cree pour eux, sans
+ *          jamais toucher au magasin de confiance de la machine.
+ *          TLS 1.2 (Facebook, YouTube et Twitch le servent ; TLS 1.3 viendra avec SCH_CREDENTIALS).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKNETWORK_NKTLSCLIENT_H__
 #define __NKENTSEU_NKNETWORK_NKTLSCLIENT_H__
-// =============================================================================
-// NkTlsClient.h — LE TLS D'UN CLIENT, SUR UNE SOCKET TCP DEJA CONNECTEE (23/10/2026).
-//
-// Pour le RTMPS qu'exige Facebook (le Direct de NKCode), et pour tout client de NKNetwork qui en aura besoin.
-// Decision de Rodolf (23/10) : « oui » a Schannel, le TLS de WINDOWS -- aucune bibliotheque ajoutee, mbed-TLS
-// (Externals/Libs/NKMbedTLS, l'option de NkHTTPClient) n'est pas touche. Hors Windows, IsSupported() est faux et
-// Handshake() le dit (NK_NetResult_Platform_Unsupported) : rien n'est promis.
-// (23/12/2026) SECOND MOTEUR, mbed-TLS, HORS Windows (Linux, Android ; le wss de NKORA) : quand
-// NKNetwork est construit avec NK_ENABLE_TLS=1 (il lie alors NKMbedTLS, licence Apache-2.0 retenue). Memes promesses
-// que Schannel : certificat verifie (autorites du systeme et nom d'hote), ou l'epingle ; TLS 1.2 et 1.3. Sans
-// NK_ENABLE_TLS, hors Windows, rien ne change (IsSupported() faux). Windows garde Schannel et sa disposition a l'octet.
-//
-//   NkSocket s;  s.Create(...); s.Connect(adresse);          // le TCP d'abord
-//   NkTlsClient tls;
-//   if (tls.Handshake(s, "live-api-s.facebook.com") != NkNetResult::NK_NetResult_OK)  tls.LastError() ...
-//   tls.Send(octets, n);  tls.Recv(tampon, taille, lus);  tls.Close();
-//
-// LE CERTIFICAT DU SERVEUR est verifie par Windows (son magasin de confiance, le nom d'hote attendu, les dates).
-// Un refus est DIT : LastError() le nomme, CertificateRejected() est vrai.
-// L'EPINGLE (pin) : si `pinnedDer` est donne, le certificat du serveur doit etre EXACTEMENT ces octets DER, et rien
-// d'autre n'est cru -- c'est ainsi que les bancs eprouvent le TLS contre un certificat de test cree pour eux, sans
-// jamais toucher au magasin de confiance de la machine.
-// TLS 1.2 (Facebook, YouTube et Twitch le servent ; TLS 1.3 viendra avec SCH_CREDENTIALS).
-// =============================================================================
 #include "NKPlatform/NkPlatformDetect.h" // NKENTSEU_PLATFORM_WINDOWS : le membre du moteur mbed-TLS
 #include "NKNetwork/NkNetworkApi.h"
 #include "NKNetwork/Core/NkNetDefines.h"
@@ -46,9 +46,13 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkTlsClient {
 			public:
+				/// @brief Construit un client sans session TLS.
 				NkTlsClient() noexcept = default;
+				/// @brief Détruit le client ; appelle Close().
 				~NkTlsClient() noexcept;
+				/// @brief Copie supprimée : le client possède son état de session TLS.
 				NkTlsClient(const NkTlsClient &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkTlsClient &operator=(const NkTlsClient &) = delete;
 
 				/**
@@ -156,9 +160,9 @@ namespace nkentseu {
 					return mCertRejected;
 				}
 
-				/// Contre-epreuve des bancs (tls-epingle-ignoree) : l'epingle n'est plus comparee.
+				/// @brief Contre-epreuve des bancs (tls-epingle-ignoree) : l'epingle n'est plus comparee.
 				bool mutationPinIgnored = false;
-				/// Contre-epreuve des bancs (tls-sans-verification) : sans epingle, AUCUNE verification du certificat.
+				/// @brief Contre-epreuve des bancs (tls-sans-verification) : sans epingle, AUCUNE verification du certificat.
 				bool mutationNoVerification = false;
 
 			private:

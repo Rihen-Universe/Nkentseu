@@ -1,75 +1,68 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkHTTPClient.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un client HTTP/HTTPS léger pour les API REST externes (requêtes synchrones et asynchrones).
+ * @details Client HTTP/HTTPS léger pour communiquer avec des API REST externes : CDN de ressources, télémétrie,
+ *          authentification, classements, configuration.
+ *
+ *          FONCTIONNALITÉS PRINCIPALES :
+ *            - Requêtes synchrones (bloquantes) : Get(), Post(), Send()
+ *            - Requêtes asynchrones (non bloquantes) : SendAsync() avec rappels
+ *            - En-têtes HTTP : ajout, modification, authentification
+ *            - JSON : SetJSON(), Content-Type posé automatiquement
+ *            - Redirections automatiques : suivi configurable des codes 3xx
+ *            - Téléchargement de fichiers : DownloadFile() avec rappel de progression
+ *            - Encodages utilitaires : URLEncode(), URLDecode(), Base64Encode()
+ *
+ *          PLATEFORMES :
+ *            - Windows, Linux, macOS : TCP + TLS par mbedTLS ou OpenSSL (configurable)
+ *            - WebAssembly : délégation à emscripten_fetch, pour le navigateur
+ *            - Mobile (iOS, Android) : intégration native par des couches d'abstraction
+ *
+ *          SÉCURITÉ :
+ *            - Vérification SSL/TLS configurable par Config::verifySSL
+ *            - Certificats CA personnalisés par Config::caCertPath
+ *            - Authentification : jetons Bearer, Basic Auth, en-têtes personnalisés
+ *            - Délai d'expiration configurable, pour éviter les blocages indéfinis
+ *
+ *          UTILISATION TYPIQUE :
+ *          @code
+ *          // Client HTTP avec la configuration par défaut
+ *          NkHTTPClient http;
+ *
+ *          // Requête GET synchrone
+ *          NkHTTPResponse r = http.Get("https://api.example.com/version");
+ *          if (r.IsOK()) { NK_LOG_INFO("Version: {}", r.body.CStr()); }
+ *
+ *          // Requête POST asynchrone avec JSON
+ *          NkHTTPRequest req;
+ *          req.url = "https://api.example.com/score";
+ *          req.method = NkHTTPMethod::NK_HTTPMethod_Post;
+ *          req.SetJSON(R"({"score":1000,"player":"Alice"})");
+ *          req.SetBearerToken("token123");
+ *          http.SendAsync(req, [](const NkHTTPResponse& r) {
+ *              if (r.IsOK()) {
+ *                  // Traiter la réponse
+ *              }
+ *          });
+ *          @endcode
+ *
+ *          DÉPENDANCES :
+ *            - NkConnection.h : les connexions TCP sous-jacentes
+ *            - NkNetDefines.h : les types fondamentaux et les codes de retour réseau
+ *            - NKThreading : mutex, atomiques et threads de la partie asynchrone
+ *
+ *          RÈGLES D'UTILISATION :
+ *            - Configurer le client par Configure() avant toute requête, si besoin
+ *            - Vérifier IsOK()/HasError() sur les réponses avant de les traiter
+ *            - Utiliser SendAsync() pour ne pas bloquer le thread principal
+ *            - Annuler les requêtes asynchrones par Cancel() si nécessaire
+ *            - Les rappels asynchrones sont appelés depuis le thread réseau
+ *
+ *          VERSION : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// =============================================================================
-// NKNetwork/HTTP/NkHTTPClient.h
-// =============================================================================
-// DESCRIPTION :
-//   Client HTTP/HTTPS léger pour communications avec APIs REST externes :
-//   CDN de assets, télémétrie, authentification, leaderboards, configuration.
-//
-// FONCTIONNALITÉS PRINCIPALES :
-//   • Requêtes synchrones (bloquantes) : Get(), Post(), Send()
-//   • Requêtes asynchrones (non-bloquantes) : SendAsync() avec callbacks
-//   • Gestion des en-têtes HTTP : ajout, modification, authentification
-//   • Support JSON natif : SetJSON(), parsing automatique Content-Type
-//   • Redirections automatiques : suivi configurable des codes 3xx
-//   • Téléchargement de fichiers : DownloadFile() avec callback de progression
-//   • Encodages utilitaires : URLEncode(), URLDecode(), Base64Encode()
-//
-// SUPPORT PLATEFORME :
-//   • Windows/Linux/macOS : TCP + TLS via mbedTLS ou OpenSSL (configurable)
-//   • WebAssembly : Délégation à emscripten_fetch pour compatibilité navigateur
-//   • Mobile (iOS/Android) : Intégration native via couches d'abstraction
-//
-// SÉCURITÉ :
-//   • Vérification SSL/TLS configurable via Config::verifySSL
-//   • Support certificats CA personnalisés via Config::caCertPath
-//   • Authentification : Bearer tokens, Basic Auth, en-têtes personnalisés
-//   • Timeout configurable pour éviter les blocages indéfinis
-//
-// UTILISATION TYPIQUE :
-//   // Client HTTP avec configuration par défaut
-//   NkHTTPClient http;
-//
-//   // Requête GET synchrone
-//   NkHTTPResponse r = http.Get("https://api.example.com/version");
-//   if (r.IsOK()) { NK_LOG_INFO("Version: {}", r.body.CStr()); }
-//
-//   // Requête POST asynchrone avec JSON
-//   NkHTTPRequest req;
-//   req.url = "https://api.example.com/score";
-//   req.method = NkHTTPMethod::NK_HTTPMethod_Post;
-//   req.SetJSON(R"({"score":1000,"player":"Alice"})");
-//   req.SetBearerToken("token123");
-//   http.SendAsync(req, [](const NkHTTPResponse& r) {
-//       if (r.IsOK()) { /* Traiter la réponse */ }
-//   });
-//
-// DÉPENDANCES :
-//   • NkConnection.h   : Gestion des connexions TCP sous-jacentes
-//   • NkNetDefines.h   : Types fondamentaux et codes de retour réseau
-//   • NKThreading/*    : Mutex, atomics, threads pour gestion asynchrone
-//
-// RÈGLES D'UTILISATION :
-//   • Configurer le client via Configure() avant toute requête si besoin
-//   • Vérifier IsOK()/HasError() sur les réponses avant traitement
-//   • Utiliser SendAsync() pour ne pas bloquer le thread principal
-//   • Annuler les requêtes asynchrones via Cancel() si nécessaire (cleanup)
-//   • Les callbacks asynchrones sont invoqués depuis le thread réseau
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 
 #pragma once
 
@@ -122,27 +115,27 @@ namespace nkentseu {
 		 * @see NkHTTPRequest Pour l'utilisation dans une requête complète
 		 */
 		enum class NkHTTPMethod : uint8 {
-			/// Récupération de ressource : paramètres dans l'URL, corps vide.
+			/// @brief Récupération de ressource : paramètres dans l'URL, corps vide.
 			/// Idempotent : appels multiples = même résultat.
 			NK_HTTPMethod_Get = 0,
 
-			/// Création de ressource : corps de requête contient les données.
+			/// @brief Création de ressource : corps de requête contient les données.
 			/// Non-idempotent : appels multiples peuvent créer plusieurs ressources.
 			NK_HTTPMethod_Post,
 
-			/// Mise à jour complète : remplace la ressource existante.
+			/// @brief Mise à jour complète : remplace la ressource existante.
 			/// Idempotent : appels multiples = même état final.
 			NK_HTTPMethod_Put,
 
-			/// Mise à jour partielle : modifie uniquement les champs spécifiés.
+			/// @brief Mise à jour partielle : modifie uniquement les champs spécifiés.
 			/// Non-idempotent selon l'implémentation serveur.
 			NK_HTTPMethod_Patch,
 
-			/// Suppression de ressource : retire l'entité identifiée par l'URL.
+			/// @brief Suppression de ressource : retire l'entité identifiée par l'URL.
 			/// Idempotent : supprimer une ressource déjà absente = succès.
 			NK_HTTPMethod_Delete,
 
-			/// Récupération des en-têtes uniquement : pas de corps de réponse.
+			/// @brief Récupération des en-têtes uniquement : pas de corps de réponse.
 			/// Utile pour vérifier l'existence ou les métadonnées sans télécharger.
 			NK_HTTPMethod_Head
 		};
@@ -171,10 +164,10 @@ namespace nkentseu {
 		 * @note Les valeurs sont conservées telles quelles (pas de trimming automatique)
 		 */
 		struct NKENTSEU_NETWORK_CLASS_EXPORT NkHTTPHeader {
-				/// Nom de l'en-tête (ex: "Content-Type", "Authorization").
+				/// @brief Nom de l'en-tête (ex: "Content-Type", "Authorization").
 				NkString key;
 
-				/// Valeur associée à l'en-tête.
+				/// @brief Valeur associée à l'en-tête.
 				NkString value;
 		};
 
@@ -226,20 +219,20 @@ namespace nkentseu {
 				// Paramètres principaux de la requête
 				// -------------------------------------------------------------
 
-				/// URL complète de l'endpoint cible.
+				/// @brief URL complète de l'endpoint cible.
 				/// @note Doit inclure le schéma : "http://" ou "https://"
 				/// @note Exemple : "https://api.example.com/v1/users/123"
 				NkString url;
 
-				/// Méthode HTTP définissant l'action à effectuer.
+				/// @brief Méthode HTTP définissant l'action à effectuer.
 				/// @note Défaut: NK_HTTPMethod_Get pour compatibilité avec les URLs simples
 				NkHTTPMethod method = NkHTTPMethod::NK_HTTPMethod_Get;
 
-				/// Liste des en-têtes HTTP personnalisés à inclure.
+				/// @brief Liste des en-têtes HTTP personnalisés à inclure.
 				/// @note Les en-têtes par défaut (User-Agent, etc.) sont ajoutés automatiquement
 				NkVector<NkHTTPHeader> headers;
 
-				/// Corps de la requête pour méthodes POST/PUT/PATCH.
+				/// @brief Corps de la requête pour méthodes POST/PUT/PATCH.
 				/// @note Ignoré pour GET/HEAD/DELETE selon conventions HTTP
 				NkString body;
 
@@ -247,21 +240,22 @@ namespace nkentseu {
 				// Options de comportement et timeout
 				// -------------------------------------------------------------
 
-				/// Délai maximal d'attente pour la réponse en millisecondes.
+				/// @brief Délai maximal d'attente pour la réponse en millisecondes.
 				/// @note Défaut: 10000ms (10 secondes) — ajuster selon l'API cible
 				/// @note 0 = attente infinie (déconseillé — risque de blocage)
 				uint32 timeoutMs = 10000;
 
-				/// Indicateur de suivi automatique des redirections HTTP 3xx.
+				/// @brief Indicateur de suivi automatique des redirections HTTP 3xx.
 				/// @note Défaut: true — conforme au comportement navigateur standard
 				/// @note Si false : la réponse 3xx est retournée telle quelle au caller
 				bool followRedirects = true;
 
-				/// Nombre maximal de redirections à suivre avant échec.
+				/// @brief Nombre maximal de redirections à suivre avant échec.
 				/// @note Défaut: 5 — suffisant pour la plupart des chaînes de redirection
 				/// @note Protège contre les boucles de redirection mal configurées
 				uint32 maxRedirects = 5;
 
+				/// @brief Rappel de flux : reçoit chaque morceau du corps de la réponse dès son arrivée.
 				/// LE FLUX (2026-10-01, NKConverse : une reponse de modele se lit
 				/// PENDANT qu'elle s'ecrit). Non nul : appele sur le fil de la
 				/// requete avec chaque morceau du CORPS des qu'il arrive -- le
@@ -414,11 +408,11 @@ namespace nkentseu {
 				// Statut HTTP — code et description
 				// -------------------------------------------------------------
 
-				/// Code de statut HTTP numérique (ex: 200, 404, 500).
+				/// @brief Code de statut HTTP numérique (ex: 200, 404, 500).
 				/// @note 0 = aucune réponse reçue (erreur réseau)
 				uint32 statusCode = 0;
 
-				/// Description textuelle du statut (ex: "OK", "Not Found").
+				/// @brief Description textuelle du statut (ex: "OK", "Not Found").
 				/// @note Optionnelle — peut être vide selon le serveur
 				NkString statusText;
 
@@ -426,11 +420,11 @@ namespace nkentseu {
 				// Métadonnées de réponse — en-têtes et contenu
 				// -------------------------------------------------------------
 
-				/// Liste des en-têtes HTTP retournés par le serveur.
+				/// @brief Liste des en-têtes HTTP retournés par le serveur.
 				/// @note Inclut Content-Type, Content-Length, Cache-Control, etc.
 				NkVector<NkHTTPHeader> headers;
 
-				/// Corps de la réponse contenant les données utiles.
+				/// @brief Corps de la réponse contenant les données utiles.
 				/// @note Peut être vide pour certaines réponses (HEAD, 204, erreurs)
 				/// @note Encodage : UTF-8 pour texte, binaire brut pour autres types
 				NkString body;
@@ -439,12 +433,12 @@ namespace nkentseu {
 				// Diagnostics — erreurs réseau et timing
 				// -------------------------------------------------------------
 
-				/// Message d'erreur réseau (distinct des erreurs HTTP).
+				/// @brief Message d'erreur réseau (distinct des erreurs HTTP).
 				/// @note Rempli uniquement si HasError() == true
 				/// @note Exemples : "Connection timeout", "DNS resolution failed"
 				NkString error;
 
-				/// Durée totale de la requête en millisecondes.
+				/// @brief Durée totale de la requête en millisecondes.
 				/// @note Inclut : DNS + connexion + envoi + attente + réception
 				/// @note Utile pour monitoring de performance et debugging
 				uint32 timeMs = 0;
@@ -624,33 +618,33 @@ namespace nkentseu {
 				 * @note Les modifications en cours d'exécution s'appliquent aux nouvelles requêtes uniquement
 				 */
 				struct Config {
-						/// Chaîne User-Agent envoyée dans toutes les requêtes.
+						/// @brief Chaîne User-Agent envoyée dans toutes les requêtes.
 						/// @note Format recommandé : "AppName/Version (Platform)"
 						/// @note Défaut: "NKNetwork/1.0"
 						NkString userAgent = "NKNetwork/1.0";
 
-						/// Délai d'attente par défaut en millisecondes.
+						/// @brief Délai d'attente par défaut en millisecondes.
 						/// @note Utilisé si timeoutMs n'est pas spécifié dans NkHTTPRequest
 						/// @note Défaut: 10000ms (10 secondes)
 						uint32 defaultTimeoutMs = 10000;
 
-						/// Indicateur de validation des certificats SSL/TLS.
+						/// @brief Indicateur de validation des certificats SSL/TLS.
 						/// @note true = vérification stricte (recommandé)
 						/// @note false = accepte tous les certificats (développement uniquement)
 						/// @warning Ne jamais désactiver en production — risque MITM
 						bool verifySSL = true;
 
-						/// Chemin vers un bundle de certificats CA personnalisé.
+						/// @brief Chemin vers un bundle de certificats CA personnalisé.
 						/// @note Chaîne vide = utiliser les certificats système par défaut
 						/// @note Utile pour environnements avec CA interne ou offline
 						NkString caCertPath;
 
-						/// Nombre maximal de threads pour le pool asynchrone.
+						/// @brief Nombre maximal de threads pour le pool asynchrone.
 						/// @note Défaut: 4 — équilibre entre parallélisme et consommation
 						/// @note Augmenter pour APIs à haute latence, réduire pour embarqué
 						uint32 maxAsyncThreads = 4;
 
-						/// Nombre maximal de connexions HTTP simultanées autorisées.
+						/// @brief Nombre maximal de connexions HTTP simultanées autorisées.
 						/// @note Défaut: 8 — limite le nombre de sockets ouverts en parallèle
 						/// @note Réduire pour environnements embarqués, augmenter pour serveurs
 						uint32 maxConnections = 8;
@@ -1098,17 +1092,17 @@ namespace nkentseu {
 		 * @see NkLeaderboard Pour les méthodes de récupération de classement
 		 */
 		struct NKENTSEU_NETWORK_CLASS_EXPORT NkLeaderboardEntry {
-				/// Position dans le classement (1 = meilleur score).
+				/// @brief Position dans le classement (1 = meilleur score).
 				uint32 rank = 0;
 
-				/// Valeur numérique du score associé.
+				/// @brief Valeur numérique du score associé.
 				uint64 score = 0;
 
-				/// Nom du joueur (tableau C fixe, 64 caractères max).
+				/// @brief Nom du joueur (tableau C fixe, 64 caractères max).
 				/// @note Utiliser NkString(e.playerName) pour conversion si nécessaire
 				char playerName[64] = {};
 
-				/// Données JSON supplémentaires optionnelles (avatars, badges, etc.).
+				/// @brief Données JSON supplémentaires optionnelles (avatars, badges, etc.).
 				/// @note Peut être vide — vérifier via playerName[0] != '\0' pour validité
 				char extraData[256] = {};
 		};

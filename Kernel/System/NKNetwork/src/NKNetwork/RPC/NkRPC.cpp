@@ -1,29 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/RPC/NkRPC.cpp
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation du système RPC (Remote Procedure Calls) pour l'appel
-//   de fonctions à distance entre clients et serveur.
-//
-// NOTES D'IMPLÉMENTATION :
-//   • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
-//   • Gestion d'erreur robuste : logging + retour gracieux sans crash
-//   • Sérialisation type-safe via NkBitStream avec vérification de débordement
-//   • Lookup par hash pour performance : O(1) en pratique avec table petite
-//
-// DÉPENDANCES INTERNES :
-//   • NkRPC.h : Déclarations des classes implémentées
-//   • NkBitStream.h : Sérialisation binaire compacte des arguments
-//   • NkNetDefines.h : Types fondamentaux et codes de retour réseau
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkRPC.cpp
+ * @brief Implémentation du système RPC (Remote Procedure Calls) pour l'appel
+ *        de fonctions à distance entre clients et serveur.
+ * @details NOTES D'IMPLÉMENTATION :
+ *            • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
+ *            • Gestion d'erreur robuste : logging + retour gracieux sans crash
+ *            • Sérialisation type-safe via NkBitStream avec vérification de débordement
+ *            • Lookup par hash pour performance : O(1) en pratique avec table petite
+ *
+ *          DÉPENDANCES INTERNES :
+ *            • NkRPC.h : Déclarations des classes implémentées
+ *            • NkBitStream.h : Sérialisation binaire compacte des arguments
+ *            • NkNetDefines.h : Types fondamentaux et codes de retour réseau
+ *
+ *          VERSION  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -328,8 +321,3 @@ namespace nkentseu {
 	- Profiling intégré : compteur d'appels, temps d'exécution, bande passante
 	- Génération automatique de code via script pour réduire les erreurs manuelles
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

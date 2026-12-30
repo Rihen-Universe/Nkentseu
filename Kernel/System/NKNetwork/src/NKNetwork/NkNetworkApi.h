@@ -1,33 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/NkNetworkApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKNetwork.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
-//  - Macros spécifiques NKNetwork uniquement pour la configuration de build
-//  - Indépendance totale des modes de build entre modules
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Règles d'application des macros :
-//  - NKENTSEU_NETWORK_API sur les fonctions libres et variables globales publiques
-//  - PAS sur les méthodes de classes (l'export de la classe suffit)
-//  - PAS sur les classes/structs/templates (géré par NKENTSEU_NETWORK_CLASS_EXPORT)
-//  - PAS sur les fonctions inline définies dans les headers
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
-
 /**
  * @file NkNetworkApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La visibilité des symboles et les macros d'export du module NKNetwork.
+ * @details Design :
+ *           - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
+ *           - Macros spécifiques NKNetwork uniquement pour la configuration de build
+ *           - Indépendance totale des modes de build entre modules
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_NETWORK_API sur les fonctions libres et variables globales publiques
+ *           - PAS sur les méthodes de classes (l'export de la classe suffit)
+ *           - PAS sur les classes/structs/templates (géré par NKENTSEU_NETWORK_CLASS_EXPORT)
+ *           - PAS sur les fonctions inline définies dans les headers
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -691,11 +679,6 @@
 	} // namespace network
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
 
 /*
 NkNetwork.h — Déclaration des types fondamentaux (adresses, ports, protocoles)

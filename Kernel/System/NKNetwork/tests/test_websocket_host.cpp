@@ -1,25 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_websocket_host.cpp
-//
-// NkWebSocketHost (le serveur à plusieurs clients) et NkWebSocketClient (le client natif), 16/12/2026, lot E1 de
-// NKORA_SERVEUR_PLAN_S0.md. De vraies connexions TCP, sur 127.0.0.1 seulement, sur un port choisi par le système.
-//
-// DEUX RÈGLES :
-//   - Les trames des clients « bruts » sont fabriquées et relues ICI, sans le code du produit : une faute commune au
-//     serveur et au client natif ne peut pas se cacher.
-//   - L'heure est VIRTUELLE (PollAt) : un délai de 5 s s'éprouve sans attendre, et une machine chargée ne change rien.
-//
-// Les témoins : (H1) port réel relu, port pris dit ; (H2) 64 clients, le 65e refusé, sa place rendue ; (H3) trames
-// coupées à chaque octet ; (H4) trames collées ; (H5) trame trop longue coupée à l'annonce ; (H6) trames mal formées ;
-// (H7) texte invalide ; (H8) fragments et ping ; (H9) client lent ; (H10) coupure au milieu d'une trame ; (H11)
-// ouverture trop lente ; (H12) client muet ; (H13) messages par seconde ; (H14) octets par seconde ; (H15) fermetures
-// propres ; (H16) origine et jeton ; (H17) mauvaises ouvertures ; (H18) le journal ne répète rien ; (H19) réglages
-// refusés ; (H20) le client natif se méfie aussi. CONTRE-ÉPREUVES : tests/tools/websocket_counter_checks.py retire
-// chaque borne dans une copie du produit ; son témoin rougit.
-// =============================================================================
+/**
+ * @file test_websocket_host.cpp
+ * @brief NkWebSocketHost (le serveur à plusieurs clients) et NkWebSocketClient (le client natif), 16/12/2026, lot E1 de
+ *        NKORA_SERVEUR_PLAN_S0.md. De vraies connexions TCP, sur 127.0.0.1 seulement, sur un port choisi par le système.
+ * @details DEUX RÈGLES :
+ *            - Les trames des clients « bruts » sont fabriquées et relues ICI, sans le code du produit : une faute commune au
+ *              serveur et au client natif ne peut pas se cacher.
+ *            - L'heure est VIRTUELLE (PollAt) : un délai de 5 s s'éprouve sans attendre, et une machine chargée ne change rien.
+ *
+ *          Les témoins : (H1) port réel relu, port pris dit ; (H2) 64 clients, le 65e refusé, sa place rendue ; (H3) trames
+ *          coupées à chaque octet ; (H4) trames collées ; (H5) trame trop longue coupée à l'annonce ; (H6) trames mal formées ;
+ *          (H7) texte invalide ; (H8) fragments et ping ; (H9) client lent ; (H10) coupure au milieu d'une trame ; (H11)
+ *          ouverture trop lente ; (H12) client muet ; (H13) messages par seconde ; (H14) octets par seconde ; (H15) fermetures
+ *          propres ; (H16) origine et jeton ; (H17) mauvaises ouvertures ; (H18) le journal ne répète rien ; (H19) réglages
+ *          refusés ; (H20) le client natif se méfie aussi. CONTRE-ÉPREUVES : tests/tools/websocket_counter_checks.py retire
+ *          chaque borne dans une copie du produit ; son témoin rougit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

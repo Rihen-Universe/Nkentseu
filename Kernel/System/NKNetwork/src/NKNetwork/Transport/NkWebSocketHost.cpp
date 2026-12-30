@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWebSocketHost.cpp
-// =============================================================================
-// Description :
-//   Le serveur WebSocket à plusieurs clients (voir l'en-tête).
-//
-// Caractéristiques :
-//   - Chaque borne tient en UN endroit, nommé par un commentaire « BORNE ». Les
-//     contre-épreuves (tests/tools/websocket_counter_checks.py) les retirent
-//     une par une dans une COPIE de ce fichier : chaque témoin du banc doit
-//     rougir. Aucun interrupteur de banc ne vit donc dans le produit.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkWebSocketHost.cpp
+ * @brief Le serveur WebSocket à plusieurs clients (voir l'en-tête).
+ * @details Caractéristiques :
+ *          - Chaque borne tient en UN endroit, nommé par un commentaire « BORNE ». Les
+ *            contre-épreuves (tests/tools/websocket_counter_checks.py) les retirent
+ *            une par une dans une COPIE de ce fichier : chaque témoin du banc doit
+ *            rougir. Aucun interrupteur de banc ne vit donc dans le produit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKNetwork/Transport/NkWebSocketHost.h"

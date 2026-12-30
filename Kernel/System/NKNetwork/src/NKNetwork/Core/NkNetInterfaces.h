@@ -1,22 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkNetInterfaces.h
-// =============================================================================
-// Description :
-//   (21/12/2026) Les adresses de cet appareil sur ses réseaux locaux (IPv4), la meilleure d'abord :
-//   celle qu'un téléphone voisin peut joindre.
-//
-// Caractéristiques :
-//   - Écartées : la boucle locale, les cartes éteintes, le réseau mobile, les VPN et les cartes virtuelles (reconnus à
-//   leur
-//     nom ; Windows ne donne pas les noms : la carte de la route par défaut y passe devant).
-//   - Un téléphone qui PARTAGE sa connexion : la carte du partage passe devant (« ap0 », « swlan0 », « bridge100 »).
-//   - Aucune permission de plus sur Android ; rien n'est envoyé.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkNetInterfaces.h
+ * @brief (21/12/2026) Les adresses de cet appareil sur ses réseaux locaux (IPv4), la meilleure d'abord :
+ *        celle qu'un téléphone voisin peut joindre.
+ * @details Caractéristiques :
+ *          - Écartées : la boucle locale, les cartes éteintes, le réseau mobile, les VPN et les cartes virtuelles (reconnus à
+ *          leur
+ *            nom ; Windows ne donne pas les noms : la carte de la route par défaut y passe devant).
+ *          - Un téléphone qui PARTAGE sa connexion : la carte du partage passe devant (« ap0 », « swlan0 », « bridge100 »).
+ *          - Aucune permission de plus sur Android ; rien n'est envoyé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

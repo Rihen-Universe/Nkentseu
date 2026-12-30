@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// NKNetwork/pch/pch.h : en-tête précompilé du module.
-// Les types du noyau, pas la bibliothèque standard : chaque .cpp inclut lui-même les en-têtes du système qu'il appelle.
-// -----------------------------------------------------------------------------
+/**
+ * @file pch.h
+ * @brief en-tête précompilé du module.
+ *        Les types du noyau, pas la bibliothèque standard : chaque .cpp inclut lui-même les en-têtes du système qu'il appelle.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

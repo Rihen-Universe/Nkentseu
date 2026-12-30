@@ -1,36 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_websocket_tls.cpp
-//
-// wss:// (23/12/2026) : NkWebSocketClient avec `options.tls`, par NkTlsClient (Schannel sous
-// Windows ; mbed-TLS sous Linux et Android, NKNetwork construit avec NK_ENABLE_TLS=1). Le montage est celui que NKORA
-// aura par Internet (voie A) : un RELAIS TLS devant un hôte WebSocket ordinaire. Ici tout est sur 127.0.0.1 : le relais
-// (relais_tls.py, lancé par le banc) écoute en TLS avec un certificat FAIT SUR
-// PLACE (openssl, jamais mis dans un magasin de confiance), déchiffre, et passe les octets à l'hôte de ce test.
-// Le banc donne NK_BANC_TLS = « <port TLS>:<port clair>:<certificat DER> ». Sans elle, chaque témoin le dit et passe :
-// le banc lit les lignes « [tls] Tn VU » pour savoir qu'ils ont vraiment couru.
-//
-// PRE-ENREGISTREMENT :
-//   (T1) l'épingle JUSTE : ouverture, l'hôte (derrière le relais) reçoit le texte du client à l'octet, le client
-//        reçoit la réponse de l'hôte, adieu 1000 ;
-//   (T2) l'épingle FAUSSE (un octet changé) : refus, la raison nomme le certificat, l'hôte ne voit AUCUNE ouverture
-//        (rien de clair n'a passé le relais) ;
-//   (T3) ws:// en clair sur le port TLS : pas d'ouverture, l'hôte ne voit rien (le port exige le TLS) ;
-//   (T4) SANS épingle : le certificat fait sur place n'est d'aucune autorité du système : refus nommé, l'hôte ne
-//        voit rien (la vérification par défaut est réelle).
-// Contre-épreuve du banc : le relais sert un AUTRE certificat que l'épingle : (T1) ROUGIT.
-//
-// (23/12/2026) LA POIGNÉE DE MAIN SANS GEL. Le banc place aussi un RETARD devant le relais (un
-// mandataire TCP qui retient chaque morceau `retard` ms dans chaque sens : un réseau lointain, sur 127.0.0.1) et donne
-// NK_BANC_TLS_LENT = « <port du mandataire>:<retard ms> ».
-//   (T5) épingle juste à travers le retard : ouverture ; l'ouverture a duré au moins 2 × retard (le retard était bien
-//        sur le chemin : sans lui, ce témoin ne prouverait rien) ; AUCUN Poll n'a duré plus de retard / 3 (Poll
-//        n'attend jamais le serveur : l'image du jeu continue). Le plus long Poll est écrit (« poll_max »).
-//   Contre-épreuve : NK_BANC_TLS_MUTATION=un-seul-tenant (la poignée de main d'avant, d'un seul tenant) : T5 ROUGIT.
-//   (T1, T2, T4) TlsCertificateRejected : faux en T1, vrai en T2 et T4 (le jeu le dit au joueur sans réessayer).
-// =============================================================================
+/**
+ * @file test_websocket_tls.cpp
+ * @brief wss:// (23/12/2026) : NkWebSocketClient avec `options.tls`, par NkTlsClient (Schannel sous
+ *        Windows ; mbed-TLS sous Linux et Android, NKNetwork construit avec NK_ENABLE_TLS=1). Le montage est celui que NKORA
+ *        aura par Internet (voie A) : un RELAIS TLS devant un hôte WebSocket ordinaire. Ici tout est sur 127.0.0.1 : le relais
+ *        (relais_tls.py, lancé par le banc) écoute en TLS avec un certificat FAIT SUR
+ *        PLACE (openssl, jamais mis dans un magasin de confiance), déchiffre, et passe les octets à l'hôte de ce test.
+ * @details Le banc donne NK_BANC_TLS = « <port TLS>:<port clair>:<certificat DER> ». Sans elle, chaque témoin le dit et passe :
+ *          le banc lit les lignes « [tls] Tn VU » pour savoir qu'ils ont vraiment couru.
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (T1) l'épingle JUSTE : ouverture, l'hôte (derrière le relais) reçoit le texte du client à l'octet, le client
+ *                 reçoit la réponse de l'hôte, adieu 1000 ;
+ *            (T2) l'épingle FAUSSE (un octet changé) : refus, la raison nomme le certificat, l'hôte ne voit AUCUNE ouverture
+ *                 (rien de clair n'a passé le relais) ;
+ *            (T3) ws:// en clair sur le port TLS : pas d'ouverture, l'hôte ne voit rien (le port exige le TLS) ;
+ *            (T4) SANS épingle : le certificat fait sur place n'est d'aucune autorité du système : refus nommé, l'hôte ne
+ *                 voit rien (la vérification par défaut est réelle).
+ *          Contre-épreuve du banc : le relais sert un AUTRE certificat que l'épingle : (T1) ROUGIT.
+ *
+ *          (23/12/2026) LA POIGNÉE DE MAIN SANS GEL. Le banc place aussi un RETARD devant le relais (un
+ *          mandataire TCP qui retient chaque morceau `retard` ms dans chaque sens : un réseau lointain, sur 127.0.0.1) et donne
+ *          NK_BANC_TLS_LENT = « <port du mandataire>:<retard ms> ».
+ *            (T5) épingle juste à travers le retard : ouverture ; l'ouverture a duré au moins 2 × retard (le retard était bien
+ *                 sur le chemin : sans lui, ce témoin ne prouverait rien) ; AUCUN Poll n'a duré plus de retard / 3 (Poll
+ *                 n'attend jamais le serveur : l'image du jeu continue). Le plus long Poll est écrit (« poll_max »).
+ *            Contre-épreuve : NK_BANC_TLS_MUTATION=un-seul-tenant (la poignée de main d'avant, d'un seul tenant) : T5 ROUGIT.
+ *            (T1, T2, T4) TlsCertificateRejected : faux en T1, vrai en T2 et T4 (le jeu le dit au joueur sans réessayer).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,29 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKNetwork/Protocol/NkConnection.cpp
-// =============================================================================
-// DESCRIPTION :
-//   Implémentation de la gestion des connexions réseau avec machine à états
-//   pour l'établissement, le maintien et la fermeture des sessions peer-to-peer.
-//
-// NOTES D'IMPLÉMENTATION :
-//   • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
-//   • Gestion d'erreur robuste : logging + retour gracieux sans crash
-//   • Thread-safety : mutex sur les structures partagées (mConnMutex, mQueueMutex)
-//   • Aucune allocation heap dans les chemins critiques pour performance temps réel
-//
-// DÉPENDANCES INTERNES :
-//   • NkConnection.h : Déclarations des classes implémentées
-//   • NkReliableUDP.h : Couche RUDP pour fiabilité du transport
-//   • NkNetDefines.h : Types fondamentaux et constantes réseau
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkConnection.cpp
+ * @brief Implémentation de la gestion des connexions réseau avec machine à états
+ *        pour l'établissement, le maintien et la fermeture des sessions peer-to-peer.
+ * @details NOTES D'IMPLÉMENTATION :
+ *            • Toutes les méthodes publiques retournent NkNetResult pour cohérence API
+ *            • Gestion d'erreur robuste : logging + retour gracieux sans crash
+ *            • Thread-safety : mutex sur les structures partagées (mConnMutex, mQueueMutex)
+ *            • Aucune allocation heap dans les chemins critiques pour performance temps réel
+ *
+ *          DÉPENDANCES INTERNES :
+ *            • NkConnection.h : Déclarations des classes implémentées
+ *            • NkReliableUDP.h : Couche RUDP pour fiabilité du transport
+ *            • NkNetDefines.h : Types fondamentaux et constantes réseau
+ *
+ *          VERSION  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -1501,8 +1494,3 @@ namespace nkentseu {
 	- Validation des en-têtes avec retour d'erreur explicite
 	- Callbacks pour instrumentation externe des événements de connexion
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,69 +1,58 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkRPC.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les appels de procédure à distance entre clients et serveur.
+ * @details Système de Remote Procedure Calls (RPC) pour l'appel de fonctions
+ *            à distance entre clients et serveur dans une architecture réseau.
+ *
+ *          TYPES DE RPC SUPPORTÉS :
+ *            • ServerRPC     : Appelé côté client → exécuté côté serveur
+ *                              (ex: actions joueur, commandes de jeu)
+ *            • ClientRPC     : Appelé côté serveur → exécuté sur un client spécifique
+ *                              (ex: feedback visuel, sons personnalisés)
+ *            • MulticastRPC  : Appelé côté serveur → exécuté sur tous les pairs
+ *                              (ex: effets globaux, broadcast d'événements)
+ *
+ *          GARANTIES DE LIVRAISON :
+ *            • Reliable      : Livraison garantie, ordre non préservé
+ *            • ReliableOrd   : Livraison garantie + ordre d'exécution préservé
+ *            • Unreliable    : Meilleur effort, perte possible (optimisation latence)
+ *
+ *          SÉCURITÉ ET VALIDATION :
+ *            • Les ServerRPC sont toujours validés côté serveur avant exécution
+ *            • Le serveur peut rejeter un RPC malformé sans crash ni effet de bord
+ *            • Les paramètres sont sérialisés via NkBitStream avec vérification de borne
+ *
+ *          ENREGISTREMENT DES RPC (via macros) :
+ *            NK_RPC_SERVER(MyClass, OpenDoor, uint32 doorId, float32 force)
+ *            NK_RPC_CLIENT(MyClass, PlaySound, const char* sfxName)
+ *            NK_RPC_MULTICAST(MyClass, Explode, NkVec3f pos, float32 radius)
+ *
+ *          USAGE TYPIQUE :
+ *            // Client → Serveur : demande d'ouverture de porte
+ *            mRPCRouter.CallServer("MyClass::OpenDoor", doorId, force);
+ *
+ *            // Serveur → Client : feedback sonore pour un joueur
+ *            mRPCRouter.CallClient(ownerPeerId, "MyClass::PlaySound", "door_open.wav");
+ *
+ *            // Serveur → Tous : effet d'explosion visible par tous
+ *            mRPCRouter.Multicast("MyClass::Explode", bombPos, 5.f);
+ *
+ *          DÉPENDANCES :
+ *            • NkConnection.h   : Gestion des connexions peer-to-peer
+ *            • NkBitStream.h    : Sérialisation binaire compacte des arguments
+ *            • NkNetDefines.h   : Types fondamentaux et codes de retour réseau
+ *
+ *          RÈGLES D'UTILISATION :
+ *            • Enregistrer tous les RPC au démarrage via Register() ou les macros
+ *            • Utiliser des noms uniques "ClassName::FunctionName" pour éviter les collisions
+ *            • Valider systématiquement les paramètres des ServerRPC côté serveur
+ *            • Privilégier ReliableOrd pour les RPC critiques, Unreliable pour les effets
+ *
+ *          VERSION  : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// =============================================================================
-// NKNetwork/RPC/NkRPC.h
-// =============================================================================
-// DESCRIPTION :
-//   Système de Remote Procedure Calls (RPC) pour l'appel de fonctions
-//   à distance entre clients et serveur dans une architecture réseau.
-//
-// TYPES DE RPC SUPPORTÉS :
-//   • ServerRPC     : Appelé côté client → exécuté côté serveur
-//                     (ex: actions joueur, commandes de jeu)
-//   • ClientRPC     : Appelé côté serveur → exécuté sur un client spécifique
-//                     (ex: feedback visuel, sons personnalisés)
-//   • MulticastRPC  : Appelé côté serveur → exécuté sur tous les pairs
-//                     (ex: effets globaux, broadcast d'événements)
-//
-// GARANTIES DE LIVRAISON :
-//   • Reliable      : Livraison garantie, ordre non préservé
-//   • ReliableOrd   : Livraison garantie + ordre d'exécution préservé
-//   • Unreliable    : Meilleur effort, perte possible (optimisation latence)
-//
-// SÉCURITÉ ET VALIDATION :
-//   • Les ServerRPC sont toujours validés côté serveur avant exécution
-//   • Le serveur peut rejeter un RPC malformé sans crash ni effet de bord
-//   • Les paramètres sont sérialisés via NkBitStream avec vérification de borne
-//
-// ENREGISTREMENT DES RPC (via macros) :
-//   NK_RPC_SERVER(MyClass, OpenDoor, uint32 doorId, float32 force)
-//   NK_RPC_CLIENT(MyClass, PlaySound, const char* sfxName)
-//   NK_RPC_MULTICAST(MyClass, Explode, NkVec3f pos, float32 radius)
-//
-// USAGE TYPIQUE :
-//   // Client → Serveur : demande d'ouverture de porte
-//   mRPCRouter.CallServer("MyClass::OpenDoor", doorId, force);
-//
-//   // Serveur → Client : feedback sonore pour un joueur
-//   mRPCRouter.CallClient(ownerPeerId, "MyClass::PlaySound", "door_open.wav");
-//
-//   // Serveur → Tous : effet d'explosion visible par tous
-//   mRPCRouter.Multicast("MyClass::Explode", bombPos, 5.f);
-//
-// DÉPENDANCES :
-//   • NkConnection.h   : Gestion des connexions peer-to-peer
-//   • NkBitStream.h    : Sérialisation binaire compacte des arguments
-//   • NkNetDefines.h   : Types fondamentaux et codes de retour réseau
-//
-// RÈGLES D'UTILISATION :
-//   • Enregistrer tous les RPC au démarrage via Register() ou les macros
-//   • Utiliser des noms uniques "ClassName::FunctionName" pour éviter les collisions
-//   • Valider systématiquement les paramètres des ServerRPC côté serveur
-//   • Privilégier ReliableOrd pour les RPC critiques, Unreliable pour les effets
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 
 #pragma once
 
@@ -108,15 +97,15 @@ namespace nkentseu {
 		 * @see NkRPCRouter::CallServer() / CallClient() / Multicast()
 		 */
 		enum class NkRPCType : uint8 {
-			/// RPC serveur : exécuté sur le serveur après appel depuis un client.
+			/// @brief RPC serveur : exécuté sur le serveur après appel depuis un client.
 			/// Usage : validation d'actions, mise à jour d'état autorisé.
 			NK_RPCType_Server_Rpc = 0,
 
-			/// RPC client : exécuté sur un client spécifique après appel serveur.
+			/// @brief RPC client : exécuté sur un client spécifique après appel serveur.
 			/// Usage : effets visuels/sonores personnalisés, UI locale.
 			NK_RPCType_Client_Rpc,
 
-			/// RPC multicast : exécuté sur tous les pairs connectés.
+			/// @brief RPC multicast : exécuté sur tous les pairs connectés.
 			/// Usage : événements globaux, synchronisation d'état partagé.
 			NK_RPCType_Multi_Cast_Rpc
 		};
@@ -138,15 +127,15 @@ namespace nkentseu {
 		 * @see NkNetChannel Pour l'implémentation sous-jacente des garanties
 		 */
 		enum class NkRPCReliability : uint8 {
-			/// Livraison garantie via ACK, réordonnancement possible.
+			/// @brief Livraison garantie via ACK, réordonnancement possible.
 			/// Usage : données importantes où l'ordre n'est pas critique.
 			NK_RPCReliability_Reliable = 0,
 
-			/// Livraison garantie + ordre strict d'exécution préservé.
+			/// @brief Livraison garantie + ordre strict d'exécution préservé.
 			/// Usage : commandes de jeu, séquences d'événements dépendantes.
 			NK_RPCReliability_Reliable_Ord,
 
-			/// Envoi UDP pur sans ACK — perte possible mais latence minimale.
+			/// @brief Envoi UDP pur sans ACK — perte possible mais latence minimale.
 			/// Usage : effets visuels/sonores non-critiques, interpolation.
 			NK_RPCReliability_Unreliable
 		};
@@ -190,25 +179,25 @@ namespace nkentseu {
 				// Constantes de configuration
 				// -------------------------------------------------------------
 
-				/// Longueur maximale du nom de RPC (inclut le terminateur nul).
+				/// @brief Longueur maximale du nom de RPC (inclut le terminateur nul).
 				static constexpr uint32 kMaxNameLen = 128u;
 
 				// -------------------------------------------------------------
 				// Métadonnées d'identification
 				// -------------------------------------------------------------
 
-				/// Nom lisible du RPC au format "ClassName::FunctionName".
+				/// @brief Nom lisible du RPC au format "ClassName::FunctionName".
 				/// @note Utilisé pour logging, debugging et résolution initiale.
 				char name[kMaxNameLen] = {};
 
-				/// ID hashé du nom pour lookup rapide en O(1).
+				/// @brief ID hashé du nom pour lookup rapide en O(1).
 				/// @note Généré via HashRPCName() — stable et déterministe.
 				uint32 id = 0;
 
-				/// Direction d'exécution du RPC (Server/Client/Multicast).
+				/// @brief Direction d'exécution du RPC (Server/Client/Multicast).
 				NkRPCType type = NkRPCType::NK_RPCType_Server_Rpc;
 
-				/// Niveau de garantie de livraison pour le transport réseau.
+				/// @brief Niveau de garantie de livraison pour le transport réseau.
 				NkRPCReliability reliability = NkRPCReliability::NK_RPCReliability_Unreliable;
 
 				// -------------------------------------------------------------
@@ -225,7 +214,7 @@ namespace nkentseu {
 				 */
 				using HandlerFn = NkFunction<void(NkPeerId caller, NkBitReader &args)>;
 
-				/// Fonction appelée lors de la réception et validation du RPC.
+				/// @brief Fonction appelée lors de la réception et validation du RPC.
 				HandlerFn handler;
 		};
 
@@ -883,8 +872,3 @@ namespace nkentseu {
 	- Conserver les anciens handlers pour compatibilité avec les clients non mis à jour
 	- Documenter les versions de RPC dans un fichier de protocole dédié
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

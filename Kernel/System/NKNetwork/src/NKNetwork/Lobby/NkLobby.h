@@ -1,56 +1,43 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkLobby.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les sessions, le lobby et le matchmaking des jeux multijoueurs.
+ * @details CONCEPTS CLÉS :
+ *            • NkSession      : Une partie en cours ou en préparation avec gestion des joueurs
+ *            • NkLobby        : Salle d'attente interactive avant le début d'une partie
+ *            • NkLobbyPlayer  : Représentation d'un joueur dans un lobby avec métadonnées
+ *            • NkMatchmaker   : Algorithme de matchmaking basé sur ELO, ping et région
+ *            • NkDiscovery    : Découverte automatique de serveurs en réseau local (LAN)
+ *
+ *          FLUX TYPIQUE D'UNE PARTIE :
+ *            1. Client crée ou rejoint un lobby via NkLobby::Create() ou NkLobby::Join()
+ *            2. Le host configure la session (map, mode de jeu, paramètres)
+ *            3. Les joueurs marquent leur état "Ready" via SetReady()
+ *            4. Quand les conditions sont remplies : NkSession::Start() lance la partie
+ *            5. NkConnectionManager::Connect() établit la connexion réseau vers le serveur
+ *            6. Boucle de jeu avec NkNetWorld pour synchronisation d'état
+ *            7. NkSession::End() termine la partie et retourne au lobby ou déconnecte
+ *
+ *          DÉCOUVERTE LAN :
+ *            • NkDiscovery::Broadcast() : Envoie UDP broadcast sur le réseau local
+ *            • NkDiscovery::Listen()    : Écoute passive des broadcasts, liste les serveurs
+ *            • Port par défaut : 7778 (configurable)
+ *
+ *          DÉPENDANCES :
+ *            • NkConnection.h   : Gestion des connexions réseau peer-to-peer
+ *            • NkNetDefines.h   : Types fondamentaux et constantes réseau
+ *            • NkBitStream.h    : Sérialisation compacte pour échanges lobby
+ *
+ *          RÈGLES D'UTILISATION :
+ *            • Utiliser NkLobby::Global() pour accès singleton cohérent dans l'application
+ *            • Toujours vérifier IsHost() avant d'appeler les méthodes de contrôle host-only
+ *            • Gérer les callbacks onPlayerJoined/onPlayerLeft pour UI dynamique
+ *            • Appeler Leave() proprement avant déconnexion pour nettoyage côté serveur
+ *
+ *          VERSION  : 1.0.0
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-// =============================================================================
-// NKNetwork/Lobby/NkLobby.h
-// =============================================================================
-// DESCRIPTION :
-//   Système complet de lobby, sessions et matchmaking pour jeux multijoueurs.
-//
-// CONCEPTS CLÉS :
-//   • NkSession      : Une partie en cours ou en préparation avec gestion des joueurs
-//   • NkLobby        : Salle d'attente interactive avant le début d'une partie
-//   • NkLobbyPlayer  : Représentation d'un joueur dans un lobby avec métadonnées
-//   • NkMatchmaker   : Algorithme de matchmaking basé sur ELO, ping et région
-//   • NkDiscovery    : Découverte automatique de serveurs en réseau local (LAN)
-//
-// FLUX TYPIQUE D'UNE PARTIE :
-//   1. Client crée ou rejoint un lobby via NkLobby::Create() ou NkLobby::Join()
-//   2. Le host configure la session (map, mode de jeu, paramètres)
-//   3. Les joueurs marquent leur état "Ready" via SetReady()
-//   4. Quand les conditions sont remplies : NkSession::Start() lance la partie
-//   5. NkConnectionManager::Connect() établit la connexion réseau vers le serveur
-//   6. Boucle de jeu avec NkNetWorld pour synchronisation d'état
-//   7. NkSession::End() termine la partie et retourne au lobby ou déconnecte
-//
-// DÉCOUVERTE LAN :
-//   • NkDiscovery::Broadcast() : Envoie UDP broadcast sur le réseau local
-//   • NkDiscovery::Listen()    : Écoute passive des broadcasts, liste les serveurs
-//   • Port par défaut : 7778 (configurable)
-//
-// DÉPENDANCES :
-//   • NkConnection.h   : Gestion des connexions réseau peer-to-peer
-//   • NkNetDefines.h   : Types fondamentaux et constantes réseau
-//   • NkBitStream.h    : Sérialisation compacte pour échanges lobby
-//
-// RÈGLES D'UTILISATION :
-//   • Utiliser NkLobby::Global() pour accès singleton cohérent dans l'application
-//   • Toujours vérifier IsHost() avant d'appeler les méthodes de contrôle host-only
-//   • Gérer les callbacks onPlayerJoined/onPlayerLeft pour UI dynamique
-//   • Appeler Leave() proprement avant déconnexion pour nettoyage côté serveur
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-10
-// VERSION  : 1.0.0
-// LICENCE  : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
 
 #pragma once
 
@@ -105,23 +92,23 @@ namespace nkentseu {
 		 * @see NkSession::GetState() Pour inspection de l'état courant
 		 */
 		enum class NkSessionState : uint8 {
-			/// État initial : session non créée ou après Leave().
+			/// @brief État initial : session non créée ou après Leave().
 			/// Transition : vers Lobby via Create() ou Join().
 			NK_SessionState_Idle = 0,
 
-			/// Salle d'attente : joueurs rejoignent, host configure.
+			/// @brief Salle d'attente : joueurs rejoignent, host configure.
 			/// Transition : vers Loading via Start() si conditions remplies.
 			NK_SessionState_Lobby,
 
-			/// Chargement de la map : synchronisation des assets.
+			/// @brief Chargement de la map : synchronisation des assets.
 			/// Transition : vers InProgress quand tous les joueurs sont prêts.
 			NK_SessionState_Loading,
 
-			/// Partie en cours : gameplay actif avec synchronisation réseau.
+			/// @brief Partie en cours : gameplay actif avec synchronisation réseau.
 			/// État stable : maintien jusqu'à victoire/défaite/timeout.
 			NK_SessionState_In_Progress,
 
-			/// Partie terminée : résultats calculés, en attente de retour lobby.
+			/// @brief Partie terminée : résultats calculés, en attente de retour lobby.
 			/// Transition : vers Idle après confirmation ou timeout.
 			NK_SessionState_Ended
 		};
@@ -187,17 +174,17 @@ namespace nkentseu {
 				// Constantes de configuration
 				// -------------------------------------------------------------
 
-				/// Longueur maximale du nom d'affichage (inclut terminateur nul).
+				/// @brief Longueur maximale du nom d'affichage (inclut terminateur nul).
 				static constexpr uint32 kMaxName = 64u;
 
 				// -------------------------------------------------------------
 				// Identifiants et affichage
 				// -------------------------------------------------------------
 
-				/// Identifiant réseau unique du joueur pour routage des messages.
+				/// @brief Identifiant réseau unique du joueur pour routage des messages.
 				NkPeerId peerId;
 
-				/// Nom d'affichage lisible dans l'UI (UTF-8 recommandé).
+				/// @brief Nom d'affichage lisible dans l'UI (UTF-8 recommandé).
 				/// @note Terminé par '\0', longueur effective ≤ kMaxName-1.
 				char displayName[kMaxName] = {};
 
@@ -205,11 +192,11 @@ namespace nkentseu {
 				// Métriques de compétence et connexion
 				// -------------------------------------------------------------
 
-				/// Rating ELO pour matchmaking équilibré (défaut: 1000 = nouveau).
+				/// @brief Rating ELO pour matchmaking équilibré (défaut: 1000 = nouveau).
 				/// @note Mis à jour après chaque partie classée via UpdateELO().
 				uint32 elo = 1000;
 
-				/// RTT estimé vers ce joueur en millisecondes (pour affichage qualité).
+				/// @brief RTT estimé vers ce joueur en millisecondes (pour affichage qualité).
 				/// @note Mis à jour périodiquement via heartbeats de connexion.
 				uint32 ping = 0;
 
@@ -217,11 +204,11 @@ namespace nkentseu {
 				// Rôles et état de préparation
 				// -------------------------------------------------------------
 
-				/// Indicateur d'autorité : true = ce joueur est le host/serveur.
+				/// @brief Indicateur d'autorité : true = ce joueur est le host/serveur.
 				/// @note Seul le host peut modifier la configuration de session.
 				bool isHost = false;
 
-				/// Indicateur de préparation : true = joueur prêt à commencer.
+				/// @brief Indicateur de préparation : true = joueur prêt à commencer.
 				/// @note Requis pour transition Lobby → Loading via Start().
 				bool isReady = false;
 
@@ -229,11 +216,11 @@ namespace nkentseu {
 				// Organisation d'équipe et positionnement
 				// -------------------------------------------------------------
 
-				/// Identifiant d'équipe (0 = non assigné, 1+ = équipe spécifique).
+				/// @brief Identifiant d'équipe (0 = non assigné, 1+ = équipe spécifique).
 				/// @note Utilisé pour modes de jeu par équipe (2v2, 5v5, etc.).
 				uint8 team = 0;
 
-				/// Slot/position dans le lobby (0-based, pour ordre d'affichage).
+				/// @brief Slot/position dans le lobby (0-based, pour ordre d'affichage).
 				/// @note Géré automatiquement par NkSession, modifiable par host.
 				uint32 slot = 0;
 		};
@@ -280,22 +267,22 @@ namespace nkentseu {
 				// Constantes de configuration
 				// -------------------------------------------------------------
 
-				/// Longueur maximale du nom de session (inclut terminateur nul).
+				/// @brief Longueur maximale du nom de session (inclut terminateur nul).
 				static constexpr uint32 kMaxName = 128u;
 
 				// -------------------------------------------------------------
 				// Identification et affichage
 				// -------------------------------------------------------------
 
-				/// Nom lisible de la session pour affichage dans le navigateur.
+				/// @brief Nom lisible de la session pour affichage dans le navigateur.
 				/// @note Format recommandé : "Mode - Map - Région" (ex: "Ranked 2v2 - Dust2 - EU")
 				char name[kMaxName] = {};
 
-				/// Nom identifiant de la map/level à charger.
+				/// @brief Nom identifiant de la map/level à charger.
 				/// @note Doit correspondre à un asset valide côté client et serveur.
 				char mapName[kMaxName] = {};
 
-				/// Identifiant du mode de jeu (ex: "team_deathmatch", "capture_flag").
+				/// @brief Identifiant du mode de jeu (ex: "team_deathmatch", "capture_flag").
 				/// @note Détermine les règles, objectifs et conditions de victoire.
 				char gameMode[64] = {};
 
@@ -303,28 +290,28 @@ namespace nkentseu {
 				// Limites de joueurs et accès
 				// -------------------------------------------------------------
 
-				/// Nombre maximal de joueurs autorisés dans cette session.
+				/// @brief Nombre maximal de joueurs autorisés dans cette session.
 				/// @note Doit être ≥ minPlayers et ≤ kNkMaxConnections (256).
 				uint32 maxPlayers = 8;
 
-				/// Nombre minimal de joueurs requis pour démarrer la partie.
+				/// @brief Nombre minimal de joueurs requis pour démarrer la partie.
 				/// @note Si non atteint après timeout, la session peut être annulée.
 				uint32 minPlayers = 2;
 
-				/// Indicateur de session privée : nécessite un mot de passe pour rejoindre.
+				/// @brief Indicateur de session privée : nécessite un mot de passe pour rejoindre.
 				/// @note Si true, la session n'apparaît pas dans les listes publiques.
 				bool isPrivate = false;
 
-				/// Indicateur de session classée : impacte le rating ELO des joueurs.
+				/// @brief Indicateur de session classée : impacte le rating ELO des joueurs.
 				/// @note Si true, les résultats sont enregistrés pour le leaderboard.
 				bool isRanked = false;
 
-				/// Mot de passe optionnel pour accès aux sessions privées.
+				/// @brief Mot de passe optionnel pour accès aux sessions privées.
 				/// @note Chaîne vide = pas de mot de passe requis.
 				/// @note Jamais transmis en clair sur le réseau — hashé côté serveur.
 				char password[64] = {};
 
-				/// Port réseau pour la connexion au serveur de cette session.
+				/// @brief Port réseau pour la connexion au serveur de cette session.
 				/// @note Défaut: 7777 — configurable pour multiples instances.
 				uint16 port = 7777;
 
@@ -332,19 +319,19 @@ namespace nkentseu {
 				// Critères de matchmaking
 				// -------------------------------------------------------------
 
-				/// Rating ELO minimal requis pour rejoindre via matchmaking.
+				/// @brief Rating ELO minimal requis pour rejoindre via matchmaking.
 				/// @note Filtrage automatique : les joueurs hors plage sont exclus.
 				uint32 minELO = 0;
 
-				/// Rating ELO maximal requis pour rejoindre via matchmaking.
+				/// @brief Rating ELO maximal requis pour rejoindre via matchmaking.
 				/// @note Permet de créer des lobbies par niveau de compétence.
 				uint32 maxELO = UINT32_MAX;
 
-				/// Ping maximal accepté en millisecondes pour qualité de jeu.
+				/// @brief Ping maximal accepté en millisecondes pour qualité de jeu.
 				/// @note Filtrage géographique implicite : exclut les joueurs trop loin.
 				float32 maxPingMs = 200.f;
 
-				/// Région géographique préférée pour le matchmaking ("EU", "NA", "ASIA").
+				/// @brief Région géographique préférée pour le matchmaking ("EU", "NA", "ASIA").
 				/// @note Utilisé pour prioriser les serveurs proches géographiquement.
 				NkString region;
 		};
@@ -598,13 +585,13 @@ namespace nkentseu {
 				 */
 				using StateChangeCb = NkFunction<void(NkSessionState)>;
 
-				/// Callback invoqué quand un nouveau joueur rejoint la session.
+				/// @brief Callback invoqué quand un nouveau joueur rejoint la session.
 				PlayerJoinCb onPlayerJoined;
 
-				/// Callback invoqué quand un joueur quitte la session.
+				/// @brief Callback invoqué quand un joueur quitte la session.
 				PlayerLeaveCb onPlayerLeft;
 
-				/// Callback invoqué quand l'état de la session change.
+				/// @brief Callback invoqué quand l'état de la session change.
 				StateChangeCb onStateChanged;
 
 			private:
@@ -808,13 +795,13 @@ namespace nkentseu {
 				 * @note Timestamp en millisecondes depuis début de session pour cohérence
 				 */
 				struct ChatMessage {
-						/// Nom d'affichage de l'expéditeur du message.
+						/// @brief Nom d'affichage de l'expéditeur du message.
 						char sender[64] = {};
 
-						/// Contenu textuel du message (UTF-8, max 256 caractères).
+						/// @brief Contenu textuel du message (UTF-8, max 256 caractères).
 						char text[256] = {};
 
-						/// Timestamp de réception en millisecondes depuis début de session.
+						/// @brief Timestamp de réception en millisecondes depuis début de session.
 						NkTimestampMs at = 0;
 				};
 
@@ -827,7 +814,7 @@ namespace nkentseu {
 				 */
 				using ChatCb = NkFunction<void(const ChatMessage &)>;
 
-				/// Callback invoqué quand un message de chat est reçu.
+				/// @brief Callback invoqué quand un message de chat est reçu.
 				ChatCb onChatMessage;
 
 				// -------------------------------------------------------------
@@ -964,27 +951,27 @@ namespace nkentseu {
 				 * @note Les critères sont combinés via fonction de scoring pondérée
 				 */
 				struct SearchParams {
-						/// Mode de jeu préféré pour la recherche.
+						/// @brief Mode de jeu préféré pour la recherche.
 						/// @note Chaîne vide = tous modes acceptés.
 						NkString gameMode;
 
-						/// Rating ELO du joueur pour appariement équilibré.
+						/// @brief Rating ELO du joueur pour appariement équilibré.
 						/// @note Défaut: 1000 = joueur nouveau/non-classé.
 						uint32 myELO = 1000;
 
-						/// Ping maximal accepté en millisecondes.
+						/// @brief Ping maximal accepté en millisecondes.
 						/// @note Défaut: 150ms = compromis qualité/accessibilité.
 						float32 maxPingMs = 150.f;
 
-						/// Région géographique préférée pour priorisation.
+						/// @brief Région géographique préférée pour priorisation.
 						/// @note Chaîne vide = toutes régions acceptées.
 						NkString region;
 
-						/// Taille du groupe à apparier (1 = solo, 2 = duo, etc.).
+						/// @brief Taille du groupe à apparier (1 = solo, 2 = duo, etc.).
 						/// @note Défaut: 1 = recherche en solo.
 						uint32 playerCount = 1;
 
-						/// Préférence pour parties classées impactant le rating ELO.
+						/// @brief Préférence pour parties classées impactant le rating ELO.
 						/// @note Défaut: true = priorité aux sessions ranked.
 						bool ranked = true;
 				};
@@ -1006,25 +993,25 @@ namespace nkentseu {
 				 * @note Les résultats sont triés par score décroissant dans les callbacks
 				 */
 				struct SearchResult {
-						/// Adresse réseau du serveur pour connexion directe.
+						/// @brief Adresse réseau du serveur pour connexion directe.
 						NkAddress serverAddr;
 
-						/// Nom lisible de la session pour affichage UI.
+						/// @brief Nom lisible de la session pour affichage UI.
 						char sessionName[128] = {};
 
-						/// Nombre actuel de joueurs dans la session.
+						/// @brief Nombre actuel de joueurs dans la session.
 						uint32 playerCount = 0;
 
-						/// Nombre maximal de joueurs autorisés dans la session.
+						/// @brief Nombre maximal de joueurs autorisés dans la session.
 						uint32 maxPlayers = 0;
 
-						/// Ping moyen estimé vers ce serveur en millisecondes.
+						/// @brief Ping moyen estimé vers ce serveur en millisecondes.
 						uint32 avgPing = 0;
 
-						/// Rating ELO moyen des joueurs dans la session.
+						/// @brief Rating ELO moyen des joueurs dans la session.
 						uint32 avgELO = 1000;
 
-						/// Score de qualité du match normalisé [0.0 à 1.0].
+						/// @brief Score de qualité du match normalisé [0.0 à 1.0].
 						/// @note 1.0 = match parfait selon les critères, 0.0 = inacceptable.
 						float32 score = 0.f;
 				};
@@ -1203,26 +1190,26 @@ namespace nkentseu {
 				 * @threadsafe Copie par valeur pour sécurité — pas de référence partagée
 				 */
 				struct ServerInfo {
-						/// Adresse réseau complète (IP + port) du serveur découvert.
+						/// @brief Adresse réseau complète (IP + port) du serveur découvert.
 						NkAddress addr;
 
-						/// Nom lisible du serveur pour affichage dans l'UI.
+						/// @brief Nom lisible du serveur pour affichage dans l'UI.
 						char name[128] = {};
 
-						/// Mode de jeu actuel du serveur pour filtrage par préférence.
+						/// @brief Mode de jeu actuel du serveur pour filtrage par préférence.
 						char gameMode[64] = {};
 
-						/// Nombre actuel de joueurs connectés au serveur.
+						/// @brief Nombre actuel de joueurs connectés au serveur.
 						uint32 playerCount = 0;
 
-						/// Nombre maximal de joueurs autorisés sur ce serveur.
+						/// @brief Nombre maximal de joueurs autorisés sur ce serveur.
 						uint32 maxPlayers = 0;
 
-						/// Ping estimé vers ce serveur en millisecondes.
+						/// @brief Ping estimé vers ce serveur en millisecondes.
 						/// @note Mesuré localement au moment de la réception du broadcast.
 						uint32 ping = 0;
 
-						/// Indicateur de session protégée par mot de passe.
+						/// @brief Indicateur de session protégée par mot de passe.
 						/// @note Si true, l'UI doit proposer un champ de saisie de mot de passe.
 						bool hasPassword = false;
 				};
@@ -1663,8 +1650,3 @@ namespace nkentseu {
 	- Utiliser des champs réservés pour extensions futures sans breaking changes
 	- Documenter les changements de format dans un fichier de protocole dédié
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

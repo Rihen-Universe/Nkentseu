@@ -1,54 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkWebSocketHost.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un serveur WebSocket (RFC 6455) à plusieurs clients.
+ * @details Un serveur WebSocket (RFC 6455) à PLUSIEURS clients, pour un jeu, un outil
+ *            ou toute application : Unkeny, Noge, ou un simple programme console.
+ *
+ *              NkWebSocketHost serveur;
+ *              if (!serveur.Start(7777)) { ... serveur.LastError() ... }
+ *              while (tourne) {
+ *                  serveur.Poll();                              // à chaque tour de boucle
+ *                  NkWebSocketEvent e;
+ *                  while (serveur.NextEvent(e)) {
+ *                      if (e.kind == NkWebSocketEventKind::NK_WebSocketEventKind_Message) {
+ *                          serveur.SendText(e.client, "reçu");
+ *                      }
+ *                  }
+ *              }
+ *              serveur.Stop();                                  // prévient les clients
+ *
+ *          Caractéristiques :
+ *            - UN SEUL FIL, sans attente : Poll() lit et écrit ce qui est prêt, et rend la
+ *              main. Aucun verrou, aucun rappel : le programme vide les événements quand
+ *              il veut. Toutes les méthodes s'appellent du même fil.
+ *            - CETTE MACHINE SEULEMENT par défaut : Start(port) écoute 127.0.0.1. Écouter
+ *              le réseau se demande, avec une NkAddress écrite par l'appelant.
+ *            - SÛR PAR DÉFAUT. Chaque borne de NkWebSocketLimits est posée sans rien
+ *              demander ; chaque refus est compté (Refusals) et écrit au journal avec sa
+ *              raison, JAMAIS avec ce que le client a envoyé.
+ *            - Une page web ne peut pas s'y connecter sans permission : un navigateur
+ *              écrit son adresse dans « Origin », et toute origine est refusée tant
+ *              qu'AllowOrigin ne l'admet pas. Sinon, n'importe quel site ouvert dans un
+ *              navigateur parlerait aux serveurs de cette machine.
+ *            - PAS DE CHIFFREMENT ici (ws://, pas wss://). Le journal le dit quand
+ *              l'écoute sort de cette machine.
+ *
+ *          À côté : NkWebSocketServer, plus ancien, ne tient qu'UN client ; c'est le pont
+ *          de NKCode avec les outils de cette machine. Le client : NkWebSocketClient.
  * @ingroup NKNetwork
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-//
-// NkWebSocketHost.h
-// =============================================================================
-// Description :
-//   Un serveur WebSocket (RFC 6455) à PLUSIEURS clients, pour un jeu, un outil
-//   ou toute application : Unkeny, Noge, ou un simple programme console.
-//
-//     NkWebSocketHost serveur;
-//     if (!serveur.Start(7777)) { ... serveur.LastError() ... }
-//     while (tourne) {
-//         serveur.Poll();                              // à chaque tour de boucle
-//         NkWebSocketEvent e;
-//         while (serveur.NextEvent(e)) {
-//             if (e.kind == NkWebSocketEventKind::NK_WebSocketEventKind_Message) {
-//                 serveur.SendText(e.client, "reçu");
-//             }
-//         }
-//     }
-//     serveur.Stop();                                  // prévient les clients
-//
-// Caractéristiques :
-//   - UN SEUL FIL, sans attente : Poll() lit et écrit ce qui est prêt, et rend la
-//     main. Aucun verrou, aucun rappel : le programme vide les événements quand
-//     il veut. Toutes les méthodes s'appellent du même fil.
-//   - CETTE MACHINE SEULEMENT par défaut : Start(port) écoute 127.0.0.1. Écouter
-//     le réseau se demande, avec une NkAddress écrite par l'appelant.
-//   - SÛR PAR DÉFAUT. Chaque borne de NkWebSocketLimits est posée sans rien
-//     demander ; chaque refus est compté (Refusals) et écrit au journal avec sa
-//     raison, JAMAIS avec ce que le client a envoyé.
-//   - Une page web ne peut pas s'y connecter sans permission : un navigateur
-//     écrit son adresse dans « Origin », et toute origine est refusée tant
-//     qu'AllowOrigin ne l'admet pas. Sinon, n'importe quel site ouvert dans un
-//     navigateur parlerait aux serveurs de cette machine.
-//   - PAS DE CHIFFREMENT ici (ws://, pas wss://). Le journal le dit quand
-//     l'écoute sort de cette machine.
-//
-// À côté : NkWebSocketServer, plus ancien, ne tient qu'UN client ; c'est le pont
-// de NKCode avec les outils de cette machine. Le client : NkWebSocketClient.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 
@@ -70,29 +60,29 @@ namespace nkentseu {
 		 * @brief Les bornes du serveur. Aucune ne vaut « sans limite » : Start refuse un zéro, et dit lequel.
 		 */
 		struct NkWebSocketLimits {
-				/// Les clients connectés au plus. Le suivant reçoit « 503 » et s'en va.
+				/// @brief Les clients connectés au plus. Le suivant reçoit « 503 » et s'en va.
 				uint32 maxClients = 64u;
-				/// Les connexions dont l'ouverture n'est pas finie, au plus ; les autres attendent leur tour dans le
+				/// @brief Les connexions dont l'ouverture n'est pas finie, au plus ; les autres attendent leur tour dans le
 				/// système.
 				uint32 maxOpening = 32u;
-				/// Le temps donné pour finir l'ouverture, en millisecondes.
+				/// @brief Le temps donné pour finir l'ouverture, en millisecondes.
 				uint32 openingMs = 5000u;
-				/// Le plus long message admis, tous ses morceaux réunis. Au-delà : coupé dès l'annonce de la longueur.
+				/// @brief Le plus long message admis, tous ses morceaux réunis. Au-delà : coupé dès l'annonce de la longueur.
 				uint32 maxMessageBytes = 65536u;
-				/// Les messages (et les pings) qu'un client peut envoyer par seconde. Au-delà, ils sont refusés ; s'il
+				/// @brief Les messages (et les pings) qu'un client peut envoyer par seconde. Au-delà, ils sont refusés ; s'il
 				/// insiste, il est coupé.
 				uint32 messagesPerSecond = 60u;
-				/// Les octets qu'un client peut envoyer par seconde. Au-delà, le serveur ne les LIT pas encore : rien
+				/// @brief Les octets qu'un client peut envoyer par seconde. Au-delà, le serveur ne les LIT pas encore : rien
 				/// n'est perdu, c'est l'envoi du client qui ralentit.
 				uint32 bytesPerSecond = 65536u;
-				/// Ce qui attend d'être envoyé à un client, au plus. Un client trop lent est coupé : il ne remplit pas
+				/// @brief Ce qui attend d'être envoyé à un client, au plus. Un client trop lent est coupé : il ne remplit pas
 				/// la mémoire.
 				uint32 maxSendQueueBytes = 1048576u;
-				/// Sans aucune nouvelle d'un client pendant ce temps, le serveur lui envoie un ping...
+				/// @brief Sans aucune nouvelle d'un client pendant ce temps, le serveur lui envoie un ping...
 				uint32 pingAfterMs = 15000u;
-				/// ... et le coupe si rien ne revient dans ce délai.
+				/// @brief ... et le coupe si rien ne revient dans ce délai.
 				uint32 pongWaitMs = 15000u;
-				/// Le temps laissé à un client pour répondre à une fermeture.
+				/// @brief Le temps laissé à un client pour répondre à une fermeture.
 				uint32 closingMs = 2000u;
 		};
 
@@ -113,7 +103,7 @@ namespace nkentseu {
 			NK_WebSocketRefusal_Flood,			   ///< client coupé : il envoyait beaucoup trop de messages
 			NK_WebSocketRefusal_Slow_Client,	   ///< client coupé : il ne lit pas ce qu'on lui envoie
 			NK_WebSocketRefusal_Silent_Client,	   ///< client coupé : muet, même au ping
-			NK_WebSocketRefusal_Count
+			NK_WebSocketRefusal_Count			   ///< le nombre de raisons (borne des tableaux, pas une raison)
 		};
 
 		/**
@@ -122,9 +112,13 @@ namespace nkentseu {
 		 */
 		class NKENTSEU_NETWORK_CLASS_EXPORT NkWebSocketHost {
 			public:
+				/// @brief Construit un serveur arrêté ; Start() ouvre l'écoute.
 				NkWebSocketHost() = default;
+				/// @brief Détruit le serveur ; appelle Stop(0) (ferme l'écoute et coupe les clients).
 				~NkWebSocketHost() noexcept;
+				/// @brief Copie supprimée : le serveur possède ses sockets et ses clients.
 				NkWebSocketHost(const NkWebSocketHost &) = delete;
+				/// @brief Affectation par copie supprimée, pour la même raison.
 				NkWebSocketHost &operator=(const NkWebSocketHost &) = delete;
 
 				// ── Avant Start ──

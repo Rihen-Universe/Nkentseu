@@ -1,19 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkTlsClient.cpp — LE TLS D'UN CLIENT PAR SCHANNEL (Windows), REFUSE AILLEURS (23/10/2026).
-//
-// Le schema de Schannel (SSPI), cote client :
-//   AcquireCredentialsHandle (UNISP_NAME, sortant, TLS 1.2) ;
-//   InitializeSecurityContext en boucle : chaque jeton produit part au serveur, chaque reponse revient en entree,
-//   jusqu'a SEC_E_OK (SEC_E_INCOMPLETE_MESSAGE : lire encore ; SECBUFFER_EXTRA : des octets deja recus qui
-//   appartiennent a la suite) ;
-//   EncryptMessage / DecryptMessage : [en-tete][donnees][queue] par enregistrement ;
-//   ApplyControlToken(SCHANNEL_SHUTDOWN) + InitializeSecurityContext : le close_notify.
-// Le certificat : verifie par Windows (SCH_CRED_AUTO_CRED_VALIDATION, le nom d'hote en cible) ; avec une epingle,
-// verifie A LA MAIN (SCH_CRED_MANUAL_CRED_VALIDATION) : les octets DER du certificat recu doivent etre l'epingle.
-// =============================================================================
+/**
+ * @file NkTlsClient.cpp
+ * @brief LE TLS D'UN CLIENT PAR SCHANNEL (Windows), REFUSE AILLEURS (23/10/2026).
+ * @details Le schema de Schannel (SSPI), cote client :
+ *            AcquireCredentialsHandle (UNISP_NAME, sortant, TLS 1.2) ;
+ *            InitializeSecurityContext en boucle : chaque jeton produit part au serveur, chaque reponse revient en entree,
+ *            jusqu'a SEC_E_OK (SEC_E_INCOMPLETE_MESSAGE : lire encore ; SECBUFFER_EXTRA : des octets deja recus qui
+ *            appartiennent a la suite) ;
+ *            EncryptMessage / DecryptMessage : [en-tete][donnees][queue] par enregistrement ;
+ *            ApplyControlToken(SCHANNEL_SHUTDOWN) + InitializeSecurityContext : le close_notify.
+ *          Le certificat : verifie par Windows (SCH_CRED_AUTO_CRED_VALIDATION, le nom d'hote en cible) ; avec une epingle,
+ *          verifie A LA MAIN (SCH_CRED_MANUAL_CRED_VALIDATION) : les octets DER du certificat recu doivent etre l'epingle.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
 #include "NKNetwork/Transport/NkTlsClient.h"
 #include "NKNetwork/Transport/NkTlsAuthorities.h" // les autorites d'Android 14 et plus
