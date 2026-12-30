@@ -74,33 +74,33 @@
 // Voie 3 du backend : registre Khronos -> manifeste JSON -> DLL du runtime.
 // Meme sequence que LoadActiveRuntimeDirect dans NkXrOpenXRBackend.cpp.
 static HMODULE LoadActiveRuntime(char *outPath, size_t cap) {
-	char manifeste[1024] = {};
-	DWORD size = sizeof(manifeste);
+	char manifestPath[1024] = {};
+	DWORD size = sizeof(manifestPath);
 
 	// XR_RUNTIME_JSON prime sur le registre (comportement du loader Khronos).
 	const char *envJson = getenv("XR_RUNTIME_JSON");
 	if (envJson != nullptr && *envJson != '\0') {
-		snprintf(manifeste, sizeof(manifeste), "%s", envJson);
+		snprintf(manifestPath, sizeof(manifestPath), "%s", envJson);
 	} else if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Khronos\\OpenXR\\1", "ActiveRuntime",
-							RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, nullptr, manifeste, &size) != ERROR_SUCCESS) {
+							RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, nullptr, manifestPath, &size) != ERROR_SUCCESS) {
 		printf("        aucun ActiveRuntime au registre\n");
 		return nullptr;
 	}
 
-	FILE *f = fopen(manifeste, "rb");
+	FILE *f = fopen(manifestPath, "rb");
 	if (f == nullptr) {
-		printf("        manifeste illisible : %s\n", manifeste);
+		printf("        manifeste illisible : %s\n", manifestPath);
 		return nullptr;
 	}
 
 	char json[2048] = {};
-	const size_t lus = fread(json, 1, sizeof(json) - 1, f);
+	const size_t bytesRead = fread(json, 1, sizeof(json) - 1, f);
 	fclose(f);
-	json[lus] = '\0';
+	json[bytesRead] = '\0';
 
 	const char *key = strstr(json, "\"library_path\"");
 	if (key == nullptr) {
-		printf("        library_path absent de %s\n", manifeste);
+		printf("        library_path absent de %s\n", manifestPath);
 		return nullptr;
 	}
 
@@ -130,7 +130,7 @@ static HMODULE LoadActiveRuntime(char *outPath, size_t cap) {
 	if (absolute) {
 		snprintf(complete, sizeof(complete), "%s", libPath);
 	} else {
-		snprintf(complete, sizeof(complete), "%s", manifeste);
+		snprintf(complete, sizeof(complete), "%s", manifestPath);
 		char *s1 = strrchr(complete, '\\');
 		char *s2 = strrchr(complete, '/');
 		char *s = (s2 > s1) ? s2 : s1;
@@ -176,13 +176,13 @@ int main() {
 	// moteur ne depend pas.
 	HMODULE lib = nullptr;
 	PFN_xrGetInstanceProcAddr getProc = nullptr;
-	char venuDe[1024] = "openxr_loader.dll";
+	char cameFrom[1024] = "openxr_loader.dll";
 
 	// Voie 1 : chemin force.
 	const char *override_ = getenv("NK_XR_OPENXR_LOADER");
 	if (override_ != nullptr && *override_ != '\0') {
 		lib = LoadLibraryA(override_);
-		snprintf(venuDe, sizeof(venuDe), "%s", override_);
+		snprintf(cameFrom, sizeof(cameFrom), "%s", override_);
 		printf("voie 1 — NK_XR_OPENXR_LOADER=%s : %s\n", override_, lib ? "charge" : "echec");
 	}
 
@@ -204,8 +204,8 @@ int main() {
 			lib = nullptr;
 		}
 
-		lib = LoadActiveRuntime(venuDe, sizeof(venuDe));
-		printf("voie 3 — runtime actif du registre : %s\n", lib ? venuDe : "indisponible");
+		lib = LoadActiveRuntime(cameFrom, sizeof(cameFrom));
+		printf("voie 3 — runtime actif du registre : %s\n", lib ? cameFrom : "indisponible");
 		if (lib != nullptr) {
 			auto negocier =
 				PFN_xrNegotiateLoaderRuntimeInterface(GetProcAddress(lib, "xrNegotiateLoaderRuntimeInterface"));
@@ -241,7 +241,7 @@ int main() {
 		return 1;
 	}
 
-	printf("point d'entree OpenXR obtenu depuis : %s\n\n", venuDe);
+	printf("point d'entree OpenXR obtenu depuis : %s\n\n", cameFrom);
 
 	PFN_xrCreateInstance createInstance = nullptr;
 	getProc(XR_NULL_HANDLE, "xrCreateInstance", (PFN_xrVoidFunction *)&createInstance);
@@ -330,22 +330,22 @@ int main() {
 			// ── La regle de NkXrOpenXRBackend, rejouee ────────────────────
 			// (copie assumee : lier le backend exigerait le renderer, qui est
 			//  precisement ce que cette sonde contourne. Voir l'en-tete.)
-			bool opaqueAnnonce = false;
+			bool opaqueAnnounced = false;
 			for (uint32_t i = 0; i < n && i < 8; ++i) {
 				if (modes[i] == XR_ENVIRONMENT_BLEND_MODE_OPAQUE) {
-					opaqueAnnonce = true;
+					opaqueAnnounced = true;
 					break;
 				}
 			}
 
-			const XrEnvironmentBlendMode choisi = opaqueAnnonce ? XR_ENVIRONMENT_BLEND_MODE_OPAQUE : modes[0];
-			printf("\nregle rejouee -> mode soumis : %s\n", ModeName(choisi));
-			printf("  (OPAQUE annonce par le runtime : %s)\n", opaqueAnnonce ? "oui" : "NON");
+			const XrEnvironmentBlendMode chosenMode = opaqueAnnounced ? XR_ENVIRONMENT_BLEND_MODE_OPAQUE : modes[0];
+			printf("\nregle rejouee -> mode soumis : %s\n", ModeName(chosenMode));
+			printf("  (OPAQUE annonce par le runtime : %s)\n", opaqueAnnounced ? "oui" : "NON");
 
 			// ── LE CONTROLE QUI PEUT TOMBER ───────────────────────────────
 			bool chosenIsAdvertised = false;
 			for (uint32_t i = 0; i < n && i < 8; ++i) {
-				if (modes[i] == choisi) {
+				if (modes[i] == chosenMode) {
 					chosenIsAdvertised = true;
 					break;
 				}

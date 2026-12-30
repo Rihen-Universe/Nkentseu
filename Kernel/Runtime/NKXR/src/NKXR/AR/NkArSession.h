@@ -39,7 +39,7 @@ namespace nkentseu {
 		 * @ingroup NKXR
 		 */
 		enum class NkArImageFormat : uint8 {
-			NK_ArImageFormat_Gray_8 = 0, ///< Déjà en niveaux de gris : rien à convertir.
+			NK_ArImageFormat_Gray8 = 0, ///< Déjà en niveaux de gris : rien à convertir.
 			NK_ArImageFormat_RGBA8 = 1,
 			NK_ArImageFormat_BGRA8 = 2,
 		};

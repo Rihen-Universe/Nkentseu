@@ -90,7 +90,7 @@ namespace nkentseu {
 			}
 
 			if (stride == 0u) {
-				stride = width * ((format == NkArImageFormat::NK_ArImageFormat_Gray_8) ? 1u : 4u);
+				stride = width * ((format == NkArImageFormat::NK_ArImageFormat_Gray8) ? 1u : 4u);
 			}
 
 			// ── Conversion en niveaux de gris ────────────────────────────────
@@ -98,7 +98,7 @@ namespace nkentseu {
 				const uint8 *row = pixels + nk_size(y) * stride;
 				uint8 *dst = &mGray[nk_size(y) * width];
 				switch (format) {
-					case NkArImageFormat::NK_ArImageFormat_Gray_8: {
+					case NkArImageFormat::NK_ArImageFormat_Gray8: {
 						for (uint32 x = 0; x < width; ++x) {
 							dst[x] = row[x];
 						}

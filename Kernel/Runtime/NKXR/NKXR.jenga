@@ -117,10 +117,14 @@ with project("NKXR"):
         # Cinq fichiers a main() : deux self-tests deviennent des sous-suites ; bench_ar_flow (banc),
         # tool_ar_image (outil) et probe_openxr_blend (sonde, dependance externe) restent hors
         # des suites (Jenga 2.6, 2026-09-04).
+        # (30/12/2026) NKFileSystem APRÈS NKWindow, NKThreading APRÈS NKLogger : depuis le 21/12, NkWindowPlace.cpp
+        # (la place retenue de la fenêtre) appelle NkDirectory et NkPath, et la liste ci-dessous, écrite avant, ne les
+        # liait pas (édition de liens rouge : « undefined reference to NkDirectory::GetAppDataDirectory »).
         with test("Xr"):
             testfiles(["tests/test_xr.cpp"])
             testownmain()
-            links(["NKXR", "NKWindow", "NKEvent", "NKTime", "NKLogger", "NKMath", "NKContainers", "NKMemory", "NKCore", "NKPlatform"])
+            links(["NKXR", "NKWindow", "NKEvent", "NKFileSystem", "NKTime", "NKLogger", "NKThreading", "NKMath", "NKContainers",
+                   "NKMemory", "NKCore", "NKPlatform"])
         # Jenga 2.6.1 : la seconde sous-suite (2026-09-04) ; bench_ar_flow, tool_ar_image et probe_openxr_blend restent hors des suites.
         with test("Ar"):
             testfiles(["tests/test_ar.cpp"])

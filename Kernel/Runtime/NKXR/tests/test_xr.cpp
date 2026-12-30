@@ -19,13 +19,13 @@
 using namespace nkentseu;
 using namespace nkentseu::xr;
 
-static int g_pass = 0, g_fail = 0;
+static int gPass = 0, gFail = 0;
 #define CHECK(cond, msg)                                                                                               \
 	do {                                                                                                               \
 		if (cond) {                                                                                                    \
-			++g_pass;                                                                                                  \
+			++gPass;                                                                                                   \
 		} else {                                                                                                       \
-			++g_fail;                                                                                                  \
+			++gFail;                                                                                                   \
 			logger.Errorf("  [FAIL] %s\n", msg);                                                                       \
 		}                                                                                                              \
 	} while (0)
@@ -327,6 +327,6 @@ int main() {
 		}
 	}
 
-	logger.Infof("=== NKXR self-test : %d OK, %d ÉCHECS ===\n", g_pass, g_fail);
-	return g_fail == 0 ? 0 : 1;
+	logger.Infof("=== NKXR self-test : %d OK, %d ÉCHECS ===\n", gPass, gFail);
+	return gFail == 0 ? 0 : 1;
 }

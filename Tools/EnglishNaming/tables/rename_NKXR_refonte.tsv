@@ -1,0 +1,11 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKXR : refonte, phase 1 (les noms), 30/12/2026 (table préparée le 29/12, reprise : type local à une fonction retiré, § 11.25 ; Gray_8 -> Gray8 comme RGBA8 et BGRA8).
+NKXR	variable	g_fail	gFail	Kernel/Runtime/NKXR/tests	
+NKXR	variable	g_pass	gPass	Kernel/Runtime/NKXR/tests	
+NKXR	token	lus	bytesRead	Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp	
+NKXR	token	opaqueAnnonce	opaqueAnnounced	Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp	
+NKXR	token	choisi	chosenMode	Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp	
+NKXR	token	manifeste	manifestPath	Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp	
+NKXR	token	venuDe	cameFrom	Kernel/Runtime/NKXR/tests/probe_openxr_blend.cpp	
+NKXR	enumerator	nkentseu::xr::NkArImageFormat::NK_ArImageFormat_Gray_8	NK_ArImageFormat_Gray8	Kernel/Runtime/NKXR	chiffre collé, comme NK_ArImageFormat_RGBA8
