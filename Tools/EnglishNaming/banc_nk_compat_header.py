@@ -128,7 +128,7 @@ def main():
     attendus_9 = [
         (retenus.get("NK_BANC_CHAINE_ANCIEN") == "NK_BancChaine_Milieu8", "A -> C au bout de la chaîne"),
         (retenus.get("NK_BancChaine_Milieu_8") == "NK_BancChaine_Milieu8", "B -> C garde son nom"),
-        ('deprecated(NK_BANC_CHAINE_ANCIEN, "ancien nom : NK_BancChaine_Milieu8")' in morceau_a,
+        ('deprecated(NK_BANC_CHAINE_ANCIEN, "ancien nom, remplacé par NK_BancChaine_Milieu8")' in morceau_a,
          "le message de A nomme C, dans le morceau du module de A"),
         (retenus.get("NK_BANC_BOUCLE_UN") == "NK_BANC_BOUCLE_DEUX", "une boucle rend le nom direct"),
         ("NK_BANC_FIN_ANCIEN" not in retenus and "NK_BANC_FIN_ANCIEN" in ambigus_9,

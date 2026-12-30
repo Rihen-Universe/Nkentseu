@@ -10,7 +10,7 @@
  *          relèvent de l'outil de migration. Les noms sont rangés par module dans LegacyNames/.
  *
  *          Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.
- *          4434 noms ; écartés : 153 ambigus, 21 encore employés.
+ *          4582 noms ; écartés : 166 ambigus, 26 encore employés.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -22,7 +22,6 @@
 
 #include "LegacyNames/NkLegacyNamesNKAnima.h"
 #include "LegacyNames/NkLegacyNamesNKAudio.h"
-#include "LegacyNames/NkLegacyNamesNKBlueprint.h"
 #include "LegacyNames/NkLegacyNamesNKCamera.h"
 #include "LegacyNames/NkLegacyNamesNKCanvas.h"
 #include "LegacyNames/NkLegacyNamesNKCollision.h"
@@ -30,7 +29,6 @@
 #include "LegacyNames/NkLegacyNamesNKConverse.h"
 #include "LegacyNames/NkLegacyNamesNKCore.h"
 #include "LegacyNames/NkLegacyNamesNKECS.h"
-#include "LegacyNames/NkLegacyNamesNKEditorKit.h"
 #include "LegacyNames/NkLegacyNamesNKEvent.h"
 #include "LegacyNames/NkLegacyNamesNKFileSystem.h"
 #include "LegacyNames/NkLegacyNamesNKFont.h"

@@ -26,18 +26,18 @@
 #define NkVfxStockageEffet NkVfxEffectStore
 
 #if defined(__clang__)
-#pragma clang deprecated(NK_VFX_BRAISES_3D_MAX, "ancien nom : NK_VFX_EMBERS_3D_MAX")
-#pragma clang deprecated(NK_VFX_LUMIERES_3D_MAX, "ancien nom : NK_VFX_LIGHTS_3D_MAX")
-#pragma clang deprecated(NkVfxAvancerEffet, "ancien nom : NkVfxAdvanceEffect")
-#pragma clang deprecated(NkVfxBilanLumieres3D, "ancien nom : NkVfxLightStats3D")
-#pragma clang deprecated(NkVfxCreerStockageEffet, "ancien nom : NkVfxCreateEffectStore")
-#pragma clang deprecated(NkVfxEffetInfo, "ancien nom : NkVfxEffectInfo")
-#pragma clang deprecated(NkVfxInstancesEffet, "ancien nom : NkVfxEffectInstances")
-#pragma clang deprecated(NkVfxLirePosition, "ancien nom : NkVfxReadPosition")
-#pragma clang deprecated(NkVfxLumiere3D, "ancien nom : NkVfxLight3D")
-#pragma clang deprecated(NkVfxLumieresDesBraises, "ancien nom : NkVfxLightsFromEmbers")
-#pragma clang deprecated(NkVfxPlan, "ancien nom : NkVfxPlane")
-#pragma clang deprecated(NkVfxStockageEffet, "ancien nom : NkVfxEffectStore")
+#pragma clang deprecated(NK_VFX_BRAISES_3D_MAX, "ancien nom, remplacé par NK_VFX_EMBERS_3D_MAX")
+#pragma clang deprecated(NK_VFX_LUMIERES_3D_MAX, "ancien nom, remplacé par NK_VFX_LIGHTS_3D_MAX")
+#pragma clang deprecated(NkVfxAvancerEffet, "ancien nom, remplacé par NkVfxAdvanceEffect")
+#pragma clang deprecated(NkVfxBilanLumieres3D, "ancien nom, remplacé par NkVfxLightStats3D")
+#pragma clang deprecated(NkVfxCreerStockageEffet, "ancien nom, remplacé par NkVfxCreateEffectStore")
+#pragma clang deprecated(NkVfxEffetInfo, "ancien nom, remplacé par NkVfxEffectInfo")
+#pragma clang deprecated(NkVfxInstancesEffet, "ancien nom, remplacé par NkVfxEffectInstances")
+#pragma clang deprecated(NkVfxLirePosition, "ancien nom, remplacé par NkVfxReadPosition")
+#pragma clang deprecated(NkVfxLumiere3D, "ancien nom, remplacé par NkVfxLight3D")
+#pragma clang deprecated(NkVfxLumieresDesBraises, "ancien nom, remplacé par NkVfxLightsFromEmbers")
+#pragma clang deprecated(NkVfxPlan, "ancien nom, remplacé par NkVfxPlane")
+#pragma clang deprecated(NkVfxStockageEffet, "ancien nom, remplacé par NkVfxEffectStore")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKVFX_H__

@@ -25,17 +25,17 @@
 #define NkGeoValeurDe NkGeoValueOf
 
 #if defined(__clang__)
-#pragma clang deprecated(NkGeoCommande, "ancien nom : NkGeoCommand")
-#pragma clang deprecated(NkGeoEcrireNkchar, "ancien nom : NkGeoWriteNkchar")
-#pragma clang deprecated(NkGeoEvaluer, "ancien nom : NkGeoEvaluate")
-#pragma clang deprecated(NkGeoIndiceParametre, "ancien nom : NkGeoParameterIndex")
-#pragma clang deprecated(NkGeoLireDefinitions, "ancien nom : NkGeoReadDefinitions")
-#pragma clang deprecated(NkGeoLireNkchar, "ancien nom : NkGeoReadNkchar")
-#pragma clang deprecated(NkGeoParametre, "ancien nom : NkGeoParameter")
-#pragma clang deprecated(NkGeoPersonnage, "ancien nom : NkGeoCharacter")
-#pragma clang deprecated(NkGeoPilote, "ancien nom : NkGeoDriver")
-#pragma clang deprecated(NkGeoValeur, "ancien nom : NkGeoValue")
-#pragma clang deprecated(NkGeoValeurDe, "ancien nom : NkGeoValueOf")
+#pragma clang deprecated(NkGeoCommande, "ancien nom, remplacé par NkGeoCommand")
+#pragma clang deprecated(NkGeoEcrireNkchar, "ancien nom, remplacé par NkGeoWriteNkchar")
+#pragma clang deprecated(NkGeoEvaluer, "ancien nom, remplacé par NkGeoEvaluate")
+#pragma clang deprecated(NkGeoIndiceParametre, "ancien nom, remplacé par NkGeoParameterIndex")
+#pragma clang deprecated(NkGeoLireDefinitions, "ancien nom, remplacé par NkGeoReadDefinitions")
+#pragma clang deprecated(NkGeoLireNkchar, "ancien nom, remplacé par NkGeoReadNkchar")
+#pragma clang deprecated(NkGeoParametre, "ancien nom, remplacé par NkGeoParameter")
+#pragma clang deprecated(NkGeoPersonnage, "ancien nom, remplacé par NkGeoCharacter")
+#pragma clang deprecated(NkGeoPilote, "ancien nom, remplacé par NkGeoDriver")
+#pragma clang deprecated(NkGeoValeur, "ancien nom, remplacé par NkGeoValue")
+#pragma clang deprecated(NkGeoValeurDe, "ancien nom, remplacé par NkGeoValueOf")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKGEOMETRY_H__

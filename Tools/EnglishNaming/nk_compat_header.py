@@ -193,7 +193,7 @@ def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
         lignes.append(f"#define {ancien} {retenus[ancien]}")
     lignes += ["", "#if defined(__clang__)"]
     for ancien in sorted(retenus):
-        lignes.append(f'#pragma clang deprecated({ancien}, "ancien nom : {retenus[ancien]}")')
+        lignes.append(f'#pragma clang deprecated({ancien}, "ancien nom, remplacé par {retenus[ancien]}")')
     lignes += [
         "#elif defined(__GNUC__) || defined(_MSC_VER)",
         "// Ni GCC ni MSVC ne marquent une macro obsolète à chaque emploi : un seul avertissement, à l'inclusion.",
@@ -208,7 +208,7 @@ def bloc_des_noms(noms, retenus):
     """Les macros puis leurs marques d'obsolescence, pour les noms donnés (déjà triés)."""
     lignes = [f"#define {ancien} {retenus[ancien]}" for ancien in noms]
     lignes += ["", "#if defined(__clang__)"]
-    lignes += [f'#pragma clang deprecated({ancien}, "ancien nom : {retenus[ancien]}")' for ancien in noms]
+    lignes += [f'#pragma clang deprecated({ancien}, "ancien nom, remplacé par {retenus[ancien]}")' for ancien in noms]
     lignes += ["#endif"]
     return lignes
 

@@ -18,10 +18,10 @@
 #define NkPoserCrochetAttente NkSetWaitHook
 
 #if defined(__clang__)
-#pragma clang deprecated(NkCrochetAttente, "ancien nom : NkWaitHook")
-#pragma clang deprecated(NkCrochetAttenteEtat, "ancien nom : NkWaitHookState")
-#pragma clang deprecated(NkLireCrochetAttente, "ancien nom : NkGetWaitHook")
-#pragma clang deprecated(NkPoserCrochetAttente, "ancien nom : NkSetWaitHook")
+#pragma clang deprecated(NkCrochetAttente, "ancien nom, remplacé par NkWaitHook")
+#pragma clang deprecated(NkCrochetAttenteEtat, "ancien nom, remplacé par NkWaitHookState")
+#pragma clang deprecated(NkLireCrochetAttente, "ancien nom, remplacé par NkGetWaitHook")
+#pragma clang deprecated(NkPoserCrochetAttente, "ancien nom, remplacé par NkSetWaitHook")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKTHREADING_H__

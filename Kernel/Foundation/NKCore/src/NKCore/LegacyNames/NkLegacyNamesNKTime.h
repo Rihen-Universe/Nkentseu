@@ -17,9 +17,9 @@
 #define NkPeriodeMinimale MinimumTimerPeriod
 
 #if defined(__clang__)
-#pragma clang deprecated(NK_FIXED_OFFSET, "ancien nom : NK_Kind_Fixed_Offset")
-#pragma clang deprecated(NK_UTC, "ancien nom : NK_Kind_UTC")
-#pragma clang deprecated(NkPeriodeMinimale, "ancien nom : MinimumTimerPeriod")
+#pragma clang deprecated(NK_FIXED_OFFSET, "ancien nom, remplacé par NK_Kind_Fixed_Offset")
+#pragma clang deprecated(NK_UTC, "ancien nom, remplacé par NK_Kind_UTC")
+#pragma clang deprecated(NkPeriodeMinimale, "ancien nom, remplacé par MinimumTimerPeriod")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKTIME_H__

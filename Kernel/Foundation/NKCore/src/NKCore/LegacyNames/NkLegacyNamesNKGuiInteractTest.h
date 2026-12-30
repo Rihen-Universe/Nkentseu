@@ -17,9 +17,9 @@
 #define NkcbmMesurerBande NkcbmMeasureBand
 
 #if defined(__clang__)
-#pragma clang deprecated(NkDefinirVariable, "ancien nom : NkDefineVariable")
-#pragma clang deprecated(NkcbmCompterDansLePuits, "ancien nom : NkcbmCountInWell")
-#pragma clang deprecated(NkcbmMesurerBande, "ancien nom : NkcbmMeasureBand")
+#pragma clang deprecated(NkDefinirVariable, "ancien nom, remplacé par NkDefineVariable")
+#pragma clang deprecated(NkcbmCompterDansLePuits, "ancien nom, remplacé par NkcbmCountInWell")
+#pragma clang deprecated(NkcbmMesurerBande, "ancien nom, remplacé par NkcbmMeasureBand")
 #endif
 
 #endif // __NKENTSEU_NKCORE_NKLEGACYNAMESNKGUIINTERACTTEST_H__
