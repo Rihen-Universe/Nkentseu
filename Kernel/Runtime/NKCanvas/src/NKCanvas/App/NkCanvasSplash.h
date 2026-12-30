@@ -217,7 +217,7 @@ namespace nkentseu {
 					} else {
 						DrawEngine(dl, title, body, isSmall, screen, a);
 					}
-					Invite(dl, isSmall, screen, a);
+					Prompt(dl, isSmall, screen, a);
 				}
 
 			private:
@@ -376,7 +376,7 @@ namespace nkentseu {
 				}
 
 				// ── L'invite, commune aux deux volets ────────────────────────
-				void Invite(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *isSmall, const nkgui::NkRect &screen,
+				void Prompt(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *isSmall, const nkgui::NkRect &screen,
 							float32 a) const noexcept {
 					// Elle n'apparait qu'apres le fondu d'entree, pour ne pas
 					// clignoter au demarrage.

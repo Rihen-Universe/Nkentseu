@@ -34,7 +34,7 @@ namespace nkentseu {
 		}
 
 		// White texture singleton
-		NkTexture *NkTexture::sWhiteTexture = nullptr;
+		NkTexture *NkTexture::mWhiteTexture = nullptr;
 
 		// =============================================================================
 		NkTexture::NkTexture(NkTexture &&other) noexcept
@@ -407,10 +407,10 @@ namespace nkentseu {
 
 		// =============================================================================
 		// Backend registration helper (called from NkOpenGLRenderer2D::Initialize etc.)
-		void NkTexture_RegisterOpenGLBackend(); // defined in NkOpenGLRenderer2D.cpp
-		void NkTexture_RegisterDX11Backend();	// defined in NkDX11Renderer2D.cpp
-		void NkTexture_RegisterDX12Backend();	// defined in NkDX12Renderer2D.cpp
-		void NkTexture_RegisterVulkanBackend(); // defined in NkVulkanRenderer2D.cpp
+		void NkTextureRegisterOpenGLBackend(); // defined in NkOpenGLRenderer2D.cpp
+		void NkTextureRegisterDX11Backend();	// defined in NkDX11Renderer2D.cpp
+		void NkTextureRegisterDX12Backend();	// defined in NkDX12Renderer2D.cpp
+		void NkTextureRegisterVulkanBackend(); // defined in NkVulkanRenderer2D.cpp
 
 	} // namespace renderer
 } // namespace nkentseu

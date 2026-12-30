@@ -34,7 +34,7 @@ namespace {
 	// Le plus petit renderer concret possible : NkBatchRenderer2D ne laisse
 	// abstraits que la soumission de geometrie et l'envoi de la projection, et
 	// toute la logique de vue et de viewport est dans la classe de base.
-	class TrialRenderer final : public NkBatchRenderer2D {
+	class NkTrialRenderer final : public NkBatchRenderer2D {
 		public:
 			bool Initialize(NkIGraphicsContext *) override {
 				return true;
@@ -73,7 +73,7 @@ namespace {
 	const float32 REF_L = 400.f;
 	const float32 REF_H = 300.f;
 
-	TrialRenderer *Prepare(TrialRenderer &r) {
+	NkTrialRenderer *Prepare(NkTrialRenderer &r) {
 		r.OnResize(800, 400);
 		return &r;
 	}
@@ -83,7 +83,7 @@ namespace {
 // ── Le drapeau de vue custom ────────────────────────────────────────────────
 
 TEST_CASE(NKCanvasResizePolicy, DefaultViewFollowsWindow) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	ASSERT_FALSE(r.IsViewCustom());
 
@@ -95,7 +95,7 @@ TEST_CASE(NKCanvasResizePolicy, DefaultViewFollowsWindow) {
 TEST_CASE(NKCanvasResizePolicy, SetViewOfDefaultViewCountsAsCustom) {
 	// C'est le premier piege : ce geste ne comptait pas, parce que les champs
 	// etaient egaux au flottant pres.
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetView(r.GetDefaultView());
 	ASSERT_TRUE(r.IsViewCustom());
@@ -104,7 +104,7 @@ TEST_CASE(NKCanvasResizePolicy, SetViewOfDefaultViewCountsAsCustom) {
 TEST_CASE(NKCanvasResizePolicy, CameraEqualToDefaultViewByChanceIsNotSeized) {
 	// Second piege : une camera qui vaut par hasard la vue par defaut. Elle
 	// existe au demarrage de presque tous les jeux, et elle etait recalee.
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 
 	NkView2D camera;
@@ -123,7 +123,7 @@ TEST_CASE(NKCanvasResizePolicy, CameraEqualToDefaultViewByChanceIsNotSeized) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, ResetViewHandsBackToAutomaticTracking) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetView(NkView2D{{10.f, 20.f}, {100.f, 50.f}, 0.f});
 	ASSERT_TRUE(r.IsViewCustom());
@@ -137,7 +137,7 @@ TEST_CASE(NKCanvasResizePolicy, ResetViewHandsBackToAutomaticTracking) {
 // ── Les six politiques ──────────────────────────────────────────────────────
 
 TEST_CASE(NKCanvasResizePolicy, FollowWindow) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Follow_Window, NkVec2f{REF_L, REF_H});
 
@@ -150,7 +150,7 @@ TEST_CASE(NKCanvasResizePolicy, FollowWindow) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, Stretch) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Stretch, NkVec2f{REF_L, REF_H});
 
@@ -165,7 +165,7 @@ TEST_CASE(NKCanvasResizePolicy, Stretch) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, FitWithBands) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Fit_Letterbox, NkVec2f{REF_L, REF_H});
 
@@ -180,7 +180,7 @@ TEST_CASE(NKCanvasResizePolicy, FitWithBands) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, FitByCropping) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Fit_Crop, NkVec2f{REF_L, REF_H});
 
@@ -194,7 +194,7 @@ TEST_CASE(NKCanvasResizePolicy, FitByCropping) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, IntegerScale) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Integer_Scale, NkVec2f{REF_L, REF_H});
 
@@ -206,7 +206,7 @@ TEST_CASE(NKCanvasResizePolicy, IntegerScale) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, IntegerScaleTwice) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	r.OnResize(1600, 900);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Integer_Scale, NkVec2f{REF_L, REF_H});
 
@@ -220,7 +220,7 @@ TEST_CASE(NKCanvasResizePolicy, IntegerScaleTwice) {
 TEST_CASE(NKCanvasResizePolicy, IntegerScaleBelowReferenceFallsBackToFit) {
 	// La fenetre est plus petite que la reference : l'entier vaudrait zero, et
 	// l'image disparaitrait. On garde alors l'ajustement exact.
-	TrialRenderer r;
+	NkTrialRenderer r;
 	r.OnResize(200, 150);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Integer_Scale, NkVec2f{REF_L, REF_H});
 
@@ -229,7 +229,7 @@ TEST_CASE(NKCanvasResizePolicy, IntegerScaleBelowReferenceFallsBackToFit) {
 }
 
 TEST_CASE(NKCanvasResizePolicy, ManualTouchesNothing) {
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	const NkView2D camera{{111.f, 222.f}, {333.f, 444.f}, 0.5f};
 	r.SetView(camera);
@@ -249,7 +249,7 @@ TEST_CASE(NKCanvasResizePolicy, ManualTouchesNothing) {
 TEST_CASE(NKCanvasResizePolicy, DefaultViewAlwaysTellsTruthAboutScreen) {
 	// Meme sous une politique d'ajustement, GetDefaultView() doit rester
 	// utilisable pour dessiner une interface en coordonnees ecran.
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Fit_Letterbox, NkVec2f{REF_L, REF_H});
 	r.OnResize(1024, 768);
@@ -263,7 +263,7 @@ TEST_CASE(NKCanvasResizePolicy, DefaultViewAlwaysTellsTruthAboutScreen) {
 TEST_CASE(NKCanvasResizePolicy, WithoutReferenceFitFallsBackToTracking) {
 	// Une politique d'ajustement sans taille de reference n'a aucun sens. Plutot
 	// que de dessiner n'importe quoi, on suit la fenetre.
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	r.SetResizePolicy(NkResizePolicy::NK_ResizePolicy_Fit_Letterbox, NkVec2f{0.f, 0.f});
 
@@ -276,7 +276,7 @@ TEST_CASE(NKCanvasResizePolicy, WithoutReferenceFitFallsBackToTracking) {
 TEST_CASE(NKCanvasResizePolicy, PolicyAppliesWithoutWaitingForResize) {
 	// Sans application immediate, regler la politique ne se verrait qu'au premier
 	// redimensionnement, et un jeu lance en plein ecran ne la verrait jamais.
-	TrialRenderer r;
+	NkTrialRenderer r;
 	Prepare(r);
 	ASSERT_EQUAL(800, r.GetViewport().width);
 

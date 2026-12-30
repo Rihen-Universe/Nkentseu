@@ -1,0 +1,6 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKCanvas : membres de données, traduction + § 5.7 (visibilité -> préfixe m), membres.py, 29/12/2026
+NKCanvas	variable	nkentseu::renderer::NkTexture::sWhiteTexture	mWhiteTexture	Kernel/Runtime/NKCanvas	
+NKCanvas	variable	nkentseu::renderer::NkVulkanRenderer2D::sSampler	mSampler	Kernel/Runtime/NKCanvas	
+NKCanvas	variable	nkentseu::renderer::NkUICanvasBackend::s_uploadSelf	mUploadSelf	Kernel/Runtime/NKCanvas	

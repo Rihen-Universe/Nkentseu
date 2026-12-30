@@ -143,7 +143,7 @@ namespace nkentseu {
 				// Upload automatique des atlas de police "dirty" du contexte (sinon
 				// NkUIFont::RenderChar retombe sur le bitmap fallback -> texte crenele).
 				// Trampoline statique car UploadDirtyAtlases attend un void(*)(...).
-				static NkUICanvasBackend *s_uploadSelf;
+				static NkUICanvasBackend *mUploadSelf;
 				static void UploadGray8Trampoline(uint32 texId, const uint8 *data, int32 w, int32 h);
 		};
 

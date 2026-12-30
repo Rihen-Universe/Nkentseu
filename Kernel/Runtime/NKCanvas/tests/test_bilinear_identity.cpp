@@ -74,13 +74,13 @@ namespace {
 	static uint8 gImage[IMG_L * IMG_H * 4];
 
 	/// La fenetre invisible et sa cible logicielle (comme test_software_glyphs.cpp).
-	struct Bench {
+	struct NkBench {
 			NkWindow window;
 			renderer::NkRenderWindow *target = nullptr;
 			renderer::NkGuiCanvasBackend backend;
 			bool ok = false;
 
-			Bench() {
+			NkBench() {
 				NkWESystem::Instance().Initialize();
 				NkWindowConfig cfg;
 				cfg.title = "NKCanvas_Tests bilineaire identite";
@@ -96,7 +96,7 @@ namespace {
 				ok = target && target->IsValid() && backend.Init(target->GetRenderer());
 			}
 
-			~Bench() {
+			~NkBench() {
 				if (target)
 					memory::NkGetDefaultAllocator().Delete(target);
 				window.Close();
@@ -104,7 +104,7 @@ namespace {
 	};
 
 	/// Copie le tampon avant (apres Display) ; rend le nombre de pixels non noirs.
-	int32 Read(Bench &b, uint8 *dst) {
+	int32 Read(NkBench &b, uint8 *dst) {
 		NkSoftwareContext *sw = dynamic_cast<NkSoftwareContext *>(b.target->GetContext());
 		if (!sw)
 			return -1;
@@ -172,7 +172,7 @@ namespace {
 			}
 	}
 
-	using SceneFunction = void (*)(Bench &b, int32 round);
+	using SceneFunction = void (*)(NkBench &b, int32 round);
 
 	/// Le texte (i1) : une taille par tour. La police, la render-texture et sa texture vivent dans le TEST (detruites
 	/// avant la fenetre et son dorsal) ; ces pointeurs les montrent aux scenes.
@@ -181,7 +181,7 @@ namespace {
 	static renderer::NkTexture *gTexRT = nullptr;
 	static float32 gSize = 0.f;
 
-	void TextScene(Bench &b, int32 /*tour*/) {
+	void TextScene(NkBench &b, int32 /*tour*/) {
 		// a-z A-Z 0-9 et des accentuees (UTF-8) : e aigu, e grave, a grave, c cedille, o circonflexe, u trema, E aigu,
 		// oe
 		static const char *const lines[] = {
@@ -210,7 +210,7 @@ namespace {
 	}
 
 	/// Les images (i2).
-	void SceneImages(Bench &b, int32 /*tour*/) {
+	void SceneImages(NkBench &b, int32 /*tour*/) {
 		NkGuiDrawList dl;
 		static const float32 scales[] = {0.5f, 0.75f, 1.f, 1.3f, 2.7f};
 		float32 x = 4.f;
@@ -256,7 +256,7 @@ namespace {
 	}
 
 	/// La render-texture (i3), peinte une fois au debut du banc.
-	bool PrepareRT(Bench &b) {
+	bool PrepareRT(NkBench &b) {
 		if (!b.target->GetRenderer() || !gRT->Create(*b.target->GetRenderer(), 53u, 41u))
 			return false;
 		gRT->Clear(renderer::NkColor2D{30, 60, 90, 255});
@@ -270,7 +270,7 @@ namespace {
 		return gTexRT->IsValid();
 	}
 
-	void SceneRT(Bench &b, int32 /*tour*/) {
+	void SceneRT(NkBench &b, int32 /*tour*/) {
 		b.target->Clear(renderer::NkColor2D::Black);
 		auto quad = [](renderer::NkVertex *v, float32 x, float32 y, float32 w, float32 h, uint8 r, uint8 g, uint8 bl,
 					   uint8 a) {
@@ -303,7 +303,7 @@ namespace {
 
 	/// Une scene : reference, voie rapide, reference ; rend les octets differents (rapide contre reference), -1 si la
 	/// scene est vide ou n'est pas deterministe.
-	int32 Judge(Bench &b, SceneFunction scene, const char *name, int32 round, int32 &worst) {
+	int32 Judge(NkBench &b, SceneFunction scene, const char *name, int32 round, int32 &worst) {
 		SelectPath(PATH_REFERENCE);
 		scene(b, round);
 		const int32 painted = Read(b, gRef);
@@ -329,7 +329,7 @@ namespace {
 
 	/// La mesure imprimee : `tours` images, reference, voie rapide et texel le plus proche (la loi d'avant le 23/12) en
 	/// alternance ; le meilleur temps de chacune.
-	void MeasureScene(Bench &b, SceneFunction scene, const char *name, int32 rounds) {
+	void MeasureScene(NkBench &b, SceneFunction scene, const char *name, int32 rounds) {
 		float64 best[3] = {1e9, 1e9, 1e9};
 		for (int32 t = 0; t < rounds; ++t)
 			for (int32 path = PATH_REFERENCE; path <= PATH_NEAREST; ++path) {
@@ -349,7 +349,7 @@ namespace {
 } // namespace
 
 TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
-	Bench b;
+	NkBench b;
 	ASSERT_TRUE(b.ok);
 	// detruits AVANT la fenetre et son dorsal (ordre inverse des declarations)
 	renderer::NkRenderTexture rt;

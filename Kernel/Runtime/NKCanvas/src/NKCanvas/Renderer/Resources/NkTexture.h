@@ -451,7 +451,7 @@ namespace nkentseu {
 				uint32 CreateOnBackend(const uint8 *rgba);
 
 				// White texture singleton per renderer context
-				static NkTexture *sWhiteTexture;
+				static NkTexture *mWhiteTexture;
 		};
 
 	} // namespace renderer

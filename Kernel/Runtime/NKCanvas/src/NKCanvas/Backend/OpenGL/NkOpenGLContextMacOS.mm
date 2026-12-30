@@ -55,11 +55,11 @@ namespace nkentseu {
 		// logiciel d'Apple) -> profil 3.2 Core. Meme principe que le repli GLX
 		// de NkOpenGLContext.cpp : ce qui ne peut pas se faire a une doublure,
 		// jamais un trou.
-		auto construire = [&](bool accel, bool msaa, bool profil41, NkVector<NSOpenGLPixelFormatAttribute> &attribs) {
+		auto build = [&](bool accel, bool msaa, bool profile41, NkVector<NSOpenGLPixelFormatAttribute> &attribs) {
 			attribs.Clear();
 			if (gl.profile == NkGLProfile::NK_GLProfile_Core) {
 				attribs.PushBack(NSOpenGLPFAOpenGLProfile);
-				attribs.PushBack(profil41 ? NSOpenGLProfileVersion4_1Core : NSOpenGLProfileVersion3_2Core);
+				attribs.PushBack(profile41 ? NSOpenGLProfileVersion4_1Core : NSOpenGLProfileVersion3_2Core);
 			}
 			if (accel)
 				attribs.PushBack(NSOpenGLPFAAccelerated);
@@ -88,23 +88,23 @@ namespace nkentseu {
 			attribs.PushBack(0);
 		};
 
-		const bool veut41 = gl.majorVersion >= 4;
+		const bool wants41 = gl.majorVersion >= 4;
 
 		struct Attempt {
-				bool accel, msaa, profil41;
+				bool accel, msaa, profile41;
 				const char *name;
 		};
 
 		const Attempt essais[] = {
-			{true, true, veut41, "demande complete"},
-			{true, false, veut41, "sans MSAA"},
-			{false, false, veut41, "sans acceleration exigee"},
+			{true, true, wants41, "demande complete"},
+			{true, false, wants41, "sans MSAA"},
+			{false, false, wants41, "sans acceleration exigee"},
 			{false, false, false, "profil 3.2 Core, sans acceleration exigee"},
 		};
 		NkVector<NSOpenGLPixelFormatAttribute> attribs;
 		NSOpenGLPixelFormat *pf = nil;
 		for (const Attempt &e : essais) {
-			construire(e.accel, e.msaa, e.profil41, attribs);
+			build(e.accel, e.msaa, e.profile41, attribs);
 			pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs.Data()];
 			if (pf) {
 				if (&e != &essais[0])
@@ -174,12 +174,12 @@ namespace nkentseu {
 	// zoom, le plein ecran ou un passage Retina <-> ecran externe, le tampon gardait sa taille de creation, et l'image
 	// sortait etiree ou rognee. Invisible tant que la fenetre ne pouvait pas changer de taille (Borderless fixe).
 	// Appele par NkOpenGLContext::OnResize ; `update` appartient au fil principal (celui des vues).
-	void NkNsglMettreAJour(void *contexte); // le prototype (-Wmissing-prototypes) : l'appelant le redeclare chez lui
+	void NkNsglUpdate(void *context); // le prototype (-Wmissing-prototypes) : l'appelant le redeclare chez lui
 
-	void NkNsglMettreAJour(void *contexte) {
-		if (!contexte)
+	void NkNsglUpdate(void *context) {
+		if (!context)
 			return;
-		NSOpenGLContext *ctx = (__bridge NSOpenGLContext *)contexte;
+		NSOpenGLContext *ctx = (__bridge NSOpenGLContext *)context;
 		if ([NSThread isMainThread]) {
 			[ctx update];
 		} else {

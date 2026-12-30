@@ -102,7 +102,7 @@ TEST_CASE(NKCanvasSpriteSheet, S4_SyntheticDetection) {
 			p[3] = 255;
 		}
 	}
-	auto carre = [&](int32 x0, int32 y0, int32 x1, int32 y1) {
+	auto square = [&](int32 x0, int32 y0, int32 x1, int32 y1) {
 		for (int32 y = y0; y < y1; ++y) {
 			for (int32 x = x0; x < x1; ++x) {
 				uint8 *p = im.RowPtr(y) + x * 4;
@@ -110,9 +110,9 @@ TEST_CASE(NKCanvasSpriteSheet, S4_SyntheticDetection) {
 			}
 		}
 	};
-	carre(5, 5, 25, 25);
-	carre(60, 8, 90, 20);
-	carre(30, 40, 50, 55);
+	square(5, 5, 25, 25);
+	square(60, 8, 90, 20);
+	square(30, 40, 50, 55);
 	NkSpriteSheet s;
 	ASSERT_EQUAL(3, s.BuildAuto(im, math::NkColor(255, 255, 255, 255), 20, 3, 4));
 	ASSERT_TRUE(Equal(s.Get(0)->rect, 5, 5, 20, 20));
@@ -145,13 +145,13 @@ TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 								 "Fried Eggs", "Fries",		"French bread", "Pancake", "Noodles", "Hot Dog",
 								 "Cheese",	   "Bread",		"Sandwich",		"Milk"};
 		s.SetNames(names, 16);
-		NkSheetGrid brute = g; // les cases entieres, pour verifier l'exclusion
-		brute.usefulX = 0.f;
-		brute.usefulY = 0.f;
-		brute.usefulL = 1.f;
-		brute.usefulH = 1.f;
+		NkSheetGrid raw = g; // les cases entieres, pour verifier l'exclusion
+		raw.usefulX = 0.f;
+		raw.usefulY = 0.f;
+		raw.usefulL = 1.f;
+		raw.usefulH = 1.f;
 		NkSpriteSheet cases;
-		cases.BuildGrid(im.Width(), im.Height(), brute);
+		cases.BuildGrid(im.Width(), im.Height(), raw);
 		s.Tighten(im, white, 60);
 		for (int32 i = 0; i < 16; ++i) {
 			const math::NkRect2i r = s.Get(i)->rect;

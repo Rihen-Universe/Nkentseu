@@ -27,7 +27,7 @@ using namespace nkentseu::nkgui;
 
 namespace {
 
-	struct Triangle {
+	struct NkTriangle {
 			bool cut = false;
 			int32 x = 0, y = 0, w = 0, h = 0;
 			uint32 texture = 0; ///< l'identifiant du dorsal (0 : aplat)
@@ -35,7 +35,7 @@ namespace {
 			NkVertex2D s[3];
 	};
 
-	bool Same(const Triangle &a, const Triangle &b) {
+	bool Same(const NkTriangle &a, const NkTriangle &b) {
 		if (a.cut != b.cut || a.texture != b.texture || a.blend != b.blend)
 			return false;
 		if (a.cut && (a.x != b.x || a.y != b.y || a.w != b.w || a.h != b.h))
@@ -50,7 +50,7 @@ namespace {
 	}
 
 	/// Le dorsal témoin : il note chaque triangle avec l'état dans lequel il est soumis.
-	class RenderProbe final : public NkBatchRenderer2D {
+	class NkRenderProbe final : public NkBatchRenderer2D {
 		public:
 			bool Initialize(NkIGraphicsContext *) override {
 				return true;
@@ -66,7 +66,7 @@ namespace {
 			void Clear(const NkColor2D &) override {
 			}
 
-			NkVector<Triangle> triangles;
+			NkVector<NkTriangle> triangles;
 			int32 submits = 0;
 
 		protected:
@@ -84,7 +84,7 @@ namespace {
 				++submits;
 				for (uint32 g = 0; g < n; ++g)
 					for (uint32 k = 0; k + 2u < groups[g].indexCount; k += 3u) {
-						Triangle t;
+						NkTriangle t;
 						t.cut = mHasClip;
 						t.x = mClipRect.x;
 						t.y = mClipRect.y;
@@ -162,11 +162,11 @@ namespace {
 	}
 
 	/// Ce que la liste demande, calculé ici sans une ligne de Submit : commande par commande.
-	NkVector<Triangle> Request(const NkGuiDrawList &dl, uint32 imageId, uint32 imageBackend, int32 L, int32 H) {
-		NkVector<Triangle> r;
+	NkVector<NkTriangle> Request(const NkGuiDrawList &dl, uint32 imageId, uint32 imageBackend, int32 L, int32 H) {
+		NkVector<NkTriangle> r;
 		for (uint32 c = 0; c < dl.cmds.Size(); ++c) {
 			const NkGuiDrawCmd &dc = dl.cmds[c];
-			Triangle t;
+			NkTriangle t;
 			t.cut = dc.clipRect.w < 1.0e8f;
 			if (t.cut) {
 				int32 x0 = static_cast<int32>(dc.clipRect.x), y0 = static_cast<int32>(dc.clipRect.y);
@@ -208,7 +208,7 @@ namespace {
 	}
 
 	/// Le nombre de triangles qui diffèrent (la longueur aussi compte).
-	int32 Gaps(const NkVector<Triangle> &a, const NkVector<Triangle> &b) {
+	int32 Gaps(const NkVector<NkTriangle> &a, const NkVector<NkTriangle> &b) {
 		int32 n =
 			a.Size() > b.Size() ? static_cast<int32>(a.Size() - b.Size()) : static_cast<int32>(b.Size() - a.Size());
 		for (uint32 i = 0; i < a.Size() && i < b.Size(); ++i)
@@ -242,7 +242,7 @@ namespace {
 
 TEST_CASE(NKCanvasGuiSubmit, E1_OneSubmitPerChangeNotPerCommand) {
 	SetTextures();
-	RenderProbe r;
+	NkRenderProbe r;
 	r.OnResize(400, 300);
 	NkGuiCanvasBackend b;
 	b.Init(&r);
@@ -259,7 +259,7 @@ TEST_CASE(NKCanvasGuiSubmit, E1_OneSubmitPerChangeNotPerCommand) {
 	ASSERT_EQUAL(6, r.submits);
 	ASSERT_EQUAL(6, static_cast<int32>(r.GetStats().flushes));
 
-	const NkVector<Triangle> wanted = Request(dl, IMAGE, 1u, 400, 300);
+	const NkVector<NkTriangle> wanted = Request(dl, IMAGE, 1u, 400, 300);
 	ASSERT_EQUAL(336, static_cast<int32>(wanted.Size()));
 	ASSERT_EQUAL(0, Gaps(wanted, r.triangles));
 }
@@ -268,8 +268,8 @@ TEST_CASE(NKCanvasGuiSubmit, E2_ProbeSeesAWrongClip) {
 	// Contre-épreuve du comparateur : une seule découpe, texture ou couleur fausse, un seul échange d'ordre, se voit.
 	NkGuiDrawList dl;
 	Room(dl);
-	const NkVector<Triangle> bon = Request(dl, IMAGE, 1u, 400, 300);
-	NkVector<Triangle> wrong = bon;
+	const NkVector<NkTriangle> bon = Request(dl, IMAGE, 1u, 400, 300);
+	NkVector<NkTriangle> wrong = bon;
 	wrong[320].x += 1;
 	ASSERT_EQUAL(1, Gaps(bon, wrong));
 	wrong = bon;
@@ -279,7 +279,7 @@ TEST_CASE(NKCanvasGuiSubmit, E2_ProbeSeesAWrongClip) {
 	wrong[2].s[1].g = static_cast<uint8>(wrong[2].s[1].g + 1u);
 	ASSERT_EQUAL(1, Gaps(bon, wrong));
 	wrong = bon;
-	const Triangle guard = wrong[0];
+	const NkTriangle guard = wrong[0];
 	wrong[0] = wrong[2];
 	wrong[2] = guard;
 	ASSERT_EQUAL(2, Gaps(bon, wrong));
@@ -288,7 +288,7 @@ TEST_CASE(NKCanvasGuiSubmit, E2_ProbeSeesAWrongClip) {
 TEST_CASE(NKCanvasGuiSubmit, E3_NothingLeftPendingOrSet) {
 	// Après Submit, tout ce qui avait une découpe est déjà parti, et la découpe de l'application n'a pas bougé.
 	SetTextures();
-	RenderProbe r;
+	NkRenderProbe r;
 	r.OnResize(400, 300);
 	NkGuiCanvasBackend b;
 	b.Init(&r);
@@ -310,7 +310,7 @@ TEST_CASE(NKCanvasGuiSubmit, E3_NothingLeftPendingOrSet) {
 TEST_CASE(NKCanvasGuiSubmit, E4_NewImageSentOnce) {
 	// Avant : Create envoyait du vide, puis Update envoyait l'image. Une image déjà là, elle, se met à jour.
 	SetTextures();
-	RenderProbe r;
+	NkRenderProbe r;
 	NkGuiCanvasBackend b;
 	b.Init(&r);
 	const uint8 pixels[16] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};

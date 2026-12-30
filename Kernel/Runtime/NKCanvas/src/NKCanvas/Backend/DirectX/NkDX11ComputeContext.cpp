@@ -91,7 +91,7 @@ namespace nkentseu {
 
 	// â”€â”€ Buffers (Structured Buffer + UAV + Staging readback)
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-	struct DX11BufSet {
+	struct NkDX11BufSet {
 			ComPtr<ID3D11Buffer> buf;
 			ComPtr<ID3D11UnorderedAccessView> uav;
 			ComPtr<ID3D11Buffer> staging; // pour readback CPU
@@ -104,7 +104,7 @@ namespace nkentseu {
 		if (!mIsValid || desc.sizeBytes == 0)
 			return out;
 
-		auto *bs = nkentseu::memory::NkGetDefaultAllocator().New<DX11BufSet>();
+		auto *bs = nkentseu::memory::NkGetDefaultAllocator().New<NkDX11BufSet>();
 		bs->sizeBytes = desc.sizeBytes;
 		bs->cpuRead = desc.cpuReadable;
 
@@ -154,14 +154,14 @@ namespace nkentseu {
 	void NkDX11ComputeContext::DestroyBuffer(NkComputeBuffer &buf) {
 		if (!buf.valid)
 			return;
-		nkentseu::memory::NkGetDefaultAllocator().Delete(static_cast<DX11BufSet *>(buf.handle));
+		nkentseu::memory::NkGetDefaultAllocator().Delete(static_cast<NkDX11BufSet *>(buf.handle));
 		buf = NkComputeBuffer{};
 	}
 
 	bool NkDX11ComputeContext::WriteBuffer(NkComputeBuffer &buf, const void *data, uint64 bytes, uint64 offset) {
 		if (!buf.valid || !data)
 			return false;
-		auto *bs = static_cast<DX11BufSet *>(buf.handle);
+		auto *bs = static_cast<NkDX11BufSet *>(buf.handle);
 		D3D11_BOX box{(UINT)offset, 0, 0, (UINT)(offset + bytes), 1, 1};
 		mContext->UpdateSubresource(bs->buf.Get(), 0, &box, data, 0, 0);
 		return true;
@@ -170,7 +170,7 @@ namespace nkentseu {
 	bool NkDX11ComputeContext::ReadBuffer(const NkComputeBuffer &buf, void *outData, uint64 bytes, uint64 offset) {
 		if (!buf.valid || !outData)
 			return false;
-		auto *bs = static_cast<DX11BufSet *>(buf.handle);
+		auto *bs = static_cast<NkDX11BufSet *>(buf.handle);
 		if (!bs->staging)
 			return false;
 		mContext->CopyResource(bs->staging.Get(), bs->buf.Get());
@@ -245,7 +245,7 @@ namespace nkentseu {
 	void NkDX11ComputeContext::BindBuffer(uint32 slot, NkComputeBuffer &buf) {
 		if (!buf.valid)
 			return;
-		auto *bs = static_cast<DX11BufSet *>(buf.handle);
+		auto *bs = static_cast<NkDX11BufSet *>(buf.handle);
 		ID3D11UnorderedAccessView *uavs[] = {bs->uav.Get()};
 		mContext->CSSetUnorderedAccessViews(slot, 1, uavs, nullptr);
 	}

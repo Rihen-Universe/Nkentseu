@@ -181,7 +181,7 @@ namespace nkentseu {
 		return false;
 	}
 
-	bool NkVulkanComputeContext::CreateBuffer_Internal(uint64 size, VkBufferUsageFlags usage,
+	bool NkVulkanComputeContext::CreateBufferInternal(uint64 size, VkBufferUsageFlags usage,
 													   VkMemoryPropertyFlags memProps, VkBuffer &buf,
 													   VkDeviceMemory &mem) {
 		VkBufferCreateInfo bi{};
@@ -208,16 +208,16 @@ namespace nkentseu {
 
 	// â”€â”€ Buffers
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-	struct VkBufPair {
+	struct NkVkBufPair {
 			VkBuffer buf;
 			VkDeviceMemory mem;
 	};
 
-	struct VkShaderHandle {
+	struct NkVkShaderHandle {
 			VkShaderModule mod;
 	};
 
-	struct VkPipelineHandle {
+	struct NkVkPipelineHandle {
 			VkPipeline pipe;
 	};
 
@@ -233,8 +233,8 @@ namespace nkentseu {
 				? (VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)
 				: VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
 
-		auto *pair = nkentseu::memory::NkGetDefaultAllocator().New<VkBufPair>();
-		if (!CreateBuffer_Internal(desc.sizeBytes, usage, memProps, pair->buf, pair->mem)) {
+		auto *pair = nkentseu::memory::NkGetDefaultAllocator().New<NkVkBufPair>();
+		if (!CreateBufferInternal(desc.sizeBytes, usage, memProps, pair->buf, pair->mem)) {
 			nkentseu::memory::NkGetDefaultAllocator().Delete(pair);
 			return out;
 		}
@@ -257,7 +257,7 @@ namespace nkentseu {
 	void NkVulkanComputeContext::DestroyBuffer(NkComputeBuffer &buf) {
 		if (!buf.valid)
 			return;
-		auto *pair = static_cast<VkBufPair *>(buf.handle);
+		auto *pair = static_cast<NkVkBufPair *>(buf.handle);
 		vkDestroyBuffer(mData.device, pair->buf, nullptr);
 		vkFreeMemory(mData.device, pair->mem, nullptr);
 		nkentseu::memory::NkGetDefaultAllocator().Delete(pair);
@@ -267,7 +267,7 @@ namespace nkentseu {
 	bool NkVulkanComputeContext::WriteBuffer(NkComputeBuffer &buf, const void *data, uint64 bytes, uint64 offset) {
 		if (!buf.valid || !data)
 			return false;
-		auto *pair = static_cast<VkBufPair *>(buf.handle);
+		auto *pair = static_cast<NkVkBufPair *>(buf.handle);
 		void *mapped = nullptr;
 		if (vkMapMemory(mData.device, pair->mem, offset, bytes, 0, &mapped) != VK_SUCCESS)
 			return false;
@@ -279,7 +279,7 @@ namespace nkentseu {
 	bool NkVulkanComputeContext::ReadBuffer(const NkComputeBuffer &buf, void *outData, uint64 bytes, uint64 offset) {
 		if (!buf.valid || !outData)
 			return false;
-		auto *pair = static_cast<VkBufPair *>(buf.handle);
+		auto *pair = static_cast<NkVkBufPair *>(buf.handle);
 		void *mapped = nullptr;
 		if (vkMapMemory(mData.device, pair->mem, offset, bytes, 0, &mapped) != VK_SUCCESS)
 			return false;
@@ -313,7 +313,7 @@ namespace nkentseu {
 			NK_VKC_ERR("vkCreateShaderModule failed\n");
 			return s;
 		}
-		auto *h = nkentseu::memory::NkGetDefaultAllocator().New<VkShaderHandle>();
+		auto *h = nkentseu::memory::NkGetDefaultAllocator().New<NkVkShaderHandle>();
 		h->mod = mod;
 		s.handle = h;
 		s.valid = true;
@@ -330,7 +330,7 @@ namespace nkentseu {
 	void NkVulkanComputeContext::DestroyShader(NkComputeShader &s) {
 		if (!s.valid)
 			return;
-		auto *h = static_cast<VkShaderHandle *>(s.handle);
+		auto *h = static_cast<NkVkShaderHandle *>(s.handle);
 		if (h) {
 			vkDestroyShaderModule(mData.device, h->mod, nullptr);
 			nkentseu::memory::NkGetDefaultAllocator().Delete(h);
@@ -344,7 +344,7 @@ namespace nkentseu {
 		NkComputePipeline p;
 		if (!s.valid)
 			return p;
-		auto *sh = static_cast<VkShaderHandle *>(s.handle);
+		auto *sh = static_cast<NkVkShaderHandle *>(s.handle);
 		if (!sh)
 			return p;
 
@@ -364,7 +364,7 @@ namespace nkentseu {
 			NK_VKC_ERR("vkCreateComputePipelines failed\n");
 			return p;
 		}
-		auto *ph = nkentseu::memory::NkGetDefaultAllocator().New<VkPipelineHandle>();
+		auto *ph = nkentseu::memory::NkGetDefaultAllocator().New<NkVkPipelineHandle>();
 		ph->pipe = pipe;
 		p.handle = ph;
 		p.valid = true;
@@ -374,7 +374,7 @@ namespace nkentseu {
 	void NkVulkanComputeContext::DestroyPipeline(NkComputePipeline &p) {
 		if (!p.valid)
 			return;
-		auto *ph = static_cast<VkPipelineHandle *>(p.handle);
+		auto *ph = static_cast<NkVkPipelineHandle *>(p.handle);
 		if (ph) {
 			vkDestroyPipeline(mData.device, ph->pipe, nullptr);
 			nkentseu::memory::NkGetDefaultAllocator().Delete(ph);
@@ -385,14 +385,14 @@ namespace nkentseu {
 	// â”€â”€ Dispatch
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	void NkVulkanComputeContext::BindPipeline(const NkComputePipeline &p) {
-		auto *ph = static_cast<VkPipelineHandle *>(p.handle);
+		auto *ph = static_cast<NkVkPipelineHandle *>(p.handle);
 		mCurrentPipeline = ph ? ph->pipe : VK_NULL_HANDLE;
 	}
 
 	void NkVulkanComputeContext::BindBuffer(uint32 slot, NkComputeBuffer &buf) {
 		if (!buf.valid || slot >= kMaxBindings)
 			return;
-		auto *pair = static_cast<VkBufPair *>(buf.handle);
+		auto *pair = static_cast<NkVkBufPair *>(buf.handle);
 		VkDescriptorBufferInfo binfo{pair->buf, 0, buf.sizeBytes};
 		VkWriteDescriptorSet write{};
 		write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;

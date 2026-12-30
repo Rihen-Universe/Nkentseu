@@ -526,7 +526,7 @@ namespace nkentseu {
 			// Metal, OpenGL, logiciel. Le premier de l'ordre est rendu ici ;
 			// CreateWindowAndTarget passe au suivant si l'un echoue.
 			mDefaultBackend = true;
-			const NkGraphicsApi defaultValue = OrdreMacOS()[0];
+			const NkGraphicsApi defaultValue = MacOSOrder()[0];
 #else
 			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
@@ -539,15 +539,15 @@ namespace nkentseu {
 		// ete COMPILE (SDK Vulkan / MoltenVK present au build : WANT_VULKAN) ;
 		// qu'il ait un pilote utilisable se sait a l'execution (son contexte
 		// s'initialise ou non).
-		NkVector<NkGraphicsApi> NkCanvasApp::OrdreMacOS() {
-			NkVector<NkGraphicsApi> ordre;
+		NkVector<NkGraphicsApi> NkCanvasApp::MacOSOrder() {
+			NkVector<NkGraphicsApi> order;
 #if defined(NKENTSEU_ENABLE_VULKAN_BACKEND) && NKENTSEU_ENABLE_VULKAN_BACKEND
-			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
+			order.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
 #endif
-			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_Metal);
-			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
-			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_Software);
-			return ordre;
+			order.PushBack(NkGraphicsApi::NK_GraphicsApi_Metal);
+			order.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
+			order.PushBack(NkGraphicsApi::NK_GraphicsApi_Software);
+			return order;
 		}
 #endif
 
@@ -737,7 +737,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_MACOS)
 			NkString ecartes;
 			if (mDefaultBackend) {
-				attempts = OrdreMacOS();
+				attempts = MacOSOrder();
 #if !(defined(NKENTSEU_ENABLE_VULKAN_BACKEND) && NKENTSEU_ENABLE_VULKAN_BACKEND)
 				ecartes = "Vulkan (non compile : pas de SDK Vulkan / MoltenVK au build)";
 				logger.Info("[nkcanvasapp] dorsal Vulkan ecarte : non compile (pas de SDK Vulkan / MoltenVK au build)");
@@ -1091,12 +1091,12 @@ namespace nkentseu {
 		// reponse ne dirait plus pourquoi on est parti.
 		void NkCanvasApp::MeasurePauseReason() {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-			bool horsService = true;
-			const bool allume = NkAndroidScreenOn(nk_android_global_app, &horsService);
+			bool outOfService = true;
+			const bool enabled = NkAndroidScreenOn(nk_android_global_app, &outOfService);
 			// ⚠️ « je n'ai pas pu demander » n'est pas « l'ecran est allume ».
 			// Les confondre ferait passer un echec de mesure pour un fait.
-			mPauseReason = horsService ? Reason::NK_Reason_Unknown
-									   : (allume ? Reason::NK_Reason_Foreground_Lost : Reason::NK_Reason_Screen_Off);
+			mPauseReason = outOfService ? Reason::NK_Reason_Unknown
+									   : (enabled ? Reason::NK_Reason_Foreground_Lost : Reason::NK_Reason_Screen_Off);
 #else
 			mPauseReason = Reason::NK_Reason_Foreground_Lost;
 #endif

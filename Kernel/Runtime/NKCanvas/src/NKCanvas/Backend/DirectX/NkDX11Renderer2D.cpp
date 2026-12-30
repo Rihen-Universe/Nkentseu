@@ -103,21 +103,21 @@ namespace nkentseu {
 		} gDX11RTRegistry;
 
 		// Recupere l'entry render-texture depuis un handle 1-based (nullptr sinon).
-		static NkDX11RTEntry *DX11_GetRT(nkentseu::uint32 handle) {
+		static NkDX11RTEntry *DX11GetRT(nkentseu::uint32 handle) {
 			if (handle == 0 || handle > gDX11RTRegistry.entries.Size())
 				return nullptr;
 			return gDX11RTRegistry.entries[handle - 1];
 		}
 
 		// Recupere l'entry depuis un ID 1-based (nullptr si invalide).
-		static NkDX11TextureEntry *DX11_GetEntry(uint32 id) {
+		static NkDX11TextureEntry *DX11GetEntry(uint32 id) {
 			if (id == 0 || id > gDX11Registry.entries.Size())
 				return nullptr;
 			return gDX11Registry.entries[id - 1];
 		}
 
 		// Construit (ou reconstruit) le sampler d'une entry depuis filter/wrap.
-		static void DX11_RebuildSampler(NkDX11TextureEntry *e) {
+		static void DX11RebuildSampler(NkDX11TextureEntry *e) {
 			if (!e || !gDX11Registry.device)
 				return;
 			if (e->sampler) {
@@ -144,7 +144,7 @@ namespace nkentseu {
 		// Callbacks dispatch table NkTexture
 		// =============================================================================
 		// Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
-		static uint32 DX11_CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+		static uint32 DX11CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (!gDX11Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
 			const uint8 *rgba = level[0];
@@ -194,7 +194,7 @@ namespace nkentseu {
 			e->height = h;
 			e->filter = NkTextureFilter::NK_TextureFilter_Linear;
 			e->wrap = NkTextureWrap::NK_TextureWrap_Clamp;
-			DX11_RebuildSampler(e);
+			DX11RebuildSampler(e);
 
 			gDX11Registry.entries.PushBack(e);
 			return (uint32)gDX11Registry.entries.Size(); // ID 1-based
@@ -202,16 +202,16 @@ namespace nkentseu {
 
 		uint32 NkDX11Renderer2D::CreateDX11Texture(uint32 w, uint32 h, const uint8 *rgba) {
 			const uint8 *level[1] = {rgba};
-			return DX11_CreateTextureN(w, h, 1u, level);
+			return DX11CreateTextureN(w, h, 1u, level);
 		}
 
 		// Texture avec niveaux reduits (NkTextureBackend::CreateMips).
-		static uint32 DX11_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
-			return DX11_CreateTextureN(w, h, n, level);
+		static uint32 DX11CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+			return DX11CreateTextureN(w, h, n, level);
 		}
 
 		void NkDX11Renderer2D::UpdateDX11Texture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
-			NkDX11TextureEntry *e = DX11_GetEntry(id);
+			NkDX11TextureEntry *e = DX11GetEntry(id);
 			if (!e || !e->texture || !gDX11Registry.context || !rgba)
 				return;
 			if (w == 0 || h == 0)
@@ -229,7 +229,7 @@ namespace nkentseu {
 		}
 
 		void NkDX11Renderer2D::DeleteDX11Texture(uint32 id) {
-			NkDX11TextureEntry *e = DX11_GetEntry(id);
+			NkDX11TextureEntry *e = DX11GetEntry(id);
 			if (!e)
 				return;
 			if (e->sampler) {
@@ -249,19 +249,19 @@ namespace nkentseu {
 		}
 
 		void NkDX11Renderer2D::SetDX11TextureFilter(uint32 id, NkTextureFilter f) {
-			NkDX11TextureEntry *e = DX11_GetEntry(id);
+			NkDX11TextureEntry *e = DX11GetEntry(id);
 			if (!e)
 				return;
 			e->filter = f;
-			DX11_RebuildSampler(e);
+			DX11RebuildSampler(e);
 		}
 
 		void NkDX11Renderer2D::SetDX11TextureWrap(uint32 id, NkTextureWrap w) {
-			NkDX11TextureEntry *e = DX11_GetEntry(id);
+			NkDX11TextureEntry *e = DX11GetEntry(id);
 			if (!e)
 				return;
 			e->wrap = w;
-			DX11_RebuildSampler(e);
+			DX11RebuildSampler(e);
 		}
 
 		// =============================================================================
@@ -312,7 +312,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkDX11Renderer2D::CreateDX11Texture;
-				backend.CreateMips = &DX11_CreateTextureMips; //
+				backend.CreateMips = &DX11CreateTextureMips; //
 				backend.Update = &NkDX11Renderer2D::UpdateDX11Texture;
 				backend.Destroy = &NkDX11Renderer2D::DeleteDX11Texture;
 				backend.SetFilter = &NkDX11Renderer2D::SetDX11TextureFilter;
@@ -706,7 +706,7 @@ namespace nkentseu {
 				ID3D11ShaderResourceView *srv = mWhiteSRV.Get();
 				ID3D11SamplerState *sampler = mSamplerLinear.Get();
 				if (group.texture) {
-					NkDX11TextureEntry *e = DX11_GetEntry(group.texture->GetGPUId());
+					NkDX11TextureEntry *e = DX11GetEntry(group.texture->GetGPUId());
 					if (e) {
 						if (e->srv)
 							srv = e->srv;
@@ -776,7 +776,7 @@ namespace nkentseu {
 			te->height = h;
 			te->filter = NkTextureFilter::NK_TextureFilter_Linear;
 			te->wrap = NkTextureWrap::NK_TextureWrap_Clamp;
-			DX11_RebuildSampler(te);
+			DX11RebuildSampler(te);
 			gDX11Registry.entries.PushBack(te);
 			const uint32 colorId = (uint32)gDX11Registry.entries.Size(); // 1-based
 			NkDX11RTEntry *rt = nkentseu::memory::NkGetDefaultAllocator().New<NkDX11RTEntry>();
@@ -790,7 +790,7 @@ namespace nkentseu {
 		}
 
 		void NkDX11Renderer2D::DestroyDX11RenderTexture(uint32 handle) {
-			NkDX11RTEntry *rt = DX11_GetRT(handle);
+			NkDX11RTEntry *rt = DX11GetRT(handle);
 			if (!rt)
 				return;
 			if (rt->rtv) {
@@ -804,7 +804,7 @@ namespace nkentseu {
 		}
 
 		void NkDX11Renderer2D::BindDX11RenderTexture(uint32 handle) {
-			NkDX11RTEntry *rt = DX11_GetRT(handle);
+			NkDX11RTEntry *rt = DX11GetRT(handle);
 			if (!rt || !rt->rtv || !gDX11Registry.context)
 				return;
 			// Sauvegarde la cible courante (back buffer) pour restaurer au Unbind.
@@ -831,7 +831,7 @@ namespace nkentseu {
 		}
 
 		uint32 NkDX11Renderer2D::GetDX11RenderTextureColorId(uint32 handle) {
-			NkDX11RTEntry *rt = DX11_GetRT(handle);
+			NkDX11RTEntry *rt = DX11GetRT(handle);
 			return rt ? rt->colorTextureId : 0;
 		}
 

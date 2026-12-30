@@ -63,23 +63,23 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				NkTextureFilter filter = NkTextureFilter::NK_TextureFilter_Linear;
 				NkTextureWrap wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 				uint32 width = 0, height = 0;
-				bool vivante = false;
-				uint32 niveaux = 1; // niveaux reduits de la texture (1 = le niveau 0 seul)
+				bool alive = false;
+				uint32 levels = 1; // niveaux reduits de la texture (1 = le niveau 0 seul)
 		};
 
 		static struct {
 				id<MTLDevice> device = nil;
-				NkVector<NkMetal2DTexture> entrees; // index = id - 1
+				NkVector<NkMetal2DTexture> entries; // index = id - 1
 		} gMtl2D;
 
-		static NkMetal2DTexture *Mtl2DEntree(uint32 ident) {
-			if (ident == 0 || ident > gMtl2D.entrees.Size())
+		static NkMetal2DTexture *NkMtl2DEntry(uint32 ident) {
+			if (ident == 0 || ident > gMtl2D.entries.Size())
 				return nullptr;
-			NkMetal2DTexture *e = &gMtl2D.entrees[ident - 1];
-			return e->vivante ? e : nullptr;
+			NkMetal2DTexture *e = &gMtl2D.entries[ident - 1];
+			return e->alive ? e : nullptr;
 		}
 
-		static id<MTLSamplerState> Mtl2DSampler(NkTextureFilter f, NkTextureWrap w, bool avecNiveaux = false) {
+		static id<MTLSamplerState> Mtl2DSampler(NkTextureFilter f, NkTextureWrap w, bool withLevels = false) {
 			if (!gMtl2D.device)
 				return nil;
 			MTLSamplerDescriptor *sd = [[MTLSamplerDescriptor alloc] init];
@@ -89,7 +89,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			sd.minFilter = mm;
 			sd.magFilter = mm;
 			// trilineaire quand la texture a des niveaux ; « au plus proche » les ignore (pixel art net)
-			sd.mipFilter = (avecNiveaux && f != NkTextureFilter::NK_TextureFilter_Nearest)
+			sd.mipFilter = (withLevels && f != NkTextureFilter::NK_TextureFilter_Nearest)
 							   ? MTLSamplerMipFilterLinear
 							   : MTLSamplerMipFilterNotMipmapped;
 			MTLSamplerAddressMode a = MTLSamplerAddressModeClampToEdge;
@@ -103,22 +103,22 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			return [gMtl2D.device newSamplerStateWithDescriptor:sd];
 		}
 
-		static void Mtl2DRefaireSampler(NkMetal2DTexture *e) {
+		static void Mtl2DRebuildSampler(NkMetal2DTexture *e) {
 			if (!e)
 				return;
 			if (e->sampler)
 				CFBridgingRelease(e->sampler);
-			id<MTLSamplerState> s = Mtl2DSampler(e->filter, e->wrap, e->niveaux > 1u);
+			id<MTLSamplerState> s = Mtl2DSampler(e->filter, e->wrap, e->levels > 1u);
 			e->sampler = s ? (void *)CFBridgingRetain(s) : nullptr;
 		}
 
-		static void Mtl2DEcrire(id<MTLTexture> tex, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
+		static void Mtl2DWrite(id<MTLTexture> tex, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
 			if (!tex || !rgba || w == 0 || h == 0)
 				return;
 			[tex replaceRegion:MTLRegionMake2D(x, y, w, h) mipmapLevel:0 withBytes:rgba bytesPerRow:(NSUInteger)w * 4u];
 		}
 
-		static uint32 Mtl2DCreer(uint32 w, uint32 h, const uint8 *rgba) {
+		static uint32 Mtl2DCreate(uint32 w, uint32 h, const uint8 *rgba) {
 			if (!gMtl2D.device || w == 0 || h == 0)
 				return 0;
 			MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
@@ -131,21 +131,21 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			id<MTLTexture> tex = [gMtl2D.device newTextureWithDescriptor:td];
 			if (!tex)
 				return 0;
-			Mtl2DEcrire(tex, 0, 0, w, h, rgba);
+			Mtl2DWrite(tex, 0, 0, w, h, rgba);
 
 			NkMetal2DTexture e;
 			e.tex = (void *)CFBridgingRetain(tex);
 			e.width = w;
 			e.height = h;
-			e.vivante = true;
-			Mtl2DRefaireSampler(&e);
-			gMtl2D.entrees.PushBack(e);
-			return (uint32)gMtl2D.entrees.Size();
+			e.alive = true;
+			Mtl2DRebuildSampler(&e);
+			gMtl2D.entries.PushBack(e);
+			return (uint32)gMtl2D.entries.Size();
 		}
 
 		// NkTextureBackend::CreateMips : memes octets que les autres dorsaux (NkBuildMipChain). NON EPROUVE ici
-		// (aucune machine Apple) : meme logique que Mtl2DCreer, un replaceRegion par niveau.
-		static uint32 Mtl2DCreerMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
+		// (aucune machine Apple) : meme logique que Mtl2DCreate, un replaceRegion par niveau.
+		static uint32 Mtl2DCreateMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
 			if (!gMtl2D.device || w == 0 || h == 0 || n < 2u || !niv)
 				return 0;
 			MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
@@ -173,24 +173,24 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			e.tex = (void *)CFBridgingRetain(tex);
 			e.width = w;
 			e.height = h;
-			e.vivante = true;
-			e.niveaux = n;
-			Mtl2DRefaireSampler(&e);
-			gMtl2D.entrees.PushBack(e);
-			return (uint32)gMtl2D.entrees.Size();
+			e.alive = true;
+			e.levels = n;
+			Mtl2DRebuildSampler(&e);
+			gMtl2D.entries.PushBack(e);
+			return (uint32)gMtl2D.entries.Size();
 		}
 
-		static void Mtl2DMettreAJour(uint32 ident, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
-			NkMetal2DTexture *e = Mtl2DEntree(ident);
+		static void Mtl2DUpdate(uint32 ident, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
+			NkMetal2DTexture *e = NkMtl2DEntry(ident);
 			if (!e || !e->tex)
 				return;
 			// La police de NKGui passe par Create PUIS Update : sans Update, l'atlas
 			// restait vide et le texte invisible.
-			Mtl2DEcrire((__bridge id<MTLTexture>)e->tex, x, y, w, h, rgba);
+			Mtl2DWrite((__bridge id<MTLTexture>)e->tex, x, y, w, h, rgba);
 		}
 
-		static void Mtl2DDetruire(uint32 ident) {
-			NkMetal2DTexture *e = Mtl2DEntree(ident);
+		static void Mtl2DDestroy(uint32 ident) {
+			NkMetal2DTexture *e = NkMtl2DEntry(ident);
 			if (!e)
 				return;
 			if (e->sampler)
@@ -200,17 +200,17 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			*e = NkMetal2DTexture{};
 		}
 
-		static void Mtl2DFiltre(uint32 ident, NkTextureFilter f) {
-			if (NkMetal2DTexture *e = Mtl2DEntree(ident)) {
+		static void Mtl2DFilter(uint32 ident, NkTextureFilter f) {
+			if (NkMetal2DTexture *e = NkMtl2DEntry(ident)) {
 				e->filter = f;
-				Mtl2DRefaireSampler(e);
+				Mtl2DRebuildSampler(e);
 			}
 		}
 
 		static void Mtl2DRepetition(uint32 ident, NkTextureWrap w) {
-			if (NkMetal2DTexture *e = Mtl2DEntree(ident)) {
+			if (NkMetal2DTexture *e = NkMtl2DEntry(ident)) {
 				e->wrap = w;
-				Mtl2DRefaireSampler(e);
+				Mtl2DRebuildSampler(e);
 			}
 		}
 
@@ -235,7 +235,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			mCtx = ctx;
 			gMtl2D.device = (__bridge id<MTLDevice>)d->device;
 
-			if (!CreerPipelines())
+			if (!CreatePipelines())
 				return false;
 
 			// Texture blanche 1x1 : la geometrie sans texture (NkTexture::GetWhiteTexture
@@ -249,11 +249,11 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				td.usage = MTLTextureUsageShaderRead;
 				id<MTLTexture> blanche = [gMtl2D.device newTextureWithDescriptor:td];
 				const uint32 white = 0xFFFFFFFFu;
-				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&white);
+				Mtl2DWrite(blanche, 0, 0, 1, 1, (const uint8 *)&white);
 				mTextureBlanche = blanche ? (void *)CFBridgingRetain(blanche) : nullptr;
 				id<MTLSamplerState> s =
 					Mtl2DSampler(NkTextureFilter::NK_TextureFilter_Linear, NkTextureWrap::NK_TextureWrap_Clamp);
-				mSamplerBlanc = s ? (void *)CFBridgingRetain(s) : nullptr;
+				mWhiteSampler = s ? (void *)CFBridgingRetain(s) : nullptr;
 			}
 
 			{
@@ -261,7 +261,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				dsd.depthCompareFunction = MTLCompareFunctionAlways;
 				dsd.depthWriteEnabled = NO;
 				id<MTLDepthStencilState> dss = [gMtl2D.device newDepthStencilStateWithDescriptor:dsd];
-				mProfondeurCoupee = dss ? (void *)CFBridgingRetain(dss) : nullptr;
+				mDepthDisabled = dss ? (void *)CFBridgingRetain(dss) : nullptr;
 			}
 
 			dispatch_semaphore_t sem = dispatch_semaphore_create(kImagesEnVol);
@@ -281,11 +281,11 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 
 			{
 				NkTextureBackend backend{};
-				backend.Create = &Mtl2DCreer;
-				backend.CreateMips = &Mtl2DCreerMips; // non eprouve ici
-				backend.Update = &Mtl2DMettreAJour;
-				backend.Destroy = &Mtl2DDetruire;
-				backend.SetFilter = &Mtl2DFiltre;
+				backend.Create = &Mtl2DCreate;
+				backend.CreateMips = &Mtl2DCreateMips; // non eprouve ici
+				backend.Update = &Mtl2DUpdate;
+				backend.Destroy = &Mtl2DDestroy;
+				backend.SetFilter = &Mtl2DFilter;
 				backend.SetWrap = &Mtl2DRepetition;
 				NkTextureSetBackend(backend);
 			}
@@ -299,7 +299,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			return true;
 		}
 
-		bool NkMetalRenderer2D::CreerPipelines() {
+		bool NkMetalRenderer2D::CreatePipelines() {
 			NSError *err = nil;
 			id<MTLLibrary> lib = [gMtl2D.device newLibraryWithSource:[NSString stringWithUTF8String:kNkMetal2DMsl]
 															 options:nil
@@ -407,33 +407,33 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 					dispatch_semaphore_signal(sem);
 			}
 			{
-				NkTextureBackend vide{};
-				NkTextureSetBackend(vide);
+				NkTextureBackend empty{};
+				NkTextureSetBackend(empty);
 			}
-			for (usize i = 0; i < gMtl2D.entrees.Size(); ++i)
-				Mtl2DDetruire((uint32)(i + 1));
-			gMtl2D.entrees.Clear();
+			for (usize i = 0; i < gMtl2D.entries.Size(); ++i)
+				Mtl2DDestroy((uint32)(i + 1));
+			gMtl2D.entries.Clear();
 			gMtl2D.device = nil;
 
 			for (uint32 i = 0; i < kImagesEnVol; ++i) {
-				if (mAnneau[i])
-					CFBridgingRelease(mAnneau[i]);
-				mAnneau[i] = nullptr;
+				if (mRing[i])
+					CFBridgingRelease(mRing[i]);
+				mRing[i] = nullptr;
 			}
 			for (uint32 i = 0; i < kModesDeFusion; ++i) {
 				if (mPipelines[i])
 					CFBridgingRelease(mPipelines[i]);
 				mPipelines[i] = nullptr;
 			}
-			if (mProfondeurCoupee)
-				CFBridgingRelease(mProfondeurCoupee);
+			if (mDepthDisabled)
+				CFBridgingRelease(mDepthDisabled);
 			if (mTextureBlanche)
 				CFBridgingRelease(mTextureBlanche);
-			if (mSamplerBlanc)
-				CFBridgingRelease(mSamplerBlanc);
+			if (mWhiteSampler)
+				CFBridgingRelease(mWhiteSampler);
 			if (mSemaphore)
 				CFBridgingRelease(mSemaphore);
-			mProfondeurCoupee = mTextureBlanche = mSamplerBlanc = mSemaphore = nullptr;
+			mDepthDisabled = mTextureBlanche = mWhiteSampler = mSemaphore = nullptr;
 			mIsValid = false;
 			NK_MTL2D_LOG("arret\n");
 		}
@@ -448,7 +448,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 		}
 
 		void NkMetalRenderer2D::BeginBackend() {
-			mImageOuverte = false;
+			mFrameOpen = false;
 			if (!mIsValid || !mCtx)
 				return;
 			// Au plus kImagesEnVol images en vol : l'anneau de l'image N+3 n'est
@@ -461,18 +461,18 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				dispatch_semaphore_signal(sem); // pas d'image : rien a attendre
 				return;
 			}
-			mImageOuverte = true;
+			mFrameOpen = true;
 			mCase = (mCase + 1) % kImagesEnVol;
-			mDecalage = 0;
+			mOffset = 0;
 
 			NkMetalContextData *d = NkNativeContext::Metal(mCtx);
 			id<MTLRenderCommandEncoder> enc = (__bridge id<MTLRenderCommandEncoder>)d->currentEncoder;
-			[enc setDepthStencilState:(__bridge id<MTLDepthStencilState>)mProfondeurCoupee];
+			[enc setDepthStencilState:(__bridge id<MTLDepthStencilState>)mDepthDisabled];
 			[enc setCullMode:MTLCullModeNone];
 		}
 
 		void NkMetalRenderer2D::EndBackend() {
-			if (!mImageOuverte)
+			if (!mFrameOpen)
 				return;
 			NkMetalContextData *d = NkNativeContext::Metal(mCtx);
 			id<MTLCommandBuffer> cmdb = (__bridge id<MTLCommandBuffer>)d->commandBuffer;
@@ -481,35 +481,35 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			  dispatch_semaphore_signal(sem);
 			}];
 			mCtx->EndFrame();
-			mImageOuverte = false;
+			mFrameOpen = false;
 		}
 
-		bool NkMetalRenderer2D::AssurerPlace(uint64 octets) {
-			id<MTLBuffer> buf = (__bridge id<MTLBuffer>)mAnneau[mCase];
-			const uint64 besoin = mDecalage + octets;
-			if (buf && buf.length >= besoin)
+		bool NkMetalRenderer2D::EnsureCapacity(uint64 bytes) {
+			id<MTLBuffer> buf = (__bridge id<MTLBuffer>)mRing[mCase];
+			const uint64 required = mOffset + bytes;
+			if (buf && buf.length >= required)
 				return true;
 			// Trop petit : un tampon plus grand POUR LA SUITE de cette image. Les
 			// commandes deja encodees retiennent l'ancien (Metal retient les
 			// ressources d'un command buffer) : le relacher ici est sans danger.
-			uint64 taille = buf ? (uint64)buf.length * 2u : (uint64)(8u << 20);
-			while (taille < octets)
-				taille *= 2u;
-			id<MTLBuffer> neuf =
-				[gMtl2D.device newBufferWithLength:(NSUInteger)taille
+			uint64 size = buf ? (uint64)buf.length * 2u : (uint64)(8u << 20);
+			while (size < bytes)
+				size *= 2u;
+			id<MTLBuffer> created =
+				[gMtl2D.device newBufferWithLength:(NSUInteger)size
 										   options:MTLResourceStorageModeShared | MTLResourceCPUCacheModeWriteCombined];
-			if (!neuf)
+			if (!created)
 				return false;
-			if (mAnneau[mCase])
-				CFBridgingRelease(mAnneau[mCase]);
-			mAnneau[mCase] = (void *)CFBridgingRetain(neuf);
-			mDecalage = 0;
+			if (mRing[mCase])
+				CFBridgingRelease(mRing[mCase]);
+			mRing[mCase] = (void *)CFBridgingRetain(created);
+			mOffset = 0;
 			return true;
 		}
 
 		void NkMetalRenderer2D::SubmitBatches(const NkBatchGroup *groups, uint32 groupCount, const NkVertex2D *verts,
 											  uint32 vCount, const uint32 *idx, uint32 iCount) {
-			if (!mIsValid || !mImageOuverte || !vCount || !iCount)
+			if (!mIsValid || !mFrameOpen || !vCount || !iCount)
 				return;
 			NkMetalContextData *d = NkNativeContext::Metal(mCtx);
 			id<MTLRenderCommandEncoder> enc = (__bridge id<MTLRenderCommandEncoder>)d->currentEncoder;
@@ -521,17 +521,17 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				// Arrondi au multiple de 256 supérieur.
 				return (v + 255u) & ~(uint64)255u;
 			};
-			const uint64 octetsV = (uint64)vCount * sizeof(NkVertex2D);
-			const uint64 octetsI = (uint64)iCount * sizeof(uint32);
-			mDecalage = aligner(mDecalage);
-			if (!AssurerPlace(aligner(octetsV) + octetsI + 256u))
+			const uint64 vertexBytes = (uint64)vCount * sizeof(NkVertex2D);
+			const uint64 indexBytes = (uint64)iCount * sizeof(uint32);
+			mOffset = aligner(mOffset);
+			if (!EnsureCapacity(aligner(vertexBytes) + indexBytes + 256u))
 				return;
-			id<MTLBuffer> buf = (__bridge id<MTLBuffer>)mAnneau[mCase];
-			const uint64 decV = aligner(mDecalage);
-			const uint64 decI = aligner(decV + octetsV);
-			memcpy((uint8 *)buf.contents + decV, verts, (size_t)octetsV);
-			memcpy((uint8 *)buf.contents + decI, idx, (size_t)octetsI);
-			mDecalage = decI + octetsI;
+			id<MTLBuffer> buf = (__bridge id<MTLBuffer>)mRing[mCase];
+			const uint64 decV = aligner(mOffset);
+			const uint64 decI = aligner(decV + vertexBytes);
+			memcpy((uint8 *)buf.contents + decV, verts, (size_t)vertexBytes);
+			memcpy((uint8 *)buf.contents + decI, idx, (size_t)indexBytes);
+			mOffset = decI + indexBytes;
 
 			[enc setVertexBuffer:buf offset:(NSUInteger)decV atIndex:0];
 			[enc setVertexBytes:mProj length:sizeof(mProj) atIndex:1];
@@ -539,8 +539,8 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			// Viewport (pixels, origine haut-gauche) et scissor : Metal ARRETE le
 			// processus sur un scissor qui deborde de la cible -- on rogne a la
 			// taille de la surface.
-			const int32 cibleW = (int32)(d->width > 0 ? d->width : (uint32)mViewport.width);
-			const int32 cibleH = (int32)(d->height > 0 ? d->height : (uint32)mViewport.height);
+			const int32 targetW = (int32)(d->width > 0 ? d->width : (uint32)mViewport.width);
+			const int32 targetH = (int32)(d->height > 0 ? d->height : (uint32)mViewport.height);
 			MTLViewport vp{(double)mViewport.left,
 						   (double)mViewport.top,
 						   (double)mViewport.width,
@@ -548,19 +548,19 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 						   0.0,
 						   1.0};
 			[enc setViewport:vp];
-			NkRect2i sc = mScissorActif ? mScissor : mViewport;
+			NkRect2i sc = mScissorEnabled ? mScissor : mViewport;
 			int32 x0 = sc.x < 0 ? 0 : sc.x, y0 = sc.y < 0 ? 0 : sc.y;
 			int32 x1 = sc.x + sc.width, y1 = sc.y + sc.height;
-			if (x1 > cibleW)
-				x1 = cibleW;
-			if (y1 > cibleH)
-				y1 = cibleH;
+			if (x1 > targetW)
+				x1 = targetW;
+			if (y1 > targetH)
+				y1 = targetH;
 			if (x1 <= x0 || y1 <= y0)
 				return; // tout est rogne : rien a dessiner
 			MTLScissorRect rs{(NSUInteger)x0, (NSUInteger)y0, (NSUInteger)(x1 - x0), (NSUInteger)(y1 - y0)};
 			[enc setScissorRect:rs];
 
-			int32 dernierPipeline = -1;
+			int32 lastPipeline = -1;
 			for (uint32 g = 0; g < groupCount; ++g) {
 				const NkBatchGroup &grp = groups[g];
 				if (grp.indexCount == 0)
@@ -568,14 +568,14 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				int32 p = (int32)grp.blendMode;
 				if (p < 0 || p >= (int32)kModesDeFusion)
 					p = 0; // mode inconnu : alpha, comme les autres dorsaux
-				if (p != dernierPipeline) {
+				if (p != lastPipeline) {
 					[enc setRenderPipelineState:(__bridge id<MTLRenderPipelineState>)mPipelines[p]];
-					dernierPipeline = p;
+					lastPipeline = p;
 				}
 				id<MTLTexture> tex = (__bridge id<MTLTexture>)mTextureBlanche;
-				id<MTLSamplerState> smp = (__bridge id<MTLSamplerState>)mSamplerBlanc;
+				id<MTLSamplerState> smp = (__bridge id<MTLSamplerState>)mWhiteSampler;
 				if (grp.texture) {
-					if (NkMetal2DTexture *e = Mtl2DEntree(grp.texture->GetGPUId())) {
+					if (NkMetal2DTexture *e = NkMtl2DEntry(grp.texture->GetGPUId())) {
 						if (e->tex)
 							tex = (__bridge id<MTLTexture>)e->tex;
 						if (e->sampler)
@@ -597,7 +597,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 		}
 
 		void NkMetalRenderer2D::ApplyScissor(bool enabled, const NkRect2i &rect) {
-			mScissorActif = enabled;
+			mScissorEnabled = enabled;
 			mScissor = rect;
 		}
 

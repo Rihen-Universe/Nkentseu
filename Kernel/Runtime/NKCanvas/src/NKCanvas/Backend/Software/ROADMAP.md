@@ -85,7 +85,7 @@ Légende : ✅ livré · 🔶 partiel/dormant · ⏳ à venir · ❌ bug/manquan
 1. **Vrai canal alpha en sortie** : aujourd'hui `BlendPixel` force `dst.a=255`
    ([NkSWPixel.h](NkSWPixel.h):102,107) → pas de compositing premultiplié correct
    (bloque render-to-texture 2D fiable). Passer en alpha premultiplié optionnel.
-2. **Sampling bilinéaire** : `NkSW_SetTextureFilter`/`SetWrap` sont des **no-ops**
+2. **Sampling bilinéaire** : `NkSWSetTextureFilter`/`SetWrap` sont des **no-ops**
    ([NkSoftwareRenderer2D.cpp](NkSoftwareRenderer2D.cpp):76-81) ; le sampler est nearest
    malgré le commentaire « bilinéaire » périmé (:116). Implémenter bilinéaire + wrap.
    Réf. Scratchapixel : `interpolation/bilinear-filtering`,
@@ -136,7 +136,7 @@ Légende : ✅ livré · 🔶 partiel/dormant · ⏳ à venir · ❌ bug/manquan
 7. **VSync** : `SetVSync`/`GetVSync` = flag stocké seulement, ne cadence pas la présentation
    ([NkSoftwareContext.cpp](NkSoftwareContext.cpp):154).
 8. **Compute** : `Dispatch`/`WaitIdle`/`MemoryBarrier` no-ops mais `SupportsCompute()` renvoie true.
-9. **Dead code** : `ConvertRGBAtoBGRA_ForGDI` ([NkSoftwareContext.cpp](NkSoftwareContext.cpp):48) non utilisé.
+9. **Dead code** : `ConvertRGBAtoBGRAForGDI` ([NkSoftwareContext.cpp](NkSoftwareContext.cpp):48) non utilisé.
 
 ---
 

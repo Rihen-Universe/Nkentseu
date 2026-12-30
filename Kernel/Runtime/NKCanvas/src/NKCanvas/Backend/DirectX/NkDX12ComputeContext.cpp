@@ -139,7 +139,7 @@ namespace nkentseu {
 
 	// â”€â”€ Buffers
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-	struct DX12BufSet {
+	struct NkDX12BufSet {
 			ComPtr<ID3D12Resource> gpu;		 // UPLOAD ou DEFAULT
 			ComPtr<ID3D12Resource> readback; // Readback heap pour CPU read
 			uint64 sizeBytes = 0;
@@ -151,7 +151,7 @@ namespace nkentseu {
 		if (!mIsValid || desc.sizeBytes == 0)
 			return out;
 
-		auto *bs = nkentseu::memory::NkGetDefaultAllocator().New<DX12BufSet>();
+		auto *bs = nkentseu::memory::NkGetDefaultAllocator().New<NkDX12BufSet>();
 		bs->sizeBytes = desc.sizeBytes;
 		bs->cpuRead = desc.cpuReadable;
 
@@ -208,14 +208,14 @@ namespace nkentseu {
 	void NkDX12ComputeContext::DestroyBuffer(NkComputeBuffer &buf) {
 		if (!buf.valid)
 			return;
-		nkentseu::memory::NkGetDefaultAllocator().Delete(static_cast<DX12BufSet *>(buf.handle));
+		nkentseu::memory::NkGetDefaultAllocator().Delete(static_cast<NkDX12BufSet *>(buf.handle));
 		buf = NkComputeBuffer{};
 	}
 
 	bool NkDX12ComputeContext::WriteBuffer(NkComputeBuffer &buf, const void *data, uint64 bytes, uint64 offset) {
 		if (!buf.valid || !data)
 			return false;
-		auto *bs = static_cast<DX12BufSet *>(buf.handle);
+		auto *bs = static_cast<NkDX12BufSet *>(buf.handle);
 		void *mapped = nullptr;
 		D3D12_RANGE range{(SIZE_T)offset, (SIZE_T)(offset + bytes)};
 		if (FAILED(bs->gpu->Map(0, &range, &mapped)))
@@ -228,7 +228,7 @@ namespace nkentseu {
 	bool NkDX12ComputeContext::ReadBuffer(const NkComputeBuffer &buf, void *outData, uint64 bytes, uint64 offset) {
 		if (!buf.valid || !outData)
 			return false;
-		auto *bs = static_cast<DX12BufSet *>(buf.handle);
+		auto *bs = static_cast<NkDX12BufSet *>(buf.handle);
 		if (!bs->readback)
 			return false;
 
@@ -253,7 +253,7 @@ namespace nkentseu {
 
 	// â”€â”€ Shaders HLSL â†’ DXIL
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-	struct DX12ShaderBlob {
+	struct NkDX12ShaderBlob {
 			ComPtr<ID3DBlob> blob;
 	};
 
@@ -266,7 +266,7 @@ namespace nkentseu {
 			NK_DX12C_ERR("HLSL compile: %s\n", err ? (char *)err->GetBufferPointer() : "unknown");
 			return s;
 		}
-		auto *b = nkentseu::memory::NkGetDefaultAllocator().New<DX12ShaderBlob>();
+		auto *b = nkentseu::memory::NkGetDefaultAllocator().New<NkDX12ShaderBlob>();
 		b->blob = blob;
 		s.handle = b;
 		s.valid = true;
@@ -285,7 +285,7 @@ namespace nkentseu {
 	void NkDX12ComputeContext::DestroyShader(NkComputeShader &s) {
 		if (!s.valid)
 			return;
-		nkentseu::memory::NkGetDefaultAllocator().Delete(static_cast<DX12ShaderBlob *>(s.handle));
+		nkentseu::memory::NkGetDefaultAllocator().Delete(static_cast<NkDX12ShaderBlob *>(s.handle));
 		s = NkComputeShader{};
 	}
 
@@ -295,7 +295,7 @@ namespace nkentseu {
 		NkComputePipeline p;
 		if (!s.valid)
 			return p;
-		auto *b = static_cast<DX12ShaderBlob *>(s.handle);
+		auto *b = static_cast<NkDX12ShaderBlob *>(s.handle);
 
 		D3D12_COMPUTE_PIPELINE_STATE_DESC psoDesc{};
 		psoDesc.pRootSignature = mRootSignature.Get();

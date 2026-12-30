@@ -23,14 +23,14 @@ namespace nkentseu {
 			gRTBackend = backend;
 		}
 
-		static uint32 sUnsupportedRTCreate(uint32 /*w*/, uint32 /*h*/) {
+		static uint32 UnsupportedRTCreate(uint32 /*w*/, uint32 /*h*/) {
 			return 0;
 		}
 
 		void NkRenderTextureInstallUnsupportedBackend(const char *backendName) {
 			(void)backendName; // reserve pour log futur
 			NkRenderTextureBackend stub{};
-			stub.Create = &sUnsupportedRTCreate;
+			stub.Create = &UnsupportedRTCreate;
 			NkRenderTextureSetBackend(stub);
 		}
 

@@ -333,7 +333,7 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n,
+		static uint32 GLCreateTextureMips(uint32 w, uint32 h, uint32 n,
 										   const uint8 *const *level); // plus bas
 
 		bool NkOpenGLRenderer2D::Initialize(NkIGraphicsContext *ctx) {
@@ -400,7 +400,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkOpenGLRenderer2D::CreateGLTexture;
-				backend.CreateMips = &GL_CreateTextureMips; //
+				backend.CreateMips = &GLCreateTextureMips; //
 				backend.Update = &NkOpenGLRenderer2D::UpdateGLTexture;
 				backend.Destroy = &NkOpenGLRenderer2D::DeleteGLTexture;
 				backend.SetFilter = &NkOpenGLRenderer2D::SetGLTextureFilter;
@@ -730,13 +730,13 @@ namespace nkentseu {
 					unsigned cMax[4] = {0u, 0u, 0u, 0u};
 					const uint32 pas = vCount > 512u ? vCount / 256u : 1u;
 					for (uint32 v = 0; v < vCount; v += pas) {
-						const unsigned canaux[4] = {verts[v].r, verts[v].g, verts[v].b, verts[v].a};
+						const unsigned channels[4] = {verts[v].r, verts[v].g, verts[v].b, verts[v].a};
 						for (int k = 0; k < 4; ++k) {
-							if (canaux[k] < cMin[k]) {
-								cMin[k] = canaux[k];
+							if (channels[k] < cMin[k]) {
+								cMin[k] = channels[k];
 							}
-							if (canaux[k] > cMax[k]) {
-								cMax[k] = canaux[k];
+							if (channels[k] > cMax[k]) {
+								cMax[k] = channels[k];
 							}
 						}
 					}
@@ -784,13 +784,13 @@ namespace nkentseu {
 		// =============================================================================
 		// Les textures OpenGL qui portent des niveaux reduits (GLES n'a pas glGetTexLevelParameteriv : on les
 		// note).
-		static NkVector<uint32> &GL_IdsWithLevels() {
+		static NkVector<uint32> &GLIdsWithLevels() {
 			static NkVector<uint32> ids;
 			return ids;
 		}
 
-		static bool GL_HasLevels(uint32 id) {
-			NkVector<uint32> &v = GL_IdsWithLevels();
+		static bool GLHasLevels(uint32 id) {
+			NkVector<uint32> &v = GLIdsWithLevels();
 			for (usize i = 0; i < v.Size(); ++i)
 				if (v[i] == id)
 					return true;
@@ -799,7 +799,7 @@ namespace nkentseu {
 
 		// NkTextureBackend::CreateMips : tous les niveaux, calcules par NkBuildMipChain (aucun
 		// glGenerateMipmap).
-		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+		static uint32 GLCreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (w == 0 || h == 0 || n < 2u || !level)
 				return 0;
 			GLuint id = 0;
@@ -823,7 +823,7 @@ namespace nkentseu {
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-			GL_IdsWithLevels().PushBack((uint32)id);
+			GLIdsWithLevels().PushBack((uint32)id);
 			return (uint32)id;
 		}
 
@@ -889,7 +889,7 @@ namespace nkentseu {
 			GLuint gid = (GLuint)id;
 			glDeleteTextures(1, &gid);
 			{
-				NkVector<uint32> &v = GL_IdsWithLevels(); // l'identifiant sera reutilise par OpenGL
+				NkVector<uint32> &v = GLIdsWithLevels(); // l'identifiant sera reutilise par OpenGL
 				for (usize i = 0; i < v.Size(); ++i) {
 					if (v[i] == id) {
 						v[i] = v[v.Size() - 1u];
@@ -904,7 +904,7 @@ namespace nkentseu {
 			GLint gl = (filter == NkTextureFilter::NK_TextureFilter_Nearest) ? GL_NEAREST : GL_LINEAR;
 			// avec des niveaux, « lineaire » = trilineaire ; « au plus proche » ignore les niveaux (pixel art
 			// net)
-			const GLint glMin = (filter != NkTextureFilter::NK_TextureFilter_Nearest && GL_HasLevels(id))
+			const GLint glMin = (filter != NkTextureFilter::NK_TextureFilter_Nearest && GLHasLevels(id))
 									? GL_LINEAR_MIPMAP_LINEAR
 									: gl;
 			glBindTexture(GL_TEXTURE_2D, (GLuint)id);
@@ -1082,13 +1082,13 @@ namespace nkentseu {
 #endif
 
 		namespace {
-			struct GLFBOEntry {
+			struct NkGLFBOEntry {
 					GLuint fbo = 0;
 					GLuint colorTex = 0;
 					bool inUse = false;
 			};
 
-			static GLFBOEntry sFBOs[32]{};
+			static NkGLFBOEntry sFBOs[32]{};
 			static GLuint sSavedFBO = 0; // pour restore au Unbind
 		} // namespace
 

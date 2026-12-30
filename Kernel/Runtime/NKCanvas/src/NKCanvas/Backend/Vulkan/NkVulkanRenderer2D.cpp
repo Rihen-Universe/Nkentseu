@@ -53,7 +53,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		VkSampler NkVulkanRenderer2D::sSampler = VK_NULL_HANDLE;
+		VkSampler NkVulkanRenderer2D::mSampler = VK_NULL_HANDLE;
 
 		// =============================================================================
 		// Registry globale des textures Vulkan crees via NkTextureBackend.
@@ -111,7 +111,7 @@ namespace nkentseu {
 
 		// Choix du format depth (même logique que NkVulkanContext::FindDepthFormat, pour
 		// que le framebuffer RT soit compatible avec le render pass swapchain).
-		static VkFormat Vk_RTPickDepthFormat(VkPhysicalDevice phys) {
+		static VkFormat VkRTPickDepthFormat(VkPhysicalDevice phys) {
 			const VkFormat cands[] = {VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT, VK_FORMAT_D32_SFLOAT};
 			for (VkFormat f : cands) {
 				VkFormatProperties props;
@@ -130,7 +130,7 @@ namespace nkentseu {
 				NkVector<NkVkRTEntry *> entries;
 		} gVkRTRegistry;
 
-		static NkVkRTEntry *Vk_GetRT(uint32 handle) {
+		static NkVkRTEntry *VkGetRT(uint32 handle) {
 			if (handle == 0 || handle > gVkRTRegistry.entries.Size())
 				return nullptr;
 			return gVkRTRegistry.entries[handle - 1];
@@ -152,7 +152,7 @@ namespace nkentseu {
 			}
 
 			// Mapping NkTextureFilter/NkTextureWrap -> Vk : disponibles si on
-			// bascule un jour sur un sampler par texture (sSampler est immutable
+			// bascule un jour sur un sampler par texture (mSampler est immutable
 			// dans cette version, voir SetVulkanTextureFilter/Wrap).
 			//   NkTextureFilter::NK_TextureFilter_Nearest -> VK_FILTER_NEAREST (sinon LINEAR)
 			//   NkTextureWrap::NK_TextureWrap_Repeat/Mirror_Repeat/Clamp
@@ -489,7 +489,7 @@ namespace nkentseu {
 		}
 
 		void NkVulkanRenderer2D::SetVulkanTextureFilter(uint32 id, NkTextureFilter f) {
-			// sSampler est immutable (declare immutable dans CreateDescriptorSetLayout)
+			// mSampler est immutable (declare immutable dans CreateDescriptorSetLayout)
 			// et partage entre toutes les textures. Modifier le filter par-texture
 			// exigerait : (1) sampler non-immutable, (2) un sampler cache par
 			// (filter,wrap), (3) recreation des descriptor sets concernes.
@@ -503,7 +503,7 @@ namespace nkentseu {
 		}
 
 		void NkVulkanRenderer2D::SetVulkanTextureWrap(uint32 id, NkTextureWrap w) {
-			// Cf SetVulkanTextureFilter : sSampler immutable, donc no-op.
+			// Cf SetVulkanTextureFilter : mSampler immutable, donc no-op.
 			(void)id;
 			(void)w;
 		}
@@ -604,7 +604,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		bool NkVulkanRenderer2D::CreateBuffer_Internal(VkDeviceSize size, VkBufferUsageFlags usage,
+		bool NkVulkanRenderer2D::CreateBufferInternal(VkDeviceSize size, VkBufferUsageFlags usage,
 													   VkMemoryPropertyFlags props, VkBuffer &buf,
 													   VkDeviceMemory &mem) {
 			VkBufferCreateInfo bi{};
@@ -629,7 +629,7 @@ namespace nkentseu {
 
 		// =============================================================================
 		bool NkVulkanRenderer2D::CreateSampler() {
-			if (sSampler)
+			if (mSampler)
 				return true;
 			VkSamplerCreateInfo si{};
 			si.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
@@ -638,7 +638,7 @@ namespace nkentseu {
 			si.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
 			si.addressModeU = si.addressModeV = si.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
 			si.maxLod = VK_LOD_CLAMP_NONE;
-			NK_VK2D_CHECK(vkCreateSampler(mVkData->device, &si, nullptr, &sSampler));
+			NK_VK2D_CHECK(vkCreateSampler(mVkData->device, &si, nullptr, &mSampler));
 			return true;
 		}
 
@@ -661,7 +661,7 @@ namespace nkentseu {
 			binding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
 			binding.descriptorCount = 1;
 			binding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
-			binding.pImmutableSamplers = &sSampler;
+			binding.pImmutableSamplers = &mSampler;
 
 			VkDescriptorSetLayoutCreateInfo li{};
 			li.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
@@ -930,9 +930,9 @@ namespace nkentseu {
 			const VkMemoryPropertyFlags hostVis =
 				VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
 
-			if (!CreateBuffer_Internal(vbSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, hostVis, mVB, mVBMem))
+			if (!CreateBufferInternal(vbSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT, hostVis, mVB, mVBMem))
 				return false;
-			if (!CreateBuffer_Internal(ibSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, hostVis, mIB, mIBMem))
+			if (!CreateBufferInternal(ibSize, VK_BUFFER_USAGE_INDEX_BUFFER_BIT, hostVis, mIB, mIBMem))
 				return false;
 
 			vkMapMemory(mVkData->device, mVBMem, 0, vbSize, 0, &mVBMap);
@@ -968,7 +968,7 @@ namespace nkentseu {
 			VkBuffer staging;
 			VkDeviceMemory stagingMem;
 			const uint32 white = 0xFFFFFFFFu;
-			CreateBuffer_Internal(4, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+			CreateBufferInternal(4, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 								  VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, staging,
 								  stagingMem);
 			void *mapped = nullptr;
@@ -1038,7 +1038,7 @@ namespace nkentseu {
 			dsai.pSetLayouts = &mSetLayout;
 			vkAllocateDescriptorSets(mVkData->device, &dsai, &mWhiteSet);
 
-			VkDescriptorImageInfo dii{sSampler, mWhiteView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+			VkDescriptorImageInfo dii{mSampler, mWhiteView, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
 			VkWriteDescriptorSet wd{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
 			wd.dstSet = mWhiteSet;
 			wd.dstBinding = 0;
@@ -1112,9 +1112,9 @@ namespace nkentseu {
 				vkDestroyDescriptorSetLayout(mVkData->device, mSetLayout, nullptr);
 			if (mDescPool)
 				vkDestroyDescriptorPool(mVkData->device, mDescPool, nullptr);
-			if (sSampler) {
-				vkDestroySampler(mVkData->device, sSampler, nullptr);
-				sSampler = VK_NULL_HANDLE;
+			if (mSampler) {
+				vkDestroySampler(mVkData->device, mSampler, nullptr);
+				mSampler = VK_NULL_HANDLE;
 			}
 
 			mIsValid = false;
@@ -1210,7 +1210,7 @@ namespace nkentseu {
 					view = v;
 			}
 
-			VkDescriptorImageInfo dii{sSampler, view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
+			VkDescriptorImageInfo dii{mSampler, view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
 			VkWriteDescriptorSet wd{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};
 			wd.dstSet = ds;
 			wd.dstBinding = 0;
@@ -1373,7 +1373,7 @@ namespace nkentseu {
 			}
 
 			// ── Depth PROPRE à la RT (décorrélé du depth swapchain) ────────────────
-			const VkFormat depthFmt = Vk_RTPickDepthFormat(vk->physicalDevice);
+			const VkFormat depthFmt = VkRTPickDepthFormat(vk->physicalDevice);
 			VkImageCreateInfo dci{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
 			dci.imageType = VK_IMAGE_TYPE_2D;
 			dci.format = depthFmt;
@@ -1483,7 +1483,7 @@ namespace nkentseu {
 		}
 
 		void NkVulkanRenderer2D::DestroyVulkanRenderTexture(uint32 handle) {
-			NkVkRTEntry *rt = Vk_GetRT(handle);
+			NkVkRTEntry *rt = VkGetRT(handle);
 			if (!rt)
 				return;
 			NkVulkanContextData *vk = gVkRTRegistry.vk;
@@ -1514,7 +1514,7 @@ namespace nkentseu {
 		}
 
 		void NkVulkanRenderer2D::BindVulkanRenderTexture(uint32 handle) {
-			NkVkRTEntry *rt = Vk_GetRT(handle);
+			NkVkRTEntry *rt = VkGetRT(handle);
 			VkCommandBuffer cmd = gVkRTRegistry.cmd;
 			if (!rt || !cmd || !gVkRTRegistry.vk)
 				return;
@@ -1566,7 +1566,7 @@ namespace nkentseu {
 		}
 
 		uint32 NkVulkanRenderer2D::GetVulkanRenderTextureColorId(uint32 handle) {
-			NkVkRTEntry *rt = Vk_GetRT(handle);
+			NkVkRTEntry *rt = VkGetRT(handle);
 			return rt ? rt->texId : 0;
 		}
 

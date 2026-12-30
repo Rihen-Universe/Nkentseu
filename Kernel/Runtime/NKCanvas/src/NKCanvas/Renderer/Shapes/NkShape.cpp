@@ -18,7 +18,7 @@ namespace nkentseu {
 
 		namespace {
 			// Buffer temporaire de NkVertex : stack pour <= 256, heap sinon.
-			struct VtxBuf {
+			struct NkVtxBuf {
 					NkVertex stack[256];
 					NkVertex *heap{nullptr};
 
@@ -29,7 +29,7 @@ namespace nkentseu {
 						return heap;
 					}
 
-					~VtxBuf() {
+					~NkVtxBuf() {
 						if (heap)
 							nkentseu::memory::NkFree(heap);
 					}
@@ -77,7 +77,7 @@ namespace nkentseu {
 				const uint32 triCount = n - 2;
 				const uint32 vertCount = triCount * 3;
 
-				VtxBuf vbuf;
+				NkVtxBuf vbuf;
 				NkVertex *v = vbuf.Acquire(vertCount);
 
 				// Pre-calcul du sommet central (p0) et son UV (reutilise pour tous les triangles).
@@ -130,7 +130,7 @@ namespace nkentseu {
 			if (mOutlineThickness > 0.f && n >= 2) {
 				const float32 half = mOutlineThickness * 0.5f;
 				const uint32 vertCount = n * 6; // n aretes, 2 triangles chacune
-				VtxBuf vbuf;
+				NkVtxBuf vbuf;
 				NkVertex *v = vbuf.Acquire(vertCount);
 
 				// Normale unitaire de l'arete i vers i+1.

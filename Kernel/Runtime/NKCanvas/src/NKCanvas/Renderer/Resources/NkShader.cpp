@@ -32,14 +32,14 @@ namespace nkentseu {
 			// backend ; et NKLog macros prennent un logger objet, pas une categorie).
 		}
 
-		static uint32 sUnsupportedShaderCreate(const NkShaderSources &) {
+		static uint32 UnsupportedShaderCreate(const NkShaderSources &) {
 			return 0; // signal a NkShader::Compile que c'est non supporte
 		}
 
 		void NkShaderInstallUnsupportedBackend(const char *backendName) {
 			(void)backendName; // reserve pour un log futur via NKLogger global
 			NkShaderBackend stub{};
-			stub.Create = &sUnsupportedShaderCreate;
+			stub.Create = &UnsupportedShaderCreate;
 			// Tous les autres callbacks restent nullptr → NkShader::SetXxx no-op
 			// safe (verifies par if(gShaderBackend.SetXxx) dans NkShader.cpp).
 			NkShaderSetBackend(stub);

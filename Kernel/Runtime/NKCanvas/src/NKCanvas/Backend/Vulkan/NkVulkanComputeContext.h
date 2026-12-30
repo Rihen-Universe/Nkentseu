@@ -99,7 +99,7 @@ namespace nkentseu {
 		private:
 #if NKENTSEU_HAS_VULKAN_HEADERS
 			bool FindMemoryType(uint32 filter, VkMemoryPropertyFlags props, uint32 &out);
-			bool CreateBuffer_Internal(uint64 size, VkBufferUsageFlags usage, VkMemoryPropertyFlags memProps,
+			bool CreateBufferInternal(uint64 size, VkBufferUsageFlags usage, VkMemoryPropertyFlags memProps,
 									   VkBuffer &buf, VkDeviceMemory &mem);
 
 			NkVulkanComputeData mData;

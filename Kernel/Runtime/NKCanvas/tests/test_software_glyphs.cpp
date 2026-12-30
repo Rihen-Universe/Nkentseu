@@ -118,7 +118,7 @@ namespace {
 	}
 
 	/// Un glyphe pose : sa case, et son quad tel que la liste de dessin l'envoie (coin haut-gauche, coin bas-droit).
-	struct Pose {
+	struct NkPose {
 			uint32 cp = 0;
 			int32 cx0 = 0, cy0 = 0, cx1 = 0, cy1 = 0; ///< la case mesuree [cx0, cx1) x [cy0, cy1)
 			bool quad = false;
@@ -137,7 +137,7 @@ namespace {
 	/// (reference) la COUVERTURE du pixel (x, y), 0..255 : la moyenne des texels de l'atlas sous TOUTE l'empreinte du
 	/// pixel ([x, x + 1) x [y, y + 1) coupe par le quad), chaque texel pese par sa surface recouverte. C'est le contour
 	/// tel que NKFont l'a rasterise, ramene au pixel ; aucun echantillonnage du dorsal n'y entre.
-	float32 Reference(const Pose &p, const NkGuiFont &f, int32 x, int32 y) {
+	float32 Reference(const NkPose &p, const NkGuiFont &f, int32 x, int32 y) {
 		if (!p.quad)
 			return 0.f;
 		const float32 ax = static_cast<float32>(x) > p.x0 ? static_cast<float32>(x) : p.x0;
@@ -175,20 +175,20 @@ namespace {
 		return static_cast<int32>(fb.pixels[static_cast<usize>(y) * fb.stride + static_cast<usize>(x) * 4u + 1u]);
 	}
 
-	char Teinte(int32 v) {
+	char Tint(int32 v) {
 		static const char *const t = " .:-=+*#%@";
 		const int32 i = v <= 0 ? 0 : (v >= 255 ? 9 : 1 + (v * 8) / 255);
 		return t[i];
 	}
 
 	/// La fenetre invisible et sa cible logicielle, une fois pour tout le banc.
-	struct Bench {
-			NkWindow fenetre;
+	struct NkBench {
+			NkWindow window;
 			renderer::NkRenderWindow *target = nullptr;
 			renderer::NkGuiCanvasBackend dorsal;
 			bool ok = false;
 
-			Bench() {
+			NkBench() {
 				NkWESystem::Instance().Initialize();
 				NkWindowConfig cfg;
 				cfg.title = "NKCanvas_Tests glyphes logiciel";
@@ -196,24 +196,24 @@ namespace {
 				cfg.height = HEIGHT;
 				cfg.visible = false; // jamais montree, jamais activee
 				cfg.noActivate = true;
-				if (!fenetre.Create(cfg))
+				if (!window.Create(cfg))
 					return;
 				NkContextDesc desc;
 				desc.api = NkGraphicsApi::NK_GraphicsApi_Software;
-				target = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(fenetre, desc);
+				target = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(window, desc);
 				ok = target && target->IsValid() && dorsal.Init(target->GetRenderer());
 			}
 
-			~Bench() {
+			~NkBench() {
 				if (target)
 					memory::NkGetDefaultAllocator().Delete(target);
-				fenetre.Close();
+				window.Close();
 			}
 	};
 
 	/// Mesure une taille : pose chaque glyphe seul dans sa case, rend une image par le dorsal logiciel, compare.
 	/// Rend le nombre de glyphes faux ; `dFaux` : le « d » est faux.
-	int32 MeasureSize(Bench &b, float32 px, int32 &nMeasures, bool &dWrong, float32 &worstInk, float32 &worstStroke,
+	int32 MeasureSize(NkBench &b, float32 px, int32 &nMeasures, bool &dWrong, float32 &worstInk, float32 &worstStroke,
 					  float32 &maxBias) {
 		NkGuiFont f;
 		if (!f.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Inter, px))
@@ -223,12 +223,12 @@ namespace {
 
 		uint32 cps[128];
 		const int32 n = Glyphs(cps);
-		static Pose poses[128];
+		static NkPose poses[128];
 		NkGuiDrawList dl;
 		const int32 caseH = static_cast<int32>(px * 2.f) + 8;
 		for (int32 i = 0; i < n; ++i) {
-			Pose &p = poses[i];
-			p = Pose{};
+			NkPose &p = poses[i];
+			p = NkPose{};
 			p.cp = cps[i];
 			p.cx0 = 4 + (i % PER_ROW) * CASE_L;
 			p.cy0 = 4 + (i / PER_ROW) * caseH;
@@ -268,7 +268,7 @@ namespace {
 		float32 bias = 0.f, worstInkSize = 0.f;
 		uint32 worstCp = 0;
 		for (int32 i = 0; i < n; ++i) {
-			const Pose &p = poses[i];
+			const NkPose &p = poses[i];
 			// (g1) l'encre de la case ; (g2) le manque par colonne et par ligne (un trait perdu)
 			float32 colRef[CASE_L] = {}, colMissing[CASE_L] = {};
 			float32 ligRef[CASE_H_MAX] = {}, rowMissing[CASE_H_MAX] = {};
@@ -333,12 +333,12 @@ namespace {
 					char line[96];
 					int32 k = 0;
 					for (int32 x = gx0; x < gx1 && k < 40; ++x)
-						line[k++] = Teinte(static_cast<int32>(Reference(p, f, x, y) + 0.5f));
+						line[k++] = Tint(static_cast<int32>(Reference(p, f, x, y) + 0.5f));
 					line[k++] = ' ';
 					line[k++] = '|';
 					line[k++] = ' ';
 					for (int32 x = gx0; x < gx1 && k < 90; ++x)
-						line[k++] = Teinte(Rendered(fb, x, y));
+						line[k++] = Tint(Rendered(fb, x, y));
 					line[k] = 0;
 					NkPrintfOutput("[glyphes]   %s\n", line);
 				}
@@ -360,7 +360,7 @@ namespace {
 } // namespace
 
 TEST_CASE(NKCanvasSoftwareGlyphs, G1_G2_G3_EachGlyph) {
-	Bench b;
+	NkBench b;
 	ASSERT_TRUE(b.ok);
 	int32 wrongTotal = 0, measures = 0, dWrongCount = 0, sizes = 0;
 	float32 worstInk = 0.f, worstStroke = 0.f, maxBias = 0.f;

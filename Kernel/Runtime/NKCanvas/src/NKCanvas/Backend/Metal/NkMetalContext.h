@@ -98,7 +98,7 @@ namespace nkentseu {
 			float mClear[4] = {0.1f, 0.1f, 0.1f, 1.f};
 			bool mKeepLast = false;
 			void *mReadback = nullptr;	// id<MTLBuffer> partage, BGRA de l'image
-			void *mHorsEcran = nullptr; // id<MTLTexture> cible du mode capture
+			void *mOffscreen = nullptr; // id<MTLTexture> cible du mode capture
 			NkVector<uint8> mLast;
 			uint32 mLastW = 0, mLastH = 0;
 	};

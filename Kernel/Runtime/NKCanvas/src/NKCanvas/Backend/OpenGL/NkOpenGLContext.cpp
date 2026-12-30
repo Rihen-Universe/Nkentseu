@@ -137,14 +137,14 @@ namespace {
 	// d'annoncer les dimensions transposees meme quand cet appel REUSSIT (code
 	// 0) — sans cette trace on croirait l'appel sans effet, et on serait tente
 	// de suivre eglQuerySurface, ce qui fait rendre a l'envers.
-	inline void NkHarmonyAlignerTampon(void *nativeWindow, unsigned int largeur, unsigned int hauteur) {
-		if (!nativeWindow || largeur == 0u || hauteur == 0u) {
+	inline void NkHarmonyAlignBuffer(void *nativeWindow, unsigned int width, unsigned int height) {
+		if (!nativeWindow || width == 0u || height == 0u) {
 			return;
 		}
 		const int32_t r =
 			OH_NativeWindow_NativeWindowHandleOpt(static_cast<OHNativeWindow *>(nativeWindow), SET_BUFFER_GEOMETRY,
-												  static_cast<int32_t>(largeur), static_cast<int32_t>(hauteur));
-		logger.Infof("[NkOpenGL] geometrie du tampon %ux%u -> code %d\n", largeur, hauteur, (int)r);
+												  static_cast<int32_t>(width), static_cast<int32_t>(height));
+		logger.Infof("[NkOpenGL] geometrie du tampon %ux%u -> code %d\n", width, height, (int)r);
 	}
 #endif
 } // namespace
@@ -656,11 +656,11 @@ namespace nkentseu {
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS)
 		// (14/12/2026, nkcode-mac) SOUS macOS, GL NE SUIT PAS LA SURFACE TOUT SEUL : le NSOpenGLContext attache a la
-		// vue doit recevoir `update` (NkOpenGLContextMacOS.mm, NkNsglMettreAJour). Declaree ici, pas dans l'en-tete :
+		// vue doit recevoir `update` (NkOpenGLContextMacOS.mm, NkNsglUpdate). Declaree ici, pas dans l'en-tete :
 		// Windows et Linux n'en voient pas un caractere.
-		void NkNsglMettreAJour(void *contexte);
+		void NkNsglUpdate(void *context);
 		if (sizeChanged)
-			NkNsglMettreAJour(mData.context);
+			NkNsglUpdate(mData.context);
 #endif
 		// GL suit la surface automatiquement (le viewport est gÃ©rÃ© par l'utilisateur)
 		return true;
@@ -814,7 +814,7 @@ namespace nkentseu {
 #endif
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
-		NkHarmonyAlignerTampon(NK_NATIVE_WIN(surf), surf.width, surf.height);
+		NkHarmonyAlignBuffer(NK_NATIVE_WIN(surf), surf.width, surf.height);
 #endif
 
 		// 3. Cree une nouvelle eglSurface attachee au nouveau native window.
@@ -1271,25 +1271,25 @@ namespace nkentseu {
 			// s'arretait sur « glXChooseFBConfig failed » (mesure 07:25 : 240 configurations, 0 multi-echantillonnee).
 			// On retente SANS echantillons, puis aussi sans alpha (le visuel de la fenetre decide), et le journal le
 			// dit. Contre-epreuve : NK_GLX_SANS_REPLI=1 (l'ancien comportement : le banc Linux rougit).
-			const char *sansRepli = nkentseu::env::GetEnvVar("NK_GLX_SANS_REPLI");
-			if ((!cfgs || count == 0) && !(sansRepli != nullptr && sansRepli[0] == '1')) {
-				int repli[sizeof(fbAttribsWithVisual) / sizeof(fbAttribsWithVisual[0])] = {};
+			const char *withoutFallback = nkentseu::env::GetEnvVar("NK_GLX_SANS_REPLI");
+			if ((!cfgs || count == 0) && !(withoutFallback != nullptr && withoutFallback[0] == '1')) {
+				int fallback[sizeof(fbAttribsWithVisual) / sizeof(fbAttribsWithVisual[0])] = {};
 				const usize n = windowVisualId ? sizeof(fbAttribsWithVisual) / sizeof(fbAttribsWithVisual[0])
 											   : sizeof(fbAttribsNoVisual) / sizeof(fbAttribsNoVisual[0]);
 				for (usize k = 0; k < n; ++k)
-					repli[k] = fbAttribs[k];
-				for (int etape = 0; etape < 2 && (!cfgs || count == 0); ++etape) {
+					fallback[k] = fbAttribs[k];
+				for (int step = 0; step < 2 && (!cfgs || count == 0); ++step) {
 					for (usize k = 0; k + 1u < n; k += 2u) {
-						if (repli[k] == GLX_SAMPLE_BUFFERS || repli[k] == GLX_SAMPLES ||
-							(etape == 1 && repli[k] == GLX_ALPHA_SIZE))
-							repli[k + 1u] = 0;
+						if (fallback[k] == GLX_SAMPLE_BUFFERS || fallback[k] == GLX_SAMPLES ||
+							(step == 1 && fallback[k] == GLX_ALPHA_SIZE))
+							fallback[k + 1u] = 0;
 					}
 					if (cfgs)
 						XFree(cfgs);
 					count = 0;
-					cfgs = glXChooseFBConfig(mData.display, screen, repli, &count);
+					cfgs = glXChooseFBConfig(mData.display, screen, fallback, &count);
 					NK_GL_LOG("GLX : aucune configuration demandee ; repli %s : %d configuration(s)\n",
-							  etape == 0 ? "sans echantillons" : "sans echantillons ni alpha", count);
+							  step == 0 ? "sans echantillons" : "sans echantillons ni alpha", count);
 				}
 			}
 			if (!cfgs || count == 0) {
@@ -1336,16 +1336,16 @@ namespace nkentseu {
 		// TOUTES les machines. La suite accepte deja une version plus basse
 		// (« GL x demande, y obtenu - on continue »).
 		if (fn && !runningInWsl) {
-			static bool sErreurGlx = false;
+			static bool sGlxError = false;
 
 			struct Guard {
 					static int Handler(Display *, XErrorEvent *) {
-						sErreurGlx = true;
+						sGlxError = true;
 						return 0;
 					}
 			};
 
-			int (*ancien)(Display *, XErrorEvent *) = XSetErrorHandler(&Guard::Handler);
+			int (*previous)(Display *, XErrorEvent *) = XSetErrorHandler(&Guard::Handler);
 			const int essais[][2] = {{gl.majorVersion, gl.minorVersion}, {4, 5}, {4, 3}, {3, 3}};
 			for (const auto &v : essais) {
 				const bool plusBas = (v[0] < gl.majorVersion) || (v[0] == gl.majorVersion && v[1] < gl.minorVersion);
@@ -1356,10 +1356,10 @@ namespace nkentseu {
 					attribs[i] = ctxAttribs[i];
 				attribs[1] = v[0];
 				attribs[3] = v[1];
-				sErreurGlx = false;
+				sGlxError = false;
 				GLXContext c = fn(mData.display, fbConfig, shareCtx, True, attribs);
 				XSync(mData.display, False);
-				if (c && !sErreurGlx) {
+				if (c && !sGlxError) {
 					mData.context = c;
 					if (&v != &essais[0])
 						NK_GL_LOG("GLX: GL %d.%d refuse par le pilote, contexte %d.%d obtenu\n", gl.majorVersion,
@@ -1370,7 +1370,7 @@ namespace nkentseu {
 					glXDestroyContext(mData.display, c);
 			}
 			XSync(mData.display, False);
-			XSetErrorHandler(ancien);
+			XSetErrorHandler(previous);
 			if (!mData.context)
 				NK_GL_LOG("GLX: aucune version moderne acceptee -> contexte legacy\n");
 		}
@@ -1514,12 +1514,12 @@ namespace nkentseu {
 		// eglSwapBuffers.
 		//
 		// L'alpha demandé reste donc celui de la configuration.
-		const EGLint alphaDemande = h.alphaBits;
+		const EGLint requestedAlpha = h.alphaBits;
 
 		const EGLint cfgAttribs[] = {EGL_RENDERABLE_TYPE, renderType,		  EGL_SURFACE_TYPE,
 									 surfTypes,			  EGL_RED_SIZE,		  h.redBits,
 									 EGL_GREEN_SIZE,	  h.greenBits,		  EGL_BLUE_SIZE,
-									 h.blueBits,		  EGL_ALPHA_SIZE,	  alphaDemande,
+									 h.blueBits,		  EGL_ALPHA_SIZE,	  requestedAlpha,
 									 EGL_DEPTH_SIZE,	  gl.depthBits,		  EGL_STENCIL_SIZE,
 									 gl.stencilBits,	  EGL_SAMPLE_BUFFERS, gl.msaaSamples > 1 ? 1 : 0,
 									 EGL_SAMPLES,		  gl.msaaSamples,	  EGL_NONE};
@@ -1626,7 +1626,7 @@ namespace nkentseu {
 		EGLNativeWindowType nwin = reinterpret_cast<EGLNativeWindowType>(NK_NATIVE_WIN(surf));
 #endif
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
-		NkHarmonyAlignerTampon(NK_NATIVE_WIN(surf), surf.width, surf.height);
+		NkHarmonyAlignBuffer(NK_NATIVE_WIN(surf), surf.width, surf.height);
 #endif
 
 		logger.Warn("[NkOpenGL][DBG] InitEGL before eglCreateWindowSurface");
@@ -1741,7 +1741,7 @@ namespace nkentseu {
 		// glReadPixels synchronise le pipeline : réservé au diagnostic, jamais
 		// actif par défaut. Une image sur 60 suffit à suivre l'évolution.
 		{
-			static const bool sonde = [] {
+			static const bool probe = [] {
 #if defined(NKENTSEU_DEBUG) && (defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_PLATFORM_ANDROID))
 				// Sur appareil, une application ne reçoit pas l'environnement du
 				// shell : la variable ne servirait à rien. En Debug, la sonde est
@@ -1754,7 +1754,7 @@ namespace nkentseu {
 				return v && *v && *v != '0';
 #endif
 			}();
-			if (sonde && mData.width > 8 && mData.height > 8) {
+			if (probe && mData.width > 8 && mData.height > 8) {
 				static uint64 frame = 0;
 				if ((frame++ % 60u) == 0u) {
 					const int w = static_cast<int>(mData.width);
@@ -1769,8 +1769,8 @@ namespace nkentseu {
 					// entre « rien n'est dessine » et « c'est dessine, mais
 					// sombre » — la question sur laquelle on tournait en rond.
 					{
-						unsigned distinctes = 0, plusClair = 0;
-						unsigned vues[64] = {};
+						unsigned distinctes = 0, brighter = 0;
+						unsigned views[64] = {};
 						for (int gy = 0; gy < 8; ++gy) {
 							for (int gx = 0; gx < 8; ++gx) {
 								unsigned char q[4] = {0, 0, 0, 0};
@@ -1778,20 +1778,20 @@ namespace nkentseu {
 											 GL_UNSIGNED_BYTE, q);
 								const unsigned c = (unsigned)q[0] << 16 | (unsigned)q[1] << 8 | q[2];
 								const unsigned lum = (unsigned)q[0] + q[1] + q[2];
-								if (lum > plusClair) {
-									plusClair = lum;
+								if (lum > brighter) {
+									brighter = lum;
 								}
 								bool connue = false;
 								for (unsigned k = 0; k < distinctes && !connue; ++k) {
-									connue = (vues[k] == c);
+									connue = (views[k] == c);
 								}
 								if (!connue && distinctes < 64u) {
-									vues[distinctes++] = c;
+									views[distinctes++] = c;
 								}
 							}
 						}
 						logger.Infof("[NkGL grille] %u teintes distinctes sur 64 points, luminosite max %u/765\n",
-									 distinctes, plusClair);
+									 distinctes, brighter);
 					}
 
 					struct Point {

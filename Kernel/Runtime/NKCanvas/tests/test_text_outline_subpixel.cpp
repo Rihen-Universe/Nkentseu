@@ -63,7 +63,7 @@ namespace {
 	static const char *const PHRASE = "Moyen et Difficile arrivent bient\xC3\xB4t.";
 
 	/// L'encre deposee par pixel (0..1), composee « par-dessus » comme le chemin general du dorsal.
-	struct Ink {
+	struct NkInk {
 			float32 a[W * H];
 
 			void Clear() {
@@ -76,7 +76,7 @@ namespace {
 			}
 	};
 
-	static Ink gInk;
+	static NkInk gInk;
 
 	static NkGuiFont gDefault12, gSub12, gSub12x4, gDefault66, gSub66, gContour66;
 
@@ -109,7 +109,7 @@ namespace {
 	}
 
 	/// Rend la liste avec l'atlas de `f` : texel le plus proche (u * largeur tronque), alpha = texel x alpha du sommet.
-	void Render(const NkGuiDrawList &dl, const NkGuiFont &f, Ink &e) {
+	void Render(const NkGuiDrawList &dl, const NkGuiFont &f, NkInk &e) {
 		const uint32 nt = static_cast<uint32>(dl.idx.Size() / 3u);
 		for (uint32 k = 0; k < nt; ++k) {
 			const NkSWVertex a = Vertex(dl.vtx[dl.idx[k * 3 + 0]]);
@@ -211,7 +211,7 @@ namespace {
 	}
 
 	/// Bord gauche d'une ligne au sous-pixel : premier pixel plein moins l'encre partielle avant lui (-1 : aucun bord).
-	float32 LeftEdge(const Ink &e, int32 y) {
+	float32 LeftEdge(const NkInk &e, int32 y) {
 		float32 partial = 0.f;
 		for (int32 x = 0; x < W; ++x) {
 			const float32 a = e.At(x, y);
@@ -222,7 +222,7 @@ namespace {
 		return -1.f;
 	}
 
-	float32 RightEdge(const Ink &e, int32 y) {
+	float32 RightEdge(const NkInk &e, int32 y) {
 		float32 partial = 0.f;
 		for (int32 x = W - 1; x >= 0; --x) {
 			const float32 a = e.At(x, y);
@@ -233,7 +233,7 @@ namespace {
 		return -1.f;
 	}
 
-	float32 TopEdge(const Ink &e, int32 x) {
+	float32 TopEdge(const NkInk &e, int32 x) {
 		float32 partial = 0.f;
 		for (int32 y = 0; y < H; ++y) {
 			const float32 a = e.At(x, y);
@@ -244,7 +244,7 @@ namespace {
 		return -1.f;
 	}
 
-	float32 BottomEdge(const Ink &e, int32 x) {
+	float32 BottomEdge(const NkInk &e, int32 x) {
 		float32 partial = 0.f;
 		for (int32 y = H - 1; y >= 0; --y) {
 			const float32 a = e.At(x, y);
@@ -259,7 +259,7 @@ namespace {
 	/// (19/11, contre-epreuve M1) la pente se juge sur la fenetre, pas entre voisins : un bord sans anticrenelage
 	/// avance par sauts d'un pixel ENTIER entre deux lignes, et un filtre « |ecart entre voisins| < 1 » l'ecartait
 	/// tout entier (la rampe dure mesurait 0,000).
-	template <typename Edge> float32 MaxStep(const Ink &e, int32 n, Edge edge) {
+	template <typename Edge> float32 MaxStep(const NkInk &e, int32 n, Edge edge) {
 		float32 worst = 0.f;
 		for (int32 k = 2; k + 2 < n; ++k) {
 			const float32 a = edge(e, k - 1), b = edge(e, k), c = edge(e, k + 1);
@@ -274,7 +274,7 @@ namespace {
 		return worst;
 	}
 
-	float32 ContourStep(const Ink &e) {
+	float32 ContourStep(const NkInk &e) {
 		const float32 m1 = MaxStep(e, H, LeftEdge), m2 = MaxStep(e, H, RightEdge);
 		const float32 m3 = MaxStep(e, W, TopEdge), m4 = MaxStep(e, W, BottomEdge);
 		float32 m = m1 > m2 ? m1 : m2;
@@ -304,7 +304,7 @@ namespace {
 	}
 
 	/// La ligne ou le « O » plein est le plus large.
-	int32 WidestLine(const Ink &e) {
+	int32 WidestLine(const NkInk &e) {
 		int32 best = -1;
 		float32 width = -1.f;
 		for (int32 y = 0; y < H; ++y) {

@@ -127,14 +127,14 @@ namespace nkentseu {
 
 		static NkDX12RTEntry *gBoundDX12RT = nullptr; // entry offscreen liee (pour Unbind)
 
-		static NkDX12RTEntry *DX12_GetRT(uint32 handle) {
+		static NkDX12RTEntry *DX12GetRT(uint32 handle) {
 			if (handle == 0 || handle > gDX12RTRegistry.entries.Size())
 				return nullptr;
 			return gDX12RTRegistry.entries[handle - 1];
 		}
 
 		// Barrier de transition d'etat sur une command list.
-		static void DX12_Barrier(ID3D12GraphicsCommandList4 *cmd, ID3D12Resource *res, D3D12_RESOURCE_STATES from,
+		static void DX12Barrier(ID3D12GraphicsCommandList4 *cmd, ID3D12Resource *res, D3D12_RESOURCE_STATES from,
 								 D3D12_RESOURCE_STATES to) {
 			if (!cmd || !res || from == to)
 				return;
@@ -152,7 +152,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------------------
 		namespace {
 
-			inline D3D12_CPU_DESCRIPTOR_HANDLE NkDX12_RegCPUHandle(uint32 slot) {
+			inline D3D12_CPU_DESCRIPTOR_HANDLE NkDX12RegCPUHandle(uint32 slot) {
 				D3D12_CPU_DESCRIPTOR_HANDLE h = gDX12Registry.srvHeap->GetCPUDescriptorHandleForHeapStart();
 				h.ptr += (uint64)slot * gDX12Registry.srvHeapStride;
 				return h;
@@ -161,7 +161,7 @@ namespace nkentseu {
 			// Soumet uploadCmdList sur cmdQueue puis attend la completion via fence.
 			// CRITIQUE : sans cette attente, le DEFAULT heap ne contiendrait pas
 			// encore les pixels au moment du premier draw qui reference la SRV.
-			void NkDX12_FlushUpload() {
+			void NkDX12FlushUpload() {
 				if (!gDX12Registry.uploadCmdList || !gDX12Registry.cmdQueue)
 					return;
 				gDX12Registry.uploadCmdList->Close();
@@ -179,7 +179,7 @@ namespace nkentseu {
 			}
 
 			// Recupere l'entree par id (id == index+1, id=0 => nullptr).
-			inline NkDX12TextureEntry *NkDX12_GetEntry(uint32 id) {
+			inline NkDX12TextureEntry *NkDX12GetEntry(uint32 id) {
 				if (id == 0)
 					return nullptr;
 				const uint32 idx = id - 1;
@@ -195,7 +195,7 @@ namespace nkentseu {
 		// NkTextureBackend::Create
 		// -----------------------------------------------------------------------------
 		// Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
-		static uint32 DX12_CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+		static uint32 DX12CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (!gDX12Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
 			const uint8 *rgba = level[0];
@@ -298,7 +298,7 @@ namespace nkentseu {
 			gDX12Registry.uploadCmdList->ResourceBarrier(1, &barrier);
 
 			// 6) Flush synchronous (fence wait) — sinon premier draw lit du noir
-			NkDX12_FlushUpload();
+			NkDX12FlushUpload();
 
 			// 7) Allocation du slot SRV (compteur partage avec le renderer)
 			uint32 srvSlot = (*gDX12Registry.nextSrvSlot)++;
@@ -307,7 +307,7 @@ namespace nkentseu {
 			srvd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 			srvd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 			srvd.Texture2D.MipLevels = n;
-			dev->CreateShaderResourceView(tex, &srvd, NkDX12_RegCPUHandle(srvSlot));
+			dev->CreateShaderResourceView(tex, &srvd, NkDX12RegCPUHandle(srvSlot));
 
 			// 8) Entree registry (recycle un slot mort si possible)
 			NkDX12TextureEntry *entry = nullptr;
@@ -345,19 +345,19 @@ namespace nkentseu {
 
 		uint32 NkDX12Renderer2D::CreateDX12Texture(uint32 w, uint32 h, const uint8 *rgba) {
 			const uint8 *level[1] = {rgba};
-			return DX12_CreateTextureN(w, h, 1u, level);
+			return DX12CreateTextureN(w, h, 1u, level);
 		}
 
 		// NkTextureBackend::CreateMips. Le sampler statique est lineaire, maxLOD illimite.
-		static uint32 DX12_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
-			return DX12_CreateTextureN(w, h, n, level);
+		static uint32 DX12CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
+			return DX12CreateTextureN(w, h, n, level);
 		}
 
 		// -----------------------------------------------------------------------------
 		// NkTextureBackend::Update — sub-region upload
 		// -----------------------------------------------------------------------------
 		void NkDX12Renderer2D::UpdateDX12Texture(uint32 id, uint32 x, uint32 y, uint32 w, uint32 h, const uint8 *rgba) {
-			NkDX12TextureEntry *e = NkDX12_GetEntry(id);
+			NkDX12TextureEntry *e = NkDX12GetEntry(id);
 			if (!e || !rgba || w == 0 || h == 0)
 				return;
 			if (x + w > e->width || y + h > e->height) {
@@ -444,7 +444,7 @@ namespace nkentseu {
 			toRead.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 			gDX12Registry.uploadCmdList->ResourceBarrier(1, &toRead);
 
-			NkDX12_FlushUpload();
+			NkDX12FlushUpload();
 
 			// upload buffer n'est plus utile apres le flush (fence wait)
 			upload->Release();
@@ -454,7 +454,7 @@ namespace nkentseu {
 		// NkTextureBackend::Destroy
 		// -----------------------------------------------------------------------------
 		void NkDX12Renderer2D::DeleteDX12Texture(uint32 id) {
-			NkDX12TextureEntry *e = NkDX12_GetEntry(id);
+			NkDX12TextureEntry *e = NkDX12GetEntry(id);
 			if (!e)
 				return;
 			if (e->resource) {
@@ -477,7 +477,7 @@ namespace nkentseu {
 			// mSamplerHeap dans BeginBackend(). Pour supporter du per-texture
 			// filter/wrap il faudrait un sampler heap multi-slots + un slot par
 			// entree. Non implemente : on stocke la valeur pour information.
-			NkDX12TextureEntry *e = NkDX12_GetEntry(id);
+			NkDX12TextureEntry *e = NkDX12GetEntry(id);
 			if (e)
 				e->filter = f;
 		}
@@ -486,7 +486,7 @@ namespace nkentseu {
 		// NkTextureBackend::SetWrap — NO-OP en DX12 (cf. SetFilter)
 		// -----------------------------------------------------------------------------
 		void NkDX12Renderer2D::SetDX12TextureWrap(uint32 id, NkTextureWrap w) {
-			NkDX12TextureEntry *e = NkDX12_GetEntry(id);
+			NkDX12TextureEntry *e = NkDX12GetEntry(id);
 			if (e)
 				e->wrap = w;
 		}
@@ -588,7 +588,7 @@ namespace nkentseu {
 
 				NkTextureBackend backend{};
 				backend.Create = &NkDX12Renderer2D::CreateDX12Texture;
-				backend.CreateMips = &DX12_CreateTextureMips; //
+				backend.CreateMips = &DX12CreateTextureMips; //
 				backend.Update = &NkDX12Renderer2D::UpdateDX12Texture;
 				backend.Destroy = &NkDX12Renderer2D::DeleteDX12Texture;
 				backend.SetFilter = &NkDX12Renderer2D::SetDX12TextureFilter;
@@ -908,7 +908,7 @@ namespace nkentseu {
 
 			// One-shot copy via la command list d'upload DEDIEE (ouverte), PAS le
 			// cmdList du contexte (ferme a l'init -> "API cannot be called on a
-			// closed command list" + corruption de la liste). NkDX12_FlushUpload()
+			// closed command list" + corruption de la liste). NkDX12FlushUpload()
 			// Close+Execute+attend la fence : le `staging` local reste vivant
 			// jusqu'au retour de fonction (donc apres la completion GPU).
 			gDX12Registry.uploadCmdList->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
@@ -921,7 +921,7 @@ namespace nkentseu {
 				b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
 				gDX12Registry.uploadCmdList->ResourceBarrier(1, &b);
 			}
-			NkDX12_FlushUpload(); // Close + Execute + attend la fence GPU
+			NkDX12FlushUpload(); // Close + Execute + attend la fence GPU
 
 			// Create SRV
 			mWhiteSRVSlot = mNextSRVSlot++;
@@ -1330,7 +1330,7 @@ namespace nkentseu {
 		}
 
 		void NkDX12Renderer2D::DestroyDX12RenderTexture(uint32 handle) {
-			NkDX12RTEntry *rt = DX12_GetRT(handle);
+			NkDX12RTEntry *rt = DX12GetRT(handle);
 			if (!rt)
 				return;
 			if (rt->textureId && rt->textureId - 1 < gDX12Registry.entries.Size()) {
@@ -1347,10 +1347,10 @@ namespace nkentseu {
 		}
 
 		void NkDX12Renderer2D::BindDX12RenderTexture(uint32 handle) {
-			NkDX12RTEntry *rt = DX12_GetRT(handle);
+			NkDX12RTEntry *rt = DX12GetRT(handle);
 			if (!rt || !rt->resource || !gDX12RTRegistry.cmdList)
 				return;
-			DX12_Barrier(gDX12RTRegistry.cmdList, rt->resource, rt->state, D3D12_RESOURCE_STATE_RENDER_TARGET);
+			DX12Barrier(gDX12RTRegistry.cmdList, rt->resource, rt->state, D3D12_RESOURCE_STATE_RENDER_TARGET);
 			rt->state = D3D12_RESOURCE_STATE_RENDER_TARGET;
 			gDX12RTRegistry.cmdList->OMSetRenderTargets(1, &rt->rtv, FALSE, nullptr);
 			gDX12RTRegistry.currentRTV = rt->rtv;
@@ -1362,7 +1362,7 @@ namespace nkentseu {
 			if (!gDX12RTRegistry.cmdList || !gBoundDX12RT)
 				return;
 			NkDX12RTEntry *rt = gBoundDX12RT;
-			DX12_Barrier(gDX12RTRegistry.cmdList, rt->resource, rt->state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+			DX12Barrier(gDX12RTRegistry.cmdList, rt->resource, rt->state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 			rt->state = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 			gDX12RTRegistry.cmdList->OMSetRenderTargets(1, &gDX12RTRegistry.backbufferRTV, FALSE, nullptr);
 			gDX12RTRegistry.bound = false;
@@ -1371,7 +1371,7 @@ namespace nkentseu {
 		}
 
 		uint32 NkDX12Renderer2D::GetDX12RenderTextureColorId(uint32 handle) {
-			NkDX12RTEntry *rt = DX12_GetRT(handle);
+			NkDX12RTEntry *rt = DX12GetRT(handle);
 			return rt ? rt->textureId : 0;
 		}
 

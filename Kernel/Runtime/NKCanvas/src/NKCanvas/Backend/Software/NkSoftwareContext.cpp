@@ -50,7 +50,7 @@
 
 namespace nkentseu {
 
-	static void ConvertRGBAtoBGRA_ForGDI(const NkSoftwareFramebuffer &fb, void *dibBits) {
+	static void ConvertRGBAtoBGRAForGDI(const NkSoftwareFramebuffer &fb, void *dibBits) {
 		if (!dibBits || !fb.IsValid())
 			return;
 

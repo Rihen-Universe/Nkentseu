@@ -65,7 +65,7 @@ namespace nkentseu {
 				 * @return Le VkSampler partagé ; VK_NULL_HANDLE avant l'initialisation d'un moteur Vulkan.
 				 */
 				static VkSampler GetDefaultSampler() {
-					return sSampler;
+					return mSampler;
 				}
 
 				// GPU texture ops (called by NkTexture via NkTextureBackend
@@ -141,7 +141,7 @@ namespace nkentseu {
 
 				// Helpers
 				bool FindMemoryType(uint32 filter, VkMemoryPropertyFlags props, uint32 &out);
-				bool CreateBuffer_Internal(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags props,
+				bool CreateBufferInternal(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags props,
 										   VkBuffer &buf, VkDeviceMemory &mem);
 
 				NkIGraphicsContext *mCtx = nullptr;
@@ -187,7 +187,7 @@ namespace nkentseu {
 				VkImageView mWhiteView = VK_NULL_HANDLE;
 				VkDescriptorSet mWhiteSet = VK_NULL_HANDLE;
 
-				static VkSampler sSampler; // shared sampler for all textures
+				static VkSampler mSampler; // shared sampler for all textures
 
 				// Per-texture descriptor set cache. Cle = (pointeur, gpuId) : si le
 				// gpuId change (ex. render-texture recreee au resize → nouvelle vue), le

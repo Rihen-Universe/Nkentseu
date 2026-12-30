@@ -659,7 +659,7 @@ namespace nkentseu {
 				bool CreateWindowAndTarget();
 				NkGraphicsApi ResolveBackend(const NkVector<NkString> &args) const;
 #if defined(NKENTSEU_PLATFORM_MACOS)
-				static NkVector<NkGraphicsApi> OrdreMacOS();
+				static NkVector<NkGraphicsApi> MacOSOrder();
 #endif
 				/**
 				 * (03/12/2026) le lissage dans la description du contexte (creation et reprise)

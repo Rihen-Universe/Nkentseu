@@ -72,26 +72,26 @@ namespace nkentseu {
 				static constexpr uint32 kImagesEnVol = 3;
 				static constexpr uint32 kModesDeFusion = 8; // NkBlendMode
 
-				bool CreerPipelines();
-				bool AssurerPlace(uint64 octets);
+				bool CreatePipelines();
+				bool EnsureCapacity(uint64 bytes);
 
 				NkIGraphicsContext *mCtx = nullptr;
 				bool mIsValid = false;
-				bool mImageOuverte = false;
+				bool mFrameOpen = false;
 
 				void *mPipelines[kModesDeFusion] = {}; // id<MTLRenderPipelineState>
-				void *mProfondeurCoupee = nullptr;	   // id<MTLDepthStencilState>
+				void *mDepthDisabled = nullptr;	   // id<MTLDepthStencilState>
 				void *mTextureBlanche = nullptr;	   // id<MTLTexture>
-				void *mSamplerBlanc = nullptr;		   // id<MTLSamplerState>
+				void *mWhiteSampler = nullptr;		   // id<MTLSamplerState>
 				void *mSemaphore = nullptr;			   // dispatch_semaphore_t
 
 				// Anneau : un tampon (sommets + indices) par image en vol.
-				void *mAnneau[kImagesEnVol] = {}; // id<MTLBuffer>
+				void *mRing[kImagesEnVol] = {}; // id<MTLBuffer>
 				uint32 mCase = 0;
-				uint64 mDecalage = 0;
+				uint64 mOffset = 0;
 
 				float32 mProj[16] = {};
-				bool mScissorActif = false;
+				bool mScissorEnabled = false;
 				NkRect2i mScissor{};
 		};
 

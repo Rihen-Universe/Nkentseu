@@ -44,7 +44,7 @@ namespace nkentseu {
 			}
 
 			// Buffer temporaire : stack si petit, heap sinon. Libere a la destruction.
-			struct ScratchVertices {
+			struct NkScratchVertices {
 					NkVertex stack[256];
 					NkVertex *heap{nullptr};
 					uint32 count{0};
@@ -57,13 +57,13 @@ namespace nkentseu {
 						return heap;
 					}
 
-					~ScratchVertices() {
+					~NkScratchVertices() {
 						if (heap)
 							nkentseu::memory::NkFree(heap);
 					}
 			};
 
-			struct ScratchIndices {
+			struct NkScratchIndices {
 					uint32 stack[256];
 					uint32 *heap{nullptr};
 
@@ -74,7 +74,7 @@ namespace nkentseu {
 						return heap;
 					}
 
-					~ScratchIndices() {
+					~NkScratchIndices() {
 						if (heap)
 							nkentseu::memory::NkFree(heap);
 					}
@@ -319,7 +319,7 @@ namespace nkentseu {
 
 			// Applique le transform cote CPU (un uniform `uModel` cote backend
 			// sera plus efficace ; a faire dans une passe ulterieure).
-			ScratchVertices sv;
+			NkScratchVertices sv;
 			NkVertex *tv = sv.Acquire(count);
 			const bool needsTransform = !(states.transform == NkTransform::Identity());
 			if (needsTransform) {
@@ -333,7 +333,7 @@ namespace nkentseu {
 			switch (primitive) {
 				case NkPrimitiveType::NK_PrimitiveType_Triangles: {
 					// Identity indices : 0, 1, 2, …
-					ScratchIndices si;
+					NkScratchIndices si;
 					uint32 *idx = si.Acquire(count);
 					for (uint32 i = 0; i < count; ++i)
 						idx[i] = i;
@@ -378,8 +378,8 @@ namespace nkentseu {
 					if (count < 3)
 						break;
 					const uint32 triCount = count - 2;
-					ScratchIndices si;
-					ScratchVertices sv2;
+					NkScratchIndices si;
+					NkScratchVertices sv2;
 					NkVertex *expanded = sv2.Acquire(triCount * 3);
 					for (uint32 i = 0; i < triCount; ++i) {
 						if (i % 2 == 0) {
@@ -405,8 +405,8 @@ namespace nkentseu {
 					if (count < 3)
 						break;
 					const uint32 triCount = count - 2;
-					ScratchIndices si;
-					ScratchVertices sv2;
+					NkScratchIndices si;
+					NkScratchVertices sv2;
 					NkVertex *expanded = sv2.Acquire(triCount * 3);
 					for (uint32 i = 0; i < triCount; ++i) {
 						expanded[i * 3 + 0] = tv[0];

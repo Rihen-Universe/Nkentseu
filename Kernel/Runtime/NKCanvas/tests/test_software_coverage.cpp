@@ -40,7 +40,7 @@ namespace {
 	static constexpr int32 L = 128; ///< cote de la toile d'essai
 
 	/// Une toile d'essai : une valeur (0..255) et un compte de couvertures par pixel.
-	struct Canvas {
+	struct NkCanvas {
 			float32 v[L * L];
 			int32 n[L * L];
 
@@ -66,7 +66,7 @@ namespace {
 
 	/// Rend les triangles [t0, t1) de la liste : chaque pixel couvert compte, et recoit le canal rouge melange par
 	/// son alpha (« dessus » : v = v (1 - a) + r a), comme le chemin general du dorsal.
-	void Render(const NkGuiDrawList &dl, uint32 t0, uint32 t1, Canvas &t) {
+	void Render(const NkGuiDrawList &dl, uint32 t0, uint32 t1, NkCanvas &t) {
 		const uint32 nt = static_cast<uint32>(dl.idx.Size() / 3u);
 		if (t1 > nt)
 			t1 = nt; // une liste plus courte que prevu (polygone tronque) se mesure, elle ne plante pas
@@ -101,7 +101,7 @@ namespace {
 		return n;
 	}
 
-	static Canvas gCanvas; ///< hors de la pile (128 x 128 x 8 octets)
+	static NkCanvas gCanvas; ///< hors de la pile (128 x 128 x 8 octets)
 
 	/// (c1)(c2) pour un disque de `n` points : nombre de pixels couverts deux fois, nombre de fissures.
 	void FanInner(int32 n, int32 &doubles, int32 &cracks) {
