@@ -115,14 +115,14 @@ namespace nkentseu {
 						return mBindWorld.Data();
 					}
 
-					NkRtRig rig;
-					NkLiveBalance balance;
-					NkFootIK footIK;
-					NkRagdollBlend ragdoll;
-					NkSpringBones springs;
-					bool useBalance = true;
-					bool useFootIK = true;
-					bool useSprings = true;
+					NkRtRig rig; ///< Le rig temps réel.
+					NkLiveBalance balance; ///< L'équilibre.
+					NkFootIK footIK; ///< L'IK des pieds.
+					NkRagdollBlend ragdoll; ///< La bascule vers le ragdoll.
+					NkSpringBones springs; ///< Les os à ressort.
+					bool useBalance = true; ///< Vrai : l'équilibre est appliqué.
+					bool useFootIK = true; ///< Vrai : l'IK des pieds est appliquée.
+					bool useSprings = true; ///< Vrai : les os à ressort sont appliqués.
 					float32 supportHalfWidth = 0.045f; ///< demi-largeur d'un pied (m)
 
 					/**

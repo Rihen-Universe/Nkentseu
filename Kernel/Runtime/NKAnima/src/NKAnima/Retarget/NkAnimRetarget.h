@@ -1,12 +1,12 @@
 /**
  * @file NkAnimRetarget.h
  * @brief Le reciblage : une pose ou un clip d'un squelette joué sur un autre, par une table d'appariement des joints.
- * @details Retarget/ — rejouer un clip d'un squelette sur un autre ; consomme Skeleton/, n'en redefinit rien.
+ * @details Retarget/ : rejouer un clip d'un squelette sur un autre ; consomme Skeleton/, n'en redefinit rien.
  *
  *          PROBLEME RESOLU
  *            Une animation est authoree pour UN squelette. La rejouer sur un autre
- *            personnage — plus grand, aux proportions differentes, a la pose de repos
- *            differente — donne une pose cassee si l'on se contente de recopier les
+ *            personnage : plus grand, aux proportions differentes, a la pose de repos
+ *            differente : donne une pose cassee si l'on se contente de recopier les
  *            transforms locaux. C'est la brique qui manque pour reutiliser une
  *            bibliotheque de mouvements sur plusieurs personnages, et elle etait
  *            explicitement notee « reellement non commencee » dans la roadmap NkAnima.
@@ -16,7 +16,7 @@
  *            1. ON TRANSFERE LE DELTA PAR RAPPORT AU REPOS, PAS LE TRANSFORM ABSOLU.
  *               Deux rigs n'ont pas la meme pose de repos : l'un en T, l'autre en A, ou
  *               simplement des axes d'os orientes autrement. Recopier la rotation locale
- *               absolue impose au personnage cible la pose de repos de la SOURCE — bras
+ *               absolue impose au personnage cible la pose de repos de la SOURCE : bras
  *               qui tombent, epaules tordues. On transfere donc l'ECART a la pose de
  *               repos :
  *                       cible_locale = repos_cible × (repos_source)⁻¹ × source_locale
@@ -24,7 +24,7 @@
  *               Corollaire verifiable : si la source est exactement a son repos, la cible
  *               reste exactement au sien.
  *
- *            2. LES ROTATIONS SE TRANSFERENT, LES TRANSLATIONS NON — SAUF LA RACINE.
+ *            2. LES ROTATIONS SE TRANSFERENT, LES TRANSLATIONS NON : SAUF LA RACINE.
  *               La longueur des os appartient au personnage, pas au mouvement : copier la
  *               translation d'un os disloquerait le squelette cible. Seule la RACINE se
  *               deplace dans le monde, et sa translation est mise a l'echelle du rapport
@@ -39,7 +39,7 @@
  *
  *          CE QUE CE MODULE NE FAIT PAS (et pourquoi c'est assume)
  *            • Pas de correction de plantage de pied (IK de verrouillage au sol) : cela
- *              demande la geometrie du sol et un solveur IK par frame — c'est la couche
+ *              demande la geometrie du sol et un solveur IK par frame : c'est la couche
  *              au-dessus, qui utilisera NkIKSystem, deja livre.
  *            • Pas d'appariement automatique par ANALYSE de la morphologie. L'appariement
  *              se fait par NOM, avec normalisation, ou a la main. Deviner la structure
@@ -48,12 +48,12 @@
  *              post-traitement de pose, pas du reciblage.
  *
  *          UNE SEULE STRUCTURE DE SQUELETTE (2026-09-04)
- *            Le reciblage consomme `NkSkeletonDef` — LA structure du moteur, partagee
+ *            Le reciblage consomme `NkSkeletonDef` : LA structure du moteur, partagee
  *            par l'ECS, la peau et les systemes a venir. L'ancienne `NkRetargetSkeleton`
  *            (locaux + noms + topo) N'EXISTE PLUS : ce qu'elle stockait se derive de
  *            l'actif (BindLocal), ce qu'elle apportait (BuildTopo avec detection de
  *            cycle, BindHeight) vit sur l'actif. La convention de repos est absorbee UNE
- *            fois, a l'import (NkSkeletonDef::FromLocalBind) — jamais dans une seconde
+ *            fois, a l'import (NkSkeletonDef::FromLocalBind) : jamais dans une seconde
  *            structure qui la porterait en parallele.
  *
  *          CPU PUR, zero GPU : testable en headless, meme pendant un entrainement.
@@ -83,6 +83,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkRetargetMap {
+				/// @brief Pour chaque joint cible, l'indice du joint source (-1 : non apparié).
 				NkVector<int32> targetToSource;
 
 				/**
@@ -112,16 +113,16 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkRetargetParams {
-				// Met la translation de la RACINE a l'echelle du rapport de taille des
-				// deux squelettes. Desactivable pour un mouvement sur place (idle), ou
-				// quand la racine est deja exprimee dans une unite normalisee.
+				/// @brief Met la translation de la RACINE a l'echelle du rapport de taille des
+				/// deux squelettes. Desactivable pour un mouvement sur place (idle), ou
+				/// quand la racine est deja exprimee dans une unite normalisee.
 				bool scaleRootTranslation = true;
-				// Facteur impose (<= 0 : deduit du rapport des hauteurs de repos).
+				/// @brief Facteur impose (<= 0 : deduit du rapport des hauteurs de repos).
 				float32 rootScale = 0.f;
-				// Transfere aussi la translation des joints NON racine. Faux par defaut,
-				// et ce defaut est le bon : la longueur des os appartient au personnage.
-				// A n'activer que pour un rig ou les translations sont animees a dessein
-				// (machoire coulissante, os telescopique).
+				/// @brief Transfere aussi la translation des joints NON racine. Faux par defaut,
+				/// et ce defaut est le bon : la longueur des os appartient au personnage.
+				/// A n'activer que pour un rig ou les translations sont animees a dessein
+				/// (machoire coulissante, os telescopique).
 				bool transferBoneTranslation = false;
 		};
 

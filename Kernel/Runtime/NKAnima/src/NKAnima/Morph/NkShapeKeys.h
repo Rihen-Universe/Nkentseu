@@ -2,7 +2,7 @@
  * @file NkShapeKeys.h
  * @brief Les formes clés d'un maillage : une base et des formes absolues, leurs curseurs, leurs pinceaux de
  *        sculpture, leur miroir, et leurs pilotes par les os.
- * @details Morph/ — les FORMES (shape keys de Blender, blend shapes de Maya et d'UE5, morph targets de glTF).
+ * @details Morph/ : les FORMES (shape keys de Blender, blend shapes de Maya et d'UE5, morph targets de glTF).
  *
  *          FICHIER: NKAnima/Morph/NkShapeKeys.h
  *          les FORMES d'un maillage : une BASE et des CIBLES, chacune avec
@@ -51,12 +51,12 @@ namespace nkentseu {
 		 * vers la forme de reference).
 		 */
 		enum class NkShapeBrush : uint8 {
-			NK_ShapeBrush_Grab = 0,
-			NK_ShapeBrush_Smooth,
-			NK_ShapeBrush_Inflate,
-			NK_ShapeBrush_Deflate,
-			NK_ShapeBrush_Erase,
-			NK_ShapeBrush_Count
+			NK_ShapeBrush_Grab = 0, ///< Saisir : déplace les sommets.
+			NK_ShapeBrush_Smooth, ///< Lisser : le décalage tend vers celui des voisins.
+			NK_ShapeBrush_Inflate, ///< Gonfler le long de la normale.
+			NK_ShapeBrush_Deflate, ///< Dégonfler le long de la normale.
+			NK_ShapeBrush_Erase, ///< Effacer : retour vers la forme de référence.
+			NK_ShapeBrush_Count ///< Nombre de pinceaux ; ce n'en est pas un.
 		};
 		/**
 		 * @brief Le nom affiché d'un pinceau.
@@ -73,7 +73,7 @@ namespace nkentseu {
 		 * @brief Ce qui pilote une forme (en plus de son curseur).
 		 */
 		enum class NkShapeDriverKind : uint8 {
-			NK_ShapeDriverKind_None = 0,
+			NK_ShapeDriverKind_None = 0, ///< Rien d'autre que le curseur.
 			NK_ShapeDriverKind_Bone_Rotation, ///< l'angle d'un os par rapport a son repos
 		};
 
@@ -83,7 +83,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkShapeDriver {
-				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_None;
+				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_None; ///< Ce qui pilote la forme.
 				NkString bone;			 ///< le nom de l'os qui pilote
 				uint8 axis = 3;			 ///< 0 X, 1 Y, 2 Z (angle autour de l'axe local), 3 angle total
 				float32 angleMin = 0.f;	 ///< degres : la forme vaut 0 ici...
@@ -96,13 +96,13 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkShapeKey {
-				NkString name;
+				NkString name; ///< Nom de la forme.
 				NkVector<math::NkVec3f> positions; ///< absolues, une par sommet
-				float32 value = 0.f;
-				float32 sliderMin = 0.f, sliderMax = 1.f;
+				float32 value = 0.f; ///< Valeur du curseur.
+				float32 sliderMin = 0.f, sliderMax = 1.f; ///< Bornes du curseur.
 				int32 relativeTo = 0; ///< la forme de reference (0 = la base)
-				bool mute = false;
-				NkShapeDriver driver;
+				bool mute = false; ///< Vrai : la forme est ignorée.
+				NkShapeDriver driver; ///< Pilote de la forme, en plus du curseur.
 		};
 
 		/**
@@ -112,7 +112,7 @@ namespace nkentseu {
 		 */
 		class NkShapeKeySet {
 			public:
-				/// keys[0] est la BASE (« Base ») ; elle ne se pondere pas.
+				/// @brief keys[0] est la BASE (« Base ») ; elle ne se pondere pas.
 				NkVector<NkShapeKey> keys;
 
 				/**

@@ -40,7 +40,7 @@ namespace nkentseu {
 				int32 sourceParent = -1;		   ///< Ps, le parent de S (-1 : la racine, D = identite)
 				float32 fraction = 0.f;			   ///< f (twistFraction)
 				math::NkVec3f axis{0.f, 1.f, 0.f}; ///< u, l'axe tete -> queue de P au repos, monde, unitaire
-				/// (08/12/2026, PLAN_epaule_rig) 0 : torsion (twistSource, la branche d'avant,
+				/// @brief (08/12/2026, PLAN_epaule_rig) 0 : torsion (twistSource, la branche d'avant,
 				/// inchangee) ; 1 : DEMI-BALANCEMENT d'un os d'aide (swingSource) : u est alors l'axe tete -> queue de
 				/// S au repos, et
 				///   L = D_Ps^T . D_S, q = q(L) (w >= 0), q_t = normalise(q.w, (q.xyz . u) u), swing = q . conj(q_t),

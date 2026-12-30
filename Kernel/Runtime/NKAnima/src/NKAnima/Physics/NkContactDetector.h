@@ -2,7 +2,7 @@
  * @file NkContactDetector.h
  * @brief Le solveur de contacts : quelles extrémités (pieds, mains) touchent le sol, et les points de support
  *        qu'elles donnent à NkBalance.
- * @details M3.3 (NkAnima — physique d'animation façon Cascadeur) : SOLVEUR DE CONTACTS.
+ * @details M3.3 (NkAnima : physique d'animation façon Cascadeur) : SOLVEUR DE CONTACTS.
  *          Brique 3/6 de M3. Détecte quelles EXTRÉMITÉS (pieds, mains) touchent le sol,
  *          produit les POINTS DE SUPPORT (extrémités en contact, projetées au sol) qui
  *          alimentent le polygone de support de NkBalance (M3.2). Ferme la boucle :
@@ -34,9 +34,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkGroundContact {
-				bool inContact = false;				// extrémité au niveau du sol (à `threshold` près)
-				math::NkVec3f point{0.f, 0.f, 0.f}; // extrémité projetée sur le plan du sol
-				float32 penetration = 0.f;			// >0 sous le sol, <0 au-dessus (distance signée inversée)
+				bool inContact = false;				///< extrémité au niveau du sol (à `threshold` près)
+				math::NkVec3f point{0.f, 0.f, 0.f}; ///< extrémité projetée sur le plan du sol
+				float32 penetration = 0.f;			///< >0 sous le sol, <0 au-dessus (distance signée inversée)
 		};
 
 		/**

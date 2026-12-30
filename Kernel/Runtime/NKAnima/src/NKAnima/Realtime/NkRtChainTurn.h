@@ -53,8 +53,9 @@ namespace nkentseu {
 			 * R(axes[2], angles[2]).
 			 */
 			struct NkRtTurn {
+					/// @brief Les trois axes unitaires du monde, dans l'ordre de composition.
 					NkVec3f axes[3] = {{0.f, 1.f, 0.f}, {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}};
-					float32 angles[3] = {0.f, 0.f, 0.f};
+					float32 angles[3] = {0.f, 0.f, 0.f}; ///< Les trois angles, en radians.
 			};
 
 			/**

@@ -64,7 +64,7 @@ namespace nkentseu {
 				math::NkVec3f origin = {0.f, 0.f, 0.f}; ///< la racine a la premiere image
 				math::NkVec3f stride = {0.f, 0.f, 0.f}; ///< le deplacement de la racine par cycle
 				NkVector<math::NkVec3f> residual;		///< la racine moins (origine + foulee x u) ; nul aux deux bouts
-				NkVector<NkGaitFoot> feet;
+				NkVector<NkGaitFoot> feet; ///< Les pieds du cycle.
 
 				/**
 				 * @brief Le cycle est-il utilisable ?

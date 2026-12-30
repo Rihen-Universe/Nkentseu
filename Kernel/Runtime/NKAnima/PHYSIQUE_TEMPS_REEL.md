@@ -1,4 +1,4 @@
-# NKAnima — la physique d'animation en temps réel (`src/NKAnima/Realtime/`)
+# NKAnima : la physique d'animation en temps réel (`src/NKAnima/Realtime/`)
 
 > 06/10/2026. Ce que le jeu (Noge), le séquenceur (NKScena) et le simulateur (PV3DE)
 > appellent **à chaque image**, sans dépendre d'aucun moteur physique. La **fabrication**
@@ -57,7 +57,7 @@ creux (`footik_off`, `footik_no_pelvis`), bascule ragdoll sans saut de pose et v
 marche (équilibre + IK des pieds + ressorts) **3,4 µs en Release**, ~27 µs en Debug -O0 ;
 ragdoll **15 µs en Release**, ~100 µs en Debug (budget du banc, en Debug : 150 et 300 µs).
 
-## Note de branchement — PV3DE (pour samedi, rien n'est branché)
+## Note de branchement : PV3DE (pour samedi, rien n'est branché)
 
 PV3DE n'a **pas** été touché. Pour l'y brancher :
 

@@ -2,7 +2,7 @@
  * @file NkAutoPose.h
  * @brief La pose automatique : une interpolation entre deux poses, corrigée pour que la pose intermédiaire reste en
  *        équilibre.
- * @details M3.5 (NkAnima — physique d'animation façon Cascadeur) : AUTO-POSING. Brique 5/6.
+ * @details M3.5 (NkAnima : physique d'animation façon Cascadeur) : AUTO-POSING. Brique 5/6.
  *          Génère des poses INTERMÉDIAIRES physiquement plausibles entre deux clés : au lieu
  *          d'un simple lerp (qui peut faire basculer le personnage), on interpole PUIS on
  *          passe la pose par le correcteur d'équilibre (M3.4, NkPoseBalancer) → l'entre-deux

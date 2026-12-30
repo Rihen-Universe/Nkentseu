@@ -788,7 +788,7 @@
 					source = tr.from;
 				}
 				// Strictement meilleure seulement : a egalite, la premiere ajoutee
-				// garde la place — c'est le `break` de l'ancienne boucle.
+				// garde la place : c'est le `break` de l'ancienne boucle.
 				if (best >= 0 && !(tr.priority > bestPrio || (tr.priority == bestPrio && depth < bestDepth))) {
 					continue;
 				}
@@ -836,7 +836,7 @@
 			st.time += dt;
 			const float32 dur = st.clip->duration > 1e-4f ? st.clip->duration : 1.f;
 			st.time -= floorf(st.time / dur) * dur;
-			// Pose squelette (+ morphs) — les tracks materiau/camera ne sont pas
+			// Pose squelette (+ morphs) : les tracks materiau/camera ne sont pas
 			// evaluees par la state machine v1.
 			out.boneMatrices.Resize(st.clip->boneCount);
 			if (st.clip->skeletalLocal && !st.clip->jointTopo.Empty()) {
@@ -898,7 +898,7 @@
 				// 0 -> 1, par la COURBE de la transition (lineaire par defaut).
 				const float32 w = NkFadeWeight(1.f - (mFadeT > 0.f ? mFadeT / mFadeDur : 0.f), mFadeCurve);
 				// Crossfade BONE-LOCAL si les deux etats exposent leur pose locale
-				// sur le meme squelette : blend TRS par os PUIS un seul FK —
+				// sur le meme squelette : blend TRS par os PUIS un seul FK
 				// correct sur les rotations. Sinon fallback lerp matriciel des
 				// matrices de skinning (fondus courts).
 				const bool localOK = !mLocalA.Empty() && !mLocalB.Empty() && skelA && mLocalA.Size() == mLocalB.Size();
@@ -1124,7 +1124,7 @@
 			} else if (magic == kNkAnimMagic) {
 				if (ver != kNkAnimVersionSections) {
 					// v1/v2 : un clip seul. Ce n'est pas un fichier casse, c'est un
-					// fichier d'une autre nature — NkAnimationClip::LoadBinary le lit.
+					// fichier d'une autre nature : NkAnimationClip::LoadBinary le lit.
 					logger.Errorf("[NkAnimSM] .nkanim v%u = clip seul, sans machine a etats\n", ver);
 					return false;
 				}

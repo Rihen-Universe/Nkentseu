@@ -55,7 +55,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// BL1 — DEBOUT SUR UN PIED, L'EQUILIBRE SE DOSE. Le personnage d'essai, debout ; le
+// BL1 : DEBOUT SUR UN PIED, L'EQUILIBRE SE DOSE. Le personnage d'essai, debout ; le
 // seul appui est son pied droit (quatre points autour de la semelle). Son centre de
 // masse, entre les deux pieds, est HORS de cet appui. A poids 1 le bassin glisse
 // vers le pied d'appui jusqu'a la marge voulue ; a poids 0,5, de la moitie ; a poids

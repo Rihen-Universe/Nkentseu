@@ -1,6 +1,6 @@
 # NKAnima
 
-AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen
 
 ## En bref (24/12/2026)
 

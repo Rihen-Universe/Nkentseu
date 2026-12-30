@@ -48,7 +48,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// LT1 — LA SECOUSSE MINIMALE : 0 en 0, 1 en 1, la moitie au milieu, symetrique,
+// LT1 : LA SECOUSSE MINIMALE : 0 en 0, 1 en 1, la moitie au milieu, symetrique,
 // jamais decroissante ; et surtout VITESSE ET ACCELERATION NULLES AUX DEUX BOUTS :
 // a 1 % du depart elle n'a parcouru que 1e-5 (une rampe droite : 1e-2), et sa
 // vitesse moyenne sur ce centieme est mille fois sous celle de la rampe.
@@ -82,7 +82,7 @@ TEST_CASE(NKAnima, LT1_Minimum_jerk) {
 }
 
 // -----------------------------------------------------------------------------
-// LT2 — L'ENVELOPPE ET LA FENETRE. Attaque 0,4 s, tenue 1 s, relache 0,6 s : 0 avant,
+// LT2 : L'ENVELOPPE ET LA FENETRE. Attaque 0,4 s, tenue 1 s, relache 0,6 s : 0 avant,
 // 1 pendant la tenue, 0 apres ; aucun saut (au plus 0,005 entre deux instants a
 // 1 ms). Sans relache : 0 apres la tenue. La fenetre de 1 a 3 s, ouverte en 0,2 s
 // et refermee en 0,5 s : 0 dehors, 1 au milieu, la moitie a mi-bord.
@@ -131,7 +131,7 @@ TEST_CASE(NKAnima, LT2_The_envelope_and_the_window) {
 }
 
 // -----------------------------------------------------------------------------
-// LT3 — HERMITE ET LE VOL. Hermite tient ses deux valeurs et ses deux pentes (lues
+// LT3 : HERMITE ET LE VOL. Hermite tient ses deux valeurs et ses deux pentes (lues
 // par difference). Le vol : la hauteur demandee est atteinte au sommet, a v0 / g ;
 // le corps revient a 0 a 2 v0 / g ; et son acceleration (difference seconde) est
 // -g a 0,1 % pres -- la loi que le banc de PV3DE exige du saut du patient.
@@ -169,7 +169,7 @@ TEST_CASE(NKAnima, LT3_Hermite_and_flight) {
 }
 
 // -----------------------------------------------------------------------------
-// LT4 — LA SECOUSSE : 0 avant, 1 au bout de la montee, 0 au bout de la retombee,
+// LT4 : LA SECOUSSE : 0 avant, 1 au bout de la montee, 0 au bout de la retombee,
 // le quart a mi-retombee (elle retombe en carre).
 // -----------------------------------------------------------------------------
 TEST_CASE(NKAnima, LT4_Jerk) {

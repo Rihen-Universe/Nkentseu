@@ -33,7 +33,7 @@
  *
  *          **Un numéro n'est JAMAIS réutilisé.** Le compteur est monotone et ne redescend
  *          pas quand on retire une entrée. Sans cela, un handle retiré finirait par
- *          résoudre le clip d'un VOISIN — c'est-à-dire le pire des échecs possibles :
+ *          résoudre le clip d'un VOISIN : c'est-à-dire le pire des échecs possibles :
  *          silencieux, plausible, et faux.
  *
  *          **Le handle 0 n'est jamais valide.** C'est la valeur par défaut de
@@ -44,7 +44,7 @@
  *
  *          Un handle est un nombre : il s'écrit dans un fichier, un pointeur non. C'est la
  *          raison pour laquelle cette forme a été retenue plutôt que des pointeurs directs
- *          dans le séquenceur — le format `.nkseq` livré le même jour serait mort à la
+ *          dans le séquenceur : le format `.nkseq` livré le même jour serait mort à la
  *          naissance.
  *
  *          ⚠️ **Dans un processus neuf, le registre est vide.** Les handles ne sont donc
@@ -190,8 +190,8 @@ namespace nkentseu {
 				// Monotone, et il commence à 1 : le 0 reste l'absence.
 				nk_uint64 mNext = 1ull;
 				// `mutable` parce que `Resolve` est `const` et doit pourtant
-				// pouvoir nommer son refus. L'alternative — rendre `Resolve` non
-				// const — obligerait tous les appelants à tenir un registre
+				// pouvoir nommer son refus. L'alternative : rendre `Resolve` non
+				// const : obligerait tous les appelants à tenir un registre
 				// modifiable pour une simple lecture.
 				mutable const char *mRejection = "";
 		};

@@ -2,7 +2,7 @@
  * @file NkSkinMesh.h
  * @brief Le maillage de la peau vu par les calculs du rig : positions de repos, triangles, et ce qu'on en dérive une
  *        fois (soudure, voisins, miroir X, normales, dedans ou dehors).
- * @details Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
+ * @details Skin/ : la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
  *
  *          ⚠️ LES SOMMETS SONT SOUDES AVANT TOUT CALCUL DE VOISINAGE. Un maillage glTF
  *             DOUBLE ses sommets le long des coutures d'UV (meme position, deux indices).
@@ -46,6 +46,7 @@ namespace nkentseu {
 				NkVector<uint32> adjStart; ///< voisins (CSR) : adj[adjStart[r] .. adjStart[r+1])
 				NkVector<uint32> adj;	   ///< indices dans `soudes`
 				NkVector<int32> mirror;	   ///< sommet -> son miroir X (-1 : aucun) (BuildMirror)
+				/// @brief Boîte englobante du maillage : coins minimal et maximal.
 				math::NkVec3f bmin{0.f, 0.f, 0.f}, bmax{0.f, 0.f, 0.f};
 
 				/**

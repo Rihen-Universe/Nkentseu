@@ -12,13 +12,13 @@
 #ifndef __NKENTSEU_NKANIMA_NKSKELETONDEF_H__
 #define __NKENTSEU_NKANIMA_NKSKELETONDEF_H__
 
-// Skeleton/ — LA structure de squelette du moteur (topologie + repos, monde) ; tout le reste la reference par index.
+// Skeleton/ : LA structure de squelette du moteur (topologie + repos, monde) ; tout le reste la reference par index.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/NkSkeletonDef.h
-// DESCRIPTION: L'ACTIF SQUELETTE PARTAGE — LA structure de squelette du moteur.
+// DESCRIPTION: L'ACTIF SQUELETTE PARTAGE : LA structure de squelette du moteur.
 //
-//   NkBoneDef      — la definition d'un os, invariante entre les instances
-//   NkSkeletonDef  — l'actif partage (l'equivalent d'un USkeleton)
+//   NkBoneDef : la definition d'un os, invariante entre les instances
+//   NkSkeletonDef : l'actif partage (l'equivalent d'un USkeleton)
 //
 // =============================================================================
 //  UNE SEULE STRUCTURE (decision de Rodolf, 2026-09-04)
@@ -31,7 +31,7 @@
 //
 //  LA CONVENTION DE REPOS EST ABSORBEE UNE FOIS, A L'IMPORT. La structure
 //  stocke le MONDE (bindPose / inverseBindPose : c'est ce que la peau consomme).
-//  Le LOCAL — ce dont le reciblage a besoin — se DERIVE :
+//  Le LOCAL : ce dont le reciblage a besoin, se DERIVE :
 //      local(j) = inverse(bindPose(parent(j))) * bindPose(j)
 //  Il n'est jamais stocke : deux representations de la meme donnee finiraient
 //  par diverger. Un importateur qui n'a que des locaux (FBX, chaine d'essai)
@@ -61,14 +61,14 @@ namespace nkentseu {
 				 * @brief La taille du tampon du nom d'un os, zéro final compris : un nom garde au plus 63 caractères.
 				 */
 				static constexpr uint32 kMaxBoneNameLen = 64u;
-				char name[kMaxBoneNameLen] = {};
-				int32 parent = -1;										   // index du parent (-1 = racine)
-				math::NkMat4f bindPose = math::NkMat4f::Identity();		   // pose de repos, MONDE
-				math::NkMat4f inverseBindPose = math::NkMat4f::Identity(); // son inverse (peau)
+				char name[kMaxBoneNameLen] = {}; ///< Nom de l'os, terminé par un zéro.
+				int32 parent = -1;										   ///< index du parent (-1 = racine)
+				math::NkMat4f bindPose = math::NkMat4f::Identity();		   ///< pose de repos, MONDE
+				math::NkMat4f inverseBindPose = math::NkMat4f::Identity(); ///< son inverse (peau)
 		};
 
 		// L'ACTIF PARTAGE. Les instances le referencent par NkSharedPtr ; le
-		// modifier apres creation modifierait TOUTES les instances — c'est le
+		// modifier apres creation modifierait TOUTES les instances : c'est le
 		// contrat d'un USkeleton, on ne le cache pas.
 		// ── LA conversion pose locale -> monde (2026-09-04), en UN endroit ──────
 		/**
@@ -130,9 +130,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkSkeletonDef {
-				NkVector<NkBoneDef> bones; // dimensionne au reel, aucun plafond
-				NkVector<uint32> topo;	   // ordre topologique (parent avant enfant), cf. BuildTopo
-				char path[256] = {};	   // provenance (ex-skeletonPath)
+				NkVector<NkBoneDef> bones; ///< dimensionne au reel, aucun plafond
+				NkVector<uint32> topo;	   ///< ordre topologique (parent avant enfant), cf. BuildTopo
+				char path[256] = {};	   ///< provenance (ex-skeletonPath)
 
 				/**
 				 * @brief Le nombre d'os.

@@ -2,7 +2,7 @@
  * @file NkRigDocument.h
  * @brief Le document du rig : un maillage, son armature, ses poids, ses formes, les repères du rig automatique et ses
  *        contrôles, avec une seule pile d'annulation pour tout.
- * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ * @details Rig/ : le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
  *
  *            Chaque operation (editer un os, peindre un trait, placer un repere, creer
  *            une forme, faire le rig automatique...) prend une PHOTO des parties qu'elle
@@ -37,13 +37,14 @@ namespace nkentseu {
 		 * @brief Les PARTIES d'un document (ce qu'une photo d'annulation garde).
 		 */
 		enum NkRigPart : uint32 {
-			NK_RigPart_Armature = 1u,
-			NK_RigPart_Weights = 2u,
-			NK_RigPart_Shapes = 4u,
-			NK_RigPart_Landmarks = 8u,
-			NK_RigPart_Controls = 16u,
-			NK_RigPart_All = 31u,
-			/// (27/12/2026, rig du visage) Les VALEURS des formes seules (pas leurs sommets) : la photo d'un glisser de
+			NK_RigPart_Armature = 1u, ///< L'armature.
+			NK_RigPart_Weights = 2u, ///< Les poids de peau.
+			NK_RigPart_Shapes = 4u, ///< Les formes.
+			NK_RigPart_Landmarks = 8u, ///< Les repères.
+			NK_RigPart_Controls = 16u, ///< Les contrôles.
+			NK_RigPart_All = 31u, ///< Toutes les parties.
+			/// @brief (27/12/2026, rig du visage) Les VALEURS des formes seules (pas leurs sommets) : la photo d'un
+			///        glisser de
 			/// poignee du visage. Avec ~100 formes de 33 306 sommets, une photo « Formes » pese ~40 Mo ; celle-ci 400
 			/// octets. Rendre une photo de valeurs touche NK_RigPart_Shapes (les sommets affiches changent).
 			NK_RigPart_Values = 32u,
@@ -60,24 +61,24 @@ namespace nkentseu {
 		class NkRigDocument {
 			public:
 				NkSkinMesh mesh; ///< la topologie ne change pas : elle n'entre pas dans les photos
-				NkArmature armature;
-				NkSkinWeights weights;
-				NkShapeKeySet shapes;
-				NkVector<NkRigLandmark> landmarks;
-				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
-				/// (08/12/2026, D8) poids par la chaleur : visibilite vers la partie de l'os qui
+				NkArmature armature; ///< L'armature du personnage.
+				NkSkinWeights weights; ///< Les poids de peau.
+				NkShapeKeySet shapes; ///< Les formes.
+				NkVector<NkRigLandmark> landmarks; ///< Les repères du rig automatique.
+				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid; ///< Gabarit du rig automatique.
+				/// @brief (08/12/2026, D8) poids par la chaleur : visibilite vers la partie de l'os qui
 				/// est DANS le volume (NkAutoWeightOptions::innerVisibility). Faux par defaut : la chaleur d'avant.
 				bool weightInnerVisibility = false;
-				/// (08/12/2026, D8) reperes : la profondeur de l'epaule au milieu du corps
+				/// @brief (08/12/2026, D8) reperes : la profondeur de l'epaule au milieu du corps
 				/// (NkAutoRigOptions::landmarksInsideVolume). Faux par defaut : les reperes d'avant.
 				bool landmarksInsideVolume = false;
-				NkVector<NkRigControl> controls;
-				/// La SYMETRIE X des gestes (os, reperes, peinture, sculpture).
+				NkVector<NkRigControl> controls; ///< Les contrôles du rig.
+				/// @brief La SYMETRIE X des gestes (os, reperes, peinture, sculpture).
 				bool symmetry = true;
 
-				/// Change a chaque modification (l'interface resynchronise le GPU).
+				/// @brief Change a chaque modification (l'interface resynchronise le GPU).
 				uint32 revision = 0;
-				/// Les parties touchees depuis le dernier `TakeChanges` (masque NkRigPart).
+				/// @brief Les parties touchees depuis le dernier `TakeChanges` (masque NkRigPart).
 				uint32 changes = 0;
 
 				/**

@@ -87,7 +87,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// TC1 — AUTOUR D'UN SEUL AXE, LES PARTS S'AJOUTENT. Un lacet de 60 degres reparti
+// TC1 : AUTOUR D'UN SEUL AXE, LES PARTS S'AJOUTENT. Un lacet de 60 degres reparti
 // en 20 %, 40 %, 40 % sur une chaine aux reperes quelconques : dans le monde, le
 // premier os a tourne de 12 degres, le deuxieme de 36, le dernier de 60, autour de
 // l'axe demande.                                       [mutation : turn_no_spread]
@@ -116,7 +116,7 @@ TEST_CASE(NKAnima, TC1_Around_one_axis_the_parts_add_up) {
 }
 
 // -----------------------------------------------------------------------------
-// TC2 — TROIS ANGLES. Toute la part au dernier os : il prend la rotation ENTIERE
+// TC2 : TROIS ANGLES. Toute la part au dernier os : il prend la rotation ENTIERE
 // (R0 * R1 * R2) et les autres gardent leur reference, au bit pres. En 20 / 40 /
 // 40 % : chaque os prend la rotation faite de ses fractions d'angles (verifie os
 // par os), et le dernier arrive a quelques degres de la rotation entiere -- des

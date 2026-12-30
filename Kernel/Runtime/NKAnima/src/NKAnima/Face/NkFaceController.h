@@ -38,9 +38,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkBlendshapeBinding {
-				NkActionUnitId au;
-				nk_uint32 blendshapeIndex; // index dans le tableau de blendshapes du mesh
-				nk_float32 weight;		   // facteur multiplicatif (1 par défaut)
+				NkActionUnitId au; ///< L'Action Unit qui pilote la forme.
+				nk_uint32 blendshapeIndex; ///< index dans le tableau de blendshapes du mesh
+				nk_float32 weight;		   ///< facteur multiplicatif (1 par défaut)
 		};
 
 		// =====================================================================

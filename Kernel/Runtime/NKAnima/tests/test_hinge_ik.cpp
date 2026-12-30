@@ -100,7 +100,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// HK1 — LE COUDE RESTE UNE CHARNIERE. Douze cibles autour de l'epaule, sur des
+// HK1 : LE COUDE RESTE UNE CHARNIERE. Douze cibles autour de l'epaule, sur des
 // reperes droits puis quelconques : la main arrive (a 0,1 mm), les os gardent leur
 // longueur, et l'avant-bras n'a tourne qu'autour de SA charniere (la part de sa
 // rotation hors de l'axe est nulle).          [mutation : twobone_no_roll]
@@ -157,7 +157,7 @@ TEST_CASE(NKAnima, HK1_Two_bone_IK_the_elbow_stays_a_hinge) {
 }
 
 // -----------------------------------------------------------------------------
-// HK2 — HORS DE PORTEE : la cible est a deux longueurs de bras. Le bras se tend vers
+// HK2 : HORS DE PORTEE : la cible est a deux longueurs de bras. Le bras se tend vers
 // elle, jusqu'a 99,9 % de son allonge, et la distance restante est rendue ; le milieu
 // se place du cote du pole.
 // -----------------------------------------------------------------------------

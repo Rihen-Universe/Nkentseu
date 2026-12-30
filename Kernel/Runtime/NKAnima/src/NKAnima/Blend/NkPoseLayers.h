@@ -49,7 +49,8 @@ namespace nkentseu {
 		 * @brief UNE COUCHE : une pose fabriquee par l'hote, son poids, un poids par os.
 		 */
 		struct NkPoseLayer {
-				NkString name;
+				NkString name; ///< Nom de la couche.
+				/// @brief Remplace la pose du dessous ou s'y ajoute.
 				NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override;
 				float32 weight = 1.f;		   ///< 0 : la couche ne touche a rien
 				NkAnimPose pose;			   ///< REMPLACEMENT : la pose visee ; ADDITIF : l'ecart a ajouter

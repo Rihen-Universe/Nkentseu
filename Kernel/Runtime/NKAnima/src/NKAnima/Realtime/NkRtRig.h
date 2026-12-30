@@ -190,7 +190,7 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			enum NkRtMutation : uint32 {
-				NK_RtMutation_None = 0u,
+				NK_RtMutation_None = 0u, ///< Aucune contre-épreuve : le produit.
 				NK_RtMutation_Spring_Explicit = 1u << 0,	 ///< ressort : Euler explicite, sans sous-pas
 				NK_RtMutation_Footik_No_Pelvis = 1u << 1,	 ///< IK des pieds : le bassin ne descend jamais
 				NK_RtMutation_Footik_Off = 1u << 2,			 ///< IK des pieds : aucune correction
@@ -251,12 +251,14 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkRtTestHumanoid {
-					NkVector<int32> parents;
-					NkVector<math::NkMat4f> bindLocal;
-					NkVector<const char *> names;
-					// Les joints utiles aux bancs et aux demos.
+					NkVector<int32> parents; ///< Parent de chaque joint (-1 : racine).
+					NkVector<math::NkMat4f> bindLocal; ///< Matrice locale de chaque joint au repos.
+					NkVector<const char *> names; ///< Nom de chaque joint.
+					/// @brief Les joints utiles aux bancs et aux demos.
 					int32 hips = -1, spine = -1, chest = -1, neck = -1, head = -1;
+					/// @brief Joints des bras (-1 : absent).
 					int32 upperArmL = -1, foreArmL = -1, handL = -1, upperArmR = -1, foreArmR = -1, handR = -1;
+					/// @brief Joints des jambes (-1 : absent).
 					int32 thighL = -1, shinL = -1, footL = -1, toeL = -1, thighR = -1, shinR = -1, footR = -1,
 						  toeR = -1;
 					int32 tail0 = -1; ///< le premier os de la queue de cheval (4 os)

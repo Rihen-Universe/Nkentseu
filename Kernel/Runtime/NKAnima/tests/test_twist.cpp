@@ -109,7 +109,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// TW1 — LA DECOMPOSITION est exacte : q = balancement * torsion, la torsion tourne
+// TW1 : LA DECOMPOSITION est exacte : q = balancement * torsion, la torsion tourne
 // autour de l'axe donne, l'axe du balancement lui est perpendiculaire, et l'angle
 // rendu est celui qu'on a mis.
 // -----------------------------------------------------------------------------
@@ -147,7 +147,7 @@ TEST_CASE(NKAnima, TW1_Swing_twist_decomposition) {
 }
 
 // -----------------------------------------------------------------------------
-// TW2 — LA TORSION D'UN OS, sur l'humanoide d'essai aux reperes quelconques : la
+// TW2 : LA TORSION D'UN OS, sur l'humanoide d'essai aux reperes quelconques : la
 // main tournee de 70 degres autour de l'avant-bras rend 70 ; le coude plie (un
 // balancement pur de l'avant-bras) ne rend aucune torsion ; le bras tourne sur son
 // axe rend l'angle mis.                        [mutation : twist_parent_frame]
@@ -183,7 +183,7 @@ TEST_CASE(NKAnima, TW2_Bone_twist_any_frames) {
 }
 
 // -----------------------------------------------------------------------------
-// TW3 — BORNER ET REPORTER. La main est tournee de 80 degres (et pliee) ; la borne
+// TW3 : BORNER ET REPORTER. La main est tournee de 80 degres (et pliee) ; la borne
 // du poignet est +-20. Apres : la main est a 20, l'avant-bras a pris 60 autour de
 // son axe, et la main n'a bouge NI de place NI d'orientation dans le monde. Dans la
 // borne, rien n'est touche (au bit pres).      [mutation : twist_no_carry]
@@ -247,7 +247,7 @@ TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
 }
 
 // -----------------------------------------------------------------------------
-// TW4 — LES OS DE TORSION REPARTISSENT. Un avant-bras d'essai : des anneaux de
+// TW4 : LES OS DE TORSION REPARTISSENT. Un avant-bras d'essai : des anneaux de
 // peau le long de l'os, attaches a l'os ; la main tourne de 90 degres. Sans os de
 // torsion, la peau ne tourne pas du tout le long de l'avant-bras et saute de 90
 // degres au poignet. Avec deux os de torsion (repartition des poids, angle de
@@ -356,7 +356,7 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 }
 
 // -----------------------------------------------------------------------------
-// TW5 — RENDRE A L'ENFANT la torsion d'un os qui ne doit pas se tordre. L'avant-bras
+// TW5 : RENDRE A L'ENFANT la torsion d'un os qui ne doit pas se tordre. L'avant-bras
 // (plie de 60 degres) a ete tordu de 30 degres par une IK ; sa borne est 0. Apres :
 // l'avant-bras est a 0, la main a pris 30 degres autour de l'axe de l'avant-bras, et
 // elle n'a bouge NI de place NI d'orientation dans le monde.  [mutation : twist_no_carry]

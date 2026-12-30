@@ -58,7 +58,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum NkRootMotionMutation : uint32 {
-			NK_RootMotionMutation_None = 0u,
+			NK_RootMotionMutation_None = 0u, ///< Aucune contre-épreuve : le produit.
 			NK_RootMotionMutation_No_Wrap =
 				1u << 0, ///< boucle : les cycles ne sont pas composes (temps replies, difference brute)
 			NK_RootMotionMutation_World_Frame =
@@ -91,14 +91,14 @@ namespace nkentseu {
 				bool horizontal = true; ///< le deplacement dans le plan du sol
 				bool vertical = false;	///< le deplacement le long du haut (un escalier) ; faux : il reste dans la pose
 				bool yaw = true;		///< le lacet autour du haut
-				NkVec3f up = {0.f, 1.f, 0.f};
+				NkVec3f up = {0.f, 1.f, 0.f}; ///< La direction du haut.
 		};
 
 		/**
 		 * @brief Une transformation rigide autour du haut : x -> R(yaw) x + translation.
 		 */
 		struct NkRootMotionDelta {
-				NkVec3f translation = {0.f, 0.f, 0.f};
+				NkVec3f translation = {0.f, 0.f, 0.f}; ///< Déplacement.
 				float32 yaw = 0.f; ///< radians, sens direct autour du haut
 		};
 

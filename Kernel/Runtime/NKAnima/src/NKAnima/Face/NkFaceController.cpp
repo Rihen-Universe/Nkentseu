@@ -119,7 +119,7 @@ namespace nkentseu {
 				mBlinkTimer = 0.f;
 				// Prochain intervalle : 3–7 secondes (pseudo-aléatoire simple)
 				// NOTE : l'ancienne formule utilisait `mBlinkTimer` APRÈS l'avoir remis
-				// à 0.f ci-dessus, donc NkFmod(0.f * 1234.5f, 4.f) valait toujours 0 —
+				// à 0.f ci-dessus, donc NkFmod(0.f * 1234.5f, 4.f) valait toujours 0
 				// l'intervalle était figé à 3.f au lieu de varier entre 3 et 7s.
 				mBlinkInterval = 3.f + (nk_float32)(rand() % 400) * 0.01f;
 			}

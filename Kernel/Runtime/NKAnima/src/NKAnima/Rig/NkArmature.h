@@ -12,7 +12,7 @@
 #ifndef __NKENTSEU_NKANIMA_NKARMATURE_H__
 #define __NKENTSEU_NKANIMA_NKARMATURE_H__
 
-// Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+// Rig/ : le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Rig/NkArmature.h
 // DESCRIPTION: L'ARMATURE EDITABLE (le « mode Edition » de Blender) : des os
@@ -60,11 +60,11 @@ namespace nkentseu {
 		 * @brief La forme d'affichage d'un os : octaèdre, bâton, enveloppe ou os segmenté (B-Bone).
 		 */
 		enum class NkBoneDisplay : uint8 {
-			NK_BoneDisplay_Octahedral = 0,
-			NK_BoneDisplay_Stick,
-			NK_BoneDisplay_Envelope,
-			NK_BoneDisplay_BBone,
-			NK_BoneDisplay_Count
+			NK_BoneDisplay_Octahedral = 0, ///< Octaèdre.
+			NK_BoneDisplay_Stick, ///< Bâton.
+			NK_BoneDisplay_Envelope, ///< Enveloppe.
+			NK_BoneDisplay_BBone, ///< Os segmenté (B-Bone).
+			NK_BoneDisplay_Count ///< Nombre de formes d'affichage ; ce n'en est pas une.
 		};
 
 		/**
@@ -73,41 +73,41 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkArmatureBone {
-				NkString name;
-				/// Identite PERSISTANTE (renommer, supprimer puis annuler, deplacer dans
+				NkString name; ///< Nom de l'os.
+				/// @brief Identite PERSISTANTE (renommer, supprimer puis annuler, deplacer dans
 				/// la liste : l'uid suit l'os). Les pistes d'animation s'y rattachent.
 				uint32 uid = 0;
-				int32 parent = -1;
-				math::NkVec3f head{0.f, 0.f, 0.f};
-				math::NkVec3f tail{0.f, 0.1f, 0.f};
-				/// Roulis autour de l'axe tete -> queue, en RADIANS.
+				int32 parent = -1; ///< Indice du parent (-1 : racine).
+				math::NkVec3f head{0.f, 0.f, 0.f}; ///< Tête de l'os, au repos.
+				math::NkVec3f tail{0.f, 0.1f, 0.f}; ///< Queue de l'os, au repos.
+				/// @brief Roulis autour de l'axe tete -> queue, en RADIANS.
 				float32 roll = 0.f;
-				/// Tete collee a la queue du parent (les deux bougent ensemble).
+				/// @brief Tete collee a la queue du parent (les deux bougent ensemble).
 				bool connected = false;
-				/// L'os deforme la peau (les os de controle, eux, non).
+				/// @brief L'os deforme la peau (les os de controle, eux, non).
 				bool deform = true;
-				/// Groupe de couleur (-1 : selon le cote).
+				/// @brief Groupe de couleur (-1 : selon le cote).
 				int32 group = -1;
-				/// Rayon de l'enveloppe (affichage, poids par enveloppe) ; 0 = 10 % de la longueur.
+				/// @brief Rayon de l'enveloppe (affichage, poids par enveloppe) ; 0 = 10 % de la longueur.
 				float32 envelope = 0.f;
-				/// Segments d'un B-Bone (affichage) ; 1 = os rigide.
+				/// @brief Segments d'un B-Bone (affichage) ; 1 = os rigide.
 				uint8 segments = 1;
-				/// Repere du joint = repere de l'os * jointOffset (identite pour un os ne ici).
+				/// @brief Repere du joint = repere de l'os * jointOffset (identite pour un os ne ici).
 				math::NkMat4f jointOffset = math::NkMat4f::Identity();
-				/// (07/12/2026) OS DE TORSION : vide pour un os ordinaire. Sinon, le nom
+				/// @brief (07/12/2026) OS DE TORSION : vide pour un os ordinaire. Sinon, le nom
 				/// de l'os SOURCE dont la torsion (decomposition balancement/torsion de sa rotation locale autour
 				/// de l'axe du parent au repos) est recopiee, multipliee par twistFraction : + 0,5 quand la source
 				/// est l'enfant du parent (avant-bras : hand ; cou : head), - 0,5 quand la source est le parent
 				/// lui-meme (bras : l'os garde la moitie de la torsion a l'epaule). Les poids :
 				/// NkRigDocument::AutoWeights.
 				NkString twistSource;
-				float32 twistFraction = 0.f;
-				/// (08/12/2026, PLAN_epaule_rig) OS D'AIDE : vide pour un os ordinaire. Sinon, le
+				float32 twistFraction = 0.f; ///< Part de la torsion de twistSource recopiée (voir twistSource).
+				/// @brief (08/12/2026, PLAN_epaule_rig) OS D'AIDE : vide pour un os ordinaire. Sinon, le
 				/// nom de l'os SOURCE dont le BALANCEMENT (la rotation locale sans sa torsion autour de l'axe de la
 				/// source au repos) est suivi, multiplie par swingFraction (0,5 : l'aide de l'epaule suit la moitie du
 				/// bras). Pose par NkTwistConstraint (lien kind 1) ; cree par NkAutoRig sous NK_RIG34_AIDE=1 seulement.
 				NkString swingSource;
-				float32 swingFraction = 0.f;
+				float32 swingFraction = 0.f; ///< Part du balancement de swingSource suivie (voir swingSource).
 		};
 
 		/**
@@ -118,7 +118,7 @@ namespace nkentseu {
 		 */
 		class NkArmature {
 			public:
-				NkVector<NkArmatureBone> bones;
+				NkVector<NkArmatureBone> bones; ///< Les os de l'armature.
 
 				// ── Lecture ──────────────────────────────────────────────────────
 				/**
@@ -341,7 +341,7 @@ namespace nkentseu {
 				 */
 				static NkBoneSide SideOfName(const char *name);
 
-				/// Le compteur d'uid (le prochain a donner).
+				/// @brief Le compteur d'uid (le prochain a donner).
 				uint32 nextUid = 1;
 
 			private:

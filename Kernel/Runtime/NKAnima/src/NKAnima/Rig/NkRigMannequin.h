@@ -2,7 +2,7 @@
  * @file NkRigMannequin.h
  * @brief Des mannequins de test fabriqués par le calcul : un maillage sans squelette, fermé et d'un seul tenant, pour
  *        éprouver le rig et les poids automatiques.
- * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ * @details Rig/ : le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
  *
  *          FICHIER: NKAnima/Rig/NkRigMannequin.h
  *          des MANNEQUINS DE TEST, fabriques par le calcul : un maillage
@@ -38,7 +38,7 @@ namespace nkentseu {
 			NK_MannequinKind_Humanoid_T = 0, ///< debout, bras a l'horizontale (pose en T), 1,75 de haut
 			NK_MannequinKind_Humanoid_A,	 ///< debout, bras a 40 deg sous l'horizontale (pose en A)
 			NK_MannequinKind_Quadruped,		 ///< un quadrupede (chien d'atelier), tete vers +Z
-			NK_MannequinKind_Count
+			NK_MannequinKind_Count ///< Nombre de mannequins ; ce n'en est pas un.
 		};
 
 		/**

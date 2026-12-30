@@ -20,16 +20,16 @@
  *          CE QUE CE FICHIER OFFRE, en fonctions pures (ni etat, ni allocation, ni
  *          fenetre), qui ne supposent RIEN des reperes des os (l'axe d'un os est donne) :
  *
- *            1. MESURER — NkRtSwingTwist : une rotation = une TORSION (l'os tourne autour
+ *            1. MESURER : NkRtSwingTwist : une rotation = une TORSION (l'os tourne autour
  *               de son axe) suivie d'un BALANCEMENT (l'axe de l'os change de direction :
  *               l'articulation plie). NkRtBoneTwist : la torsion d'un os depuis une rotation
  *               de reference (sa pose de liaison). NkRtChildTwist : celle d'un os autour
  *               de l'axe de son PARENT (la main autour de l'avant-bras).
- *            2. BORNER ET REPORTER — NkRtLimitTwistCarry : la torsion d'un os est ramenee
+ *            2. BORNER ET REPORTER : NkRtLimitTwistCarry : la torsion d'un os est ramenee
  *               dans sa borne, et l'excedent passe a son parent, qui tourne d'autant
  *               autour de SON axe ; l'os garde sa place et son orientation dans le monde
  *               (s'il est attache sur l'axe du parent, ce qui est le cas d'une main).
- *            3. REPARTIR — les OS DE TORSION. Une chaine (NkRtTwistChain) place des
+ *            3. REPARTIR : les OS DE TORSION. Une chaine (NkRtTwistChain) place des
  *               stations le long d'un os ; NkRtTwistReweight partage le poids de peau
  *               qu'un sommet avait sur l'os entre les deux stations qui l'encadrent ;
  *               NkRtTwistStationAngle dit de combien chaque station tourne autour de l'axe.
@@ -111,8 +111,8 @@ namespace nkentseu {
 			 * @brief La torsion admise a une articulation (radians), depuis la reference.
 			 */
 			struct NkRtTwistLimit {
-					float32 minAngle = -3.14159265f;
-					float32 maxAngle = 3.14159265f;
+					float32 minAngle = -3.14159265f; ///< Torsion minimale admise (radians).
+					float32 maxAngle = 3.14159265f; ///< Torsion maximale admise (radians).
 			};
 
 			/**
@@ -182,10 +182,10 @@ namespace nkentseu {
 			 * qui ne tourne pas : s = 0 en FOLLOW_CHILD, s = 1 en HOLD_PARENT.
 			 */
 			struct NkRtTwistChain {
-					NkRtTwistMode mode = NK_RtTwistMode_Follow_Child;
+					NkRtTwistMode mode = NK_RtTwistMode_Follow_Child; ///< Quel bout de l'os garde sa torsion.
 					uint32 count = 0;					   ///< le nombre de stations, l'os compris
 					float32 s[kNkRtTwistMaxStations] = {}; ///< leur place le long de l'os, croissante
-					/// La PART de la torsion que porte la peau de chaque station : 0, elle
+					/// @brief La PART de la torsion que porte la peau de chaque station : 0, elle
 					/// reste avec le parent de l'os ; 1, elle tourne de toute la torsion.
 					float32 a[kNkRtTwistMaxStations] = {};
 					uint32 self = 0; ///< le rang de la station de l'os lui-meme

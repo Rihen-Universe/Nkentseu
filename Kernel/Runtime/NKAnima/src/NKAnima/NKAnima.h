@@ -12,7 +12,7 @@
  *          ici « en attendant » : il CRÉE son dossier, même seul dedans.
  *
  *          Les consommateurs incluent soit ce fichier, soit `NKAnima/<Domaine>/<Fichier>.h`
- *          — jamais un chemin de racine. C'est le grep qui le prouve.
+ *          jamais un chemin de racine. C'est le grep qui le prouve.
  *
  *            Skeleton/  la structure de squelette du moteur (topologie + repos, monde) ; le
  *                       squelette 2D = ce meme squelette CONTRAINT AU PLAN (NkSkeleton2D, R30)
@@ -20,11 +20,11 @@
  *                       depuis le 2026-09-29 : sous-machines, any-state par niveau,
  *                       déclencheurs, priorités, fichier .nkanimctl), et le
  *                       REGISTRE qui rend un `clipHandle` résoluble (il désigne, il ne
- *                       possède pas — les applications gardent leurs clips)
+ *                       possède pas : les applications gardent leurs clips)
  *            Retarget/  rejouer un clip d'un squelette sur un autre
  *            Motion/    la couche trajectoire (spline + suivi)
  *            Physics/   la physique de POSE : masse, équilibre, appuis, auto-pose (ex-NKAnimPhysics)
- *            Edit/      le MODÈLE d'édition de poses-clés — aucune interface
+ *            Edit/      le MODÈLE d'édition de poses-clés : aucune interface
  *            Rig/       (02/10) le rig 3D : armature EDITABLE (tete, queue, roulis, symetrie X), rig
  *                       AUTOMATIQUE (reperes, modeles humanoide / quadrupede / chaine, controles IK),
  *                       mannequins de test, et le DOCUMENT du rig avec son annulation

@@ -39,7 +39,7 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
-			/// L'allonge par defaut : le bout ne va pas au-dela de 99,9 % de la longueur
+			/// @brief L'allonge par defaut : le bout ne va pas au-dela de 99,9 % de la longueur
 			/// des deux os (un membre tendu a fond n'a plus de plan de flexion).
 			constexpr float32 kNkRtHingeReach = 0.999f;
 

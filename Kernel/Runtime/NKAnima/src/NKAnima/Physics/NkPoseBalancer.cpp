@@ -35,7 +35,7 @@ namespace nkentseu {
 				return NkVec3f{c.x * inv, c.y * inv, c.z * inv};
 			}
 
-			// Extrait les positions monde (colonne translation) — ici l'entrée EST déjà des positions.
+			// Extrait les positions monde (colonne translation) : ici l'entrée EST déjà des positions.
 			// (Le balancer opère sur des positions monde : simple à composer avec l'IK / le clip.)
 
 		} // namespace
@@ -295,7 +295,7 @@ namespace nkentseu {
 					ok = false;
 			}
 
-			// --- Test 3 : V2 correction PIEDS PLANTÉS — le haut du corps bouge, les appuis PAS. ---
+			// --- Test 3 : V2 correction PIEDS PLANTÉS, le haut du corps bouge, les appuis PAS. ---
 			{
 				NkVector<NkVec3f> joints;
 				joints.PushBack(NkVec3f{1.0f, 1.6f, 0.0f});		// tête (penché en x=1)
@@ -353,7 +353,7 @@ namespace nkentseu {
 				}
 			}
 
-			// --- Test 4 : lissage multi-frame — la variation par frame est bornée. ---
+			// --- Test 4 : lissage multi-frame, la variation par frame est bornée. ---
 			{
 				NkBalanceSmoother sm;
 				const NkVec3f target{1.0f, 0.0f, 0.0f};

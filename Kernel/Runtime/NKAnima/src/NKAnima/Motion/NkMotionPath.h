@@ -2,7 +2,7 @@
  * @file NkMotionPath.h
  * @brief Les trajectoires : une courbe lisse (Catmull-Rom) tracée dans la scène, et une tête de lecture qui la suit
  *        dans le temps (position, rotation, échelle).
- * @details Motion/ — la couche trajectoire (spline + suivi), le premier des trois etages de Cascadeur.
+ * @details Motion/ : la couche trajectoire (spline + suivi), le premier des trois etages de Cascadeur.
  *
  *          NKAnima/NkMotionPath.h
  *
@@ -11,10 +11,10 @@
  *          pilote : le RIG ENTIER (root global), un SEUL OS, ou un EFFECTEUR IK (→ NkIKSystem
  *          fait suivre toute la chaîne d'os naturellement).
  *
- *            • NkMotionCurve  — spline Catmull-Rom (passe par les points de contrôle),
+ *            • NkMotionCurve : spline Catmull-Rom (passe par les points de contrôle),
  *                               échantillonnage position + tangente + reparamétrage par
  *                               longueur d'arc (vitesse constante), ouverte ou fermée.
- *            • NkPathFollow   — playhead : avance de `dt` à `speed`, renvoie la cible
+ *            • NkPathFollow : playhead : avance de `dt` à `speed`, renvoie la cible
  *                               (position + direction) sur la courbe ; loop/ping-pong.
  *
  *          Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless. Le rendu
@@ -43,8 +43,8 @@ namespace nkentseu {
 		 */
 		struct NkMotionCurve {
 			public:
-				NkVector<math::NkVec3f> points; // points de contrôle (tracés dans la scène)
-				bool closed = false;			// true = boucle (dernier relié au premier)
+				NkVector<math::NkVec3f> points; ///< points de contrôle (tracés dans la scène)
+				bool closed = false;			///< true = boucle (dernier relié au premier)
 
 				/**
 				 * @brief La position sur la courbe au paramètre `t`.
@@ -94,9 +94,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkPathLoopMode {
-			NK_PathLoopMode_Once,	 // s'arrête à la fin
-			NK_PathLoopMode_Loop,	 // recommence au début
-			NK_PathLoopMode_Pingpong // fait des allers-retours
+			NK_PathLoopMode_Once,	 ///< s'arrête à la fin
+			NK_PathLoopMode_Loop,	 ///< recommence au début
+			NK_PathLoopMode_Pingpong ///< fait des allers-retours
 		};
 
 		/**
@@ -104,9 +104,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkPathTargetMode {
-			NK_PathTargetMode_Global_Root, // déplace le rig entier (translation du root)
-			NK_PathTargetMode_Single_Bone, // pilote la position d'un seul os
-			NK_PathTargetMode_IK_Effector  // but d'un effecteur IK → NkIKSystem fait suivre la chaîne
+			NK_PathTargetMode_Global_Root, ///< déplace le rig entier (translation du root)
+			NK_PathTargetMode_Single_Bone, ///< pilote la position d'un seul os
+			NK_PathTargetMode_IK_Effector  ///< but d'un effecteur IK → NkIKSystem fait suivre la chaîne
 		};
 
 		/**
@@ -115,29 +115,29 @@ namespace nkentseu {
 		 */
 		struct NkPathFollow {
 			public:
-				NkMotionCurve curve;
-				float32 speed = 1.0f; // unités/seconde (le long de l'arc)
-				NkPathLoopMode loop = NkPathLoopMode::NK_PathLoopMode_Loop;
-				NkPathTargetMode target = NkPathTargetMode::NK_PathTargetMode_IK_Effector;
+				NkMotionCurve curve; ///< La courbe suivie.
+				float32 speed = 1.0f; ///< unités/seconde (le long de l'arc)
+				NkPathLoopMode loop = NkPathLoopMode::NK_PathLoopMode_Loop; ///< Que faire au bout de la courbe.
+				NkPathTargetMode target = NkPathTargetMode::NK_PathTargetMode_IK_Effector; ///< Ce que la cible pilote.
 
-				// Orientation : up de référence pour aligner l'os sur la tangente (LookAt).
+				/// @brief Orientation : up de référence pour aligner l'os sur la tangente (LookAt).
 				math::NkVec3f up{0.f, 1.f, 0.f};
-				bool orientToPath = true; // si false, rotation = identité
+				bool orientToPath = true; ///< si false, rotation = identité
 
-				// ÉCHELLE le long de la courbe : profil (x = t ∈ [0,1], y = facteur d'échelle uniforme),
-				// échantillonné linéairement ; vide → échelle 1. Multiplié par baseScale.
+				/// @brief ÉCHELLE le long de la courbe : profil (x = t ∈ [0,1], y = facteur d'échelle uniforme),
+				/// échantillonné linéairement ; vide → échelle 1. Multiplié par baseScale.
 				NkVector<math::NkVec2f> scaleProfile;
-				math::NkVec3f baseScale{1.f, 1.f, 1.f};
+				math::NkVec3f baseScale{1.f, 1.f, 1.f}; ///< Échelle de base, multipliée par le profil.
 
 				/**
 				 * @brief La cible échantillonnée : une transformation complète (translation, rotation, échelle).
 				 */
 				struct NkPathTarget {
-						math::NkVec3f position{0.f, 0.f, 0.f};
-						math::NkQuatf rotation{};			  // orientée sur la tangente (LookAt forward/up)
-						math::NkVec3f scale{1.f, 1.f, 1.f};	  // échelle échantillonnée
-						math::NkVec3f forward{0.f, 0.f, 1.f}; // tangente normalisée (pratique)
-						bool finished = false;				  // true si NK_PathLoopMode_Once a atteint la fin
+						math::NkVec3f position{0.f, 0.f, 0.f}; ///< Position sur la courbe.
+						math::NkQuatf rotation{};			  ///< orientée sur la tangente (LookAt forward/up)
+						math::NkVec3f scale{1.f, 1.f, 1.f};	  ///< échelle échantillonnée
+						math::NkVec3f forward{0.f, 0.f, 1.f}; ///< tangente normalisée (pratique)
+						bool finished = false;				  ///< true si NK_PathLoopMode_Once a atteint la fin
 				};
 
 				/**

@@ -2,7 +2,7 @@
  * @file NkBalance.h
  * @brief Le solveur d'équilibre : le centre de masse projeté tombe-t-il dans le polygone de support, avec quelle
  *        marge, et vers où bascule-t-il ?
- * @details M3.2 (NkAnima — physique d'animation façon Cascadeur) : SOLVEUR D'ÉQUILIBRE.
+ * @details M3.2 (NkAnima : physique d'animation façon Cascadeur) : SOLVEUR D'ÉQUILIBRE.
  *          Brique 2/6 de M3 (après masse/COM). Test STATIQUE : le centre de masse (COM,
  *          cf. NkPoseMass) projeté sur le sol tombe-t-il dans le POLYGONE DE SUPPORT
  *          (enveloppe convexe des points de contact au sol : pieds, mains si quadrupède) ?
@@ -40,10 +40,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkBalanceResult {
-				bool balanced = false;				// proj(COM) dans le polygone de support
-				float32 margin = -1.0f;				// distance signée COM→bord (>0 dedans, <0 dehors), en mètres
-				math::NkVec2f comOnPlane{0.f, 0.f}; // COM projeté dans le repère du plan (u,v)
-				int32 supportCount = 0;				// nb de points de l'enveloppe de support
+				bool balanced = false;				///< proj(COM) dans le polygone de support
+				float32 margin = -1.0f;				///< distance signée COM→bord (>0 dedans, <0 dehors), en mètres
+				math::NkVec2f comOnPlane{0.f, 0.f}; ///< COM projeté dans le repère du plan (u,v)
+				int32 supportCount = 0;				///< nb de points de l'enveloppe de support
 		};
 
 		/**

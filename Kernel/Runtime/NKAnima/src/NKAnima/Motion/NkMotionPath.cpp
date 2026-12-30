@@ -307,7 +307,7 @@ namespace nkentseu {
 					ok = false;
 			}
 
-			// --- Test 3 : path-follow — avance à vitesse constante, loop revient au début. ---
+			// --- Test 3 : path-follow, avance à vitesse constante, loop revient au début. ---
 			{
 				NkPathFollow pf;
 				pf.curve.points.PushBack(NkVec3f{0.f, 0.f, 0.f});
@@ -348,7 +348,7 @@ namespace nkentseu {
 					ok = false; // clampé au dernier point
 			}
 
-			// --- Test 5 : TRANSFORM COMPLET — ÉCHELLE (profil) + ROTATION (valide, constante sur droite). ---
+			// --- Test 5 : TRANSFORM COMPLET, ÉCHELLE (profil) + ROTATION (valide, constante sur droite). ---
 			{
 				NkPathFollow pf;
 				pf.curve.points.PushBack(NkVec3f{0.f, 0.f, 0.f});

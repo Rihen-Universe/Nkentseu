@@ -2,7 +2,7 @@
  * @file NkAutoRig.h
  * @brief Le rig automatique : des repères détectés sur le maillage (ou posés à la main), l'armature construite depuis
  *        eux, ses contrôles, et l'IK à deux os.
- * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ * @details Rig/ : le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
  *
  *          FICHIER: NKAnima/Rig/NkAutoRig.h
  *          LE RIG AUTOMATIQUE (facon Mixamo, AccuRIG d'iClone) : a partir
@@ -45,10 +45,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkRigTemplate : uint8 {
-			NK_RigTemplate_Humanoid = 0,
-			NK_RigTemplate_Quadruped,
-			NK_RigTemplate_Chain,
-			NK_RigTemplate_Count
+			NK_RigTemplate_Humanoid = 0, ///< Humanoïde.
+			NK_RigTemplate_Quadruped, ///< Quadrupède.
+			NK_RigTemplate_Chain, ///< Chaîne : queue, tentacule, serpent.
+			NK_RigTemplate_Count ///< Nombre de gabarits ; ce n'en est pas un.
 		};
 		/**
 		 * @brief Le nom affiché d'un gabarit.
@@ -65,7 +65,7 @@ namespace nkentseu {
 		struct NkRigLandmark {
 				NkString id;	///< « poignet.L » (le suffixe dit le cote, la symetrie s'en sert)
 				NkString label; ///< « Poignet gauche »
-				math::NkVec3f position{0.f, 0.f, 0.f};
+				math::NkVec3f position{0.f, 0.f, 0.f}; ///< Position du repère.
 				bool manual = false; ///< deplace par l'utilisateur (ou l'IA) depuis la detection
 		};
 
@@ -75,12 +75,12 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAutoRigReport {
-				bool ok = false;
+				bool ok = false; ///< Vrai si la détection a abouti.
 				NkString message; ///< ce qui a ete trouve, ce qui a ete suppose
-				float32 height = 0.f;
-				float32 groinY = 0.f;
-				float32 halfTrunk = 0.f;
-				uint32 slices = 0;
+				float32 height = 0.f; ///< Hauteur mesurée du corps.
+				float32 groinY = 0.f; ///< Hauteur mesurée de l'entrejambe.
+				float32 halfTrunk = 0.f; ///< Demi-largeur médiane mesurée du tronc.
+				uint32 slices = 0; ///< Nombre de tranches analysées.
 		};
 
 		/**
@@ -91,7 +91,7 @@ namespace nkentseu {
 				uint32 slices = 96;	   ///< coupes horizontales du maillage
 				uint32 chainLinks = 6; ///< NK_RigTemplate_Chain : nombre d'os
 				uint32 vertebrae = 3;  ///< humanoide : os de la colonne (bassin compris)
-				/// (08/12/2026, D8) humanoide : la PROFONDEUR (z) de l'epaule est posee au milieu
+				/// @brief (08/12/2026, D8) humanoide : la PROFONDEUR (z) de l'epaule est posee au milieu
 				/// de l'avant et de l'arriere du corps, dans la tranche du maillage a sa hauteur et a son ecartement
 				/// (le point de l'axe du bras prolonge sortait du volume, derriere le dos, sur un bras en A tourne vers
 				/// l'avant). Coude, poignet et main gardent leur calcul. Faux par defaut : les reperes d'avant, au bit.
@@ -163,7 +163,7 @@ namespace nkentseu {
 			NK_RigControlKind_Spine,		   ///< la colonne : une poignee au sommet, la chaine se courbe
 			NK_RigControlKind_Root,			   ///< deplace tout le personnage
 			NK_RigControlKind_Look_At,		   ///< la tete vise la cible
-			NK_RigControlKind_Count
+			NK_RigControlKind_Count ///< Nombre de genres de contrôle ; ce n'en est pas un.
 		};
 		/**
 		 * @brief Le nom affiché d'une sorte de contrôle.
@@ -180,11 +180,11 @@ namespace nkentseu {
 		 */
 		struct NkRigControl {
 				NkString name; ///< « IK_bras.L »
-				NkRigControlKind kind = NkRigControlKind::NK_RigControlKind_IK_Two_Bone;
+				NkRigControlKind kind = NkRigControlKind::NK_RigControlKind_IK_Two_Bone; ///< Genre du contrôle.
 				NkVector<int32> chain;				 ///< os, de la racine de la chaine a son bout
 				math::NkVec3f target{0.f, 0.f, 0.f}; ///< au repos : le bout de la chaine
 				math::NkVec3f pole{0.f, 0.f, 0.f};	 ///< IK : ou pointe le coude / le genou
-				bool active = true;
+				bool active = true; ///< Vrai : le contrôle est actif.
 		};
 
 		/**

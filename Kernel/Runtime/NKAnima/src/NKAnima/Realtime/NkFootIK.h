@@ -44,6 +44,7 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkFootIKLeg {
+					/// @brief Indices des joints de la jambe : hanche, genou, cheville, orteil (-1 : absent).
 					int32 hip = -1, knee = -1, ankle = -1, toe = -1;
 			};
 
@@ -55,7 +56,7 @@ namespace nkentseu {
 					float32 maxStepUp = 0.45f;	   ///< marche la plus haute cherchee (m)
 					float32 maxStepDown = 0.45f;   ///< creux le plus profond cherche (m)
 					float32 maxPelvisDrop = 0.45f; ///< le bassin descend au plus de... (m)
-					float32 maxPelvisRise = 0.45f;
+					float32 maxPelvisRise = 0.45f; ///< Le bassin monte au plus de cette hauteur (m).
 					float32 pelvisSmoothTime = 0.06f; ///< s (0 : immediat)
 					float32 footSmoothTime = 0.04f;	  ///< s (0 : immediat)
 					float32 plantLow = 0.04f;		  ///< levee de la cheville en dessous : appui plein
@@ -69,12 +70,12 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkFootIKLegState {
-					bool grounded = false;
-					NkVec3f groundPoint = {0.f, 0.f, 0.f};
-					NkVec3f groundNormal = {0.f, 1.f, 0.f};
+					bool grounded = false; ///< Vrai si le pied a trouvé le sol.
+					NkVec3f groundPoint = {0.f, 0.f, 0.f}; ///< Point du sol sous le pied.
+					NkVec3f groundNormal = {0.f, 1.f, 0.f}; ///< Normale du sol en ce point.
 					float32 offset = 0.f; ///< decalage lisse applique (m)
 					float32 plant = 0.f;  ///< poids d'appui (0..1)
-					NkVec3f target = {0.f, 0.f, 0.f};
+					NkVec3f target = {0.f, 0.f, 0.f}; ///< Position visée par la cheville.
 					float32 reachError = 0.f; ///< distance cheville-cible apres IK (m)
 			};
 
@@ -130,7 +131,7 @@ namespace nkentseu {
 							   const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground,
 							   float32 dt);
 
-					NkFootIKSettings settings;
+					NkFootIKSettings settings; ///< Réglages de l'IK des pieds.
 
 					/**
 					 * @brief Le nombre de jambes.

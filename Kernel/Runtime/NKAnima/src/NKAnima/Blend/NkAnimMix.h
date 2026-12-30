@@ -72,9 +72,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkBoneTRS {
-				NkVec3f t = {0.f, 0.f, 0.f};
-				NkQuatf r;
-				NkVec3f s = {1.f, 1.f, 1.f};
+				NkVec3f t = {0.f, 0.f, 0.f}; ///< Translation locale.
+				NkQuatf r; ///< Rotation locale.
+				NkVec3f s = {1.f, 1.f, 1.f}; ///< Échelle locale.
 		};
 
 		/**
@@ -86,9 +86,10 @@ namespace nkentseu {
 		struct NkPropValue {
 				NkString target;   ///< chemin de l'objet (« » = l'objet anime)
 				NkString property; ///< « Composant.champ »
+				/// @brief Comment lire value (nombre, vecteur, couleur, palier ou rotation).
 				NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_PropertyKind_Number;
-				NkVec4f value = {0.f, 0.f, 0.f, 0.f};
-				/// La COUVERTURE (0..1) : 1 = la pose fixe la valeur ; moins = elle se
+				NkVec4f value = {0.f, 0.f, 0.f, 0.f}; ///< La valeur, rangée dans quatre flottants selon kind.
+				/// @brief La COUVERTURE (0..1) : 1 = la pose fixe la valeur ; moins = elle se
 				/// fond d'autant vers la valeur vivante de l'objet.
 				float32 weight = 1.f;
 		};
@@ -100,12 +101,12 @@ namespace nkentseu {
 		class NkAnimPose {
 			public:
 				NkVector<NkBoneTRS> bones; ///< LOCAUX (relatifs au parent)
-				NkVector<float32> morphs;
-				NkVector<NkPropValue> props;
-				/// Le clip dont viennent les os (noms, parents, ordre topologique) :
+				NkVector<float32> morphs; ///< Poids des formes (morph targets), un par forme.
+				NkVector<NkPropValue> props; ///< Valeurs des propriétés animées.
+				/// @brief Le clip dont viennent les os (noms, parents, ordre topologique) :
 				/// les masques s'y resolvent, le FK s'y fait. Nul = pas d'os.
 				const NkAnimationClip *skeleton = nullptr;
-				/// (08/12/2026) La torsion du SQUELETTE (non possedee), posee par
+				/// @brief (08/12/2026) La torsion du SQUELETTE (non possedee), posee par
 				/// NkAdvanceController depuis NkAnimController::GetTwist ; ToSkinning l'applique APRES la FK,
 				/// comme NkAnimationPlayer::Update. Nulle : ToSkinning est inchange (CRITERES_14, K9).
 				const NkTwistConstraint *twist = nullptr;
@@ -193,11 +194,11 @@ namespace nkentseu {
 				 */
 				struct Entry {
 						NkString path; ///< une articulation, ou un objet (« Bras »)
-						float32 weight = 1.f;
+						float32 weight = 1.f; ///< Poids du masque sur ce chemin (0 à 1).
 						bool children = true; ///< ses descendants aussi
 				};
 
-				NkString name;
+				NkString name; ///< Nom du masque.
 				NkVector<Entry> entries; ///< VIDE = tout, au poids 1
 
 				/**
@@ -263,7 +264,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkBlendSample {
-				NkString clip;
+				NkString clip; ///< Nom du clip échantillonné.
 				float32 x = 0.f, y = 0.f; ///< sa place (y ignore en 1D)
 				float32 rate = 1.f;		  ///< sa vitesse propre
 		};
@@ -274,11 +275,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkBlendSpaceDef {
-				NkString name;
+				NkString name; ///< Nom de l'arbre de mélange.
 				uint8 dims = 1; ///< 1 ou 2
-				NkString paramX, paramY;
+				NkString paramX, paramY; ///< Noms des paramètres lus sur chaque axe (paramY ignoré en 1D).
 				bool syncPhase = true; ///< phases synchronisees (pied gauche = pied gauche)
-				NkVector<NkBlendSample> samples;
+				NkVector<NkBlendSample> samples; ///< Les clips placés dans l'espace des paramètres.
 
 				/**
 				 * @brief Les poids des échantillons au point (x, y), de somme 1 : les deux voisins en 1D, une
@@ -341,12 +342,12 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAnimLayer {
-				NkString name;
-				float32 weight = 1.f;
-				NkLayerMode mode = NkLayerMode::NK_LayerMode_Override;
+				NkString name; ///< Nom de la couche.
+				float32 weight = 1.f; ///< Poids de la couche (0 à 1).
+				NkLayerMode mode = NkLayerMode::NK_LayerMode_Override; ///< Remplace la pose du dessous ou s'y ajoute.
 				NkString mask;		  ///< un masque du controleur, vide = tout
 				NkString weightParam; ///< un parametre reel de la base qui MULTIPLIE le poids (vide = aucun)
-				/// Sa machine : ses parametres sont lus dans la BASE (memes noms).
+				/// @brief Sa machine : ses parametres sont lus dans la BASE (memes noms).
 				NkAnimStateMachine machine;
 		};
 
@@ -362,11 +363,11 @@ namespace nkentseu {
 		 */
 		class NkAnimController {
 			public:
-				NkString name;
-				NkAnimStateMachine base;
+				NkString name; ///< Nom du contrôleur.
+				NkAnimStateMachine base; ///< La machine de base (la couche du dessous).
 				NkVector<NkAnimLayer> layers; ///< au plus NK_ANIM_MAX_LAYERS - 1
-				NkVector<NkBlendSpaceDef> blendSpaces;
-				NkVector<NkAnimMask> masks;
+				NkVector<NkBlendSpaceDef> blendSpaces; ///< Les arbres de mélange, retrouvés par leur nom.
+				NkVector<NkAnimMask> masks; ///< Les masques, retrouvés par leur nom.
 
 				/**
 				 * @brief Ajoute une couche.
@@ -467,9 +468,10 @@ namespace nkentseu {
 		 * OCTETS (Unkeny le range dans un composant photographie).
 		 */
 		struct NkAnimLayerRuntime {
-				NkAnimStateMachine::NkRuntime rt;
+				NkAnimStateMachine::NkRuntime rt; ///< État d'exécution de la machine de cette couche.
 				float32 phaseCur = 0.f, phaseNext = 0.f; ///< phases des arbres (0..1)
 				float32 durCur = 1.f, durNext = 1.f;	 ///< leurs durees melangees
+				/// @brief Derniers états courant et suivant vus (-1 : aucun), pour détecter un changement.
 				int32 lastCur = -1, lastNext = -1;
 		};
 

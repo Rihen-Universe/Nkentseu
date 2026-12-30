@@ -2,10 +2,10 @@
  * @file NkAnimationEditor.h
  * @brief Le modèle d'édition d'une timeline, sans interface : poses-clés, curseur, aimantation, sélection, annuler et
  *        rétablir.
- * @details Edit/ — le MODELE d'edition (poses-cles, curseur, selection, undo) ; aucune interface ici, elle vit dans
+ * @details Edit/ : le MODELE d'edition (poses-cles, curseur, selection, undo) ; aucune interface ici, elle vit dans
  *          NkAnimaEditor.
  *
- *          NkAnimationEditor.h — NkAnima M1.c : logique d'édition de timeline (SANS UI)
+ *          NkAnimationEditor.h : NkAnima M1.c : logique d'édition de timeline (SANS UI)
  *
  *          Couche moteur, réutilisable et testable sans interface : édite les poses-clés
  *          d'un NkAnimationClip squelettique (boneTracks bone-local). Modèle « pose-clé »

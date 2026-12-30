@@ -74,7 +74,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// CP1 — UNE COUCHE DE REMPLACEMENT PESE CE QUE DIT SON POIDS. A poids 0 la pose est
+// CP1 : UNE COUCHE DE REMPLACEMENT PESE CE QUE DIT SON POIDS. A poids 0 la pose est
 // celle de la base, au bit pres ; a poids 1, celle de la couche ; a poids 0,4, la
 // meme que NkBlendPose (au bit pres : la pile n'a pas d'autre melange que lui). Un
 // poids par os : les os a 0 gardent la base, au bit pres.
@@ -130,7 +130,7 @@ TEST_CASE(NKAnima, CP1_A_layer_weighs_what_its_weight_says) {
 }
 
 // -----------------------------------------------------------------------------
-// CP2 — L'ORDRE EST LA PRIORITE. Deux couches de remplacement sur les memes os : a
+// CP2 : L'ORDRE EST LA PRIORITE. Deux couches de remplacement sur les memes os : a
 // poids 1 la DERNIERE l'emporte ; a poids 0,5 elle laisse la moitie de la premiere.
 // « Qui tient cet os ? » : les parts de la base et des couches font 1.
 //                                                    [mutation : layers_no_weight]
@@ -178,7 +178,7 @@ TEST_CASE(NKAnima, CP2_Layer_order_is_the_priority) {
 }
 
 // -----------------------------------------------------------------------------
-// CP3 — UNE COUCHE ADDITIVE AJOUTE SON ECART sans rien retirer aux autres : la pose
+// CP3 : UNE COUCHE ADDITIVE AJOUTE SON ECART sans rien retirer aux autres : la pose
 // est celle de NkApplyAdditive (au bit pres) ; l'ecart d'un geste (NkMakeAdditive)
 // rajoute a sa propre reference rend le geste.
 // -----------------------------------------------------------------------------

@@ -366,7 +366,7 @@ TEST_CASE(NKAnima, HFSM_h0_FlatApiUnchanged) {
 
 	// Deux any-state vraies ensemble : la PREMIERE ajoutee gagne. Et l'ancienne
 	// regle jusque dans son travers : la cible atteinte, la premiere saute (sa
-	// cible est courante) et la seconde tire — elles alternent. Ce n'est pas
+	// cible est courante) et la seconde tire : elles alternent. Ce n'est pas
 	// une qualite, c'est ce que faisait le code : le chemin plat le garde.
 	SM n;
 	n.AddState("a", &a);

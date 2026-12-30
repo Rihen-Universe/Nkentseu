@@ -2,10 +2,10 @@
  * @file NkPoseBalancer.h
  * @brief La correction d'équilibre d'une pose : ramener le centre de masse au-dessus des appuis, en glissant le corps
  *        entier ou le seul haut du corps, avec un lissage d'une image à l'autre.
- * @details M3.4 (NkAnima — physique d'animation façon Cascadeur) : OPTIMISEUR DE POSE
+ * @details M3.4 (NkAnima : physique d'animation façon Cascadeur) : OPTIMISEUR DE POSE
  *          SOUS CONTRAINTE D'ÉQUILIBRE. Brique 4/6 de M3 (le cœur). Ajuste une pose
  *          proposée (clip d'animation ou IA) pour ramener le CENTRE DE MASSE (M3.1) au-
- *          dessus du POLYGONE DE SUPPORT (M3.2/M3.3) — la « signature Cascadeur ».
+ *          dessus du POLYGONE DE SUPPORT (M3.2/M3.3) : la « signature Cascadeur ».
  *
  *          V1 = correction par décalage horizontal du corps vers le centroïde des appuis,
  *          pondérée par `strength` (curseur RÉALISME ↔ INTENTION artistique : 0 = pose
@@ -35,11 +35,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkBalanceCorrection {
-				bool wasBalanced = false;			// équilibre AVANT correction
-				bool nowBalanced = false;			// équilibre APRÈS
-				math::NkVec3f shift{0.f, 0.f, 0.f}; // décalage monde (horizontal) appliqué à la pose
-				float32 marginBefore = 0.f;			// marge d'équilibre avant (>0 = équilibré)
-				float32 marginAfter = 0.f;			// marge après
+				bool wasBalanced = false;			///< équilibre AVANT correction
+				bool nowBalanced = false;			///< équilibre APRÈS
+				math::NkVec3f shift{0.f, 0.f, 0.f}; ///< décalage monde (horizontal) appliqué à la pose
+				float32 marginBefore = 0.f;			///< marge d'équilibre avant (>0 = équilibré)
+				float32 marginAfter = 0.f;			///< marge après
 		};
 
 		/**

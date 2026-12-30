@@ -4,9 +4,9 @@
  *               états hiérarchique.
  *        Ce fichier ne connaît ni carte graphique, ni périphérique, ni format de fichier tiers : il calcule des poses, le
  *        consommateur les applique.
- * @details Clip/ — les clips : cles, pistes, echantillonnage, melange, machine d'etats.
+ * @details Clip/ : les clips : cles, pistes, echantillonnage, melange, machine d'etats.
  *
- *          NKAnima/NkAnimation.h — modele d'animation, substrat autonome
+ *          NKAnima/NkAnimation.h : modele d'animation, substrat autonome
  *
  *          Clips, echantillonnage, lecture, melange 1D/2D et machine a etats hierarchique.
  *          (HIERARCHIQUE pour de vrai depuis le 2026-09-29 : jusque-la ces lignes disaient
@@ -31,11 +31,11 @@
  *          dernieres ne sont que des COURBES nommees ; les appliquer est le travail du
  *          consommateur, pas d'ici.
  *
- *            NkAnimationClip   — donnees de keyframes (read-only pendant la lecture)
- *            NkAnimationPlayer — joue un clip, maintient le temps courant
- *            NkAnimationState  — snapshot evalue a un instant t
- *            NkBlendTree1D/2D  — melange de clips, bone-local, AVANT la FK
- *            NkAnimStateMachine— HFSM : sous-machines et etat d'entree, transitions vers et
+ *            NkAnimationClip : donnees de keyframes (read-only pendant la lecture)
+ *            NkAnimationPlayer : joue un clip, maintient le temps courant
+ *            NkAnimationState : snapshot evalue a un instant t
+ *            NkBlendTree1D/2D : melange de clips, bone-local, AVANT la FK
+ *            NkAnimStateMachine : HFSM : sous-machines et etat d'entree, transitions vers et
  *                                depuis un composite, any-state a chaque niveau, declencheurs
  *                                consommes, conditions combinees, priorites, crossfade entre
  *                                feuilles de niveaux differents, parametres partages,
@@ -78,15 +78,15 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkInterpMode : uint8 {
-			NK_InterpMode_Step,		   // Valeur constante jusqu'au prochain keyframe
-			NK_InterpMode_Linear,	   // Lerp
-			NK_InterpMode_Cubic,	   // Spline Catmull-Rom
-			NK_InterpMode_Ease_In,	   // Acceleration au départ
-			NK_InterpMode_Ease_Out,	   // Décélération à l'arrivée
-			NK_InterpMode_Ease_In_Out, // Les deux
-			NK_InterpMode_Bounce,	   // Rebond
-			NK_InterpMode_Elastic,	   // Élastique
-			NK_InterpMode_Back,		   // Léger dépassement
+			NK_InterpMode_Step,		   ///< Valeur constante jusqu'au prochain keyframe
+			NK_InterpMode_Linear,	   ///< Lerp
+			NK_InterpMode_Cubic,	   ///< Spline Catmull-Rom
+			NK_InterpMode_Ease_In,	   ///< Acceleration au départ
+			NK_InterpMode_Ease_Out,	   ///< Décélération à l'arrivée
+			NK_InterpMode_Ease_In_Out, ///< Les deux
+			NK_InterpMode_Bounce,	   ///< Rebond
+			NK_InterpMode_Elastic,	   ///< Élastique
+			NK_InterpMode_Back,		   ///< Léger dépassement
 		};
 
 		// =========================================================================
@@ -107,10 +107,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkTangentMode : uint8 {
+			/// @brief Pentes calculées (Catmull-Rom sur les temps), bornées pour ne pas déborder des clés.
 			NK_TangentMode_Auto = 0,
-			NK_TangentMode_User,
-			NK_TangentMode_Break,
-			NK_TangentMode_Flat
+			NK_TangentMode_User, ///< Pente posée à la main, entrée égale à sortie.
+			NK_TangentMode_Break, ///< Entrée et sortie indépendantes.
+			NK_TangentMode_Flat ///< Pente nulle.
 		};
 
 		// =========================================================================
@@ -123,11 +124,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkFadeCurve : uint8 {
-			NK_FadeCurve_Linear = 0,
-			NK_FadeCurve_Smooth,
-			NK_FadeCurve_Ease_In,
-			NK_FadeCurve_Ease_Out,
-			NK_FadeCurve_Count
+			NK_FadeCurve_Linear = 0, ///< Poids proportionnel à la part écoulée.
+			NK_FadeCurve_Smooth, ///< Départ et arrivée en douceur.
+			NK_FadeCurve_Ease_In, ///< Départ lent.
+			NK_FadeCurve_Ease_Out, ///< Arrivée lente.
+			NK_FadeCurve_Count ///< Nombre de courbes ; ce n'est pas une courbe.
 		};
 		/**
 		 * @brief Le poids à la part `u` (0..1) du fondu.
@@ -154,10 +155,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkPlayMode : uint8 {
-			NK_PlayMode_Once,	   // Une seule fois, puis stop
-			NK_PlayMode_Loop,	   // Boucle infinie
-			NK_PlayMode_Ping_Pong, // Aller-retour
-			NK_PlayMode_Clamp,	   // Figé à la dernière frame
+			NK_PlayMode_Once,	   ///< Une seule fois, puis stop
+			NK_PlayMode_Loop,	   ///< Boucle infinie
+			NK_PlayMode_Ping_Pong, ///< Aller-retour
+			NK_PlayMode_Clamp,	   ///< Figé à la dernière frame
 		};
 
 		// =========================================================================
@@ -168,13 +169,14 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		template <typename T> struct NkKeyframe {
-				float32 time;
-				T value;
+				float32 time; ///< Temps de la clé, en secondes.
+				T value; ///< Valeur à ce temps.
+				/// @brief Interpolation entre cette clé et la suivante.
 				NkInterpMode interp = NkInterpMode::NK_InterpMode_Linear;
 		};
 
 		// =========================================================================
-		// NkAnimationTrack<T> — courbe d'animation d'une valeur typée
+		// NkAnimationTrack<T> : courbe d'animation d'une valeur typée
 		// =========================================================================
 		/**
 		 * @brief Une piste : des clés triées par temps, et leur évaluation à un instant.
@@ -185,8 +187,8 @@ namespace nkentseu {
 		 */
 		template <typename T> class NkAnimationTrack {
 			public:
-				NkString name;
-				bool enabled = true;
+				NkString name; ///< Nom de la piste.
+				bool enabled = true; ///< Faux : la piste est ignorée à l'évaluation.
 
 				/**
 				 * @brief Ajoute une clé à sa place dans l'ordre des temps.
@@ -381,7 +383,7 @@ namespace nkentseu {
 					}
 				}
 
-				// Lerp générique — overloads dans .cpp
+				// Lerp générique : overloads dans .cpp
 				T Lerp(const T &a, const T &b, float32 t) const;
 		};
 
@@ -407,7 +409,7 @@ namespace nkentseu {
 				float32 blendOut = 0.f; ///< fondu de sortie (s)
 				float32 weight = 1.f;	///< influence
 				bool loop = true;		///< au-dela de sa duree : boucle (sinon tient)
-				bool muted = false;
+				bool muted = false; ///< Vrai : le clip est ignoré.
 
 				/**
 				 * @brief La fin du clip sur la séquence.
@@ -440,16 +442,16 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkClipStripTrack {
-				NkString name;
-				NkVector<NkClipStrip> strips;
-				float32 weight = 1.f;
+				NkString name; ///< Nom de la piste.
+				NkVector<NkClipStrip> strips; ///< Les clips posés sur la piste.
+				float32 weight = 1.f; ///< Influence de la piste (0 à 1).
 				bool additive = false; ///< s'ajoute a la pose du dessous (sinon la remplace)
-				bool muted = false;
+				bool muted = false; ///< Vrai : la piste est ignorée.
 				NkString mask; ///< le nom d'un masque (NkAnimMask), vide = tout
 		};
 
 		// =========================================================================
-		// NkAnimationClip — ensemble de tracks décrivant une animation complète
+		// NkAnimationClip : ensemble de tracks décrivant une animation complète
 		// =========================================================================
 		/**
 		 * @brief Un clip : les pistes d'une animation complète (os, formes, UV et sprites, matériau, transformation,
@@ -465,29 +467,29 @@ namespace nkentseu {
 		 */
 		class NkAnimationClip {
 			public:
-				NkString name;
-				float32 duration = 0.f;
-				float32 fps = 30.f;
-				bool loop = true;
+				NkString name; ///< Nom du clip.
+				float32 duration = 0.f; ///< Durée, en secondes.
+				float32 fps = 30.f; ///< Cadence d'origine, en images par seconde.
+				bool loop = true; ///< Vrai : le clip boucle.
 
 				// ── Skeletal ─────────────────────────────────────────────────────────
-				NkVector<NkAnimationTrack<NkMat4f>> boneTracks; // un par bone
-				uint32 boneCount = 0;
+				NkVector<NkAnimationTrack<NkMat4f>> boneTracks; ///< un par bone
+				uint32 boneCount = 0; ///< Nombre d'os animés.
 
-				// Mode LOCAL (M1) : si true, boneTracks = matrices bone-LOCAL (relatives
-				// au parent JOINT), PAS des matrices de skinning. Le player fait alors FK
-				// (global = parent×local) + skinning (global×inverseBind) au sample. Avantages :
-				// interp slerp CORRECTE (transforms rigides locaux, pas de scale composite),
-				// édition de pose naturelle (timeline), retargetable. Squelette requis :
+				/// @brief Mode LOCAL (M1) : si true, boneTracks = matrices bone-LOCAL (relatives
+				/// au parent JOINT), PAS des matrices de skinning. Le player fait alors FK
+				/// (global = parent×local) + skinning (global×inverseBind) au sample. Avantages :
+				/// interp slerp CORRECTE (transforms rigides locaux, pas de scale composite),
+				/// édition de pose naturelle (timeline), retargetable. Squelette requis :
 				bool skeletalLocal = false;
-				NkVector<int32> jointParent;		// parent de chaque joint (-1 = racine)
-				NkVector<NkMat4f> jointInverseBind; // inverseBind par joint
-				NkVector<uint32> jointTopo;			// ordre topo (parent avant enfant)
-				// Noms des joints (node glTF "name" — VIDE si le fichier n'en a pas).
-				// Ajout 2026-08-17, additif : alimente la distribution de masse
-				// anthropométrique (NkPoseMass::SetAnthropometric) et la détection
-				// des appuis par nom (foot/ankle) côté éditeur. Un clip sans noms
-				// reste valide : les consommateurs retombent sur la masse uniforme.
+				NkVector<int32> jointParent;		///< parent de chaque joint (-1 = racine)
+				NkVector<NkMat4f> jointInverseBind; ///< inverseBind par joint
+				NkVector<uint32> jointTopo;			///< ordre topo (parent avant enfant)
+				/// @brief Noms des joints (node glTF "name" : VIDE si le fichier n'en a pas).
+				/// Ajout 2026-08-17, additif : alimente la distribution de masse
+				/// anthropométrique (NkPoseMass::SetAnthropometric) et la détection
+				/// des appuis par nom (foot/ankle) côté éditeur. Un clip sans noms
+				/// reste valide : les consommateurs retombent sur la masse uniforme.
 				NkVector<NkString> jointNames;
 				/**
 				 * @brief Convertit en place des matrices locales d'os (relatives au parent) en matrices de peau : FK
@@ -500,52 +502,54 @@ namespace nkentseu {
 				void ApplyFKSkinning(NkVector<NkMat4f> &boneLocalToSkin) const;
 
 				// ── Morph targets ─────────────────────────────────────────────────────
-				NkVector<NkAnimationTrack<float32>> morphTracks;
-				NkVector<NkString> morphNames;
+				NkVector<NkAnimationTrack<float32>> morphTracks; ///< Une piste de poids par forme.
+				NkVector<NkString> morphNames; ///< Noms des formes, dans l'ordre de morphTracks.
 
 				// ── UV / Sprite ───────────────────────────────────────────────────────
-				NkAnimationTrack<NkVec2f> uvOffset;
-				NkAnimationTrack<NkVec2f> uvScale;
-				NkAnimationTrack<float32> uvRotation;
-				NkAnimationTrack<int32> spriteFrame;
-				uint32 spriteAtlasCols = 1;
-				uint32 spriteAtlasRows = 1;
+				NkAnimationTrack<NkVec2f> uvOffset; ///< Décalage des coordonnées de texture.
+				NkAnimationTrack<NkVec2f> uvScale; ///< Échelle des coordonnées de texture.
+				NkAnimationTrack<float32> uvRotation; ///< Rotation des coordonnées de texture.
+				NkAnimationTrack<int32> spriteFrame; ///< Numéro de l'image dans la planche de sprites.
+				uint32 spriteAtlasCols = 1; ///< Colonnes de la planche de sprites.
+				uint32 spriteAtlasRows = 1; ///< Lignes de la planche de sprites.
 
 				// ── Matériau ──────────────────────────────────────────────────────────
-				NkAnimationTrack<NkVec4f> albedoColor;
-				NkAnimationTrack<NkVec3f> emissiveColor;
-				NkAnimationTrack<float32> emissiveStrength;
-				NkAnimationTrack<float32> metallic;
-				NkAnimationTrack<float32> roughness;
-				NkAnimationTrack<float32> opacity;
+				NkAnimationTrack<NkVec4f> albedoColor; ///< Couleur de base (rgba).
+				NkAnimationTrack<NkVec3f> emissiveColor; ///< Couleur émise.
+				NkAnimationTrack<float32> emissiveStrength; ///< Force de l'émission.
+				NkAnimationTrack<float32> metallic; ///< Métal.
+				NkAnimationTrack<float32> roughness; ///< Rugosité.
+				NkAnimationTrack<float32> opacity; ///< Opacité.
+				/// @brief Pistes de nombres du matériau, par nom de paramètre.
 				NkHashMap<NkString, NkAnimationTrack<float32>> customFloats;
+				/// @brief Pistes de vecteurs du matériau, par nom de paramètre.
 				NkHashMap<NkString, NkAnimationTrack<NkVec4f>> customVec4s;
 
 				// ── Transform objet ───────────────────────────────────────────────────
-				NkAnimationTrack<NkVec3f> position;
-				NkAnimationTrack<NkVec4f> rotation; // quaternion (x,y,z,w)
-				NkAnimationTrack<NkVec3f> scale;
+				NkAnimationTrack<NkVec3f> position; ///< Position de l'objet.
+				NkAnimationTrack<NkVec4f> rotation; ///< quaternion (x,y,z,w)
+				NkAnimationTrack<NkVec3f> scale; ///< Échelle de l'objet.
 
 				// ── Caméra ────────────────────────────────────────────────────────────
-				NkAnimationTrack<NkVec3f> cameraPosition;
-				NkAnimationTrack<NkVec3f> cameraTarget;
-				NkAnimationTrack<float32> cameraFOV;
-				NkAnimationTrack<float32> cameraDOFFocus;
-				NkAnimationTrack<float32> cameraDOFAperture;
+				NkAnimationTrack<NkVec3f> cameraPosition; ///< Position de la caméra.
+				NkAnimationTrack<NkVec3f> cameraTarget; ///< Point visé par la caméra.
+				NkAnimationTrack<float32> cameraFOV; ///< Champ de vision de la caméra.
+				NkAnimationTrack<float32> cameraDOFFocus; ///< Distance de mise au point de la caméra.
+				NkAnimationTrack<float32> cameraDOFAperture; ///< Ouverture de la caméra (profondeur de champ).
 
 				// ── Lumière ───────────────────────────────────────────────────────────
-				NkAnimationTrack<float32> lightIntensity;
-				NkAnimationTrack<NkVec3f> lightColor;
-				NkAnimationTrack<NkVec3f> lightPosition;
-				NkAnimationTrack<float32> lightRange;
+				NkAnimationTrack<float32> lightIntensity; ///< Intensité de la lumière.
+				NkAnimationTrack<NkVec3f> lightColor; ///< Couleur de la lumière.
+				NkAnimationTrack<NkVec3f> lightPosition; ///< Position de la lumière.
+				NkAnimationTrack<float32> lightRange; ///< Portée de la lumière.
 
 				// ── Post-process ──────────────────────────────────────────────────────
-				NkAnimationTrack<float32> ppExposure;
-				NkAnimationTrack<float32> ppSaturation;
-				NkAnimationTrack<float32> ppContrast;
-				NkAnimationTrack<float32> ppBloomStrength;
-				NkAnimationTrack<float32> ppDOFFocus;
-				NkAnimationTrack<float32> ppVignetteIntensity;
+				NkAnimationTrack<float32> ppExposure; ///< Exposition.
+				NkAnimationTrack<float32> ppSaturation; ///< Saturation.
+				NkAnimationTrack<float32> ppContrast; ///< Contraste.
+				NkAnimationTrack<float32> ppBloomStrength; ///< Force du halo lumineux.
+				NkAnimationTrack<float32> ppDOFFocus; ///< Distance de mise au point du post-traitement.
+				NkAnimationTrack<float32> ppVignetteIntensity; ///< Intensité du vignettage.
 
 				// ── Pistes de PROPRIETES (2026-10-01, pages Animation d'Unkeny, R21/R35) ──
 				// Une piste = UNE propriete NOMMEE d'un objet : « Transform.position »
@@ -570,22 +574,22 @@ namespace nkentseu {
 				 * les fichiers : un genre neuf s'ajoute à la fin.
 				 */
 				enum class NkPropertyKind : uint8 {
-					NK_PropertyKind_Number = 0,
-					NK_PropertyKind_Vec2,
-					NK_PropertyKind_Vec3,
-					NK_PropertyKind_Vec4,
-					NK_PropertyKind_Color,
-					NK_PropertyKind_Step,
-					NK_PropertyKind_Quat
+					NK_PropertyKind_Number = 0, ///< Un nombre (x).
+					NK_PropertyKind_Vec2, ///< Un vecteur à 2 composantes.
+					NK_PropertyKind_Vec3, ///< Un vecteur à 3 composantes.
+					NK_PropertyKind_Vec4, ///< Un vecteur à 4 composantes.
+					NK_PropertyKind_Color, ///< Une couleur (rgba, 0 à 1).
+					NK_PropertyKind_Step, ///< Des paliers : booléen, entier, énumération ou référence (clés en Step).
+					NK_PropertyKind_Quat ///< Une rotation (quaternion x y z w).
 				};
 
 				/**
 				 * @brief (2026-10-01 soir) La tangente d'une cle (pentes par seconde, par canal).
 				 */
 				struct NkPropertyTangent {
-						NkTangentMode mode = NkTangentMode::NK_TangentMode_Auto;
-						NkVec4f in = {0.f, 0.f, 0.f, 0.f};
-						NkVec4f out = {0.f, 0.f, 0.f, 0.f};
+						NkTangentMode mode = NkTangentMode::NK_TangentMode_Auto; ///< Mode de la tangente.
+						NkVec4f in = {0.f, 0.f, 0.f, 0.f}; ///< Pente d'entrée, par canal.
+						NkVec4f out = {0.f, 0.f, 0.f, 0.f}; ///< Pente de sortie, par canal.
 				};
 
 				/**
@@ -596,9 +600,10 @@ namespace nkentseu {
 				struct NkPropertyTrack {
 						NkString target;   ///< chemin de l'objet ("" = l'objet anime)
 						NkString property; ///< « Composant.champ »
+						/// @brief Comment lire les quatre flottants de la courbe.
 						NkPropertyKind kind = NkPropertyKind::NK_PropertyKind_Number;
-						NkAnimationTrack<NkVec4f> curve;
-						/// (01/10 soir) Les tangentes, une par cle de `curve` (meme ordre).
+						NkAnimationTrack<NkVec4f> curve; ///< La courbe des valeurs.
+						/// @brief (01/10 soir) Les tangentes, une par cle de `curve` (meme ordre).
 						/// VIDE = toutes automatiques -- le cas de tout clip d'avant.
 						NkVector<NkPropertyTangent> tangents;
 						/**
@@ -622,7 +627,7 @@ namespace nkentseu {
 						void KeySlopes(uint32 k, uint32 c, float32 &in, float32 &out) const;
 				};
 
-				NkVector<NkPropertyTrack> propertyTracks;
+				NkVector<NkPropertyTrack> propertyTracks; ///< Pistes de propriétés nommées (voir NkPropertyTrack).
 				/**
 				 * @brief La transformation locale d'un nœud au temps `t`, par ses pistes « translation », « rotation »
 				 * (genre Quat) et « echelle », dont la cible est son nom. Seules les composantes animées sont écrites ;
@@ -657,10 +662,10 @@ namespace nkentseu {
 												  NkPropertyKind kind);
 
 				// ── (2026-10-01 soir) Pistes de CLIPS non lineaires (NLA) ─────────────
-				// Le clip devient une SEQUENCE : d'autres clips y sont poses (NLA de
-				// Blender, sections d'animation d'UE5), se chevauchent et se fondent.
-				// Ecrites en section 'CLPS' ; evaluees par NkEvaluateStrips
-				// (Blend/NkAnimMix.h), qui les melange a la pose des pistes du clip.
+				/// @brief Le clip devient une SEQUENCE : d'autres clips y sont poses (NLA de
+				/// Blender, sections d'animation d'UE5), se chevauchent et se fondent.
+				/// Ecrites en section 'CLPS' ; evaluees par NkEvaluateStrips
+				/// (Blend/NkAnimMix.h), qui les melange a la pose des pistes du clip.
 				NkVector<NkClipStripTrack> clipTracks;
 
 				// ── Helpers ───────────────────────────────────────────────────────────
@@ -783,7 +788,7 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// NkAnimationState — état évalué, prêt à être appliqué au renderer
+		// NkAnimationState : état évalué, prêt à être appliqué au renderer
 		// =========================================================================
 		/**
 		 * @brief L'état évalué d'un clip à un instant : matrices d'os, poids des formes, UV et sprite, matériau,
@@ -792,46 +797,46 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAnimationState {
-				// Skeletal
+				/// @brief Skeletal
 				NkVector<NkMat4f> boneMatrices;
-				// Morph
+				/// @brief Morph
 				NkVector<float32> morphWeights;
-				// UV
+				/// @brief UV
 				NkVec2f uvOffset = {0, 0};
-				NkVec2f uvScale = {1, 1};
-				float32 uvRotation = 0.f;
-				int32 spriteFrame = 0;
-				NkVec4f spriteUV = {0, 0, 1, 1}; // x0,y0,x1,y1 dans l'atlas
-				// Matériau
+				NkVec2f uvScale = {1, 1}; ///< Échelle des coordonnées de texture.
+				float32 uvRotation = 0.f; ///< Rotation des coordonnées de texture.
+				int32 spriteFrame = 0; ///< Image courante de la planche de sprites.
+				NkVec4f spriteUV = {0, 0, 1, 1}; ///< x0,y0,x1,y1 dans l'atlas
+				/// @brief Matériau
 				NkVec4f albedo = {1, 1, 1, 1};
-				NkVec3f emissive = {0, 0, 0};
-				float32 emissiveStrength = 0.f;
-				float32 metallic = 0.f;
-				float32 roughness = 0.5f;
-				float32 opacity = 1.f;
-				// Transform
+				NkVec3f emissive = {0, 0, 0}; ///< Couleur émise.
+				float32 emissiveStrength = 0.f; ///< Force de l'émission.
+				float32 metallic = 0.f; ///< Métal.
+				float32 roughness = 0.5f; ///< Rugosité.
+				float32 opacity = 1.f; ///< Opacité.
+				/// @brief Transform
 				NkVec3f position = {0, 0, 0};
-				NkVec4f rotation = {0, 0, 0, 1};
-				NkVec3f scale = {1, 1, 1};
-				NkMat4f transform;
-				// Caméra
+				NkVec4f rotation = {0, 0, 0, 1}; ///< Rotation de l'objet (quaternion x y z w).
+				NkVec3f scale = {1, 1, 1}; ///< Échelle de l'objet.
+				NkMat4f transform; ///< Matrice de l'objet.
+				/// @brief Caméra
 				NkVec3f camPos = {0, 0, 5};
-				NkVec3f camTarget = {0, 0, 0};
-				float32 camFOV = 65.f;
-				float32 camDOFFocus = 10.f;
-				float32 camDOFApt = 0.1f;
-				// Lumière
+				NkVec3f camTarget = {0, 0, 0}; ///< Point visé par la caméra.
+				float32 camFOV = 65.f; ///< Champ de vision de la caméra.
+				float32 camDOFFocus = 10.f; ///< Distance de mise au point de la caméra.
+				float32 camDOFApt = 0.1f; ///< Ouverture de la caméra.
+				/// @brief Lumière
 				float32 lightIntensity = 1.f;
-				NkVec3f lightColor = {1, 1, 1};
-				NkVec3f lightPos = {0, 5, 0};
-				float32 lightRange = 10.f;
-				// Post-process
+				NkVec3f lightColor = {1, 1, 1}; ///< Couleur de la lumière.
+				NkVec3f lightPos = {0, 5, 0}; ///< Position de la lumière.
+				float32 lightRange = 10.f; ///< Portée de la lumière.
+				/// @brief Post-process
 				float32 ppExposure = 1.f;
-				float32 ppSaturation = 1.f;
-				float32 ppContrast = 1.f;
-				float32 ppBloom = 0.04f;
-				float32 ppDOFFocus = 10.f;
-				float32 ppVignette = 0.f;
+				float32 ppSaturation = 1.f; ///< Saturation.
+				float32 ppContrast = 1.f; ///< Contraste.
+				float32 ppBloom = 0.04f; ///< Force du halo lumineux.
+				float32 ppDOFFocus = 10.f; ///< Distance de mise au point du post-traitement.
+				float32 ppVignette = 0.f; ///< Intensité du vignettage.
 		};
 
 		// (08/12/2026) Les os de torsion appartiennent au SQUELETTE
@@ -839,7 +844,7 @@ namespace nkentseu {
 		class NkTwistConstraint;
 
 		// =========================================================================
-		// NkAnimationPlayer — joue un NkAnimationClip
+		// NkAnimationPlayer : joue un NkAnimationClip
 		// =========================================================================
 		/**
 		 * @brief Le lecteur d'un clip : il tient le temps courant, échantillonne le clip à chaque Update et peut fondre
@@ -850,7 +855,7 @@ namespace nkentseu {
 		 */
 		class NkAnimationPlayer {
 			public:
-				NkString name;
+				NkString name; ///< Nom du lecteur.
 
 				/**
 				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée dans Update après
@@ -1025,10 +1030,10 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// NkBlendTree1D — blend space 1D (ex. idle / walk / run pilotes par la
+		// NkBlendTree1D : blend space 1D (ex. idle / walk / run pilotes par la
 		// vitesse). N clips places sur un axe parametrique ; SetParameter(x)
 		// choisit les 2 voisins et les melange BONE-LOCAL (TRS-NLerp par os,
-		// AVANT le FK) — le blend est donc correct sur les rotations, pas un
+		// AVANT le FK) : le blend est donc correct sur les rotations, pas un
 		// lerp de matrices de skinning. Les PHASES sont synchronisees : le temps
 		// avance en NORMALISE (0..1) sur une duree interpolee entre les 2 clips
 		// (le pied gauche du walk reste le pied gauche du run).
@@ -1047,7 +1052,7 @@ namespace nkentseu {
 		 */
 		class NkBlendTree1D {
 			public:
-				NkString name;
+				NkString name; ///< Nom de l'arbre.
 
 				/**
 				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après
@@ -1171,9 +1176,9 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// NkBlendTree2D — blend space 2D (ex. direction × vitesse d'un perso).
+		// NkBlendTree2D : blend space 2D (ex. direction × vitesse d'un perso).
 		// N clips places a des POINTS 2D ; SetParameter(x, y) melange les clips
-		// par ponderation inverse-distance normalisee (Shepard, puissance 2 —
+		// par ponderation inverse-distance normalisee (Shepard, puissance 2
 		// simple et robuste pour des echantillons epars ; hit exact = clip pur).
 		// Meme discipline que le 1D : blend BONE-LOCAL cumulatif avant FK,
 		// phases synchronisees sur la duree ponderee. Prerequis identiques
@@ -1191,7 +1196,7 @@ namespace nkentseu {
 		 */
 		class NkBlendTree2D {
 			public:
-				NkString name;
+				NkString name; ///< Nom de l'arbre.
 
 				/**
 				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après
@@ -1299,10 +1304,10 @@ namespace nkentseu {
 		};
 
 		// =========================================================================
-		// NkAnimStateMachine — machine a etats HIERARCHIQUE d'animation (HFSM).
+		// NkAnimStateMachine : machine a etats HIERARCHIQUE d'animation (HFSM).
 		// -------------------------------------------------------------------------
 		// Un etat FEUILLE porte un clip, un blend tree (1D/2D) ou rien (etat vide,
-		// utile quand le consommateur lit l'ETIQUETTE de l'etat — Unkeny y range
+		// utile quand le consommateur lit l'ETIQUETTE de l'etat : Unkeny y range
 		// le clip de sprite a jouer). Un etat COMPOSITE est une sous-machine : il
 		// contient d'autres etats et entre par son etat d'entree (le premier
 		// ajoute, ou celui de SetEntryState). Les poses ne viennent que des
@@ -1313,16 +1318,16 @@ namespace nkentseu {
 		// les niveaux (une sous-machine n'a pas de parametres a elle) : bool,
 		// seuil float, declencheur CONSOMME au tir, temps passe dans l'etat. Une
 		// transition peut porter plusieurs conditions (ET) ; pour un OU, deux
-		// transitions. Le crossfade dure `fadeDur` secondes — BONE-LOCAL (blend
+		// transitions. Le crossfade dure `fadeDur` secondes : BONE-LOCAL (blend
 		// TRS par os puis un seul FK, correct sur les rotations) quand les deux
 		// feuilles exposent leur pose locale sur le meme squelette, sinon
 		// fallback matriciel (fondus courts). Evenements via SetTransitionCallback.
 		//
 		// ⚠️ ORDRE DE CHOIX, et il est ecrit parce qu'il decide des conflits :
-		//   a chaque Update (hors fondu), parmi les transitions APPLICABLES —
+		//   a chaque Update (hors fondu), parmi les transitions APPLICABLES
 		//   celles dont l'etat source est sur le chemin actif (la feuille courante
 		//   ou l'un de ses ancetres), et les « any-state » dont la portee est sur
-		//   ce chemin (la racine l'est toujours) — dont la cible n'est pas deja
+		//   ce chemin (la racine l'est toujours) : dont la cible n'est pas deja
 		//   active et dont toutes les conditions tiennent, on prend :
 		//     1. la plus haute `priority` ;
 		//     2. a priorite egale, le niveau le plus ENGLOBANT (quitter « Sol »
@@ -1344,7 +1349,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum NkAnimStateMachineMutation : uint32 {
-			NK_AnimStateMachineMutation_None = 0u,
+			NK_AnimStateMachineMutation_None = 0u, ///< Aucune contre-épreuve : le produit.
 			NK_AnimStateMachineMutation_Exit_From_Fade_End =
 				1u << 0, ///< NK_CondKind_Time_In_State compte depuis la FIN du fondu d'entree (l'ancien contrat)
 		};
@@ -1382,7 +1387,7 @@ namespace nkentseu {
 			public:
 				// La racine n'est pas un etat : c'est le conteneur implicite de tout
 				// ce qu'on ajoute sans parent. -1 la designe partout ou un parent ou
-				// une portee est attendu — la valeur du `from = -1` de l'API plate,
+				// une portee est attendu : la valeur du `from = -1` de l'API plate,
 				// qui voulait deja dire « depuis n'importe ou ».
 				/**
 				 * @brief La racine (-1) : le conteneur implicite de tout état ajouté sans parent ; elle n'est pas un
@@ -1515,16 +1520,18 @@ namespace nkentseu {
 				 * clip de l'état source, fondu d'entrée compris.
 				 */
 				enum class NkCondKind : uint8 {
-					NK_CondKind_Bool_True,
-					NK_CondKind_Float_Greater,
-					NK_CondKind_Float_Less,
-					NK_CondKind_Bool_False, // param bool == false (absent = false : la condition tient)
-					NK_CondKind_Trigger,	// declencheur pose par SetTrigger, CONSOMME quand la transition tire
-					// NK_CondKind_Time_In_State, // l'etat source est actif depuis au moins `threshold` s
-					// (10/12/2026) Le temps se compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris,
-					// comme le temps de sortie de Unity : `threshold` 1,4 part quand le clip a joue 1,4 s. Avant, il se
-					// comptait depuis la FIN du fondu d'entree (1,4 s + le fondu). Contre-epreuve :
-					// NK_AnimStateMachineMutation_Exit_From_Fade_End (NkAnimStateMachineSetMutations).
+					NK_CondKind_Bool_True, ///< Le booléen est vrai.
+					NK_CondKind_Float_Greater, ///< Le flottant dépasse le seuil.
+					NK_CondKind_Float_Less, ///< Le flottant est sous le seuil.
+					NK_CondKind_Bool_False, ///< param bool == false (absent = false : la condition tient)
+					NK_CondKind_Trigger,	///< declencheur pose par SetTrigger, CONSOMME quand la transition tire
+					/// @brief NK_CondKind_Time_In_State, // l'etat source est actif depuis au moins `threshold` s
+					/// (10/12/2026) Le temps se compte depuis le DEBUT du clip de l'etat source, fondu d'entree
+					/// compris,
+					/// comme le temps de sortie de Unity : `threshold` 1,4 part quand le clip a joue 1,4 s. Avant, il
+					/// se
+					/// comptait depuis la FIN du fondu d'entree (1,4 s + le fondu). Contre-epreuve :
+					/// NK_AnimStateMachineMutation_Exit_From_Fade_End (NkAnimStateMachineSetMutations).
 					NK_CondKind_Time_In_State,
 				};
 				/**
@@ -2006,14 +2013,14 @@ namespace nkentseu {
 				 * définition pour N personnages. Les paramètres n'y sont pas, ni l'horloge des arbres de mélange.
 				 */
 				struct NkRuntime {
-						int32 current = -1; // -1 = pas encore demarree : entrera par la racine
-						int32 next = -1;
-						float32 fadeT = 0.f;
-						float32 fadeDur = 0.f;
-						float32 clock = 0.f;
-						float32 currentTime = 0.f; // temps local du clip de la feuille courante
-						float32 nextTime = 0.f;
-						float32 enteredAt[NK_MAX_DEPTH] = {}; // horloge a l'entree de l'etat actif de chaque niveau
+						int32 current = -1; ///< -1 = pas encore demarree : entrera par la racine
+						int32 next = -1; ///< État vers lequel on fond (-1 : aucun fondu en cours).
+						float32 fadeT = 0.f; ///< Temps écoulé du fondu, en secondes.
+						float32 fadeDur = 0.f; ///< Durée du fondu, en secondes.
+						float32 clock = 0.f; ///< Horloge de la machine, en secondes.
+						float32 currentTime = 0.f; ///< temps local du clip de la feuille courante
+						float32 nextTime = 0.f; ///< Temps local du clip de l'état suivant.
+						float32 enteredAt[NK_MAX_DEPTH] = {}; ///< horloge a l'entree de l'etat actif de chaque niveau
 				};
 
 				/**
@@ -2034,7 +2041,7 @@ namespace nkentseu {
 				// ne se deposent pas au meme endroit avec le meme effet). Le fichier
 				// se reconnait a son magic 'NKAC' ; l'appelant le NOMME en .nkanimctl
 				// (NkAssetExtensionFor(NkAssetType::NK_AssetType_Animation_Controller), dans
-				// NKSerialization — NKAnima ne tire pas ce module).
+				// NKSerialization : NKAnima ne tire pas ce module).
 				// Contenu, section 'HFSM' : etats, hierarchie, entrees, etiquettes,
 				// parametres et leurs defauts, transitions et conditions. Les clips et
 				// blend trees sont designes par leur NOM : `resolver` les retrouve au
@@ -2046,8 +2053,11 @@ namespace nkentseu {
 				 * un nom non résolu laisse l'état vide, et le journal le dit.
 				 */
 				struct NkResolver {
+						/// @brief Retrouve un clip par son nom ; nullptr s'il est inconnu.
 						NkFunction<const NkAnimationClip *(const NkString &)> clip;
+						/// @brief Retrouve un arbre de mélange 1D par son nom ; nullptr s'il est inconnu.
 						NkFunction<NkBlendTree1D *(const NkString &)> tree1D;
+						/// @brief Retrouve un arbre de mélange 2D par son nom ; nullptr s'il est inconnu.
 						NkFunction<NkBlendTree2D *(const NkString &)> tree2D;
 				};
 
@@ -2135,7 +2145,7 @@ namespace nkentseu {
 				// Evalue l'etat : avance son horloge, remplit `out` (bones finaux +
 				// morphs). Si l'etat expose une pose BONE-LOCALE (clip skeletalLocal
 				// ou blend tree), `outLocal` la recoit et `outSkel` pointe le clip
-				// squelette — sinon outLocal reste vide (fallback matriciel).
+				// squelette : sinon outLocal reste vide (fallback matriciel).
 				void EvalState(int32 idx, float32 dt, NkAnimationState &out, NkVector<NkMat4f> &outLocal,
 							   const NkAnimationClip *&outSkel);
 				bool CondTrue(const Condition &c, int32 source) const;

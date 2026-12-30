@@ -222,7 +222,7 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkRtQuat {
-					float32 x = 0.f, y = 0.f, z = 0.f, w = 1.f;
+					float32 x = 0.f, y = 0.f, z = 0.f, w = 1.f; ///< Composantes du quaternion ; l'identité par défaut.
 			};
 
 			/**

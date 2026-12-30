@@ -56,7 +56,7 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			enum NkRtConstraintMutation : uint32 {
-				NK_RtConstraintMutation_None = 0u,
+				NK_RtConstraintMutation_None = 0u, ///< Aucune contre-épreuve : le produit.
 				NK_RtConstraintMutation_Chain_No_Anchor = 1u
 														  << 0, ///< chaine IK : la passe qui recolle la base est sautee
 				NK_RtConstraintMutation_Chain_Pole_Off = 1u << 1, ///< chaine IK : le pole est ignore
@@ -102,7 +102,7 @@ namespace nkentseu {
 				return (NkRtConstraintMutations() & bit) != 0u;
 			}
 
-			/// Le plus grand nombre de joints d'une chaine (les tableaux de travail sont sur
+			/// @brief Le plus grand nombre de joints d'une chaine (les tableaux de travail sont sur
 			/// la pile : aucune allocation par image).
 			constexpr uint32 kNkRtChainMax = 32u;
 
@@ -121,7 +121,7 @@ namespace nkentseu {
 					bool useEndRotation =
 						false; ///< le bout prend l'orientation `endRotation` (la main tournee par son controle)
 					NkRtQuat endRotation; ///< orientation MONDE du bout, si useEndRotation
-					/// Le PLI le plus grand a chaque joint interieur (radians, entre son os et celui
+					/// @brief Le PLI le plus grand a chaque joint interieur (radians, entre son os et celui
 					/// d'avant) : une queue, un tentacule, une colonne ne se cassent pas en un point.
 					/// Tenu PENDANT la resolution (passe de la base vers le bout) ; une cible que la
 					/// chaine ne peut pas atteindre sans plier davantage n'est pas atteinte (la
@@ -181,7 +181,7 @@ namespace nkentseu {
 												   float32 distance, const NkVec3f &fallback) noexcept;
 
 			// ── 1 bis. LA CHAINE SUR UNE COURBE (IK de courbe : colonne, queue, serpent) ──
-			/// Le plus grand nombre de points de controle d'une courbe.
+			/// @brief Le plus grand nombre de points de controle d'une courbe.
 			constexpr uint32 kNkRtSplineMaxPoints = 16u;
 
 			/**
@@ -192,7 +192,7 @@ namespace nkentseu {
 					float32 weight = 1.f;		   ///< dosage depuis la pose donnee
 					uint32 samplesPerSegment = 32; ///< finesse de la courbe (au plus 64 par segment)
 					bool useEndRotation = false;   ///< le bout prend l'orientation `endRotation`
-					NkRtQuat endRotation;
+					NkRtQuat endRotation; ///< Orientation imposée au bout quand useEndRotation est vrai.
 			};
 
 			/**
@@ -283,7 +283,7 @@ namespace nkentseu {
 					float32 swing1 = 3.14159265f;		 ///< demi-angle autour de swingAxis (radians)
 					float32 swing2 = 3.14159265f;		 ///< demi-angle autour de twistAxis x swingAxis
 					float32 twistMin = -3.14159265f;	 ///< torsion admise (radians)
-					float32 twistMax = 3.14159265f;
+					float32 twistMax = 3.14159265f; ///< Torsion maximale admise (radians).
 			};
 
 			/**
@@ -344,10 +344,11 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkRtCopyRotationSettings {
-					/// La part copiee : 1 la meme rotation, 0,3 la paupiere qui suit l'oeil, -1 en
+					/// @brief La part copiee : 1 la meme rotation, 0,3 la paupiere qui suit l'oeil, -1 en
 					/// miroir ; 0 : rien ne bouge, au bit pres. C'est un vrai dosage (0,5 : la moitie
 					/// de l'angle).
 					float32 factor = 1.f;
+					/// @brief Repère dans lequel la rotation est copiée.
 					NkRtCopySpace space = NkRtCopySpace::NK_RtCopySpace_World;
 					bool twistOnly = false;				 ///< ne copier que la torsion autour de `twistAxis`
 					NkVec3f twistAxis = {0.f, 1.f, 0.f}; ///< dans le repere de reference de la source

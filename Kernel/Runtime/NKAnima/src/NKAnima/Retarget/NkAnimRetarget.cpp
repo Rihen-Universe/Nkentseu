@@ -89,7 +89,7 @@ namespace nkentseu {
 			for (uint32 j = 0; j < nd; ++j) {
 				// REGLE 3 : un joint non apparie garde sa pose de REPOS. L'identite
 				// l'effondrerait sur son parent, et les rigs different toujours par
-				// quelques os — c'est la norme, pas l'exception.
+				// quelques os : c'est la norme, pas l'exception.
 				const int32 si = map.targetToSource[j];
 				if (si < 0 || (uint32)si >= ns) {
 					outLocal[j] = dst.BindLocal(j);
@@ -211,7 +211,7 @@ namespace nkentseu {
 
 		// ── AUTO-TEST ───────────────────────────────────────────────────────────
 		// Chaque cas est choisi pour qu'une implantation NAIVE y ECHOUE. Un test que
-		// la version cassee passerait aussi ne prouve rien — lecon deja payee sur le
+		// la version cassee passerait aussi ne prouve rien : lecon deja payee sur le
 		// detecteur de conflits de raccourcis et sur l'ombrage par angle.
 		namespace {
 			// Squelette a 3 joints en chaine verticale : racine -> milieu -> bout.
@@ -219,7 +219,7 @@ namespace nkentseu {
 			// milieu (c'est elle qui simule la difference T-pose / A-pose).
 			//
 			// Depuis l'unification : les LOCAUX sont convertis UNE fois, ici, par
-			// NkSkeletonDef::FromLocalBind — exactement le chemin qu'un importateur
+			// NkSkeletonDef::FromLocalBind : exactement le chemin qu'un importateur
 			// prendra. Le test 0 verifie que cette conversion se retourne.
 			NkSkeletonDef MakeChain(float32 lift, float32 tiltDeg, const char *prefix,
 									NkVector<NkMat4f> *outLocal = nullptr) {
@@ -287,7 +287,7 @@ namespace nkentseu {
 		bool NkAnimRetarget::SelfTest() {
 			bool ok = true;
 
-			// 0) LA CONVERSION SE RETOURNE — le temoin de l'unification (2026-09-04).
+			// 0) LA CONVERSION SE RETOURNE : le temoin de l'unification (2026-09-04).
 			//    La convention de repos est absorbee UNE fois a l'import (locaux ->
 			//    monde) ; le reciblage lit le local DERIVE. Sur une chaine dont le
 			//    repos est INCLINE (30°, le cas ou la convention differe), chaque
@@ -319,7 +319,7 @@ namespace nkentseu {
 
 			// 1) APPARIEMENT PAR NOM malgre les prefixes d'exportateur et les
 			//    separateurs. Sans normalisation, « mixamorig:Spine » et « spine »
-			//    n'apparieraient RIEN — cas le plus courant en pratique.
+			//    n'apparieraient RIEN : cas le plus courant en pratique.
 			{
 				NkSkeletonDef a = MakeChain(1.f, 0.f, "mixamorig:");
 				NkSkeletonDef b = MakeChain(1.f, 0.f, "");
@@ -342,13 +342,13 @@ namespace nkentseu {
 				ok = ok && NearV(WorldOf(a, out, 2), WorldOf(a, pose, 2));
 			}
 
-			// 3) LE CAS QUI COMPTE — POSES DE REPOS DIFFERENTES.
+			// 3) LE CAS QUI COMPTE : POSES DE REPOS DIFFERENTES.
 			//    Source au repos plat, cible au repos inclinee de 30°. Si la source est
 			//    a SA pose de repos, la cible doit rester a LA SIENNE. Une recopie
 			//    naive du transform local imposerait le repos de la source a la cible :
 			//    le bout du squelette cible se retrouverait a la verticale au lieu de
 			//    rester incline. C'est exactement le bug « bras qui tombent » du
-			//    reciblage naif. — Memes attentes qu'avant l'unification, a epsilon :
+			//    reciblage naif. : Memes attentes qu'avant l'unification, a epsilon :
 			//    c'est le temoin « avant/apres » du reciblage lui-meme.
 			{
 				NkSkeletonDef src = MakeChain(1.f, 0.f, "");
@@ -367,7 +367,7 @@ namespace nkentseu {
 			// 4) LES OS NE S'ETIRENT PAS. Cible deux fois plus grande : apres
 			//    reciblage d'une pose animee, la LONGUEUR de chaque os de la cible doit
 			//    rester la sienne. Transferer la translation la ramenerait a celle de
-			//    la source — le personnage se disloquerait.
+			//    la source : le personnage se disloquerait.
 			{
 				NkSkeletonDef src = MakeChain(1.f, 0.f, "");
 				NkSkeletonDef dst = MakeChain(2.f, 0.f, "");
@@ -418,7 +418,7 @@ namespace nkentseu {
 				ok = ok && !NearV(out[2] * NkVec3f{0.f, 0.f, 0.f}, NkVec3f{0.f, 0.f, 0.f});
 			}
 
-			// 7) CLIP ENTIER : les TEMPS de cles sont repris tels quels — le reciblage
+			// 7) CLIP ENTIER : les TEMPS de cles sont repris tels quels, le reciblage
 			//    change la POSE, jamais le RYTHME. Et un clip deja converti en matrices
 			//    de skinning doit etre REFUSE : la hierarchie y est perdue, on ne peut
 			//    plus rien recibler.

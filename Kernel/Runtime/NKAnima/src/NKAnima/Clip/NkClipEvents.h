@@ -43,7 +43,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum NkClipEventMutation : uint32 {
-			NK_ClipEventMutation_None = 0u,
+			NK_ClipEventMutation_None = 0u, ///< Aucune contre-épreuve : le produit.
 			NK_ClipEventMutation_Closed =
 				1u << 0, ///< l'intervalle est ferme des deux cotes (un evenement pose sur une image tire deux fois)
 			NK_ClipEventMutation_No_Loop = 1u << 1, ///< les temps sont replies, les cycles ne sont pas parcourus (le
@@ -70,7 +70,7 @@ namespace nkentseu {
 		 */
 		struct NkClipEvent {
 				float32 time = 0.f; ///< temps du clip (secondes)
-				NkString name;
+				NkString name; ///< Nom de l'événement.
 		};
 
 		/**

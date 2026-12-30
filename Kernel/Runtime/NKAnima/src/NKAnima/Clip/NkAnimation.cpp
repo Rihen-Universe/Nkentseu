@@ -322,13 +322,13 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// Sérialisation BINAIRE .nkanim (M1) — format compact versionné
+		// Sérialisation BINAIRE .nkanim (M1) : format compact versionné
 		// ---------------------------------------------------------------------
 		// [magic 'NKAN'(u32)] [version(u32)] [nameLen(u32)+name] [duration(f32)]
 		// [fps(f32)] [loop(u8)] [boneCount(u32)]
 		//   par os : [nameLen(u32)+name] [enabled(u8)] [keyCount(u32)]
 		//            par clé : [time(f32)] [mat(16*f32)] [interp(u8)]
-		// (Section os uniquement en v1 — le header versionné permet d'ajouter
+		// (Section os uniquement en v1 : le header versionné permet d'ajouter
 		//  morph/transform/material plus tard sans casser les fichiers.)
 		//
 		// ⚠️ Un CLIP s'écrit toujours en v2, octet pour octet comme avant : un
@@ -336,7 +336,7 @@ namespace nkentseu {
 		//
 		// LA MACHINE À ÉTATS N'EST PAS UN CLIP, ET N'EST PLUS UN .nkanim
 		// (décision de Rihen du 2026-09-30). Elle s'écrit dans SON format,
-		// `.nkanimctl` — « contrôleur d'animation » : l'extension dit l'usage.
+		// `.nkanimctl` : « contrôleur d'animation » : l'extension dit l'usage.
 		// Règle de CONVENTIONS_FICHIERS.md §1 : deux fichiers qu'on dépose au même
 		// endroit avec le même effet partagent leur extension, sinon ils en
 		// changent. Le fichier se reconnaît à son MAGIC, 'NKAC', pas à son nom :
@@ -350,11 +350,11 @@ namespace nkentseu {
 		// ⚠️ Ni .nkanim ni .nkanimctl ne passent par NkAssetFileHeader : NKAnima
 		// ne tire pas NKSerialization. La correspondance type <-> extension, elle,
 		// est dans NKSerialization (NkAssetType::NK_AssetType_Animation / AnimationController,
-		// NkAssetExtensionFor) — et nulle part ici.
+		// NkAssetExtensionFor) : et nulle part ici.
 		// =====================================================================
 		namespace {
 			constexpr uint32 kNkAnimMagic = 0x4E414B4E; // 'NKAN' (little-endian)
-			constexpr uint32 kNkAnimVersion = 2; // v2 : + section squelette (mode local) — version ÉCRITE pour un clip
+			constexpr uint32 kNkAnimVersion = 2; // v2 : + section squelette (mode local), version ÉCRITE pour un clip
 			constexpr uint32 kNkAnimVersionSections =
 				3; // v3 : corps v2 + sections (machine, 29/09 -> 30/09), relu par la machine
 			constexpr uint32 kNkAnimCtlMagic =
@@ -522,7 +522,7 @@ namespace nkentseu {
 				// ⚠️ Tout COMPTE lu du fichier est borne par ce qui reste a lire
 				// (`taille` = octets minimum d'un element). Sans cette borne, un
 				// fichier etranger ou abime annoncait des milliards d'os : Resize
-				// geant, puis une boucle sans fin — mesure du 30/09, un .nkanimctl
+				// geant, puis une boucle sans fin : mesure du 30/09, un .nkanimctl
 				// mal etiquete lu comme clip bloquait le banc vingt minutes. Un
 				// fichier valide n'est jamais touche par la borne.
 				auto bound = [&r](uint32 count, usize size) -> uint32 {
@@ -969,7 +969,7 @@ namespace nkentseu {
 		}
 
 		// Échantillonne une track de matrices BONE-LOCAL avec interp TRS-slerp (correct
-		// car les locaux sont des transforms rigides — décompose, lerp T/S, SLERP rotation).
+		// car les locaux sont des transforms rigides : décompose, lerp T/S, SLERP rotation).
 		static NkMat4f SampleBoneLocalSlerp(const NkAnimationTrack<NkMat4f> &tr, float32 t) {
 			uint32 n = tr.KeyCount();
 			if (n == 0)
@@ -1455,7 +1455,7 @@ namespace nkentseu {
 									 (uint32)s.boneMatrices.Size());
 		}
 
-		// Evaluation SQUELETTE (+morphs) d'un clip — sous-ensemble du
+		// Evaluation SQUELETTE (+morphs) d'un clip : sous-ensemble du
 		// NkAnimationPlayer::Evaluate (les tracks materiau/camera ne sont pas
 		// concernees par le blend d'animations de personnage).
 		static void EvalSkeletalLocal(const NkAnimationClip *clip, float32 t, NkVector<NkMat4f> &outLocal) {
@@ -1615,7 +1615,7 @@ namespace nkentseu {
 			mNormTime -= floorf(mNormTime);
 
 			// ── Blend bone-LOCAL CUMULATIF : result = melange progressif ────────
-			// resultat := blend(resultat, pose_i, w_i / accW) — equivalent au
+			// resultat := blend(resultat, pose_i, w_i / accW) : equivalent au
 			// barycentre des N poses sans etendre NkBlendLocalTRS a N entrees.
 			const NkAnimationClip *skel = mEntries[0].clip;
 			if (skel->skeletalLocal && !skel->jointTopo.Empty()) {

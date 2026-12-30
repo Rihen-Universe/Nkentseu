@@ -2,7 +2,7 @@
  * @file NkRigMath.h
  * @brief Les quelques calculs de vecteurs et de repères du rig, de la peau et des formes, écrits composante par
  *        composante, angles en radians, sans matrice implicite.
- * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ * @details Rig/ : le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
  *
  *          FICHIER: NKAnima/Rig/NkRigMath.h
  *          les QUELQUES calculs de vecteurs dont le rig, la peau et les

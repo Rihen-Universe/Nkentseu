@@ -32,7 +32,7 @@ namespace nkentseu {
 	namespace anim {
 
 		// =====================================================================
-		// NkActionUnitId — 46 AU du Facial Action Coding System (Ekman & Friesen)
+		// NkActionUnitId : 46 AU du Facial Action Coding System (Ekman & Friesen)
 		// =====================================================================
 		/**
 		 * @brief Le numéro d'une Action Unit du FACS : la valeur de chaque énumérateur est le numéro FACS (AU1 à AU58).
@@ -42,63 +42,63 @@ namespace nkentseu {
 		 */
 		enum class NkActionUnitId : nk_uint8 {
 			// ── Sourcils / front ──────────────────────────────────────────────
-			NK_ActionUnitId_AU1 = 1, // Inner brow raise
-			NK_ActionUnitId_AU2 = 2, // Outer brow raise
-			NK_ActionUnitId_AU4 = 4, // Brow lowerer
+			NK_ActionUnitId_AU1 = 1, ///< Inner brow raise
+			NK_ActionUnitId_AU2 = 2, ///< Outer brow raise
+			NK_ActionUnitId_AU4 = 4, ///< Brow lowerer
 			// ── Yeux / nez ────────────────────────────────────────────────────
-			NK_ActionUnitId_AU5 = 5,   // Upper lid raiser
-			NK_ActionUnitId_AU6 = 6,   // Cheek raiser
-			NK_ActionUnitId_AU7 = 7,   // Lid tightener
-			NK_ActionUnitId_AU9 = 9,   // Nose wrinkler
-			NK_ActionUnitId_AU10 = 10, // Upper lip raiser
+			NK_ActionUnitId_AU5 = 5,   ///< Upper lid raiser
+			NK_ActionUnitId_AU6 = 6,   ///< Cheek raiser
+			NK_ActionUnitId_AU7 = 7,   ///< Lid tightener
+			NK_ActionUnitId_AU9 = 9,   ///< Nose wrinkler
+			NK_ActionUnitId_AU10 = 10, ///< Upper lip raiser
 			// ── Bouche ────────────────────────────────────────────────────────
-			NK_ActionUnitId_AU11 = 11, // Nasolabial deepener
-			NK_ActionUnitId_AU12 = 12, // Lip corner puller (sourire)
-			NK_ActionUnitId_AU13 = 13, // Cheek puffer
-			NK_ActionUnitId_AU14 = 14, // Dimpler
-			NK_ActionUnitId_AU15 = 15, // Lip corner depressor (tristesse)
-			NK_ActionUnitId_AU16 = 16, // Lower lip depressor
-			NK_ActionUnitId_AU17 = 17, // Chin raiser
-			NK_ActionUnitId_AU18 = 18, // Lip pucker
-			NK_ActionUnitId_AU20 = 20, // Lip stretcher (peur)
-			NK_ActionUnitId_AU22 = 22, // Lip funneler
-			NK_ActionUnitId_AU23 = 23, // Lip tightener
-			NK_ActionUnitId_AU24 = 24, // Lip pressor
-			NK_ActionUnitId_AU25 = 25, // Lips part
-			NK_ActionUnitId_AU26 = 26, // Jaw drop
-			NK_ActionUnitId_AU27 = 27, // Mouth stretch
-			NK_ActionUnitId_AU28 = 28, // Lip suck
+			NK_ActionUnitId_AU11 = 11, ///< Nasolabial deepener
+			NK_ActionUnitId_AU12 = 12, ///< Lip corner puller (sourire)
+			NK_ActionUnitId_AU13 = 13, ///< Cheek puffer
+			NK_ActionUnitId_AU14 = 14, ///< Dimpler
+			NK_ActionUnitId_AU15 = 15, ///< Lip corner depressor (tristesse)
+			NK_ActionUnitId_AU16 = 16, ///< Lower lip depressor
+			NK_ActionUnitId_AU17 = 17, ///< Chin raiser
+			NK_ActionUnitId_AU18 = 18, ///< Lip pucker
+			NK_ActionUnitId_AU20 = 20, ///< Lip stretcher (peur)
+			NK_ActionUnitId_AU22 = 22, ///< Lip funneler
+			NK_ActionUnitId_AU23 = 23, ///< Lip tightener
+			NK_ActionUnitId_AU24 = 24, ///< Lip pressor
+			NK_ActionUnitId_AU25 = 25, ///< Lips part
+			NK_ActionUnitId_AU26 = 26, ///< Jaw drop
+			NK_ActionUnitId_AU27 = 27, ///< Mouth stretch
+			NK_ActionUnitId_AU28 = 28, ///< Lip suck
 			// ── Yeux (fermeture) ──────────────────────────────────────────────
-			NK_ActionUnitId_AU41 = 41, // Lid droop
-			NK_ActionUnitId_AU42 = 42, // Slit
-			NK_ActionUnitId_AU43 = 43, // Eyes closed
-			NK_ActionUnitId_AU44 = 44, // Squint
-			NK_ActionUnitId_AU45 = 45, // Blink
-			NK_ActionUnitId_AU46 = 46, // Wink
+			NK_ActionUnitId_AU41 = 41, ///< Lid droop
+			NK_ActionUnitId_AU42 = 42, ///< Slit
+			NK_ActionUnitId_AU43 = 43, ///< Eyes closed
+			NK_ActionUnitId_AU44 = 44, ///< Squint
+			NK_ActionUnitId_AU45 = 45, ///< Blink
+			NK_ActionUnitId_AU46 = 46, ///< Wink
 			// ── Divers ────────────────────────────────────────────────────────
-			NK_ActionUnitId_AU51 = 51, // Head turn left
-			NK_ActionUnitId_AU52 = 52, // Head turn right
-			NK_ActionUnitId_AU53 = 53, // Head up
-			NK_ActionUnitId_AU54 = 54, // Head down
-			NK_ActionUnitId_AU55 = 55, // Head tilt left
-			NK_ActionUnitId_AU56 = 56, // Head tilt right
-			NK_ActionUnitId_AU57 = 57, // Head forward
-			NK_ActionUnitId_AU58 = 58, // Head back
-			NK_ActionUnitId_Count
+			NK_ActionUnitId_AU51 = 51, ///< Head turn left
+			NK_ActionUnitId_AU52 = 52, ///< Head turn right
+			NK_ActionUnitId_AU53 = 53, ///< Head up
+			NK_ActionUnitId_AU54 = 54, ///< Head down
+			NK_ActionUnitId_AU55 = 55, ///< Head tilt left
+			NK_ActionUnitId_AU56 = 56, ///< Head tilt right
+			NK_ActionUnitId_AU57 = 57, ///< Head forward
+			NK_ActionUnitId_AU58 = 58, ///< Head back
+			NK_ActionUnitId_Count ///< Nombre d'Action Units ; ce n'en est pas une.
 		};
 
 		// =====================================================================
-		// NkActionUnit — état courant d'un AU
+		// NkActionUnit : état courant d'un AU
 		// =====================================================================
 		/**
 		 * @brief L'état courant d'une Action Unit : son intensité, la cible vers laquelle elle va, et sa vitesse.
 		 * @ingroup NKAnima
 		 */
 		struct NkActionUnit {
-				NkActionUnitId id = NkActionUnitId::NK_ActionUnitId_AU1;
-				nk_float32 intensity = 0.f; // 0 (absent) → 1 (maximum FACS)
-				nk_float32 target = 0.f;	// cible d'interpolation
-				nk_float32 speed = 4.f;		// vitesse de transition (unités/s)
+				NkActionUnitId id = NkActionUnitId::NK_ActionUnitId_AU1; ///< Quelle Action Unit.
+				nk_float32 intensity = 0.f; ///< 0 (absent) → 1 (maximum FACS)
+				nk_float32 target = 0.f;	///< cible d'interpolation
+				nk_float32 speed = 4.f;		///< vitesse de transition (unités/s)
 
 				/**
 				 * @brief Fait avancer l'intensité vers la cible, à vitesse constante, sans la dépasser.
@@ -123,8 +123,8 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAUPreset {
-				NkActionUnitId au;
-				nk_float32 intensity;
+				NkActionUnitId au; ///< L'Action Unit visée.
+				nk_float32 intensity; ///< L'intensité visée.
 		};
 
 		// Douleur légère (EVA 1–3)
@@ -180,7 +180,7 @@ namespace nkentseu {
 			{NkActionUnitId::NK_ActionUnitId_AU17, 0.3f},
 		};
 
-		// Neutre (tous à 0 — utilisé comme reset)
+		// Neutre (tous à 0 : utilisé comme reset)
 		/**
 		 * @brief Le préréglage neutre : vide, toutes les unités à 0 ; sert à remettre le visage au repos.
 		 */

@@ -60,7 +60,7 @@ namespace nkentseu {
 			struct NkSpringCollider {
 					int32 joint = -1;				  ///< le joint qui porte la sphere
 					NkVec3f offset = {0.f, 0.f, 0.f}; ///< dans le repere de ce joint
-					float32 radius = 0.1f;
+					float32 radius = 0.1f; ///< Rayon de la sphère (m).
 			};
 
 			/**
@@ -132,7 +132,7 @@ namespace nkentseu {
 						mColliders.Clear();
 					}
 
-					NkVec3f gravity = {0.f, -9.81f, 0.f};
+					NkVec3f gravity = {0.f, -9.81f, 0.f}; ///< Pesanteur appliquée aux os à ressort (m/s²).
 					float32 maxSubstep = 1.f / 120.f; ///< le pas d'integration maximal
 					float32 teleportDistance = 1.0f;  ///< un saut de l'ancre plus grand : Reset
 					float32 groundRadius = 0.02f;	  ///< distance gardee au sol par les pointes (m)

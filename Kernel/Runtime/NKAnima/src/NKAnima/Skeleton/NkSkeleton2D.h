@@ -12,7 +12,7 @@
 #ifndef __NKENTSEU_NKANIMA_NKSKELETON2D_H__
 #define __NKENTSEU_NKANIMA_NKSKELETON2D_H__
 
-// Skeleton/ — LE SQUELETTE 2D : NkSkeletonDef CONTRAINT AU PLAN, et ce que la 2D ajoute.
+// Skeleton/ : LE SQUELETTE 2D : NkSkeletonDef CONTRAINT AU PLAN, et ce que la 2D ajoute.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Skeleton/NkSkeleton2D.h
 //
@@ -73,11 +73,11 @@ namespace nkentseu {
 		 * (son transform), pas sur un os -- la decomposition TRS ne le rendrait pas.
 		 */
 		struct NkBone2D {
-				float32 x = 0.f;
-				float32 y = 0.f;
-				float32 angle = 0.f;
-				float32 sx = 1.f;
-				float32 sy = 1.f;
+				float32 x = 0.f; ///< Position locale en x.
+				float32 y = 0.f; ///< Position locale en y.
+				float32 angle = 0.f; ///< Angle local.
+				float32 sx = 1.f; ///< Échelle locale en x.
+				float32 sy = 1.f; ///< Échelle locale en y.
 		};
 
 		/**
@@ -141,7 +141,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkSlot2DDef {
-				NkString name;
+				NkString name; ///< Nom de l'emplacement.
 				int32 bone = -1;				///< l'os qui le porte
 				NkVector<NkString> attachments; ///< ses attaches, par nom (Unkeny : des parties de maillage)
 				int32 attachment = 0;			///< l'attache montree au repos (-1 = rien)
@@ -179,7 +179,7 @@ namespace nkentseu {
 		struct NkSkeleton2D {
 				NkSkeletonDef skeleton;	   ///< LA structure (repos MONDE, dans le plan)
 				NkVector<float32> lengths; ///< longueur de chaque os, le long de son X local
-				NkVector<NkSlot2DDef> slots;
+				NkVector<NkSlot2DDef> slots; ///< Les emplacements, dans l'ordre de dessin.
 
 				/**
 				 * @brief Le nombre d'os.
@@ -371,7 +371,7 @@ namespace nkentseu {
 			NK_Skeleton2DTemplate_Creature, ///< une seule racine : aucune forme imposee, on pose le reste
 			NK_Skeleton2DTemplate_Humanoid_Profile, ///< de profil, tourne vers +X (le jeu de plateforme) : G derriere,
 													///< D devant
-			NK_Skeleton2DTemplate_Count
+			NK_Skeleton2DTemplate_Count ///< Nombre de gabarits ; ce n'en est pas un.
 		};
 		/**
 		 * @brief Le nom affiché d'un modèle.

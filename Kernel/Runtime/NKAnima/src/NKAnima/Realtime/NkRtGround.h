@@ -32,9 +32,9 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkRtRayHit {
-					NkVec3f point = {0.f, 0.f, 0.f};
-					NkVec3f normal = {0.f, 1.f, 0.f};
-					float32 distance = 0.f;
+					NkVec3f point = {0.f, 0.f, 0.f}; ///< Point touché.
+					NkVec3f normal = {0.f, 1.f, 0.f}; ///< Normale de la surface au point touché.
+					float32 distance = 0.f; ///< Distance depuis l'origine du rayon.
 			};
 
 			/**
@@ -52,8 +52,8 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkRtGround {
-					NkRtRaycastFn raycast = nullptr;
-					void *user = nullptr;
+					NkRtRaycastFn raycast = nullptr; ///< Lancer de rayon de l'hôte ; nullptr : le plan y = planeY.
+					void *user = nullptr; ///< Donnée de l'hôte, rendue telle quelle à raycast.
 					float32 planeY = 0.f; ///< le plan de repli, sans lancer
 
 					/**

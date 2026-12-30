@@ -97,7 +97,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// GC1 — LA FOULEE, LA VITESSE, LE RESTE. La foulee d'un cycle est retrouvee (1,2 m),
+// GC1 : LA FOULEE, LA VITESSE, LE RESTE. La foulee d'un cycle est retrouvee (1,2 m),
 // la vitesse aussi (0,857 m/s) ; le reste de la racine est nul aux deux bouts et
 // vaut, au quart du cycle, le rebond connu (-4 cm) ; les pieds, dans le repere
 // moyen, BOUCLENT (la derniere image vaut la premiere).
@@ -134,7 +134,7 @@ TEST_CASE(NKAnima, GC1_Stride_speed_and_rest_of_a_walk_cycle) {
 }
 
 // -----------------------------------------------------------------------------
-// GC2 — UN HOTE QUI AVANCE A LA VITESSE DU CYCLE GARDE SES PIEDS PLANTES. L'hote
+// GC2 : UN HOTE QUI AVANCE A LA VITESSE DU CYCLE GARDE SES PIEDS PLANTES. L'hote
 // avance en ligne droite a `Speed()` ; il pose chaque pied a « son repere + la piste
 // du pied ». Sur trois cycles, un pied plante ne bouge pas dans le monde ; chaque
 // pied est plante 60 % du cycle ; il y a toujours un pied au sol.
@@ -198,7 +198,7 @@ TEST_CASE(NKAnima, GC2_At_cycle_speed_a_planted_foot_stays_planted) {
 }
 
 // -----------------------------------------------------------------------------
-// GC3 — TOUT EST LINEAIRE : UN PERSONNAGE AUX JAMBES PLUS COURTES. La meme marche a
+// GC3 : TOUT EST LINEAIRE : UN PERSONNAGE AUX JAMBES PLUS COURTES. La meme marche a
 // l'echelle 0,6 : la foulee, le reste, les pistes des pieds et leur hauteur a plat
 // sont ceux du grand, multiplies par 0,6 ; les parts d'appui sont les memes.
 //                                                      [mutation : gait_no_stride]

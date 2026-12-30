@@ -52,7 +52,7 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum NkShapeComboMutation : uint32 {
-			NK_ShapeComboMutation_None = 0u,
+			NK_ShapeComboMutation_None = 0u, ///< Aucune contre-épreuve : le produit.
 			NK_ShapeComboMutation_No_Inbetween =
 				1u << 0, ///< les intermediaires sont ignores (le curseur de la forme pleine est son poids)
 			NK_ShapeComboMutation_Combo_Off = 1u << 1,	 ///< les combinaisons sont ignorees
@@ -79,9 +79,9 @@ namespace nkentseu {
 		 * pente nulle aux deux bouts, la forme entre et sort sans a-coup).
 		 */
 		struct NkShapeRamp {
-				float32 inMin = 0.f;
-				float32 inMax = 1.f;
-				bool smooth = false;
+				float32 inMin = 0.f; ///< Valeur d'entrée où la rampe vaut 0.
+				float32 inMax = 1.f; ///< Valeur d'entrée où la rampe vaut 1.
+				bool smooth = false; ///< Vrai : rampe douce (pente nulle aux deux bouts) ; faux : droite.
 		};
 
 		/**
@@ -110,6 +110,7 @@ namespace nkentseu {
 		struct NkShapeCombination {
 				int32 shape = -1;		 ///< la forme corrective (indice dans le NkShapeKeySet)
 				NkVector<int32> drivers; ///< les formes pilotes (leurs CURSEURS)
+				/// @brief Comment les curseurs des pilotes se combinent.
 				NkShapeComboMode mode = NkShapeComboMode::NK_ShapeComboMode_Product;
 				NkShapeRamp ramp; ///< appliquee a chaque curseur pilote
 		};
@@ -131,8 +132,8 @@ namespace nkentseu {
 		 */
 		class NkShapeCombos {
 			public:
-				NkVector<NkShapeCombination> combinations;
-				NkVector<NkShapeInBetween> inBetweens;
+				NkVector<NkShapeCombination> combinations; ///< Les formes correctives et leurs pilotes.
+				NkVector<NkShapeInBetween> inBetweens; ///< Les formes intermédiaires.
 
 				/**
 				 * @brief Les poids des formes depuis les curseurs.

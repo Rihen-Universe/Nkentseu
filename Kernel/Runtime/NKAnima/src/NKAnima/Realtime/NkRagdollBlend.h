@@ -46,9 +46,9 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			struct NkRagdollSettings {
-					float32 gravity = -9.81f;
-					float32 substep = 1.f / 120.f;
-					uint32 iterations = 8u;
+					float32 gravity = -9.81f; ///< Pesanteur le long de y (m/s²).
+					float32 substep = 1.f / 120.f; ///< Pas de la simulation, en secondes.
+					uint32 iterations = 8u; ///< Itérations du solveur de contraintes par pas.
 					float32 damping = 0.35f;	 ///< amortissement de la vitesse (1/s)
 					float32 friction = 0.5f;	 ///< part de la vitesse tangente perdue par sous-pas au contact
 					float32 radius = 0.06f;		 ///< rayon des particules (m)
@@ -100,7 +100,7 @@ namespace nkentseu {
 					 */
 					void ReadPose(math::NkMat4f *worldOut) const;
 
-					NkRagdollSettings settings;
+					NkRagdollSettings settings; ///< Réglages de la simulation.
 
 					/**
 					 * @brief La plus grande vitesse de particule au dernier pas.
@@ -193,10 +193,10 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			enum class NkRagdollPhase : uint8 {
-				NK_RagdollPhase_Animated = 0,
-				NK_RagdollPhase_Falling,
-				NK_RagdollPhase_Ragdoll,
-				NK_RagdollPhase_Getting_Up
+				NK_RagdollPhase_Animated = 0, ///< L'animation pilote le corps.
+				NK_RagdollPhase_Falling, ///< Chute : fondu de l'animation vers le ragdoll.
+				NK_RagdollPhase_Ragdoll, ///< Le ragdoll pilote le corps.
+				NK_RagdollPhase_Getting_Up ///< Relèvement : de la pose figée à l'animation.
 			};
 
 			/**
@@ -207,7 +207,7 @@ namespace nkentseu {
 					float32 fadeIn = 0.10f;		  ///< s : de l'animation au ragdoll
 					float32 getUpDelay = 0.5f;	  ///< s immobile avant de se relever
 					float32 getUpDuration = 1.1f; ///< s : de la pose figee a l'animation
-					bool autoGetUp = true;
+					bool autoGetUp = true; ///< Vrai : le personnage se relève seul après getUpDelay.
 			};
 
 			/**
@@ -254,8 +254,8 @@ namespace nkentseu {
 					 */
 					void Update(const NkRtRig &rig, math::NkMat4f *world, float32 dt, const NkRtGround &ground);
 
-					NkPoseRagdoll ragdoll;
-					NkRagdollBlendSettings settings;
+					NkPoseRagdoll ragdoll; ///< Le ragdoll simulé.
+					NkRagdollBlendSettings settings; ///< Durées de la bascule et du relèvement.
 
 					/**
 					 * @brief La phase courante.

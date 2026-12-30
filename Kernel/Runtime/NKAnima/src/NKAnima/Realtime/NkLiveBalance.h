@@ -100,7 +100,7 @@ namespace nkentseu {
 					float32 Apply(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
 								  const NkVec3f *support, uint32 count, float32 dt);
 
-					NkLiveBalanceSettings settings;
+					NkLiveBalanceSettings settings; ///< Réglages de l'équilibre.
 
 					/**
 					 * @brief La marge signée du point `p`, projeté au sol, dans le polygone des points `pts`.

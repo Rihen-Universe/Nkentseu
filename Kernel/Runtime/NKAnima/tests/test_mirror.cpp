@@ -62,7 +62,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// MI1 — LE MIROIR D'UNE ROTATION est S * R * S : tourner un vecteur par la rotation
+// MI1 : LE MIROIR D'UNE ROTATION est S * R * S : tourner un vecteur par la rotation
 // miroir, c'est le retourner, le tourner, le retourner. Trois normales (X, Z, une
 // quelconque), six rotations, trois vecteurs. L'identite reste l'identite ; avec la
 // normale Z c'est (x, y, z, w) -> (-x, -y, z, w) AU BIT PRES (la regle du Biped,
@@ -108,7 +108,7 @@ TEST_CASE(NKAnima, MI1_The_mirror_of_a_rotation_is_S_R_S) {
 }
 
 // -----------------------------------------------------------------------------
-// MI2 — LA POSE MIROIR. Un rig symetrique (racine ; epaule, coude, main a droite ;
+// MI2 : LA POSE MIROIR. Un rig symetrique (racine ; epaule, coude, main a droite ;
 // les memes a gauche, reperes alignes sur le monde : la normale est X). Le bras
 // droit est pose ; la pose miroir met le bras GAUCHE a l'image du droit par le plan
 // x = 0 : la place de ses trois articulations et l'orientation de sa main (dans le

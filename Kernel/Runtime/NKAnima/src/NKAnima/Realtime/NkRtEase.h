@@ -53,6 +53,7 @@ namespace nkentseu {
 			 * par l'enveloppe (elle rend 0 apres la tenue).
 			 */
 			struct NkRtEnvelope {
+					/// @brief Durées de l'attaque, de la tenue et du relâché, en secondes.
 					float32 attack = 0.f, hold = 0.f, release = 0.f;
 			};
 

@@ -2,7 +2,7 @@
  * @file NkSkinWeights.h
  * @brief Les poids de peau : combien chaque os tire chaque sommet ; poids automatiques (chaleur, voxels géodésiques,
  *        proximité), peinture, verrous et vérification.
- * @details Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
+ * @details Skin/ : la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
  *
  *          NkSkinWeights      jusqu'a 8 influences par sommet pendant l'EDITION (la
  *                             peinture en ajoute avant qu'on limite) ; le GPU en prend 4
@@ -44,8 +44,8 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkSkinInfluence {
-				int32 bone = -1;
-				float32 weight = 0.f;
+				int32 bone = -1; ///< Indice de l'os (-1 : case vide).
+				float32 weight = 0.f; ///< Poids de cet os sur le sommet.
 		};
 
 		/**
@@ -223,7 +223,7 @@ namespace nkentseu {
 				float32 LockedSum(uint32 v, int32 skip = -1) const;
 
 				NkVector<NkSkinInfluence> data; ///< count * kSlots
-				uint32 count = 0;
+				uint32 count = 0; ///< Nombre de sommets.
 				NkVector<uint8> locks; ///< (05/10) un par os (vide : aucun verrou)
 		};
 
@@ -239,10 +239,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkAutoWeightMethod : uint8 {
-			NK_AutoWeightMethod_Heat = 0,
-			NK_AutoWeightMethod_Geodesic_Voxels,
-			NK_AutoWeightMethod_Proximity,
-			NK_AutoWeightMethod_Count
+			NK_AutoWeightMethod_Heat = 0, ///< Chaleur diffusée sur la surface.
+			NK_AutoWeightMethod_Geodesic_Voxels, ///< Distance mesurée à l'intérieur du volume voxelisé.
+			NK_AutoWeightMethod_Proximity, ///< L'os le plus proche, pour comparer.
+			NK_AutoWeightMethod_Count ///< Nombre de méthodes ; ce n'en est pas une.
 		};
 		/**
 		 * @brief Le nom affiché d'une méthode.
@@ -257,13 +257,13 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAutoWeightOptions {
-				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat;
+				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat; ///< Méthode employée.
 				uint32 maxInfluences = 4;	 ///< limite finale (le GPU en lit 4)
 				float32 pruneBelow = 0.01f;	 ///< poids retires sous ce seuil
 				uint32 voxelResolution = 72; ///< voxels sur la plus grande dimension
 				float32 falloff = 4.f;		 ///< exposant de la decroissance geodesique
 				uint32 smoothPasses = 2;	 ///< lissages finaux sur la surface (voxels)
-				/// (08/12/2026, D8) chaleur : quand le point de l'os le plus proche d'un sommet
+				/// @brief (08/12/2026, D8) chaleur : quand le point de l'os le plus proche d'un sommet
 				/// tombe HORS du volume (os mal place, par exemple l'epaule derriere le dos), la visibilite se
 				/// teste vers le point du segment le plus proche de lui qui est DANS le volume. Faux : comme avant.
 				bool innerVisibility = false;
@@ -274,11 +274,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAutoWeightReport {
-				bool ok = false;
-				NkString message;
+				bool ok = false; ///< Vrai si les poids ont été calculés.
+				NkString message; ///< Ce qui s'est passé, pour l'utilisateur.
 				uint32 iterations = 0;	///< chaleur : iterations du gradient conjugue (somme)
 				uint32 solidVoxels = 0; ///< voxels : interieur + surface
-				uint32 deformingBones = 0;
+				uint32 deformingBones = 0; ///< Nombre d'os qui déforment la peau.
 		};
 
 		/**
@@ -302,11 +302,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		enum class NkBrushMode : uint8 {
-			NK_BrushMode_Add = 0,
-			NK_BrushMode_Subtract,
-			NK_BrushMode_Smooth,
-			NK_BrushMode_Replace,
-			NK_BrushMode_Count
+			NK_BrushMode_Add = 0, ///< Ajouter du poids.
+			NK_BrushMode_Subtract, ///< Retirer du poids.
+			NK_BrushMode_Smooth, ///< Lisser avec les voisins.
+			NK_BrushMode_Replace, ///< Remplacer par la valeur visée.
+			NK_BrushMode_Count ///< Nombre de modes ; ce n'en est pas un.
 		};
 		/**
 		 * @brief Le nom affiché d'un mode de pinceau.
@@ -322,11 +322,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkWeightBrush {
-				NkBrushMode mode = NkBrushMode::NK_BrushMode_Add;
+				NkBrushMode mode = NkBrushMode::NK_BrushMode_Add; ///< Mode du pinceau.
 				float32 strength = 0.5f; ///< 0..1 par touche
 				float32 value = 1.f;	 ///< la valeur visee (REMPLACER)
-				bool autoNormalize = true;
-				bool symmetryX = false;
+				bool autoNormalize = true; ///< Vrai : la somme des poids du sommet est ramenée à 1 après la touche.
+				bool symmetryX = false; ///< Vrai : la touche est reportée sur le sommet miroir en X.
 		};
 
 		/**
@@ -374,11 +374,11 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkWeightCheck {
-				uint32 vertices = 0;
+				uint32 vertices = 0; ///< Nombre de sommets vérifiés.
 				uint32 unweighted = 0;		  ///< aucun os ne les tire
 				uint32 wrongSums = 0;		  ///< somme loin de 1
 				uint32 tooManyInfluences = 0; ///< plus de 4 os
-				uint32 maxInfluences = 0;
+				uint32 maxInfluences = 0; ///< Plus grand nombre d'influences trouvé sur un sommet.
 				NkVector<int32> orphanBones;		 ///< os deformants qui ne tirent aucun sommet
 				NkVector<int32> nonDeformingBones;	 ///< os non deformants qui ont des poids
 				NkVector<uint32> unweightedExamples; ///< les premiers sommets sans poids

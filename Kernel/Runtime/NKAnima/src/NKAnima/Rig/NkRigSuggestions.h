@@ -49,7 +49,7 @@ namespace nkentseu {
 			NK_RigSuggestionKind_Naming,		///< les noms des os
 			NK_RigSuggestionKind_Weights,		///< les poids de peau
 			NK_RigSuggestionKind_Step,			///< l'etape suivante (detecter, construire, controles)
-			NK_RigSuggestionKind_Count
+			NK_RigSuggestionKind_Count ///< Nombre de genres de conseil ; ce n'en est pas un.
 		};
 		/**
 		 * @brief Le nom court d'une famille de conseils, pour l'interface et l'IA.
@@ -69,10 +69,10 @@ namespace nkentseu {
 			NK_RigActionKind_Detect_Landmarks,	 ///< avec `rigTemplate`
 			NK_RigActionKind_Build_Rig,			 ///< avec `rigTemplate`, poids automatiques
 			NK_RigActionKind_Auto_Weights,		 ///< avec `method`
-			NK_RigActionKind_Normalize_Weights,
+			NK_RigActionKind_Normalize_Weights, ///< Ramène la somme des poids de chaque sommet à 1.
 			NK_RigActionKind_Limit_Weights,		///< 4 influences
 			NK_RigActionKind_Generate_Controls, ///< les controles du gabarit `rigTemplate`
-			NK_RigActionKind_Count
+			NK_RigActionKind_Count ///< Nombre de genres d'action ; ce n'en est pas un.
 		};
 
 		/**
@@ -81,12 +81,14 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkRigAction {
-				NkRigActionKind kind = NkRigActionKind::NK_RigActionKind_Normalize_Weights;
-				NkVector<NkString> ids;
-				NkVector<math::NkVec3f> positions;
-				NkVector<int32> bones;
-				NkVector<NkString> names;
+				NkRigActionKind kind = NkRigActionKind::NK_RigActionKind_Normalize_Weights; ///< Ce que fait l'action.
+				NkVector<NkString> ids; ///< Identifiants des repères visés.
+				NkVector<math::NkVec3f> positions; ///< Positions à donner aux repères.
+				NkVector<int32> bones; ///< Indices des os visés.
+				NkVector<NkString> names; ///< Noms à donner aux os.
+				/// @brief Gabarit du rig, pour les actions qui en ont besoin.
 				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
+				/// @brief Méthode des poids automatiques.
 				NkAutoWeightMethod method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat;
 		};
 
@@ -94,15 +96,15 @@ namespace nkentseu {
 		 * @brief UN CONSEIL.
 		 */
 		struct NkRigSuggestion {
-				NkRigSuggestionKind kind = NkRigSuggestionKind::NK_RigSuggestionKind_Step;
-				/// La cle STABLE du conseil (« placement:coude », « nommage:gabarit ») :
+				NkRigSuggestionKind kind = NkRigSuggestionKind::NK_RigSuggestionKind_Step; ///< Genre du conseil.
+				/// @brief La cle STABLE du conseil (« placement:coude », « nommage:gabarit ») :
 				/// l'interface et l'IA s'y referent d'une image a l'autre.
 				NkString key;
 				NkString title;	 ///< une phrase : ce qui est propose
 				NkString detail; ///< pourquoi, et ce qui changera (quelques lignes)
-				/// 0..1 : la confiance (1 = sur ; un renommage par la structure, moins).
+				/// @brief 0..1 : la confiance (1 = sur ; un renommage par la structure, moins).
 				float32 confidence = 1.f;
-				NkRigAction action;
+				NkRigAction action; ///< Ce que le conseil fait quand on l'applique.
 		};
 
 		/**
@@ -110,10 +112,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkRigSuggestOptions {
-				/// Le repere de l'OBJET (du repos a l'espace affiche) : la structure se lit
+				/// @brief Le repere de l'OBJET (du repos a l'espace affiche) : la structure se lit
 				/// Y en haut, et CesiumMan est rigge couche. Identite le plus souvent.
 				math::NkMat4f object = math::NkMat4f::Identity();
-				/// Ecart de symetrie d'une paire de reperes, en part de la hauteur.
+				/// @brief Ecart de symetrie d'une paire de reperes, en part de la hauteur.
 				float32 symmetryTolerance = 0.01f;
 		};
 

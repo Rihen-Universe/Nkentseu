@@ -59,7 +59,7 @@ namespace {
 } // namespace
 
 // -----------------------------------------------------------------------------
-// PL1 — LA ROTATION DE L'OS D'AIDE : la moitie de la flexion, autour du meme axe,
+// PL1 : LA ROTATION DE L'OS D'AIDE : la moitie de la flexion, autour du meme axe,
 // sur des reperes quelconques ; sans flexion, la reference au bit pres.
 //                                                        [mutation : bend_no_half]
 // -----------------------------------------------------------------------------
@@ -92,7 +92,7 @@ TEST_CASE(NKAnima, PL1_Helper_bone_at_half_the_flexion) {
 }
 
 // -----------------------------------------------------------------------------
-// PL2 — LA REPARTITION DES POIDS : la somme est gardee, le nombre de cases
+// PL2 : LA REPARTITION DES POIDS : la somme est gardee, le nombre de cases
 // n'augmente pas (quatre cases pleines : l'os du haut et son os de torsion, l'os du
 // bas et le sien), un sommet porte d'un seul cote n'est pas touche (au bit pres),
 // un sommet a parts egales passe en entier sur l'os d'aide.
@@ -156,7 +156,7 @@ TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 }
 
 // -----------------------------------------------------------------------------
-// PL3 — LE VOLUME TIENT. Un anneau de peau autour du coude de l'humanoide d'essai
+// PL3 : LE VOLUME TIENT. Un anneau de peau autour du coude de l'humanoide d'essai
 // (reperes quelconques), ses points portes par le bras et l'avant-bras a toutes les
 // fractions ; le coude plie de 140 degres. Sans os d'aide, le point du milieu ne
 // garde que cos(70) = 34 % de sa distance au pivot ; avec lui, il la garde toute, et
