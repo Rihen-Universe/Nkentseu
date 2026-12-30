@@ -131,12 +131,12 @@ namespace nkentseu {
 				const float32 shade = e.r[2], draw = 0.618034f * (float32)e.Seed(3);
 				ForEachPixel(o[0], e.size, 3, [&](int32 x, int32 y, float32, float32, float32 *p) {
 					const float32 id = e.Gray(0, x, y), t = Draws(id, 3.7f, draw),
-								  clair = 1.f + shade * (Draws(id, 8.3f, 0.37f + draw) - 0.5f);
+								  light = 1.f + shade * (Draws(id, 8.3f, 0.37f + draw) - 0.5f);
 					const float32 w = fade ? t * (float32)(n - 1) : Clamp(t * (float32)n, 0.f, (float32)n - 0.001f);
 					const int32 k = (int32)w;
 					const NkTexRampStop &a = ar[(usize)k], &b = ar[(usize)(k + 1 < n ? k + 1 : k)];
 					for (int32 q = 0; q < 3; ++q)
-						p[q] = Clamp(clair * (fade ? Blend(a.c[q], b.c[q], w - (float32)k) : a.c[q]), 0.f, 1.f);
+						p[q] = Clamp(light * (fade ? Blend(a.c[q], b.c[q], w - (float32)k) : a.c[q]), 0.f, 1.f);
 				});
 				return true;
 			}

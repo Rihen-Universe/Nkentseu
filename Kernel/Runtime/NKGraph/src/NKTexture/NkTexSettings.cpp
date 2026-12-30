@@ -114,7 +114,7 @@ namespace nkentseu {
 
 		NkString NkTexDisplay(const char *key) {
 			static const struct {
-					const char *key, *vu;
+					const char *key, *shown;
 			} kSeen[] = {{"a", "image 1"},
 						 {"b", "image 2"},
 						 {"cotes", "côtés"},
@@ -175,7 +175,7 @@ namespace nkentseu {
 
 			for (const auto &q : kSeen)
 				if (NkString(key) == NkString(q.key))
-					return NkString(q.vu);
+					return NkString(q.shown);
 			NkString r;
 			for (const char *c = key; *c; ++c)
 				r.Append(*c == '_' ? ' ' : *c);

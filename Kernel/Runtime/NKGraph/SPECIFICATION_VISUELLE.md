@@ -2307,7 +2307,7 @@ Par honnêteté, et pour que personne ne croie le contraire :
 > le logement des notions sans foyer. Je l'avais laissée non mesurée en disant
 > que je ne la supposerais pas. **Elle est mesurée.**
 
-**Protocole** — bancs `measure_unknown_directive.cpp` et `mesure_malformee.cpp`
+**Protocole** — bancs `measure_unknown_directive.cpp` et `measure_malformed.cpp`
 compilés contre le vrai `NKGraph` (g++ 16.1, 62 unités de NKCore / NKMemory /
 NKContainers liées), exécutés le 2026-08-22. On sérialise un graphe témoin non
 trivial (2 nœuds, 4 prises, 2 types, 1 conversion, 1 lien), on abîme le flux

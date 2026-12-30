@@ -812,15 +812,15 @@ namespace nkentseu {
 				return true;
 			};
 			/// Les membres d'un objet en « cle=valeur », et la meme chose pour l'utilisateur.
-			auto Settings = [&](int32 objet, const char *sauf, NkString &cmd, NkString &vu) {
-				for (uint32 k = 0; k < a.j.Size(objet); ++k) {
-					const NkString c = Ref(NkString(a.j.Key(objet, k)));
-					if (c.Empty() || In(sauf, c) ||
-						a.j.KindOf(a.j.Element(objet, k)) == converse::NkJsonDoc::NK_JsonDoc_Null)
+			auto Settings = [&](int32 object, const char *skip, NkString &cmd, NkString &seen) {
+				for (uint32 k = 0; k < a.j.Size(object); ++k) {
+					const NkString c = Ref(NkString(a.j.Key(object, k)));
+					if (c.Empty() || In(skip, c) ||
+						a.j.KindOf(a.j.Element(object, k)) == converse::NkJsonDoc::NK_JsonDoc_Null)
 						continue;
-					const NkString v = a.Value(a.j.Element(objet, k));
+					const NkString v = a.Value(a.j.Element(object, k));
 					Append(cmd, " ", c.CStr(), "=", Cited(v).CStr());
-					Append(vu, vu.Empty() ? "" : ", ", c.CStr(), " = ", v.CStr());
+					Append(seen, seen.Empty() ? "" : ", ", c.CStr(), " = ", v.CStr());
 				}
 			};
 
@@ -1297,14 +1297,14 @@ namespace nkentseu {
 				return true;
 			}
 			if (Equals(n, "nommer")) {
-				const NkString t = a.Text("titre|nom|name|title"), tu = a.Text("tuile|taille");
-				if (t.Empty() && tu.Empty())
+				const NkString t = a.Text("titre|nom|name|title"), tile = a.Text("tuile|taille");
+				if (t.Empty() && tile.Empty())
 					return Missing("titre");
 				if (!t.Empty())
 					Append(cmd, "titre ", Between(t).CStr(), "\n");
-				if (!tu.Empty())
-					Append(cmd, "tuile ", Cited(tu).CStr(), "\n");
-				Apply(cmd, t.Empty() ? NkString("Tuile de ") + tu + NkString(" m") : NkString("Titre : ") + t, e);
+				if (!tile.Empty())
+					Append(cmd, "tuile ", Cited(tile).CStr(), "\n");
+				Apply(cmd, t.Empty() ? NkString("Tuile de ") + tile + NkString(" m") : NkString("Titre : ") + t, e);
 				return true;
 			}
 			if (Equals(n, "executer")) {

@@ -318,16 +318,16 @@ namespace nkentseu {
 										 : 0.5f + 0.5f * math::NkSin(2.f * kPi * f);
 					});
 				} else if (Equals(c, "degrade")) {
-					const int32 fo = (int32)e.r[0];
+					const int32 shape = (int32)e.r[0];
 					ForEachPixel(o[0], T, 1, [&](int32, int32, float32 u, float32 v, float32 *p) {
 						const float32 mu = 1.f - (u < 0.5f ? 1.f - 2.f * u : 2.f * u - 1.f),
 									  mv = 1.f - (v < 0.5f ? 1.f - 2.f * v : 2.f * v - 1.f);
 						const float32 dx = 2.f * u - 1.f, dy = 2.f * v - 1.f;
-						p[0] = fo == 0	 ? mu
-							   : fo == 1 ? mv
-							   : fo == 2 ? u
-							   : fo == 3 ? v
-										 : Clamp(1.f - math::NkSqrt(dx * dx + dy * dy), 0.f, 1.f);
+						p[0] = shape == 0	? mu
+							   : shape == 1 ? mv
+							   : shape == 2 ? u
+							   : shape == 3 ? v
+											: Clamp(1.f - math::NkSqrt(dx * dx + dy * dy), 0.f, 1.f);
 					});
 				} else if (Equals(c, "forme")) {
 					o[1].Create(T, T, 1);
@@ -356,9 +356,9 @@ namespace nkentseu {
 							math::NkSin(kPi * Clamp(0.5f + (fx - 0.5f) / Clamp(eC, 0.5f, 1.2f), 0.f, 1.f));
 						const float32 sT =
 							math::NkSin(kPi * Clamp(0.5f + (fy - 0.5f) / Clamp(eT, 0.5f, 1.2f), 0.f, 1.f));
-						const float32 bombe = math::NkSin(kPi * (isWarp ? fy : fx));
-						const float32 hC = math::NkSqrt(Clamp(sC, 0.f, 1.f)) * (isWarp ? 0.7f + 0.3f * bombe : 0.45f);
-						const float32 hT = math::NkSqrt(Clamp(sT, 0.f, 1.f)) * (isWarp ? 0.45f : 0.7f + 0.3f * bombe);
+						const float32 bulge = math::NkSin(kPi * (isWarp ? fy : fx));
+						const float32 hC = math::NkSqrt(Clamp(sC, 0.f, 1.f)) * (isWarp ? 0.7f + 0.3f * bulge : 0.45f);
+						const float32 hT = math::NkSqrt(Clamp(sT, 0.f, 1.f)) * (isWarp ? 0.45f : 0.7f + 0.3f * bulge);
 						p[0] = hC >= hT ? hC : hT;
 						o[1].px[(usize)(py * T + px)] = hC >= hT ? Random(mx, 0, g + 6u) : Random(0, my, g + 8u);
 						o[2].px[(usize)(py * T + px)] = hC >= hT ? 1.f : 0.f;
@@ -379,16 +379,16 @@ namespace nkentseu {
 								const int32 wx = Mod(cx + i, X), wy = Mod(cy + j, Y);
 								const float32 gx = (float32)(cx + i) + 0.5f + e.r[5] * (Random(wx, wy, g) - 0.5f);
 								const float32 gy = (float32)(cy + j) + 0.5f + e.r[5] * (Random(wx, wy, g + 1u) - 0.5f);
-								const float32 ech = e.r[2] * (1.f + e.r[3] * (2.f * Random(wx, wy, g + 2u) - 1.f));
+								const float32 scale = e.r[2] * (1.f + e.r[3] * (2.f * Random(wx, wy, g + 2u) - 1.f));
 								const float32 dx = x - gx, dy = y - gy;
-								if (ech <= 0.001f || dx * dx + dy * dy > 0.5001f * ech * ech)
+								if (scale <= 0.001f || dx * dx + dy * dy > 0.5001f * scale * scale)
 									continue;
 								if (Random(wx, wy, g + 3u) >= e.r[6] * e.Read(1, gx / (float32)X, gy / (float32)Y, 0))
 									continue;
 								const float32 a = e.r[4] * (2.f * Random(wx, wy, g + 4u) - 1.f) * kPi / 180.f;
 								const float32 ca = math::NkCos(a), sa = math::NkSin(a);
-								const float32 lu = (dx * ca + dy * sa) / ech + 0.5f,
-											  lv = (-dx * sa + dy * ca) / ech + 0.5f;
+								const float32 lu = (dx * ca + dy * sa) / scale + 0.5f,
+											  lv = (-dx * sa + dy * ca) / scale + 0.5f;
 								if (lu < 0.f || lu > 1.f || lv < 0.f || lv > 1.f)
 									continue;
 								const float32 m = e.Read(0, lu, lv, 0);
@@ -596,15 +596,15 @@ namespace nkentseu {
 			/// Le calcul du noeud a chaque niveau utile, et entre deux niveaux le passage de l'un a l'autre : tous les
 			/// noeuds du catalogue savent donc lire une image sur chacun de leurs nombres, sans rien changer a leur
 			/// calcul. Un nombre entier ne se melange pas : chaque pixel prend le sien.
-			bool ExecuteDriver(const View &e, float32 tileM, NkTexImage *o, NkString &err, NkVector<Driver> &pil) {
+			bool ExecuteDriver(const View &e, float32 tileM, NkTexImage *o, NkString &err, NkVector<Driver> &stack) {
 				const int32 T = e.size;
 				bool heavy = false; // une passe entiere par niveau
 				for (const char *c : {"flou", "distance", "biseau", "remplir", "passe_haut", "accorder"})
 					heavy = heavy || Equals(e.nat->key, c);
-				const usize n = pil.Size();
+				const usize n = stack.Size();
 				const int32 end = heavy ? (n == 1u ? 10 : 4) : n == 1u ? 48 : n == 2u ? 12 : 6;
 				const float32 endInteger = n == 1u ? 255.f : n == 2u ? 31.f : 11.f;
-				for (Driver &q : pil) {
+				for (Driver &q : stack) {
 					const NkTexSetting &r = e.nat->settings[q.k];
 					q.bottom = 1e30f;
 					q.top = -1e30f;
@@ -632,7 +632,7 @@ namespace nkentseu {
 				rank.Resize(n, 0);
 				for (bool still = true, first = true; still;) {
 					for (usize i = 0; i < n; ++i) {
-						const Driver &q = pil[i];
+						const Driver &q = stack[i];
 						const float32 v = q.notches
 											  ? q.bottom + (q.top - q.bottom) * (float32)rank[i] / (float32)q.notches
 											  : q.bottom;
@@ -641,7 +641,7 @@ namespace nkentseu {
 					ForEachPixel(weight, T, 1, [&](int32 x, int32 y, float32, float32, float32 *p) {
 						float32 w = 1.f;
 						for (usize i = 0; i < n; ++i) {
-							const float32 d = pil[i].pos.px[(usize)(y * T + x)] - (float32)rank[i],
+							const float32 d = stack[i].pos.px[(usize)(y * T + x)] - (float32)rank[i],
 										  a = d < 0.f ? -d : d;
 							w *= a < 1.f ? 1.f - a : 0.f;
 						}
@@ -677,7 +677,7 @@ namespace nkentseu {
 					}
 					still = false;
 					for (usize i = 0; i < n && !still; ++i)
-						if (++rank[i] <= pil[i].notches)
+						if (++rank[i] <= stack[i].notches)
 							still = true;
 						else
 							rank[i] = 0;
@@ -863,7 +863,7 @@ namespace nkentseu {
 				if (!*p)
 					break;
 				NkTexRampStop a;
-				float32 ech = 1.f;
+				float32 scale = 1.f;
 				bool digit = false, point = false;
 				for (; (*p >= '0' && *p <= '9') || *p == '.'; ++p) {
 					if (*p == '.') {
@@ -872,8 +872,8 @@ namespace nkentseu {
 					}
 					digit = true;
 					if (point) {
-						ech *= 0.1f;
-						a.t += ech * (float32)(*p - '0');
+						scale *= 0.1f;
+						a.t += scale * (float32)(*p - '0');
 					} else
 						a.t = a.t * 10.f + (float32)(*p - '0');
 				}

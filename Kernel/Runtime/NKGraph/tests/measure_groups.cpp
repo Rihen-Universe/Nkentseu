@@ -27,7 +27,7 @@ static int gFail = 0;
 		}                                                                                                              \
 	} while (0)
 
-static uint32 Compte(const char *hay, const char *needle) {
+static uint32 Count(const char *hay, const char *needle) {
 	uint32 n = 0;
 	const char *p = hay;
 	size_t l = strlen(needle);
@@ -71,21 +71,21 @@ int main() {
 		NkString s2;
 		r.Serialize(s2);
 		CHECK(strcmp(s.CStr(), s2.CStr()) == 0, "A5 : le type cree a l'execution SURVIT a l aller-retour");
-		const NkTypeId retrouve = r.FindType("monType.utilisateur");
-		printf("  FindType apres rechargement -> %u (avant : %u)\n", retrouve, t2);
-		CHECK(retrouve == t2, "A6 : il conserve le MEME identifiant apres rechargement");
+		const NkTypeId found = r.FindType("monType.utilisateur");
+		printf("  FindType apres rechargement -> %u (avant : %u)\n", found, t2);
+		CHECK(found == t2, "A6 : il conserve le MEME identifiant apres rechargement");
 	}
 
 	// ---------------------------------------------------------------- (b) ---
 	printf("\n[B] un GROUPE : definition unique, deux instances\n");
 	NkGraphDocument doc;
-	const uint32 gRacine = doc.AddGraph("racine");
-	const uint32 gGroupe = doc.AddGraph("MonGroupe");
-	doc.SetRoot(gRacine);
+	const uint32 rootGraph = doc.AddGraph("racine");
+	const uint32 groupGraph = doc.AddGraph("MonGroupe");
+	doc.SetRoot(rootGraph);
 
 	NkTypeId tf = 0;
 	{ // --- interieur du groupe : entree -> traitement -> sortie
-		NkNodeGraph &G = doc.GraphAt(gGroupe);
+		NkNodeGraph &G = doc.GraphAt(groupGraph);
 		tf = G.RegisterType("float");
 		NkNodeId in = G.AddNode(NK_NODE_GROUP_IN, "Entrees du groupe");
 		NkNodeId mul = G.AddNode("math.mul", "Multiplier");
@@ -101,7 +101,7 @@ int main() {
 			  "B1 : l'interface se declare par deux noeuds ORDINAIRES");
 	}
 	{ // --- racine : DEUX instances du meme groupe
-		NkNodeGraph &G = doc.GraphAt(gRacine);
+		NkNodeGraph &G = doc.GraphAt(rootGraph);
 		const NkTypeId t = G.RegisterType("float");
 		NkNodeId src = G.AddNode("const.float", "Source");
 		G.AddSocket(src, "R", t, NkSocketDir::NK_SocketDir_Output);
@@ -119,8 +119,8 @@ int main() {
 	printf("\n[C] la definition est-elle ecrite UNE SEULE FOIS ?\n");
 	NkString ser;
 	doc.Serialize(ser);
-	const uint32 nDef = Compte(ser.CStr(), "graphe MonGroupe");
-	const uint32 nRef = Compte(ser.CStr(), "sousgraphe ");
+	const uint32 nDef = Count(ser.CStr(), "graphe MonGroupe");
+	const uint32 nRef = Count(ser.CStr(), "sousgraphe ");
 	printf("  `graphe MonGroupe` : %u fois ; `sousgraphe ` : %u fois\n", nDef, nRef);
 	CHECK(nDef == 1, "C1 : la definition du groupe est ecrite UNE fois");
 	CHECK(nRef == 2, "C2 : chaque instance ne porte qu'une REFERENCE");
@@ -141,7 +141,7 @@ int main() {
 		const NkPlanError pe = doc.BuildPlan(plan);
 		printf("  BuildPlan -> %s ; etapes=%u\n", NkPlanErrorName(pe), plan.Size());
 		CHECK(pe == NkPlanError::NK_PlanError_OK, "D1 : le plan se construit");
-		bool frontiere = false;
+		bool boundary = false;
 		for (uint32 i = 0; i < plan.Size(); ++i) {
 			const NkEvalStep &st = plan.steps[i];
 			const NkNode *n = doc.GraphAt(st.graph).Find(st.node);
@@ -150,9 +150,9 @@ int main() {
 				   st.path.CStr());
 			if (n && (strcmp(ty, NK_NODE_INSTANCE) == 0 || strcmp(ty, NK_NODE_GROUP_IN) == 0 ||
 					  strcmp(ty, NK_NODE_GROUP_OUT) == 0))
-				frontiere = true;
+				boundary = true;
 		}
-		CHECK(!frontiere, "D2 : instances et frontieres ONT DISPARU du plan");
+		CHECK(!boundary, "D2 : instances et frontieres ONT DISPARU du plan");
 		// 1 source + 2 x (1 multiplication) = 3 etapes utiles
 		CHECK(plan.Size() == 3, "D3 : 3 etapes — le corps du groupe est instancie DEUX fois");
 	}
@@ -160,7 +160,7 @@ int main() {
 	// ---------------------------------------------------------------- (e) ---
 	printf("\n[E] on MODIFIE la definition APRES instanciation (ajout d'une entree)\n");
 	{
-		NkNodeGraph &G = doc.GraphAt(gGroupe);
+		NkNodeGraph &G = doc.GraphAt(groupGraph);
 		NkNodeId in = NK_NODE_INVALID;
 		for (uint32 i = 0; i < G.RawNodeCount(); ++i) {
 			const NkNode *n = G.RawNodeAt(i);

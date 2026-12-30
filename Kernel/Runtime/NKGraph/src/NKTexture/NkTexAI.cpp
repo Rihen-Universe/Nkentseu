@@ -143,13 +143,13 @@ namespace nkentseu {
 			float32 Neutral(const NkString &key) {
 				static const struct {
 						const char *key;
-						float32 neutre;
+						float32 neutral;
 				} k[] = {{"lumiere", 1.f}, {"relief", 1.f},	  {"taille", 1.f},	{"nombre", 1.f}, {"saturation", 1.f},
 						 {"mat", 0.f},	   {"brillant", 0.f}, {"chaleur", 0.f}, {"teinte", 0.f}};
 
 				for (auto &e : k)
 					if (Equals(key.CStr(), e.key))
-						return e.neutre;
+						return e.neutral;
 				return -1.f;
 			}
 

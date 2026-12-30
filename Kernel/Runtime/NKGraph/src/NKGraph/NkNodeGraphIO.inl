@@ -659,7 +659,7 @@ namespace nkentseu {
 						// arite.
 						const uint32 nest = detail::TokenU32(p);
 						const uint32 dir = detail::TokenU32(p);
-						const uint32 fam = detail::TokenU32(p);
+						const uint32 family = detail::TokenU32(p);
 						NkString parsedName;
 						detail::RestOfLine(p, parsedName);
 						NkNode *n = Find(nest);
@@ -667,7 +667,7 @@ namespace nkentseu {
 							const int32 idx = n->FindSocket(parsedName.CStr(), dir ? NkSocketDir::NK_SocketDir_Output
 																				   : NkSocketDir::NK_SocketDir_Input);
 							if (idx >= 0)
-								n->sockets[(uint32)idx].family = (NkSocketFamily)fam;
+								n->sockets[(uint32)idx].family = (NkSocketFamily)family;
 						}
 					} else if (detail::GraphStrEq(kw, "prop")) {
 						const uint32 nest = detail::TokenU32(p);
@@ -732,12 +732,14 @@ namespace nkentseu {
 							detail::TokenStr(p, nameOf);
 							l.toNode = detail::TokenU32(p);
 							detail::TokenStr(p, nameTo);
-							const NkNode *nde = Find(l.fromNode);
-							const NkNode *nvers = Find(l.toNode);
+							const NkNode *srcNode = Find(l.fromNode);
+							const NkNode *dstNode = Find(l.toNode);
 							// Le sens n'est pas ecrit parce qu'il n'a qu'une forme
 							// possible : `de` est une SORTIE, `vers` une ENTREE.
-							l.fromSocket = nde ? nde->FindSocket(nameOf.CStr(), NkSocketDir::NK_SocketDir_Output) : -1;
-							l.toSocket = nvers ? nvers->FindSocket(nameTo.CStr(), NkSocketDir::NK_SocketDir_Input) : -1;
+							l.fromSocket =
+								srcNode ? srcNode->FindSocket(nameOf.CStr(), NkSocketDir::NK_SocketDir_Output) : -1;
+							l.toSocket =
+								dstNode ? dstNode->FindSocket(nameTo.CStr(), NkSocketDir::NK_SocketDir_Input) : -1;
 							// 🔴 REFUS NOMME. Rabattre sur la prise 0, ou laisser tomber le
 							// lien, rendrait un graphe qui CHARGE et qui calcule autre
 							// chose — precisement le defaut que la version 2 elimine.

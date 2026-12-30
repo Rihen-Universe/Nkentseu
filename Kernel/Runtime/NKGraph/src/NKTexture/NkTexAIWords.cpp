@@ -223,29 +223,29 @@ namespace nkentseu {
 				NkString better = m;
 				uint32 d = allowed + 1;
 				bool known = false;
-				auto List = [&](const char *liste) {
-					NkString un;
-					for (const char *p = liste;; ++p) {
+				auto List = [&](const char *list) {
+					NkString item;
+					for (const char *p = list;; ++p) {
 						if (*p && *p != '|') {
-							un.Append(*p);
+							item.Append(*p);
 							continue;
 						}
-						if (un.Length() > 3 && un[0] == m[0]) {
-							if (un == m || un + NkString("s") == m || un + NkString("x") == m ||
-								un + NkString("e") == m || un + NkString("es") == m)
+						if (item.Length() > 3 && item[0] == m[0]) {
+							if (item == m || item + NkString("s") == m || item + NkString("x") == m ||
+								item + NkString("e") == m || item + NkString("es") == m)
 								known = true;
-							else if (Tight(un) == tight && d > 0) {
+							else if (Tight(item) == tight && d > 0) {
 								d = 0;
-								better = un;
-							} else if (un.Length() > 4) {
-								const uint32 q = Distance(m, un);
+								better = item;
+							} else if (item.Length() > 4) {
+								const uint32 q = Distance(m, item);
 								if (q < d) {
 									d = q;
-									better = un;
+									better = item;
 								}
 							}
 						}
-						un = NkString();
+						item = NkString();
 						if (!*p)
 							break;
 					}
@@ -439,8 +439,8 @@ namespace nkentseu {
 					Say("« ", n.CStr(), " » retiré");
 				else if (Equals(v, "variante")) {
 					static const struct {
-							const char *key, *plus, *moins;
-							float32 neutre;
+							const char *key, *plus, *minus;
+							float32 neutral;
 					} k[] = {{"lumiere", "éclaircie", "assombrie", 1.f},
 							 {"brillant", "plus brillante", "", 0.f},
 							 {"mat", "plus mate", "", 0.f},
@@ -455,8 +455,8 @@ namespace nkentseu {
 					for (auto &e : k) {
 						const NkString x = Value(l, e.key);
 						float32 f = 0.f;
-						if (!x.Empty() && NkTexReadNumber(x.CStr(), f) && f != e.neutre)
-							Say(f > e.neutre ? e.plus : e.moins);
+						if (!x.Empty() && NkTexReadNumber(x.CStr(), f) && f != e.neutral)
+							Say(f > e.neutral ? e.plus : e.minus);
 					}
 				} else if (Equals(v, "regler")) {
 					NkString readable; // « avec_joint » : « joint »

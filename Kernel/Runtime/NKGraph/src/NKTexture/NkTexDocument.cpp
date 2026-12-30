@@ -550,8 +550,8 @@ namespace nkentseu {
 			}
 			if (mReload) { // un fichier ecrit par une version plus recente : on garde ce qu'on ne sait pas lire, et on
 						   // le recrit tel quel
-				const NkGraphValue *const la = mE.g.FindProp(id, NK_TP_UNKNOWN);
-				NkString t = la ? la->text : NkString();
+				const NkGraphValue *const prop = mE.g.FindProp(id, NK_TP_UNKNOWN);
+				NkString t = prop ? prop->text : NkString();
 				Append(t, t.Empty() ? "" : " ", name.CStr(), "=", Quotes(value).CStr());
 				mE.g.SetProp(id, NK_TP_UNKNOWN, graph::NkValueText(Type(mE.g, NK_TT_TEXT), t.CStr()));
 				return true;
@@ -1031,10 +1031,10 @@ namespace nkentseu {
 					NkVector<NkNodeId> targets;
 					const NkString wanted = NameOwn(m.Bare(i));
 					// La touche Suppr d'un canevas vise LE noeud (la couche « rouille » a un noeud « rouille »).
-					const NkNodeId lui = net ? FindNode(wanted.CStr()) : graph::NK_NODE_INVALID;
-					if (lui != graph::NK_NODE_INVALID)
-						targets.PushBack(lui);
-					for (uint32 k = 0; k < g.RawNodeCount() && lui == graph::NK_NODE_INVALID; ++k) {
+					const NkNodeId target = net ? FindNode(wanted.CStr()) : graph::NK_NODE_INVALID;
+					if (target != graph::NK_NODE_INVALID)
+						targets.PushBack(target);
+					for (uint32 k = 0; k < g.RawNodeCount() && target == graph::NK_NODE_INVALID; ++k) {
 						const NkNode *q = g.RawNodeAt(k);
 						const NkGraphValue *t = q && q->alive && !Equals(q->type.CStr(), "sortie")
 													? g.FindProp(q->id, NK_TP_GROUP)
@@ -1212,16 +1212,16 @@ namespace nkentseu {
 				for (const char *c = name.CStr(); *c; ++c)
 					if (*c != ';' && *c != '"')
 						own.Append(*c);
-				bool la = false;
+				bool found = false;
 				for (const NkTexExpose &q : ex) {
 					if (q.node != n)
 						continue;
-					const bool lui = Equals(q.setting.CStr(), r.name);
-					la = la || lui;
-					if (!lui || !negated)
-						Append(t, t.Empty() ? "" : "; ", q.setting.CStr(), " ", lui ? own.CStr() : q.name.CStr());
+					const bool target = Equals(q.setting.CStr(), r.name);
+					found = found || target;
+					if (!target || !negated)
+						Append(t, t.Empty() ? "" : "; ", q.setting.CStr(), " ", target ? own.CStr() : q.name.CStr());
 				}
-				if (!la && !negated)
+				if (!found && !negated)
 					Append(t, t.Empty() ? "" : "; ", r.name, " ", own.CStr());
 				if (t.Empty())
 					g.RemoveProp(n, NK_TP_EXPOSED);
@@ -1811,8 +1811,8 @@ namespace nkentseu {
 
 				struct {
 						const char *name;
-						float32 mini, maxi;
-						float32 *ou;
+						float32 lo, hi;
+						float32 *target;
 				} T[] = {{"quantite", 0.01f, 1.f, &c.quantity}, {"echelle", 1.f, 256.f, &c.scale},
 						 {"opacite", 0.f, 1.f, &c.opacity},		{"rugosite", 0.f, 1.f, &c.roughness},
 						 {"metal", 0.f, 1.f, &c.metal},			{"relief", -1.f, 1.f, &c.relief}};
@@ -1821,12 +1821,12 @@ namespace nkentseu {
 				for (auto &t : T)
 					if (Equals(k.CStr(), t.name)) {
 						known = true;
-						good = count && x >= t.mini && x <= t.maxi;
+						good = count && x >= t.lo && x <= t.hi;
 						if (good)
-							*t.ou = x;
+							*t.target = x;
 						else
-							Append(rep, "couche : ", t.name, " attend un nombre de ", NkTexWriteNumber(t.mini).CStr(),
-								   (NkString(" a ") + NkTexWriteNumber(t.maxi)).CStr());
+							Append(rep, "couche : ", t.name, " attend un nombre de ", NkTexWriteNumber(t.lo).CStr(),
+								   (NkString(" a ") + NkTexWriteNumber(t.hi)).CStr());
 					}
 				c.aRelief = c.aRelief || (good && Equals(k.CStr(), "relief"));
 				if (Equals(k.CStr(), "graine")) {
@@ -1883,7 +1883,7 @@ namespace nkentseu {
 		}
 
 		bool NkTexDocument::Variant(Words &m, NkString &rep, NkNodeId single) {
-			float32 seed = 0.f, hue = 0.f, ech = 1.f, sat = 1.f, light = 1.f, rough = 0.f, relief = 1.f;
+			float32 seed = 0.f, hue = 0.f, scale = 1.f, sat = 1.f, light = 1.f, rough = 0.f, relief = 1.f;
 			float32 mat = 0.f,
 					shiny = 0.f; // l'adjectif dit le sens : un petit modele se trompe de signe sur « rugosite »
 			float32 heat = 0.f;	 // -1 froid, 1 chaud : du rouge contre du bleu, a luminance egale
@@ -1898,8 +1898,8 @@ namespace nkentseu {
 			struct {
 					const char *name;
 					float32 *v;
-					float32 mini, maxi;
-			} T[] = {{"graine", &seed, 0.f, 999.f},	 {"teinte", &hue, -180.f, 180.f}, {"echelle", &ech, 0.1f, 8.f},
+					float32 lo, hi;
+			} T[] = {{"graine", &seed, 0.f, 999.f},	 {"teinte", &hue, -180.f, 180.f}, {"echelle", &scale, 0.1f, 8.f},
 					 {"saturation", &sat, 0.f, 4.f}, {"lumiere", &light, 0.f, 4.f},	  {"rugosite", &rough, -1.f, 1.f},
 					 {"relief", &relief, 0.f, 20.f}, {"taille", &size, 0.125f, 10.f}, {"nombre", &count, 0.1f, 8.f},
 					 {"mat", &mat, 0.f, 1.f},		 {"brillant", &shiny, 0.f, 1.f},  {"chaleur", &heat, -1.f, 1.f}};
@@ -1911,7 +1911,7 @@ namespace nkentseu {
 						m.key[i] = NkString(a[1]);
 				for (auto &t : T)
 					if (Equals(t.name, NkTexNormalize(m.key[i].CStr()).CStr()))
-						seen = NkTexReadNumber(m.value[i].CStr(), *t.v) && *t.v >= t.mini && *t.v <= t.maxi;
+						seen = NkTexReadNumber(m.value[i].CStr(), *t.v) && *t.v >= t.lo && *t.v <= t.hi;
 				if (!seen) {
 					Append(rep, "variante : « ", m.key[i].CStr(), "=", m.value[i].CStr(),
 						   " » refuse. Permis : graine (0 a 999), teinte (-180 a 180), taille (0.125 a 10, 2 : plus "
@@ -1926,7 +1926,7 @@ namespace nkentseu {
 							   "rugosite=0.2 relief=2");
 				return false;
 			}
-			ech *= count / size;
+			scale *= count / size;
 			rough += mat - shiny;
 			rough = rough < -1.f ? -1.f : (rough > 1.f ? 1.f : rough);
 			auto Shift = [&](float32 c[3]) {
@@ -1956,12 +1956,12 @@ namespace nkentseu {
 						if (Equals(r.name, "graine"))
 							y = (float32)(((int32)x + (int32)seed * 1009) % 100000);
 						for (const char *e : kScales)
-							if (ech != 1.f && x > 0.f && Equals(r.name, e)) {
+							if (scale != 1.f && x > 0.f && Equals(r.name, e)) {
 								const float32 step = Equals(nat->key, "tissage") ? 4.f
 													 : (Equals(nat->key, "damier") || Equals(nat->key, "briques"))
 														 ? 2.f
 														 : 1.f;
-								y = step * math::NkFloor(x * ech / step + 0.5f);
+								y = step * math::NkFloor(x * scale / step + 0.5f);
 								y = y < (step > r.minimum ? step : r.minimum) ? (step > r.minimum ? step : r.minimum)
 																			  : (y > r.maximum ? r.maximum : y);
 							}
@@ -2179,7 +2179,7 @@ namespace nkentseu {
 						mx = x > mx ? x : mx;
 						sat += (x <= 0.f || x >= 1.f) ? 1u : 0u;
 					}
-					const float64 moy = s / n, va = s2 / n - moy * moy;
+					const float64 mean = s / n, va = s2 / n - mean * mean;
 					char b[200];
 					NkSnprintf(b, sizeof(b), "%s%s : moyenne %.3f, de %.3f a %.3f, ecart type %.3f, satures %.1f %%\n",
 							   name,
@@ -2187,7 +2187,7 @@ namespace nkentseu {
 												: (k == 0	? " rouge"
 												   : k == 1 ? " vert"
 															: " bleu"),
-							   moy, (double)mn, (double)mx, math::NkSqrt(va > 0.0 ? va : 0.0),
+							   mean, (double)mn, (double)mx, math::NkSqrt(va > 0.0 ? va : 0.0),
 							   100.0 * (double)sat / (double)n);
 					rep.Append(b);
 				}
@@ -2227,11 +2227,11 @@ namespace nkentseu {
 			NkString base(folder);
 			Append(base, "/", NameOwn(mE.title.CStr()).CStr());
 			if (exported.version == mVersion && exported.size == size && exported.base == base) {
-				bool la = true;
+				bool allThere = true;
 				const char *const kF[] = {"_couleur.png", "_normale.png", "_orm.png", "_hauteur.png", ".nktexg"};
 				for (const char *f : kF)
-					la = la && NkFile::Exists((base + NkString(f)).CStr());
-				if (la) {
+					allThere = allThere && NkFile::Exists((base + NkString(f)).CStr());
+				if (allThere) {
 					rep = exported.answer;
 					return true;
 				}

@@ -183,9 +183,9 @@ namespace nkentseu {
 					q.Append(" ici, ");
 					NumberInText(q, count);
 					q.Append(" la");
-					const NkTypeMember *sup = (na < count) ? &b[na] : &a[na < count ? 0 : count];
+					const NkTypeMember *extra = (na < count) ? &b[na] : &a[na < count ? 0 : count];
 					q.Append(" ; le premier en plus est « ");
-					q.Append(sup->name);
+					q.Append(extra->name);
 					q.Append(" »");
 					return q;
 				}

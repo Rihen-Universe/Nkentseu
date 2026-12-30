@@ -165,9 +165,9 @@ namespace nkentseu {
 							  const NkString &top, bool topR, Lines &L, NkString &value, NkString &identity,
 							  NkString &rep) {
 				const NkString G = NkTexWriteNumber((float32)seed), G1 = NkTexWriteNumber((float32)seed + 1.f);
-				auto Integer = [](float32 v, float32 pas, float32 mini, float32 maxi) {
-					v = pas * math::NkFloor(v / pas + 0.5f);
-					return NkTexWriteNumber(v < mini ? mini : (v > maxi ? maxi : v));
+				auto Integer = [](float32 v, float32 step, float32 lo, float32 hi) {
+					v = step * math::NkFloor(v / step + 0.5f);
+					return NkTexWriteNumber(v < lo ? lo : (v > hi ? hi : v));
 				};
 				const NkString E = Integer(e, 1.f, 1.f, 256.f);
 
@@ -417,9 +417,9 @@ namespace nkentseu {
 			const graph::NkNode *s = g.Find(so);
 
 			// Ce qui alimente une carte de la sortie : « noeud.prise », ou une constante.
-			auto Source = [&](const char *map, const char *fallback, bool &reliee) {
+			auto Source = [&](const char *map, const char *fallback, bool &linked) {
 				const graph::NkLink *l = g.IncomingOf(so, s->FindSocket(map, graph::NkSocketDir::NK_SocketDir_Input));
-				reliee = l != nullptr;
+				linked = l != nullptr;
 				if (l) {
 					const graph::NkNode *n = g.Find(l->fromNode);
 					NkString o = n->label;
@@ -454,9 +454,9 @@ namespace nkentseu {
 				}
 			}
 			const int32 seed = c.seed >= 0 ? c.seed : 300 + 17 * (int32)g.NodeCount();
-			auto Integer = [](float32 v, float32 pas, float32 mini, float32 maxi) {
-				v = pas * math::NkFloor(v / pas + 0.5f);
-				return NkTexWriteNumber(v < mini ? mini : (v > maxi ? maxi : v));
+			auto Integer = [](float32 v, float32 step, float32 lo, float32 hi) {
+				v = step * math::NkFloor(v / step + 0.5f);
+				return NkTexWriteNumber(v < lo ? lo : (v > hi ? hi : v));
 			};
 			const float32 e = c.scale > 0.f ? c.scale : mo->scale;
 			const NkString G1 = NkTexWriteNumber((float32)seed + 1.f);
@@ -466,23 +466,23 @@ namespace nkentseu {
 			const bool full = !mo->structure && c.quantity >= 0.999f;
 			if (full)
 				L.t = NkString(); // tout est couvert : le motif ne servirait a personne
-			auto Place = [&](const char *noeud, const NkString &source, bool reliee, const char *map) {
+			auto Place = [&](const char *node, const NkString &source, bool linked, const char *map) {
 				// l'ancienne source devient le fond de la couche
 				NkString f("relier ");
-				if (reliee)
+				if (linked)
 					f.Append(source);
 				else {
 					f = NkString("regler ");
-					f.Append(noeud);
+					f.Append(node);
 					f.Append(" fond=");
 					f.Append(source);
 					L.Said(f.CStr());
 				}
-				if (reliee)
-					L.Said(f.CStr(), " -> ", noeud, ".fond");
+				if (linked)
+					L.Said(f.CStr(), " -> ", node, ".fond");
 				if (!full)
-					L.Said("relier ", value.CStr(), " -> ", noeud, ".masque");
-				L.Said("relier ", noeud, " -> sortie.", map);
+					L.Said("relier ", value.CStr(), " -> ", node, ".masque");
+				L.Said("relier ", node, " -> sortie.", map);
 			};
 
 			// ── 3 bis. UNE VRAIE MATIERE : le modele de la bibliotheque, entier, sous le masque ──

@@ -1,0 +1,3 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKGraph	Kernel/Runtime/NKGraph/tests/mesure_malformee.cpp	Kernel/Runtime/NKGraph/tests/measure_malformed.cpp		Kernel/Runtime/NKGraph	le banc de mesure n°3 suit les deux autres (measure_groups, measure_unknown_directive)

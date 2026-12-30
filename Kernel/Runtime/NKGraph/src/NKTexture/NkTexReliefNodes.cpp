@@ -49,7 +49,7 @@ namespace nkentseu {
 
 			/// De combien un point depasse ses voisins, a `r` et a la moitie de `r` : positif sur une arete, negatif
 			/// dans un creux.
-			float32 Bosse(const View &e, float32 u, float32 v, float32 r) {
+			float32 Bump(const View &e, float32 u, float32 v, float32 r) {
 				float32 s = 0.f;
 				for (int32 k = 0; k < 16; ++k) {
 					const float32 t = kTurn * (float32)k / 16.f, q = k & 1 ? r : 0.5f * r;
@@ -68,7 +68,7 @@ namespace nkentseu {
 			bool Curvature(const View &e, float32, NkTexImage *o, NkString &) {
 				const float32 r = e.r[0], f = e.r[1];
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					const float32 c = f * Bosse(e, u, v, r);
+					const float32 c = f * Bump(e, u, v, r);
 					s[0] = Clamp(0.5f + 0.5f * c, 0.f, 1.f);
 					s[1] = Clamp(c, 0.f, 1.f);
 					s[2] = Clamp(-c, 0.f, 1.f);
@@ -84,13 +84,13 @@ namespace nkentseu {
 					for (int32 k = 0; k < 12;
 						 ++k) { // dans chaque direction, l'horizon le plus haut cache une part du ciel
 						const float32 t = kTurn * ((float32)k + 0.5f) / 12.f, c = math::NkCos(t), z = math::NkSin(t);
-						float32 pente = 0.f;
+						float32 slope = 0.f;
 						for (int32 i = 1; i <= 8; ++i) {
 							const float32 d = r * (float32)(i * i) / 64.f,
 										  q = (e.ReadGray(0, u + d * c, v + d * z) - h) * top / d;
-							pente = q > pente ? q : pente;
+							slope = q > slope ? q : slope;
 						}
-						closed += pente / math::NkSqrt(1.f + pente * pente) / 12.f;
+						closed += slope / math::NkSqrt(1.f + slope * slope) / 12.f;
 					}
 					s[0] = Clamp(1.f - f * closed, 0.f, 1.f);
 				});
@@ -102,7 +102,7 @@ namespace nkentseu {
 				const int32 N = e.Integer(3);
 				const uint32 g = e.Seed(4);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					const float32 c = Clamp(5.f * Bosse(e, u, v, large), 0.f, 1.f);
+					const float32 c = Clamp(5.f * Bump(e, u, v, large), 0.f, 1.f);
 					const float32 b = Clamp(0.5f + 0.9f * (0.6f * GradientNoise(u, v, N, N, g) +
 														   0.4f * GradientNoise(u, v, 3 * N, 3 * N, g + 101u)),
 											0.f, 1.f);

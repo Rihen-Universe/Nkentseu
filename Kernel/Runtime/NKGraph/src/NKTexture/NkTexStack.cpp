@@ -221,11 +221,11 @@ namespace nkentseu {
 
 			/// Les nœuds d'un groupe, sauf la sortie. `f` peut changer le graphe.
 			template <class F> void Members(const NkNodeGraph &g, const NkString &title, F f) {
-				const NkString lui = NameOwn(title.CStr());
+				const NkString ownName = NameOwn(title.CStr());
 				for (uint32 k = 0; k < g.RawNodeCount(); ++k) {
 					const NkNode *n = g.RawNodeAt(k);
 					const NkGraphValue *gr = n && n->alive ? g.FindProp(n->id, NK_TP_GROUP) : nullptr;
-					if (gr && NameOwn(gr->text.CStr()) == lui && !Equals(n->type.CStr(), "sortie"))
+					if (gr && NameOwn(gr->text.CStr()) == ownName && !Equals(n->type.CStr(), "sortie"))
 						f(n->id);
 				}
 			}
@@ -443,8 +443,8 @@ namespace nkentseu {
 				NkString &rep;
 				NkNodeId so = NK_NODE_INVALID;
 				Source base[NK_TEX_CHANNELS];
-				NkVector<NkTexLayer> c;		 ///< bas vers haut
-				NkVector<NkNodeId> mOf, mTo; ///< la dernière copie : un nœud, et sa copie
+				NkVector<NkTexLayer> c;	   ///< bas vers haut
+				NkVector<NkNodeId> Of, To; ///< la dernière copie : un nœud, et sa copie
 
 				NkTexStackEditor(NkTexDocument &doc, NkString &r) : d(doc), g(doc.mE.g), rep(r) {
 					Reload();
@@ -493,13 +493,13 @@ namespace nkentseu {
 					for (usize i = 0; i < c.Size(); ++i)
 						Members(g, c[i].name, [&](NkNodeId id) {
 							const bool blend = Equals(g.Find(id)->type.CStr(), "melange");
-							Child(id, [&](const NkString &input, NkNodeId de, const NkString &socket) {
+							Child(id, [&](const NkString &input, NkNodeId from, const NkString &socket) {
 								static const uint32 kOrder[NK_TEX_CHANNELS] = {3, 0, 1, 2,
 																			   4}; // un masque lit d'abord le relief
 								for (uint32 k = 0; k < NK_TEX_CHANNELS && !(blend && Equals(input.CStr(), "fond"));
 									 ++k) {
 									const Source b = Below(kOrder[k], i);
-									if (b.of == de && b.socket == socket)
+									if (b.of == from && b.socket == socket)
 										return Note(g, id, input.CStr(), kOrder[k]);
 								}
 							});
@@ -664,9 +664,9 @@ namespace nkentseu {
 							keep = g.LinkAt(k) && g.LinkAt(k)->fromNode == id;
 						if (keep)
 							continue;
-						Child(id, [&](const NkString &, NkNodeId de, const NkString &) {
+						Child(id, [&](const NkString &, NkNodeId from, const NkString &) {
 							// Retient chaque nœud branché en entrée.
-							file.PushBack(de);
+							file.PushBack(from);
 						});
 						g.RemoveNode(id);
 					}
@@ -715,8 +715,8 @@ namespace nkentseu {
 					for (uint32 k = before; k < g.RawNodeCount(); ++k) // ce qu'il lit dessous le suivra
 						if (g.RawNodeAt(k) && g.RawNodeAt(k)->alive) {
 							const NkNodeId id = g.RawNodeAt(k)->id;
-							Child(id, [&](const NkString &input, NkNodeId de, const NkString &) {
-								if (de == h.of || de == o.of)
+							Child(id, [&](const NkString &input, NkNodeId from, const NkString &) {
+								if (from == h.of || from == o.of)
 									Note(g, id, input.CStr(), readOcclusion ? 4u : 3u);
 							});
 						}
@@ -974,15 +974,15 @@ namespace nkentseu {
 				}
 
 				bool Reorder(const char *verb, const char *name, const char *other) {
-					NkVector<usize> who, la;
+					NkVector<usize> who, where;
 					bool folder = false, toFolder = false;
 					if (!Aim(name, who, &folder))
 						return false;
 					const bool on = Equals(verb, "sur");
 					if (on || Equals(verb, "sous")) {
-						if (!Aim(other, la, &toFolder))
+						if (!Aim(other, where, &toFolder))
 							return false;
-						usize target = on ? la[la.Size() - 1] : la[0];
+						usize target = on ? where[where.Size() - 1] : where[0];
 						if (folder && !toFolder) // un dossier ne se range pas DANS un autre : au-dessus, ou au-dessous
 							target = (usize)Tip(target, on);
 						for (usize k = 0; k < who.Size(); ++k)
@@ -1048,9 +1048,9 @@ namespace nkentseu {
 
 				// ── ajouter, dupliquer, retirer ──────────────────────────────────
 				NkNodeId Copy(NkNodeId id) const {
-					for (usize i = 0; i < mOf.Size(); ++i)
-						if (mOf[i] == id)
-							return mTo[i];
+					for (usize i = 0; i < Of.Size(); ++i)
+						if (Of[i] == id)
+							return To[i];
 					return NK_NODE_INVALID;
 				}
 
@@ -1058,8 +1058,8 @@ namespace nkentseu {
 				/// par adresse.
 				template <class C, class N>
 				void CopyNodes(const NkNodeGraph &s, const NkString &title, C chosen, N named) {
-					mOf.Clear();
-					mTo.Clear();
+					Of.Clear();
+					To.Clear();
 					const uint32 howmany = s.RawNodeCount();
 					for (uint32 i = 0; i < howmany; ++i) {
 						if (!s.RawNodeAt(i) || !s.RawNodeAt(i)->alive || !chosen(*s.RawNodeAt(i)))
@@ -1074,23 +1074,23 @@ namespace nkentseu {
 							d.SetSockets(id, NkString(p->text).CStr());
 						for (usize k = 0; k < old.sockets.Size(); ++k)
 							g.Find(id)->sockets[k].defaultValue = old.sockets[k].defaultValue;
-						mOf.PushBack(old.id);
-						mTo.PushBack(id);
+						Of.PushBack(old.id);
+						To.PushBack(id);
 					}
-					for (usize i = 0; i < mOf.Size(); ++i)
-						for (usize k = 0; k < s.Find(mOf[i])->sockets.Size(); ++k) {
-							const NkNode *n = s.Find(mOf[i]);
+					for (usize i = 0; i < Of.Size(); ++i)
+						for (usize k = 0; k < s.Find(Of[i])->sockets.Size(); ++k) {
+							const NkNode *n = s.Find(Of[i]);
 							const graph::NkLink *l = n->sockets[k].dir == NkSocketDir::NK_SocketDir_Input
 														 ? s.IncomingOf(n->id, (int32)k)
 														 : nullptr;
 							if (!l)
 								continue;
-							const NkNodeId lui = Copy(l->fromNode),
-										   of = lui == NK_NODE_INVALID && &s == &g ? l->fromNode : lui;
+							const NkNodeId copied = Copy(l->fromNode),
+										   of = copied == NK_NODE_INVALID && &s == &g ? l->fromNode : copied;
 							const NkString socket = s.Find(l->fromNode)->sockets[(usize)l->fromSocket].name,
 										   input = n->sockets[k].name;
 							if (of != NK_NODE_INVALID)
-								g.Connect(of, socket.CStr(), mTo[i], input.CStr());
+								g.Connect(of, socket.CStr(), To[i], input.CStr());
 						}
 				}
 
@@ -1129,12 +1129,12 @@ namespace nkentseu {
 						return Not("un dossier ne se duplique pas : dupliquer ses calques un par un.");
 					NkTexLayer q = c[who[0]];
 					title = TitleFree(title.Empty() ? q.name + NkString(" copie") : title);
-					const NkString root = Root(q), freshCopy = Free(title.CStr()), lui = NameOwn(q.name.CStr());
+					const NkString root = Root(q), freshCopy = Free(title.CStr()), ownName = NameOwn(q.name.CStr());
 					CopyNodes(
 						g, title,
 						[&](const NkNode &n) {
 							const NkGraphValue *gr = g.FindProp(n.id, NK_TP_GROUP);
-							return gr && NameOwn(gr->text.CStr()) == lui && !Equals(n.type.CStr(), "sortie");
+							return gr && NameOwn(gr->text.CStr()) == ownName && !Equals(n.type.CStr(), "sortie");
 						},
 						[&](const NkNode &n) {
 							return freshCopy + (n.label.StartsWith(root.CStr())
@@ -1178,9 +1178,9 @@ namespace nkentseu {
 
 				bool Add(const NkString &categoryRaw, NkString &title, const NkVector<NkString> &key,
 						 const NkVector<NkString> &val) {
-					enum { MATIERE, FILE, PATTERN, FILTER, MASK, ABOVE, FOLDER, BELOW, DITS };
+					enum { MATERIAL, FILE, PATTERN, FILTER, MASK, ABOVE, FOLDER, BELOW, SAID_COUNT };
 
-					NkString said[DITS]; // ce qui fait le calque ; le reste se règle ensuite
+					NkString said[SAID_COUNT]; // ce qui fait le calque ; le reste se règle ensuite
 					const int32 category = RankList("couleur|matiere|image|motif|reglage|peinture",
 													NkTexNormalize(categoryRaw.CStr()).CStr());
 					if (category < 0)
@@ -1215,7 +1215,7 @@ namespace nkentseu {
 						if (!ok)
 							return false;
 					}
-					const NkTexPreset *model = category == 1 ? NkTexFindPreset(said[MATIERE].CStr()) : nullptr;
+					const NkTexPreset *model = category == 1 ? NkTexFindPreset(said[MATERIAL].CStr()) : nullptr;
 					static const char *const kTitles[] = {"Couleur", "Matière", "Image",
 														  "Motif",	 "Réglage", "Peinture"};
 					title = TitleFree(!title.Empty() ? title : NkString(model ? model->title : kTitles[category]));
@@ -1224,9 +1224,9 @@ namespace nkentseu {
 					const NkString root = Free(title.CStr());
 					if (category == 1) {
 						if (!model) {
-							Not(said[MATIERE].Empty() ? "quelle matiere ? « matiere=<un modele> »"
-													  : "pas de matiere « ",
-								said[MATIERE].CStr(), said[MATIERE].Empty() ? "" : " » dans les modeles");
+							Not(said[MATERIAL].Empty() ? "quelle matiere ? « matiere=<un modele> »"
+													   : "pas de matiere « ",
+								said[MATERIAL].CStr(), said[MATERIAL].Empty() ? "" : " » dans les modeles");
 							for (uint32 i = 0; i < NkTexPresetCount(); ++i)
 								Not(i ? ", " : ". Permis : ", NkTexPresetAt(i).key);
 							return Not(".");
@@ -1257,10 +1257,10 @@ namespace nkentseu {
 							return false;
 						GroupNes(before, title);
 						Reload();
-						const int32 lui = NkTexFindLayer(c, title.CStr());
-						if (lui < 0 || c.Size() != below.Size() + 1)
+						const int32 layer = NkTexFindLayer(c, title.CStr());
+						if (layer < 0 || c.Size() != below.Size() + 1)
 							return Not("ce motif ne fait pas un calque.");
-						q = c[(usize)lui];
+						q = c[(usize)layer];
 						c = below;
 					} else if (category == 4) {
 						const NkTexKind *nat = NkTexFindKind(said[FILTER].Empty() ? "teinte" : said[FILTER].CStr());
@@ -1314,8 +1314,8 @@ namespace nkentseu {
 				}
 
 				bool Rename(const NkVector<usize> &who, bool folder, const char *old, const char *fresh) {
-					const bool lui = NameOwn(old) == NameOwn(fresh); // seulement ses majuscules ou ses accents
-					if (NameOwn(fresh).Empty() || (!lui && Taken(fresh)))
+					const bool sameName = NameOwn(old) == NameOwn(fresh); // seulement ses majuscules ou ses accents
+					if (NameOwn(fresh).Empty() || (!sameName && Taken(fresh)))
 						return Not("« ", fresh, " » ne convient pas : nom vide, ou deja pris.");
 					NkVector<NkNodeId> own;
 					for (usize k = 0; k < who.Size(); ++k)
@@ -1339,21 +1339,7 @@ namespace nkentseu {
 			const NkString what = bare.Size() ? NkTexNormalize(bare[0].CStr()) : NkString("lire");
 			const char *a = bare.Size() > 1 ? bare[1].CStr() : "", *b = bare.Size() > 2 ? bare[2].CStr() : "";
 
-			enum {
-				READ,
-				ADD,
-				REGLER,
-				MASK,
-				ABOVE,
-				BELOW,
-				MONTER,
-				DESCENDRE,
-				FOLDER,
-				DUPLIQUER,
-				RENOMMER,
-				REMOVE,
-				SUPPRIMER
-			};
+			enum { READ, ADD, SET, MASK, ABOVE, BELOW, RAISE, LOWER, FOLDER, CLONE, RENAME, REMOVE, ERASE };
 
 			const int32 v = RankList(
 				"lire|ajouter|regler|masque|sur|sous|monter|descendre|dossier|dupliquer|renommer|retirer|supprimer",
@@ -1378,27 +1364,27 @@ namespace nkentseu {
 				name = NkString(b);
 				done = "calque pose";
 				ok = m.Add(bare[1], name, key, value);
-			} else if (v == DUPLIQUER) {
+			} else if (v == CLONE) {
 				name = NkString(b);
 				done = "copie";
 				ok = m.Duplicate(a, name);
-			} else if (v == REMOVE || v == SUPPRIMER) {
+			} else if (v == REMOVE || v == ERASE) {
 				done = "calque retire";
 				ok = m.Remove(a);
 			} else if (v == FOLDER)
 				ok = m.Classify(a, b);
-			else if (v >= ABOVE && v <= DESCENDRE)
+			else if (v >= ABOVE && v <= LOWER)
 				ok = m.Reorder(what.CStr(), a, b);
 			else {
 				NkVector<usize> who;
 				bool folder = false;
 				if (!m.Aim(a, who, &folder))
 					return false;
-				if (v == RENOMMER) {
+				if (v == RENAME) {
 					name = NkString(b);
 					done = "renomme";
 					ok = m.Rename(who, folder, a, b);
-				} else if (v == REGLER) {
+				} else if (v == SET) {
 					done = "regle";
 					if (!key.Size())
 						return m.Not(

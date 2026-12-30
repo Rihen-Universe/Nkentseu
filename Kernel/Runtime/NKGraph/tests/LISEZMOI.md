@@ -41,7 +41,7 @@ statut de `head`, qui vaut toujours 0. Redirige vers un fichier, ou lis
 | banc | question | réponse mesurée |
 |---|---|---|
 | `measure_unknown_directive.cpp` | une directive **inconnue** casse-t-elle la relecture ? | **Non — ignorée**, et le graphe se resérialise identique octet pour octet. ⚠️ Mais elle est **perdue au premier annuler** : l'historique réécrit depuis le modèle |
-| `mesure_malformee.cpp` | et une directive **connue mais mal formée** ? | ⚠️ **corruption silencieuse** : nœud d'identifiant `0`, lien pendant conservé, identifiants dupliqués acceptés, prise orpheline avalée. `Deserialize` rend `true` dans tous les cas |
+| `measure_malformed.cpp` | et une directive **connue mais mal formée** ? | ⚠️ **corruption silencieuse** : nœud d'identifiant `0`, lien pendant conservé, identifiants dupliqués acceptés, prise orpheline avalée. `Deserialize` rend `true` dans tous les cas |
 | `measure_groups.cpp` | le modèle porte-t-il le **groupe** (définition + instances) ? | ✅ **oui, en entier** — et un type enregistré à l'exécution survit à l'aller-retour **avec le même identifiant** |
 
 ## Les deux trouvailles à retenir

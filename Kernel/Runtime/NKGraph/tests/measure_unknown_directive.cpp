@@ -24,11 +24,11 @@ static int gFail = 0;
 		}                                                                                                              \
 	} while (0)
 
-// Insere une ligne juste apres la premiere ligne dont le mot-cle est `apres`.
-static NkString InsererApres(const NkString &src, const char *after, const char *line) {
+// Insere une ligne juste apres la premiere ligne dont le mot-cle est `after`.
+static NkString InsertAfter(const NkString &src, const char *after, const char *line) {
 	NkString out;
 	const char *p = src.CStr();
-	size_t la = strlen(after);
+	size_t afterLen = strlen(after);
 	bool done = false;
 	while (*p) {
 		const char *end = p;
@@ -37,7 +37,8 @@ static NkString InsererApres(const NkString &src, const char *after, const char 
 		for (const char *q = p; q < end; ++q)
 			out.Append(*q);
 		out.Append('\n');
-		bool match = !done && (size_t)(end - p) >= la && strncmp(p, after, la) == 0 && (p[la] == ' ' || p + la == end);
+		bool match = !done && (size_t)(end - p) >= afterLen && strncmp(p, after, afterLen) == 0 &&
+					 (p[afterLen] == ' ' || p + afterLen == end);
 		if (match) {
 			out.Append(line);
 			out.Append('\n');
@@ -48,8 +49,8 @@ static NkString InsererApres(const NkString &src, const char *after, const char 
 	return out;
 }
 
-static void Dump(const char *titre, const NkString &s) {
-	printf("---- %s ----\n%s----\n", titre, s.CStr());
+static void Dump(const char *title, const NkString &s) {
+	printf("---- %s ----\n%s----\n", title, s.CStr());
 }
 
 int main() {
@@ -99,7 +100,7 @@ int main() {
 	// --- 3. CAS A : directive inconnue au milieu ----------------------------
 	printf("\n[CAS A] directive inconnue inseree apres la premiere ligne `noeud`\n");
 	{
-		NkString mod = InsererApres(ref, "noeud", "cadre 7 0 0 400 300 Mon Cadre");
+		NkString mod = InsertAfter(ref, "noeud", "cadre 7 0 0 400 300 Mon Cadre");
 		NkNodeGraph r;
 		const bool ok = r.Deserialize(mod.CStr());
 		NkString again;
@@ -115,7 +116,7 @@ int main() {
 	// --- 4. CAS B : directive inconnue juste apres l'entete -----------------
 	printf("\n[CAS B] directive inconnue juste apres l'entete `nkgraph`\n");
 	{
-		NkString mod = InsererApres(ref, "nkgraph", "commentaire 1 50 50 Ceci est un commentaire libre");
+		NkString mod = InsertAfter(ref, "nkgraph", "commentaire 1 50 50 Ceci est un commentaire libre");
 		NkNodeGraph r;
 		const bool ok = r.Deserialize(mod.CStr());
 		NkString again;
@@ -141,7 +142,7 @@ int main() {
 	// --- 6. CAS D : mot-cle inconnu prefixe d un mot-cle connu --------------
 	printf("\n[CAS D] mot-cle `noeudcadre` (prefixe du mot-cle connu `noeud`)\n");
 	{
-		NkString mod = InsererApres(ref, "noeud", "noeudcadre 7 0 0 400 300 X");
+		NkString mod = InsertAfter(ref, "noeud", "noeudcadre 7 0 0 400 300 X");
 		NkNodeGraph r;
 		const bool ok = r.Deserialize(mod.CStr());
 		NkString again;
@@ -155,7 +156,7 @@ int main() {
 	// --- 7. CAS E : ligne vide ---------------------------------------------
 	printf("\n[CAS E] ligne vide inseree\n");
 	{
-		NkString mod = InsererApres(ref, "noeud", "");
+		NkString mod = InsertAfter(ref, "noeud", "");
 		NkNodeGraph r;
 		const bool ok = r.Deserialize(mod.CStr());
 		NkString again;
@@ -171,7 +172,7 @@ int main() {
 	{
 		NkGraphHistory h;
 		NkNodeGraph r;
-		NkString mod = InsererApres(ref, "noeud", "cadre 7 0 0 400 300 Mon Cadre");
+		NkString mod = InsertAfter(ref, "noeud", "cadre 7 0 0 400 300 Mon Cadre");
 		r.Deserialize(mod.CStr());
 		h.Reset(r);
 		r.AddNode("x.y", "Ajout");
@@ -196,7 +197,7 @@ int main() {
 		doc.Serialize(dref);
 		Dump("DOC REFERENCE", dref);
 
-		NkString m1 = InsererApres(dref, "racine", "cadres 3");
+		NkString m1 = InsertAfter(dref, "racine", "cadres 3");
 		NkGraphDocument d1;
 		const bool ok1 = d1.Deserialize(m1.CStr());
 		NkString s1;
@@ -206,7 +207,7 @@ int main() {
 		if (strcmp(s1.CStr(), dref.CStr()) != 0)
 			Dump("G1 relu", s1);
 
-		NkString m2 = InsererApres(dref, "noeud", "cadre 7 0 0 400 300 Mon Cadre");
+		NkString m2 = InsertAfter(dref, "noeud", "cadre 7 0 0 400 300 Mon Cadre");
 		NkGraphDocument d2;
 		const bool ok2 = d2.Deserialize(m2.CStr());
 		NkString s2;
@@ -217,7 +218,7 @@ int main() {
 			Dump("G2 relu", s2);
 
 		// CAS G3 : une directive inconnue qui commence par `graphe...`
-		NkString m3 = InsererApres(dref, "racine", "graphecadre 3");
+		NkString m3 = InsertAfter(dref, "racine", "graphecadre 3");
 		NkGraphDocument d3;
 		const bool ok3 = d3.Deserialize(m3.CStr());
 		NkString s3;

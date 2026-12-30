@@ -128,16 +128,16 @@ namespace nkentseu {
 					for (int32 j = j0 - 1; j <= j0; ++j) { // la rangee du dessus couvre celle du dessous
 						const float32 xd = x - 0.5f * (float32)(j & 1), t = y - (float32)j, d = 2.f * Frac(xd) - 1.f,
 									  a = Absolute(d);
-						const float32 bas = rec - 0.5f * (shape == 0 ? 1.f - Round(a) : shape == 1 ? a : 0.f);
-						if (t > bas)
+						const float32 bottom = rec - 0.5f * (shape == 0 ? 1.f - Round(a) : shape == 1 ? a : 0.f);
+						if (t > bottom)
 							continue;
 						const int32 ix = Mod(Floor(xd), C), iy = Mod(j, R);
-						const float32 penche = random * (Random(ix, iy, g + 3u) - 0.5f);
-						s[0] =
-							Clamp((0.15f + 0.75f * t / rec) * (1.f - 0.2f * a * a) + 0.3f * penche * d + 0.2f * penche,
-								  0.f, 1.f);
+						const float32 tilt = random * (Random(ix, iy, g + 3u) - 0.5f);
+						s[0] = Clamp((0.15f + 0.75f * t / rec) * (1.f - 0.2f * a * a) + 0.3f * tilt * d + 0.2f * tilt,
+									 0.f, 1.f);
 						s[1] = Random(ix, iy, g);
-						s[2] = SmoothStep(0.f, 0.08f, bas - t) * (shape == 2 ? SmoothStep(0.f, 0.08f, 1.f - a) : 1.f);
+						s[2] =
+							SmoothStep(0.f, 0.08f, bottom - t) * (shape == 2 ? SmoothStep(0.f, 0.08f, 1.f - a) : 1.f);
 						return;
 					}
 				});
@@ -163,9 +163,9 @@ namespace nkentseu {
 							float32 dx = ((float32)i + dec - x) / cx, dy = ((float32)j + 0.5f - y) / cy;
 							if (profile == 3) { // une larme : longue et etroite, en travers de sa voisine
 								const float32 p = 0.7071068f * (dx + dy), q = 0.7071068f * (dx - dy);
-								const bool sens = ((a + b) & 1) != 0;
-								dx = sens ? p : q;
-								dy = 2.8f * (sens ? q : p);
+								const bool flip = ((a + b) & 1) != 0;
+								dx = flip ? p : q;
+								dy = 2.8f * (flip ? q : p);
 							}
 							const float32 d = math::NkSqrt(dx * dx + dy * dy) / r;
 							if (d >= 1.f)
@@ -186,25 +186,25 @@ namespace nkentseu {
 
 			bool Rosette(const View &e, float32, NkTexImage *o, NkString &) {
 				const int32 category = e.Integer(0), N = e.Integer(1);
-				const float32 branches = e.r[2], circles = e.r[3], torsion = e.r[4], size = e.r[5];
+				const float32 branches = e.r[2], circles = e.r[3], twist = e.r[4], size = e.r[5];
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 dx = 2.f * Frac(u * (float32)N) - 1.f, dy = 2.f * Frac(v * (float32)N) - 1.f;
 					const float32 d = math::NkSqrt(dx * dx + dy * dy) / size;
-					const float32 tour = math::NkAtan2(dx, -dy) / (2.f * kPi); // 0 vers le haut, -0,5 a 0,5
+					const float32 turn = math::NkAtan2(dx, -dy) / (2.f * kPi); // 0 vers le haut, -0,5 a 0,5
 					s[1] = SmoothStep(1.f, 0.97f, d);
 					if (d >= 1.f)
 						return; // hors de la rosace, aucun angle : au bord de la tuile il ferait une couture
-					s[2] = Frac(tour + 1.f);
-					const float32 q = tour * branches + torsion * d, onde = 0.5f + 0.5f * math::NkCos(2.f * kPi * q);
+					s[2] = Frac(turn + 1.f);
+					const float32 q = turn * branches + twist * d, wave = 0.5f + 0.5f * math::NkCos(2.f * kPi * q);
 					const float32 ring = circles > 0.f ? 0.5f - 0.5f * math::NkCos(2.f * kPi * d * circles) : 1.f;
 					if (category == 0) // petales : leur longueur suit l'angle
-						s[0] = Clamp((onde * 0.75f + 0.25f - d) * 4.f, 0.f, 1.f) * (0.55f + 0.45f * ring);
+						s[0] = Clamp((wave * 0.75f + 0.25f - d) * 4.f, 0.f, 1.f) * (0.55f + 0.45f * ring);
 					else if (category == 1)
-						s[0] = onde * (0.4f + 0.6f * ring);
+						s[0] = wave * (0.4f + 0.6f * ring);
 					else if (category == 2)
 						s[0] = ring;
 					else // spirale : autant de bras que de branches, `circles` tours
-						s[0] = 0.5f + 0.5f * math::NkCos(2.f * kPi * (tour * branches + d * Max(circles, 1.f)));
+						s[0] = 0.5f + 0.5f * math::NkCos(2.f * kPi * (turn * branches + d * Max(circles, 1.f)));
 					s[0] *= s[1];
 				});
 				return true;
@@ -219,12 +219,12 @@ namespace nkentseu {
 					const float32 x = u * (float32)C, d = 2.f * Frac(x) - 1.f, r = Round(d);
 					const int32 i = Mod(Floor(x), C);
 					const float32 angle = math::NkAtan2(d, r) / kPi; // -0,5 a 0,5 sur la face visible
-					const float32 sens = alternate && (i & 1) ? -1.f : 1.f,
-								  q = v * turns + sens * angle * strands * 0.5f;
-					const float32 brin = Absolute(math::NkSin(kPi * q));
-					s[0] = r * (1.f - hollow + hollow * math::NkSqrt(brin));
+					const float32 sign = alternate && (i & 1) ? -1.f : 1.f,
+								  q = v * turns + sign * angle * strands * 0.5f;
+					const float32 strand = Absolute(math::NkSin(kPi * q));
+					s[0] = r * (1.f - hollow + hollow * math::NkSqrt(strand));
 					s[1] = Random(i, Mod(Floor(q), (int32)turns), g);
-					s[2] = SmoothStep(0.f, 0.3f, r) * SmoothStep(0.f, 0.35f, brin);
+					s[2] = SmoothStep(0.f, 0.3f, r) * SmoothStep(0.f, 0.35f, strand);
 				});
 				return true;
 			}
@@ -237,12 +237,12 @@ namespace nkentseu {
 					const float32 x = u * (float32)C,
 								  a = Absolute(2.f * Frac(x) - 1.f); // 0 au creux du V, 1 entre deux colonnes
 					const float32 q = v * (float32)R + slope * (1.f - a), f = Frac(q);
-					const float32 fil = math::NkSin(kPi * f),
-								  jambe = math::NkSqrt(Max(0.f, math::NkSin(kPi * Clamp(a * 0.92f + 0.04f, 0.f, 1.f))));
-					const float32 torsade = 0.5f + 0.5f * math::NkSin(2.f * kPi * (3.f * f + 2.f * a));
-					s[0] = fil * jambe * (1.f - hair * 0.35f * torsade);
+					const float32 strand = math::NkSin(kPi * f),
+								  leg = math::NkSqrt(Max(0.f, math::NkSin(kPi * Clamp(a * 0.92f + 0.04f, 0.f, 1.f))));
+					const float32 braid = 0.5f + 0.5f * math::NkSin(2.f * kPi * (3.f * f + 2.f * a));
+					s[0] = strand * leg * (1.f - hair * 0.35f * braid);
 					s[1] = Random(Mod(Floor(x), C), Mod(Floor(q), R), g);
-					s[2] = SmoothStep(0.15f, 0.45f, fil * jambe);
+					s[2] = SmoothStep(0.15f, 0.45f, strand * leg);
 				});
 				return true;
 			}
@@ -274,10 +274,10 @@ namespace nkentseu {
 						if (!woven)
 							s[0] = Max(a, b);
 						else { // l'un passe dessus, l'autre dessous, et l'inverse au croisement d'apres
-							const float32 onde = math::NkCos(kPi * q) * ((ip & 1) ? -1.f : 1.f),
-										  onde2 = math::NkCos(kPi * p) * ((iq & 1) ? 1.f : -1.f);
-							s[0] = Max(a > 0.f ? 0.6f * a + 0.2f + 0.2f * onde : 0.f,
-									   b > 0.f ? 0.6f * b + 0.2f + 0.2f * onde2 : 0.f);
+							const float32 wave = math::NkCos(kPi * q) * ((ip & 1) ? -1.f : 1.f),
+										  wave2 = math::NkCos(kPi * p) * ((iq & 1) ? 1.f : -1.f);
+							s[0] = Max(a > 0.f ? 0.6f * a + 0.2f + 0.2f * wave : 0.f,
+									   b > 0.f ? 0.6f * b + 0.2f + 0.2f * wave2 : 0.f);
 						}
 						s[1] = Max(Cover(p - (float32)ip, gx), Cover(q - (float32)iq, gy));
 					}
@@ -298,8 +298,8 @@ namespace nkentseu {
 					const float32 large = 1.f - 0.18f * random * Random(i, 2, g);
 					const float32 r = Round((2.f * Frac(x) - 1.f) / large);
 					const float32 ring = SmoothStep(band, 0.f, Absolute(d)),
-								  gorge = SmoothStep(0.25f * band, 0.f, Absolute(d - 0.6f * band));
-					s[0] = r * (0.86f + 0.14f * ring - 0.22f * gorge) * (1.f - 0.15f * random * Random(i, 3, g));
+								  groove = SmoothStep(0.25f * band, 0.f, Absolute(d - 0.6f * band));
+					s[0] = r * (0.86f + 0.14f * ring - 0.22f * groove) * (1.f - 0.15f * random * Random(i, 3, g));
 					s[1] = Random(i, Mod(Floor(q), N), g);
 					s[2] = r > 0.f ? ring : 0.f;
 				});

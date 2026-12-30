@@ -129,12 +129,12 @@ namespace nkentseu {
 						const float32 w = large * (float32)N * (0.35f + 1.3f * ValueNoise(u, v, n, n, gl + 5u)) *
 										  (l ? SmoothStep(0.3f, 0.6f, ValueNoise(u, v, N, N, gl + 9u)) : 1.f);
 						const float32 f = w > 1e-5f ? 1.f - SmoothStep(0.35f * w, w, edge < 0.f ? 0.f : edge) : 0.f,
-									  fort = f / (float32)(1 + l);
-						s[0] = fort > s[0] ? fort : s[0];
+									  strength = f / (float32)(1 + l);
+						s[0] = strength > s[0] ? strength : s[0];
 						if (!l)
 							s[1] = Random(a, b, g + 6u);
-						const float32 plaque = Clamp(edge * 4.f, 0.f, 1.f); // le bord d'une plaque se releve
-						s[2] = plaque < s[2] ? Blend(s[2], plaque, l ? 0.35f : 1.f) : s[2];
+						const float32 plate = Clamp(edge * 4.f, 0.f, 1.f); // le bord d'une plaque se releve
+						s[2] = plate < s[2] ? Blend(s[2], plate, l ? 0.35f : 1.f) : s[2];
 					}
 				});
 				return true;
@@ -154,8 +154,8 @@ namespace nkentseu {
 						const int32 j = Floor(y), b = Mod(j, Y);
 						if (Random(i, b, gl + 1u) >= density)
 							continue;
-						const float32 t = y - (float32)j, bout = SmoothStep(0.f, 0.12f, t) * SmoothStep(1.f, 0.88f, t);
-						const float32 q = 1.f - d * d, h = q * bout * (0.35f + 0.65f * Random(i, b, gl + 2u));
+						const float32 t = y - (float32)j, ends = SmoothStep(0.f, 0.12f, t) * SmoothStep(1.f, 0.88f, t);
+						const float32 q = 1.f - d * d, h = q * ends * (0.35f + 0.65f * Random(i, b, gl + 2u));
 						if (h > s[0]) {
 							s[0] = h;
 							s[1] = Random(i, b, gl + 3u);
@@ -202,8 +202,8 @@ namespace nkentseu {
 					for (int32 k = 0; k < n; ++k) {
 						const float32 q = kTurn * (w[k].a * u + w[k].b * v + w[k].phase);
 						const float32 round = 0.5f + 0.5f * math::NkSin(q),
-									  pointe = 1.f - Absolute(math::NkSin(0.5f * q)); // la houle, ou la crete
-						s[0] += w[k].weight * Blend(round, pointe, ridge);
+									  peak = 1.f - Absolute(math::NkSin(0.5f * q)); // la houle, ou la crete
+						s[0] += w[k].weight * Blend(round, peak, ridge);
 					}
 					s[0] /= total;
 				});
@@ -282,9 +282,9 @@ namespace nkentseu {
 											  dy = (float32)j + 0.25f + 0.5f * Random(a, b, gl + 3u) - y;
 								const float32 q = Random(a, b, gl + 4u), r = big * 0.38f * (0.25f + 0.75f * q * q),
 											  d = math::NkSqrt(dx * dx + dy * dy) / r;
-								const float32 loin =
+								const float32 reach =
 									1.2f / r < 3.2f ? 1.2f / r : 3.2f; // jamais plus loin que la case voisine
-								if (d >= loin)
+								if (d >= reach)
 									continue;
 								// la goutte principale : un rond bossele ; puis ses trainees, chacune finie par une
 								// goutte
@@ -296,34 +296,36 @@ namespace nkentseu {
 												  w = kTurn * ((float32)k + 0.9f * Random(a * 16 + k, b, gl + 7u)) /
 													  (float32)jets;
 									const float32 cx = math::NkCos(w), sx = math::NkSin(w),
-												  le = (-dx * cx - dy * sx) / r, tr = Absolute(dx * sx - dy * cx) / r;
+												  along = (-dx * cx - dy * sx) / r,
+												  tr = Absolute(dx * sx - dy * cx) / r;
 									const float32 L = 1.f + torn * (0.15f + 1.35f * z * z),
 												  end = 0.05f + 0.09f * Random(a * 16 + k, b, gl + 8u);
-									if (le > 0.5f && le < L) { // la trainee, large au depart, mince au bout
-										const float32 e2 = (L - le) / (L - 0.5f),
+									if (along > 0.5f && along < L) { // la trainee, large au depart, mince au bout
+										const float32 e2 = (L - along) / (L - 0.5f),
 													  g2 = (0.03f + 0.2f * e2 * e2 * e2) *
 															   (torn < 0.3f ? torn / 0.3f : 1.f) -
 														   tr;
 										h = g2 > h ? g2 : h;
 									}
-									const float32 p1 = end - math::NkSqrt((le - L) * (le - L) + tr * tr);
+									const float32 p1 = end - math::NkSqrt((along - L) * (along - L) + tr * tr);
 									h = p1 > h ? p1 : h;
 									const float32 L2 =
 										L + 0.2f +
 										0.5f * Random(a * 16 + k, b, gl + 9u); // une goutte detachee, plus loin
-									if (L2 + end < loin && z > 0.35f) {
-										const float32 p2 = 0.7f * end - math::NkSqrt((le - L2) * (le - L2) + tr * tr);
+									if (L2 + end < reach && z > 0.35f) {
+										const float32 p2 =
+											0.7f * end - math::NkSqrt((along - L2) * (along - L2) + tr * tr);
 										h = p2 > h ? p2 : h;
 									}
 								}
 								if (h <= 0.f)
 									continue;
 								const float32 m = SmoothStep(0.f, 0.05f, h),
-											  epais = math::NkSqrt(Clamp(1.f - (1.f - h) * (1.f - h), 0.f, 1.f)) *
+											  thick = math::NkSqrt(Clamp(1.f - (1.f - h) * (1.f - h), 0.f, 1.f)) *
 													  (0.5f + 0.5f * q);
 								s[0] = m > s[0] ? m : s[0];
-								if (epais > s[2]) {
-									s[2] = epais;
+								if (thick > s[2]) {
+									s[2] = thick;
 									s[1] = Random(a, b, gl);
 								}
 							}

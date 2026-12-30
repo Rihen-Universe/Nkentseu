@@ -186,14 +186,14 @@ namespace nkentseu {
 						NK_NUMBER,
 						NK_LETTER,
 						NK_PLUS,
-						NK_MOINS,
+						NK_MINUS_SIGN,
 						NK_TIMES,
-						NK_DIVISE,
-						NK_PUISSANCE,
-						NK_OPPOSE,
-						NK_GRAND,
+						NK_DIVIDE,
+						NK_EXPONENT,
+						NK_NEGATE,
+						NK_LARGER,
 						NK_SMALLER,
-						NK_FONCTION
+						NK_FUNCTION
 					};
 
 					NkVector<Step> step;
@@ -282,7 +282,7 @@ namespace nkentseu {
 								}
 								if (!Consume(')'))
 									return Rate("il manque une parenthese");
-								return Place(NK_FONCTION, (float32)i, 1 - k[i].args);
+								return Place(NK_FUNCTION, (float32)i, 1 - k[i].args);
 							}
 						p = before;
 						Rate(*p ? "mot inconnu (a b c d u v, un nombre, sin, abs, min, max...)"
@@ -294,12 +294,12 @@ namespace nkentseu {
 							return Rate("trop de parentheses");
 						if (Consume('-')) {
 							Factor();
-							Place(NK_OPPOSE, 0.f, 0);
+							Place(NK_NEGATE, 0.f, 0);
 						} else {
 							Atom();
 							if (fault.Empty() && Consume('^')) {
 								Factor();
-								Place(NK_PUISSANCE, 0.f, -1);
+								Place(NK_EXPONENT, 0.f, -1);
 							}
 						}
 						--deep;
@@ -312,7 +312,7 @@ namespace nkentseu {
 							if (!times && !Consume('/'))
 								return;
 							Factor();
-							Place(times ? NK_TIMES : NK_DIVISE, 0.f, -1);
+							Place(times ? NK_TIMES : NK_DIVIDE, 0.f, -1);
 						}
 					}
 
@@ -323,7 +323,7 @@ namespace nkentseu {
 							if (!more && !Consume('-'))
 								return;
 							Produce();
-							Place(more ? NK_PLUS : NK_MOINS, 0.f, -1);
+							Place(more ? NK_PLUS : NK_MINUS_SIGN, 0.f, -1);
 						}
 					}
 
@@ -333,7 +333,7 @@ namespace nkentseu {
 						if (!big && !(fault.Empty() && Consume('<')))
 							return;
 						Sum();
-						Place(big ? NK_GRAND : NK_SMALLER, 0.f, -1);
+						Place(big ? NK_LARGER : NK_SMALLER, 0.f, -1);
 					}
 
 					bool Read(const char *text) {
@@ -362,7 +362,7 @@ namespace nkentseu {
 									t[-2] += t[-1];
 									--n;
 									break;
-								case NK_MOINS:
+								case NK_MINUS_SIGN:
 									t[-2] -= t[-1];
 									--n;
 									break;
@@ -370,18 +370,18 @@ namespace nkentseu {
 									t[-2] *= t[-1];
 									--n;
 									break;
-								case NK_DIVISE:
+								case NK_DIVIDE:
 									t[-2] = t[-1] != 0.f ? t[-2] / t[-1] : 0.f;
 									--n;
 									break;
-								case NK_PUISSANCE:
+								case NK_EXPONENT:
 									t[-2] = t[-2] > 0.f ? math::NkPow(t[-2], t[-1]) : 0.f;
 									--n;
 									break;
-								case NK_OPPOSE:
+								case NK_NEGATE:
 									t[-1] = -t[-1];
 									break;
-								case NK_GRAND:
+								case NK_LARGER:
 									t[-2] = t[-2] > t[-1] ? 1.f : 0.f;
 									--n;
 									break;
