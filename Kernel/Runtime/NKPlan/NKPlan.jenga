@@ -10,7 +10,10 @@ Deux projets :
   - NKPlan      : la bibliothèque (format texte .nkplan, lecteur et écrivain, murs déduits, surfaces nettes, règles) ;
                   namespace nkentseu::plan ;
   - NKPlanBanc  : les bancs sur une maison INVENTÉE, et le mode « --fichier » qui relit un plan réel (gardé hors du
-                  dépôt) ; contre-épreuves par NK_PLAN_MUTATION (banc/contre_epreuves.sh).
+                  dépôt) ; contre-épreuves par NK_PLAN_MUTATION (banc/contre_epreuves.sh) ;
+  - NKPlanStructureBanc : le banc du modèle de structure et de la descente de charges (30/12/2026) : cas d'école et
+                  exemple livré, comparé au témoin banc/structure_witness.py ; contre-épreuves par
+                  NK_PLAN_STRUCTURE_MUTATION (banc/structure_counter_tests.sh).
 """
 
 from Jenga import *
@@ -59,6 +62,22 @@ with project("NKPlanBanc"):
     cppdialect("C++17")
     location(".")
     files(["banc/main.cpp"])
+
+    nkentseudependson(["NKPlan"] + _NKPLAN_DEPS, extra_includes=["src"])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/NKPlan")
+    _nkplan_commun()
+
+
+# (30/12/2026) le banc de la structure et de la descente de charges, à part du banc du cœur : il a ses propres
+# contre-épreuves et son propre exemple (banc/structure_example.nkplan, copie à empreinte gravée).
+with project("NKPlanStructureBanc"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["banc/structure_main.cpp"])
 
     nkentseudependson(["NKPlan"] + _NKPLAN_DEPS, extra_includes=["src"])
 
