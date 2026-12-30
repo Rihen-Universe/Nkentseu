@@ -53,12 +53,12 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 }
 
 // =============================================================================
-// NkCocoaContentView — la vue de contenu : premier répondeur, et SILENCIEUSE
+// NkCocoaContentView : la vue de contenu : premier répondeur, et SILENCIEUSE
 // =============================================================================
 // Les touches sont LUES par NkEventSystem::PumpOS, avant [NSApp sendEvent:].
 // Mais sendEvent les fait ensuite descendre la chaîne des répondeurs : une
 // NSView ordinaire les refuse, elles remontent jusqu'à NSWindow, qui ne sait
-// pas quoi en faire et fait « bip » — À CHAQUE TOUCHE. D'où cette vue, qui les
+// pas quoi en faire et fait « bip » : À CHAQUE TOUCHE. D'où cette vue, qui les
 // accepte et n'en fait rien : le traitement a déjà eu lieu.
 //
 // Elle porte aussi la zone de suivi sans laquelle AppKit n'envoie JAMAIS
@@ -84,7 +84,7 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 		mCursor = nil;
 		mCursorType = -1;
 		// InVisibleRect : AppKit fait suivre la zone à la partie visible de la
-		// vue, redimensionnement compris — une seule zone, créée une fois.
+		// vue, redimensionnement compris : une seule zone, créée une fois.
 		// (17/12/2026, M1) + CursorUpdate : AppKit nous demande le curseur quand la souris entre (cursorUpdate:).
 		const NSTrackingAreaOptions options =
 			NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways | NSTrackingInVisibleRect | NSTrackingCursorUpdate;
@@ -92,7 +92,7 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 		[self addTrackingArea:zone];
 #if !__has_feature(objc_arc)
 		// Jenga compile les .mm SANS -fobjc-arc : addTrackingArea retient la
-		// zone, notre alloc la retient aussi — on rend la nôtre.
+		// zone, notre alloc la retient aussi : on rend la nôtre.
 		[zone release];
 #endif
 	}
@@ -218,7 +218,7 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 @end
 
 // =============================================================================
-// NkCocoaWindowDelegate — cycle de vie de la fenêtre (fermeture, focus,
+// NkCocoaWindowDelegate : cycle de vie de la fenêtre (fermeture, focus,
 // redimensionnement, déplacement, réduction)
 // =============================================================================
 @interface NkCocoaWindowDelegate : NSObject <NSWindowDelegate>
@@ -296,7 +296,7 @@ namespace nkentseu {
 	[self nkRenderResizeFrame:YES];
 }
 
-// La croix rouge DEMANDE, l'application DECIDE — exactement WM_CLOSE sous
+// La croix rouge DEMANDE, l'application DECIDE : exactement WM_CLOSE sous
 // Win32 (NkWin32EventSystem.cpp : NkWindowCloseEvent, DefWindowProc supprimé).
 // Sans cette méthode, AppKit fermait la NSWindow tout seul : aucun
 // NkWindowCloseEvent n'arrivait, `window.IsOpen()` restait vrai, et la boucle
@@ -437,13 +437,13 @@ namespace nkentseu {
 	nkentseu::uint32 newH =
 		static_cast<nkentseu::uint32>(nkentseu::math::NkMax(0.0f, static_cast<float>(contentRect.size.height)) * scale);
 
-	// L'ANCIENNE taille d'abord (l'événement transporte prev) — l'écraser avant
+	// L'ANCIENNE taille d'abord (l'événement transporte prev) : l'écraser avant
 	// de la lire donnait un prev toujours égal au nouveau.
 	const nkentseu::uint32 prevW = win->mData.mWidth, prevH = win->mData.mHeight;
 	win->mData.mWidth = newW;
 	win->mData.mHeight = newH;
 
-	// mConfig est privé : le délégué ObjC n'est pas membre de NkWindow —
+	// mConfig est privé : le délégué ObjC n'est pas membre de NkWindow
 	// ConfigData() existe exactement pour ces callbacks (précédent Wayland).
 	win->ConfigData().width = newW;
 	win->ConfigData().height = newH;
@@ -485,7 +485,7 @@ namespace nkentseu {
 		return;
 	NSRect frame = nswin.frame;
 
-	// mConfig via ConfigData() (privé sinon) ; types qualifiés — ce bloc ObjC
+	// mConfig via ConfigData() (privé sinon) ; types qualifiés : ce bloc ObjC
 	// vit hors du namespace nkentseu.
 	win->ConfigData().x = static_cast<nkentseu::int32>(frame.origin.x);
 	win->ConfigData().y = static_cast<nkentseu::int32>(frame.origin.y);
@@ -1288,12 +1288,12 @@ namespace nkentseu {
 		return mConfig.opacity;
 	}
 
-	// ── LA COULEUR DE FOND APRES LA CREATION — non tenue sur ce dorsal ─────
+	// ── LA COULEUR DE FOND APRES LA CREATION : non tenue sur ce dorsal ─────
 	//
 	// La couleur est RANGEE (un accesseur doit rendre ce que l'appelant a
 	// demande), mais rien ne la repeint : ce dorsal n'a pas de chemin equivalent
 	// a la brosse de fenetre Win32. Le refus est donc NOMME, une fois, plutot
-	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
+	// que laisse en silence : un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Cocoa",
@@ -1310,7 +1310,7 @@ namespace nkentseu {
 		mConfig.alwaysOnTop = onTop;
 		if (mData.mNSWindow) {
 			// Floating : au-dessus des fenêtres normales, mais sous les alertes
-			// système — le niveau attendu d'un outil flottant.
+			// système : le niveau attendu d'un outil flottant.
 			[mData.mNSWindow setLevel:(onTop ? NSFloatingWindowLevel : NSNormalWindowLevel)];
 		}
 	}
@@ -1319,7 +1319,7 @@ namespace nkentseu {
 		if (mData.mNSWindow)
 			return [mData.mNSWindow level] != NSNormalWindowLevel;
 		// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-		// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+		// Meme regle que l'arbitrage du 25/09 : un accesseur decrit le monde.
 		return false;
 	}
 
@@ -1334,13 +1334,13 @@ namespace nkentseu {
 		if (mData.mNSWindow)
 			return [mData.mNSWindow ignoresMouseEvents] != NO;
 		// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-		// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+		// Meme regle que l'arbitrage du 25/09 : un accesseur decrit le monde.
 		return false;
 	}
 
 	// ── Fenêtre sans bordure / barre de titre custom (préparation NkRef) ─────
 	// Ces méthodes manquaient au backend Cocoa (trou de link pour toute app qui
-	// les appelle — NkRef borderless en dépend). Écrites d'après AppKit, à
+	// les appelle : NkRef borderless en dépend). Écrites d'après AppKit, à
 	// VALIDER sur machine réelle (aucun Mac sous la main, 2026-08-11).
 
 	void NkWindow::SetDecorated(bool decorated) {
@@ -1417,7 +1417,7 @@ namespace nkentseu {
 	void NkWindow::BeginResize(NkResizeEdge /*edge*/) {
 		// Pas de hand-off natif « par bord » dans AppKit : une fenêtre
 		// NSWindowStyleMaskResizable (même borderless) gère déjà ses bords.
-		// Intention consommée sans effet — documenté, pas un contournement.
+		// Intention consommée sans effet : documenté, pas un contournement.
 	}
 
 	bool NkWindow::SupportsOrientationControl() const {

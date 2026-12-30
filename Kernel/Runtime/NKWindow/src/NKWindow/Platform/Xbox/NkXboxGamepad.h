@@ -29,8 +29,12 @@
 
 namespace nkentseu {
 
+	/// @brief Dorsal de manette de cette plateforme.
 	class NkXboxGamepad final : public NkIGamepad {
 		public:
+			/// @brief Initialise le backend (ouvre les descripteurs, enregistre les callbacks OS, configure XInput…)
+			///        (dorsal Xbox).
+			/// @copydetails NkIGamepad::Init
 			bool Init() override {
 				for (auto &snapshot : mSnapshots) {
 					snapshot.Clear();
@@ -38,12 +42,16 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Libère toutes les ressources (ferme les descripteurs, supprime les callbacks OS…) (dorsal Xbox).
+			/// @copydetails NkIGamepad::Shutdown
 			void Shutdown() override {
 				for (auto &snapshot : mSnapshots) {
 					snapshot.Clear();
 				}
 			}
 
+			/// @brief Pompe les événements manette et met à jour les snapshots internes (dorsal Xbox).
+			/// @copydetails NkIGamepad::Poll
 			void Poll() override {
 #if defined(_WIN32)
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
@@ -118,13 +126,15 @@ namespace nkentseu {
 					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_DPad_Y, dpadY);
 				}
 #else
-				// Fallback if no native Xbox gamepad API is available in this build.
+				// Repli quand cette construction n'a aucune interface native de manette Xbox.
 				for (auto &snapshot : mSnapshots) {
 					snapshot.connected = false;
 				}
 #endif
 			}
 
+			/// @brief Nombre de manettes actuellement connectées (dorsal Xbox).
+			/// @copydetails NkIGamepad::GetConnectedCount
 			uint32 GetConnectedCount() const override {
 				uint32 count = 0;
 				for (const auto &snapshot : mSnapshots) {
@@ -135,11 +145,15 @@ namespace nkentseu {
 				return count;
 			}
 
+			/// @brief Snapshot complet de la manette à l'indice idx (dorsal Xbox).
+			/// @copydetails NkIGamepad::GetSnapshot
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const override {
 				static NkGamepadSnapshot dummy{};
 				return idx < NK_MAX_GAMEPADS ? mSnapshots[idx] : dummy;
 			}
 
+			/// @brief Fait vibrer la manette : deux moteurs du corps ; gâchettes et durée ignorées.
+			/// @copydetails NkIGamepad::Rumble
 			void Rumble(uint32 idx, float32 lowFreq, float32 highFreq, float32, float32, uint32) override {
 #if defined(_WIN32)
 				if (idx >= NK_MAX_GAMEPADS) {
@@ -156,6 +170,8 @@ namespace nkentseu {
 #endif
 			}
 
+			/// @brief Nom du dorsal, pour les journaux.
+			/// @return Une chaîne constante.
 			const char *GetName() const noexcept override {
 				return "XboxGamepad";
 			}

@@ -80,10 +80,14 @@ namespace nkentseu {
 		 * le chargement a été tenté.
 		 */
 		struct NkWinRTFunctions {
-				bool load = false;
+				bool load = false; ///< Vrai une fois les fonctions chargées.
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnRoInitialize roInitialize = nullptr;
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnRoGetActivationFactory roGetActivationFactory = nullptr;
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnWindowsCreateString windowsCreateString = nullptr;
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnWindowsDeleteString windowsDeleteString = nullptr;
 		};
 
@@ -185,10 +189,14 @@ namespace nkentseu {
 	 */
 	class NkWinRTGamepad : public NkIGamepad {
 		public:
+			/// @brief Libère le dorsal.
 			~NkWinRTGamepad() override {
 				Shutdown();
 			}
 
+			/// @brief Initialise le backend (ouvre les descripteurs, enregistre les callbacks OS, configure XInput…)
+			///        (dorsal WinRT).
+			/// @copydetails NkIGamepad::Init
 			bool Init() override {
 				for (auto &s : mSnapshots) {
 					s.Clear();
@@ -220,6 +228,8 @@ namespace nkentseu {
 				return SUCCEEDED(hr) && mStatics != nullptr;
 			}
 
+			/// @brief Libère toutes les ressources (ferme les descripteurs, supprime les callbacks OS…) (dorsal WinRT).
+			/// @copydetails NkIGamepad::Shutdown
 			void Shutdown() override {
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
 					Release(i);
@@ -230,6 +240,8 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Pompe les événements manette et met à jour les snapshots internes (dorsal WinRT).
+			/// @copydetails NkIGamepad::Poll
 			void Poll() override {
 				if (mStatics == nullptr) {
 					return;
@@ -282,6 +294,8 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Nombre de manettes actuellement connectées (dorsal WinRT).
+			/// @copydetails NkIGamepad::GetConnectedCount
 			uint32 GetConnectedCount() const override {
 				uint32 c = 0;
 				for (const auto &s : mSnapshots) {
@@ -290,11 +304,15 @@ namespace nkentseu {
 				return c;
 			}
 
+			/// @brief Snapshot complet de la manette à l'indice idx (dorsal WinRT).
+			/// @copydetails NkIGamepad::GetSnapshot
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const override {
 				static const NkGamepadSnapshot empty{};
 				return idx < NK_MAX_GAMEPADS ? mSnapshots[idx] : empty;
 			}
 
+			/// @brief Fait vibrer la manette : deux moteurs du corps et deux moteurs de gâchette.
+			/// @copydetails NkIGamepad::Rumble
 			void Rumble(uint32 idx, float32 motorLow, float32 motorHigh, float32 triggerLeft, float32 triggerRight,
 						uint32 durationMs) override {
 				if (idx >= NK_MAX_GAMEPADS || mPads[idx] == nullptr) {
@@ -309,6 +327,8 @@ namespace nkentseu {
 				mEndVibration[idx] = durationMs > 0u ? ::GetTickCount64() + durationMs : 0u;
 			}
 
+			/// @brief Nom du dorsal, pour les journaux.
+			/// @return Une chaîne constante.
 			const char *GetName() const noexcept override {
 				return "WindowsGamingInput";
 			}

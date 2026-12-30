@@ -36,6 +36,8 @@ namespace nkentseu {
 	namespace {
 		static void *gXboxNativeWindowOpaque = nullptr;
 
+		/// @brief Découpe la ligne de commande du processus en arguments UTF-8.
+		/// @return Les arguments, le nom du programme en premier.
 		static NkVector<NkString> NkBuildUtf8ArgsFromCommandLine() {
 			int argc = 0;
 			LPWSTR *wargv = CommandLineToArgvW(GetCommandLineW(), &argc);
@@ -56,6 +58,8 @@ namespace nkentseu {
 			return args;
 		}
 
+		/// @brief Cherche une fenêtre du processus : l'active, sinon celle du premier plan.
+		/// @return La poignée trouvée, ou nullptr.
 		static HWND NkCaptureAnyWindowHandle() {
 			HWND hwnd = GetActiveWindow();
 			if (!hwnd)

@@ -79,7 +79,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	}
 #endif
 
-	// --- RÃ©cupÃ©ration des arguments CLI (UTF-8) ---
+	// --- Récupération des arguments CLI (UTF-8) ---
 	int argc = 0;
 	LPWSTR *wargv = CommandLineToArgvW(GetCommandLineW(), &argc);
 

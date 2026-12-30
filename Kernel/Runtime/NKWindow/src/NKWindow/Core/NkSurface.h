@@ -30,7 +30,7 @@
 #include "NKPlatform/NkPlatformDetect.h"
 
 // -----------------------------------------------------------------------------
-// NK_OBJC_NOT_RETAINED — pointeur Objective-C qui DESIGNE sans POSSEDER (2026-09-30)
+// NK_OBJC_NOT_RETAINED : pointeur Objective-C qui DESIGNE sans POSSEDER (2026-09-30)
 //
 // NKRHI et NKCanvas compilent leurs .mm sous ARC (objcarc() de Jenga 2.8.8),
 // NKWindow non (retain/release manuel). Sous ARC, un membre `NSView *` d'une
@@ -72,7 +72,7 @@
 @class NSView;
 @class CAMetalLayer;
 #else
-using NSView = struct objc_object;
+using NSView = struct objc_object; ///< Type opaque de la vue native de macOS, hors Objective-C.
 // (10/10) LA DEFINITION DU SDK VULKAN (vulkan_metal.h : typedef void CAMetalLayer;).
 // Les deux en-tetes se rencontrent dans NKCanvas des que Vulkan est actif (Mac de
 // Karl, SDK LunarG) : struct objc_object contredisait le SDK, 16 erreurs dans 8
@@ -86,7 +86,7 @@ typedef void CAMetalLayer;
 @class UIView;
 @class CAMetalLayer;
 #else
-using UIView = struct objc_object;
+using UIView = struct objc_object; ///< Type opaque de la vue native d'iOS, hors Objective-C.
 // (10/10) LA DEFINITION DU SDK VULKAN (vulkan_metal.h : typedef void CAMetalLayer;).
 // Les deux en-tetes se rencontrent dans NKCanvas des que Vulkan est actif (Mac de
 // Karl, SDK LunarG) : struct objc_object contredisait le SDK, 16 erreurs dans 8
@@ -139,101 +139,101 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkSurfaceDesc {
-			// --- Dimensions physiques (pixels) ---
+			/// @brief --- Dimensions physiques (pixels) ---
 			uint32 width = 0;
-			uint32 height = 0;
-			float dpi = 1.f;
+			uint32 height = 0; ///< Hauteur en pixels physiques.
+			float dpi = 1.f; ///< Facteur d'échelle de l'écran.
 
 			// --- Handles natifs (conditionnel par plateforme) ---
 
 #if defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY)
-			void *dummy = nullptr;
+			void *dummy = nullptr; ///< Aucune surface native (fenêtrage sans effet).
 
 #elif defined(NKENTSEU_PLATFORM_UWP) || defined(NKENTSEU_PLATFORM_XBOX)
-			void *nativeWindow = nullptr;
+			void *nativeWindow = nullptr; ///< Fenêtre native, opaque.
 
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
-			HWND hwnd = nullptr;
-			HINSTANCE hinstance = nullptr;
+			HWND hwnd = nullptr; ///< Fenêtre Win32.
+			HINSTANCE hinstance = nullptr; ///< Instance du module.
 			// HDC délibérément absent : il est éphémère.
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			NSView *NK_OBJC_NOT_RETAINED view = nullptr;
-			CAMetalLayer *NK_OBJC_NOT_RETAINED metalLayer = nullptr;
+			NSView *NK_OBJC_NOT_RETAINED view = nullptr; ///< Vue native, non retenue.
+			CAMetalLayer *NK_OBJC_NOT_RETAINED metalLayer = nullptr; ///< Couche Metal, non retenue.
 
 #elif defined(NKENTSEU_PLATFORM_IOS)
-			UIView *NK_OBJC_NOT_RETAINED view = nullptr;
-			CAMetalLayer *NK_OBJC_NOT_RETAINED metalLayer = nullptr;
+			UIView *NK_OBJC_NOT_RETAINED view = nullptr; ///< Vue native, non retenue.
+			CAMetalLayer *NK_OBJC_NOT_RETAINED metalLayer = nullptr; ///< Couche Metal, non retenue.
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
-			xcb_connection_t *connection = nullptr;
-			xcb_window_t window = 0;
-			xcb_screen_t *screen = nullptr;
+			xcb_connection_t *connection = nullptr; ///< Connexion XCB.
+			xcb_window_t window = 0; ///< Fenêtre XCB.
+			xcb_screen_t *screen = nullptr; ///< Écran XCB.
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
-			Display *display = nullptr;
-			::Window window = 0;
-			int screen = 0;
+			Display *display = nullptr; ///< Affichage Xlib.
+			::Window window = 0; ///< Fenêtre Xlib.
+			int screen = 0; ///< Numéro de l'écran.
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
-			::wl_display *display = nullptr;
-			::wl_surface *surface = nullptr;
-			bool waylandConfigured = false;
-			void *shmPixels = nullptr;
-			::wl_buffer *shmBuffer = nullptr;
-			uint32_t shmStride = 0;
+			::wl_display *display = nullptr; ///< Affichage Wayland.
+			::wl_surface *surface = nullptr; ///< Surface Wayland.
+			bool waylandConfigured = false; ///< Vrai une fois la surface configurée par le compositeur.
+			void *shmPixels = nullptr; ///< Pixels du tampon partagé (rendu logiciel).
+			::wl_buffer *shmBuffer = nullptr; ///< Tampon partagé.
+			uint32_t shmStride = 0; ///< Octets par ligne du tampon partagé.
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-			ANativeWindow *nativeWindow = nullptr;
+			ANativeWindow *nativeWindow = nullptr; ///< Fenêtre native Android.
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-			// HarmonyOS : handle de surface natif fourni par XComponent.
-			//
-			// Pipeline de création :
-			//   1. ArkTS : XComponent(type='surface') → onSurfaceCreated callback
-			//   2. NkHarmonyBridge.ts → appelle C++ via N-API
-			//   3. NkHarmonyOnSurfaceCreated(component, window) → stocke window
-			//   4. NkHarmonyWindow remplit cette struct et appelle OnResize()
-			//
-			// Backends qui utilisent ohNativeWindow :
-			//   Vulkan     → VkSurfaceKHR via VK_OHOS_surface (si dispo)
-			//                ou EGL + vkGetPhysicalDeviceSurfaceSupportKHR
-			//   OpenGL ES  → EGLSurface via eglCreateWindowSurface()
-			//   Software   → OH_NativeWindow_NativeWindowRequestBuffer()
-			//                ou callback bridge ArkTS (presentCallback)
+			/// @brief HarmonyOS : handle de surface natif fourni par XComponent.
+			///
+			/// Pipeline de création :
+			///   1. ArkTS : XComponent(type='surface') → onSurfaceCreated callback
+			///   2. NkHarmonyBridge.ts → appelle C++ via N-API
+			///   3. NkHarmonyOnSurfaceCreated(component, window) → stocke window
+			///   4. NkHarmonyWindow remplit cette struct et appelle OnResize()
+			///
+			/// Backends qui utilisent ohNativeWindow :
+			///   Vulkan     → VkSurfaceKHR via VK_OHOS_surface (si dispo)
+			///                ou EGL + vkGetPhysicalDeviceSurfaceSupportKHR
+			///   OpenGL ES  → EGLSurface via eglCreateWindowSurface()
+			///   Software   → OH_NativeWindow_NativeWindowRequestBuffer()
+			///                ou callback bridge ArkTS (presentCallback)
 			OHNativeWindow *ohNativeWindow = nullptr;
 
-			// GENERATION de la surface, incrementee a CHAQUE creation.
-			//
-			// Indispensable : quand l'application revient d'arriere-plan, le
-			// systeme detruit puis recree la surface du XComponent en
-			// REUTILISANT SOUVENT LA MEME ADRESSE. Un backend qui compare
-			// seulement `ohNativeWindow` conclut alors « rien n'a change » et
-			// garde son EGLSurface — qui pointe pourtant sur une file de
-			// tampons morte. Symptome observe : la 3D disparait, la 2D deja
-			// chargee continue de s'afficher, et le pilote signale
-			// « eglSwapBuffers : sync get ret 0 error 1 » sans autre erreur.
-			//
-			// Comparer la generation tranche sans ambiguite.
+			/// @brief GENERATION de la surface, incrementee a CHAQUE creation.
+			///
+			/// Indispensable : quand l'application revient d'arriere-plan, le
+			/// systeme detruit puis recree la surface du XComponent en
+			/// REUTILISANT SOUVENT LA MEME ADRESSE. Un backend qui compare
+			/// seulement `ohNativeWindow` conclut alors « rien n'a change » et
+			/// garde son EGLSurface : qui pointe pourtant sur une file de
+			/// tampons morte. Symptome observe : la 3D disparait, la 2D deja
+			/// chargee continue de s'afficher, et le pilote signale
+			/// « eglSwapBuffers : sync get ret 0 error 1 » sans autre erreur.
+			///
+			/// Comparer la generation tranche sans ambiguite.
 			uint32 ohSurfaceGeneration = 0;
 
-			// Callback de présentation pour le backend Software (optionnel).
-			// Signature : void(*)(const uint8* pixels, uint32 w, uint32 h)
-			// Fourni par NkHarmonyBridge si OHNativeWindow n'est pas utilisable
-			// directement (ex: émulateur DevEco Studio sans accès aux buffers).
+			/// @brief Callback de présentation pour le backend Software (optionnel).
+			/// Signature : void(*)(const uint8* pixels, uint32 w, uint32 h)
+			/// Fourni par NkHarmonyBridge si OHNativeWindow n'est pas utilisable
+			/// directement (ex: émulateur DevEco Studio sans accès aux buffers).
 			void *presentCallback = nullptr;
 
-			// Identifiant du XComponent ArkTS (pour debug et routing multi-surface)
+			/// @brief Identifiant du XComponent ArkTS (pour debug et routing multi-surface)
 			const char *xComponentId = nullptr;
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			const char *canvasId = "#canvas";
+			const char *canvasId = "#canvas"; ///< Sélecteur du canevas de la page.
 
 #else
-			void *dummy = nullptr;
+			void *dummy = nullptr; ///< Aucune surface native.
 #endif
 
-			// --- Hints appliqués pendant la création de la fenêtre ---
+			/// @brief --- Hints appliqués pendant la création de la fenêtre ---
 			NkSurfaceHints appliedHints;
 
 			// --- Validation ---

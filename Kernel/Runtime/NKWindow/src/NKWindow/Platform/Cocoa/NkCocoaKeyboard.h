@@ -31,7 +31,8 @@
 
 namespace nkentseu {
 
-	/// Vrai si le dernier evenement clavier traite par la pompe portait Cmd ET que Cmd est traduit en Ctrl (donc faux
+	/// @brief Vrai si le dernier evenement clavier traite par la pompe portait Cmd ET que Cmd est traduit en Ctrl (donc
+	///        faux
 	/// sous NK_MAC_CMD=brut). Sert a qui doit distinguer Cmd de Ctrl : le terminal. Fil principal (celui de la pompe).
 	bool NkCocoaCommandPressed() noexcept;
 

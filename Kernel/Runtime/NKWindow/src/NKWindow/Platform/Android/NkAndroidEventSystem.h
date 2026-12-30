@@ -20,6 +20,7 @@ struct android_app;
 
 namespace nkentseu {
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
 			struct android_app *mAndroidApp = nullptr;
 	};

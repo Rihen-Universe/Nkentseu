@@ -30,7 +30,7 @@ namespace nkentseu {
 	using namespace math;
 
 	// =============================================================================
-	// NkEventSystem — méthodes platform-spécifiques UIKit
+	// NkEventSystem : méthodes platform-spécifiques UIKit
 	// =============================================================================
 
 	bool NkEventSystem::Init() {
@@ -95,7 +95,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// EnqueuePublic — exposé pour les UIView delegates
+	// EnqueuePublic : exposé pour les UIView delegates
 	// =============================================================================
 
 	void NkEventSystem::EnqueuePublic(NkEvent &evt, NkWindowId winId) {

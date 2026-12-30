@@ -78,7 +78,7 @@ namespace nkentseu {
 		return PropertyEquals("debug.nkwindow.mutation", "ime-muet", cache);
 	}
 
-	// (14/12/2026, nkora-clavier-2) la contre-epreuve du clavier virtuel : voir NkAndroidFollowKeyboard.
+	// (14/12/2026) la contre-epreuve du clavier virtuel : voir NkAndroidFollowKeyboard.
 	static bool NkAndroidMutationKeyboardMuted() {
 		static int32 cache = -1;
 		return PropertyEquals("debug.nkwindow.mutation", "clavier-muet", cache);
@@ -519,7 +519,7 @@ namespace nkentseu {
 	static bool sNkBuffersSet = false;
 
 	// =========================================================================
-	// (14/12/2026, nkora-clavier-2) LE CLAVIER VIRTUEL : SA HAUTEUR VA AU JEU
+	// (14/12/2026) LE CLAVIER VIRTUEL : SA HAUTEUR VA AU JEU
 	// =========================================================================
 	// Constat (NKORA, E04 « Choisis ton joueur », telephone de Rodolf et emulateur, ETAT_nkora-clavier.md) : le clavier
 	// couvre le champ du pseudo et la page ne bouge pas. Android le dit pourtant : l'activite est en adjustResize, la
@@ -615,7 +615,7 @@ namespace nkentseu {
 			gAndroidEventSystem->EnqueuePublic(event, id);
 			NkAndroidOnDisplayChanged(window);
 		}
-		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidFollowKeyboard)
+		// (14/12/2026) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidFollowKeyboard)
 		// NkAndroidFollowKeyboard(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la
 		// surface reduite)
 		NkAndroidRealSize(nw, fl, fh);
@@ -651,7 +651,7 @@ namespace nkentseu {
 			}
 			case APP_CMD_GAINED_FOCUS: {
 				// NOTE: La surface a déjà été mise à jour dans APP_CMD_INIT_WINDOW.
-				// Ne pas appeler UpdateWindowNativeSurface ici — cela écraserait
+				// Ne pas appeler UpdateWindowNativeSurface ici : cela écraserait
 				// le pointeur correctement mis à jour avec une valeur potentiellement
 				// incohérente selon l'état de app->window à cet instant.
 				gFocusedWindowId = ResolveActiveWindowId();

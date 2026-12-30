@@ -13,7 +13,7 @@
 
 // =============================================================================
 // NkEvents.h
-// En-tête maître — inclut tout le système d'événements NKWindow.
+// En-tête maître : inclut tout le système d'événements NKWindow.
 //
 // Usage simple :
 //   #include "NKWindow/Core/NkEvent.h"

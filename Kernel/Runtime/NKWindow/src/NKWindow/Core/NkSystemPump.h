@@ -31,17 +31,17 @@
 #include "NKCore/NkTypes.h"
 
 namespace nkentseu {
-	/// Lit et met en file les événements du système en attente (Android, fil de la fenêtre) ; `lieu` (texte
+	/// @brief Lit et met en file les événements du système en attente (Android, fil de la fenêtre) ; `lieu` (texte
 	/// constant) nomme l'appelant dans le bilan du chargement. Au plus une lecture toutes les 15 ms.
 	void NkPumpSystemEvents(const char *lieu = nullptr) noexcept;
 
-	/// Le rappel de l'image de chargement : `nativeWindow` (ANativeWindow* sur Android) et sa taille actuelle.
+	/// @brief Le rappel de l'image de chargement : `nativeWindow` (ANativeWindow* sur Android) et sa taille actuelle.
 	using NkLoadingFrameCallback = void (*)(void *userData, void *nativeWindow, int32 width, int32 height);
 
-	/// Pose le rappel (début du chargement) ou le retire (nullptr : fin du chargement, bilan au journal).
+	/// @brief Pose le rappel (début du chargement) ou le retire (nullptr : fin du chargement, bilan au journal).
 	void NkSetLoadingFrameCallback(NkLoadingFrameCallback callback, void *userData) noexcept;
 
-	/// Vrai entre la pose et le retrait du rappel.
+	/// @brief Vrai entre la pose et le retrait du rappel.
 	bool NkLoadingInProgress() noexcept;
 } // namespace nkentseu
 

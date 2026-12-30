@@ -38,7 +38,7 @@
 namespace nkentseu {
 
 	// ---------------------------------------------------------------------------
-	// NkSurfaceHintKey — identifiants opaques de hint
+	// NkSurfaceHintKey : identifiants opaques de hint
 	// NkWindow voit ces clés comme de simples entiers.
 	// ---------------------------------------------------------------------------
 	/**
@@ -47,32 +47,32 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkSurfaceHintKey : uint32 {
-		NK_SurfaceHintKey_None = 0,
+		NK_SurfaceHintKey_None = 0, ///< Aucun hint.
 
-		// GLX — XLib/XCB
+		// GLX : XLib/XCB
 		NK_SurfaceHintKey_GLX_Visual_ID = 0x0100,	  ///< VisualID choisi par glXChooseFBConfig
 		NK_SurfaceHintKey_GLX_Fb_Config_Ptr = 0x0101, ///< GLXFBConfig* (opaque, castée en uintptr_t)
 
-		// EGL — Wayland / Android / X11 avec EGL
+		// EGL : Wayland / Android / X11 avec EGL
 		NK_SurfaceHintKey_EGL_Display = 0x0200, ///< EGLDisplay (uintptr_t)
 		NK_SurfaceHintKey_EGL_Config = 0x0201,	///< EGLConfig  (uintptr_t)
 
-		// WGL — Win32
+		// WGL : Win32
 		// WGL n'a pas de contrainte de création sur HWND, pixel format
 		// est défini après. Ce hint est optionnel et permet de copier
 		// le pixel format d'une autre fenêtre Win32 (HWND).
 		NK_SurfaceHintKey_WGL_Share_Pixel_Format_Hwnd = 0x0300, ///< HWND source (uintptr_t)
 
-		// Metal — CAMetalLayer déjà créée par NkCocoaWindow — aucun hint
-		// Vulkan — surface créée après — aucun hint
-		// DirectX — HWND suffisant — aucun hint
-		// Software — aucun hint
+		// Metal : CAMetalLayer déjà créée par NkCocoaWindow, aucun hint
+		// Vulkan : surface créée après, aucun hint
+		// DirectX : HWND suffisant, aucun hint
+		// Software : aucun hint
 
-		NK_SurfaceHintKey_Max_Hints = 8,
+		NK_SurfaceHintKey_Max_Hints = 8, ///< Nombre maximal de hints ; ce n'est pas une clé.
 	};
 
 	// ---------------------------------------------------------------------------
-	// NkSurfaceHint — une paire (clé, valeur opaque)
+	// NkSurfaceHint : une paire (clé, valeur opaque)
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkSurfaceHint
@@ -80,12 +80,12 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkSurfaceHint {
-			NkSurfaceHintKey key = NkSurfaceHintKey::NK_SurfaceHintKey_None;
+			NkSurfaceHintKey key = NkSurfaceHintKey::NK_SurfaceHintKey_None; ///< Clé du hint.
 			uintptr value = 0; ///< uintptr = uintptr_t
 	};
 
 	// ---------------------------------------------------------------------------
-	// NkSurfaceHints — tableau compact, zéro allocation dynamique
+	// NkSurfaceHints : tableau compact, zéro allocation dynamique
 	// ---------------------------------------------------------------------------
 	/**
 	 * @struct NkSurfaceHints
@@ -93,10 +93,10 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkSurfaceHints {
-			static constexpr uint32 kMaxHints = 8;
+			static constexpr uint32 kMaxHints = 8; ///< Nombre maximal de hints.
 
-			NkArray<NkSurfaceHint, kMaxHints> hints{};
-			uint32 count = 0;
+			NkArray<NkSurfaceHint, kMaxHints> hints{}; ///< Les hints posés.
+			uint32 count = 0; ///< Nombre de hints posés.
 
 			/**
 			 * @fn Set

@@ -3,7 +3,7 @@ classe: NkWindowPlace
 ---
 # NkWindowPlace
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

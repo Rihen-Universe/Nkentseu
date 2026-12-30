@@ -33,23 +33,33 @@
 
 namespace nkentseu {
 
+	/// @brief Cible de dépôt d'une fenêtre sur cette plateforme : reçoit les glisser-déposer du système et appelle les
+	///        rappels de l'application.
 	class NkWaylandDropTarget {
 		public:
+			/// @brief Rappel appelé quand des fichiers sont déposés.
 			using DropFileCallback = NkFunction<void(const NkDropFileEvent &)>;
+			/// @brief Rappel appelé quand un texte est déposé.
 			using DropTextCallback = NkFunction<void(const NkDropTextEvent &)>;
+			/// @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			using DropEnterCallback = NkFunction<void(const NkDropEnterEvent &)>;
+			/// @brief Rappel appelé quand un glisser quitte la fenêtre.
 			using DropLeaveCallback = NkFunction<void(const NkDropLeaveEvent &)>;
 
-			// Legacy compatibility callbacks (data-only API)
+			/// @brief Legacy compatibility callbacks (data-only API)
 			using DropFilesDataCallback = NkFunction<void(const NkDropFileData &)>;
+			/// @brief Rappel appelé avec le texte déposé.
 			using DropTextDataCallback = NkFunction<void(const NkDropTextData &)>;
+			/// @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			using DropEnterDataCallback = NkFunction<void(const NkDropEnterData &)>;
+			/// @brief Rappel appelé quand un glisser quitte la fenêtre.
 			using DropLeaveDataCallback = NkFunction<void()>;
 
 			NkWaylandDropTarget(wl_display *display, wl_seat *seat, wl_surface *surface)
 				: mDisplay(display), mSeat(seat), mSurface(surface) {
 			}
 
+			/// @brief Retire la cible du registre des fenêtres.
 			~NkWaylandDropTarget() {
 				if (mOffer) {
 					wl_data_offer_destroy(mOffer);
@@ -77,36 +87,48 @@ namespace nkentseu {
 				}
 			}
 
-			// Event-oriented API
+			/// @brief Event-oriented API
 			void SetDropFileCallback(DropFileCallback cb) {
 				mDropFile = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel du texte déposé.
+			/// @param cb Rappel à appeler.
 			void SetDropTextCallback(DropTextCallback cb) {
 				mDropText = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de l'entrée d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropEnterCallback(DropEnterCallback cb) {
 				mDropEnter = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de la sortie d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropLeaveCallback(DropLeaveCallback cb) {
 				mDropLeave = traits::NkMove(cb);
 			}
 
-			// Legacy API compatibility
+			/// @brief Legacy API compatibility
 			void SetDropFilesCallback(DropFilesDataCallback cb) {
 				mDropFilesData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel du texte déposé.
+			/// @param cb Rappel à appeler.
 			void SetDropTextCallback(DropTextDataCallback cb) {
 				mDropTextData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de l'entrée d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropEnterCallback(DropEnterDataCallback cb) {
 				mDropEnterData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de la sortie d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropLeaveCallback(DropLeaveDataCallback cb) {
 				mDropLeaveData = traits::NkMove(cb);
 			}
@@ -432,7 +454,7 @@ namespace nkentseu {
 			};
 	};
 
-	// Backward-compatible alias (legacy name kept for old includes)
+	/// @brief Backward-compatible alias (legacy name kept for old includes)
 	using NkWaylandDropImpl = NkWaylandDropTarget;
 
 } // namespace nkentseu

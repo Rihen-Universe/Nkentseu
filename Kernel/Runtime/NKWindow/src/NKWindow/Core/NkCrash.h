@@ -44,24 +44,24 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkCrashShared {
-			unsigned int magic;
-			unsigned int pid;
-			volatile long request;	  // 1 : le processus malade a depose code et contexte
-			volatile long closing;	  // 1 : l'application s'arrete deja
-			volatile long sessionEnd; // 1 : le systeme met fin a la session
-			volatile long trial;	  // 1 : lance avec --essai-plantage (le filtre termine lui-meme le processus)
-			unsigned int code;
-			unsigned int thread;
-			unsigned long long context;	  // adresse d'un CONTEXT dans le processus malade
-			unsigned long long exception; // adresse d'un EXCEPTION_RECORD
-			unsigned int durationActivateUs;
-			volatile long notesN;
-			char name[64];
-			char version[32];
-			wchar_t relaunch[512];
-			wchar_t sentence[256]; // la phrase de fin de fenetre donnee par l'application (vide : phrase generale)
-			wchar_t command[1024];
-			char notes[8][64];
+			unsigned int magic; ///< Marque de validité de la section.
+			unsigned int pid; ///< Identifiant du processus surveillé.
+			volatile long request;	  ///< 1 : le processus malade a depose code et contexte
+			volatile long closing;	  ///< 1 : l'application s'arrete deja
+			volatile long sessionEnd; ///< 1 : le systeme met fin a la session
+			volatile long trial;	  ///< 1 : lance avec --essai-plantage (le filtre termine lui-meme le processus)
+			unsigned int code; ///< Code de l'exception.
+			unsigned int thread; ///< Identifiant du fil en faute.
+			unsigned long long context;	  ///< adresse d'un CONTEXT dans le processus malade
+			unsigned long long exception; ///< adresse d'un EXCEPTION_RECORD
+			unsigned int durationActivateUs; ///< Durée de l'activation, en microsecondes.
+			volatile long notesN; ///< Nombre de notes déposées.
+			char name[64]; ///< Nom de l'application.
+			char version[32]; ///< Version de l'application.
+			wchar_t relaunch[512]; ///< Ligne de commande de relance.
+			wchar_t sentence[256]; ///< la phrase de fin de fenetre donnee par l'application (vide : phrase generale)
+			wchar_t command[1024]; ///< Ligne de commande du processus.
+			char notes[8][64]; ///< Notes de l'application (8 au plus, 63 caractères chacune).
 	};
 
 	/**

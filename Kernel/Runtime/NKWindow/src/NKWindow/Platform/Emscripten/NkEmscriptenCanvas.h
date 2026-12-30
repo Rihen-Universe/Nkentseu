@@ -6,12 +6,12 @@
  *            images sont etires. »
  *
  *            Un `<canvas>` a DEUX tailles, et elles n'ont rien a voir :
- *              LE TAMPON DE DESSIN  `canvas.width` / `canvas.height` — le nombre de
+ *              LE TAMPON DE DESSIN  `canvas.width` / `canvas.height` : le nombre de
  *                                   pixels que le programme peint.
- *              LA TAILLE AFFICHEE   la taille CSS — la place que le navigateur lui
+ *              LA TAILLE AFFICHEE   la taille CSS : la place que le navigateur lui
  *                                   donne dans la page.
  *            Le navigateur ETIRE le tampon pour remplir la taille affichee. Quand les
- *            deux rapports different, tout est deforme — et rien ne le signale.
+ *            deux rapports different, tout est deforme : et rien ne le signale.
  *
  *            La coquille HTML du depot pose `canvas { width:100%; height:100% }`, donc
  *            la taille AFFICHEE est celle de la page. Mais la fenetre forcait le tampon
@@ -22,7 +22,7 @@
  *          ⚠️ ET LE CHEMIN D'ENTREE, LUI, COMPENSAIT DEJA
  *            `MapCssToCanvas` (NkEmscriptenEventSystem.cpp) convertit correctement les
  *            coordonnees CSS vers le tampon. C'est pour cela que les clics tombaient
- *            juste pendant que l'image etait deformee — et c'est ce qui rendait le
+ *            juste pendant que l'image etait deformee : et c'est ce qui rendait le
  *            defaut difficile a nommer : « ca reagit bien, mais c'est etire ».
  *            Deux chemins qui decrivent la meme geometrie, un seul qui la respecte.
  *
@@ -35,7 +35,7 @@
  *            c'est le CSS qui decide de la place, pas le programme.
  *
  *          POURQUOI UN EN-TETE PARTAGE
- *            Deux endroits ont besoin de ce calcul — la creation de la fenetre et le
+ *            Deux endroits ont besoin de ce calcul : la creation de la fenetre et le
  *            rappel de redimensionnement du navigateur, qui vivent dans deux unites de
  *            compilation. L'ecrire deux fois, c'est garantir qu'une seule suivra le jour
  *            ou la regle change : c'est le defaut que ce depot documente sous « deux
@@ -61,14 +61,14 @@
 namespace nkentseu {
 	namespace emscripten_canvas {
 
-		/// Accorde le TAMPON DE DESSIN a la taille AFFICHEE x devicePixelRatio,
+		/// @brief Accorde le TAMPON DE DESSIN a la taille AFFICHEE x devicePixelRatio,
 		/// et rend le tampon obtenu.
 		///
 		/// `fallbackWidth` / `fallbackHeight` ne servent que si le navigateur ne
 		/// sait pas dire la taille CSS (page pas encore mise en page). Ils ne
 		/// doivent JAMAIS l'emporter sur une taille CSS connue : la page decide.
 		///
-		/// N'ecrit RIEN quand la taille calculee est deja la bonne — reecrire
+		/// N'ecrit RIEN quand la taille calculee est deja la bonne : reecrire
 		/// `canvas.width` EFFACE le contenu du canvas et repart d'un tampon
 		/// vierge. Appelee a chaque trame sans ce test, elle produirait un
 		/// clignotement permanent.

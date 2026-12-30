@@ -18,8 +18,9 @@
 
 namespace nkentseu {
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
-			bool mInitialized = false;
+			bool mInitialized = false; ///< Vrai une fois le système d'événements initialisé.
 	};
 
 } // namespace nkentseu

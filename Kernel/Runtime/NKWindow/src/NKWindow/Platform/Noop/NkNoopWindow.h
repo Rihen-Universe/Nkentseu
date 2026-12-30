@@ -23,14 +23,14 @@ namespace nkentseu {
 	 * externe.
 	 */
 	struct NkWindowData {
-			void *mNativeHandle = nullptr;
-			NkString mTitle;
-			NkSurfaceHints mAppliedHints{};
-			uint32 mWidth = 0;
-			uint32 mHeight = 0;
-			bool mVisible = false;
-			bool mFullscreen = false;
-			bool mExternal = false;
+			void *mNativeHandle = nullptr; ///< Poignée native : toujours nullptr sur cette plateforme sans fenêtre.
+			NkString mTitle; ///< Titre de la fenêtre.
+			NkSurfaceHints mAppliedHints{}; ///< Hints de surface appliqués à la création.
+			uint32 mWidth = 0; ///< Largeur courante, en pixels.
+			uint32 mHeight = 0; ///< Hauteur courante, en pixels.
+			bool mVisible = false; ///< Vrai si la fenêtre est visible.
+			bool mFullscreen = false; ///< Vrai si la fenêtre est en plein écran.
+			bool mExternal = false; ///< Vrai : fenêtre native fournie par l'application, non créée par NKWindow.
 	};
 
 } // namespace nkentseu

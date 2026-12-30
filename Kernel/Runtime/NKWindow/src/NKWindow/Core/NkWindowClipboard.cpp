@@ -2,7 +2,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
-// NkWindowClipboard.cpp — Presse-papiers : FALLBACK multiplateforme.
+// NkWindowClipboard.cpp : Presse-papiers : FALLBACK multiplateforme.
 //   Win32 fournit la vraie implementation OS (CF_UNICODETEXT) dans
 //   Platform/Win32/NkWin32Window.cpp ; ce fichier (compile sur TOUTES les
 //   plateformes via Core/**.cpp) fournit un presse-papiers INTERNE a
@@ -24,7 +24,7 @@
 
 namespace nkentseu {
 
-	// Presse-papiers interne (process-global) — partage par toutes les fenetres.
+	// Presse-papiers interne (process-global) : partage par toutes les fenetres.
 	static NkString &NkInternalClipboard() {
 		static NkString s_clip;
 		return s_clip;

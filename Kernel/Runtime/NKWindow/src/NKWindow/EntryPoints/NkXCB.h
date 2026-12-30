@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
 	for (int i = 0; i < screenNum; ++i, xcb_screen_next(&it)) {
 	}
 
-	// Connection is passed via NkEntryState; NkXCBWindow.cpp manages it from there
+	// La connexion passe par NkEntryState ; NkXCBWindow.cpp la gère ensuite
 	nkentseu::NkVector<nkentseu::NkString> args;
 	for (int i = 0; i < argc; ++i)
 		args.PushBack(nkentseu::NkString(argv[i]));

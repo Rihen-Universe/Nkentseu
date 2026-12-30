@@ -1,12 +1,12 @@
 /**
  * @file NkXCBEventSystem.cpp
- * @brief NkXCBEventSystem.cpp Ã¢â‚¬â€ XCB implementation of platform-specific methods
- * @details MÃƒÂ©thodes implÃƒÂ©mentÃƒÂ©es ici :
+ * @brief NkXCBEventSystem.cpp : les méthodes propres à la plateforme, pour XCB
+ * @details Méthodes implémentées ici :
  *            Init, Shutdown (cross-plat dans NkEventSystem.cpp), PumpOS, GetPlatformName
  *
- *          Pattern identique ÃƒÂ  NkWin32EventSystem.cpp :
- *            PumpOS() pompe les ÃƒÂ©vÃƒÂ©nements XCB et appelle Enqueue(evt, winId)
- *            qui gÃƒÂ¨re le ring buffer, les prioritÃƒÂ©s et les callbacks.
+ *          Pattern identique à NkWin32EventSystem.cpp :
+ *            PumpOS() pompe les événements XCB et appelle Enqueue(evt, winId)
+ *            qui gère le ring buffer, les priorités et les callbacks.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -52,7 +52,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// NkEventSystem Ã¢â‚¬â€ mÃƒÂ©thodes platform-spÃƒÂ©cifiques XCB
+	// NkEventSystem : méthodes platform-spécifiques XCB
 	// =============================================================================
 
 	bool NkEventSystem::Init() {
@@ -69,7 +69,7 @@ namespace nkentseu {
 		if (!mData)
 			mData = memory::NkGetDefaultAllocator().New<NkEventSystemData>();
 
-		// Initialiser XKB si la connexion XCB existe dÃƒÂ©jÃƒÂ 
+		// Initialiser XKB si la connexion XCB existe déjà
 		xcb_connection_t *conn = NkXCBGetConnection();
 		if (conn) {
 			if (!mData->mXkbContext)
@@ -161,7 +161,7 @@ namespace nkentseu {
 			sRandrConn = conn;
 		}
 
-		// Ãƒâ€°tat souris prÃƒÂ©cÃƒÂ©dent pour calcul delta
+		// État souris précédent pour calcul delta
 		static int32 sPrevX = 0, sPrevY = 0;
 
 		xcb_generic_event_t *ev;
@@ -286,7 +286,7 @@ namespace nkentseu {
 				}
 
 				// ----------------------------------------------------------------
-				// Souris Ã¢â‚¬â€ boutons
+				// Souris : boutons
 				// ----------------------------------------------------------------
 				case XCB_BUTTON_PRESS:
 				case XCB_BUTTON_RELEASE: {
@@ -357,7 +357,7 @@ namespace nkentseu {
 				}
 
 				// ----------------------------------------------------------------
-				// Souris Ã¢â‚¬â€ dÃƒÂ©placement
+				// Souris : déplacement
 				// ----------------------------------------------------------------
 				case XCB_MOTION_NOTIFY: {
 					auto *me = (xcb_motion_notify_event_t *)ev;
@@ -413,7 +413,7 @@ namespace nkentseu {
 				}
 
 				// ----------------------------------------------------------------
-				// Redimensionnement / dÃƒÂ©placement
+				// Redimensionnement / déplacement
 				// ----------------------------------------------------------------
 				case XCB_CONFIGURE_NOTIFY: {
 					auto *ce = (xcb_configure_notify_event_t *)ev;
@@ -432,7 +432,7 @@ namespace nkentseu {
 									continue;
 								}
 							}
-							// Not a matching ConfigureNotify — push it back is not possible in XCB;
+							// Not a matching ConfigureNotify : push it back is not possible in XCB;
 							// process it inline before moving on.
 							// We'll break and leave it unprocessed (minor: one event may be dropped).
 							platform::NkXcbFree(next);
@@ -465,7 +465,7 @@ namespace nkentseu {
 				}
 
 				// ----------------------------------------------------------------
-				// VisibilitÃƒÂ©
+				// Visibilité
 				// ----------------------------------------------------------------
 				case XCB_MAP_NOTIFY: {
 					NkWindowShownEvent e;

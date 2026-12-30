@@ -56,8 +56,8 @@ extern "C" void android_main(android_app *app) {
 	NK_ANDROID_BOOTLOG("app_dummy done");
 	nkentseu::nk_android_global_app = app;
 
-	// Wait explicitly for APP_CMD_INIT_WINDOW before entering nkmain().
-	// This matches the stable startup pattern used in working examples.
+	// Attend explicitement APP_CMD_INIT_WINDOW avant d'entrer dans nkmain().
+	// C'est le démarrage stable des exemples qui fonctionnent.
 	while (!app->window && !app->destroyRequested) {
 		int events = 0;
 		android_poll_source *source = nullptr;

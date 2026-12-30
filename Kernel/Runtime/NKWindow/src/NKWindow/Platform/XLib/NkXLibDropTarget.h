@@ -33,17 +33,26 @@
 
 namespace nkentseu {
 
+	/// @brief Cible de dépôt d'une fenêtre sur cette plateforme : reçoit les glisser-déposer du système et appelle les
+	///        rappels de l'application.
 	class NkXLibDropTarget {
 		public:
+			/// @brief Rappel appelé quand des fichiers sont déposés.
 			using DropFileCallback = NkFunction<void(const NkDropFileEvent &)>;
+			/// @brief Rappel appelé quand un texte est déposé.
 			using DropTextCallback = NkFunction<void(const NkDropTextEvent &)>;
+			/// @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			using DropEnterCallback = NkFunction<void(const NkDropEnterEvent &)>;
+			/// @brief Rappel appelé quand un glisser quitte la fenêtre.
 			using DropLeaveCallback = NkFunction<void(const NkDropLeaveEvent &)>;
 
-			// Legacy compatibility callbacks (ancienne API data-only)
+			/// @brief Legacy compatibility callbacks (ancienne API data-only)
 			using DropFilesDataCallback = NkFunction<void(const NkDropFileData &)>;
+			/// @brief Rappel appelé avec le texte déposé.
 			using DropTextDataCallback = NkFunction<void(const NkDropTextData &)>;
+			/// @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			using DropEnterDataCallback = NkFunction<void(const NkDropEnterData &)>;
+			/// @brief Rappel appelé quand un glisser quitte la fenêtre.
 			using DropLeaveDataCallback = NkFunction<void()>;
 
 			explicit NkXLibDropTarget(Display *display, ::Window window) : mDisplay(display), mWindow(window) {
@@ -51,44 +60,58 @@ namespace nkentseu {
 				SetXdndAware();
 			}
 
-			// API Win32-like (events)
+			/// @brief API Win32-like (events)
 			void SetDropFileCallback(DropFileCallback cb) {
 				mDropFile = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel du texte déposé.
+			/// @param cb Rappel à appeler.
 			void SetDropTextCallback(DropTextCallback cb) {
 				mDropText = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de l'entrée d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropEnterCallback(DropEnterCallback cb) {
 				mDropEnter = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de la sortie d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropLeaveCallback(DropLeaveCallback cb) {
 				mDropLeave = traits::NkMove(cb);
 			}
 
-			// Legacy API compatibility
+			/// @brief Legacy API compatibility
 			void SetDropFilesCallback(DropFilesDataCallback cb) {
 				mDropFilesData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel du texte déposé.
+			/// @param cb Rappel à appeler.
 			void SetDropTextCallback(DropTextDataCallback cb) {
 				mDropTextData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de l'entrée d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropEnterCallback(DropEnterDataCallback cb) {
 				mDropEnterData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de la sortie d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropLeaveCallback(DropLeaveDataCallback cb) {
 				mDropLeaveData = traits::NkMove(cb);
 			}
 
-			// Appeler depuis la boucle events XLib:
-			// - sur ClientMessage  : HandleClientMessage(xev.xclient)
-			// - sur SelectionNotify: HandleSelectionNotify(xev.xselection)
+			/// @brief Appeler depuis la boucle events XLib:
+			/// - sur ClientMessage  : HandleClientMessage(xev.xclient)
+			/// - sur SelectionNotify: HandleSelectionNotify(xev.xselection)
 			void HandleClientMessage(const XClientMessageEvent &ev);
+			/// @brief Reçoit la réponse à la demande de sélection : les données déposées sont prêtes à lire.
+			/// @param ev Événement du serveur.
 			void HandleSelectionNotify(const XSelectionEvent &ev);
 
 		private:
@@ -203,7 +226,7 @@ namespace nkentseu {
 
 				NkString result;
 				if (data) {
-					// Xdnd uses 8-bit strings for text/uri-list and text/plain
+					// Xdnd transporte text/uri-list et text/plain en chaînes de 8 bits
 					result = NkString(reinterpret_cast<const char *>(data), static_cast<NkString::SizeType>(nItems));
 					platform::NkX11Free(data);
 				}
@@ -241,7 +264,7 @@ namespace nkentseu {
 					if (line.Empty() || line[0] == '#')
 						continue;
 
-					// Must start with "file://"
+					// Doit commencer par "file://"
 					if (!line.StartsWith("file://"))
 						continue;
 
@@ -380,7 +403,7 @@ namespace nkentseu {
 		SendFinished(true);
 	}
 
-	// Backward-compatible alias
+	/// @brief Backward-compatible alias
 	using NkXLibDropImpl = NkXLibDropTarget;
 
 } // namespace nkentseu

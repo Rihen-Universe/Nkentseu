@@ -168,11 +168,15 @@ namespace nkentseu {
 		 * tenté.
 		 */
 		struct NkImmFunctions {
-				bool load = false;
-				FnGetContext getContext = nullptr;
+				bool load = false; ///< Vrai une fois les fonctions chargées.
+				FnGetContext getContext = nullptr; ///< Fonction du système chargée à l'exécution ; nullptr si absente.
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnReleaseContext releaseContext = nullptr;
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnGetCompositionStringW getCompositionStringW = nullptr;
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnSetCompositionWindow setCompositionWindow = nullptr;
+				/// @brief Fonction du système chargée à l'exécution ; nullptr si absente.
 				FnSetCandidateWindow setCandidateWindow = nullptr;
 		};
 

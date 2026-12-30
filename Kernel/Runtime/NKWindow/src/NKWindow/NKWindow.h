@@ -14,7 +14,7 @@
 #define __NKENTSEU_NKWINDOW_UMBRELLA_H__
 
 // =============================================================================
-// NkWindow.h — Header principal NkWindow v2
+// NkWindow.h : Header principal NkWindow v2
 // =============================================================================
 
 #include "NKPlatform/NkPlatformDetect.h"
@@ -35,8 +35,8 @@
 #include "NKEvent/NkGamepadEvent.h"
 #include "NKEvent/NkDropEvent.h"
 #include "NKEvent/NkEventSystem.h"
-// NKRenderer is intentionally not included here to avoid reverse dependency
-// NKWindow -> NKRenderer. Include NKRenderer headers explicitly where needed.
+// NKRenderer n'est volontairement pas inclus ici, pour éviter la dépendance inverse
+// NKWindow -> NKRenderer. Inclure ses en-têtes explicitement là où il le faut.
 
 #include "Core/NkDialogs.h"
 #include "Core/NkEntry.h"

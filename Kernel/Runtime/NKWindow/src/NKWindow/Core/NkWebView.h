@@ -79,8 +79,11 @@ namespace nkentseu {
 			static NkWebView *Create(NkWindow &window, int32 x, int32 y, int32 w, int32 h, const NkString &folderData,
 									 NkString &reason);
 
+			/// @brief Ferme la vue et libère sa ressource native.
 			~NkWebView();
+			/// @brief Copie interdite : la vue possède une ressource native.
 			NkWebView(const NkWebView &) = delete;
+			/// @brief Affectation par copie interdite, pour la même raison.
 			NkWebView &operator=(const NkWebView &) = delete;
 
 			/**

@@ -8,7 +8,7 @@
 
 // =============================================================================
 // NkWindow.h
-// Classe publique Window — implémentation concrète.
+// Classe publique Window : implémentation concrète.
 // Les membres platform-spécifiques sont encapsulés dans NkWindowData,
 // défini par le backend platform (NkWin32Window.h, NkXLibWindow.h…).
 //
@@ -38,7 +38,7 @@
 #include "NKEvent/NkSafeArea.h"
 #include "NkSurface.h"
 #include "NKEvent/NkWindowId.h"
-#include "NKEvent/NkSystemEvent.h" // NkDisplayInfo, NkDisplayChange (�num�ration moniteurs)
+#include "NKEvent/NkSystemEvent.h" // NkDisplayInfo, NkDisplayChange (énumération moniteurs)
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKMath/NKMath.h"
@@ -78,7 +78,7 @@ namespace nkentseu {
 	class NkEventSystem;
 
 	// ---------------------------------------------------------------------------
-	// NkClipboardImage — image du presse-papiers en pixels bruts.
+	// NkClipboardImage : image du presse-papiers en pixels bruts.
 	//
 	// RGBA8 nu (width*height*4 octets, lignes du HAUT vers le bas) et non un
 	// NkImage : NKWindow ne dépend PAS de NKImage (le fenêtrage n'a pas à tirer
@@ -93,8 +93,8 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkClipboardImage {
-			uint32 width = 0;
-			uint32 height = 0;
+			uint32 width = 0; ///< Largeur en pixels.
+			uint32 height = 0; ///< Hauteur en pixels.
 			NkVector<uint8> pixels; ///< RGBA8, taille = width * height * 4
 
 			/**
@@ -109,7 +109,7 @@ namespace nkentseu {
 	};
 
 	// ---------------------------------------------------------------------------
-	// NkWindow — façade de fenêtre cross-plateforme
+	// NkWindow : façade de fenêtre cross-plateforme
 	// ---------------------------------------------------------------------------
 
 	/**
@@ -119,12 +119,19 @@ namespace nkentseu {
 	 */
 	class NkWindow {
 		public:
+			/// @brief Construit une fenêtre fermée ; Create l'ouvre.
 			NkWindow();
+			/// @brief Construit la fenêtre et l'ouvre par Create.
+			/// @param config Configuration de la fenêtre.
 			explicit NkWindow(const NkWindowConfig &config);
+			/// @brief Ferme la fenêtre si elle est encore ouverte.
 			~NkWindow();
 
+			/// @brief Copie interdite : une fenêtre possède sa fenêtre native.
 			NkWindow(const NkWindow &) = delete;
+			/// @brief Affectation par copie interdite, pour la même raison.
 			NkWindow &operator=(const NkWindow &) = delete;
+			/// @brief Déplacement : la fenêtre native passe à la nouvelle instance.
 			NkWindow(NkWindow &&) = default;
 			/**
 			 * @fn operator=
@@ -232,9 +239,9 @@ namespace nkentseu {
 			NkWindowConfig GetConfig() const;
 
 			// --- Moniteurs / Display (hot-plug + DPI runtime) ---
-			// �num�re tous les moniteurs connect�s. Recalcule � chaque appel
-			// (refl�te l'�tat courant � utile apr�s un NkSystemDisplayEvent de
-			// hot-plug). Le premier �l�ment n'est pas garanti d'�tre le primaire :
+			// Énumère tous les moniteurs connectés. Recalcule à chaque appel
+			// (reflète l'état courant, utile après un NkSystemDisplayEvent de
+			// hot-plug). Le premier élément n'est pas garanti d'être le primaire :
 			// utiliser NkDisplayInfo::isPrimary pour l'identifier.
 			/**
 			 * @fn EnumerateMonitors
@@ -244,15 +251,15 @@ namespace nkentseu {
 			 * NkDisplayInfo::isPrimary.
 			 */
 			NkVector<NkDisplayInfo> EnumerateMonitors() const;
-			// Moniteur qui contient (majoritairement) cette fen�tre. Sur les
-			// plateformes mono-�cran (mobile/web) retourne l'�cran courant.
+			// Moniteur qui contient (majoritairement) cette fenêtre. Sur les
+			// plateformes mono-écran (mobile/web) retourne l'écran courant.
 			/**
 			 * @fn GetCurrentMonitor
 			 * @brief Donne le moniteur qui contient, en majorité, cette fenêtre.
 			 * @return Le moniteur ; sur les plateformes à écran unique (mobile, web), l'écran courant.
 			 */
 			NkDisplayInfo GetCurrentMonitor() const;
-			// Nombre de moniteurs connect�s (>= 1 si au moins un �cran).
+			// Nombre de moniteurs connectés (>= 1 si au moins un écran).
 			/**
 			 * @fn GetMonitorCount
 			 * @brief Compte les moniteurs connectés.
@@ -435,13 +442,13 @@ namespace nkentseu {
 			 * @ingroup NKWindow
 			 */
 			enum class NkBenchMouse {
-				NK_BenchMouse_Maximize_Hover,
-				NK_BenchMouse_Maximize_Press,
-				NK_BenchMouse_Maximize_Release,
-				NK_BenchMouse_Maximize_Leave,
-				NK_BenchMouse_Move,
-				NK_BenchMouse_Press,
-				NK_BenchMouse_Release
+				NK_BenchMouse_Maximize_Hover, ///< Survol du bouton Agrandir.
+				NK_BenchMouse_Maximize_Press, ///< Appui sur le bouton Agrandir.
+				NK_BenchMouse_Maximize_Release, ///< Relâchement sur le bouton Agrandir.
+				NK_BenchMouse_Maximize_Leave, ///< Sortie du bouton Agrandir.
+				NK_BenchMouse_Move, ///< Déplacement.
+				NK_BenchMouse_Press, ///< Appui.
+				NK_BenchMouse_Release ///< Relâchement.
 			};
 			/**
 			 * @fn NativeMouse
@@ -465,14 +472,14 @@ namespace nkentseu {
 			 * @ingroup NKWindow
 			 */
 			enum class NkResizeEdge {
-				NK_ResizeEdge_Left,
-				NK_ResizeEdge_Right,
-				NK_ResizeEdge_Top,
-				NK_ResizeEdge_Bottom,
-				NK_ResizeEdge_Top_Left,
-				NK_ResizeEdge_Top_Right,
-				NK_ResizeEdge_Bottom_Left,
-				NK_ResizeEdge_Bottom_Right
+				NK_ResizeEdge_Left, ///< Bord gauche.
+				NK_ResizeEdge_Right, ///< Bord droit.
+				NK_ResizeEdge_Top, ///< Bord haut.
+				NK_ResizeEdge_Bottom, ///< Bord bas.
+				NK_ResizeEdge_Top_Left, ///< Coin haut gauche.
+				NK_ResizeEdge_Top_Right, ///< Coin haut droit.
+				NK_ResizeEdge_Bottom_Left, ///< Coin bas gauche.
+				NK_ResizeEdge_Bottom_Right ///< Coin bas droit.
 			};
 			/**
 			 * @fn BeginResize
@@ -563,7 +570,7 @@ namespace nkentseu {
 			// ── LA COULEUR DE FOND, APRES LA CREATION (26/09) ─────────────────
 			//
 			// `NkWindowConfig::bgColor` ne se reglait qu'a la creation. Rodolf a
-			// demande a pouvoir en changer en cours de route — pour un theme
+			// demande a pouvoir en changer en cours de route : pour un theme
 			// clair/sombre qui bascule, par exemple.
 			//
 			// ⚠️ ET CE SETTER LEVE UNE LIMITE QUE LA CONFIGURATION PORTE ENCORE.
@@ -643,10 +650,10 @@ namespace nkentseu {
 			// quand la source le fournit) ; autres plateformes = fallback interne
 			// à l'application (copier/coller intra-app) en attendant les
 			// implémentations OS (X11 CLIPBOARD image/png, NSPasteboard,
-			// wl_data_device — notées dans la ROADMAP).
+			// wl_data_device : notées dans la ROADMAP).
 			//
 			// Limite Win32 assumée : les sources qui ne posent QU'un PNG (sans
-			// DIB) ne sont pas lues — décoder du PNG exigerait NKImage, que
+			// DIB) ne sont pas lues : décoder du PNG exigerait NKImage, que
 			// NKWindow ne tire pas. Dans la pratique, capture d'écran Windows et
 			// navigateurs posent aussi un DIB.
 
@@ -724,7 +731,7 @@ namespace nkentseu {
 			 * @brief Empêche ou autorise la rotation (Android).
 			 * @param lock true pour empêcher la rotation.
 			 */
-			void SetLockOrientation(bool lock); // Emp�cher la rotation
+			void SetLockOrientation(bool lock); // Empêcher la rotation
 			/**
 			 * @fn GetLockOrientation
 			 * @brief Dit si la rotation est verrouillée.
@@ -867,8 +874,8 @@ namespace nkentseu {
 			void CaptureMouse(bool capture);
 
 			// --- Curseur ---
-			// Forme du curseur dans la zone client (consomm� par les UI : poign�e de
-			// redimensionnement, lien cliquable, champ texte...). Mapp� sur les
+			// Forme du curseur dans la zone client (consommé par les UI : poignée de
+			// redimensionnement, lien cliquable, champ texte...). Mappé sur les
 			// curseurs natifs (Win32 IDC_*, etc.). IMPLEMENTEE SUR WIN32 SEULEMENT (26/09) : X11,
 			// Wayland et macOS ecrivent un REFUS NOMME au journal ; mobile, web et
 			// console sont sans objet. La phrase d avant -- "no-op sur mobile/web" --
@@ -883,7 +890,7 @@ namespace nkentseu {
 			 * @ingroup NKWindow
 			 */
 			enum class NkCursorType {
-				NK_CursorType_Arrow = 0,   ///< fl�che standard
+				NK_CursorType_Arrow = 0,   ///< flèche standard
 				NK_CursorType_Text_Input,  ///< I-beam (saisie texte)
 				NK_CursorType_Hand,		   ///< main (lien)
 				NK_CursorType_Resize_Ns,   ///< redimensionnement vertical  ↕
@@ -891,8 +898,8 @@ namespace nkentseu {
 				NK_CursorType_Resize_Nwse, ///< diagonale ↘↖
 				NK_CursorType_Resize_Nesw  ///< diagonale ↗↙
 			};
-			// Persistant : � rappeler chaque frame avec le curseur voulu (sinon, sur
-			// certaines plateformes, le syst�me le r�initialise � la fl�che).
+			// Persistant : à rappeler chaque frame avec le curseur voulu (sinon, sur
+			// certaines plateformes, le système le réinitialise à la flèche).
 			// ⚠️ AUCUN `GetCursor()` N'EXISTE, et ce n'est pas le manque le plus
 			//    couteux ici : sur Win32 la forme est **reimposee a chaque mouvement**
 			//    (WM_SETCURSOR), donc un getter renverrait ce qu'on a demande, pas ce
@@ -937,9 +944,9 @@ namespace nkentseu {
 			void ClipMouseToClient(bool clip);
 
 			// --- Clavier logiciel (mobile : iOS / Android) ---
-			// Type de clavier logiciel demand� � influe sur la disposition des
-			// touches propos�es par l'OS (mapp� sur UIKeyboardType iOS / inputType
-			// Android). Ignor� sur les plateformes � clavier physique.
+			// Type de clavier logiciel demandé : influe sur la disposition des
+			// touches proposées par l'OS (mappé sur UIKeyboardType iOS / inputType
+			// Android). Ignoré sur les plateformes à clavier physique.
 			/**
 			 * @enum NkSoftKeyboardType
 			 * @brief Type de clavier logiciel demandé : influe sur la disposition des touches proposées par l'OS
@@ -948,15 +955,15 @@ namespace nkentseu {
 			 * @ingroup NKWindow
 			 */
 			enum class NkSoftKeyboardType {
-				NK_SoftKeyboardType_Default = 0, ///< clavier alphanum�rique standard
+				NK_SoftKeyboardType_Default = 0, ///< clavier alphanumérique standard
 				NK_SoftKeyboardType_ASCII,		 ///< ASCII uniquement (identifiants, code)
-				NK_SoftKeyboardType_Number,		 ///< pav� num�rique (chiffres)
-				NK_SoftKeyboardType_Phone,		 ///< pav� t�l�phone
-				NK_SoftKeyboardType_Email,		 ///< optimis� e-mail (� @ � accessible)
-				NK_SoftKeyboardType_URL,		 ///< optimis� URL (� / � � .com � accessibles)
-				NK_SoftKeyboardType_Decimal		 ///< num�rique avec s�parateur d�cimal
+				NK_SoftKeyboardType_Number,		 ///< pavé numérique (chiffres)
+				NK_SoftKeyboardType_Phone,		 ///< pavé téléphone
+				NK_SoftKeyboardType_Email,		 ///< optimisé e-mail (« @ » accessible)
+				NK_SoftKeyboardType_URL,		 ///< optimisé URL (« / » et « .com » accessibles)
+				NK_SoftKeyboardType_Decimal		 ///< numérique avec séparateur décimal
 			};
-			// Libell� / s�mantique de la touche de retour du clavier logiciel.
+			// Libellé / sémantique de la touche de retour du clavier logiciel.
 			/**
 			 * @enum NkSoftKeyboardReturnKey
 			 * @brief Libellé et sémantique de la touche de retour du clavier logiciel : défaut, terminé, aller,
@@ -964,16 +971,16 @@ namespace nkentseu {
 			 * @ingroup NKWindow
 			 */
 			enum class NkSoftKeyboardReturnKey {
-				NK_SoftKeyboardReturnKey_Default = 0,
-				NK_SoftKeyboardReturnKey_Done,
-				NK_SoftKeyboardReturnKey_Go,
-				NK_SoftKeyboardReturnKey_Next,
-				NK_SoftKeyboardReturnKey_Search,
-				NK_SoftKeyboardReturnKey_Send
+				NK_SoftKeyboardReturnKey_Default = 0, ///< Touche Entrée par défaut.
+				NK_SoftKeyboardReturnKey_Done, ///< Touche « Terminé ».
+				NK_SoftKeyboardReturnKey_Go, ///< Touche « Aller ».
+				NK_SoftKeyboardReturnKey_Next, ///< Touche « Suivant ».
+				NK_SoftKeyboardReturnKey_Search, ///< Touche « Rechercher ».
+				NK_SoftKeyboardReturnKey_Send ///< Touche « Envoyer ».
 			};
 
-			// Options d'un clavier logiciel (valeurs par d�faut = saisie de texte
-			// g�n�rique avec correction automatique).
+			// Options d'un clavier logiciel (valeurs par défaut = saisie de texte
+			// générique avec correction automatique).
 			/**
 			 * @struct NkSoftKeyboardConfig
 			 * @brief Options d'un clavier logiciel ; les défauts font une saisie de texte générique avec correction
@@ -981,25 +988,27 @@ namespace nkentseu {
 			 * @ingroup NKWindow
 			 */
 			struct NkSoftKeyboardConfig {
+					/// @brief Type du clavier virtuel.
 					NkSoftKeyboardType type = NkSoftKeyboardType::NK_SoftKeyboardType_Default;
+					/// @brief Libellé de la touche Entrée du clavier virtuel.
 					NkSoftKeyboardReturnKey returnKey = NkSoftKeyboardReturnKey::NK_SoftKeyboardReturnKey_Default;
 					bool autocorrect = true;	 ///< correction/suggestions automatiques
-					bool autocapitalize = false; ///< majuscule auto en d�but de phrase
-					bool secure = false;		 ///< champ mot de passe (saisie masqu�e)
+					bool autocapitalize = false; ///< majuscule auto en début de phrase
+					bool secure = false;		 ///< champ mot de passe (saisie masquée)
 			};
 
-			// Affiche le clavier logiciel (mobile) et d�marre une session de saisie.
-			// La saisie est ensuite d�livr�e par le syst�me d'�v�nements :
-			//   - NkTextInputEvent  pour chaque caract�re Unicode (via GetUtf8/GetCodepoint) ;
-			//   - NkKeyPressEvent/NkKeyReleaseEvent pour NK_BACK (retour arri�re),
+			// Affiche le clavier logiciel (mobile) et démarre une session de saisie.
+			// La saisie est ensuite délivrée par le système d'événements :
+			//   - NkTextInputEvent  pour chaque caractère Unicode (via GetUtf8/GetCodepoint) ;
+			//   - NkKeyPressEvent/NkKeyReleaseEvent pour NK_BACK (retour arrière),
 			//     NK_ENTER (retour) et NK_TAB (tabulation).
-			// � appeler quand un champ texte prend le focus. No-op sur desktop
+			// À appeler quand un champ texte prend le focus. No-op sur desktop
 			// (clavier physique) et sur les backends sans clavier logiciel.
-			// NB : pas de d�faut `= {}` ici � clang-mingw (Windows) refuse un
-			// brace-init d'une struct imbriqu�e � initialiseurs par d�faut tant que
-			// la classe englobante est incompl�te ("default member initializer for
+			// NB : pas de défaut `= {}` ici : clang-mingw (Windows) refuse un
+			// brace-init d'une struct imbriquée à initialiseurs par défaut tant que
+			// la classe englobante est incomplète ("default member initializer for
 			// 'type' needed within definition of enclosing class"). Pour un appel
-			// "d�fauts", passer explicitement `NkSoftKeyboardConfig{}`.
+			// "défauts", passer explicitement `NkSoftKeyboardConfig{}`.
 			/**
 			 * @fn ShowSoftKeyboard
 			 * @brief Affiche le clavier logiciel (mobile) et démarre une session de saisie.
@@ -1013,14 +1022,14 @@ namespace nkentseu {
 			 */
 			void ShowSoftKeyboard(const NkSoftKeyboardConfig &config);
 			// Masque le clavier logiciel et termine la session de saisie. No-op
-			// l� o� ShowSoftKeyboard l'est.
+			// là où ShowSoftKeyboard l'est.
 			/**
 			 * @fn HideSoftKeyboard
 			 * @brief Masque le clavier logiciel et termine la session de saisie ; sans effet là où ShowSoftKeyboard
 			 * l'est.
 			 */
 			void HideSoftKeyboard();
-			// true si le clavier logiciel est actuellement affich� par cette fen�tre.
+			// true si le clavier logiciel est actuellement affiché par cette fenêtre.
 			/**
 			 * @fn IsSoftKeyboardVisible
 			 * @brief Dit si le clavier logiciel est affiché par cette fenêtre.
@@ -1110,7 +1119,7 @@ namespace nkentseu {
 			 */
 			NkSurfaceDesc GetSurfaceDesc() const;
 
-			// Platform data — accessed directly by backend .cpp files
+			// Platform data : accessed directly by backend .cpp files
 			struct NkWindowData mData;
 
 			// Config accessible aux backends (.cpp plateforme), comme mData : permet
@@ -1132,10 +1141,10 @@ namespace nkentseu {
 			NkError mLastError;
 	};
 
-	// ⚠️ LA PORTE NOMMEE : delegation pure vers NkWindow::SetMousePositionClient.
-	//    Voir le commentaire sur sa declaration `friend` dans la classe.
-	//    Elle est DEHORS de la classe : c'est une fonction libre, pas une
-	//    methode -- elle nomme la fenetre dans sa signature.
+	/// @brief ⚠️ LA PORTE NOMMEE : delegation pure vers NkWindow::SetMousePositionClient.
+	///    Voir le commentaire sur sa declaration `friend` dans la classe.
+	///    Elle est DEHORS de la classe : c'est une fonction libre, pas une
+	///    methode -- elle nomme la fenetre dans sa signature.
 	inline bool NkPlaceMouseInWindow(NkWindow &window, int32 x, int32 y) {
 		return window.SetMousePositionClient(x, y);
 	}

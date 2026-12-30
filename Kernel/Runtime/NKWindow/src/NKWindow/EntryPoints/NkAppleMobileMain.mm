@@ -3,7 +3,7 @@
  * @brief le point d'entrée iOS/tvOS/visionOS, côté ObjC++.
  * @details Même chirurgie que NkCocoaMain.mm : NkAppleMobile.h définissait délégué
  *          UIKit + main() EN OBJECTIVE-C dans un header inclus par le main.cpp C++ des
- *          applications (NSString dans une TU C++ = mur d'erreurs — révélé par le
+ *          applications (NSString dans une TU C++ = mur d'erreurs : révélé par le
  *          premier probe iOS en CI, 2026-08-11). Tout l'ObjC vit ici, compilé par
  *          NKWindow ; le header ne fait que déléguer (NkAppleMobileRunApp).
  *

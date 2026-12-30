@@ -6,7 +6,7 @@
  *          Point 2 : NkWin32FindWindow() remplace gNkWin32WindowMap direct
  *          Point 4 : WM_DESTROY conditionne PostQuitMessage au compte de fenêtres
  *                    Chaque event porte son winId via Enqueue(evt, winId)
- *          Point 5 : Enqueue() (dans NkEventSystem) prend le winId — plus de
+ *          Point 5 : Enqueue() (dans NkEventSystem) prend le winId, plus de
  *                    SetWindowId séparé ici, tout est atomique dans Enqueue
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -65,7 +65,7 @@ namespace nkentseu {
 		static NkWin32EvtData sWin32Data;
 	} // namespace
 
-	// Forward déclaration unique — NkWin32WndProc appelle NkWin32ProcessMessage
+	// Forward déclaration unique : NkWin32WndProc appelle NkWin32ProcessMessage
 	// qui est défini plus bas dans le fichier.
 	static LRESULT NkWin32ProcessMessage(NkEventSystem &sys, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
 										  NkWindowId winId, NkWindow *owner);
@@ -120,7 +120,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// NkWin32WndProc — procédure de fenêtre Win32
+	// NkWin32WndProc : procédure de fenêtre Win32
 	//
 	// Point 1 : NkWESystem::Events() remplace NkEventSystem::Instance()
 	// Point 2 : NkWin32RegisterWindow / NkWin32FindWindow remplacent les globals
@@ -233,10 +233,10 @@ namespace nkentseu {
 	// =============================================================================
 	// ProcessMessage
 	//
-	// Point 4 : WM_DESTROY — PostQuitMessage uniquement si c'est la dernière fenêtre.
+	// Point 4 : WM_DESTROY, PostQuitMessage uniquement si c'est la dernière fenêtre.
 	//           Chaque Enqueue(evt, winId) estampille l'event avec le bon winId.
 	// Point 5 : Enqueue() (dans NkEventSystem.cpp) gère le lock de mQueueMutex
-	//           de façon atomique — pas de double SetWindowId ici.
+	//           de façon atomique : pas de double SetWindowId ici.
 	// =============================================================================
 
 	static LRESULT NkWin32ProcessMessage(NkEventSystem &sys, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
@@ -251,7 +251,7 @@ namespace nkentseu {
 
 		switch (msg) {
 				// =====================================================================
-				// Fenêtre — cycle de vie
+				// Fenêtre : cycle de vie
 				// =====================================================================
 
 			case WM_CREATE: {
@@ -322,7 +322,7 @@ namespace nkentseu {
 				break;
 			}
 
-			// ── LE FOND EST PEINT — `bgColor` devient visible (26/09) ─────────────
+			// ── LE FOND EST PEINT : `bgColor` devient visible (26/09) ─────────────
 			//
 			// AVANT : on rendait 1 sans toucher au HDC. La brosse de la classe,
 			// alimentee par `config.bgColor` depuis le 25/09, n'etait donc JAMAIS
@@ -330,7 +330,7 @@ namespace nkentseu {
 			// fond », on repondait « c'est fait », et rien n'etait peint. Une
 			// fenetre qui ne dessine pas gardait les pixels qui trainaient.
 			// `bgColor` n'agissait que sur la zone decouverte PENDANT un
-			// redimensionnement, peinte par le systeme avant WM_PAINT — donc
+			// redimensionnement, peinte par le systeme avant WM_PAINT : donc
 			// invisible des que `resizable` vaut false.
 			//
 			// Rodolf l'a constate le 26/09 en direct : « la bgColor n'est pas
@@ -341,7 +341,7 @@ namespace nkentseu {
 			//    etale et ce que WM_PAINT dessine ensuite, pas du remplissage
 			//    lui-meme. Ici on peint la couleur que l'appelant a DEMANDEE : s'il
 			//    dessine par-dessus, il couvre sa propre couleur ; s'il ne dessine
-			//    rien — le cas de tous les exemples d'enseignement — il obtient
+			//    rien : le cas de tous les exemples d'enseignement, il obtient
 			//    enfin le fond qu'il a decrit.
 			//
 			// ⚠️ ON LIT LA BROSSE DE LA CLASSE, on n'en fabrique pas une. Elle
@@ -351,7 +351,7 @@ namespace nkentseu {
 			//    propriete : il n'y a rien a liberer ici.
 			//
 			// ⚠️ ET SI LA BROSSE MANQUE, on ne peint pas et on rend 1 comme avant
-			//    — jamais un fond de repli d'une autre couleur, qui ferait croire a
+			//    jamais un fond de repli d'une autre couleur, qui ferait croire a
 			//    un `bgColor` tenu alors qu'il ne l'est pas.
 			// ⚠️ LA BROSSE DE LA FENETRE L'EMPORTE SUR CELLE DE LA CLASSE. Celle
 			//    de la classe vient de `config.bgColor` a la creation et se
@@ -374,7 +374,7 @@ namespace nkentseu {
 			}
 
 			// =====================================================================
-			// Fenêtre — focus / visibilité
+			// Fenêtre : focus / visibilité
 			// =====================================================================
 			case WM_ACTIVATE:
 				if (wp == WA_ACTIVE) {
@@ -410,7 +410,7 @@ namespace nkentseu {
 			}
 
 				// =====================================================================
-				// Fenêtre — taille / position
+				// Fenêtre : taille / position
 				// =====================================================================
 
 			case WM_SIZING: {
@@ -807,7 +807,7 @@ namespace nkentseu {
 			}
 
 				// =====================================================================
-				// IME — la composition EN COURS (29/09)
+				// IME : la composition EN COURS (29/09)
 				//
 				// Le texte VALIDE continue d'arriver par WM_CHAR (DefWindowProc
 				// transforme le resultat en WM_IME_CHAR puis WM_CHAR) : rien ne
@@ -922,7 +922,7 @@ namespace nkentseu {
 				break;
 
 			// =====================================================================
-			// Bornes de taille — EN COORDONNEES FENETRE
+			// Bornes de taille : EN COORDONNEES FENETRE
 			//
 			// ⚠️ LE DEFAUT CORRIGE LE 25/09 : `ptMinTrackSize` etait rempli avec les
 			//    valeurs CLIENT telles quelles. Or MINMAXINFO parle en coordonnees
@@ -937,7 +937,7 @@ namespace nkentseu {
 			//
 			// Fenetre sans cadre : WM_NCCALCSIZE rend toute la fenetre cliente, donc
 			// fenetre == client et il ne faut RIEN ajuster (meme regle qu'a la
-			// creation — l'ajustement y fabriquait deja une bande morte).
+			// creation : l'ajustement y fabriquait deja une bande morte).
 			// =====================================================================
 			case WM_GETMINMAXINFO:
 				if (owner) {
@@ -989,17 +989,17 @@ namespace nkentseu {
 			// Windows n'a pas de « mode plein ecran » que l'on puisse interdire par
 			// un style. Ce que l'utilisateur a sous la main, c'est :
 			//   • le raccourci systeme Win+Haut / Win+Fleche, qui arrive en
-			//     WM_SYSCOMMAND SC_MAXIMIZE — deja filtre au-dessus quand
+			//     WM_SYSCOMMAND SC_MAXIMIZE : deja filtre au-dessus quand
 			//     `maximizable` ou `resizable` est faux, et filtre ici quand c'est
 			//     `canFullscreen` qui est faux ;
 			//   • la touche F11, que BEAUCOUP d'applications interpretent elles-memes.
 			//     NKWindow ne lui donne AUCUN sens : elle part a l'application comme
 			//     n'importe quelle touche. Interdire F11 ici serait interdire une
-			//     touche, pas un mode — et casser les applications qui s'en servent
+			//     touche, pas un mode : et casser les applications qui s'en servent
 			//     pour autre chose.
 			//
 			// ⚠️ CE QUE CE REGLAGE NE FAIT PAS, et c'est dit plutot que laisse croire :
-			//    il n'empeche pas `NkWindow::SetFullscreen(true)` — un appel explicite
+			//    il n'empeche pas `NkWindow::SetFullscreen(true)` : un appel explicite
 			//    du programme est un ordre, exactement comme `Maximize()`. Et il
 			//    n'empeche pas l'utilisateur de glisser la fenetre en haut de l'ecran
 			//    (l'accrochage Aero), qui maximise sans passer par SC_MAXIMIZE : pour
@@ -1022,7 +1022,7 @@ namespace nkentseu {
 			}
 
 			// Glisser la barre de titre : DefWindowProc transforme ce message en
-			// SC_MOVE, donc le filtre ci-dessus suffirait — mais l'arreter ici evite
+			// SC_MOVE, donc le filtre ci-dessus suffirait : mais l'arreter ici evite
 			// en plus le clignotement du menu systeme sous le curseur.
 			case WM_NCLBUTTONDOWN:
 				if (owner && !owner->GetConfig().movable && wp == HTCAPTION)
@@ -1070,7 +1070,7 @@ namespace nkentseu {
 				break;
 
 			// =====================================================================
-			// Curseur (zone client) — applique le curseur demandé par l'UI. Sans
+			// Curseur (zone client) : applique le curseur demandé par l'UI. Sans
 			// ça, Windows réinitialise au curseur de classe (flèche) à chaque move.
 			// =====================================================================
 			case WM_SETCURSOR:

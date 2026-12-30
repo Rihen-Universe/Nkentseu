@@ -4,12 +4,12 @@
  *        jamais en silence.
  * @details CE QUI NE PEUT PAS AGIR DOIT LE DIRE.
  *
- *          `NkWindowConfig` promet vingt-cinq réglages. Aucun dorsal ne les tient tous —
+ *          `NkWindowConfig` promet vingt-cinq réglages. Aucun dorsal ne les tient tous
  *          et c'est normal : un téléphone n'a pas de barre de titre, `xdg-shell` n'a pas
  *          de « toujours au-dessus ». Ce qui n'est PAS normal, c'est qu'un réglage non
  *          tenu s'accepte en SILENCE : l'utilisateur pose `resizable = false`, voit sa
  *          fenêtre se redimensionner quand même, et cherche l'erreur chez lui. Une
- *          propriété qui s'accepte sans agir est pire qu'une propriété absente —
+ *          propriété qui s'accepte sans agir est pire qu'une propriété absente
  *          l'absence se voit à la compilation, le silence se paie en heures perdues.
  *
  *          Chaque dorsal appelle donc `NkWindowAuditConfig` dans son `Create`, en
@@ -46,7 +46,7 @@ namespace nkentseu {
 	struct NkWindowConfig;
 
 	// -------------------------------------------------------------------------
-	// NkWindowProp — les réglages auditables. L'ordre fixe le numéro de bit :
+	// NkWindowProp : les réglages auditables. L'ordre fixe le numéro de bit :
 	// ne PAS réordonner, seulement ajouter avant `Count`.
 	// -------------------------------------------------------------------------
 	/**
@@ -56,32 +56,32 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkWindowProp : uint32 {
-		NK_WindowProp_Resizable = 0,
-		NK_WindowProp_Movable,
-		NK_WindowProp_Closable,
-		NK_WindowProp_Minimizable,
-		NK_WindowProp_Maximizable,
-		NK_WindowProp_Can_Fullscreen,
-		NK_WindowProp_Fullscreen,
-		NK_WindowProp_Modal,
-		NK_WindowProp_Centered,
-		NK_WindowProp_Drop_Enabled,
-		NK_WindowProp_Frame,
-		NK_WindowProp_Has_Shadow,
-		NK_WindowProp_Transparent,
-		NK_WindowProp_Visible,
-		NK_WindowProp_Bg_Color,
-		NK_WindowProp_Always_On_Top,
-		NK_WindowProp_Click_Through,
-		NK_WindowProp_Opacity,
-		NK_WindowProp_No_Activate,
-		NK_WindowProp_Min_Size,
-		NK_WindowProp_Max_Size,
-		NK_WindowProp_Screen_Orientation,
-		NK_WindowProp_Respect_Safe_Area,
-		NK_WindowProp_Hide_System_UI,
-		NK_WindowProp_Lock_Orientation,
-		NK_WindowProp_Count
+		NK_WindowProp_Resizable = 0, ///< Redimensionnable.
+		NK_WindowProp_Movable, ///< Déplaçable.
+		NK_WindowProp_Closable, ///< Fermable.
+		NK_WindowProp_Minimizable, ///< Réductible.
+		NK_WindowProp_Maximizable, ///< Agrandissable.
+		NK_WindowProp_Can_Fullscreen, ///< Plein écran permis.
+		NK_WindowProp_Fullscreen, ///< En plein écran.
+		NK_WindowProp_Modal, ///< Modale.
+		NK_WindowProp_Centered, ///< Centrée.
+		NK_WindowProp_Drop_Enabled, ///< Dépôt de fichiers accepté.
+		NK_WindowProp_Frame, ///< Cadre du système.
+		NK_WindowProp_Has_Shadow, ///< Ombre.
+		NK_WindowProp_Transparent, ///< Transparente.
+		NK_WindowProp_Visible, ///< Visible.
+		NK_WindowProp_Bg_Color, ///< Couleur de fond.
+		NK_WindowProp_Always_On_Top, ///< Toujours au-dessus.
+		NK_WindowProp_Click_Through, ///< Traversée par les clics.
+		NK_WindowProp_Opacity, ///< Opacité.
+		NK_WindowProp_No_Activate, ///< Ne prend pas le focus.
+		NK_WindowProp_Min_Size, ///< Taille minimale.
+		NK_WindowProp_Max_Size, ///< Taille maximale.
+		NK_WindowProp_Screen_Orientation, ///< Orientation de l'écran.
+		NK_WindowProp_Respect_Safe_Area, ///< Respect de la zone sûre.
+		NK_WindowProp_Hide_System_UI, ///< Interface du système masquée.
+		NK_WindowProp_Lock_Orientation, ///< Orientation verrouillée.
+		NK_WindowProp_Count ///< Nombre de propriétés ; ce n'en est pas une.
 	};
 
 	/**
@@ -154,7 +154,7 @@ namespace nkentseu {
 	// NkWindowAuditCurrentBackend
 	//
 	// L'audit du dorsal REELLEMENT compile, masques compris. Appele une fois par
-	// fenetre depuis `NkWESystem::RegisterWindow` — le seul point que les douze
+	// fenetre depuis `NkWESystem::RegisterWindow` : le seul point que les douze
 	// `NkWindow::Create` traversent tous. Les masques vivent dans
 	// NkWindowAudit.cpp : un seul endroit dit ce que chaque dorsal tient.
 	// -------------------------------------------------------------------------

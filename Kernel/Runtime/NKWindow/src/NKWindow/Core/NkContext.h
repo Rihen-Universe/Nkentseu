@@ -16,7 +16,7 @@
  *
  *          APIs "surface-only" (Vulkan, DX11/12, Metal, Software) :
  *            → NkContextCreate réussit toujours, mode NK_ContextMode_Surface_Only
- *            → Aucun contexte natif n'est créé — le backend RHI gère tout lui-même
+ *            → Aucun contexte natif n'est créé : le backend RHI gère tout lui-même
  *
  *          Flux recommandé :
  *            NkContextInit();
@@ -58,10 +58,10 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkContextProfile : uint32 {
-		NK_ContextProfile_Any = 0,
-		NK_ContextProfile_Core,
-		NK_ContextProfile_Compatibility,
-		NK_ContextProfile_ES, // OpenGL ES (Android, HarmonyOS, iOS, Web)
+		NK_ContextProfile_Any = 0, ///< N'importe quel profil.
+		NK_ContextProfile_Core, ///< Profil de base.
+		NK_ContextProfile_Compatibility, ///< Profil de compatibilité.
+		NK_ContextProfile_ES, ///< OpenGL ES (Android, HarmonyOS, iOS, Web)
 	};
 
 	// ── Hints de configuration ────────────────────────────────────────────────
@@ -72,21 +72,21 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkContextHint : uint32 {
-		NK_ContextHint_API = 0,
-		NK_ContextHint_Version_Major,
-		NK_ContextHint_Version_Minor,
-		NK_ContextHint_Profile,
-		NK_ContextHint_Debug,
-		NK_ContextHint_Doublebuffer,
-		NK_ContextHint_MSAA_Samples,
-		NK_ContextHint_VSync,
-		NK_ContextHint_Red_Bits,
-		NK_ContextHint_Green_Bits,
-		NK_ContextHint_Blue_Bits,
-		NK_ContextHint_Alpha_Bits,
-		NK_ContextHint_Depth_Bits,
-		NK_ContextHint_Stencil_Bits,
-		NK_ContextHint_Stereo,
+		NK_ContextHint_API = 0, ///< API graphique.
+		NK_ContextHint_Version_Major, ///< Version majeure.
+		NK_ContextHint_Version_Minor, ///< Version mineure.
+		NK_ContextHint_Profile, ///< Profil du contexte.
+		NK_ContextHint_Debug, ///< Contexte de débogage.
+		NK_ContextHint_Doublebuffer, ///< Double tampon.
+		NK_ContextHint_MSAA_Samples, ///< Nombre d'échantillons de l'anticrénelage.
+		NK_ContextHint_VSync, ///< Synchronisation verticale.
+		NK_ContextHint_Red_Bits, ///< Bits du canal rouge.
+		NK_ContextHint_Green_Bits, ///< Bits du canal vert.
+		NK_ContextHint_Blue_Bits, ///< Bits du canal bleu.
+		NK_ContextHint_Alpha_Bits, ///< Bits du canal alpha.
+		NK_ContextHint_Depth_Bits, ///< Bits de profondeur.
+		NK_ContextHint_Stencil_Bits, ///< Bits du pochoir.
+		NK_ContextHint_Stereo, ///< Stéréoscopie.
 	};
 
 	// ── Mode de contexte ──────────────────────────────────────────────────────
@@ -97,8 +97,8 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkContextMode : uint32 {
-		NK_ContextMode_Surface_Only = 0,	 // Vulkan / DX / Metal / Software
-		NK_ContextMode_Graphics_Context = 1, // OpenGL style context
+		NK_ContextMode_Surface_Only = 0,	 ///< Vulkan / DX / Metal / Software
+		NK_ContextMode_Graphics_Context = 1, ///< OpenGL style context
 	};
 
 	/**
@@ -117,37 +117,37 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkWin32PixelFormatConfig {
-			bool useCustomDescriptor = false;
-			bool drawToWindow = true;
-			bool supportOpenGL = true;
-			bool doubleBuffer = true;
-			bool stereo = false;
-			bool supportGDI = false;
-			bool genericFormat = false;
-			bool genericAccelerated = false;
-			uint32 pixelType = 0; // 0 = RGBA, 1 = color-index
-			uint32 colorBits = 32;
-			uint32 redBits = 8;
-			uint32 redShift = 0;
-			uint32 greenBits = 8;
-			uint32 greenShift = 0;
-			uint32 blueBits = 8;
-			uint32 blueShift = 0;
-			uint32 alphaBits = 8;
-			uint32 alphaShift = 0;
-			uint32 accumBits = 0;
-			uint32 accumRedBits = 0;
-			uint32 accumGreenBits = 0;
-			uint32 accumBlueBits = 0;
-			uint32 accumAlphaBits = 0;
-			uint32 depthBits = 24;
-			uint32 stencilBits = 8;
-			uint32 auxBuffers = 0;
-			int32 layerType = 0; // 0 = main, 1 = overlay, -1 = underlay
-			uint32 layerMask = 0;
-			uint32 visibleMask = 0;
-			uint32 damageMask = 0;
-			int32 forcedPixelFormatIndex = 0; // 0 = auto
+			bool useCustomDescriptor = false; ///< Vrai : ce descripteur remplace le choix automatique.
+			bool drawToWindow = true; ///< Le format dessine dans une fenêtre.
+			bool supportOpenGL = true; ///< Le format accepte OpenGL.
+			bool doubleBuffer = true; ///< Double tampon.
+			bool stereo = false; ///< Stéréoscopie.
+			bool supportGDI = false; ///< Le format accepte le dessin GDI.
+			bool genericFormat = false; ///< Format générique (logiciel).
+			bool genericAccelerated = false; ///< Format générique accéléré.
+			uint32 pixelType = 0; ///< 0 = RGBA, 1 = color-index
+			uint32 colorBits = 32; ///< Bits de couleur par pixel.
+			uint32 redBits = 8; ///< Bits du rouge.
+			uint32 redShift = 0; ///< Décalage du rouge.
+			uint32 greenBits = 8; ///< Bits du vert.
+			uint32 greenShift = 0; ///< Décalage du vert.
+			uint32 blueBits = 8; ///< Bits du bleu.
+			uint32 blueShift = 0; ///< Décalage du bleu.
+			uint32 alphaBits = 8; ///< Bits de l'alpha.
+			uint32 alphaShift = 0; ///< Décalage de l'alpha.
+			uint32 accumBits = 0; ///< Bits du tampon d'accumulation.
+			uint32 accumRedBits = 0; ///< Bits rouges du tampon d'accumulation.
+			uint32 accumGreenBits = 0; ///< Bits verts du tampon d'accumulation.
+			uint32 accumBlueBits = 0; ///< Bits bleus du tampon d'accumulation.
+			uint32 accumAlphaBits = 0; ///< Bits alpha du tampon d'accumulation.
+			uint32 depthBits = 24; ///< Bits de profondeur.
+			uint32 stencilBits = 8; ///< Bits du pochoir.
+			uint32 auxBuffers = 0; ///< Nombre de tampons auxiliaires.
+			int32 layerType = 0; ///< 0 = main, 1 = overlay, -1 = underlay
+			uint32 layerMask = 0; ///< Masque de couche.
+			uint32 visibleMask = 0; ///< Masque de visibilité.
+			uint32 damageMask = 0; ///< Masque de dommage.
+			int32 forcedPixelFormatIndex = 0; ///< 0 = auto
 	};
 
 	// ── Configuration complète du contexte ───────────────────────────────────
@@ -157,31 +157,31 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkContextConfig {
-			graphics::NkGraphicsApi api = graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL;
-			uint32 versionMajor = 3;
-			uint32 versionMinor = 3;
-			NkContextProfile profile = NkContextProfile::NK_ContextProfile_Core;
+			graphics::NkGraphicsApi api = graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL; ///< API graphique demandée.
+			uint32 versionMajor = 3; ///< Version majeure demandée.
+			uint32 versionMinor = 3; ///< Version mineure demandée.
+			NkContextProfile profile = NkContextProfile::NK_ContextProfile_Core; ///< Profil demandé.
 
-			bool debug = false;
-			bool doubleBuffer = true;
-			uint32 msaaSamples = 1;
-			bool vsync = true;
-			bool stereo = false;
+			bool debug = false; ///< Vrai : contexte de débogage.
+			bool doubleBuffer = true; ///< Vrai : double tampon.
+			uint32 msaaSamples = 1; ///< Nombre d'échantillons de l'anticrénelage (1 : aucun).
+			bool vsync = true; ///< Vrai : synchronisation verticale.
+			bool stereo = false; ///< Vrai : stéréoscopie.
 
-			// Canaux couleur / profondeur / stencil
+			/// @brief Canaux couleur / profondeur / stencil
 			uint32 redBits = 8;
-			uint32 greenBits = 8;
-			uint32 blueBits = 8;
-			uint32 alphaBits = 8;
-			uint32 depthBits = 24;
-			uint32 stencilBits = 8;
-			uint32 accumRedBits = 0;
-			uint32 accumGreenBits = 0;
-			uint32 accumBlueBits = 0;
-			uint32 accumAlphaBits = 0;
-			uint32 auxBuffers = 0;
+			uint32 greenBits = 8; ///< Bits du vert.
+			uint32 blueBits = 8; ///< Bits du bleu.
+			uint32 alphaBits = 8; ///< Bits de l'alpha.
+			uint32 depthBits = 24; ///< Bits de profondeur.
+			uint32 stencilBits = 8; ///< Bits du pochoir.
+			uint32 accumRedBits = 0; ///< Bits rouges du tampon d'accumulation.
+			uint32 accumGreenBits = 0; ///< Bits verts du tampon d'accumulation.
+			uint32 accumBlueBits = 0; ///< Bits bleus du tampon d'accumulation.
+			uint32 accumAlphaBits = 0; ///< Bits alpha du tampon d'accumulation.
+			uint32 auxBuffers = 0; ///< Nombre de tampons auxiliaires.
 
-			// Win32 uniquement
+			/// @brief Win32 uniquement
 			NkWin32PixelFormatConfig win32PixelFormat{};
 	};
 
@@ -196,23 +196,25 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkContext {
-			NkContextConfig config{};
-			NkContextMode mode = NkContextMode::NK_ContextMode_Surface_Only;
-			NkSurfaceDesc surface{};
-			NkError lastError{};
-			bool valid = false;
+			NkContextConfig config{}; ///< Configuration demandée.
+			NkContextMode mode = NkContextMode::NK_ContextMode_Surface_Only; ///< Mode du contexte.
+			NkSurfaceDesc surface{}; ///< Surface native de la fenêtre.
+			NkError lastError{}; ///< Dernière erreur.
+			bool valid = false; ///< Vrai si le contexte est utilisable.
 
 			// Handles natifs opaques (usage avancé)
-			void *nativeDisplay = nullptr; // HDC (Win), Display* (X11), EGLDisplay (EGL)
-			void *nativeContext = nullptr; // HGLRC, GLXContext, EGLContext, NSOpenGLContext*
-			void *nativeWindow = nullptr;  // wl_egl_window* (Wayland), EAGLContext* (iOS)
-			uintptr nativeDrawable = 0;	   // GLXDrawable, EGLSurface, HWND
+			void *nativeDisplay = nullptr; ///< HDC (Win), Display* (X11), EGLDisplay (EGL)
+			void *nativeContext = nullptr; ///< HGLRC, GLXContext, EGLContext, NSOpenGLContext*
+			void *nativeWindow = nullptr;  ///< wl_egl_window* (Wayland), EAGLContext* (iOS)
+			uintptr nativeDrawable = 0;	   ///< GLXDrawable, EGLSurface, HWND
+			/// @brief Vrai si nativeDisplay a été ouvert par NKWindow et doit être rendu par lui.
 			bool ownsNativeDisplay = false;
 
+			/// @brief Fonction qui retrouve l'adresse d'une fonction de l'API graphique par son nom.
 			NkContextProc getProcAddress = nullptr;
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			void *nativeDeviceContext = nullptr; // HDC
+			void *nativeDeviceContext = nullptr; ///< HDC
 #endif
 	};
 

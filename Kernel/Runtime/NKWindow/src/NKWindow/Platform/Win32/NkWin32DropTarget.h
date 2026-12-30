@@ -81,9 +81,9 @@ namespace nkentseu {
 			 */
 			using DropLeaveCallback = NkFunction<void(const NkDropLeaveEvent &)>;
 
-			// Point 6 : le constructeur ne touche plus à OLE.
-			// OleInitialize a déjà été appelé par NkSystem::Initialise().
-			// On enregistre simplement la fenêtre comme cible de drag & drop.
+			/// @brief Point 6 : le constructeur ne touche plus à OLE.
+			/// OleInitialize a déjà été appelé par NkSystem::Initialise().
+			/// On enregistre simplement la fenêtre comme cible de drag & drop.
 			explicit NkWin32DropTarget(HWND hwnd) : mHwnd(hwnd), mRefCount(1) {
 				// RegisterDragDrop requiert que OLE soit initialisé sur ce thread.
 				// C'est garanti par NkSystem::Initialise() qui appelle OleInitialize
@@ -94,8 +94,8 @@ namespace nkentseu {
 				(void)hr;
 			}
 
-			// Point 6 : le destructeur ne touche plus à OLE.
-			// OleUninitialize est appelé par NkSystem::Close().
+			/// @brief Point 6 : le destructeur ne touche plus à OLE.
+			/// OleUninitialize est appelé par NkSystem::Close().
 			~NkWin32DropTarget() {
 				RevokeDragDrop(mHwnd);
 			}
@@ -141,10 +141,14 @@ namespace nkentseu {
 			// IUnknown
 			// =====================================================================
 
+			/// @brief Compte une référence de plus (contrat COM).
+			/// @return Le nouveau compte.
 			ULONG STDMETHODCALLTYPE AddRef() override {
 				return ++mRefCount;
 			}
 
+			/// @brief Rend une référence (contrat COM).
+			/// @return Le nouveau compte.
 			ULONG STDMETHODCALLTYPE Release() override {
 				ULONG r = --mRefCount;
 				if (r == 0)
@@ -152,6 +156,10 @@ namespace nkentseu {
 				return r;
 			}
 
+			/// @brief Donne l'interface demandée si la cible la porte (contrat COM).
+			/// @param riid Interface demandée.
+			/// @param ppv Reçoit le pointeur, ou nullptr.
+			/// @return S_OK, ou E_NOINTERFACE.
 			HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppv) override {
 				if (riid == IID_IUnknown || riid == IID_IDropTarget) {
 					*ppv = static_cast<IDropTarget *>(this);
@@ -205,6 +213,12 @@ namespace nkentseu {
 				return e;
 			}
 
+			/// @brief Un glisser entre dans la fenêtre : appelle le rappel d'entrée et dit si le dépôt est accepté.
+			/// @param pData Données glissées.
+			/// @param grfKeyState État des touches et des boutons.
+			/// @param pt Position à l'écran.
+			/// @param pdwEffect Reçoit l'effet accepté.
+			/// @return S_OK.
 			HRESULT STDMETHODCALLTYPE DragEnter(IDataObject *pData, DWORD grfKeyState, POINTL pt,
 												DWORD *pdwEffect) override {
 				mData = pData;
@@ -230,12 +244,18 @@ namespace nkentseu {
 				return S_OK;
 			}
 
+			/// @brief Un glisser survole la fenêtre : confirme l'effet accepté.
+			/// @param grfKeyState État des touches et des boutons.
+			/// @param pdwEffect Reçoit l'effet accepté.
+			/// @return S_OK.
 			HRESULT STDMETHODCALLTYPE DragOver(DWORD grfKeyState, POINTL /*pt*/, DWORD *pdwEffect) override {
 				*pdwEffect =
 					(mData && CountFiles(mData) > 0) ? FileEffect(mData, grfKeyState, *pdwEffect) : DROPEFFECT_COPY;
 				return S_OK;
 			}
 
+			/// @brief Le glisser quitte la fenêtre : appelle le rappel de sortie.
+			/// @return S_OK.
 			HRESULT STDMETHODCALLTYPE DragLeave() override {
 				mData = nullptr;
 				NkDropLeaveEvent event;
@@ -244,6 +264,12 @@ namespace nkentseu {
 				return S_OK;
 			}
 
+			/// @brief Les données sont déposées : appelle le rappel de dépôt (fichiers ou texte).
+			/// @param pData Données déposées.
+			/// @param grfKeyState État des touches et des boutons.
+			/// @param pt Position à l'écran.
+			/// @param pdwEffect Reçoit l'effet appliqué.
+			/// @return S_OK.
 			HRESULT STDMETHODCALLTYPE Drop(IDataObject *pData, DWORD grfKeyState, POINTL pt,
 										   DWORD *pdwEffect) override {
 				mData = nullptr;

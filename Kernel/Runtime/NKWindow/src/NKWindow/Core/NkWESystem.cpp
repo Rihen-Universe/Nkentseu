@@ -1,6 +1,6 @@
 /**
  * @file NkWESystem.cpp
- * @brief cycle de vie global + registre des fenÃªtres
+ * @brief cycle de vie global + registre des fenêtres
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -88,18 +88,18 @@ namespace nkentseu {
 		}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
-		// Point 6 : OleInitialize une seule fois ici, avant toute crÃ©ation
-		// de fenÃªtre ou de NkWin32DropTarget. Tous les DropTarget crÃ©Ã©s
-		// ultÃ©rieurement peuvent appeler RegisterDragDrop directement sans
+		// Point 6 : OleInitialize une seule fois ici, avant toute création
+		// de fenêtre ou de NkWin32DropTarget. Tous les DropTarget créés
+		// ultérieurement peuvent appeler RegisterDragDrop directement sans
 		// rappeler OleInitialize.
 		if (!mOleInitialised) {
 			HRESULT hr = OleInitialize(nullptr);
-			// S_FALSE signifie que OLE Ã©tait dÃ©jÃ  initialisÃ© sur ce thread â€” acceptable.
+			// S_FALSE signifie que OLE était déjà initialisé sur ce thread : acceptable.
 			mOleInitialised = SUCCEEDED(hr);
 		}
 #endif
 
-		// NkEventSystem est possÃ©dÃ© ici â€” on appelle Init() directement
+		// NkEventSystem est possédé ici : on appelle Init() directement
 		if (!mEventSystem.Init())
 			return false;
 
@@ -180,7 +180,7 @@ namespace nkentseu {
 		NkChrono::EndPreciseTiming();
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
-		// Point 6 : OleUninitialize symÃ©trique Ã  OleInitialize
+		// Point 6 : OleUninitialize symétrique à OleInitialize
 		if (mOleInitialised) {
 			OleUninitialize();
 			mOleInitialised = false;

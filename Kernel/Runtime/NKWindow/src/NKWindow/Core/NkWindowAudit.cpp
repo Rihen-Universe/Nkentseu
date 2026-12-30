@@ -30,7 +30,7 @@ namespace nkentseu {
 		};
 
 		// « Déjà dit » : un seul dorsal est compilé par processus, donc un
-		// tableau plat par propriété suffit — le couple (propriété, plateforme)
+		// tableau plat par propriété suffit : le couple (propriété, plateforme)
 		// est déterminé par la propriété seule.
 		bool gAlreadyReported[static_cast<uint32>(NkWindowProp::NK_WindowProp_Count)] = {};
 
@@ -162,7 +162,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkWindowAuditCurrentBackend — LA TABLE DE VERITE, EN CODE
+	// NkWindowAuditCurrentBackend : LA TABLE DE VERITE, EN CODE
 	//
 	// Un SEUL endroit declare ce que chaque dorsal tient. La table lisible
 	// (wiki/Runtime/NKWindow/Proprietes-par-dorsal.md) et ce bloc doivent dire
@@ -170,7 +170,7 @@ namespace nkentseu {
 	//
 	// Appele depuis NkWESystem::RegisterWindow, que TOUS les dorsaux traversent
 	// dans leur `Create`. Un appel par dorsal aurait voulu douze fichiers edites
-	// dont onze qu'aucune construction d'ici ne compile — et un refus qui ne
+	// dont onze qu'aucune construction d'ici ne compile : et un refus qui ne
 	// compile pas est un silence de plus.
 	//
 	// ⚠️ Ecrire une propriete dans `tenues` sans l'implementer remet le silence

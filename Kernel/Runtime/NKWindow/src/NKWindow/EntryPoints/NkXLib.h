@@ -43,7 +43,7 @@ int main(int argc, char *argv[]) {
 		return -1;
 	}
 
-	// Display is opened lazily by NkWindow::Create() in NkXLibWindow.cpp
+	// La connexion est ouverte à la demande par NkWindow::Create(), dans NkXLibWindow.cpp
 	nkentseu::NkEntryState state(nullptr, args);
 	nkentseu::NkApplyEntryAppName(state, NK_APP_NAME);
 	nkentseu::gState = &state;

@@ -40,7 +40,7 @@
 
 namespace nkentseu {
 
-	/// Ce que le systeme reserve dans une barre de titre integree, en PIXELS de la zone client (le repere des
+	/// @brief Ce que le systeme reserve dans une barre de titre integree, en PIXELS de la zone client (le repere des
 	/// evenements souris et du dessin : points x backingScaleFactor).
 	///
 	/// (17/12/2026, M1) LES BOUTONS SONT LES NOTRES. Rodolf : « biensur ca doit etre sur nos system
@@ -66,7 +66,8 @@ namespace nkentseu {
 										///< barre se pose dessous quand `menusVisible`
 	};
 
-	/// (17/12/2026, M1) Ou placer la fenetre sur SON ecran (la partie utile : sans la barre des menus ni le Dock).
+	/// @brief (17/12/2026, M1) Ou placer la fenetre sur SON ecran (la partie utile : sans la barre des menus ni le
+	///        Dock).
 	enum class NkCocoaPlacement : uint32 {
 		NK_COCOA_PLACEMENT_LEFT = 0, ///< moitie gauche de l'ecran
 		NK_COCOA_PLACEMENT_RIGHT,	 ///< moitie droite de l'ecran
@@ -74,24 +75,29 @@ namespace nkentseu {
 		NK_COCOA_PLACEMENT_CENTER	 ///< meme taille, au centre
 	};
 
-	/// Passe une fenetre SANS CADRE (`frame = false`) en barre de titre integree. Idempotent. Rend faux si la fenetre
+	/// @brief Passe une fenetre SANS CADRE (`frame = false`) en barre de titre integree. Idempotent. Rend faux si la
+	///        fenetre
 	/// n'existe pas, si elle a un cadre (rien a faire : elle a deja la barre du systeme), ou si elle est transparente,
 	/// utilitaire ou enfant (bulles, sondes, flottantes : elles restent sans bordure).
 	bool NkCocoaTitleBarIntegrate(NkWindow &window);
 
-	/// Ce que la barre integree reserve, a relire a chaque image (le plein ecran et l'echelle de l'ecran changent).
+	/// @brief Ce que la barre integree reserve, a relire a chaque image (le plein ecran et l'echelle de l'ecran
+	///        changent).
 	NkCocoaTitleBarInfo NkCocoaTitleBarRead(const NkWindow &window);
 
-	/// Le double-clic sur la barre de titre, selon le reglage du systeme (Reglages > Bureau et Dock, « Double-cliquer
+	/// @brief Le double-clic sur la barre de titre, selon le reglage du systeme (Reglages > Bureau et Dock, «
+	///        Double-cliquer
 	/// sur la barre de titre d'une fenetre pour ») : agrandir/remplir (zoom), placer dans le Dock, ou rien.
 	void NkCocoaTitleBarDoubleClick(NkWindow &window);
 
-	/// (17/12/2026, M1) Place la fenetre sur la moitie gauche ou droite de son ecran, le remplit ou la centre, comme
+	/// @brief (17/12/2026, M1) Place la fenetre sur la moitie gauche ou droite de son ecran, le remplit ou la centre,
+	///        comme
 	/// le menu du bouton vert. Le cadre d'avant est garde : Restore() y revient, et tirer la barre (BeginDragMove) la
 	/// rend a cette taille sous le pointeur. Rend faux en plein ecran ou sans fenetre.
 	bool NkCocoaTitleBarPlace(NkWindow &window, NkCocoaPlacement placement);
 
-	/// (17/12/2026, M1) Le menu de NOTRE bouton agrandir, natif (NSMenu) : Plein ecran, Placer a gauche de l'ecran,
+	/// @brief (17/12/2026, M1) Le menu de NOTRE bouton agrandir, natif (NSMenu) : Plein ecran, Placer a gauche de
+	///        l'ecran,
 	/// Placer a droite de l'ecran, Remplir l'ecran (ou Restaurer), Centrer. Ouvert sous le point (x, y) en PIXELS de la
 	/// zone client (origine en haut a gauche) ; rend la main quand le menu se ferme ; vrai si une entree a ete choisie.
 	/// L'application l'ouvre au survol prolonge de son bouton agrandir (0,6 s, comme le bouton vert) ou au clic droit.

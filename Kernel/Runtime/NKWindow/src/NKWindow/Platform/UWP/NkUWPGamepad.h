@@ -30,8 +30,11 @@
 
 namespace nkentseu {
 
+	/// @brief Dorsal de manette de cette plateforme.
 	class NkUWPGamepad final : public NkWinRTGamepad {
 		public:
+			/// @brief Nom du dorsal, pour les journaux.
+			/// @return Une chaîne constante.
 			const char *GetName() const noexcept override {
 				return "UWPGamepad";
 			}

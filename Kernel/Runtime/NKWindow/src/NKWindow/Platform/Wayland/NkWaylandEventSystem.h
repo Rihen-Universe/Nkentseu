@@ -23,8 +23,9 @@ namespace nkentseu {
 
 	class NkEventSystem;
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
-			::wl_display *mDisplay = nullptr;
+			::wl_display *mDisplay = nullptr; ///< Connexion au compositeur.
 	};
 
 	// Attache le listener wl_seat dès que le seat est disponible.
@@ -33,8 +34,8 @@ namespace nkentseu {
 	void NkWaylandAttachSeatListener(NkEventSystem *eventSystem, ::wl_seat *seat);
 	void NkWaylandNotifySeatDestroy(::wl_seat *seat);
 
-	// Serial du dernier evenement d'entree pointeur (bouton/enter). Requis par
-	// xdg_toplevel_move / xdg_toplevel_resize (grab implicite cote compositeur).
+	/// @brief Serial du dernier evenement d'entree pointeur (bouton/enter). Requis par
+	/// xdg_toplevel_move / xdg_toplevel_resize (grab implicite cote compositeur).
 	unsigned int NkWaylandLastInputSerial();
 
 } // namespace nkentseu

@@ -12,7 +12,7 @@
  *          - Restore()        : unset_maximized + unset_fullscreen si nécessaire
  *          - SetTitle()       : xdg_toplevel_set_title
  *          - SetMousePosition(): mémorisation (warp non standard sur Wayland)
- *          - ShowMouse()      : mémorisation — curseur appliqué dans EventSystem
+ *          - ShowMouse()      : mémorisation, curseur appliqué dans EventSystem
  *          - CaptureMouse()   : mémorisation best-effort
  *          - GetDpiScale()    : depuis wl_output scale ou DPI physique
  *          - GetDisplaySize() : depuis wl_output mode courant
@@ -47,7 +47,7 @@
 //
 // ATTENTION au nom de la macro : NKENTSEU_HAS_WAYLAND_EGL n'est defini QUE
 // dans NkContext.cpp. L'employer ici la ferait valoir 0, et tout le bloc
-// deviendrait du code mort compilant sans broncher — un correctif inerte,
+// deviendrait du code mort compilant sans broncher : un correctif inerte,
 // exactement le piege deja rencontre avec les defines de backend.
 #if __has_include(<wayland-egl.h>)
 #include <wayland-egl.h>
@@ -101,7 +101,7 @@ namespace nkentseu {
 	// Active par NK_WAYLAND_TRACE=1. Passe par fprintf/fflush et NON par le
 	// logger : celui-ci cesse d'emettre apres l'initialisation, ce qui a fait
 	// croire pendant trois correctifs que les gestionnaires de configure ne
-	// tournaient pas — alors qu'ils tournaient. Garde ici pour la session
+	// tournaient pas : alors qu'ils tournaient. Garde ici pour la session
 	// dediee qui reste a faire sur l'erreur xdg_wm_base 4.
 	static bool NkWlTrace() {
 		static const bool on = (::getenv("NK_WAYLAND_TRACE") != nullptr);
@@ -111,7 +111,7 @@ namespace nkentseu {
 	using namespace math;
 
 	// =========================================================================
-	// wl_output info (DPI, résolution display) — suivi multi-écrans
+	// wl_output info (DPI, résolution display) : suivi multi-écrans
 	//
 	// Wayland expose un wl_output par moniteur physique. Le registry les annonce
 	// via global/global_remove. Chaque wl_output fournit via son listener :
@@ -134,7 +134,7 @@ namespace nkentseu {
 			int32_t physWidth = 0;		// millimètres
 			int32_t physHeight = 0;		// millimètres
 			int32_t scale = 1;			// facteur d'échelle entier
-			int32_t refreshMHz = 60000; // mHz (millihertz) — /1000 pour Hz
+			int32_t refreshMHz = 60000; // mHz (millihertz) : /1000 pour Hz
 			char name[64] = {};			// "make model"
 			bool announced = false;		// ADDED déjà émis (après 1er done)
 	};
@@ -297,7 +297,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// wl_surface listener (enter / leave) — suivi de l'output courant
+	// wl_surface listener (enter / leave) : suivi de l'output courant
 	//
 	// Le compositeur signale via surface.enter/leave sur quel(s) wl_output la
 	// surface est affichée. On retient le dernier output entré pour
@@ -522,7 +522,7 @@ namespace nkentseu {
 		//
 		// La contrainte de taille d'xdg_surface ne s'applique qu'A PARTIR de
 		// l'acquittement. Or eglSwapBuffers attache le tampon DEJA RENDU,
-		// valide, puis seulement realloue pour la frame suivante — verifie a
+		// valide, puis seulement realloue pour la frame suivante : verifie a
 		// la trace : attach(vieux 1440x900) -> commit -> create_buffer(1920x1032).
 		// Acquitter immediatement rendait donc ILLEGALE une presentation deja
 		// en vol : « xdg_surface buffer does not match the configured
@@ -593,7 +593,7 @@ namespace nkentseu {
 		window->mData.mFullscreen = isFullscreen;
 		// L'etat maximise etait LU puis JETE. Consequences : l'icone de la barre
 		// de titre ne changeait jamais (elle doit montrer « restaurer » une fois
-		// maximisee), et Maximize() — qui BASCULE — ne pouvait plus restaurer,
+		// maximisee), et Maximize() : qui BASCULE, ne pouvait plus restaurer,
 		// puisque IsMaximized() repondait toujours « non ». Sous Wayland c'est le
 		// compositeur qui fait autorite sur cet etat.
 		window->mData.mMaximized = isMaximized;
@@ -655,7 +655,7 @@ namespace nkentseu {
 		//
 		// En redimensionnant ici, le prochain tampon acquis par Mesa a deja la
 		// bonne taille. L'appel est sans effet si aucun contexte EGL n'a pris
-		// la surface (mEglWindow nul) — cas des backends logiciel et X11.
+		// la surface (mEglWindow nul) : cas des backends logiciel et X11.
 #if NKENTSEU_WL_WINDOW_HAS_EGL
 		if (window->mData.mEglWindow) {
 			wl_egl_window_resize(static_cast<::wl_egl_window *>(window->mData.mEglWindow), static_cast<int>(width),
@@ -675,7 +675,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// Decoration listener (SSD — server-side decorations)
+	// Decoration listener (SSD : server-side decorations)
 	// =========================================================================
 
 #if __has_include("xdg-decoration-client-protocol.h") || __has_include(<xdg-decoration-client-protocol.h>)
@@ -953,7 +953,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkWindow — constructeurs / destructeur
+	// NkWindow : constructeurs / destructeur
 	// =========================================================================
 
 	NkWindow::NkWindow() = default;
@@ -1128,7 +1128,7 @@ namespace nkentseu {
 			}
 
 			// ------------------------------------------------------------------
-			// 4. Décorations serveur (SSD) — AVANT le premier wl_surface_commit
+			// 4. Décorations serveur (SSD) : AVANT le premier wl_surface_commit
 			// ------------------------------------------------------------------
 #if __has_include("xdg-decoration-client-protocol.h") || __has_include(<xdg-decoration-client-protocol.h>)
 			if (mData.mDecorationManager) {
@@ -1147,7 +1147,7 @@ namespace nkentseu {
 #endif
 
 			// ------------------------------------------------------------------
-			// 5. Premier commit vide — déclenche le configure du compositeur
+			// 5. Premier commit vide : déclenche le configure du compositeur
 			// ------------------------------------------------------------------
 			logger.Warn("[NkWayland][DBG] pre-initial-roundtrip commit");
 			wl_surface_commit(mData.mSurface);
@@ -1252,7 +1252,7 @@ namespace nkentseu {
 		logger.Warn("[NkWayland][DBG] after drop init");
 
 		// Fenêtre discrète demandée à la création : seul le click-through a un
-		// effet réel sur Wayland (région d'entrée) — cf. les setters plus bas.
+		// effet réel sur Wayland (région d'entrée) : cf. les setters plus bas.
 		if (config.clickThrough)
 			SetClickThrough(true);
 
@@ -1425,7 +1425,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// SetSize — suggestion de taille au compositeur
+	// SetSize : suggestion de taille au compositeur
 	//
 	// Wayland ne permet pas au client d'imposer sa taille directement.
 	// On contraint temporairement min == max == taille souhaitée pour forcer
@@ -1470,7 +1470,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// SetPosition — non supporté nativement par xdg-shell
+	// SetPosition : non supporté nativement par xdg-shell
 	// =========================================================================
 
 	void NkWindow::SetPosition(int32 /*x*/, int32 /*y*/) {
@@ -1480,7 +1480,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// SetVisible — attach / detach buffer
+	// SetVisible : attach / detach buffer
 	// =========================================================================
 
 	void NkWindow::SetVisible(bool visible) {
@@ -1562,7 +1562,7 @@ namespace nkentseu {
 	// ── Fenêtre discrète ─────────────────────────────────────────────────────────
 
 	// Opacité : AUCUN protocole Wayland côté client ne règle l'opacité d'un
-	// toplevel (choix du compositeur). Intention mémorisée sans effet — la doc
+	// toplevel (choix du compositeur). Intention mémorisée sans effet : la doc
 	// du header dit le support réel. Un rendu avec alpha (surface ARGB) reste
 	// possible côté application, mais c'est un autre mécanisme.
 	void NkWindow::SetOpacity(float32 opacity) {
@@ -1579,12 +1579,12 @@ namespace nkentseu {
 		return 1.0f;
 	}
 
-	// ── LA COULEUR DE FOND APRES LA CREATION — non tenue sur ce dorsal ─────
+	// ── LA COULEUR DE FOND APRES LA CREATION : non tenue sur ce dorsal ─────
 	//
 	// La couleur est RANGEE (un accesseur doit rendre ce que l'appelant a
 	// demande), mais rien ne la repeint : ce dorsal n'a pas de chemin equivalent
 	// a la brosse de fenetre Win32. Le refus est donc NOMME, une fois, plutot
-	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
+	// que laisse en silence : un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Wayland",
@@ -1604,7 +1604,7 @@ namespace nkentseu {
 	}
 
 	bool NkWindow::IsAlwaysOnTop() const {
-		// ARBITRAGE DU 25/09 — UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE.
+		// ARBITRAGE DU 25/09 : UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE.
 		// Ce dorsal n'applique PAS le toujours-devant. La fenetre n'est donc PAS
 		// au-dessus, et c'est la seule reponse dont l'appelant puisse faire
 		// quelque chose. Rendre `mConfig.alwaysOnTop` lui ferait croire l'inverse
@@ -1612,11 +1612,11 @@ namespace nkentseu {
 		// L'information « ta demande a ete ignoree » n'est pas perdue : le refus
 		// nomme la donne UNE fois, AU MOMENT DE LA DEMANDE (NkWindowAudit.h).
 		// Si un jour il faut distinguer « non applique » de « applique et faux »,
-		// cela s'ecrira `NkWindowSupporte(propriete)` — pas en changeant celui-ci.
+		// cela s'ecrira `NkWindowSupporte(propriete)` : pas en changeant celui-ci.
 		return false;
 	}
 
-	// Click-through : ICI Wayland sait faire proprement — une région d'entrée
+	// Click-through : ICI Wayland sait faire proprement, une région d'entrée
 	// VIDE sur la surface, et le compositeur route pointeur/tactile vers ce qui
 	// est dessous. Région nulle (NULL) = toute la surface redevient sensible.
 	void NkWindow::SetClickThrough(bool clickThrough) {
@@ -1804,7 +1804,7 @@ namespace nkentseu {
 
 	void NkWindow::ClipMouseToClient(bool clip) {
 		// Wayland : confinement strict via zwp_pointer_constraints_v1 (lock /
-		// confined region). Non implem actuellement — on memorise juste l'etat
+		// confined region). Non implem actuellement : on memorise juste l'etat
 		// dans mMouseCaptured pour usage futur.
 		mData.mMouseCaptured = clip;
 		NkWindowRefuseMethod("ClipMouseToClient", "Wayland",

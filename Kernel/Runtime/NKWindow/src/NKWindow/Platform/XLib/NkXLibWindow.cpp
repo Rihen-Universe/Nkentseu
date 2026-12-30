@@ -455,8 +455,8 @@ namespace nkentseu {
 		// ── Fenetre SANS bordure (config.frame == false) ─────────────────────
 		//
 		// config.frame etait purement IGNORE ici : le gestionnaire de fenetres
-		// decorait donc toujours. Une application a barre de titre custom — comme
-		// NKCode, qui dessine ses propres boutons reduire/agrandir/fermer — se
+		// decorait donc toujours. Une application a barre de titre custom : comme
+		// NKCode, qui dessine ses propres boutons reduire/agrandir/fermer : se
 		// retrouvait avec DEUX jeux de boutons : les siens et ceux du WM.
 		//
 		// _MOTIF_WM_HINTS est le mecanisme que tous les WM modernes respectent
@@ -1002,7 +1002,7 @@ namespace nkentseu {
 
 	// Opacité : propriété _NET_WM_WINDOW_OPACITY (cardinal 0..0xFFFFFFFF), que
 	// les compositeurs courants (picom, KWin, Mutter…) appliquent à toute la
-	// fenêtre. Sans compositeur actif la propriété est ignorée — l'intention
+	// fenêtre. Sans compositeur actif la propriété est ignorée : l'intention
 	// reste mémorisée et s'appliquera dès qu'un compositeur tourne.
 	void NkWindow::SetOpacity(float32 opacity) {
 		if (opacity < 0.0f)
@@ -1030,12 +1030,12 @@ namespace nkentseu {
 		return mConfig.opacity;
 	}
 
-	// ── LA COULEUR DE FOND APRES LA CREATION — non tenue sur ce dorsal ─────
+	// ── LA COULEUR DE FOND APRES LA CREATION : non tenue sur ce dorsal ─────
 	//
 	// La couleur est RANGEE (un accesseur doit rendre ce que l'appelant a
 	// demande), mais rien ne la repeint : ce dorsal n'a pas de chemin equivalent
 	// a la brosse de fenetre Win32. Le refus est donc NOMME, une fois, plutot
-	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
+	// que laisse en silence : un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "XLib",
@@ -1048,7 +1048,7 @@ namespace nkentseu {
 		return mConfig.bgColor;
 	}
 
-	// Toujours-devant : _NET_WM_STATE_ABOVE par ClientMessage — même mécanique
+	// Toujours-devant : _NET_WM_STATE_ABOVE par ClientMessage, même mécanique
 	// EWMH que Maximize() ci-dessus, le gestionnaire de fenêtres fait autorité.
 	void NkWindow::SetAlwaysOnTop(bool onTop) {
 		mConfig.alwaysOnTop = onTop;
@@ -1075,7 +1075,7 @@ namespace nkentseu {
 		// on lit _NET_WM_STATE, comme IsMaximized().
 		if (!mData.mDisplay || !mData.mXid)
 			// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-			// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+			// Meme regle que l'arbitrage du 25/09 : un accesseur decrit le monde.
 			return false;
 		const Atom wmState = XInternAtom(mData.mDisplay, "_NET_WM_STATE", True);
 		const Atom above = XInternAtom(mData.mDisplay, "_NET_WM_STATE_ABOVE", True);
@@ -1104,8 +1104,8 @@ namespace nkentseu {
 
 	// Click-through : exigerait l'extension Shape (XShapeCombineRectangles sur
 	// ShapeInput, lib Xext) que NKWindow ne lie pas encore. On mémorise
-	// l'intention sans l'appliquer — chantier noté dans la ROADMAP (« Fenêtre
-	// discrète — restes par plateforme »). Pas de demi-mesure silencieuse :
+	// l'intention sans l'appliquer : chantier noté dans la ROADMAP (« Fenêtre
+	// discrète : restes par plateforme »). Pas de demi-mesure silencieuse :
 	// IsClickThrough() reflète la DEMANDE, la doc du header dit le support réel.
 	void NkWindow::SetClickThrough(bool clickThrough) {
 		mConfig.clickThrough = clickThrough;
@@ -1117,7 +1117,7 @@ namespace nkentseu {
 
 	bool NkWindow::IsMaximized() const {
 		// Renvoyait `false` en dur : l'icone de la barre de titre restait figee
-		// sur « maximiser » meme fenetre maximisee, et Maximize() — qui BASCULE —
+		// sur « maximiser » meme fenetre maximisee, et Maximize() : qui BASCULE
 		// ne pouvait plus restaurer.
 		//
 		// Sous X11 c'est le gestionnaire de fenetres qui fait autorite : on lit

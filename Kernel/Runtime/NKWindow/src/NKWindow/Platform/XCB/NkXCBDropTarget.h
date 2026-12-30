@@ -34,17 +34,26 @@
 
 namespace nkentseu {
 
+	/// @brief Cible de dépôt d'une fenêtre sur cette plateforme : reçoit les glisser-déposer du système et appelle les
+	///        rappels de l'application.
 	class NkXCBDropTarget {
 		public:
+			/// @brief Rappel appelé quand des fichiers sont déposés.
 			using DropFileCallback = NkFunction<void(const NkDropFileEvent &)>;
+			/// @brief Rappel appelé quand un texte est déposé.
 			using DropTextCallback = NkFunction<void(const NkDropTextEvent &)>;
+			/// @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			using DropEnterCallback = NkFunction<void(const NkDropEnterEvent &)>;
+			/// @brief Rappel appelé quand un glisser quitte la fenêtre.
 			using DropLeaveCallback = NkFunction<void(const NkDropLeaveEvent &)>;
 
-			// Legacy compatibility callbacks (data-only API)
+			/// @brief Legacy compatibility callbacks (data-only API)
 			using DropFilesDataCallback = NkFunction<void(const NkDropFileData &)>;
+			/// @brief Rappel appelé avec le texte déposé.
 			using DropTextDataCallback = NkFunction<void(const NkDropTextData &)>;
+			/// @brief Rappel appelé quand un glisser entre dans la fenêtre.
 			using DropEnterDataCallback = NkFunction<void(const NkDropEnterData &)>;
+			/// @brief Rappel appelé quand un glisser quitte la fenêtre.
 			using DropLeaveDataCallback = NkFunction<void()>;
 
 			explicit NkXCBDropTarget(xcb_connection_t *connection, xcb_window_t window)
@@ -53,44 +62,58 @@ namespace nkentseu {
 				SetXdndAware();
 			}
 
-			// Event-oriented API
+			/// @brief Event-oriented API
 			void SetDropFileCallback(DropFileCallback cb) {
 				mDropFile = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel du texte déposé.
+			/// @param cb Rappel à appeler.
 			void SetDropTextCallback(DropTextCallback cb) {
 				mDropText = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de l'entrée d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropEnterCallback(DropEnterCallback cb) {
 				mDropEnter = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de la sortie d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropLeaveCallback(DropLeaveCallback cb) {
 				mDropLeave = traits::NkMove(cb);
 			}
 
-			// Legacy API compatibility
+			/// @brief Legacy API compatibility
 			void SetDropFilesCallback(DropFilesDataCallback cb) {
 				mDropFilesData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel du texte déposé.
+			/// @param cb Rappel à appeler.
 			void SetDropTextCallback(DropTextDataCallback cb) {
 				mDropTextData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de l'entrée d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropEnterCallback(DropEnterDataCallback cb) {
 				mDropEnterData = traits::NkMove(cb);
 			}
 
+			/// @brief Pose le rappel de la sortie d'un glisser.
+			/// @param cb Rappel à appeler.
 			void SetDropLeaveCallback(DropLeaveDataCallback cb) {
 				mDropLeaveData = traits::NkMove(cb);
 			}
 
-			// Call from event loop:
-			// - XCB_CLIENT_MESSAGE  -> HandleClientMessage(...)
-			// - XCB_SELECTION_NOTIFY -> HandleSelectionNotify(...)
+			/// @brief Call from event loop:
+			/// - XCB_CLIENT_MESSAGE  -> HandleClientMessage(...)
+			/// - XCB_SELECTION_NOTIFY -> HandleSelectionNotify(...)
 			void HandleClientMessage(const xcb_client_message_event_t &ev);
+			/// @brief Reçoit la réponse à la demande de sélection : les données déposées sont prêtes à lire.
+			/// @param ev Événement du serveur.
 			void HandleSelectionNotify(const xcb_selection_notify_event_t &ev);
 
 		private:
@@ -398,7 +421,7 @@ namespace nkentseu {
 		SendFinished(true);
 	}
 
-	// Backward-compatible alias
+	/// @brief Backward-compatible alias
 	using NkXCBDropImpl = NkXCBDropTarget;
 
 } // namespace nkentseu

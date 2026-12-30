@@ -474,7 +474,7 @@ namespace nkentseu {
 		// ⚠️ SUR LE WEB, LA TAILLE DEMANDEE N'EST QU'UN SECOURS.
 		// La coquille HTML pose `canvas { width:100%; height:100% }` : c'est le
 		// CSS qui decide de la place, pas le programme. Forcer le tampon de
-		// dessin a la taille demandee — ce que faisait cette fonction — donne un
+		// dessin a la taille demandee : ce que faisait cette fonction, donne un
 		// tampon d'un rapport et un affichage d'un autre, donc une image ETIREE.
 		// Le tampon suit desormais TAILLE CSS x devicePixelRatio : meme rapport
 		// que l'affichage (plus de deformation) et net sur un ecran dense.
@@ -718,12 +718,12 @@ namespace nkentseu {
 		return 1.0f;
 	}
 
-	// ── LA COULEUR DE FOND APRES LA CREATION — non tenue sur ce dorsal ─────
+	// ── LA COULEUR DE FOND APRES LA CREATION : non tenue sur ce dorsal ─────
 	//
 	// La couleur est RANGEE (un accesseur doit rendre ce que l'appelant a
 	// demande), mais rien ne la repeint : ce dorsal n'a pas de chemin equivalent
 	// a la brosse de fenetre Win32. Le refus est donc NOMME, une fois, plutot
-	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
+	// que laisse en silence : un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "Emscripten",
@@ -741,7 +741,7 @@ namespace nkentseu {
 	}
 
 	bool NkWindow::IsAlwaysOnTop() const {
-		// ARBITRAGE DU 25/09 — UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE.
+		// ARBITRAGE DU 25/09 : UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE.
 		// Ce dorsal n'applique PAS le toujours-devant. La fenetre n'est donc PAS
 		// au-dessus, et c'est la seule reponse dont l'appelant puisse faire
 		// quelque chose. Rendre `mConfig.alwaysOnTop` lui ferait croire l'inverse
@@ -749,7 +749,7 @@ namespace nkentseu {
 		// L'information « ta demande a ete ignoree » n'est pas perdue : le refus
 		// nomme la donne UNE fois, AU MOMENT DE LA DEMANDE (NkWindowAudit.h).
 		// Si un jour il faut distinguer « non applique » de « applique et faux »,
-		// cela s'ecrira `NkWindowSupporte(propriete)` — pas en changeant celui-ci.
+		// cela s'ecrira `NkWindowSupporte(propriete)` : pas en changeant celui-ci.
 		return false;
 	}
 
@@ -775,7 +775,7 @@ namespace nkentseu {
 		mData.mPrevWidth = mData.mWidth;
 		mData.mPrevHeight = mData.mHeight;
 
-		// ⚠️ SUR LE WEB, UNE TAILLE DEMANDEE N'EST PAS HONOREE — et c'est
+		// ⚠️ SUR LE WEB, UNE TAILLE DEMANDEE N'EST PAS HONOREE : et c'est
 		// normal : la page decide de la place du canvas par son CSS. On
 		// re-accorde donc le tampon a l'affichage, en ne gardant la taille
 		// demandee que comme secours.

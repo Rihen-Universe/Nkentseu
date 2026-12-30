@@ -4,7 +4,7 @@
  * @details Points appliqués :
  *          Point 2 : sWin32WindowMap et sWin32LastWindow sont static dans ce .cpp
  *          Point 4 : WM_DESTROY conditionne PostQuitMessage à la dernière fenêtre
- *          Point 6 : OleInitialize/OleUninitialize retirés — gérés par NkSystem
+ *          Point 6 : OleInitialize/OleUninitialize retirés, gérés par NkSystem
  *          Point 7 : Synchronisation complète entre mData et mConfig
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -79,14 +79,14 @@ namespace {
 			// Windows fait rendre l'app en résolution LOGIQUE puis l'UPSCALE vers le physique
 			// -> tout est flou (icônes ET texte). Avec, on rend en pixels PHYSIQUES = net.
 			// Doit être appelé AVANT toute fenêtre (ici : à la 1re création). Échoue sans effet
-			// si un manifeste a déjà fixé l'awareness — acceptable.
+			// si un manifeste a déjà fixé l'awareness : acceptable.
 			SetProcessDpiAwarenessContextProc pSetProcessDpiAwarenessContext =
 				(SetProcessDpiAwarenessContextProc)GetProcAddress(user32, "SetProcessDpiAwarenessContext");
 			if (pSetProcessDpiAwarenessContext)
 				pSetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 		}
 		// shcore.dll (Win 8.1+) pour le DPI par moniteur. Chargée une fois,
-		// jamais libérée (vit toute la durée du process) — acceptable.
+		// jamais libérée (vit toute la durée du process) : acceptable.
 		HMODULE shcore = LoadLibraryA("shcore.dll");
 		if (shcore) {
 			pGetDpiForMonitor = (GetDpiForMonitorProc)GetProcAddress(shcore, "GetDpiForMonitor");
@@ -107,7 +107,7 @@ namespace nkentseu {
 	using namespace math;
 
 	// =============================================================================
-	// Point 2 : registre backend — static dans ce .cpp, invisible à l'extérieur
+	// Point 2 : registre backend, static dans ce .cpp, invisible à l'extérieur
 	// =============================================================================
 
 	// Function-local statics to avoid SIOF with the custom allocator
@@ -244,29 +244,29 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// LE FOND DE LA FENETRE — `bgColor`, enfin lu (25/09)
+	// LE FOND DE LA FENETRE : `bgColor`, enfin lu (25/09)
 	//
 	// AVANT : `wc.hbrBackground = BLACK_BRUSH`, en dur. C'est CETTE brosse que
 	// Windows etale sur la zone nouvellement decouverte pendant un
 	// redimensionnement, avant que l'application ait eu sa chance de peindre.
 	// D'ou le clignotement NOIR au redimensionnement, sur toutes les
-	// applications — pendant que `bgColor` valait `0x141414FF` et n'etait lu
+	// applications : pendant que `bgColor` valait `0x141414FF` et n'etait lu
 	// nulle part.
 	//
 	// ⚠️ CHANGEMENT VISIBLE, ASSUME : le clignotement passe du NOIR PUR au
-	//    `0x141414` par defaut. Ce n'est pas une regression — c'est la valeur que
+	//    `0x141414` par defaut. Ce n'est pas une regression : c'est la valeur que
 	//    `NkWindowConfig` annonce depuis le debut, et elle est plus proche du
 	//    theme sombre des editeurs que le noir qu'elle n'a jamais remplace.
 	//
 	// ⚠️ LA BROSSE APPARTIENT A LA CLASSE, PAS A LA FENETRE, et la classe est
 	//    nommee par `config.name`. Deux fenetres de MEME `name` et de `bgColor`
 	//    DIFFERENTS partagent donc la brosse de la premiere enregistree. Ce n'est
-	//    pas rattrapable sans repeindre nous-memes a chaque WM_ERASEBKGND — ce qui
+	//    pas rattrapable sans repeindre nous-memes a chaque WM_ERASEBKGND : ce qui
 	//    rendrait le clignotement que le code actuel evite en ne peignant RIEN
 	//    (WM_ERASEBKGND rend 1 sans toucher au HDC). Le second appelant recoit
 	//    donc un REFUS NOMME au lieu d'une couleur silencieusement ignoree.
 	//
-	// ⚠️ DUREE DE VIE — ET UN PIEGE PAYE LE 25/09. `NkWindow::Close()` appelle
+	// ⚠️ DUREE DE VIE : ET UN PIEGE PAYE LE 25/09. `NkWindow::Close()` appelle
 	//    `UnregisterClassW`, et `UnregisterClass` DETRUIT la brosse de fond de la
 	//    classe. Une premiere version gardait un cache de brosses par couleur
 	//    pour le processus : la deuxieme fenetre recevait donc un HBRUSH MORT,
@@ -275,7 +275,7 @@ namespace nkentseu {
 	//    serait reste vert.
 	//    Regle : la brosse est creee UNIQUEMENT quand la classe ne l'est pas
 	//    encore, et c'est `UnregisterClass` qui la detruit. Si la classe existe
-	//    deja, on reprend LA SIENNE — jamais une copie, jamais un cache.
+	//    deja, on reprend LA SIENNE : jamais une copie, jamais un cache.
 	// =============================================================================
 	static COLORREF NkWin32BackgroundColor(uint32 rgba) {
 		// `bgColor` est 0xRRGGBBAA ; COLORREF est 0x00BBGGRR. L'alpha n'a pas de
@@ -285,7 +285,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// LE STYLE VIENT DE LA CONFIGURATION — il ne la contredit plus
+	// LE STYLE VIENT DE LA CONFIGURATION : il ne la contredit plus
 	//
 	// AVANT (jusqu'au 25/09/2026) : `DwStyle = WS_OVERLAPPEDWINDOW` quoi qu'il
 	// arrive. Ce seul mot contient WS_THICKFRAME, WS_MINIMIZEBOX et
@@ -311,7 +311,7 @@ namespace nkentseu {
 	//    EXPRES : sa bordure invisible donne l'accrochage Aero et le
 	//    redimensionnement natif que `BeginResize` relaie depuis notre propre
 	//    decoration. DECISION : `resizable = false` l'emporte. Le style tombe,
-	//    l'accrochage Aero est perdu, `BeginResize` refuse au journal — et c'est
+	//    l'accrochage Aero est perdu, `BeginResize` refuse au journal : et c'est
 	//    juste : une fenetre declaree non redimensionnable n'a aucun bord a
 	//    accrocher. WS_CAPTION et WS_SYSMENU restent (animation de reduction et
 	//    menu systeme ; ils ne peignent aucun pixel puisque WM_NCCALCSIZE rend
@@ -338,7 +338,7 @@ namespace nkentseu {
 	// Le style suffit pour `resizable`/`minimizable`/`maximizable` (Windows grise
 	// les boutons correspondants tout seul), mais PAS pour `closable` ni
 	// `movable` : il n'existe aucun style « pas de bouton X » ni « pas de
-	// deplacement ». Ces deux-la passent par le menu systeme — et griser SC_CLOSE
+	// deplacement ». Ces deux-la passent par le menu systeme : et griser SC_CLOSE
 	// eteint AUSSI le bouton X de la barre de titre, c'est le meme item.
 	//
 	// ⚠️ Griser ne suffit pas non plus a lui seul : le double-clic sur la barre de
@@ -509,14 +509,14 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// NkWindow — constructeurs / destructeur
+	// NkWindow : constructeurs / destructeur
 	// =============================================================================
 
 	NkWindow::NkWindow() {
 	}
 
 	// =============================================================================
-	// (21/12/2026) LA PLACE RETENUE — le pourquoi est dans Core/NkWindowPlace.h
+	// (21/12/2026) LA PLACE RETENUE : le pourquoi est dans Core/NkWindowPlace.h
 	// =============================================================================
 	// Rodolf, 20/12 : « retienne la position et la taille, maximiser ou non ». Close retient (NkWin32RetainPlace, plus
 	// bas, apres NkWin32BeforeFullscreen qu'elle lit), Create rend (NkWin32ReturnPlace).
@@ -716,7 +716,7 @@ namespace nkentseu {
 		NkWString wTitle = NkUtf8ToWide(config.title);
 
 		if (config.fullscreen) {
-			// [FIX 2026-07-25] DEVMODEW explicite (cf. NkWindowData::DmScreen) —
+			// [FIX 2026-07-25] DEVMODEW explicite (cf. NkWindowData::DmScreen)
 			// le macro DEVMODE dépend de UNICODE et cassait le layout partagé.
 			DEVMODEW dm = {};
 			dm.dmSize = sizeof(DEVMODEW);
@@ -776,7 +776,7 @@ namespace nkentseu {
 		RECT rc = {config.x, config.y, config.x + static_cast<LONG>(config.width),
 				   config.y + static_cast<LONG>(config.height)};
 		// Fenetre SANS decoration : WM_NCCALCSIZE rend TOUTE la fenetre cliente,
-		// donc la taille exterieure EST la taille client — appliquer
+		// donc la taille exterieure EST la taille client : appliquer
 		// AdjustWindowRectEx (calcule pour les styles caches WS_CAPTION/THICKFRAME
 		// conserves) creait une fenetre 1296x839 pour un client demande 1280x800 :
 		// swapchain et fenetre desaccordees, bande morte a droite/en bas (vecu
@@ -849,7 +849,7 @@ namespace nkentseu {
 			if (GetClassInfoExW(mData.HInstance, wClassName.CStr(), &existing)) {
 				// La classe existe : elle POSSEDE deja sa brosse et la detruira a
 				// son desenregistrement. On reprend la sienne, on n'en cree pas une
-				// seconde — et si la couleur demandee n'est pas la sienne, on le DIT.
+				// seconde : et si la couleur demandee n'est pas la sienne, on le DIT.
 				wc.hbrBackground = existing.hbrBackground;
 				LOGBRUSH lb = {};
 				if (GetObjectW(existing.hbrBackground, sizeof(lb), &lb) && lb.lbColor != wanted) {
@@ -942,8 +942,8 @@ namespace nkentseu {
 
 		// Une fenêtre WS_EX_LAYERED qui n'a JAMAIS reçu SetLayeredWindowAttributes
 		// ne peint rien (piège Win32 classique) : si le style a été posé pour le
-		// click-through ou l'opacité — et pas par ApplyTransparency qui le fait
-		// déjà — armer l'alpha maintenant, même à 255.
+		// click-through ou l'opacité : et pas par ApplyTransparency qui le fait
+		// déjà : armer l'alpha maintenant, même à 255.
 		if ((config.clickThrough || config.opacity < 1.0f) && !config.transparent) {
 			const float32 a = config.opacity < 0.0f ? 0.0f : (config.opacity > 1.0f ? 1.0f : config.opacity);
 			SetLayeredWindowAttributes(mData.mHwnd, 0, static_cast<BYTE>(a * 255.0f + 0.5f), LWA_ALPHA);
@@ -982,7 +982,7 @@ namespace nkentseu {
 		}
 
 		// (L'audit de ce que Win32 ne tient pas est declenche pour TOUS les dorsaux
-		//  depuis NkWESystem::RegisterWindow — un seul endroit, une seule verite.)
+		//  depuis NkWESystem::RegisterWindow : un seul endroit, une seule verite.)
 
 		CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, kIIDTaskbarList3,
 						 reinterpret_cast<void **>(&mData.TaskbarList));
@@ -1262,7 +1262,7 @@ namespace nkentseu {
 		return n > 0 ? (uint32)n : 1u;
 	}
 
-	// `w`/`h` sont une taille CLIENT — comme `GetSize`, comme `config.width`.
+	// `w`/`h` sont une taille CLIENT : comme `GetSize`, comme `config.width`.
 	// C'est ce qui fait de `SetSize(GetSize())` une IDENTITE, et ce qui ne
 	// l'etait pas avant le 25/09 : cette fonction appliquait
 	// `AdjustWindowRectEx` sans la garde `mBorderless` que `Create` portait,
@@ -1337,9 +1337,9 @@ namespace nkentseu {
 	// Win32 : la decoration est un STYLE de fenetre. WS_OVERLAPPEDWINDOW porte
 	// bordure + barre de titre ; WS_POPUP n'en a aucune. SetWindowPos avec
 	// SWP_FRAMECHANGED est indispensable pour que le nouveau style soit
-	// reellement applique — sans lui, le changement reste invisible jusqu'au
+	// reellement applique : sans lui, le changement reste invisible jusqu'au
 	// prochain redimensionnement.
-	// ⚠️ 25/09 — CE SETTER DEFAISAIT LE CORRECTIF. Il remettait
+	// ⚠️ 25/09 : CE SETTER DEFAISAIT LE CORRECTIF. Il remettait
 	//    `WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX` SANS CONDITION : une
 	//    fenetre creee `resizable = false` redevenait redimensionnable des le
 	//    premier passage par une barre de titre personnalisee. Corriger la
@@ -1551,7 +1551,7 @@ namespace nkentseu {
 	//
 	// Les trois reposent sur les styles étendus. Règle WS_EX_LAYERED : il reste
 	// posé tant qu'UN consommateur en a besoin (transparent, opacité < 1 ou
-	// click-through) et n'est retiré que quand plus personne ne s'en sert — le
+	// click-through) et n'est retiré que quand plus personne ne s'en sert : le
 	// retirer trop tôt casserait la transparence du fond, le garder pour rien
 	// coûte une composition d'écran inutile.
 
@@ -1580,10 +1580,10 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// LA COULEUR DE FOND APRES LA CREATION — une brosse PAR FENETRE
+	// LA COULEUR DE FOND APRES LA CREATION : une brosse PAR FENETRE
 	//
 	// POURQUOI PAS LA BROSSE DE LA CLASSE. `SetClassLongPtr(GCLP_HBRBACKGROUND)`
-	// changerait le fond de TOUTES les fenetres de la meme classe — donc de
+	// changerait le fond de TOUTES les fenetres de la meme classe : donc de
 	// toutes celles qui partagent `config.name`. Un appelant qui repeint UNE
 	// fenetre repeindrait les autres sans l'avoir demande.
 	//
@@ -1631,7 +1631,7 @@ namespace nkentseu {
 		SetPropW(mData.mHwnd, kNkWin32PropBackground, newBrush);
 
 		// Sans invalidation, la couleur n'apparaitrait qu'au prochain
-		// redimensionnement — c'est-a-dire JAMAIS pour une fenetre non
+		// redimensionnement : c'est-a-dire JAMAIS pour une fenetre non
 		// redimensionnable, le cas exact ou le defaut du 26/09 se voyait.
 		InvalidateRect(mData.mHwnd, nullptr, TRUE);
 	}
@@ -1653,7 +1653,7 @@ namespace nkentseu {
 		if (mData.mHwnd)
 			return (GetWindowLongPtrW(mData.mHwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
 		// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-		// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+		// Meme regle que l'arbitrage du 25/09 : un accesseur decrit le monde.
 		return false;
 	}
 
@@ -1680,7 +1680,7 @@ namespace nkentseu {
 		if (mData.mHwnd)
 			return (GetWindowLongPtrW(mData.mHwnd, GWL_EXSTYLE) & WS_EX_TRANSPARENT) != 0;
 		// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-		// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+		// Meme regle que l'arbitrage du 25/09 : un accesseur decrit le monde.
 		return false;
 	}
 
@@ -1688,7 +1688,7 @@ namespace nkentseu {
 	//
 	// Écriture : on pose CF_DIBV5 (masques BGRA explicites, alpha réel) ET
 	// CF_DIB 32 bpp (les consommateurs anciens ne lisent que lui). Lecture :
-	// CF_DIBV5 d'abord (alpha fiable), sinon CF_DIB — que Windows synthétise
+	// CF_DIBV5 d'abord (alpha fiable), sinon CF_DIB : que Windows synthétise
 	// au besoin depuis CF_BITMAP, donc une capture d'écran est toujours lisible.
 	// Pas de PNG : le décoder exigerait NKImage, que NKWindow ne tire pas.
 
@@ -1698,7 +1698,7 @@ namespace nkentseu {
 			return ((width * bitCount + 31u) / 32u) * 4u;
 		}
 
-		// Position du bit le plus bas d'un masque (0 si masque nul) — pour
+		// Position du bit le plus bas d'un masque (0 si masque nul) : pour
 		// décoder les BI_BITFIELDS quel que soit l'agencement des canaux.
 		inline uint32 NkMaskShift(uint32 mask) {
 			if (!mask)
@@ -1736,7 +1736,7 @@ namespace nkentseu {
 		const SIZE_T pixelBytes = static_cast<SIZE_T>(w) * h * 4u;
 		bool ok = false;
 
-		// CF_DIBV5 — alpha réel via masques explicites.
+		// CF_DIBV5 : alpha réel via masques explicites.
 		if (HGLOBAL hg = GlobalAlloc(GMEM_MOVEABLE, sizeof(BITMAPV5HEADER) + pixelBytes)) {
 			if (uint8 *dst = static_cast<uint8 *>(GlobalLock(hg))) {
 				BITMAPV5HEADER hdr = {};
@@ -1777,7 +1777,7 @@ namespace nkentseu {
 			}
 		}
 
-		// CF_DIB 32 bpp BI_RGB — pour les consommateurs qui ignorent V5.
+		// CF_DIB 32 bpp BI_RGB : pour les consommateurs qui ignorent V5.
 		if (HGLOBAL hg = GlobalAlloc(GMEM_MOVEABLE, sizeof(BITMAPINFOHEADER) + pixelBytes)) {
 			if (uint8 *dst = static_cast<uint8 *>(GlobalLock(hg))) {
 				BITMAPINFOHEADER hdr = {};
@@ -1916,7 +1916,7 @@ namespace nkentseu {
 		if (!OpenClipboard(mData.mHwnd))
 			return false;
 		bool ok = false;
-		// V5 d'abord (alpha fiable), sinon DIB — synthétisé depuis CF_BITMAP au besoin.
+		// V5 d'abord (alpha fiable), sinon DIB : synthétisé depuis CF_BITMAP au besoin.
 		const UINT formats[2] = {CF_DIBV5, CF_DIB};
 		for (int i = 0; i < 2 && !ok; ++i) {
 			HANDLE h = GetClipboardData(formats[i]);
@@ -1945,7 +1945,7 @@ namespace nkentseu {
 			return;
 		// Une fenetre declaree non redimensionnable ne se redimensionne pas non plus
 		// par la porte de service : `BeginResize` est le hand-off natif qu'une
-		// decoration personnalisee appelle depuis ses bords. Le refus est NOMME —
+		// decoration personnalisee appelle depuis ses bords. Le refus est NOMME
 		// une decoration qui croit encore gerer le redimensionnement doit l'apprendre.
 		if (!mConfig.resizable) {
 			NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Resizable, "Win32",
@@ -1985,7 +1985,7 @@ namespace nkentseu {
 		SendMessageW(mData.mHwnd, WM_NCLBUTTONDOWN, ht, 0);
 	}
 
-	// ⚠️ `canFullscreen` N'EST PAS CONSULTE ICI, ET C'EST VOULU — meme regle que
+	// ⚠️ `canFullscreen` N'EST PAS CONSULTE ICI, ET C'EST VOULU : meme regle que
 	//    `Minimize()`/`Maximize()` : `canFullscreen = false` decrit ce que
 	//    l'UTILISATEUR peut faire de la fenetre, pas ce que le programme
 	//    s'interdit. Un appel explicite est un ordre, il est obei.

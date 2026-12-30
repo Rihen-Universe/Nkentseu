@@ -8,9 +8,9 @@
 
 // =============================================================================
 // NkMain.h
-// Inclut automatiquement le point d'entrÃ©e natif de la plateforme courante.
+// Inclut automatiquement le point d'entrée natif de la plateforme courante.
 //
-// Ã€ inclure UNE SEULE FOIS dans le fichier source qui implÃ©mente nkmain().
+// À inclure UNE SEULE FOIS dans le fichier source qui implémente nkmain().
 //
 // Exemple :
 //   #include <NkentseuWindow/Core/NkMain.h>

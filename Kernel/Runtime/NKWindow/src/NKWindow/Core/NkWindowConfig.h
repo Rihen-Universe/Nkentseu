@@ -35,15 +35,15 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkWebInputOptions {
-			bool captureKeyboard = true;
-			bool allowBrowserShortcuts = true;
-			bool captureMouseMove = true;
-			bool captureMouseLeft = true;
-			bool captureMouseMiddle = true;
-			bool captureMouseRight = false;
-			bool captureMouseWheel = true;
-			bool captureTouch = true;
-			bool preventContextMenu = false;
+			bool captureKeyboard = true; ///< Vrai : le clavier est capté.
+			bool allowBrowserShortcuts = true; ///< Vrai : les raccourcis du navigateur restent actifs.
+			bool captureMouseMove = true; ///< Vrai : les déplacements de la souris sont captés.
+			bool captureMouseLeft = true; ///< Vrai : le bouton gauche est capté.
+			bool captureMouseMiddle = true; ///< Vrai : le bouton du milieu est capté.
+			bool captureMouseRight = false; ///< Vrai : le bouton droit est capté.
+			bool captureMouseWheel = true; ///< Vrai : la molette est captée.
+			bool captureTouch = true; ///< Vrai : le toucher est capté.
+			bool preventContextMenu = false; ///< Vrai : le menu contextuel du navigateur est bloqué.
 	};
 
 	// -------------------------------------------------------------------------
@@ -82,19 +82,20 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkNativeWindowOptions {
+			/// @brief Vrai : NKWindow s'attache à une fenêtre existante au lieu d'en créer une.
 			bool useExternalWindow = false;
-			uintptr externalWindowHandle = 0;
-			uintptr externalDisplayHandle = 0;
+			uintptr externalWindowHandle = 0; ///< Fenêtre native existante.
+			uintptr externalDisplayHandle = 0; ///< Affichage natif existant.
 
-			uintptr parentWindowHandle = 0;
-			bool utilityWindow = false;
+			uintptr parentWindowHandle = 0; ///< Fenêtre native parente.
+			bool utilityWindow = false; ///< Vrai : fenêtre utilitaire.
 
-			// Win32 only: copy pixel format from this HWND before WGL context creation.
+			/// @brief Win32 seulement : copie le format de pixel de ce HWND avant la création du contexte WGL.
 			uintptr win32PixelFormatShareWindowHandle = 0;
 	};
 
 	// -------------------------------------------------------------------------
-	// NkWindowIconImage — UNE taille de l'icone de la fenetre, en pixels bruts.
+	// NkWindowIconImage : UNE taille de l'icone de la fenetre, en pixels bruts.
 	//
 	// RGBA8 nu (width*height*4 octets, lignes du HAUT vers le bas, alpha NON
 	// premultiplie) et non un fichier : NKWindow ne depend PAS de NKImage (meme
@@ -110,8 +111,8 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkWindowIconImage {
-			uint32 width = 0;
-			uint32 height = 0;
+			uint32 width = 0; ///< Largeur en pixels.
+			uint32 height = 0; ///< Hauteur en pixels.
 			NkVector<uint8> pixels; ///< RGBA8, taille = width * height * 4
 
 			/**
@@ -126,20 +127,20 @@ namespace nkentseu {
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
-	// LE CONTRAT TAILLE / POSITION — ecrit le 25/09/2026, apres un defaut qui a
+	// LE CONTRAT TAILLE / POSITION : ecrit le 25/09/2026, apres un defaut qui a
 	// vecu des mois : `SetSize(GetSize())` n'etait PAS l'identite, et la fenetre
 	// des editeurs grossissait de +16 px en largeur et +39 en hauteur A CHAQUE
 	// LANCEMENT (ils sauvent leur geometrie a la fermeture et la restaurent au
 	// demarrage). Signature d'un cote qui parle CLIENT et d'un autre FENETRE.
 	//
-	//   LA TAILLE EST TOUJOURS LA ZONE **CLIENT** — la surface ou l'on dessine,
+	//   LA TAILLE EST TOUJOURS LA ZONE **CLIENT** : la surface ou l'on dessine,
 	//   sans barre de titre ni bordure.
 	//     `width` / `height`, `minWidth` / `minHeight`, `maxWidth` / `maxHeight`,
 	//     `NkWindow::GetSize()`, `NkWindow::SetSize()`.
 	//     C'est aussi la taille de la swapchain : demander 1280x720 donne
 	//     1280x720 pixels a peindre, sur toutes les plateformes.
 	//
-	//   LA POSITION EST TOUJOURS LE COIN HAUT-GAUCHE DE LA **FENETRE** — cadre
+	//   LA POSITION EST TOUJOURS LE COIN HAUT-GAUCHE DE LA **FENETRE** : cadre
 	//   compris, parce que c'est le seul point que l'utilisateur voit et que le
 	//   systeme sait placer.
 	//     `x` / `y`, `NkWindow::GetPosition()`, `NkWindow::SetPosition()`.
@@ -169,7 +170,7 @@ namespace nkentseu {
 	//    et que le journal est muet, le defaut est ailleurs que dans ce struct.
 	//
 	// ⚠️ UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE. `IsAlwaysOnTop()`,
-	//    `GetOpacity()`, `IsClickThrough()` rendent ce que la fenetre EST — donc
+	//    `GetOpacity()`, `IsClickThrough()` rendent ce que la fenetre EST : donc
 	//    `false` / `1.0` / `false` la ou la propriete n'a pas ete appliquee, et
 	//    la ou il n'y a pas (ou plus) de fenetre native.
 	// -------------------------------------------------------------------------
@@ -187,39 +188,40 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkWindowConfig {
-			// --- Position et taille ---
-			// x, y      : coin haut-gauche de la FENETRE (cadre compris)
-			// width,    : taille de la zone CLIENT (surface dessinable)
-			// height      — cf. LE CONTRAT ci-dessus. Ne pas melanger.
+			/// @brief --- Position et taille ---
+			/// x, y      : coin haut-gauche de la FENETRE (cadre compris)
+			/// width,    : taille de la zone CLIENT (surface dessinable)
+			/// height : cf. LE CONTRAT ci-dessus. Ne pas melanger.
 			int32 x = 100;
-			int32 y = 100;
-			uint32 width = 1280;
-			uint32 height = 720;
-			uint32 minWidth = 160;
-			uint32 minHeight = 90;
-			uint32 maxWidth = 0xFFFF;
-			uint32 maxHeight = 0xFFFF;
+			int32 y = 100; ///< Ordonnée du coin haut gauche de la fenêtre, cadre compris.
+			uint32 width = 1280; ///< Largeur de la zone client.
+			uint32 height = 720; ///< Hauteur de la zone client.
+			uint32 minWidth = 160; ///< Largeur minimale.
+			uint32 minHeight = 90; ///< Hauteur minimale.
+			uint32 maxWidth = 0xFFFF; ///< Largeur maximale.
+			uint32 maxHeight = 0xFFFF; ///< Hauteur maximale.
 
-			// --- Comportement ---
+			/// @brief --- Comportement ---
 			bool centered = true;
-			bool resizable = true;
-			bool movable = true;
-			bool closable = true;
-			bool minimizable = true;
-			bool maximizable = true;
-			bool canFullscreen = true;
-			bool fullscreen = false;
-			bool modal = false;
-			bool vsync = true;
-			bool dropEnabled = false;
+			bool resizable = true; ///< Redimensionnable.
+			bool movable = true; ///< Déplaçable.
+			bool closable = true; ///< Fermable.
+			bool minimizable = true; ///< Réductible.
+			bool maximizable = true; ///< Agrandissable.
+			bool canFullscreen = true; ///< Plein écran permis.
+			bool fullscreen = false; ///< Ouverte en plein écran.
+			bool modal = false; ///< Modale.
+			bool vsync = true; ///< Synchronisation verticale.
+			bool dropEnabled = false; ///< Dépôt de fichiers accepté.
+			/// @brief Orientation de l'écran.
 			NkScreenOrientation screenOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
 
-			// --- Apparence ---
+			/// @brief --- Apparence ---
 			bool frame = true;
-			bool hasShadow = true;
-			bool transparent = false;
-			bool visible = true;
-			uint32 bgColor = 0x141414FF;
+			bool hasShadow = true; ///< Ombre.
+			bool transparent = false; ///< Fond transparent.
+			bool visible = true; ///< Visible à la création.
+			uint32 bgColor = 0x141414FF; ///< Couleur de fond (0xRRGGBBAA).
 
 			// ── Fenêtre discrète (outils flottants type tableau de références) ──
 			// Ces trois réglages existent aussi à l'exécution (SetAlwaysOnTop,
@@ -256,31 +258,31 @@ namespace nkentseu {
 			//               qu'un reglage absent.
 			bool noActivate = false; ///< ne prend jamais le focus (fenetres de mesure)
 
-			// --- Identité ---
+			/// @brief --- Identité ---
 			NkString title = "NkWindow";
-			NkString name = "NkApp";
-			NkString iconPath;
-			// (08/10) L'ICONE EN PIXELS, une ou plusieurs tailles (16, 32, 48...).
-			//
-			// ⚠️ `iconPath` ET `iconImages` NE SONT PAS LA MEME PORTE, et aucun dorsal
-			//    ne tient les deux :
-			//      XLib, XCB : `iconImages` -> _NET_WM_ICON (barre des taches,
-			//                  Alt+Tab). `iconPath` y est REFUSE A VOIX HAUTE : le
-			//                  serveur X n'a pas d'icone « par fichier » et NKWindow
-			//                  ne decode pas d'image. Avant le 08/10 il etait ignore
-			//                  en silence, et la fenetre n'avait pas d'icone.
-			//      Win32     : `iconPath` (un .ico, LoadImageW) ; sans lui, l'icone
-			//                  embarquee dans l'exe. `iconImages` n'y est pas lu.
-			//      Cocoa, Web: `iconPath`. `iconImages` n'y est pas lu.
+			NkString name = "NkApp"; ///< Nom de l'application.
+			NkString iconPath; ///< Chemin de l'icône.
+			/// @brief (08/10) L'ICONE EN PIXELS, une ou plusieurs tailles (16, 32, 48...).
+			///
+			/// ⚠️ `iconPath` ET `iconImages` NE SONT PAS LA MEME PORTE, et aucun dorsal
+			///    ne tient les deux :
+			///      XLib, XCB : `iconImages` -> _NET_WM_ICON (barre des taches,
+			///                  Alt+Tab). `iconPath` y est REFUSE A VOIX HAUTE : le
+			///                  serveur X n'a pas d'icone « par fichier » et NKWindow
+			///                  ne decode pas d'image. Avant le 08/10 il etait ignore
+			///                  en silence, et la fenetre n'avait pas d'icone.
+			///      Win32     : `iconPath` (un .ico, LoadImageW) ; sans lui, l'icone
+			///                  embarquee dans l'exe. `iconImages` n'y est pas lu.
+			///      Cocoa, Web: `iconPath`. `iconImages` n'y est pas lu.
 			NkVector<NkWindowIconImage> iconImages;
-			NkNativeWindowOptions native;
+			NkNativeWindowOptions native; ///< Options de la fenêtre native.
 
-			// --- Mobile / Safe Area ---
+			/// @brief --- Mobile / Safe Area ---
 			bool respectSafeArea = true;
 
 			// --- Android specifics ---
-			bool hideSystemUI = false;	  // Masquer status bar + navigation bar
-			bool lockOrientation = false; // Empêcher la rotation
+			bool hideSystemUI = false;	  ///< Masquer status bar + navigation bar
+			bool lockOrientation = false; ///< Empêcher la rotation
 			/// @brief (02/12/2026) L'IMAGE SOUS LA DÉCOUPE (l'encoche, le trou de la caméra) : vrai, la
 			///        fenêtre s'étend sous la découpe des bords COURTS, en portrait comme en paysage (Android 9, API
 			///        28+ : LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES). La zone sûre (GetSafeAreaInsets) dit alors où
@@ -302,7 +304,7 @@ namespace nkentseu {
 			///        d'Android.
 			bool orientationBothSides = false;
 
-			// --- Web / WASM ---
+			/// @brief --- Web / WASM ---
 			NkWebInputOptions webInput;
 
 			// ── Hints de surface ────────────────────────────────────────────────────
@@ -312,7 +314,7 @@ namespace nkentseu {
 			// Pour la grande majorité des cas (Vulkan, Metal, DirectX, Software,
 			// OpenGL/WGL, OpenGL/EGL) : laisser vide, ne rien faire.
 			// Pour OpenGL/GLX sur Linux uniquement : appeler PrepareWindowConfig().
-			NkSurfaceHints surfaceHints; // ← seul ajout dans ce struct
+			NkSurfaceHints surfaceHints; ///< ← seul ajout dans ce struct
 	};
 
 } // namespace nkentseu

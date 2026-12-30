@@ -42,7 +42,7 @@ namespace nkentseu {
 	};
 
 	// ---------------------------------------------------------------------------
-	// NkDialogs — interface statique
+	// NkDialogs : interface statique
 	// ---------------------------------------------------------------------------
 
 	/**
@@ -137,7 +137,7 @@ namespace nkentseu {
 			// Variantes ASYNCHRONES (callback)
 			// -------------------------------------------------------------------
 			// Requises sur mobile : iOS présente ses pickers de façon asynchrone
-			// (UIDocumentPickerViewController) — une API synchrone bloquerait la
+			// (UIDocumentPickerViewController) : une API synchrone bloquerait la
 			// runloop et provoquerait un interblocage. Sur desktop, ces variantes
 			// enveloppent simplement l'implémentation synchrone (callback immédiat).
 			// Le callback est invoqué sur le thread principal.

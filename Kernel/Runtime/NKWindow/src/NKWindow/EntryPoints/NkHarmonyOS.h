@@ -7,7 +7,7 @@
  *
  *          Fonctionnement :
  *            Sur HarmonyOS, le code C++ natif est chargé comme une .so par la
- *            NativeAbility ArkTS. Il n'y a pas de "main" classique — le point
+ *            NativeAbility ArkTS. Il n'y a pas de "main" classique : le point
  *            d'entrée est un ensemble de fonctions C exportées, appelées par le
  *            runtime ArkTS via OH_NativeXComponent.
  *
@@ -63,7 +63,7 @@
 #include <ace/xcomponent/native_interface_xcomponent.h>
 #include <napi/native_api.h>
 #include <pthread.h>
-#include <unistd.h> // usleep — attente de la surface XComponent avant nkmain()
+#include <unistd.h> // usleep : attente de la surface XComponent avant nkmain()
 
 #ifndef NK_APP_NAME
 #define NK_APP_NAME "harmony_app"
@@ -123,7 +123,7 @@ namespace nkentseu {
 
 		// Le tactile est la SEULE entrée d'une application HarmonyOS de ce type :
 		// il n'y a ni clavier ni souris sur téléphone. Ce callback était un stub
-		// vide — les applications recevaient donc l'image, mais aucun geste ne
+		// vide : les applications recevaient donc l'image, mais aucun geste ne
 		// leur parvenait, alors que le même code fonctionne sur Android.
 		//
 		// On produit exactement les mêmes événements que le portage Android
@@ -276,6 +276,7 @@ namespace {
 	 * @brief Arguments du thread de nkmain() : l'état de démarrage.
 	 */
 	struct NkHarmonyMainArgs {
+			/// @brief État de démarrage passé au thread ; nullptr tant qu'il n'est pas posé.
 			nkentseu::NkEntryState *state = nullptr;
 	};
 
@@ -293,7 +294,7 @@ namespace {
 			return nullptr;
 		}
 
-		// Attendre la surface XComponent avant d'entrer dans nkmain() —
+		// Attendre la surface XComponent avant d'entrer dans nkmain()
 		// équivalent HarmonyOS de l'attente APP_CMD_INIT_WINDOW d'Android
 		// (NkAndroid.h). Sans surface, NkWindow::GetSurfaceDesc() renverrait un
 		// ohNativeWindow nul et l'init du device RHI échouerait immédiatement.
@@ -353,12 +354,12 @@ extern "C" void NkHarmonyOnNapiInitPhoto(napi_env env, napi_value exports) __att
 // Pont ArkTS → natif : ce que NkHarmonyBridge.ts appelle
 //
 // Le XComponent apporte la SURFACE, et rien d'autre. Tout le reste de l'état de
-// la fenêtre — zone sûre (encoche, barre de gestes), orientation, clavier
-// virtuel, focus, mode fenêtré sur PC 2in1 — n'existe que côté ArkTS et doit
+// la fenêtre : zone sûre (encoche, barre de gestes), orientation, clavier
+// virtuel, focus, mode fenêtré sur PC 2in1 : n'existe que côté ArkTS et doit
 // traverser NAPI pour atteindre le C++.
 //
 // Sans les exports ci-dessous, le pont s'exécutait, appelait
-// `nkNative.onSafeAreaChanged?.(...)` — et l'appel optionnel ne trouvait rien.
+// `nkNative.onSafeAreaChanged?.(...)` : et l'appel optionnel ne trouvait rien.
 // Aucune erreur, aucune trace : GetSafeAreaInsets() renvoyait des zéros pour
 // toujours, et une interface plein écran passait sous l'encoche.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -395,7 +396,7 @@ namespace {
 	//
 	// C'est le SEUL moyen de lire les fichiers empaquetés dans resources/rawfile
 	// du HAP : la libc ne les voit pas. Sans lui, toute ouverture de ressource
-	// échoue — constaté sur Pong : « 0/156 textures décodées, 156 manquantes »,
+	// échoue : constaté sur Pong : « 0/156 textures décodées, 156 manquantes »,
 	// donc une scène géométriquement correcte mais entièrement noire, sans la
 	// moindre erreur de rendu.
 	//
@@ -524,7 +525,7 @@ namespace {
 
 	// Les noms exposés doivent correspondre EXACTEMENT à ceux qu'appelle
 	// NkHarmonyBridge.ts : côté ArkTS l'appel est optionnel (`?.`), donc une
-	// faute de frappe ne produirait aucune erreur — juste un silence.
+	// faute de frappe ne produirait aucune erreur : juste un silence.
 	/**
 	 * @brief Exporte le pont ArkTS vers le natif : zone sûre, orientation, clavier virtuel, focus, état du fenêtrage PC
 	 * et nkSetResMgr.
@@ -554,7 +555,7 @@ namespace {
 } // anonymous namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NAPI Init — appelé par le runtime HarmonyOS au chargement de la .so
+// NAPI Init : appelé par le runtime HarmonyOS au chargement de la .so
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -575,7 +576,7 @@ static napi_value NkHarmonyNapiInit(napi_env env, napi_value exports) {
 	//
 	// Sur appareil, rien ne distingue deux versions d'une meme application : on
 	// installe, on lance, et l'on discute d'un comportement sans savoir quel
-	// binaire tourne. Cela a coute une longue confusion — un ecran juge « sans
+	// binaire tourne. Cela a coute une longue confusion : un ecran juge « sans
 	// changement » alors qu'il s'agissait d'un build anterieur aux correctifs.
 	// Cette ligne tranche en une seconde, pour tout le monde.
 	NK_HARMONY_BOOTLOG("NkHarmonyNapiInit: enter | natif compile le " __DATE__ " a " __TIME__);
@@ -706,7 +707,7 @@ namespace {
 	};
 
 	// Enregistrement au chargement de la bibliothèque, avant que le runtime ne
-	// cherche le module — c'est ce que fait NAPI_MODULE elle-même.
+	// cherche le module : c'est ce que fait NAPI_MODULE elle-même.
 	/**
 	 * @brief Enregistre le module NAPI au chargement de la bibliothèque, avant que le runtime le cherche (ce que fait
 	 * NAPI_MODULE elle-même).

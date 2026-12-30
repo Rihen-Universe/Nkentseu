@@ -56,24 +56,27 @@ namespace nkentseu {
 	 * parente et observateurs d'écrans.
 	 */
 	struct NkWindowData {
-			NSWindow *NK_OBJC_NOT_RETAINED mNSWindow = nullptr;
-			NSView *NK_OBJC_NOT_RETAINED mNSView = nullptr;
+			NSWindow *NK_OBJC_NOT_RETAINED mNSWindow = nullptr; ///< Fenêtre native ; non retenue ici.
+			NSView *NK_OBJC_NOT_RETAINED mNSView = nullptr; ///< Vue de contenu de la fenêtre ; non retenue ici.
+			/// @brief Calque Metal de la vue, pour le rendu ; non retenu ici.
 			CAMetalLayer *NK_OBJC_NOT_RETAINED mMetalLayer = nullptr;
+			/// @brief Fenêtre parente ; nullptr si la fenêtre est de premier niveau.
 			NSWindow *NK_OBJC_NOT_RETAINED mParentWindow = nullptr;
 #ifdef __OBJC__
-			id NK_OBJC_NOT_RETAINED mDelegate = nil;	   // NkCocoaWindowDelegate*
-			id NK_OBJC_NOT_RETAINED mScreenObserver = nil; // token NSNotificationCenter (hot-plug écrans)
+			id NK_OBJC_NOT_RETAINED mDelegate = nil;	   ///< NkCocoaWindowDelegate*
+			id NK_OBJC_NOT_RETAINED mScreenObserver = nil; ///< token NSNotificationCenter (hot-plug écrans)
 #else
-			void *mDelegate = nullptr;
+			void *mDelegate = nullptr; ///< Délégué de la fenêtre, vu comme opaque hors Objective-C.
+			/// @brief Jeton d'observation du branchement des écrans, opaque hors Objective-C.
 			void *mScreenObserver = nullptr;
 #endif
-			NkSurfaceHints mAppliedHints{};
-			uint32 mWidth = 0;
-			uint32 mHeight = 0;
-			bool mVisible = false;
-			bool mFullscreen = false;
-			bool mExternal = false;
-			bool mOwnsWindow = true;
+			NkSurfaceHints mAppliedHints{}; ///< Hints de surface appliqués à la création.
+			uint32 mWidth = 0; ///< Largeur courante, en pixels.
+			uint32 mHeight = 0; ///< Hauteur courante, en pixels.
+			bool mVisible = false; ///< Vrai si la fenêtre est visible.
+			bool mFullscreen = false; ///< Vrai si la fenêtre est en plein écran.
+			bool mExternal = false; ///< Vrai : fenêtre native fournie par l'application, non créée par NKWindow.
+			bool mOwnsWindow = true; ///< Vrai : NKWindow a créé la fenêtre native et la détruit.
 	};
 
 } // namespace nkentseu

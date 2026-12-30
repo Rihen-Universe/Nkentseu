@@ -83,10 +83,11 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkPlaceScreen {
-			char name[64] = {};
-			int32 x = 0, y = 0, width = 0, height = 0;
+			char name[64] = {}; ///< Nom système de l'écran.
+			int32 x = 0, y = 0, width = 0, height = 0; ///< Rectangle de l'écran, dans le bureau virtuel.
+			/// @brief Zone de travail (sans la barre des tâches) ; nulle : le rectangle entier.
 			int32 tx = 0, ty = 0, twidth = 0, theight = 0;
-			bool main = false;
+			bool main = false; ///< Vrai pour l'écran principal.
 	};
 
 	/**
@@ -96,11 +97,11 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkPlaceWindow {
-			bool valid = false;
-			char screen[64] = {};
-			int32 ex = 0, ey = 0, ewidth = 0, eheight = 0;
-			int32 x = 0, y = 0, width = 0, height = 0;
-			bool maximized = false;
+			bool valid = false; ///< Vrai si la place a été lue ou enregistrée.
+			char screen[64] = {}; ///< Nom de l'écran qui portait la fenêtre.
+			int32 ex = 0, ey = 0, ewidth = 0, eheight = 0; ///< Rectangle de cet écran à l'enregistrement.
+			int32 x = 0, y = 0, width = 0, height = 0; ///< Rectangle normal de la fenêtre.
+			bool maximized = false; ///< Vrai si la fenêtre était agrandie.
 	};
 
 	/**

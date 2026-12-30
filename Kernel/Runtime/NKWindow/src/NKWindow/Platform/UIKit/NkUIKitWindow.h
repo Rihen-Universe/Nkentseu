@@ -51,25 +51,25 @@ namespace nkentseu {
 	 * parente et observateurs d'écrans.
 	 */
 	struct NkWindowData {
-			UIWindow *mUIWindow = nullptr;
-			UIView *mUIView = nullptr;
-			CAMetalLayer *mMetalLayer = nullptr;
-			UIView *mParentView = nullptr;
+			UIWindow *mUIWindow = nullptr; ///< Fenêtre native.
+			UIView *mUIView = nullptr; ///< Vue de contenu de la fenêtre.
+			CAMetalLayer *mMetalLayer = nullptr; ///< Calque Metal de la vue, pour le rendu.
+			UIView *mParentView = nullptr; ///< Vue parente ; nullptr si la vue est à la racine.
 #ifdef __OBJC__
-			id mScreenConnectObserver = nil;	// token UIScreenDidConnect
-			id mScreenDisconnectObserver = nil; // token UIScreenDidDisconnect
+			id mScreenConnectObserver = nil;	///< token UIScreenDidConnect
+			id mScreenDisconnectObserver = nil; ///< token UIScreenDidDisconnect
 #else
-			void *mScreenConnectObserver = nullptr;
-			void *mScreenDisconnectObserver = nullptr;
+			void *mScreenConnectObserver = nullptr; ///< Jeton d'observation du branchement d'un écran.
+			void *mScreenDisconnectObserver = nullptr; ///< Jeton d'observation du débranchement d'un écran.
 #endif
-			NkSurfaceHints mAppliedHints{};
-			uint32 mWidth = 0;
-			uint32 mHeight = 0;
-			bool mVisible = false;
-			bool mFullscreen = false;
-			bool mExternal = false;
-			bool mOwnsWindow = true;
-			bool mOwnsView = false;
+			NkSurfaceHints mAppliedHints{}; ///< Hints de surface appliqués à la création.
+			uint32 mWidth = 0; ///< Largeur courante, en pixels.
+			uint32 mHeight = 0; ///< Hauteur courante, en pixels.
+			bool mVisible = false; ///< Vrai si la fenêtre est visible.
+			bool mFullscreen = false; ///< Vrai si la fenêtre est en plein écran.
+			bool mExternal = false; ///< Vrai : fenêtre native fournie par l'application, non créée par NKWindow.
+			bool mOwnsWindow = true; ///< Vrai : NKWindow a créé la fenêtre native et la détruit.
+			bool mOwnsView = false; ///< Vrai : NKWindow a créé la vue native et la détruit.
 			bool mSoftKeyboardVisible = false; ///< clavier logiciel iOS actif
 	};
 

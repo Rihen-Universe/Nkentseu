@@ -1,7 +1,7 @@
 /**
  * @file NkMetalEntryPoint.mm
  * @brief Point d'entrée applicatif macOS / iOS pour le contexte Metal NkEngine.
- * @details Ce fichier remplace main.cpp sur Apple — il crée l'infrastructure
+ * @details Ce fichier remplace main.cpp sur Apple : il crée l'infrastructure
  *          NSApplication (macOS) ou UIApplication (iOS), configure la fenêtre
  *          native, démarre la boucle d'événements et délègue à nkmain().
  *
@@ -24,7 +24,7 @@
 
 // #include "Factory/NkContextFactory.h"
 
-// Forward-declare nkmain — défini dans votre code applicatif
+// Forward-declare nkmain : défini dans votre code applicatif
 namespace nkentseu {
 	struct NkEntryState {};
 } // namespace nkentseu
@@ -41,7 +41,7 @@ int nkmain(nkentseu::NkEntryState &state);
 #import <QuartzCore/CAMetalLayer.h>
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NkMetalView — NSView avec CAMetalLayer
+// NkMetalView : NSView avec CAMetalLayer
 // ─────────────────────────────────────────────────────────────────────────────
 @interface NkMetalView : NSView
 @property(nonatomic, strong) CAMetalLayer *metalLayer;
@@ -93,7 +93,7 @@ int nkmain(nkentseu::NkEntryState &state);
 @end
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NkAppDelegate — démarre nkmain sur un thread séparé pour ne pas bloquer
+// NkAppDelegate : démarre nkmain sur un thread séparé pour ne pas bloquer
 // la boucle d'événements NSApplication
 // ─────────────────────────────────────────────────────────────────────────────
 @interface NkAppDelegate : NSObject <NSApplicationDelegate, NSWindowDelegate>
@@ -157,7 +157,7 @@ int nkmain(nkentseu::NkEntryState &state);
 
 	// Libérer les références CFBridgingRetain (la vue les garde)
 	// Note : surf est passé à nkmain via NkEntryState ou variable globale
-	// — adaptez selon votre architecture NkWindow
+	// adaptez selon votre architecture NkWindow
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app {
@@ -220,7 +220,7 @@ int main(int argc, const char *argv[]) {
 #import <QuartzCore/CAMetalLayer.h>
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NkMetalUIView — UIView avec layer Metal
+// NkMetalUIView : UIView avec layer Metal
 // ─────────────────────────────────────────────────────────────────────────────
 @interface NkMetalUIView : UIView
 @property(nonatomic, readonly) CAMetalLayer *metalLayer;

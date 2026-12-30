@@ -42,6 +42,7 @@ namespace nkentseu {
 		// 15 erreurs « use of undeclared identifier 'None' » (NKEditorKit, 3 fichiers). Le banc isole
 		// (banc_presse_papiers_x11.sh) incluait Xlib seule : il ne pouvait pas le voir.
 		// Atom et Window sont des unsigned long (XID) : la constante a leur type, valeur 0L comme None.
+		/// @brief Valeur « aucun » d'un atome ou d'une fenêtre X, à la place de la macro None.
 		constexpr unsigned long NkPpNone = 0L;
 
 		/**
@@ -50,6 +51,7 @@ namespace nkentseu {
 		 * d'échange et INCR.
 		 */
 		struct NkPpAtoms {
+				/// @brief Atomes du protocole, dans l'ordre de la description de la structure.
 				::Atom clipboard = 0, utf8 = 0, targets = 0, text = 0, string = 0, property = 0, incr = 0;
 		};
 

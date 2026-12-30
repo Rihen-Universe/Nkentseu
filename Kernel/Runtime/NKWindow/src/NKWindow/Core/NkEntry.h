@@ -5,9 +5,9 @@
 
 // =============================================================================
 // NkEntry.h
-// NkEntryState â€” conteneur des arguments de dÃ©marrage par plateforme.
-// La variable globale gState est crÃ©Ã©e par le point d'entrÃ©e de plateforme
-// et dÃ©truite aprÃ¨s le retour de nkmain().
+// NkEntryState : conteneur des arguments de démarrage par plateforme.
+// La variable globale gState est créée par le point d'entrée de plateforme
+// et détruite après le retour de nkmain().
 // =============================================================================
 
 /**
@@ -58,29 +58,41 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkEntryState {
-			// --- Arguments communs Ã  toutes les plateformes ---
+			/// @brief Nom de l'application (argument commun à toutes les plateformes, comme args).
 			NkString appName;
-			NkVector<NkString> args;
+			NkVector<NkString> args; ///< Arguments de la ligne de commande.
 
 			// --- Handles natifs optionnels (nullptr / 0 sur les autres plateformes) ---
 
 #if defined(NKENTSEU_PLATFORM_UWP)
-			// UWP : CoreWindow est fourni par le runtime (entrypoint UWP).
+			/// @brief UWP : CoreWindow est fourni par le runtime (entrypoint UWP).
 			void *uwpCoreWindow = nullptr;
 
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkEntryState() = default;
 
+			/// @brief Construit l'état à partir des arguments.
+			/// @param a Arguments de la ligne de commande.
+			/// @param coreWindow Fenêtre fournie par le runtime ; nullptr si elle n'est pas encore connue.
 			explicit NkEntryState(const NkVector<NkString> &a, void *coreWindow = nullptr)
 				: args(traits::NkMove(a)), uwpCoreWindow(coreWindow) {
 			}
 
 #elif defined(NKENTSEU_PLATFORM_XBOX)
-			void *xboxNativeWindow = nullptr;
-			HINSTANCE hInstance = nullptr;
+			void *xboxNativeWindow = nullptr; ///< Fenêtre native de la console, opaque ici.
+			HINSTANCE hInstance = nullptr; ///< Instance du module, reçue de WinMain.
+			/// @brief Instance précédente, reçue de WinMain (toujours nulle sur les systèmes actuels).
 			HINSTANCE hPrevInstance = nullptr;
-			LPSTR lpCmdLine = nullptr;
-			int nCmdShow = 1;
+			LPSTR lpCmdLine = nullptr; ///< Ligne de commande brute, reçue de WinMain.
+			int nCmdShow = 1; ///< Mode d'affichage demandé, reçu de WinMain.
 
+			/// @brief Construit l'état à partir des paramètres de WinMain.
+			/// @param hi Instance du module.
+			/// @param hpi Instance précédente.
+			/// @param cmd Ligne de commande brute.
+			/// @param ncmd Mode d'affichage demandé.
+			/// @param a Arguments de la ligne de commande.
+			/// @param nativeWindow Fenêtre native ; nullptr si elle n'est pas encore connue.
 			NkEntryState(HINSTANCE hi, HINSTANCE hpi, LPSTR cmd, int ncmd, const NkVector<NkString> &a,
 						 void *nativeWindow = nullptr)
 				: xboxNativeWindow(nativeWindow), hInstance(hi), hPrevInstance(hpi), lpCmdLine(cmd), nCmdShow(ncmd),
@@ -88,66 +100,80 @@ namespace nkentseu {
 			}
 
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
-			HINSTANCE hInstance = nullptr;
+			HINSTANCE hInstance = nullptr; ///< Instance du module, reçue de WinMain.
+			/// @brief Instance précédente, reçue de WinMain (toujours nulle sur les systèmes actuels).
 			HINSTANCE hPrevInstance = nullptr;
-			LPSTR lpCmdLine = nullptr;
-			int nCmdShow = 1;
+			LPSTR lpCmdLine = nullptr; ///< Ligne de commande brute, reçue de WinMain.
+			int nCmdShow = 1; ///< Mode d'affichage demandé, reçu de WinMain.
 
+			/// @brief Construit l'état à partir des paramètres de WinMain.
+			/// @param hi Instance du module.
+			/// @param hpi Instance précédente.
+			/// @param cmd Ligne de commande brute.
+			/// @param ncmd Mode d'affichage demandé.
+			/// @param a Arguments de la ligne de commande.
 			NkEntryState(HINSTANCE hi, HINSTANCE hpi, LPSTR cmd, int ncmd, const NkVector<NkString> &a)
 				: hInstance(hi), hPrevInstance(hpi), lpCmdLine(cmd), nCmdShow(ncmd), args(traits::NkMove(a)) {
 			}
 
 #elif defined(NKENTSEU_WINDOWING_WAYLAND)
-			// Wayland : wl_display est créé par fenêtre dans NkWaylandWindow::Create()
-			// — aucun handle global à transmettre ici.
+			/// @brief Wayland : wl_display est créé par fenêtre dans NkWaylandWindow::Create()
+			/// aucun handle global à transmettre ici.
 			NkEntryState() = default;
 
+			/// @brief Construit l'état à partir des arguments.
+			/// @param a Arguments de la ligne de commande.
 			explicit NkEntryState(const NkVector<NkString> &a) : args(traits::NkMove(a)) {
 			}
 
 #elif defined(NKENTSEU_WINDOWING_XCB)
-			xcb_connection_t *connection = nullptr;
-			xcb_screen_t *screen = nullptr;
+			xcb_connection_t *connection = nullptr; ///< Connexion au serveur X, ouverte par le point d'entrée.
+			xcb_screen_t *screen = nullptr; ///< Écran par défaut de la connexion.
 
 			NkEntryState(xcb_connection_t *c, xcb_screen_t *s, const NkVector<NkString> &a)
 				: connection(c), screen(s), args(traits::NkMove(a)) {
 			}
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
-			Display *display = nullptr;
+			Display *display = nullptr; ///< Connexion au serveur X, ouverte par le point d'entrée.
 
 			explicit NkEntryState(Display *d, const NkVector<NkString> &a) : display(d), args(traits::NkMove(a)) {
 			}
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-			android_app *androidApp = nullptr;
+			android_app *androidApp = nullptr; ///< Application native donnée par le système.
 
 			explicit NkEntryState(android_app *app, NkVector<NkString> a) : androidApp(app), args(traits::NkMove(a)) {
 			}
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-			// HarmonyOS : pas de handle global nécessaire.
-			// La surface arrive via OH_NativeXComponent_Callback.
+			/// @brief HarmonyOS : pas de handle global nécessaire.
+			/// La surface arrive via OH_NativeXComponent_Callback.
 			NkEntryState() = default;
 
+			/// @brief Construit l'état à partir des arguments.
+			/// @param a Arguments de la ligne de commande.
 			explicit NkEntryState(const NkVector<NkString> &a) : args(traits::NkMove(a)) {
 			}
 
 #else
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkEntryState() = default;
 
+			/// @brief Construit l'état à partir des arguments.
+			/// @param a Arguments de la ligne de commande.
 			explicit NkEntryState(const NkVector<NkString> &a) : args(traits::NkMove(a)) {
 			}
 #endif
 
 			// ═══════════════════════════════════════════════════════════════════
-			//  LES ARGUMENTS — ET CE QUE `[0]` CONTIENT VRAIMENT
+			//  LES ARGUMENTS : ET CE QUE `[0]` CONTIENT VRAIMENT
 			// ═══════════════════════════════════════════════════════════════════
 			//  ⚠️ `args[0]` N'EST JAMAIS UN ARGUMENT UTILISATEUR. C'est l'IDENTITE
 			//     du programme, comme `argv[0]` en C. Une boucle de lecture
 			//     d'arguments commence donc a 1.
 			//
-			//  ⚠️ ET SA VALEUR CHANGE SELON LA PLATEFORME — c'est la partie qui ne
+			//  ⚠️ ET SA VALEUR CHANGE SELON LA PLATEFORME : c'est la partie qui ne
 			//     se devine pas depuis un bureau Windows :
 			//
 			//       desktop et web   le CHEMIN DE L'EXECUTABLE (Windows, XLib,
@@ -159,14 +185,14 @@ namespace nkentseu {
 			//
 			//     Sur Android et HarmonyOS, `args` ne contient QUE cet element :
 			//     il n'y a aucun argument utilisateur. **Retirer `[0]` a la source
-			//     y viderait donc la seule information transmise** — c'est
+			//     y viderait donc la seule information transmise** : c'est
 			//     pourquoi la boucle des points d'entree ne doit pas etre
 			//     « corrigee ».
 			//
 			//  POURQUOI CE BLOC EXISTE (mesure du 2026-09-14). Cet accesseur
 			//  n'avait aucun commentaire. **21 sites du depot ecrivent `i = 1`
 			//  sans que rien ne le leur dise** ; 7 autres n'y echappent que parce
-			//  qu'ils comparent a des litteraux exacts ; et **un s'est trompe** —
+			//  qu'ils comparent a des litteraux exacts ; et **un s'est trompe**
 			//  NkAnimaEditor prenait le chemin de son propre executable pour un
 			//  modele 3D, et n'a donc jamais charge son rig. Quand N sites font le
 			//  meme geste defensif, ce geste EST un contrat : il doit s'ecrire la
@@ -220,7 +246,7 @@ namespace nkentseu {
 	};
 
 	// ---------------------------------------------------------------------------
-	// Variable globale (dÃ©finie dans chaque entry point de plateforme)
+	// Variable globale (définie dans chaque entry point de plateforme)
 	// ---------------------------------------------------------------------------
 
 	extern NkEntryState *gState;
@@ -253,6 +279,8 @@ namespace nkentseu {
 	 *   NK_REGISTER_ENTRY_APPDATA_UPDATER(Configure);
 	 */
 	struct NkEntryAppDataAutoRegister {
+			/// @brief Enregistre la fonction de configuration dès la construction de l'objet statique.
+			/// @param updater Fonction qui remplit le NkAppData avant le démarrage.
 			explicit NkEntryAppDataAutoRegister(NkEntryAppDataUpdater updater) {
 				NkSetEntryAppDataUpdater(updater);
 			}
@@ -298,6 +326,8 @@ namespace nkentseu {
 		return sRuntimeAppData;
 	}
 
+	/// @brief Pose la fonction qui remplit le NkAppData avant le démarrage.
+	/// @param updater Fonction à appeler ; nullptr retire la précédente.
 	inline void NkSetEntryAppDataUpdater(NkEntryAppDataUpdater updater) {
 		NkEntryAppDataUpdaterSlot() = updater;
 	}
@@ -410,7 +440,7 @@ namespace nkentseu {
 	}
 
 #if defined(NKENTSEU_PLATFORM_UWP)
-	// API runtime exposÃ©e par l'entrypoint UWP (NkUWP.h) et utilisÃ©e
+	// API runtime exposée par l'entrypoint UWP (NkUWP.h) et utilisée
 	// par le backend UWP dans NkUWPWindow/NkUWPEventSystem.
 	/**
 	 * @brief Dit si la CoreWindow UWP fournie par le runtime est prête.
@@ -491,7 +521,7 @@ namespace nkentseu {
 #define NKENTSEU_APP_DATA_DEFINED(appData) NKENTSEU_DEFINE_APP_DATA(appData)
 
 // ---------------------------------------------------------------------------
-// Prototype de la fonction utilisateur Ã  implÃ©menter
+// Prototype de la fonction utilisateur à implémenter
 // ---------------------------------------------------------------------------
 
 /**

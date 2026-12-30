@@ -22,15 +22,17 @@
 
 namespace nkentseu {
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
-			xcb_connection_t *mConnection = nullptr;
-			int mDefaultScreen = 0;
-			bool mInitialized = false;
+			xcb_connection_t *mConnection = nullptr; ///< Connexion au serveur X.
+			int mDefaultScreen = 0; ///< Numéro de l'écran par défaut.
+			bool mInitialized = false; ///< Vrai une fois le système d'événements initialisé.
 			// Pour XKB (libxkbcommon-x11)
 			struct xkb_context *mXkbContext = nullptr;
 			struct xkb_keymap *mXkbKeymap = nullptr;
 			struct xkb_state *mXkbState = nullptr;
 
+			/// @brief Libère l'état, la table et le contexte du clavier.
 			~NkEventSystemData() {
 				if (mXkbState) {
 					xkb_state_unref(mXkbState);

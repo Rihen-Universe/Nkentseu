@@ -29,7 +29,7 @@ extern const struct wl_interface xdg_surface_interface;
 extern const struct wl_interface xdg_toplevel_interface;
 extern const struct wl_interface xdg_popup_interface;
 
-// Remove visibility("hidden") — not needed for a static archive, and it
+// Remove visibility("hidden") : not needed for a static archive, and it
 // interacts badly with C++ const internal linkage rules.
 // #define WL_PRIVATE
 #include "xdg-shell-protocol.c"

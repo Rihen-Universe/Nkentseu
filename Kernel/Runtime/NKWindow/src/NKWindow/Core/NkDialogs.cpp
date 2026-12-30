@@ -9,10 +9,10 @@
 #include <cstdlib> // std::getenv : NK_FENETRE_CACHEE
 
 // ---------------------------------------------------------------------------
-// ImplÃ©mentations spÃ©cifiques aux plateformes
+// Implémentations spécifiques aux plateformes
 // ---------------------------------------------------------------------------
 
-// Inclusions nÃ©cessaires selon la plateforme
+// Inclusions nécessaires selon la plateforme
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) &&                                           \
 	!defined(NKENTSEU_PLATFORM_XBOX) // Windows classique
 #ifndef WIN32_LEAN_AND_MEAN
@@ -101,7 +101,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
 
 	// Fonction utilitaire pour convertir un filtre utilisateur (ex: "*.png;*.jpg")
-	// en chaÃ®ne pour OPENFILENAME (double null-terminated avec des paires description|pattern)
+	// en chaîne pour OPENFILENAME (double null-terminated avec des paires description|pattern)
 	static NkString Win32PrepareFilter(const NkString &userFilter) {
 		// ⚠️ (2026-09-30, UnkenyEditor lot 1) LES ZEROS SONT POSES UN PAR UN.
 		//    L'ancien corps ecrivait `result += ")\0"` : un litteral C s'arrete au
@@ -366,7 +366,7 @@ namespace nkentseu {
 		NkString cmd = "zenity --color-selection --color=";
 		cmd += hex;
 		NkString output = ExecCommand(cmd.CStr());
-		// Le format de sortie est gÃ©nÃ©ralement #RRGGBB
+		// Le format de sortie est généralement #RRGGBB
 		if (output.Empty() || output[0] != '#') {
 			res.confirmed = false;
 		} else {
@@ -410,7 +410,7 @@ namespace nkentseu {
 			// Transformer le filtre "*.png;*.jpg" en liste pour AppleScript
 			// AppleScript attend des types comme {"png","jpg"}
 			// Découpe MANUELLE sur ';' : NkString n'a ni find/substr/erase (API
-			// std retirée au passage zero-STL) — ce bloc n'avait jamais été
+			// std retirée au passage zero-STL) : ce bloc n'avait jamais été
 			// compilé, la première CI macOS (2026-08-11) l'a révélé.
 			script += " of type {";
 			const char *s = filter.CStr();
@@ -504,7 +504,7 @@ namespace nkentseu {
 	}
 
 // ===========================================================================
-// HarmonyOS — stubs (dialogues via ArkTS N-API)
+// HarmonyOS : stubs (dialogues via ArkTS N-API)
 // ===========================================================================
 // Les dialogues système HarmonyOS utilisent l'API ArkTS promptAction /
 // picker. Il n'existe pas d'équivalent NDK C++ direct.
@@ -592,7 +592,7 @@ namespace nkentseu {
 #endif
 
 // ===========================================================================
-// Variantes ASYNCHRONES — implementation generique (desktop + stubs).
+// Variantes ASYNCHRONES : implementation generique (desktop + stubs).
 // Sur iOS elles sont implementees en UIKit (NkDialogs_iOS.mm) ; ailleurs on
 // enveloppe l'API synchrone et on invoque le callback immediatement.
 // ===========================================================================

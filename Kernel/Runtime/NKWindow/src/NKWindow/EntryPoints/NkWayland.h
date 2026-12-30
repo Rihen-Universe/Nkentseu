@@ -3,7 +3,7 @@
  * @brief Point d'entrée Linux Wayland : vérifie l'environnement Wayland (avec repli WSLg), démarre le runtime et
  *        appelle nkmain().
  * @details Note : la connexion au compositeur (wl_display_connect) est établie
- *          par fenêtre dans NkWaylandWindow.cpp — pas au niveau du point d'entrée.
+ *          par fenêtre dans NkWaylandWindow.cpp : pas au niveau du point d'entrée.
  *          Ce fichier vérifie seulement que WAYLAND_DISPLAY est définie et appelle nkmain().
  * @ingroup NKWindow
  * @note La connexion au compositeur (wl_display_connect) est établie par fenêtre dans NkWaylandWindow.cpp, pas ici : ce

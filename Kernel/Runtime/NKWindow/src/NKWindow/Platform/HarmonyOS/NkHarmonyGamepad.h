@@ -8,7 +8,7 @@
  *          méthodes retournent des valeurs par défaut (aucune manette détectée).
  *
  *          L'intégration réelle utilisera OH_Input_GetGamepadAxisValue (API 13+) et
- *          OH_Input_SetGamepadVibration (API 14+) — gardée pour plus tard quand un
+ *          OH_Input_SetGamepadVibration (API 14+) : gardée pour plus tard quand un
  *          dispositif HarmonyOS pourra être testé.
  *
  *          Interface NkIGamepad implémentée (signatures exactes) :
@@ -36,51 +36,55 @@
 
 namespace nkentseu {
 
-	// -------------------------------------------------------------------------
-	// NkHarmonyGamepad — backend stub conforme NkIGamepad
-	// -------------------------------------------------------------------------
-
+	/**
+	 * @brief backend stub conforme NkIGamepad
+	 */
 	class NkHarmonyGamepad final : public NkIGamepad {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkHarmonyGamepad() = default;
+			/// @brief Libère le dorsal.
 			~NkHarmonyGamepad() override = default;
 
-			// --- Cycle de vie ---
+			/// @brief --- Cycle de vie ---
 			bool Init() override {
 				return true;
 			}
 
+			/// @brief Libère toutes les ressources (ferme les descripteurs, supprime les callbacks OS…) (dorsal
+			///        HarmonyOS).
+			/// @copydetails NkIGamepad::Shutdown
 			void Shutdown() override {
 			}
 
-			// --- Polling (no-op stub) ---
+			/// @brief --- Polling (no-op stub) ---
 			void Poll() override {
 			}
 
-			// --- État courant ---
+			/// @brief --- État courant ---
 			uint32 GetConnectedCount() const override {
 				return 0;
 			}
 
-			/// Retourne TOUJOURS le snapshot vide (connected=false) — aucun
+			/// @brief Retourne TOUJOURS le snapshot vide (connected=false) : aucun
 			/// gamepad n'est détecté tant que OH_Input n'est pas câblé.
 			const NkGamepadSnapshot &GetSnapshot(uint32 /*idx*/) const override {
 				return mEmptySnapshot;
 			}
 
-			// --- Vibration (no-op) ---
+			/// @brief --- Vibration (no-op) ---
 			void Rumble(uint32 /*idx*/, float32 /*motorLow*/, float32 /*motorHigh*/, float32 /*trigLeft*/,
 						float32 /*trigRight*/, uint32 /*durationMs*/) override {
 			}
 
-			// --- Diagnostic ---
+			/// @brief --- Diagnostic ---
 			const char *GetName() const noexcept override {
 				return "HarmonyOS-Stub";
 			}
 
 		private:
 			// Snapshot vide partagé (Clear() au construction par les valeurs
-			// par défaut du POD — connected=false, axes=0, buttons=0).
+			// par défaut du POD : connected=false, axes=0, buttons=0).
 			NkGamepadSnapshot mEmptySnapshot{};
 	};
 

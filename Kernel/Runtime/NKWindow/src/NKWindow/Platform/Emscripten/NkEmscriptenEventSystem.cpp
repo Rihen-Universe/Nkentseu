@@ -581,8 +581,8 @@ namespace nkentseu {
 			const char *selector = window.mData.mCanvasId.Empty() ? "#canvas" : window.mData.mCanvasId.CStr();
 
 			// ⚠️ ON ACCORDE, ON NE SE CONTENTE PAS DE LIRE.
-			// Cette fonction lisait `emscripten_get_canvas_element_size` — le
-			// TAMPON DE DESSIN — qui ne change JAMAIS tout seul quand la fenetre
+			// Cette fonction lisait `emscripten_get_canvas_element_size` : le
+			// TAMPON DE DESSIN : qui ne change JAMAIS tout seul quand la fenetre
 			// du navigateur est redimensionnee. L'evenement de redimensionnement
 			// rapportait donc toujours la meme taille, et l'application ne
 			// reagissait a rien. La coquille HTML le dit d'ailleurs en toutes
@@ -604,7 +604,7 @@ namespace nkentseu {
 			// Rien n'a change : on n'emet pas d'evenement. Un
 			// NkWindowResizeEvent a chaque redimensionnement de fenetre, meme
 			// quand la taille est identique, fait recreer la swapchain pour
-			// rien — et sur certains backends, recreer une swapchain au milieu
+			// rien : et sur certains backends, recreer une swapchain au milieu
 			// d'une trame la casse.
 			if (grantedL == previousWidth && grantedH == previousHeight) {
 				return;

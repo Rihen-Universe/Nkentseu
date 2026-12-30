@@ -4,7 +4,7 @@
 // =============================================================================
 // NkWatchOS.h
 // Point d'entrée watchOS (WatchKit).
-// Inclure UNE SEULE FOIS via NkMain.h — ne pas inclure directement.
+// Inclure UNE SEULE FOIS via NkMain.h : ne pas inclure directement.
 // =============================================================================
 
 #pragma once
@@ -40,11 +40,11 @@ namespace nkentseu {
  * @ingroup NKWindow
  */
 struct NkWatchOSArgs {
-		NkString bundleId;
-		NkString version;
-		NkString build;
-		NkString cachePath;
-		NkVector<NkString> args;
+		NkString bundleId; ///< Identifiant du paquet de l'application.
+		NkString version; ///< Version affichée de l'application.
+		NkString build; ///< Numéro de construction de l'application.
+		NkString cachePath; ///< Dossier de cache de l'application.
+		NkVector<NkString> args; ///< Arguments de la ligne de commande.
 };
 
 static NkWatchOSArgs gWatchosArgs;
@@ -53,6 +53,7 @@ static NkWatchOSArgs gWatchosArgs;
 // WKApplication delegate
 // ---------------------------------------------------------------------------
 
+/// @brief Délégué de l'application : reçoit le cycle de vie du système et lance nkmain().
 @interface NkWatchAppDelegate : NSObject <WKApplicationDelegate>
 @end
 

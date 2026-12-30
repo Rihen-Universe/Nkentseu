@@ -31,28 +31,42 @@ namespace nkentseu {
 	class NkWindow;
 	class NkXLibDropTarget;
 
+	/// @brief Données de la fenêtre propres à cette plateforme.
 	struct NkWindowData {
-			::Display *mDisplay = nullptr;
-			::Window mXid = 0;
-			::Atom mWmDeleteWindow = 0;
-			::Window mParentXid = 0;
-			int mScreen = 0;
-			bool mExternal = false;
+			::Display *mDisplay = nullptr; ///< Connexion au serveur X.
+			::Window mXid = 0; ///< Identifiant de la fenêtre.
+			::Atom mWmDeleteWindow = 0; ///< Atome WM_DELETE_WINDOW de la fenêtre.
+			::Window mParentXid = 0; ///< Fenêtre parente ; 0 si la fenêtre est de premier niveau.
+			int mScreen = 0; ///< Numéro de l'écran.
+			bool mExternal = false; ///< Vrai : fenêtre native fournie par l'application, non créée par NKWindow.
+			/// @brief Cible de dépôt de la fenêtre ; nullptr si le dépôt n'est pas activé.
 			NkXLibDropTarget *mDropTarget = nullptr;
-			NkSurfaceHints mAppliedHints; // ← ajout
+			NkSurfaceHints mAppliedHints; ///< ← ajout
 			XIC mXic = nullptr; ///< (21/10) contexte de saisie (NkXLibInput.h) ; nullptr = repli XLookupString
 	};
 
-	// Backend registry accessors (map lives as static in NkXLibWindow.cpp)
+	/// @brief Backend registry accessors (map lives as static in NkXLibWindow.cpp)
 	NkWindow *NkXLibFindWindow(::Window xid);
+	/// @brief Inscrit une fenêtre sous son identifiant X.
+	/// @param xid Identifiant X.
+	/// @param win Fenêtre.
 	void NkXLibRegisterWindow(::Window xid, NkWindow *win);
+	/// @brief Retire une fenêtre du registre.
+	/// @param xid Identifiant X.
 	void NkXLibUnregisterWindow(::Window xid);
+	/// @brief Dernière fenêtre inscrite.
+	/// @return La fenêtre, ou nullptr si aucune n'est inscrite.
 	NkWindow *NkXLibGetLastWindow();
+	/// @brief Connexion partagée au serveur X.
+	/// @return La connexion, ou nullptr avant l'ouverture.
 	::Display *NkXLibGetDisplay();
 
-	// (21/10) Le presse-papiers systeme (CLIPBOARD, NkXLibClipboard.h) : le texte que NKWindow
-	// POSSEDE (sert les SelectionRequest de la boucle d'evenements) et les atomes du protocole.
+	/// @brief (21/10) Le presse-papiers systeme (CLIPBOARD, NkXLibClipboard.h) : le texte que NKWindow
+	/// POSSEDE (sert les SelectionRequest de la boucle d'evenements) et les atomes du protocole.
 	NkString &NkXLibTextOwned();
+	/// @brief Atomes du presse-papiers pour une connexion.
+	/// @param d Connexion au serveur X.
+	/// @return Les atomes, recréés quand la connexion change.
 	const xlibpp::NkPpAtoms &NkXLibPpAtoms(::Display *d);
 	// (21/10) La methode de saisie d'Xlib (une par connexion ; nullptr si aucune).
 	XIM NkXLibIm(::Display *d);

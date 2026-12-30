@@ -1,11 +1,11 @@
 ﻿/**
  * @file NkWin32Gamepad.h
  * @brief Gamepads Win32 : XInput et DirectInput ensemble.
- * @details Backend gamepad Win32 — double backend XInput + DirectInput.
+ * @details Backend gamepad Win32 : double backend XInput + DirectInput.
  *
  *          Stratégie :
- *            1. XInput  — manettes Xbox (360 / One / Series). O(1), simple, limité à 4.
- *            2. DirectInput — tout le reste (joysticks, volants, HOTAS, manettes HID
+ *            1. XInput : manettes Xbox (360 / One / Series). O(1), simple, limité à 4.
+ *            2. DirectInput : tout le reste (joysticks, volants, HOTAS, manettes HID
  *               génériques). Utilisé uniquement pour les périphériques NON-XInput.
  *
  *          Détection XInput vs DirectInput :
@@ -77,13 +77,15 @@ namespace nkentseu {
 	// Constantes
 	// =========================================================================
 
-	/// Nombre de slots XInput (fixé par l'API)
+	/// @brief Nombre de slots XInput (fixé par l'API)
 	static constexpr uint32 NK_XINPUT_MAX = 4u;
-	/// Slots DirectInput = total - XInput
+	/// @brief Slots DirectInput = total - XInput
 	static constexpr uint32 NK_DI_MAX = NK_MAX_GAMEPADS - NK_XINPUT_MAX;
-	/// Deadzone XInput normalisée (SHORT → float32)
+	/// @brief Deadzone XInput normalisée (SHORT → float32)
 	static constexpr SHORT NK_XI_DEADZONE_L = XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE;
+	/// @brief Zone morte du stick droit, en unités brutes de l'API.
 	static constexpr SHORT NK_XI_DEADZONE_R = XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE;
+	/// @brief Seuil des gâchettes, en unités brutes de l'API.
 	static constexpr BYTE NK_XI_TRIGGER_DZ = XINPUT_GAMEPAD_TRIGGER_THRESHOLD;
 
 	// =========================================================================
@@ -343,7 +345,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkDIDeviceState — état brut d'un périphérique DirectInput
+	// NkDIDeviceState : état brut d'un périphérique DirectInput
 	// =========================================================================
 
 	/**
@@ -352,17 +354,17 @@ namespace nkentseu {
 	 * et son état courant et précédent.
 	 */
 	struct NkDIDeviceContext {
-			IDirectInputDevice8W *device = nullptr;
-			GUID guidInstance{};
-			GUID guidProduct{};
-			char name[128] = {};
-			uint32 numButtons = 0;
-			uint32 numAxes = 0;
-			bool acquired = false;
+			IDirectInputDevice8W *device = nullptr; ///< Périphérique DirectInput ; nullptr si le logement est libre.
+			GUID guidInstance{}; ///< Identifiant de l'instance du périphérique.
+			GUID guidProduct{}; ///< Identifiant du produit.
+			char name[128] = {}; ///< Nom du périphérique.
+			uint32 numButtons = 0; ///< Nombre de boutons.
+			uint32 numAxes = 0; ///< Nombre d'axes.
+			bool acquired = false; ///< Vrai si le périphérique est acquis.
 
-			// État brut DIJOYSTATE2
+			/// @brief État brut DIJOYSTATE2
 			DIJOYSTATE2 state{};
-			DIJOYSTATE2 prevState{};
+			DIJOYSTATE2 prevState{}; ///< État brut de la lecture précédente.
 	};
 
 	// =========================================================================
@@ -374,8 +376,8 @@ namespace nkentseu {
 	 * @brief Données de l'énumération des axes : le périphérique et le nombre d'axes trouvés.
 	 */
 	struct NkDIAxisCollector {
-			IDirectInputDevice8W *device;
-			uint32 axisCount = 0;
+			IDirectInputDevice8W *device; ///< Périphérique dont on énumère les axes.
+			uint32 axisCount = 0; ///< Nombre d'axes trouvés.
 	};
 
 	/**
@@ -411,9 +413,9 @@ namespace nkentseu {
 	 * maximal de périphériques.
 	 */
 	struct NkDIEnumCtx {
-			IDirectInput8W *di8 = nullptr;
-			NkVector<NkDIDeviceContext> *out = nullptr;
-			uint32 maxOut = NK_DI_MAX;
+			IDirectInput8W *di8 = nullptr; ///< Interface DirectInput.
+			NkVector<NkDIDeviceContext> *out = nullptr; ///< Tableau qui reçoit les périphériques trouvés.
+			uint32 maxOut = NK_DI_MAX; ///< Nombre maximal de périphériques à garder.
 	};
 
 	/**
@@ -624,7 +626,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkWin32Gamepad — backend complet XInput + DirectInput
+	// NkWin32Gamepad : backend complet XInput + DirectInput
 	// =========================================================================
 
 	/**
@@ -634,8 +636,10 @@ namespace nkentseu {
 	 */
 	class NkWin32Gamepad final : public NkIGamepad {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkWin32Gamepad() = default;
 
+			/// @brief Arrête le dorsal.
 			~NkWin32Gamepad() override {
 				Shutdown();
 			}
@@ -644,6 +648,8 @@ namespace nkentseu {
 			// Init
 			// =====================================================================
 
+			/// @brief Démarre le dorsal (dorsal Win32).
+			/// @copydetails NkIGamepad::Init
 			bool Init() override {
 				if (mInitialised)
 					return true;
@@ -656,7 +662,7 @@ namespace nkentseu {
 				HRESULT hr = DirectInput8Create(GetModuleHandleW(nullptr), DIRECTINPUT_VERSION, IID_IDirectInput8W,
 												reinterpret_cast<void **>(&mDI8), nullptr);
 				if (FAILED(hr)) {
-					// DInput non disponible — on fonctionne en XInput seul
+					// DInput non disponible : on fonctionne en XInput seul
 					mDI8 = nullptr;
 				}
 
@@ -672,6 +678,8 @@ namespace nkentseu {
 			// Shutdown
 			// =====================================================================
 
+			/// @brief Arrête le dorsal et libère les périphériques (dorsal Win32).
+			/// @copydetails NkIGamepad::Shutdown
 			void Shutdown() override {
 				if (!mInitialised)
 					return;
@@ -699,10 +707,9 @@ namespace nkentseu {
 				mInitialised = false;
 			}
 
-			// =====================================================================
-			// Poll — XInput + DirectInput
-			// =====================================================================
-
+			/**
+			 * @brief XInput + DirectInput
+			 */
 			void Poll() override {
 				if (!mInitialised)
 					return;
@@ -714,6 +721,8 @@ namespace nkentseu {
 			// GetConnectedCount
 			// =====================================================================
 
+			/// @brief Nombre de manettes connectées (dorsal Win32).
+			/// @copydetails NkIGamepad::GetConnectedCount
 			uint32 GetConnectedCount() const override {
 				uint32 n = 0;
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i)
@@ -726,17 +735,17 @@ namespace nkentseu {
 			// GetSnapshot
 			// =====================================================================
 
+			/// @brief État d'une manette (dorsal Win32).
+			/// @copydetails NkIGamepad::GetSnapshot
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const override {
 				static NkGamepadSnapshot sDummy;
 				return (idx < NK_MAX_GAMEPADS) ? mSnapshots[idx] : sDummy;
 			}
 
-			// =====================================================================
-			// Rumble
-			// XInput : moteurs L/R.
-			// DirectInput : Force Feedback — non implémenté ici (complexe, rare).
-			// =====================================================================
-
+			/**
+			 * @brief XInput : moteurs L/R.
+			 *        DirectInput : Force Feedback, non implémenté ici (complexe, rare).
+			 */
 			void Rumble(uint32 idx, float32 motorLow, float32 motorHigh, float32 /*triggerLeft*/,
 						float32 /*triggerRight*/, uint32 /*durationMs*/) override {
 				if (idx < NK_XINPUT_MAX) {
@@ -753,6 +762,8 @@ namespace nkentseu {
 			// GetName
 			// =====================================================================
 
+			/// @brief Nom du dorsal, pour les journaux.
+			/// @return Une chaîne constante.
 			const char *GetName() const noexcept override {
 				return "Win32 (XInput + DirectInput8)";
 			}
@@ -768,7 +779,7 @@ namespace nkentseu {
 			NkVector<NkDIDeviceContext> mDIDevices;
 
 			// =====================================================================
-			// PollXInput — slots 0..3
+			// PollXInput : slots 0..3
 			// =====================================================================
 
 			void PollXInput() {
@@ -887,7 +898,7 @@ namespace nkentseu {
 			}
 
 			// =====================================================================
-			// DirectInput — énumération et poll
+			// DirectInput : énumération et poll
 			// =====================================================================
 
 			void RefreshDIDevices() {

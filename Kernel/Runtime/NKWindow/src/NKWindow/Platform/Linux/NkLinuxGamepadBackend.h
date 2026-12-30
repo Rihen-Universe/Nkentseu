@@ -7,10 +7,10 @@
 #define __NKENTSEU_NKWINDOW_NKLINUXGAMEPADBACKEND_H__
 
 // =============================================================================
-// NkLinuxGamepadBackend.h ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Joystick/Gamepad Linux via evdev
+// NkLinuxGamepadBackend.h : Joystick/Gamepad Linux via evdev
 //
 // Chemin : /dev/input/js* (interface joystick classique, read-only)
-//   - Notifications inotify pour brancher ÃƒÆ’Ã‚Â  chaud
+//   - Notifications inotify pour brancher à chaud
 //   - Support rumble via /dev/input/event* si disponible (ff_effect)
 //
 // Compile pour NKENTSEU_WINDOWING_XCB / XLIB / WAYLAND.
@@ -35,13 +35,14 @@
 namespace nkentseu {
 
 	// ---------------------------------------------------------------------------
-	// Seuil deadzone par dÃƒÆ’Ã‚Â©faut pour les axes (jsDZ)
+	// Seuil deadzone par défaut pour les axes (jsDZ)
 	// ---------------------------------------------------------------------------
 
+	/// @brief Zone morte par défaut des axes : en dessous, l'axe vaut zéro.
 	static constexpr float NK_JS_DEADZONE = 0.08f;
 
 	// ---------------------------------------------------------------------------
-	// NkJsDevice ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â un joystick /dev/input/jsN ouvert
+	// NkJsDevice : un joystick /dev/input/jsN ouvert
 	// ---------------------------------------------------------------------------
 
 	/**
@@ -53,10 +54,10 @@ namespace nkentseu {
 			int fd = -1;			 ///< Descripteur du joystick
 			int ffFd = -1;			 ///< Descripteur event pour force-feedback
 			int ffEffectId = -1;	 ///< ID de l'effet rumble (ou -1)
-			uint32 index = 0;		 ///< Indice logique (0 = joueur 1ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦)
+			uint32 index = 0;		 ///< Indice logique (0 = joueur 1...)
 			char path[64] = {};		 ///< Ex: "/dev/input/js0"
 			char eventPath[64] = {}; ///< Ex: "/dev/input/event3" (ou vide)
-			bool open = false;
+			bool open = false; ///< Vrai si le joystick est ouvert.
 	};
 
 	// ---------------------------------------------------------------------------
@@ -68,12 +69,17 @@ namespace nkentseu {
 	 */
 	class NkLinuxGamepad final : public NkIGamepad {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkLinuxGamepad() = default;
 
+			/// @brief Libère le dorsal.
 			~NkLinuxGamepad() override {
 				Shutdown();
 			}
 
+			/// @brief Initialise le backend (ouvre les descripteurs, enregistre les callbacks OS, configure XInput…)
+			///        (dorsal Linux).
+			/// @copydetails NkIGamepad::Init
 			bool Init() override {
 				for (auto &snap : mSnapshots)
 					snap.Clear();
@@ -95,6 +101,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Libère toutes les ressources (ferme les descripteurs, supprime les callbacks OS…) (dorsal Linux).
+			/// @copydetails NkIGamepad::Shutdown
 			void Shutdown() override {
 				for (auto &d : mDevices)
 					CloseDevice(d);
@@ -104,12 +112,14 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Pompe les événements manette et met à jour les snapshots internes (dorsal Linux).
+			/// @copydetails NkIGamepad::Poll
 			void Poll() override {
 				// Hot-plug
 				if (mInotifyFd >= 0)
 					CheckHotPlug();
 
-				// Lecture des ÃƒÆ’Ã‚Â©vÃƒÆ’Ã‚Â©nements bruts
+				// Lecture des événements bruts
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
 					NkJsDevice &dev = mDevices[i];
 					if (!dev.open || dev.fd < 0)
@@ -117,17 +127,17 @@ namespace nkentseu {
 
 					struct js_event evt{};
 					while (read(dev.fd, &evt, sizeof(evt)) == sizeof(evt)) {
-						// Ignore les ÃƒÆ’Ã‚Â©vÃƒÆ’Ã‚Â©nements d'initialisation (JS_EVENT_INIT flag)
+						// Ignore les événements d'initialisation (JS_EVENT_INIT flag)
 						uint8 type = evt.type & ~JS_EVENT_INIT;
 						if (type == JS_EVENT_BUTTON) {
 							if (evt.number < static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max)) {
-								// Mapping gÃƒÆ’Ã‚Â©nÃƒÆ’Ã‚Â©rique : bouton js ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ NkGamepadButton
+								// Mapping générique : bouton js -> NkGamepadButton
 								NkGamepadButton btn = JsButtonToNk(evt.number);
 								if (btn != NkGamepadButton::NK_GamepadButton_Unknown)
 									mSnapshots[i].buttons[static_cast<uint32>(btn)] = (evt.value != 0);
 							}
 						} else if (type == JS_EVENT_AXIS) {
-							// Axe js [-32767,32767] ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ [-1,1]
+							// Axe js [-32767,32767] -> [-1,1]
 							float v = static_cast<float>(evt.value) / 32767.f;
 							if (!math::NkIsFinite(v))
 								v = 0.f;
@@ -145,6 +155,8 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Nombre de manettes actuellement connectées (dorsal Linux).
+			/// @copydetails NkIGamepad::GetConnectedCount
 			uint32 GetConnectedCount() const override {
 				uint32 count = 0;
 				for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i)
@@ -153,11 +165,15 @@ namespace nkentseu {
 				return count;
 			}
 
+			/// @brief Snapshot complet de la manette à l'indice idx (dorsal Linux).
+			/// @copydetails NkIGamepad::GetSnapshot
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const override {
 				static NkGamepadSnapshot dummy;
 				return idx < NK_MAX_GAMEPADS ? mSnapshots[idx] : dummy;
 			}
 
+			/// @brief Fait vibrer la manette par le retour de force du noyau ; les moteurs de gâchette sont ignorés.
+			/// @copydetails NkIGamepad::Rumble
 			void Rumble(uint32 idx, float motorLow, float motorHigh, float /*tl*/, float /*tr*/,
 						uint32 durationMs) override {
 				if (idx >= NK_MAX_GAMEPADS)
@@ -166,7 +182,7 @@ namespace nkentseu {
 				if (dev.ffFd < 0)
 					return;
 
-				// ArrÃƒÆ’Ã‚Âªt de l'effet prÃƒÆ’Ã‚Â©cÃƒÆ’Ã‚Â©dent
+				// Arrêt de l'effet précédent
 				if (dev.ffEffectId >= 0) {
 					ioctl(dev.ffFd, EVIOCRMFF, dev.ffEffectId);
 					dev.ffEffectId = -1;
@@ -194,14 +210,20 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Définit la couleur de la LED d'une manette (dorsal Linux).
+			/// @copydetails NkIGamepad::SetLEDColor
 			void SetLEDColor(uint32 /*idx*/, uint32 /*rgba*/) override {
-				// Non supportÃƒÆ’Ã‚Â©
+				// Non supporté
 			}
 
+			/// @brief Capteurs de mouvement : jamais disponibles par cette interface.
+			/// @copydetails NkIGamepad::HasMotion
 			bool HasMotion(uint32 /*idx*/) const noexcept override {
 				return false;
 			}
 
+			/// @brief Nom du dorsal, pour les journaux.
+			/// @return Une chaîne constante.
 			const char *GetName() const noexcept override {
 				return "evdev";
 			}
@@ -280,7 +302,7 @@ namespace nkentseu {
 			}
 
 			void TryOpenForceFeedback(uint32 slot, const char *jsPath) {
-				// Exemple : /dev/input/js0 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ /dev/input/event3
+				// Exemple : /dev/input/js0 -> /dev/input/event3
 				// On recherche dans /sys/class/input/jsN/device/event*/
 				char sysPath[128];
 				const char *jsName = strrchr(jsPath, '/');
@@ -302,7 +324,7 @@ namespace nkentseu {
 					if (fd < 0)
 						continue;
 
-					// VÃƒÆ’Ã‚Â©rifier FF_RUMBLE supportÃƒÆ’Ã‚Â©
+					// Vérifier FF_RUMBLE supporté
 					unsigned char ffBits[FF_CNT / 8 + 1] = {};
 					if (ioctl(fd, EVIOCGBIT(EV_FF, sizeof(ffBits)), ffBits) >= 0) {
 						bool hasRumble = (ffBits[FF_RUMBLE / 8] >> (FF_RUMBLE % 8)) & 1;
@@ -361,7 +383,7 @@ namespace nkentseu {
 			}
 
 			// -----------------------------------------------------------------------
-			// Mapping gÃƒÆ’Ã‚Â©nÃƒÆ’Ã‚Â©rique js ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ NkGamepadButton
+			// Mapping générique js -> NkGamepadButton
 			// -----------------------------------------------------------------------
 
 			static NkGamepadButton JsButtonToNk(uint8 n) {

@@ -27,15 +27,14 @@
 
 namespace nkentseu {
 
-	// -------------------------------------------------------------------------
-	// NkEventSystemData — données opaques portées par NkEventSystem::mData
-	// -------------------------------------------------------------------------
-
+	/**
+	 * @brief données opaques portées par NkEventSystem::mData
+	 */
 	struct NkEventSystemData {
-			// XComponent courant (registré via NkHarmonyOnSurfaceCreated)
+			/// @brief XComponent courant (registré via NkHarmonyOnSurfaceCreated)
 			OH_NativeXComponent *mXComponent = nullptr;
 
-			// true après Init(), false après Shutdown()
+			/// @brief true après Init(), false après Shutdown()
 			bool mInitialized = false;
 	};
 

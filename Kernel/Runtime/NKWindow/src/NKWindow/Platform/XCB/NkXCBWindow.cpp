@@ -150,7 +150,7 @@ namespace nkentseu {
 			platform::NkXcbFree(transReply);
 		}
 
-		// Récupérer le titre (WM_NAME) via xcb_get_property (xcb core) — l'ancienne API
+		// Récupérer le titre (WM_NAME) via xcb_get_property (xcb core) : l'ancienne API
 		// xcb_icccm_get_wm_name a été retirée des libxcb-icccm récents.
 		{
 			xcb_get_property_cookie_t nameCookie =
@@ -422,9 +422,9 @@ namespace nkentseu {
 		// ── Fenetre SANS bordure (config.frame == false) ─────────────────────
 		//
 		// config.frame etait purement IGNORE ici : le gestionnaire de fenetres
-		// decorait donc toujours. Une application a barre de titre custom —
+		// decorait donc toujours. Une application a barre de titre custom
 		// comme NKCode, qui dessine ses propres boutons reduire/agrandir/
-		// fermer — se retrouvait avec DEUX jeux de boutons : les siens et ceux
+		// fermer : se retrouvait avec DEUX jeux de boutons : les siens et ceux
 		// du WM.
 		//
 		// _MOTIF_WM_HINTS est le mecanisme que tous les WM modernes respectent.
@@ -601,7 +601,7 @@ namespace nkentseu {
 			return mConfig.title;
 		}
 
-		// WM_NAME via xcb_get_property (xcb core) — l'ancienne API xcb_icccm_get_wm_name
+		// WM_NAME via xcb_get_property (xcb core) : l'ancienne API xcb_icccm_get_wm_name
 		// n'existe plus dans les libxcb-icccm récents.
 		xcb_get_property_cookie_t nameCookie =
 			xcb_get_property(mData.mConnection, 0, mData.mWindow, XCB_ATOM_WM_NAME, XCB_ATOM_STRING, 0, 1024);
@@ -933,7 +933,7 @@ namespace nkentseu {
 	}
 
 	void NkWindow::Minimize() {
-		// XCB n'expose pas iconify directement — envoyer WM_CHANGE_STATE
+		// XCB n'expose pas iconify directement : envoyer WM_CHANGE_STATE
 		if (!mData.mConnection || !mData.mWindow || !sDefaultScreen)
 			return;
 
@@ -1009,7 +1009,7 @@ namespace nkentseu {
 
 	// Opacité : _NET_WM_WINDOW_OPACITY (cardinal 0..0xFFFFFFFF), appliquée par
 	// le compositeur (picom, KWin, Mutter…). Sans compositeur la propriété est
-	// ignorée — l'intention reste mémorisée. Même sémantique que XLib.
+	// ignorée : l'intention reste mémorisée. Même sémantique que XLib.
 	void NkWindow::SetOpacity(float32 opacity) {
 		if (opacity < 0.0f)
 			opacity = 0.0f;
@@ -1036,12 +1036,12 @@ namespace nkentseu {
 		return mConfig.opacity;
 	}
 
-	// ── LA COULEUR DE FOND APRES LA CREATION — non tenue sur ce dorsal ─────
+	// ── LA COULEUR DE FOND APRES LA CREATION : non tenue sur ce dorsal ─────
 	//
 	// La couleur est RANGEE (un accesseur doit rendre ce que l'appelant a
 	// demande), mais rien ne la repeint : ce dorsal n'a pas de chemin equivalent
 	// a la brosse de fenetre Win32. Le refus est donc NOMME, une fois, plutot
-	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
+	// que laisse en silence : un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "XCB",
@@ -1054,7 +1054,7 @@ namespace nkentseu {
 		return mConfig.bgColor;
 	}
 
-	// Toujours-devant : _NET_WM_STATE_ABOVE par ClientMessage — même mécanique
+	// Toujours-devant : _NET_WM_STATE_ABOVE par ClientMessage, même mécanique
 	// EWMH que Maximize() ci-dessus, le gestionnaire de fenêtres fait autorité.
 	void NkWindow::SetAlwaysOnTop(bool onTop) {
 		mConfig.alwaysOnTop = onTop;
@@ -1080,7 +1080,7 @@ namespace nkentseu {
 		// Le WM fait autorité : on lit _NET_WM_STATE, comme IsMaximized().
 		if (!mData.mConnection || !mData.mWindow)
 			// Pas de fenetre native : rien n'a ete applique, donc rien n'est vrai.
-			// Meme regle que l'arbitrage du 25/09 — un accesseur decrit le monde.
+			// Meme regle que l'arbitrage du 25/09 : un accesseur decrit le monde.
 			return false;
 		const xcb_atom_t wmState = NkXCBInternAtom(mData.mConnection, "_NET_WM_STATE", true);
 		const xcb_atom_t above = NkXCBInternAtom(mData.mConnection, "_NET_WM_STATE_ABOVE", true);
@@ -1105,8 +1105,8 @@ namespace nkentseu {
 	}
 
 	// Click-through : exigerait l'extension Shape (xcb-shape, non liée par le
-	// jenga). Intention mémorisée sans application — chantier ROADMAP
-	// (« Fenêtre discrète — restes par plateforme »).
+	// jenga). Intention mémorisée sans application : chantier ROADMAP
+	// (« Fenêtre discrète : restes par plateforme »).
 	void NkWindow::SetClickThrough(bool clickThrough) {
 		mConfig.clickThrough = clickThrough;
 	}
@@ -1117,7 +1117,7 @@ namespace nkentseu {
 
 	bool NkWindow::IsMaximized() const {
 		// Renvoyait `false` en dur : l'icone de la barre de titre restait figee
-		// sur « maximiser » meme fenetre maximisee, et Maximize() — qui BASCULE —
+		// sur « maximiser » meme fenetre maximisee, et Maximize() : qui BASCULE
 		// ne pouvait plus restaurer.
 		//
 		// Sous X11 c'est le gestionnaire de fenetres qui fait autorite : on lit
@@ -1272,7 +1272,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Orientation (desktop — no-op)
+	// Orientation (desktop : no-op)
 	// =============================================================================
 
 	bool NkWindow::SupportsOrientationControl() const {
@@ -1365,7 +1365,7 @@ namespace nkentseu {
 		NkWindowRefuseMethod("CaptureMouse", "XCB",
 							 "La capture du pointeur (XGrabPointer) n'est pas cablee sur ce "
 							 "dorsal ; ShowMouse et ClipMouseToClient, eux, agissent.");
-	} // XCB grab nécessite xcb_grab_pointer — laissé en no-op
+	} // XCB grab nécessite xcb_grab_pointer : laissé en no-op
 
 	void NkWindow::ClipMouseToClient(bool clip) {
 		if (!mData.mConnection || !mData.mWindow)

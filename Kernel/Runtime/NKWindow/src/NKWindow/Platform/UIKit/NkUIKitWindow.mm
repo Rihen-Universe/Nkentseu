@@ -213,7 +213,7 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 }
 
 // -------------------------------------------------------------------------
-// Clavier logiciel — saisie de texte via le protocole UIKeyInput.
+// Clavier logiciel : saisie de texte via le protocole UIKeyInput.
 // -------------------------------------------------------------------------
 
 - (void)nk_setKeyboardActive:(BOOL)active {
@@ -877,12 +877,12 @@ namespace nkentseu {
 		return 1.0f;
 	}
 
-	// ── LA COULEUR DE FOND APRES LA CREATION — non tenue sur ce dorsal ─────
+	// ── LA COULEUR DE FOND APRES LA CREATION : non tenue sur ce dorsal ─────
 	//
 	// La couleur est RANGEE (un accesseur doit rendre ce que l'appelant a
 	// demande), mais rien ne la repeint : ce dorsal n'a pas de chemin equivalent
 	// a la brosse de fenetre Win32. Le refus est donc NOMME, une fois, plutot
-	// que laisse en silence — un reglage muet se prend pour un reglage tenu.
+	// que laisse en silence : un reglage muet se prend pour un reglage tenu.
 	void NkWindow::SetBackgroundColor(uint32 rgba) {
 		mConfig.bgColor = rgba;
 		NkWindowRefuseOnce(NkWindowProp::NK_WindowProp_Bg_Color, "UIKit",
@@ -900,7 +900,7 @@ namespace nkentseu {
 	}
 
 	bool NkWindow::IsAlwaysOnTop() const {
-		// ARBITRAGE DU 25/09 — UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE.
+		// ARBITRAGE DU 25/09 : UN ACCESSEUR DECRIT LE MONDE, PAS NOTRE MEMOIRE.
 		// Ce dorsal n'applique PAS le toujours-devant. La fenetre n'est donc PAS
 		// au-dessus, et c'est la seule reponse dont l'appelant puisse faire
 		// quelque chose. Rendre `mConfig.alwaysOnTop` lui ferait croire l'inverse
@@ -908,7 +908,7 @@ namespace nkentseu {
 		// L'information « ta demande a ete ignoree » n'est pas perdue : le refus
 		// nomme la donne UNE fois, AU MOMENT DE LA DEMANDE (NkWindowAudit.h).
 		// Si un jour il faut distinguer « non applique » de « applique et faux »,
-		// cela s'ecrira `NkWindowSupporte(propriete)` — pas en changeant celui-ci.
+		// cela s'ecrira `NkWindowSupporte(propriete)` : pas en changeant celui-ci.
 		return false;
 	}
 
@@ -1013,7 +1013,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// Clavier logiciel iOS (UIKeyInput) — mapping config → traits UIKit
+	// Clavier logiciel iOS (UIKeyInput) : mapping config → traits UIKit
 	// =========================================================================
 
 	static UIKeyboardType UIKitMapKeyboardType(NkWindow::NkSoftKeyboardType t) {

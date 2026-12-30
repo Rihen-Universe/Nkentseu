@@ -4,7 +4,7 @@
 // =============================================================================
 // NkUikit.h
 // Point d'entrée iOS/tvOS (UIKit).
-// Inclure UNE SEULE FOIS via NkMain.h — ne pas inclure directement.
+// Inclure UNE SEULE FOIS via NkMain.h : ne pas inclure directement.
 // =============================================================================
 
 #pragma once
@@ -33,11 +33,11 @@
  * @ingroup NKWindow
  */
 struct NkAppleMobileArgs {
-		NkString bundleId;
-		NkString version;
-		NkString build;
-		NkString documentsPath;
-		NkVector<NkString> args;
+		NkString bundleId; ///< Identifiant du paquet de l'application.
+		NkString version; ///< Version affichée de l'application.
+		NkString build; ///< Numéro de construction de l'application.
+		NkString documentsPath; ///< Dossier des documents de l'application.
+		NkVector<NkString> args; ///< Arguments de la ligne de commande.
 };
 
 static NkAppleMobileArgs gIosArgs;
@@ -53,6 +53,7 @@ namespace nkentseu {
 // Delegate UIKit
 // ---------------------------------------------------------------------------
 
+/// @brief Délégué de l'application : reçoit le cycle de vie du système et lance nkmain().
 @interface NkUIAppDelegate : UIResponder <UIApplicationDelegate>
 @end
 

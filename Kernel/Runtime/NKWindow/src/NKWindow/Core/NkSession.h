@@ -59,9 +59,9 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkSessionReopen : int32 {
-		NK_SessionReopen_Restart = 0,
-		NK_SessionReopen_Double_Click = 1,
-		NK_SessionReopen_None = 2
+		NK_SessionReopen_Restart = 0, ///< Le système relance l'application ; un lancement ordinaire ne reprend rien.
+		NK_SessionReopen_Double_Click = 1, ///< Aucune relance par le système ; un lancement ordinaire reprend.
+		NK_SessionReopen_None = 2 ///< Ni relance ni reprise.
 	};
 
 	/**

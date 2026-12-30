@@ -24,11 +24,12 @@
 
 namespace nkentseu {
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
-			::Display *mDisplay = nullptr;
-			int32 mPrevMouseX = 0;
-			int32 mPrevMouseY = 0;
-			bool mInitialized = false;
+			::Display *mDisplay = nullptr; ///< Connexion au serveur X.
+			int32 mPrevMouseX = 0; ///< Abscisse précédente de la souris, pour le déplacement relatif.
+			int32 mPrevMouseY = 0; ///< Ordonnée précédente de la souris, pour le déplacement relatif.
+			bool mInitialized = false; ///< Vrai une fois le système d'événements initialisé.
 	};
 
 } // namespace nkentseu

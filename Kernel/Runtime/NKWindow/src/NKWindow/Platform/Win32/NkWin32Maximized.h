@@ -61,13 +61,14 @@ namespace nkentseu {
 	 * @brief Les bords d'un ecran ou une barre (la barre des taches, ou toute barre d'application) se masque seule.
 	 */
 	enum : unsigned {
-		NK_WIN32_BORDER_LEFT = 1u,
-		NK_WIN32_BORDER_TOP = 2u,
-		NK_WIN32_BORDER_RIGHT = 4u,
-		NK_WIN32_BORDER_BOTTOM = 8u
+		NK_WIN32_BORDER_LEFT = 1u, ///< Bord gauche.
+		NK_WIN32_BORDER_TOP = 2u, ///< Bord haut.
+		NK_WIN32_BORDER_RIGHT = 4u, ///< Bord droit.
+		NK_WIN32_BORDER_BOTTOM = 8u ///< Bord bas.
 	};
 
-	/// Ce qu'une fenetre agrandie laisse libre le long d'une barre masquee : la barre ne revient que si le pointeur
+	/// @brief Ce qu'une fenetre agrandie laisse libre le long d'une barre masquee : la barre ne revient que si le
+	///        pointeur
 	/// touche un pixel qui n'est pas a une fenetre qui couvre tout l'ecran. Deux pixels, comme les navigateurs.
 	constexpr LONG kNkWin32HiddenBarMargin = 2;
 

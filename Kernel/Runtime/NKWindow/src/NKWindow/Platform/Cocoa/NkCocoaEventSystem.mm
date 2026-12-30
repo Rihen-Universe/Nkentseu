@@ -305,7 +305,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// NkEventSystem — méthodes platform-spécifiques Cocoa
+	// NkEventSystem : méthodes platform-spécifiques Cocoa
 	// =============================================================================
 
 	bool NkEventSystem::Init() {
@@ -470,7 +470,7 @@ namespace nkentseu {
 					}
 
 					// ----------------------------------------------------------------
-					// Souris — déplacement
+					// Souris : déplacement
 					// ----------------------------------------------------------------
 					case NSEventTypeMouseMoved:
 					case NSEventTypeLeftMouseDragged:
@@ -497,7 +497,7 @@ namespace nkentseu {
 					}
 
 					// ----------------------------------------------------------------
-					// Souris — boutons
+					// Souris : boutons
 					// ----------------------------------------------------------------
 					case NSEventTypeLeftMouseDown:
 					case NSEventTypeLeftMouseUp:

@@ -27,10 +27,10 @@
 
 namespace nkentseu {
 	NkEntryState *gState = nullptr;
-	// Nom d'app fourni par NkCocoaRunApp (le NK_APP_NAME de l'application) —
+	// Nom d'app fourni par NkCocoaRunApp (le NK_APP_NAME de l'application)
 	// le délégué en a besoin après [app run], hors de toute pile C++.
 	static NkString sCocoaAppName;
-	// Le code de retour de nkmain, rendu par main() — voir StopLoop.
+	// Le code de retour de nkmain, rendu par main() : voir StopLoop.
 	static int sCocoaExitCode = 0;
 	// (17/12/2026) nkmain a-t-il deja tourne DANS [NSApp run] (le chemin par defaut ; voir NK_COCOA_LANCEMENT) ?
 	static bool sNkMainDone = false;
@@ -78,7 +78,7 @@ static int LaunchNkMain(nkentseu::NkVector<nkentseu::NkString> &args) {
 // ---------------------------------------------------------------------------
 // ⚠️ `[NSApp terminate:]` finit par appeler exit(0) : le code de retour de
 //    nkmain était PERDU, et `UnkenyEditor --selftest` ou `Physic2D --selftest`
-//    auraient répondu 0 sur macOS même avec un banc rouge — un verdict de CI
+//    auraient répondu 0 sur macOS même avec un banc rouge : un verdict de CI
 //    qui ne peut pas rougir. On demande donc à la boucle de s'arrêter
 //    (`stop:`), et comme elle ne le remarque qu'au prochain événement, on lui
 //    en poste un, vide (même patron que GLFW). [NSApp run] rend alors la main
@@ -123,7 +123,7 @@ static void StopLoop(int code) {
 // Cmd+Q, le menu « Quit », une déconnexion : tant que nkmain tourne, c'est une
 // DEMANDE de fermeture adressée à chaque fenêtre (la même que la croix, voir
 // windowShouldClose: dans NkCocoaWindow.mm), pas un exit() qui couperait
-// l'application au milieu de sa boucle — sauvegardes et libérations comprises.
+// l'application au milieu de sa boucle : sauvegardes et libérations comprises.
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {
 	(void)sender;
 	if (nkentseu::gState == nullptr) {
@@ -143,7 +143,7 @@ static void StopLoop(int code) {
 }
 
 // NON, et c'est voulu : la fin de l'application appartient à nkmain. Avec YES,
-// AppKit lançait terminate: dès que la dernière fenêtre se fermait — y compris
+// AppKit lançait terminate: dès que la dernière fenêtre se fermait : y compris
 // quand l'application la ferme elle-même, juste avant de libérer ses
 // ressources et de rendre son code.
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
@@ -154,7 +154,7 @@ static void StopLoop(int code) {
 @end
 
 // ---------------------------------------------------------------------------
-// NkCocoaRunApp — appelé par le main() C++ généré dans NkCocoa.h.
+// NkCocoaRunApp : appelé par le main() C++ généré dans NkCocoa.h.
 // ---------------------------------------------------------------------------
 
 namespace nkentseu {

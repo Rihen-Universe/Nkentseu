@@ -55,6 +55,8 @@ namespace nkentseu {
 	namespace {
 		inline int gUwpExitCode = 0;
 
+		/// @brief Découpe la ligne de commande du processus en arguments UTF-8.
+		/// @return Les arguments, le nom du programme en premier.
 		static NkVector<NkString> NkBuildUtf8ArgsFromCommandLine() {
 			int argc = 0;
 			LPWSTR *wargv = CommandLineToArgvW(GetCommandLineW(), &argc);
@@ -114,20 +116,26 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkUWPView final : winrt::implements<NkUWPView, winrt::Windows::ApplicationModel::IFrameworkView> {
+			/// @brief Initialisation de la vue demandée par le système : rien à faire ici.
 			void Initialize(const winrt::Windows::ApplicationModel::CoreApplicationView &) {
 			}
 
+			/// @brief Chargement de la vue demandé par le système : rien à faire ici.
 			void Load(const winrt::hstring &) {
 			}
 
+			/// @brief Fin de la vue demandée par le système : rien à faire ici.
 			void Uninitialize() {
 			}
 
+			/// @brief Garde la fenêtre que le système donne à la vue.
+			/// @param window Fenêtre de l'application.
 			void SetWindow(const winrt::Windows::UI::CoreWindow &window) {
 				gCoreWindow = window;
 				gCoreWindowOpaque = winrt::get_abi(gCoreWindow);
 			}
 
+			/// @brief Active la fenêtre, démarre le runtime, appelle nkmain() puis quitte l'application.
 			void Run() {
 				if (gCoreWindow) {
 					gCoreWindow.Activate();
@@ -157,6 +165,8 @@ namespace nkentseu {
 	 */
 	struct NkUWPViewSource final
 		: winrt::implements<NkUWPViewSource, winrt::Windows::ApplicationModel::IFrameworkViewSource> {
+			/// @brief Crée la vue de l'application.
+			/// @return Une NkUWPView neuve.
 			winrt::Windows::ApplicationModel::IFrameworkView CreateView() {
 				return winrt::make<NkUWPView>();
 			}
@@ -175,19 +185,24 @@ namespace nkentseu {
 #endif // !NKENTSEU_UWP_RUNTIME_ONLY
 
 #else
-	// Fallback sans C++/WinRT : permet la compilation, mais pas de CoreWindow runtime.
+	/// @brief Fallback sans C++/WinRT : permet la compilation, mais pas de CoreWindow runtime.
 	inline bool NkUWPIsCoreWindowReady() {
 		return false;
 	}
 
+	/// @brief Sans C++/WinRT : aucune fenêtre.
+	/// @return Toujours nullptr.
 	inline void *NkUWPGetCoreWindowHandle() {
 		return nullptr;
 	}
 
+	/// @brief Sans C++/WinRT : aucun événement à pomper.
 	inline void NkUWPPumpSystemEvents() {
 	}
 
 #if !defined(NKENTSEU_UWP_RUNTIME_ONLY)
+	/// @brief Point d'entrée UWP sans C++/WinRT : démarre le runtime et appelle nkmain() sans fenêtre du système.
+	/// @return Le code de sortie de nkmain(), ou un code d'erreur si le runtime ne démarre pas.
 	int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
 		if (!NkEntryRuntimeInit(NK_APP_NAME)) {
 			return -1;

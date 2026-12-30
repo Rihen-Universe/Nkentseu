@@ -523,7 +523,7 @@ namespace nkentseu {
 		}
 
 		// =========================================================================
-		// CreateOpenGLContext — cœur de NkContextCreate
+		// CreateOpenGLContext : cœur de NkContextCreate
 		// =========================================================================
 		static bool CreateOpenGLContext(NkContext &context) {
 			const NkSurfaceDesc &surface = context.surface;
@@ -992,7 +992,7 @@ namespace nkentseu {
 			return false;
 #endif // __OBJC__
 
-			// ── iOS / tvOS / watchOS / visionOS — EAGLContext ─────────────────
+			// ── iOS / tvOS / watchOS / visionOS : EAGLContext ─────────────────
 #elif defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_TVOS) || defined(NKENTSEU_PLATFORM_WATCHOS) ||       \
 	defined(NKENTSEU_PLATFORM_VISIONOS)
 #ifdef __OBJC__
@@ -1029,9 +1029,9 @@ namespace nkentseu {
 			return false;
 #endif // __OBJC__
 
-			// ── WebAssembly / Emscripten — WebGL ─────────────────────────────
+			// ── WebAssembly / Emscripten : WebGL ─────────────────────────────
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			// Emscripten expose OpenGL ES via WebGL — pas de contexte EGL natif.
+			// Emscripten expose OpenGL ES via WebGL : pas de contexte EGL natif.
 			// Le contexte WebGL est créé via l'API HTML5 Emscripten.
 			EmscriptenWebGLContextAttributes attrs;
 			emscripten_webgl_init_context_attributes(&attrs);
@@ -1059,7 +1059,7 @@ namespace nkentseu {
 			context.nativeContext = reinterpret_cast<void *>(static_cast<intptr_t>(webglCtx));
 			context.nativeDisplay = nullptr;
 			context.nativeDrawable = 0;
-			// Emscripten ne fournit pas de getProcAddress classique —
+			// Emscripten ne fournit pas de getProcAddress classique
 			// glad/glbinding doivent utiliser emscripten_webgl_make_context_current
 			context.getProcAddress = [](const char *name) -> void * {
 				// Les symboles WebGL sont directement linkés dans le binaire WASM
@@ -1497,7 +1497,7 @@ namespace nkentseu {
 #elif (defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_TVOS) || defined(NKENTSEU_PLATFORM_WATCHOS) ||      \
 	   defined(NKENTSEU_PLATFORM_VISIONOS)) &&                                                                         \
 	defined(__OBJC__)
-		// iOS : le swap est géré par CAEAGLLayer::presentRenderbuffer — pas ici.
+		// iOS : le swap est géré par CAEAGLLayer::presentRenderbuffer, pas ici.
 		// L'appelant doit appeler [eaglCtx presentRenderbuffer:GL_RENDERBUFFER].
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)

@@ -30,37 +30,51 @@ namespace nkentseu {
 
 	class NkAndroidDropTarget;
 
+	/// @brief Données de la fenêtre propres à cette plateforme.
 	struct NkWindowData {
+			/// @brief Fenêtre native donnée par le système ; nullptr quand la surface est perdue.
 			ANativeWindow *mNativeWindow = nullptr;
-			AConfiguration *mAConfig = nullptr;
+			AConfiguration *mAConfig = nullptr; ///< Configuration de l'appareil (densité, orientation).
 			struct android_app *mAndroidApp = nullptr;
+			/// @brief Cible de dépôt de la fenêtre ; nullptr si le dépôt n'est pas activé.
 			NkAndroidDropTarget *mDropTarget = nullptr;
-			NkSurfaceHints mAppliedHints{};
-			bool mExternal = false;
+			NkSurfaceHints mAppliedHints{}; ///< Hints de surface appliqués à la création.
+			bool mExternal = false; ///< Vrai : fenêtre native fournie par l'application, non créée par NKWindow.
 
-			uint32 mWidth = 0;
-			uint32 mHeight = 0;
-			uint32 mPrevWidth = 0;
-			uint32 mPrevHeight = 0;
+			uint32 mWidth = 0; ///< Largeur courante, en pixels.
+			uint32 mHeight = 0; ///< Hauteur courante, en pixels.
+			uint32 mPrevWidth = 0; ///< Largeur précédente, pour détecter un changement de taille.
+			uint32 mPrevHeight = 0; ///< Hauteur précédente, pour détecter un changement de taille.
 
-			bool mFullscreen = true;
+			bool mFullscreen = true; ///< Vrai si la fenêtre est en plein écran.
 
-			NkSafeAreaInsets mSafeArea{};
-			/// La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mView.
+			NkSafeAreaInsets mSafeArea{}; ///< Marges de la zone sûre (encoche, barres du système).
+			/// @brief La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mView.
 			NkScreenOrientation mOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
-			/// (02/12/2026) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
+			/// @brief (02/12/2026) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
 			/// NkWindowOrientationChangedEvent ; -1 avant la première lecture) et la forme (portrait ou paysage), relus
 			/// à chaque changement de configuration. NkWindowOrientationChangedEvent n'est émis que s'ils changent.
 			int32 mRotationDeg = -1;
+			/// @brief Forme que l'écran montre (portrait ou paysage), relue avec mRotationDeg.
 			NkScreenOrientation mView = NkScreenOrientation::NK_ScreenOrientation_Auto;
 	};
 
 	class NkWindow;
+	/// @brief Retrouve une fenêtre par son identifiant.
+	/// @param id Identifiant cherché.
+	/// @return La fenêtre, ou nullptr.
 	NkWindow *NkAndroidFindWindowById(NkWindowId id);
+	/// @brief Copie de la liste des fenêtres inscrites, prise sous verrou.
+	/// @return Les fenêtres au moment de l'appel.
 	NkVector<NkWindow *> NkAndroidGetWindowsSnapshot();
+	/// @brief Dernière fenêtre inscrite.
+	/// @return La fenêtre, ou nullptr si aucune n'est inscrite.
 	NkWindow *NkAndroidGetLastWindow();
 	void NkAndroidRegisterWindow(NkWindow *window);
 	void NkAndroidUnregisterWindow(NkWindow *window);
+	/// @brief Masque la barre d'état et la barre de navigation du système.
+	/// @param app Application native.
+	/// @return true si la demande a été faite.
 	bool NkAndroidHideSystemUI(struct android_app *app); // Masquer status bar + navigation bar
 	/// @brief (02/12/2026) L'ÉCRAN A PEUT-ÊTRE TOURNÉ : relit l'angle (Display.getRotation), la forme
 	///        (la configuration, sinon la taille) et la zone sûre de `window`. Émet NkWindowOrientationChangedEvent si
@@ -70,37 +84,38 @@ namespace nkentseu {
 	///        la zone sûre déjà recalculée).
 	/// @param window La fenêtre Android à relire.
 	void NkAndroidOnDisplayChanged(NkWindow &window);
-	// La bascule de volume regle le flux MEDIA meme quand l'application se tait
-	// (Activity.setVolumeControlStream par JNI -- aucun Java a nous n'est requis).
+	/// @brief La bascule de volume regle le flux MEDIA meme quand l'application se tait
+	/// (Activity.setVolumeControlStream par JNI -- aucun Java a nous n'est requis).
 	bool NkAndroidSetVolumeControlStream(struct android_app *app);
 
 	// ── CE QUE LE SYSTEME REFUSE DE LIVRER, IL ACCEPTE DE LE FAIRE ──────
 	// Android ne livre jamais les touches ACCUEIL, RECENTES, POWER, VEILLE.
 	// Ces trois-la obtiennent le resultat par une autre porte, sans Java.
-	/// Empeche l'ecran de s'eteindre tant que `actif` vaut vrai.
+	/// @brief Empeche l'ecran de s'eteindre tant que `actif` vaut vrai.
 	bool NkAndroidKeepScreenOn(struct android_app *app, bool active);
-	/// Epingle l'ecran : accueil et recentes cessent de sortir de l'application.
+	/// @brief Epingle l'ecran : accueil et recentes cessent de sortir de l'application.
 	/// Hors mode proprietaire d'appareil, le systeme laisse une sortie -- et
 	/// c'est deliberé de sa part.
 	bool NkAndroidPinScreen(struct android_app *app, bool active);
-	/// (07/11, 1.5.8) FERME l'activite : la boucle de l'application est finie (retour non reclame, fermeture demandee)
+	/// @brief (07/11, 1.5.8) FERME l'activite : la boucle de l'application est finie (retour non reclame, fermeture
+	///        demandee)
 	/// et il faut le dire au systeme. Sans cela la boucle s'arretait mais l'activite restait au premier plan, figee : «
 	/// retour sans effet » (constate sur l'emulateur avec FoodHunt).
 	bool NkAndroidFinishActivity(struct android_app *app);
-	/// Vrai si l'ecran est allume. `out_of_service` rend vrai quand la question
+	/// @brief Vrai si l'ecran est allume. `out_of_service` rend vrai quand la question
 	/// n'a pas pu etre posee -- une reponse par defaut qui se tait serait
 	/// indiscernable d'un ecran allume.
 	bool NkAndroidScreenOn(struct android_app *app, bool *out_of_service);
 
-	/// (06/12/2026) LA SONDE DE LA SAISIE, eteinte par defaut. `adb shell setprop debug.nkwindow.sonde 1`
+	/// @brief (06/12/2026) LA SONDE DE LA SAISIE, eteinte par defaut. `adb shell setprop debug.nkwindow.sonde 1`
 	/// AVANT le lancement : chaque touche recue par la file native (action, code, drapeaux, caractere) et chaque texte
 	/// remonte par l'IME (NkNativeActivity) s'ecrivent au journal, etiquette « NkSonde ». Lue une fois par processus.
 	bool NkAndroidProbeInput();
-	/// (06/12/2026) LA CONTRE-EPREUVE DU PONT IME : `adb shell setprop debug.nkwindow.mutation ime-muet` AVANT
+	/// @brief (06/12/2026) LA CONTRE-EPREUVE DU PONT IME : `adb shell setprop debug.nkwindow.mutation ime-muet` AVANT
 	/// le lancement : le texte que l'IME remonte par NkNativeActivity est JETE, comme sous l'ancienne NativeActivity.
 	/// Un banc de saisie doit alors rougir. Lue une fois par processus ; absente sur un telephone ordinaire.
 	bool NkAndroidMutationImeMuted();
-	/// (14/12/2026, nkora-clavier-2) L'ETAT REEL du clavier virtuel, tel que le contenu de l'activite le montre
+	/// @brief (14/12/2026) L'ETAT REEL du clavier virtuel, tel que le contenu de l'activite le montre
 	/// (NkAndroidEventSystem.cpp, NkAndroidFollowKeyboard) : IsSoftKeyboardVisible le suit. Un clavier ferme par le
 	/// retour du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
 	void NkAndroidRecordRealKeyboard(bool visible);

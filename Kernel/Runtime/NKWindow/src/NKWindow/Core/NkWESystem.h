@@ -13,7 +13,7 @@
 //   NkClose();           <- libère tout proprement
 //
 // NkWESystem est le propriétaire unique de NkEventSystem.
-// NkEventSystem n'est plus un singleton — il vit dans NkWESystem.
+// NkEventSystem n'est plus un singleton : il vit dans NkWESystem.
 // NkWESystem gère le registre des fenêtres (assignation des IDs + lookup).
 // NkEventSystem ne gère PAS la liste des fenêtres.
 // =============================================================================
@@ -52,33 +52,33 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkAppData {
-			bool enableRendererDebug = false;
-			bool enableEventLogging = false;
-			NkString appName = "NkApp";
-			NkString appVersion = "1.0.0";
-			bool enableMultiWindow = true;
-			// Minuterie FINE (1 ms) demandée au démarrage, rendue à l'arrêt.
-			//
-			// ACTIVE PAR DÉFAUT, et c'est le sens de la décision : sans elle,
-			// tout `Sleep` de 1 à 12 ms dure ~15,5 ms, et une boucle cadencée au
-			// sommeil tourne à 40 img/s là où elle en vise 60 — mesuré le
-			// 2026-08-15. Jusque-là l'appel n'existait qu'à UN endroit du moteur
-			// (`NkRendererImpl`) : toute application qui n'initialise pas le
-			// renderer héritait du défaut SANS QUE RIEN NE LE LUI DISE.
-			//
-			// REFUSABLE, et ce n'est pas une précaution de style : une minuterie
-			// fine paie des réveils, donc de l'énergie — sur portable et sur
-			// mobile ce n'est pas neutre, et toutes les applications n'ont pas
-			// besoin d'un sommeil précis. **Une décision par défaut qu'on ne
-			// peut pas refuser est une décision irréversible déguisée.**
-			//
-			// Mesures et portée de version : `NkChrono::BeginPreciseTiming`.
+			bool enableRendererDebug = false; ///< Vrai : débogage du moteur de rendu.
+			bool enableEventLogging = false; ///< Vrai : journal des événements.
+			NkString appName = "NkApp"; ///< Nom de l'application.
+			NkString appVersion = "1.0.0"; ///< Version de l'application.
+			bool enableMultiWindow = true; ///< Vrai : plusieurs fenêtres permises.
+			/// @brief Minuterie FINE (1 ms) demandée au démarrage, rendue à l'arrêt.
+			///
+			/// ACTIVE PAR DÉFAUT, et c'est le sens de la décision : sans elle,
+			/// tout `Sleep` de 1 à 12 ms dure ~15,5 ms, et une boucle cadencée au
+			/// sommeil tourne à 40 img/s là où elle en vise 60 : mesuré le
+			/// 2026-08-15. Jusque-là l'appel n'existait qu'à UN endroit du moteur
+			/// (`NkRendererImpl`) : toute application qui n'initialise pas le
+			/// renderer héritait du défaut SANS QUE RIEN NE LE LUI DISE.
+			///
+			/// REFUSABLE, et ce n'est pas une précaution de style : une minuterie
+			/// fine paie des réveils, donc de l'énergie : sur portable et sur
+			/// mobile ce n'est pas neutre, et toutes les applications n'ont pas
+			/// besoin d'un sommeil précis. **Une décision par défaut qu'on ne
+			/// peut pas refuser est une décision irréversible déguisée.**
+			///
+			/// Mesures et portée de version : `NkChrono::BeginPreciseTiming`.
 			bool enablePreciseTiming = true;
-			void *userData = nullptr;
+			void *userData = nullptr; ///< Donnée de l'application, rendue telle quelle.
 	};
 
 	// ---------------------------------------------------------------------------
-	// NkWESystem — cycle de vie global + registre des fenêtres
+	// NkWESystem : cycle de vie global + registre des fenêtres
 	// ---------------------------------------------------------------------------
 
 	/**
@@ -92,10 +92,14 @@ namespace nkentseu {
 	 */
 	class NkWESystem {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkWESystem() = default;
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			~NkWESystem() = default;
 
+			/// @brief Copie interdite : le système de fenêtres et d'événements est unique.
 			NkWESystem(const NkWESystem &) = delete;
+			/// @brief Affectation par copie interdite, pour la même raison.
 			NkWESystem &operator=(const NkWESystem &) = delete;
 
 			/**
@@ -172,7 +176,7 @@ namespace nkentseu {
 				return Instance().GetEventSystem();
 			}
 
-			// --- Accès à NkGamepadSystem (CORRECTION 1 — plus de singleton séparé) ---
+			// --- Accès à NkGamepadSystem (CORRECTION 1 : plus de singleton séparé) ---
 			/**
 			 * @fn GetGamepadSystem
 			 * @brief Donne le système de manettes possédé ici (plus de singleton séparé).
@@ -299,7 +303,7 @@ namespace nkentseu {
 			 */
 			NkWindow *GetWindowAt(uint32 index) const;
 
-			// ── PARCOURIR LES FENETRES OUVERTES — O(n) (26/09) ───────────────
+			// ── PARCOURIR LES FENETRES OUVERTES : O(n) (26/09) ───────────────
 			//
 			// Demande par Rodolf le 26/09 : « l'utilisateur doit pouvoir acceder
 			// a la liste des fenetres ouvertes ». Acceder a UNE fenetre par son
@@ -311,7 +315,7 @@ namespace nkentseu {
 			//
 			// ⚠️ NE FERME AUCUNE FENETRE PENDANT LE PARCOURS. Fermer modifie le
 			//    registre qu'on est en train de lire. Collecte les identifiants
-			//    d'abord, agis ensuite — c'est la meme prudence que pour un
+			//    d'abord, agis ensuite : c'est la meme prudence que pour un
 			//    conteneur qu'on modifie en l'iterant.
 			/**
 			 * @fn ForEachWindow
@@ -331,10 +335,10 @@ namespace nkentseu {
 			bool mInitialised = false;
 			NkAppData mAppData;
 
-			// NkEventSystem possédé par NkWESystem — plus de Meyer's singleton séparé
+			// NkEventSystem possédé par NkWESystem : plus de Meyer's singleton séparé
 			NkEventSystem mEventSystem;
 
-			// NkGamepadSystem possédé par NkWESystem (CORRECTION 1 — plus de singleton)
+			// NkGamepadSystem possédé par NkWESystem (CORRECTION 1 : plus de singleton)
 			NkGamepadSystem mGamepadSystem;
 
 			// Registre des fenêtres
@@ -369,7 +373,7 @@ namespace nkentseu {
 		NkWESystem::Instance().Close();
 	}
 
-	// Conservé pour compatibilité — délègue à NkWESystem::Events()
+	// Conservé pour compatibilité : délègue à NkWESystem::Events()
 	/**
 	 * @fn NkEvents
 	 * @brief Donne le système d'événements ; conservé pour compatibilité, délègue à NkWESystem::Events().

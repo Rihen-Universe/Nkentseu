@@ -51,18 +51,33 @@
 
 namespace nkentseu {
 
+	/// @brief Dorsal de manette de cette plateforme.
 	class NkAppleGameController : public NkIGamepad {
 		public:
+			/// @brief Libère le dorsal.
 			~NkAppleGameController() override;
 
+			/// @brief Initialise le backend (ouvre les descripteurs, enregistre les callbacks OS, configure XInput…)
+			///        (dorsal Apple).
+			/// @copydetails NkIGamepad::Init
 			bool Init() override;
+			/// @brief Libère toutes les ressources (ferme les descripteurs, supprime les callbacks OS…) (dorsal Apple).
+			/// @copydetails NkIGamepad::Shutdown
 			void Shutdown() override;
+			/// @brief Pompe les événements manette et met à jour les snapshots internes (dorsal Apple).
+			/// @copydetails NkIGamepad::Poll
 			void Poll() override;
+			/// @brief Nombre de manettes actuellement connectées (dorsal Apple).
+			/// @copydetails NkIGamepad::GetConnectedCount
 			uint32 GetConnectedCount() const override;
+			/// @brief Snapshot complet de la manette à l'indice idx (dorsal Apple).
+			/// @copydetails NkIGamepad::GetSnapshot
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const override;
-			/// Sans effet : la vibration demande CoreHaptics (non ecrit).
+			/// @brief Sans effet : la vibration demande CoreHaptics (non ecrit).
 			void Rumble(uint32 idx, float32 motorLow, float32 motorHigh, float32 triggerLeft, float32 triggerRight,
 						uint32 durationMs) override;
+			/// @brief Nom du dorsal, pour les journaux.
+			/// @return Une chaîne constante.
 			const char *GetName() const noexcept override;
 
 		private:

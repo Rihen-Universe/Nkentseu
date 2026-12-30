@@ -2,7 +2,7 @@
  * @file NkWin32Window.h
  * @brief Win32 platform data for NkWindow (data only, no methods)
  * @details Point 2 : les globals HWND→NkWindow* sont désormais static dans le .cpp.
- *          Ce header n'expose que les fonctions d'accès — aucun extern visible.
+ *          Ce header n'expose que les fonctions d'accès : aucun extern visible.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -30,7 +30,7 @@ namespace nkentseu {
 	class NkWin32DropTarget;
 
 	// -------------------------------------------------------------------------
-	// NkWindowData — données natives Win32 embarquées dans NkWindow (pas de pimpl)
+	// NkWindowData : données natives Win32 embarquées dans NkWindow (pas de pimpl)
 	// -------------------------------------------------------------------------
 	/**
 	 * @struct NkWindowData
@@ -38,47 +38,52 @@ namespace nkentseu {
 	 * dépôt, état du bouton agrandir et curseur.
 	 */
 	struct NkWindowData {
-			HWND mHwnd = nullptr;
-			HWND ParentHwnd = nullptr;
+			HWND mHwnd = nullptr; ///< Poignée de la fenêtre.
+			HWND ParentHwnd = nullptr; ///< Fenêtre parente ; nullptr si la fenêtre est de premier niveau.
+			/// @brief Fenêtre propriétaire créée pour une fenêtre utilitaire, détruite avec elle.
 			HWND UtilityOwner = nullptr;
-			// `modal` : la fenetre parent que NOUS avons desactivee, et que nous
-			// DEVONS reactiver. Nulle si la fenetre n'est pas modale — la remettre a
-			// nullptr apres reactivation evite qu'une double fermeture reactive deux
-			// fois une fenetre que quelqu'un d'autre aurait desactivee entretemps.
+			/// @brief `modal` : la fenetre parent que NOUS avons desactivee, et que nous
+			/// DEVONS reactiver. Nulle si la fenetre n'est pas modale : la remettre a
+			/// nullptr apres reactivation evite qu'une double fermeture reactive deux
+			/// fois une fenetre que quelqu'un d'autre aurait desactivee entretemps.
 			HWND ModalOwner = nullptr;
-			HINSTANCE HInstance = nullptr;
-			DWORD DwStyle = 0;
-			DWORD DwExStyle = 0;
-			// [FIX 2026-07-25] DEVMODEW EXPLICITE, jamais le macro DEVMODE :
-			// DEVMODE = DEVMODEA (156 o) ou DEVMODEW (220 o) selon que la TU
-			// définit UNICODE. Ce struct est embarqué par valeur dans NkWindow
-			// (donc dans NkApplication) : un projet compilé avec UNICODE (Nogee,
-			// NKWindow) et un sans (Engine/Noge) voyaient deux layouts décalés
-			// de 64 octets → ODR violation, GetDevice() lisait mDevice au
-			// mauvais offset → crash aléatoire au démarrage de Nogee.
-			// Le layout doit être indépendant des macros de la TU incluante.
+			HINSTANCE HInstance = nullptr; ///< Instance du module qui a créé la fenêtre.
+			DWORD DwStyle = 0; ///< Style Win32 de la fenêtre.
+			DWORD DwExStyle = 0; ///< Style étendu Win32 de la fenêtre.
+			/// @brief [FIX 2026-07-25] DEVMODEW EXPLICITE, jamais le macro DEVMODE :
+			/// DEVMODE = DEVMODEA (156 o) ou DEVMODEW (220 o) selon que la TU
+			/// définit UNICODE. Ce struct est embarqué par valeur dans NkWindow
+			/// (donc dans NkApplication) : un projet compilé avec UNICODE (Nogee,
+			/// NKWindow) et un sans (Engine/Noge) voyaient deux layouts décalés
+			/// de 64 octets → ODR violation, GetDevice() lisait mDevice au
+			/// mauvais offset → crash aléatoire au démarrage de Nogee.
+			/// Le layout doit être indépendant des macros de la TU incluante.
 			DEVMODEW DmScreen = {};
+			/// @brief Interface de la barre des tâches (progression) ; nullptr si indisponible.
 			ITaskbarList3 *TaskbarList = nullptr;
+			/// @brief Cible de dépôt de la fenêtre ; nullptr si le dépôt n'est pas activé.
 			NkWin32DropTarget *mDropTarget = nullptr;
-			HICON IconSmall = nullptr;
-			HICON IconBig = nullptr;
+			HICON IconSmall = nullptr; ///< Petite icône de la fenêtre.
+			HICON IconBig = nullptr; ///< Grande icône de la fenêtre.
+			/// @brief Procédure de fenêtre d'origine d'une fenêtre externe : les messages lui sont transmis.
 			WNDPROC PrevWndProc = nullptr;
-			LONG_PTR PrevUserData = 0;
-			bool mExternal = false;
-			bool mBorderless = false; // frame=false : zone non-cliente supprimee (WM_NCCALCSIZE)
-			bool MouseTracking = false;
-			// (05/11, point 18) LE BOUTON AGRANDIR DE NOTRE BARRE DE TITRE, en coordonnees client : WM_NCHITTEST y rend
-			// HTMAXBUTTON, et Windows 11 ouvre au survol le panneau des dispositions (Snap Layouts), comme pour VS
-			// Code.
+			LONG_PTR PrevUserData = 0; ///< Donnée utilisateur d'origine d'une fenêtre externe.
+			bool mExternal = false; ///< Vrai : fenêtre native fournie par l'application, non créée par NKWindow.
+			bool mBorderless = false; ///< frame=false : zone non-cliente supprimee (WM_NCCALCSIZE)
+			bool MouseTracking = false; ///< Vrai si le suivi de sortie de la souris est armé.
+			/// @brief (05/11, point 18) LE BOUTON AGRANDIR DE NOTRE BARRE DE TITRE, en coordonnees client :
+			///        WM_NCHITTEST y rend
+			/// HTMAXBUTTON, et Windows 11 ouvre au survol le panneau des dispositions (Snap Layouts), comme pour VS
+			/// Code.
 			int32 MaxBtn[4] = {0, 0, 0, 0};
-			bool MaxBtnValid = false;
+			bool MaxBtnValid = false; ///< Vrai si MaxBtn porte un rectangle valide.
 			bool MaxBtnHover = false;		 ///< WM_NCMOUSEMOVE a vu le survol (WM_NCMOUSELEAVE le rend)
-			HCURSOR mClientCursor = nullptr; // curseur courant de la zone client (WM_SETCURSOR)
-			NkSurfaceHints mAppliedHints{};
+			HCURSOR mClientCursor = nullptr; ///< curseur courant de la zone client (WM_SETCURSOR)
+			NkSurfaceHints mAppliedHints{}; ///< Hints de surface appliqués à la création.
 	};
 
 	// -------------------------------------------------------------------------
-	// Point 2 : registre backend Win32 — accès via fonctions, pas via extern.
+	// Point 2 : registre backend Win32, accès via fonctions, pas via extern.
 	// Les variables sWin32WindowMap et sWin32LastWindow sont static dans le .cpp
 	// et totalement invisibles depuis l'extérieur.
 	// -------------------------------------------------------------------------
@@ -107,7 +112,7 @@ namespace nkentseu {
 	void NkWin32UnregisterWindow(HWND hwnd);
 
 	// -------------------------------------------------------------------------
-	// Le fond PAR FENETRE — pose par NkWindow::SetBackgroundColor (26/09).
+	// Le fond PAR FENETRE : pose par NkWindow::SetBackgroundColor (26/09).
 	//
 	// La brosse est rangee dans une propriete du HWND plutot que dans
 	// NkWindowData, dont l'agencement doit rester stable entre unites de

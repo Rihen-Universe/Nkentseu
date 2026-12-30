@@ -3,7 +3,7 @@
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // NkLauncher.cpp
-// AUTEUR (ajout RevealFile, 2026-09-05) : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR (ajout RevealFile, 2026-09-05) : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen
 // -----------------------------------------------------------------------------
 // Implementation multi-plateforme. Chaque section est gatee par les macros
 // NKENTSEU_PLATFORM_* (definies dans NKPlatform/NkPlatformDetect.h).
@@ -76,7 +76,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────
-	// OpenURL — selon plateforme
+	// OpenURL : selon plateforme
 	// ─────────────────────────────────────────────────────────────────────────
 	bool NkLauncher::OpenURL(const char *url) noexcept {
 		if (!url || !*url)
@@ -213,7 +213,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────
-	// OpenFile — ouvre un fichier avec son app par defaut
+	// OpenFile : ouvre un fichier avec son app par defaut
 	// ─────────────────────────────────────────────────────────────────────────
 	bool NkLauncher::OpenFile(const char *filePath) noexcept {
 		if (!filePath || !*filePath)
@@ -253,7 +253,7 @@ namespace nkentseu {
 	}
 
 	// ─────────────────────────────────────────────────────────────────────────
-	// OpenFolder — ouvre un dossier dans l'explorateur systeme
+	// OpenFolder : ouvre un dossier dans l'explorateur systeme
 	// ─────────────────────────────────────────────────────────────────────────
 	bool NkLauncher::OpenFolder(const char *folderPath) noexcept {
 		if (!folderPath || !*folderPath)
@@ -287,7 +287,7 @@ namespace nkentseu {
 	}
 
 	// ──────────────────────────────────────────────────────────────────────
-	// RevealFile — le dossier, AVEC le fichier en evidence (2026-09-05)
+	// RevealFile : le dossier, AVEC le fichier en evidence (2026-09-05)
 	// ──────────────────────────────────────────────────────────────────────
 	bool NkLauncher::RevealFile(const char *filePath) noexcept {
 		if (!filePath || !*filePath)

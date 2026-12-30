@@ -56,7 +56,7 @@ namespace nkentseu {
 	// Active par NK_WAYLAND_TRACE=1. Passe par fprintf/fflush et NON par le
 	// logger : celui-ci cesse d'emettre apres l'initialisation, ce qui a fait
 	// croire pendant trois correctifs que les gestionnaires de configure ne
-	// tournaient pas — alors qu'ils tournaient. Garde ici pour la session
+	// tournaient pas : alors qu'ils tournaient. Garde ici pour la session
 	// dediee qui reste a faire sur l'erreur xdg_wm_base 4.
 	static bool NkWlTrace() {
 		static const bool on = (::getenv("NK_WAYLAND_TRACE") != nullptr);
@@ -85,7 +85,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkWaylandSeatCtx — état du siège (clavier + pointeur)
+	// NkWaylandSeatCtx : état du siège (clavier + pointeur)
 	// =========================================================================
 
 	struct NkWaylandSeatCtx {
@@ -145,7 +145,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// UpdateCursor — applique l'état ShowMouse() de la fenêtre sous le curseur
+	// UpdateCursor : applique l'état ShowMouse() de la fenêtre sous le curseur
 	// =========================================================================
 
 	static void UpdateCursor(NkWaylandSeatCtx *ctx, NkWindow *window) {
@@ -369,7 +369,7 @@ namespace nkentseu {
 		return ResolveWindowIdFromSeat(ctx, surface);
 	}
 
-	// Serial du dernier evenement d'entree pointeur (enter/bouton) — pour move/resize.
+	// Serial du dernier evenement d'entree pointeur (enter/bouton) : pour move/resize.
 	static uint32_t sLastInputSerial = 0u;
 
 	static void OnPointerEnter(void *data, wl_pointer *, uint32_t serial, wl_surface *surface, wl_fixed_t sx,
@@ -704,7 +704,7 @@ namespace nkentseu {
 		//
 		// Une wl_surface n'a qu'UN SEUL producteur de tampons. Si la fenetre
 		// attache le sien pendant qu'un contexte graphique presente sur la
-		// meme surface, les deux se contredisent — et le compositeur tue la
+		// meme surface, les deux se contredisent : et le compositeur tue la
 		// fenetre.
 		//
 		// Constate a la trace (WAYLAND_DEBUG=1, WSLg) : DEUX wl_shm coexistent,
@@ -803,7 +803,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// PumpOS — cœur de la boucle d'événements Wayland
+	// PumpOS : cœur de la boucle d'événements Wayland
 	// =========================================================================
 
 	void NkEventSystem::PumpOS() {

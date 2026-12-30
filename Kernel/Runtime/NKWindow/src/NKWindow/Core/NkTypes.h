@@ -45,14 +45,14 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	enum class NkPixelFormat : uint32 {
-		NK_PixelFormat_Unknown = 0,
-		NK_PixelFormat_R8G8B8A8_Unorm,
-		NK_PixelFormat_B8G8R8A8_Unorm,
-		NK_PixelFormat_R8G8B8A8_SRGB,
-		NK_PixelFormat_B8G8R8A8_SRGB,
-		NK_PixelFormat_R16G16B16A16_Float,
-		NK_PixelFormat_D24_Unorm_S8_Uint,
-		NK_PixelFormat_D32_Float,
+		NK_PixelFormat_Unknown = 0, ///< Format inconnu (valeur 0, partagée avec RGBA8).
+		NK_PixelFormat_R8G8B8A8_Unorm, ///< RGBA, 8 bits par canal, normalisé.
+		NK_PixelFormat_B8G8R8A8_Unorm, ///< BGRA, 8 bits par canal, normalisé.
+		NK_PixelFormat_R8G8B8A8_SRGB, ///< RGBA, 8 bits par canal, sRGB.
+		NK_PixelFormat_B8G8R8A8_SRGB, ///< BGRA, 8 bits par canal, sRGB.
+		NK_PixelFormat_R16G16B16A16_Float, ///< RGBA, flottants de 16 bits par canal.
+		NK_PixelFormat_D24_Unorm_S8_Uint, ///< Profondeur 24 bits normalisée et pochoir 8 bits.
+		NK_PixelFormat_D32_Float, ///< Profondeur en flottant de 32 bits.
 		NK_PixelFormat_RGBA8 = 0, ///< 4 octets R G B A
 		NK_PixelFormat_BGRA8,	  ///< 4 octets B G R A (natif Win32/macOS)
 		NK_PixelFormat_RGB8,	  ///< 3 octets R G B
@@ -60,7 +60,7 @@ namespace nkentseu {
 		NK_PixelFormat_NV12,	  ///< NV12 semi-planar (Media Foundation)
 		NK_PixelFormat_Yuyv,	  ///< YUYV packed (V4L2)
 		NK_PixelFormat_MJPEG,	  ///< JPEG par frame
-		NK_PixelFormat_Max
+		NK_PixelFormat_Max ///< Borne des formats ; ce n'est pas un format.
 	};
 
 	// ---------------------------------------------------------------------------
@@ -73,11 +73,15 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkError {
-			uint32 code = 0;
-			NkString message = "";
+			uint32 code = 0; ///< Code de l'erreur (0 : aucune).
+			NkString message = ""; ///< Message lisible.
 
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkError() = default;
 
+			/// @brief Construit une erreur.
+			/// @param code Code de l'erreur.
+			/// @param msg Message lisible, déplacé dans l'erreur.
 			NkError(uint32 code, NkString msg) : code(code), message(traits::NkMove(msg)) {
 			}
 

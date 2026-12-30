@@ -20,7 +20,7 @@
 
 namespace nkentseu {
 
-	// WndProc Win32 — à enregistrer dans WNDCLASSEXW.lpfnWndProc
+	// WndProc Win32 : à enregistrer dans WNDCLASSEXW.lpfnWndProc
 	/**
 	 * @fn NkWin32WndProc
 	 * @brief Procédure de fenêtre Win32 de NKWindow, à mettre dans `WNDCLASSEXW.lpfnWndProc`.

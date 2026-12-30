@@ -17,7 +17,7 @@
 
 #include "NKWindow/Core/NkEntry.h"
 
-// TARGET_OS_* : indisponibles en C++ pur sans TargetConditionals — le nom
+// TARGET_OS_* : indisponibles en C++ pur sans TargetConditionals, le nom
 // d'app par défaut se décide côté .mm si besoin ; ici un défaut générique.
 #ifndef NK_APP_NAME
 #define NK_APP_NAME "ios_app"

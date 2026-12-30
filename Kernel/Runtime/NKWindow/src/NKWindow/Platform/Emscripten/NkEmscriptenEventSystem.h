@@ -17,6 +17,7 @@
 
 namespace nkentseu {
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
 			// Emscripten callbacks are registered globally in Init()
 	};

@@ -35,7 +35,7 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkReducedSurface {
-			NkSurfaceRule rule = nullptr;
+			NkSurfaceRule rule = nullptr; ///< Règle de l'application ; nullptr : aucune, rien ne change.
 			float32 scale = 1.f; ///< en vigueur (posée par la fenêtre)
 	};
 

@@ -42,7 +42,7 @@ namespace nkentseu {
 	namespace platform {
 
 #if NK_SYSMEM_HAS_X11
-		// Libere la memoire allouee par X11 (Xlib) — wrappe XFree.
+		// Libere la memoire allouee par X11 (Xlib) : wrappe XFree.
 		// NE PAS remplacer par NkFree : memoire allouee par le driver Xlib.
 		inline void NkX11Free(void *p) noexcept {
 			if (p) {
@@ -53,7 +53,7 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_LINUX)
 		// Libere la memoire allouee par libxcb / xkbcommon (replies, events, keymaps)
-		// via la libc — wrappe le free() natif.
+		// via la libc : wrappe le free() natif.
 		// NE PAS remplacer par NkFree : memoire allouee par libxcb/xkb (malloc libc).
 		inline void NkXcbFree(void *p) noexcept {
 			if (p) {

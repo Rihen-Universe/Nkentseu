@@ -18,8 +18,9 @@
 
 namespace nkentseu {
 
+	/// @brief Données du système d'événements propres à cette plateforme.
 	struct NkEventSystemData {
-			bool mInitialized = false;
+			bool mInitialized = false; ///< Vrai une fois le système d'événements initialisé.
 	};
 
 	// (17/12/2026, M1) LE RENDU PENDANT LE REDIMENSIONNEMENT EN DIRECT. AppKit redimensionne une
