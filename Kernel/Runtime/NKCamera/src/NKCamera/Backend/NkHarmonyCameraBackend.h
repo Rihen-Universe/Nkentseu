@@ -13,7 +13,7 @@
  *            - l'inclinaison du capteur vient de OH_CameraDevice_GetCameraOrientation.
  *          Version 12 de l'API seulement : le rappel « avec donnée » du récepteur (OnImageArrive) est plus récent, et un symbole
  *          absent empêcherait TOUTE l'application de se charger. Le rappel d'origine ne dit pas à qui il parle : l'instance
- *          ouverte est donc gardée dans sActive (une seule caméra ouverte à la fois, comme sur tout téléphone).
+ *          ouverte est donc gardée dans mActive (une seule caméra ouverte à la fois, comme sur tout téléphone).
  *
  *          Bibliothèques : ohcamera, ohimage, image_receiver, native_buffer, ace_napi.z.
  *          Permission (ohos.permission.CAMERA) et rotation de l'écran : par ArkTS (NkHarmonyPhotoBridge). Pas de vidéo.
@@ -26,7 +26,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKHARMONYCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKHARMONYCAMERABACKEND_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKCamera/Backend/NkHarmonyPhotoBridge.h"
 #include "NKContainers/String/NkFormat.h"
 #include "NKCore/NkAtomic.h"
@@ -59,7 +59,7 @@ namespace nkentseu {
 	 * caméra ouverte à la fois.
 	 * @ingroup CameraBackends
 	 */
-	class NkHarmonyCameraBackend : public NKICameraBackend {
+	class NkHarmonyCameraBackend : public NkICameraBackend {
 		public:
 			NkHarmonyCameraBackend() = default;
 
@@ -164,9 +164,9 @@ namespace nkentseu {
 				{
 					// Plus aucun rappel ne nous trouve, et celui qui lit une image a fini : ensuite seulement on
 					// détruit.
-					threading::NkScopedLock<threading::NkMutex> lk(sLock);
-					if (sActive == this)
-						sActive = nullptr;
+					threading::NkScopedLock<threading::NkMutex> lk(mLock);
+					if (mActive == this)
+						mActive = nullptr;
 				}
 				if (mSession) {
 					OH_CaptureSession_Stop(mSession);
@@ -354,8 +354,8 @@ namespace nkentseu {
 					return false;
 				}
 				{
-					threading::NkScopedLock<threading::NkMutex> lk(sLock);
-					sActive = this;
+					threading::NkScopedLock<threading::NkMutex> lk(mLock);
+					mActive = this;
 				}
 				OH_ImageReceiverNative_On(mReceiver, OnImage);
 
@@ -386,11 +386,11 @@ namespace nkentseu {
 			}
 
 			static void OnInputError(const Camera_Input *, Camera_ErrorCode e) {
-				threading::NkScopedLock<threading::NkMutex> lk(sLock);
-				if (!sActive || e == CAMERA_OK)
+				threading::NkScopedLock<threading::NkMutex> lk(mLock);
+				if (!mActive || e == CAMERA_OK)
 					return;
-				sActive->SetError(e);
-				sActive->mState.Store(nk_int32(NkCameraState::NK_CameraState_Error));
+				mActive->SetError(e);
+				mActive->mState.Store(nk_int32(NkCameraState::NK_CameraState_Error));
 				logger.Errorf("[NkHarmonyCamera] erreur de la camera %d", int(e));
 			}
 
@@ -398,10 +398,10 @@ namespace nkentseu {
 				NkCameraFrame image;
 				NkFrameCallback *cb = nullptr;
 				{
-					threading::NkScopedLock<threading::NkMutex> lk(sLock);
-					if (!sActive || sActive->mReceiver != receiver || !sActive->Read(receiver, image))
+					threading::NkScopedLock<threading::NkMutex> lk(mLock);
+					if (!mActive || mActive->mReceiver != receiver || !mActive->Read(receiver, image))
 						return;
-					cb = sActive->mFrameCb ? &sActive->mFrameCb : nullptr;
+					cb = mActive->mFrameCb ? &mActive->mFrameCb : nullptr;
 				}
 				if (cb)
 					(*cb)(image);
@@ -499,8 +499,8 @@ namespace nkentseu {
 			NkCameraFrame mLastFrame;
 			bool mHasFrame = false;
 
-			static inline threading::NkMutex sLock; // toujours pris AVANT mMutex
-			static inline NkHarmonyCameraBackend *sActive = nullptr;
+			static inline threading::NkMutex mLock; // toujours pris AVANT mMutex
+			static inline NkHarmonyCameraBackend *mActive = nullptr;
 	};
 
 } // namespace nkentseu

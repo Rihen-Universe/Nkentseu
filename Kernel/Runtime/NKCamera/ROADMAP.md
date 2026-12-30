@@ -8,7 +8,7 @@
 
 | Phase / Composant | Statut | Effort | Priorité |
 |-------------------|--------|--------|----------|
-| Interface NKICameraBackend (contrat) | Livré | — | — |
+| Interface NkICameraBackend (contrat) | Livré | — | — |
 | NkCameraTypes (device, config, frame, photo result, video config) | Livré | — | — |
 | Pixel formats (RGBA8, BGRA8, RGB8, YUV420, NV12, YUYV, MJPEG) | Livré | — | — |
 | Énumération devices + hot-plug callback | Livré | — | — |
@@ -77,7 +77,7 @@ Total backends : 7 ; tous compilent et fonctionnent sur leur cible. UWP et Xbox 
 ## Livré
 
 ### Phase 1 — Types et contrat
-- `NKICameraBackend` interface complète : cycle de vie, énumération, streaming, photo, vidéo, contrôles, infos session, orientation IMU — [NKICameraBackend.h](src/NKCamera/NKICameraBackend.h)
+- `NkICameraBackend` interface complète : cycle de vie, énumération, streaming, photo, vidéo, contrôles, infos session, orientation IMU — [NkICameraBackend.h](src/NKCamera/NkICameraBackend.h)
 - `NkCameraDevice` avec modes (width × height × fps × format)
 - `NkCameraConfig` avec presets (QVGA, VGA, HD, FHD, 4K) + auto-focus / exposure / white balance
 - `NkCameraFrame` avec timestamp, stride, accès pixel RGBA helper
@@ -134,7 +134,7 @@ Total backends : 7 ; tous compilent et fonctionnent sur leur cible. UWP et Xbox 
 - Validation runtime restante : tester chaque démo sur Win32 / Linux V4L2 / Android Camera2 / Emscripten getUserMedia
 
 ### Documentation
-- Migration nommage interface : `INkCameraBackend` -> `NKICameraBackend` (convention `NKI` pour interfaces moteur). Le doc historique `docs/NKENTSEU_PRODUCTION_ANALYSIS_2026.md` n'a pas été mis à jour (snapshot temporel).
+- Migration nommage interface : `INkCameraBackend` -> `NKICameraBackend` (convention `NKI` pour interfaces moteur), puis `NkICameraBackend` (30/12/2026, refonte : le préfixe `NkI` des autres interfaces). Le doc historique `docs/NKENTSEU_PRODUCTION_ANALYSIS_2026.md` n'a pas été mis à jour (snapshot temporel).
 
 ---
 

@@ -15,7 +15,7 @@ Module runtime de capture photo/vidéo avec backend natif par plateforme :
 
 Ce module expose notamment :
   - NkCameraTypes.h
-  - NKICameraBackend.h
+  - NkICameraBackend.h
   - NkCameraSystem.h / NkCameraSystem.cpp
 """
 

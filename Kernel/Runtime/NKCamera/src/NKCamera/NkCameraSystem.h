@@ -18,7 +18,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKCAMERASYSTEM_H__
 #define __NKENTSEU_NKCAMERA_NKCAMERASYSTEM_H__
 
-#include "NKICameraBackend.h"
+#include "NkICameraBackend.h"
 #include "NKPlatform/NkPlatformDetect.h"
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) && !defined(NKENTSEU_PLATFORM_UWP) && !defined(NKENTSEU_PLATFORM_XBOX)
@@ -361,7 +361,7 @@ namespace nkentseu {
 			 * @brief Le dorsal, pour ce que la façade ne relaie pas.
 			 * @return le dorsal, jamais nul
 			 */
-			NKICameraBackend *GetBackend() {
+			NkICameraBackend *GetBackend() {
 				return &mBackend;
 			}
 
@@ -370,7 +370,7 @@ namespace nkentseu {
 			 * @brief Le dorsal, en lecture.
 			 * @return le dorsal, jamais nul
 			 */
-			const NKICameraBackend *GetBackend() const {
+			const NkICameraBackend *GetBackend() const {
 				return &mBackend;
 			}
 

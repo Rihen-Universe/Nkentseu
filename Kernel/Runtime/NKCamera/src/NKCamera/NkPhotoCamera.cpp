@@ -51,7 +51,7 @@ namespace nkentseu {
 	}
 
 	// Le dorsal fourni n'est pas possédé ; sans lui, Open crée celui de la plateforme.
-	NkPhotoCamera::NkPhotoCamera(NKICameraBackend *backend) : mBackend(backend) {
+	NkPhotoCamera::NkPhotoCamera(NkICameraBackend *backend) : mBackend(backend) {
 	}
 
 	// Ferme, puis libère le dorsal préparé.

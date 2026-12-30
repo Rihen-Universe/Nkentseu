@@ -1,6 +1,6 @@
 /**
- * @file NKICameraBackend.h
- * @brief L'interface NKICameraBackend : énumérer, ouvrir un flux, livrer des images, prendre une photo, enregistrer,
+ * @file NkICameraBackend.h
+ * @brief L'interface NkICameraBackend : énumérer, ouvrir un flux, livrer des images, prendre une photo, enregistrer,
  *        et, en option, les réglages, la permission et l'orientation.
  * @details Le contrat qu'un dorsal de plateforme remplit pour la capture caméra.
  * @defgroup CameraBackend Contrat d'un dorsal de caméra
@@ -23,13 +23,13 @@
 namespace nkentseu {
 
 	/**
-	 * @class NKICameraBackend
+	 * @class NkICameraBackend
 	 * @brief Le contrat d'un dorsal de capture caméra : une implémentation par plateforme, pilotée par NkCameraSystem.
 	 * @ingroup CameraBackend
 	 */
-	class NKICameraBackend {
+	class NkICameraBackend {
 		public:
-			virtual ~NKICameraBackend() = default;
+			virtual ~NkICameraBackend() = default;
 
 			// -----------------------------------------------------------------------
 			// Cycle de vie

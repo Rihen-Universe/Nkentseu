@@ -272,7 +272,7 @@ namespace {
 	}
 
 	// Le « système » du banc : il répond ce qu'on lui dit, sans ouvrir de fenêtre.
-	class BenchProvider : public NkIPhotoPickProvider {
+	class NkBenchProvider : public NkIPhotoPickProvider {
 		public:
 			int32 answer = 0; // 0 rien encore, 1 image, 2 annule, 3 impossible, 4 original recopié (téléphone)
 			NkString source;
@@ -639,7 +639,7 @@ TEST_CASE(NKPhotoOptions, RequestReachesThePicker) {
 	q.slot = "profil";
 	// voie 0 : l'ordinateur importe ; voie 1 : le pont du téléphone n'a fait que recopier l'original.
 	for (int32 path = 0; path < 2; ++path) {
-		BenchProvider f;
+		NkBenchProvider f;
 		f.answer = path == 0 ? 1 : 4;
 		f.source = source;
 		NkPhotoPicker p(&f);
@@ -722,7 +722,7 @@ TEST_CASE(NKPhotoOptions, SystemDoesNotTellEverything) {
 	for (int32 i = 0; i < 8; ++i) {
 		const Case &c = cases[i];
 		NkFile::WriteAllBytes(source.CStr(), c.bytes);
-		BenchProvider f;
+		NkBenchProvider f;
 		f.answer = c.silent ? 5 : 4;
 		f.source = source;
 		NkPhotoPicker p(&f);
@@ -783,7 +783,7 @@ TEST_CASE(NKPhotoPicker, ChooseCancelRefuse) {
 	const NkString d = Folder("choix");
 	const NkString source = Folder("dehors") + "/vacances.jpg";
 	NkFile::WriteAllBytes(source.CStr(), ToOrientedJPEG(Quadrants(1600, 900), 8));
-	BenchProvider bench;
+	NkBenchProvider bench;
 	NkPhotoPicker p(&bench);
 	p.SetFolder(d);
 	NkPhotoPickRequest q;
@@ -842,7 +842,7 @@ TEST_CASE(NKPhotoPicker, AppKilledDuringTheChoice) {
 	NkPhotoPickRequest q;
 	q.slot = "profil";
 	{
-		BenchProvider silent; // ouvre, puis l'application meurt avant la réponse
+		NkBenchProvider silent; // ouvre, puis l'application meurt avant la réponse
 		NkPhotoPicker dead(&silent);
 		dead.SetFolder(d);
 		ASSERT_TRUE(dead.Open(q));

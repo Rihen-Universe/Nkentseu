@@ -1,0 +1,3 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKCamera	Kernel/Runtime/NKCamera/src/NKCamera/NKICameraBackend.h	Kernel/Runtime/NKCamera/src/NKCamera/NkICameraBackend.h		Kernel/Runtime/NKCamera	le fichier suit son type (§ 11.3)

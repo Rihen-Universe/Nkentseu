@@ -1,0 +1,16 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKCamera : refonte, phase 1 (les noms), 30/12/2026. Appliquée par nk_rename.py --table. Reprise de la table préparée le 29/12
+# (portées bornées au module : mReady et Case ont des homonymes ailleurs).
+NKCamera	class	nkentseu::NKICameraBackend	NkICameraBackend	Kernel/Runtime/NKCamera	§ 5 : le préfixe Nk, comme les 30 autres interfaces NkI*
+NKCamera	struct	nkentseu::V4L2Buf	NkV4L2Buf	Kernel/Runtime/NKCamera
+NKCamera	method	nkentseu::NkWin32CameraBackend::mReady	IsReady	Kernel/Runtime/NKCamera	une méthode ne prend pas le préfixe des membres
+NKCamera	class	(anonymous)::BenchProvider	NkBenchProvider	Kernel/Runtime/NKCamera/tests/test_photo.cpp
+NKCamera	struct	(anonymous)::Trial	NkTrial	Kernel/Runtime/NKCamera/essai/main.cpp
+NKCamera	variable	nkentseu::NkAndroidCameraBackend::sEnv	mEnv	Kernel/Runtime/NKCamera	§ 5.7 : membre privé
+NKCamera	variable	nkentseu::NkAndroidCameraBackend::sActivity	mActivity	Kernel/Runtime/NKCamera	§ 5.7 : membre privé
+NKCamera	variable	nkentseu::NkHarmonyCameraBackend::sLock	mLock	Kernel/Runtime/NKCamera	§ 5.7 : membre privé
+NKCamera	variable	nkentseu::NkHarmonyCameraBackend::sActive	mActive	Kernel/Runtime/NKCamera	§ 5.7 : membre privé
+# Gardés : NKPhoto...TestCase::Run()::Case (deux types locaux à une fonction, § 11.25) ; types imbriqués RecordMode, ShellProcess,
+# Settings, VirtualCameraMapConfig, Stream, Mode (§ 11.25) ; nkentseu_emcam_on_frame (fonction C appelée par le JavaScript
+# d'Emscripten, son nom est un port) ; nkmain (point d'entrée) ; « property » des .mm (Objective-C) ; v4l2_* et sigaction (système).

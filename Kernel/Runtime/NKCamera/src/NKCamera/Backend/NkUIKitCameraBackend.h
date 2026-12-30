@@ -12,7 +12,7 @@
 
 #ifndef __NKENTSEU_NKCAMERA_NKUIKITCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKUIKITCAMERABACKEND_H__
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
@@ -29,7 +29,7 @@ namespace nkentseu {
 	 * @brief Le dorsal iOS : AVFoundation pour le flux et la photo, CMMotionManager pour l'orientation.
 	 * @ingroup CameraBackends
 	 */
-	class NkUIKitCameraBackend : public NKICameraBackend {
+	class NkUIKitCameraBackend : public NkICameraBackend {
 		public:
 			NkUIKitCameraBackend();
 			~NkUIKitCameraBackend() override;

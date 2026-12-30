@@ -23,7 +23,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKANDROIDCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKANDROIDCAMERABACKEND_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkAtomic.h"
 #include "NKLogger/NkLog.h"
@@ -58,7 +58,7 @@ namespace nkentseu {
 	 * @brief Le dorsal Android : Camera2 du NDK pour le flux, MediaCodec et MediaMuxer par JNI pour la vidéo.
 	 * @ingroup CameraBackends
 	 */
-	class NkAndroidCameraBackend : public NKICameraBackend {
+	class NkAndroidCameraBackend : public NkICameraBackend {
 		public:
 			// JNI env du thread principal — à initialiser avant Init()
 			/**
@@ -68,8 +68,8 @@ namespace nkentseu {
 			 * @param activity l'activité Java
 			 */
 			static void SetJNIEnv(JNIEnv *env, jobject activity) {
-				sEnv = env;
-				sActivity = activity;
+				mEnv = env;
+				mActivity = activity;
 			}
 
 			NkAndroidCameraBackend() = default;
@@ -472,7 +472,7 @@ namespace nkentseu {
 			// Vidéo — encodage via MediaCodec/MediaMuxer JNI
 			// -----------------------------------------------------------------------
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
-				if (!sEnv || mRecording)
+				if (!mEnv || mRecording)
 					return false;
 				if (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 					mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on Android backend yet";
@@ -1071,8 +1071,8 @@ namespace nkentseu {
 			float64 mAskedAt = 0.0;		 // instant de la dernière demande (sans NkNativeActivity)
 			NkAtomicInt32 mErrorCode{0}; // NkCameraErrorCode ; écrit aussi par les threads du pilote
 
-			static JNIEnv *sEnv;
-			static jobject sActivity;
+			static JNIEnv *mEnv;
+			static jobject mActivity;
 
 			// Sensor thread functions
 			static int SensorCallback(int fd, int events, void *data) {
@@ -1126,8 +1126,8 @@ namespace nkentseu {
 			}
 	};
 
-	inline JNIEnv *NkAndroidCameraBackend::sEnv = nullptr;
-	inline jobject NkAndroidCameraBackend::sActivity = nullptr;
+	inline JNIEnv *NkAndroidCameraBackend::mEnv = nullptr;
+	inline jobject NkAndroidCameraBackend::mActivity = nullptr;
 
 } // namespace nkentseu
 

@@ -20,7 +20,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKSYNTHETICCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKSYNTHETICCAMERABACKEND_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 
 namespace nkentseu {
 
@@ -30,7 +30,7 @@ namespace nkentseu {
 	 * compteurs lus par les bancs.
 	 * @ingroup CameraBackends
 	 */
-	class NkSyntheticCameraBackend : public NKICameraBackend {
+	class NkSyntheticCameraBackend : public NkICameraBackend {
 		public:
 			/**
 			 * @struct Settings

@@ -23,7 +23,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKPHOTOCAMERA_H__
 #define __NKENTSEU_NKCAMERA_NKPHOTOCAMERA_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMemory/NkUniquePtr.h"
 
@@ -89,7 +89,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkPhotoUprightAngle
 	 * @brief Angle horaire qui redresse l'image brute d'un capteur. `sensor` : NkCameraDevice::sensorOrientation ;
-	 * `display` : rotation du dessin à l'écran (NKICameraBackend::GetDisplayRotation).
+	 * `display` : rotation du dessin à l'écran (NkICameraBackend::GetDisplayRotation).
 	 * @param sensor NkCameraDevice::sensorOrientation, en degrés
 	 * @param display la rotation du dessin à l'écran, en degrés
 	 * @param facing le côté : avant, l'angle vaut capteur + écran ; dos, capteur - écran ; autre (webcam), capteur seul
@@ -111,7 +111,7 @@ namespace nkentseu {
 			 * @param backend nul : la caméra de l'appareil (le dorsal de la plateforme, créé par Open) ; sinon un
 			 * dorsal fourni (caméra synthétique), non possédé
 			 */
-			explicit NkPhotoCamera(NKICameraBackend *backend = nullptr);
+			explicit NkPhotoCamera(NkICameraBackend *backend = nullptr);
 			/**
 			 * @brief Ferme la caméra ; un dorsal préparé par Init est libéré par Shutdown, même s'il est fourni.
 			 */
@@ -197,7 +197,7 @@ namespace nkentseu {
 			/**
 			 * @fn GetErrorDetail
 			 * @brief Le détail donné par le dorsal, pour un journal.
-			 * @return NKICameraBackend::GetLastError, ou une chaîne vide sans dorsal
+			 * @return NkICameraBackend::GetLastError, ou une chaîne vide sans dorsal
 			 */
 			NkString GetErrorDetail() const;
 
@@ -235,8 +235,8 @@ namespace nkentseu {
 			bool PickDevice(NkCameraFacing facing);
 			bool Upright(const NkCameraFrame &frame, bool mirror, NkImage &out);
 
-			memory::NkUniquePtr<NKICameraBackend> mOwned;
-			NKICameraBackend *mBackend = nullptr;
+			memory::NkUniquePtr<NkICameraBackend> mOwned;
+			NkICameraBackend *mBackend = nullptr;
 			bool mBackendReady = false;
 			bool mAutoSuspended = false; // suspendue par Update(), sans que le jeu l'ait demandé
 

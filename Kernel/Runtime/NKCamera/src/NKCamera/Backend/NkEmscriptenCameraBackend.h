@@ -25,7 +25,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKEMSCRIPTENCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKEMSCRIPTENCAMERABACKEND_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
@@ -42,7 +42,7 @@ namespace nkentseu {
 	 * @brief Le dorsal Web : getUserMedia, un canevas caché, et une copie RGBA8 par image.
 	 * @ingroup CameraBackends
 	 */
-	class NkEmscriptenCameraBackend : public NKICameraBackend {
+	class NkEmscriptenCameraBackend : public NkICameraBackend {
 		public:
 			NkEmscriptenCameraBackend() {
 				sInstance = this;

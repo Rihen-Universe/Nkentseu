@@ -16,7 +16,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKLINUXCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKLINUXCAMERABACKEND_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkFile.h"
@@ -55,11 +55,11 @@
 namespace nkentseu {
 
 	/**
-	 * @struct V4L2Buf
+	 * @struct NkV4L2Buf
 	 * @brief Un tampon V4L2 projeté en mémoire : son adresse et sa longueur.
 	 * @ingroup CameraBackends
 	 */
-	struct V4L2Buf {
+	struct NkV4L2Buf {
 			void *start = nullptr;
 			size_t length = 0;
 	};
@@ -69,7 +69,7 @@ namespace nkentseu {
 	 * @brief Le dorsal Linux : V4L2 pour le flux, l'accéléromètre du noyau pour l'orientation, ffmpeg pour la vidéo.
 	 * @ingroup CameraBackends
 	 */
-	class NkLinuxCameraBackend : public NKICameraBackend {
+	class NkLinuxCameraBackend : public NkICameraBackend {
 			// Le banc Linux (tests/test_linux_backend.cpp) pose une image sans caméra et appelle les aides privées.
 			friend struct NkLinuxCameraBackendBench;
 
@@ -963,7 +963,7 @@ namespace nkentseu {
 			NkPixelFormat mFormat = NkPixelFormat::NK_PixelFormat_Yuyv;
 			NkString mLastError;
 
-			NkVector<V4L2Buf> mBufs;
+			NkVector<NkV4L2Buf> mBufs;
 			threading::NkThread mCaptureThread;
 			NkAtomicBool mRunning{false};
 			threading::NkMutex mMutex;

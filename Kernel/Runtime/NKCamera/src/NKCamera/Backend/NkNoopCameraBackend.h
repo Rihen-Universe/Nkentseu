@@ -16,7 +16,7 @@
 
 #ifndef __NKENTSEU_NKCAMERA_NKNOOPCAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKNOOPCAMERABACKEND_H__
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 
 namespace nkentseu {
 	/**
@@ -25,7 +25,7 @@ namespace nkentseu {
 	 * d'image, photo et enregistrement échouent.
 	 * @ingroup CameraBackends
 	 */
-	class NkNoopCameraBackend : public NKICameraBackend {
+	class NkNoopCameraBackend : public NkICameraBackend {
 		public:
 			bool Init() override {
 				return true;

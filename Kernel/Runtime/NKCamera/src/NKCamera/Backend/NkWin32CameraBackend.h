@@ -31,7 +31,7 @@
 #pragma comment(lib, "mfuuid.lib")
 #pragma comment(lib, "ole32.lib")
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkAtomic.h"
 #include "NKCore/NkTraits.h"
@@ -53,7 +53,7 @@ namespace nkentseu {
 	 * l'enregistrement.
 	 * @ingroup CameraBackends
 	 */
-	class NkWin32CameraBackend : public NKICameraBackend {
+	class NkWin32CameraBackend : public NkICameraBackend {
 		public:
 			NkWin32CameraBackend() = default;
 
@@ -479,7 +479,7 @@ namespace nkentseu {
 			// Vidéo — IMFSinkWriter → MP4/H.264
 			// ------------------------------------------------------------------
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
-				if (mSinkWriter || !mReady())
+				if (mSinkWriter || !IsReady())
 					return false;
 				if (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 					mLastError = "IMAGE_SEQUENCE_ONLY mode is not implemented on Win32 backend yet";
@@ -568,7 +568,7 @@ namespace nkentseu {
 			}
 
 		private:
-			bool mReady() {
+			bool IsReady() {
 				return mMFReady && mReader;
 			}
 

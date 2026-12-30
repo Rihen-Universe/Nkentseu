@@ -13,7 +13,7 @@
 #ifndef __NKENTSEU_NKCAMERA_NKCOCOACAMERABACKEND_H__
 #define __NKENTSEU_NKCAMERA_NKCOCOACAMERABACKEND_H__
 
-#include "NKCamera/NKICameraBackend.h"
+#include "NKCamera/NkICameraBackend.h"
 #include "NKCore/NkTraits.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
@@ -44,7 +44,7 @@ namespace nkentseu {
 	 * @brief Le dorsal macOS : AVFoundation pour le flux et l'enregistrement.
 	 * @ingroup CameraBackends
 	 */
-	class NkCocoaCameraBackend : public NKICameraBackend {
+	class NkCocoaCameraBackend : public NkICameraBackend {
 		public:
 			NkCocoaCameraBackend();
 			~NkCocoaCameraBackend() override;

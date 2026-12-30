@@ -48,7 +48,7 @@ namespace {
 	const char *const kStates[] = {"fermee", "demande", "ouverture", "direct", "suspendue", "echec"};
 	const char *const kPermissions[] = {"accordee", "jamais_demandee", "en_attente", "refusee", "refusee_pour_de_bon"};
 
-	struct Trial {
+	struct NkTrial {
 			NkPhotoPicker picker;
 			NkSyntheticCameraBackend synthetic;
 			NkCameraBackend real;
@@ -68,7 +68,7 @@ namespace {
 				NkFile::AppendAllText(path.CStr(), (line + "\n").CStr());
 			}
 
-			NKICameraBackend &ActiveBackend() {
+			NkICameraBackend &ActiveBackend() {
 				if (camera == &syntheticCamera)
 					return synthetic;
 				if (!realReady)
@@ -290,7 +290,7 @@ int nkmain(const NkEntryState &state) {
 	if (!window.Create(cfg))
 		return -1;
 
-	Trial trial;
+	NkTrial trial;
 	trial.folder = trial.picker.GetFolder();
 	if (trial.folder.Empty())
 		trial.folder = "nk_photo_essai";
