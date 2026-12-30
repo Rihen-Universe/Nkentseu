@@ -1,41 +1,33 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKSerialization/include/NKSerialization/NkSerializer.h
-// MODULE   : NKSerialization
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// DESCRIPTION :
-//   Point d'entree unifie pour tous les formats de serialisation du module
-//   NKSerialization. Fournit une API generique pour serialiser/deserialiser
-//   des objets NkISerializable vers/depuis JSON, XML, YAML, binaire ou format
-//   natif NK, avec detection automatique du format.
-//
-// CORRECTIONS ET AMELIORATIONS (v1.1.0) :
-//   - Documentation Doxygen complete pour chaque fonction publique
-//   - Correction : fclose(f) non defini → suppression (NkFile gere la fermeture)
-//   - Uniformisation : traits::NkIsBaseOf utilise partout (pas de melange std::)
-//   - Indentation stricte des blocs, namespaces et sections d'acces
-//   - Une instruction par ligne pour lisibilite optimale
-//   - Notes de thread-safety explicites
-//   - Exemples d'utilisation complets en fin de fichier
-//   - Separation claire texte/binaire avec helpers dedies
-//
-// DEPENDANCES :
-//   - NKCore (types de base, traits, assertions)
-//   - NKFileSystem (NkFile pour les operations fichier)
-//   - NKContainers (NkString, NkVector pour les buffers)
-//   - Formats : JSON, XML, YAML, Binary, Native (sous-modules internes)
-// =============================================================================
 /**
  * @file NkSerializer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Point d'entrée commun à tous les formats : sérialiser et désérialiser un NkISerializable en JSON, XML, YAML,
- * binaire ou natif.
+ *        binaire ou natif.
+ * @details MODULE   : NKSerialization
+ *          VERSION  : 1.1.0
+ *
+ *            Point d'entree unifie pour tous les formats de serialisation du module
+ *            NKSerialization. Fournit une API generique pour serialiser/deserialiser
+ *            des objets NkISerializable vers/depuis JSON, XML, YAML, binaire ou format
+ *            natif NK, avec detection automatique du format.
+ *
+ *          CORRECTIONS ET AMELIORATIONS (v1.1.0) :
+ *            - Documentation Doxygen complete pour chaque fonction publique
+ *            - Correction : fclose(f) non defini → suppression (NkFile gere la fermeture)
+ *            - Uniformisation : traits::NkIsBaseOf utilise partout (pas de melange std::)
+ *            - Indentation stricte des blocs, namespaces et sections d'acces
+ *            - Une instruction par ligne pour lisibilite optimale
+ *            - Notes de thread-safety explicites
+ *            - Exemples d'utilisation complets en fin de fichier
+ *            - Separation claire texte/binaire avec helpers dedies
+ *
+ *          DEPENDANCES :
+ *            - NKCore (types de base, traits, assertions)
+ *            - NKFileSystem (NkFile pour les operations fichier)
+ *            - NKContainers (NkString, NkVector pour les buffers)
+ *            - Formats : JSON, XML, YAML, Binary, Native (sous-modules internes)
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -105,22 +97,22 @@ namespace nkentseu {
 	 *          SerializeBinary/DeserializeBinary dediees
 	 */
 	enum class NkSerializationFormat : nk_uint8 {
-		/** Format JSON : texte, lisible, interopérable */
+		/** @brief Format JSON : texte, lisible, interopérable. */
 		NK_SerializationFormat_JSON = 0,
 
-		/** Format XML : texte, structure hierarchique explicite */
+		/** @brief Format XML : texte, structure hiérarchique explicite. */
 		NK_SerializationFormat_XML = 1,
 
-		/** Format YAML : texte, syntaxe concise, sensible a l'indentation */
+		/** @brief Format YAML : texte, syntaxe concise, sensible à l'indentation. */
 		NK_SerializationFormat_YAML = 2,
 
-		/** Format binaire generique : compact, non lisible, rapide */
+		/** @brief Format binaire générique : compact, non lisible, rapide. */
 		NK_SerializationFormat_Binary = 3,
 
-		/** Format natif NK : binaire optimise pour l'ecosysteme NKEntseu */
+		/** @brief Format natif NK : binaire optimisé pour l'écosystème Nkentseu. */
 		NK_SerializationFormat_Native = 4,
 
-		/** Detection automatique via extension de fichier et magic bytes */
+		/** @brief Détection automatique par l'extension du fichier et ses octets magiques. */
 		NK_SerializationFormat_Auto_Detect = 5
 	};
 
@@ -286,12 +278,12 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * NkArchive archive;
-	 * archive.SetInt("score", 42);
+	 * archive.SetInt32("score", 42);
 	 * archive.SetString("player", "Alice");
 	 *
 	 * NkString jsonOutput;
 	 * if (SerializeArchiveText(archive, NkSerializationFormat::NK_SerializationFormat_JSON, jsonOutput, true)) {
-	 *     printf("JSON: %s\n", jsonOutput.CStr());
+	 *     NK_FOUNDATION_LOG_INFO("JSON : %s", jsonOutput.CStr());
 	 * }
 	 * @endcode
 	 */
@@ -332,7 +324,7 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * NkArchive archive;
-	 * archive.SetInt("level", 5);
+	 * archive.SetInt32("level", 5);
 	 * archive.SetBool("unlocked", true);
 	 *
 	 * NkVector<nk_uint8> binaryData;
@@ -377,8 +369,8 @@ namespace nkentseu {
 	 * NkArchive archive;
 	 * if (DeserializeArchiveText(jsonInput, NkSerializationFormat::NK_SerializationFormat_JSON, archive)) {
 	 *     nk_int32 score;
-	 *     if (archive.GetInt("score", score)) {
-	 *         printf("Loaded score: %d\n", score);
+	 *     if (archive.GetInt32("score", score)) {
+	 *         NK_FOUNDATION_LOG_INFO("Score chargé : %d", score);
 	 *     }
 	 * }
 	 * @endcode
@@ -495,12 +487,12 @@ namespace nkentseu {
 	 * class Player : public NkISerializable {
 	 * public:
 	 *     nk_int32 health = 100;
-	 *     nk_bool Serialize(NkArchive& ar) override {
-	 *         ar.SetInt("health", health);
+	 *     nk_bool Serialize(NkArchive& ar) const override {
+	 *         ar.SetInt32("health", health);
 	 *         return true;
 	 *     }
 	 *     nk_bool Deserialize(const NkArchive& ar) override {
-	 *         return ar.GetInt("health", health);
+	 *         return ar.GetInt32("health", health);
 	 *     }
 	 * };
 	 *
@@ -508,7 +500,7 @@ namespace nkentseu {
 	 * player.health = 75;
 	 * NkString json;
 	 * if (Serialize(player, NkSerializationFormat::NK_SerializationFormat_JSON, json, true)) {
-	 *     printf("Serialized: %s\n", json.CStr());
+	 *     NK_FOUNDATION_LOG_INFO("Sérialisé : %s", json.CStr());
 	 * }
 	 * @endcode
 	 */
@@ -588,7 +580,7 @@ namespace nkentseu {
 	 * NkStringView json = R"({"health":80})";
 	 * Player player;  // Constructeur par defaut requis
 	 * if (Deserialize(json, NkSerializationFormat::NK_SerializationFormat_JSON, player)) {
-	 *     printf("Loaded health: %d\n", player.health);
+	 *     NK_FOUNDATION_LOG_INFO("Santé chargée : %d", player.health);
 	 * }
 	 * @endcode
 	 */
@@ -688,12 +680,12 @@ namespace nkentseu {
 	 *
 	 * // Sauvegarde en JSON avec formatage lisible
 	 * if (SaveToFile(player, "saves/player.json", NkSerializationFormat::NK_SerializationFormat_JSON, true)) {
-	 *     printf("Player saved to JSON\n");
+	 *     NK_FOUNDATION_LOG_INFO("Joueur enregistré en JSON");
 	 * }
 	 *
 	 * // Sauvegarde en format natif avec detection automatique par extension
 	 * if (SaveToFile(player, "saves/player.nk", NkSerializationFormat::NK_SerializationFormat_Auto_Detect)) {
-	 *     printf("Player saved to native format\n");
+	 *     NK_FOUNDATION_LOG_INFO("Joueur enregistré au format natif");
 	 * }
 	 * @endcode
 	 */
@@ -805,9 +797,9 @@ namespace nkentseu {
 	 *
 	 * // Chargement avec detection automatique du format
 	 * if (LoadFromFile("saves/player.nk", player, NkSerializationFormat::NK_SerializationFormat_Auto_Detect)) {
-	 *     printf("Player loaded: health = %d\n", player.health);
+	 *     NK_FOUNDATION_LOG_INFO("Joueur chargé : santé = %d", player.health);
 	 * } else {
-	 *     printf("Failed to load player\n");
+	 *     NK_FOUNDATION_LOG_ERROR("Échec du chargement du joueur");
 	 * }
 	 * @endcode
 	 */
@@ -924,10 +916,10 @@ namespace nkentseu {
 	 *
 	 * auto obj = CreateFromArchive(archive);
 	 * if (obj) {
-	 *     // obj est un unique_ptr vers un Player (ou autre sous-type)
-	 *     Player* player = dynamic_cast<Player*>(obj.get());
+	 *     // obj est un NkUniquePtr vers un Player (ou un autre sous-type)
+	 *     Player* player = dynamic_cast<Player*>(obj.Get());
 	 *     if (player) {
-	 *         printf("Loaded player with health: %d\n", player->health);
+	 *         NK_FOUNDATION_LOG_INFO("Joueur chargé, santé : %d", player->health);
 	 *     }
 	 * }
 	 * @endcode
@@ -970,19 +962,19 @@ namespace nkentseu {
 		public:
 			nkentseu::nk_int32 health = 100;
 			nkentseu::nk_float32 experience = 0.0f;
-			nkentseu::nk_char name[64] = "Hero";
+			nkentseu::NkString name = "Hero";
 
-			nk_bool Serialize(nkentseu::NkArchive& ar) override {
-				ar.SetInt("health", health);
-				ar.SetFloat("experience", experience);
-				ar.SetString("name", name);
+			nk_bool Serialize(nkentseu::NkArchive& ar) const override {
+				ar.SetInt32("health", health);
+				ar.SetFloat32("experience", experience);
+				ar.SetString("name", name.View());
 				return true;
 			}
 
 			nk_bool Deserialize(const nkentseu::NkArchive& ar) override {
-				return ar.GetInt("health", health) &&
-					   ar.GetFloat("experience", experience) &&
-					   ar.GetString("name", name, sizeof(name));
+				return ar.GetInt32("health", health) &&
+					   ar.GetFloat32("experience", experience) &&
+					   ar.GetString("name", name);
 			}
 		};
 
@@ -992,7 +984,7 @@ namespace nkentseu {
 		game::Player player;
 		player.health = 85;
 		player.experience = 1250.5f;
-		strcpy(player.name, "Aria");
+		player.name = "Aria";
 
 		nkentseu::NkString jsonOutput;
 
@@ -1001,13 +993,13 @@ namespace nkentseu {
 				nkentseu::NkSerializationFormat::NK_SerializationFormat_JSON,
 				jsonOutput,
 				true)) {
-			NK_FOUNDATION_LOG_INFO("Serialized player:\n%s", jsonOutput.CStr());
+			NK_FOUNDATION_LOG_INFO("Joueur sérialisé :\n%s", jsonOutput.CStr());
 		}
 
 		// Sauvegarde directe dans un fichier
 		if (nkentseu::SaveToFile(player, "saves/aria.json",
 				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect, true)) {
-			NK_FOUNDATION_LOG_INFO("Player saved to saves/aria.json");
+			NK_FOUNDATION_LOG_INFO("Joueur enregistré dans saves/aria.json");
 		}
 	}
 */
@@ -1019,17 +1011,17 @@ namespace nkentseu {
 	#include <NKSerialization/NkSerializer.h>
 
 	void LoadPlayerExample() {
-		game::Player player;  // Constructeur par defaut requis
+		game::Player player;  // Constructeur par défaut requis
 
-		// Detection automatique : .json → JSON, .nk → format natif, etc.
+		// Détection automatique : .json → JSON, .nk → format natif, etc.
 		if (nkentseu::LoadFromFile(
 				"saves/aria.json",
 				player,
 				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect)) {
-			printf("Loaded player '%s' with health %d\n",
-				player.name, player.health);
+			NK_FOUNDATION_LOG_INFO("Joueur '%s' chargé, santé %d",
+				player.name.CStr(), player.health);
 		} else {
-			printf("Failed to load player\n");
+			NK_FOUNDATION_LOG_ERROR("Échec du chargement du joueur");
 		}
 	}
 */
@@ -1051,9 +1043,9 @@ namespace nkentseu {
 				player,
 				nkentseu::NkSerializationFormat::NK_SerializationFormat_Native,
 				binaryData)) {
-			printf("Serialized to %zu bytes (binary)\n", binaryData.Size());
+			NK_FOUNDATION_LOG_INFO("Sérialisé en %zu octets (binaire)", binaryData.Size());
 
-			// Ecriture manuelle si besoin de controle fin
+			// Écriture manuelle si besoin d'un contrôle fin
 			nkentseu::NkFile file;
 			if (file.Open("saves/quick.nk", nkentseu::NkFileMode::NK_FileMode_Write_Binary)) {
 				file.Write(binaryData.Data(), binaryData.Size());
@@ -1078,11 +1070,11 @@ namespace nkentseu {
 				outPlayer,
 				nkentseu::NkSerializationFormat::NK_SerializationFormat_Auto_Detect,
 				&error)) {
-			NK_FOUNDATION_LOG_ERROR("Load failed: %s", error.CStr());
+			NK_FOUNDATION_LOG_ERROR("Échec du chargement : %s", error.CStr());
 			return false;
 		}
 
-		NK_FOUNDATION_LOG_INFO("Player loaded successfully");
+		NK_FOUNDATION_LOG_INFO("Joueur chargé");
 		return true;
 	}
 */
@@ -1103,7 +1095,7 @@ namespace nkentseu {
 		static PlayerRegistrar g_playerRegistrar;
 	}
 
-	nkentseu::std::unique_ptr<nkentseu::NkISerializable>
+	nkentseu::memory::NkUniquePtr<nkentseu::NkISerializable>
 	LoadAnyEntity(const nk_char* path) {
 		nkentseu::NkArchive archive;
 
@@ -1153,7 +1145,7 @@ namespace nkentseu {
 				"config.json",
 				"config.nk",
 				nkentseu::NkSerializationFormat::NK_SerializationFormat_Native)) {
-			printf("Conversion successful\n");
+			NK_FOUNDATION_LOG_INFO("Conversion réussie");
 		}
 	}
 */
@@ -1167,12 +1159,12 @@ namespace nkentseu {
 	nk_bool ValidateAndSave(const game::Player& player, const nk_char* path) {
 		// Validation metier avant serialisation
 		if (player.health < 0 || player.health > 100) {
-			NK_FOUNDATION_LOG_ERROR("Invalid health value: %d", player.health);
+			NK_FOUNDATION_LOG_ERROR("Valeur de santé invalide : %d", player.health);
 			return false;
 		}
 
 		if (player.experience < 0) {
-			NK_FOUNDATION_LOG_ERROR("Invalid experience value: %.2f", player.experience);
+			NK_FOUNDATION_LOG_ERROR("Valeur d'expérience invalide : %.2f", player.experience);
 			return false;
 		}
 
@@ -1184,8 +1176,3 @@ namespace nkentseu {
 			true);
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

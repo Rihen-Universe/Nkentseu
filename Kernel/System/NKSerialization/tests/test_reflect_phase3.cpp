@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_reflect_phase3.cpp
-// =============================================================================
-// Tests Phase 3 du chantier NKReflection (enum reflection + conteneurs +
-// metadonnees d'edition + auto-link NkType->NkClass). Standalone (sans
-// framework de test externe), sur le modele de test_reflect_serializer.cpp.
-// =============================================================================
+/**
+ * @file test_reflect_phase3.cpp
+ * @brief Tests Phase 3 du chantier NKReflection (enum reflection + conteneurs +
+ *        metadonnees d'edition + auto-link NkType->NkClass). Standalone (sans
+ *        framework de test externe), sur le modele de test_reflect_serializer.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 #include <cstring>

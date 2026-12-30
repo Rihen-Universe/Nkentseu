@@ -1,10 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Reflection/NkReflectSerializer.cpp
-// Implementation du pont Reflection <-> Serialization.
-// =============================================================================
+/**
+ * @file NkReflectSerializer.cpp
+ * @brief Implementation du pont Reflection <-> Serialization.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/Reflection/NkReflectSerializer.h"
 
@@ -635,8 +634,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

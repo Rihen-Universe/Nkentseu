@@ -1,43 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Binary/NkBinaryWriter.h
-// Sérialiseur binaire simple "NKS0" pour archives plates.
-//
-// Design :
-//  - Format binaire compact pour données plates (pas de récursion native)
-//  - Objets/tableaux imbriqués sérialisés en texte JSON pour compatibilité
-//  - Header versionné avec magic number "NKS0" pour détection rapide
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Aucune dépendance STL : tout via NkVector, NkString, types natifs
-//
-// Structure binaire NKS0 :
-//   [Header: 12 bytes]
-//     - Magic:4 = 'NKS0' (0x304B534E little-endian)
-//     - Version:2 = 1 (format plat)
-//     - Reserved:2 = 0 (pour extensions futures)
-//     - EntryCount:4 = nombre d'entrées dans l'archive
-//   [Entries: variable]
-//     Pour chaque entrée :
-//       - KeyLen:4 + Key:KeyLen (UTF-8)
-//       - Type:1 = NkArchiveValueType (ou STRING pour objets/tableaux)
-//       - ValueLen:4 + Value:ValueLen (texte brut ou JSON pour complexes)
-//
-// Limitations connues :
-//  - Format plat uniquement : pas de récursion binaire native
-//  - Objets/tableaux → sérialisés en JSON texte (moins compact, plus lisible)
-//  - Pour une sérialisation binaire récursive complète : utiliser NkNativeFormat (NKS1)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkBinaryWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Sérialiseur binaire simple NKS0 pour archives plates.
+ * @details Design :
+ *           - Format binaire compact pour données plates (pas de récursion native)
+ *           - Objets/tableaux imbriqués sérialisés en texte JSON pour compatibilité
+ *           - Header versionné avec magic number "NKS0" pour détection rapide
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Aucune dépendance STL : tout via NkVector, NkString, types natifs
+ *
+ *          Structure binaire NKS0 :
+ *            [Header: 12 bytes]
+ *              - Magic:4 = 'NKS0' (0x304B534E little-endian)
+ *              - Version:2 = 1 (format plat)
+ *              - Reserved:2 = 0 (pour extensions futures)
+ *              - EntryCount:4 = nombre d'entrées dans l'archive
+ *            [Entries: variable]
+ *              Pour chaque entrée :
+ *                - KeyLen:4 + Key:KeyLen (UTF-8)
+ *                - Type:1 = NkArchiveValueType (ou STRING pour objets/tableaux)
+ *                - ValueLen:4 + Value:ValueLen (texte brut ou JSON pour complexes)
+ *
+ *          Limitations connues :
+ *           - Format plat uniquement : pas de récursion binaire native
+ *           - Objets/tableaux → sérialisés en JSON texte (moins compact, plus lisible)
+ *           - Pour une sérialisation binaire récursive complète : utiliser NkNativeFormat (NKS1)
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -151,7 +140,7 @@ namespace nkentseu {
 			 * nkentseu::NkVector<nk_uint8> output;
 			 * if (nkentseu::NkBinaryWriter::WriteArchive(data, output)) {
 			 *     // output contient : [NKS0 header][entry: count=42][entry: name="test"]
-			 *     printf("Serialized %zu bytes\n", output.Size());
+			 *     NK_FOUNDATION_LOG_INFO("%zu octets sérialisés", output.Size());
 			 * }
 			 * @endcode
 			 */
@@ -186,7 +175,7 @@ namespace nkentseu {
 		if (nkentseu::NkBinaryWriter::WriteArchive(config, buffer)) {
 			// Sauvegarde dans un fichier (pseudo-code)
 			// File::WriteBinary("config.nks0", buffer.Data(), buffer.Size());
-			printf("Saved %zu bytes\n", buffer.Size());
+			NK_FOUNDATION_LOG_INFO("%zu octets enregistrés", buffer.Size());
 		}
 	}
 */
@@ -317,8 +306,3 @@ namespace nkentseu {
 		// - Intégrité critique → NKS1 avec flag CHECKSUM
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

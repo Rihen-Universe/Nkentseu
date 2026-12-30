@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/JSON/NkJSONValue.h
-// Utilitaires de manipulation de chaînes JSON — échappement et unescaping.
-//
-// Design :
-//  - NkJSONEscapeString : échappe une chaîne pour conformité JSON RFC 8259
-//  - NkJSONUnescapeString : décode une chaîne JSON échappée en texte brut
-//  - Gestion des caractères de contrôle via \uXXXX (Unicode escape)
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_API (fonctions libres)
-//  - Aucune allocation dynamique inutile : pré-allocation via Reserve()
-//
-// Caractères échappés (conformité JSON) :
-//  - " → \" (double quote)
-//  - \ → \\ (backslash)
-//  - / → \/ (slash, optionnel mais recommandé pour </script>)
-//  - \b → \\b (backspace, 0x08), \f → \\f (form feed, 0x0C)
-//  - \n → \\n (newline, 0x0A), \r → \\r (carriage return, 0x0D)
-//  - \t → \\t (tab, 0x09)
-//  - Caractères < 0x20 → \uXXXX (Unicode escape hexadécimal)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkJSONValue.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Utilitaires de chaînes JSON : échappement et retour au texte brut.
+ * @details Design :
+ *           - NkJSONEscapeString : échappe une chaîne pour conformité JSON RFC 8259
+ *           - NkJSONUnescapeString : décode une chaîne JSON échappée en texte brut
+ *           - Gestion des caractères de contrôle via \uXXXX (Unicode escape)
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_API (fonctions libres)
+ *           - Aucune allocation dynamique inutile : pré-allocation via Reserve()
+ *
+ *          Caractères échappés (conformité JSON) :
+ *           - " → \" (double quote)
+ *           - \ → \\ (backslash)
+ *           - / → \/ (slash, optionnel mais recommandé pour </script>)
+ *           - \b → \\b (backspace, 0x08), \f → \\f (form feed, 0x0C)
+ *           - \n → \\n (newline, 0x0A), \r → \\r (carriage return, 0x0D)
+ *           - \t → \\t (tab, 0x09)
+ *           - Caractères < 0x20 → \uXXXX (Unicode escape hexadécimal)
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -167,9 +156,9 @@ namespace nkentseu {
 		nkentseu::NkString decoded = nkentseu::NkJSONUnescapeString(jsonValue, ok);
 
 		if (ok) {
-			printf("Decoded: %s\n", decoded.CStr());
+			NK_FOUNDATION_LOG_INFO("Décodé : %s", decoded.CStr());
 		} else {
-			printf("Failed to decode JSON string\n");
+			NK_FOUNDATION_LOG_ERROR("Échec du décodage de la chaîne JSON");
 		}
 	}
 
@@ -221,8 +210,3 @@ namespace nkentseu {
 	// SafeJSONInsert(buf, "user", "admin\"; DROP TABLE users; --");
 	// → "user": "admin\"; DROP TABLE users; --"  (sécurisé)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

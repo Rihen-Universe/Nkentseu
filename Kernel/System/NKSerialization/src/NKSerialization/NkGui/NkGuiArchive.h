@@ -1,105 +1,91 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkGuiArchive.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le lecteur et l'écrivain .nkgui, côté NkArchive, qui gardent la forme écrite du fichier.
+ * @details CE QUE CETTE COUCHE EST, ET CE QU'ELLE N'EST PAS
+ *
+ *          Elle est PUREMENT SYNTAXIQUE. Elle ne connait ni `widgets`, ni `Button`, ni
+ *          `appearance`, ni aucun mot-cle du langage : elle ne connait que la FORME du
+ *          fichier -- un en-tete de version, puis des blocs `Type "id" { ... }` dont les
+ *          membres sont des proprietes `cle = valeur` ou d'autres blocs.
+ *
+ *          C'est le choix central, et il n'est pas esthetique. `NkGuiFormat.h` (v0.3,
+ *          4185 lignes) modelise CHAQUE section -- geometry, widgets, behavior,
+ *          controller, callback, animation, fonts -- et doit donc etre RETOUCHE a chaque
+ *          ajout du langage. La regle (d) de la compatibilite ascendante (« ce qu'on ne
+ *          comprend pas, on le preserve tel quel ») y est un mecanisme d'exception
+ *          (`NkGRaw`) qu'il faut se souvenir de cabler section par section.
+ *
+ *          Ici la regle (d) n'est plus un mecanisme : c'est le REGIME NORMAL. Une
+ *          section de la v0.4 se lit, se represente et se reemet sans qu'une seule ligne
+ *          de cette couche change, parce que rien ici ne sait ce qu'est une section.
+ *          Le SENS vit au-dessus : c'est le modele (`NkUIDocument`, la validation par
+ *          role) qui va chercher dans l'archive les blocs qu'il comprend.
+ *
+ *          Consequence assumee : ce qui n'entre PAS dans la forme « bloc / propriete »
+ *          -- les instructions de `behavior` (`set x = a + b`, `if ... { }`), les fils
+ *          (`a.b -> c.d`), les signatures de callback -- est conserve en TRANCHE DE
+ *          SOURCE VERBATIM (T11). Le fichier fait l'aller-retour a l'octet ; le sens de
+ *          ces constructions, lui, n'est pas modelise ici. Ce n'est pas un repli : c'est
+ *          la meme regle, appliquee uniformement au lieu d'etre cablee au cas par cas.
+ *
+ *          LA REPRESENTATION  (elle sort de T9, T10 et T11 -- SandboxNKArchive)
+ *
+ *          Rien n'a ete ajoute a `NkArchive` pour ecrire cette couche. Les trois
+ *          prerequis de representation avaient ete mesures avant :
+ *
+ *           - T9  : l'ordre ENTRELACE proprietes/enfants tient, parce que le rang
+ *                   (`SourceOrder`) vit sur le NOEUD -- donc aussi sur chaque element
+ *                   d'un tableau -- et pas sur l'entree ;
+ *           - T10 : l'identite d'un noeud (`VBox "v"`) n'est PAS une propriete. Elle
+ *                   passe par des CLES RESERVEES `$type` / `$id` que l'ecrivain consomme
+ *                   pour composer l'en-tete du bloc au lieu de les emettre ;
+ *           - T11 : une tranche de source inconnue se represente par un simple noeud
+ *                   CHAINE -- la forme canonique d'une chaine est la chaine elle-meme.
+ *                   Aucun litteral, aucune trivia, aucun mecanisme.
+ *
+ *          ROOT (l'archive rendue par Read) :
+ *            HeaderTrivia          les lignes AVANT `nkgui X.Y`
+ *            "$version"            chaine = "0.2", rang 0 ; sa trivia de fin = le reste
+ *                                  de la ligne d'en-tete
+ *            "$body"               tableau des constructions de premier niveau
+ *            FooterTrivia          les lignes APRES la derniere construction
+ *
+ *          UN BLOC (element OBJET d'un `$body`) :
+ *            trivia de tete        les lignes qui le precedent
+ *            trivia de fin         ce qui suit son `{` sur la MEME ligne
+ *            rang                  sa place parmi les membres de son parent
+ *            "$type"               le mot qui l'ouvre, rang 0
+ *            "$id"                 son nom entre guillemets s'il en a un, rang 1
+ *            <proprietes>          noeuds scalaires, rang >= 2, litteral + trivia
+ *            "$body"               tableau de ses membres non-scalaires
+ *            FooterTrivia          les lignes avant son `}`
+ *
+ *          UNE TRANCHE BRUTE (element SCALAIRE d'un `$body`) :
+ *            la chaine EST la tranche de source. Dans un `$body`, un element OBJET est
+ *            un bloc et un element SCALAIRE est une tranche brute : le discriminant est
+ *            deja la, il n'y a rien a inventer.
+ *
+ *          LE JETON NU  --  ET POURQUOI C'EST UNE OPERATION DE PREMIERE CLASSE
+ *
+ *          Une valeur `.nkgui` s'ecrit soit ENTRE GUILLEMETS (`label = "Envoyer"`), soit
+ *          NUE (`enabled = false`, `color = #F79A28`, `size = (12, 4)`, `mode = A | B`).
+ *          `NkArchive` n'a pas de type pour « symbole nu » : les deux sont des chaines.
+ *
+ *          La regle d'impression est donc : **litteral encore valable -> on imprime le
+ *          litteral tel quel ; sinon on met des guillemets et on echappe.** Elle est
+ *          complete a une condition -- que poser un jeton nu soit POSSIBLE. C'est
+ *          `SetToken()`, et ce n'est pas un contournement : c'est la moitie manquante de
+ *          `SetString()`. Sans elle, un modele qui reecrit une couleur produirait
+ *          `color = "#F79A28"`, une chaine la ou le langage attend une couleur.
+ *
+ *          Le garde-fou anti-perime de `NkArchiveNode::SetLiteral` reste actif : un
+ *          jeton nu dont on change la valeur SANS repasser par `SetToken()` perd son
+ *          litteral et repart entre guillemets. C'est visible, et une validation par
+ *          role le rattrape -- au contraire d'une sortie qui aurait l'air correcte.
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NKSerialization/NkGui/NkGuiArchive.h
-// Le LECTEUR et l'ECRIVAIN `.nkgui`, cote NkArchive.
-//
-// =============================================================================
-//  CE QUE CETTE COUCHE EST, ET CE QU'ELLE N'EST PAS
-// =============================================================================
-//  Elle est PUREMENT SYNTAXIQUE. Elle ne connait ni `widgets`, ni `Button`, ni
-//  `appearance`, ni aucun mot-cle du langage : elle ne connait que la FORME du
-//  fichier -- un en-tete de version, puis des blocs `Type "id" { ... }` dont les
-//  membres sont des proprietes `cle = valeur` ou d'autres blocs.
-//
-//  C'est le choix central, et il n'est pas esthetique. `NkGuiFormat.h` (v0.3,
-//  4185 lignes) modelise CHAQUE section -- geometry, widgets, behavior,
-//  controller, callback, animation, fonts -- et doit donc etre RETOUCHE a chaque
-//  ajout du langage. La regle (d) de la compatibilite ascendante (« ce qu'on ne
-//  comprend pas, on le preserve tel quel ») y est un mecanisme d'exception
-//  (`NkGRaw`) qu'il faut se souvenir de cabler section par section.
-//
-//  Ici la regle (d) n'est plus un mecanisme : c'est le REGIME NORMAL. Une
-//  section de la v0.4 se lit, se represente et se reemet sans qu'une seule ligne
-//  de cette couche change, parce que rien ici ne sait ce qu'est une section.
-//  Le SENS vit au-dessus : c'est le modele (`NkUIDocument`, la validation par
-//  role) qui va chercher dans l'archive les blocs qu'il comprend.
-//
-//  Consequence assumee : ce qui n'entre PAS dans la forme « bloc / propriete »
-//  -- les instructions de `behavior` (`set x = a + b`, `if ... { }`), les fils
-//  (`a.b -> c.d`), les signatures de callback -- est conserve en TRANCHE DE
-//  SOURCE VERBATIM (T11). Le fichier fait l'aller-retour a l'octet ; le sens de
-//  ces constructions, lui, n'est pas modelise ici. Ce n'est pas un repli : c'est
-//  la meme regle, appliquee uniformement au lieu d'etre cablee au cas par cas.
-//
-// =============================================================================
-//  LA REPRESENTATION  (elle sort de T9, T10 et T11 -- SandboxNKArchive)
-// =============================================================================
-//  Rien n'a ete ajoute a `NkArchive` pour ecrire cette couche. Les trois
-//  prerequis de representation avaient ete mesures avant :
-//
-//   - T9  : l'ordre ENTRELACE proprietes/enfants tient, parce que le rang
-//           (`SourceOrder`) vit sur le NOEUD -- donc aussi sur chaque element
-//           d'un tableau -- et pas sur l'entree ;
-//   - T10 : l'identite d'un noeud (`VBox "v"`) n'est PAS une propriete. Elle
-//           passe par des CLES RESERVEES `$type` / `$id` que l'ecrivain consomme
-//           pour composer l'en-tete du bloc au lieu de les emettre ;
-//   - T11 : une tranche de source inconnue se represente par un simple noeud
-//           CHAINE -- la forme canonique d'une chaine est la chaine elle-meme.
-//           Aucun litteral, aucune trivia, aucun mecanisme.
-//
-//  ROOT (l'archive rendue par Read) :
-//    HeaderTrivia          les lignes AVANT `nkgui X.Y`
-//    "$version"            chaine = "0.2", rang 0 ; sa trivia de fin = le reste
-//                          de la ligne d'en-tete
-//    "$body"               tableau des constructions de premier niveau
-//    FooterTrivia          les lignes APRES la derniere construction
-//
-//  UN BLOC (element OBJET d'un `$body`) :
-//    trivia de tete        les lignes qui le precedent
-//    trivia de fin         ce qui suit son `{` sur la MEME ligne
-//    rang                  sa place parmi les membres de son parent
-//    "$type"               le mot qui l'ouvre, rang 0
-//    "$id"                 son nom entre guillemets s'il en a un, rang 1
-//    <proprietes>          noeuds scalaires, rang >= 2, litteral + trivia
-//    "$body"               tableau de ses membres non-scalaires
-//    FooterTrivia          les lignes avant son `}`
-//
-//  UNE TRANCHE BRUTE (element SCALAIRE d'un `$body`) :
-//    la chaine EST la tranche de source. Dans un `$body`, un element OBJET est
-//    un bloc et un element SCALAIRE est une tranche brute : le discriminant est
-//    deja la, il n'y a rien a inventer.
-//
-// =============================================================================
-//  LE JETON NU  --  ET POURQUOI C'EST UNE OPERATION DE PREMIERE CLASSE
-// =============================================================================
-//  Une valeur `.nkgui` s'ecrit soit ENTRE GUILLEMETS (`label = "Envoyer"`), soit
-//  NUE (`enabled = false`, `color = #F79A28`, `size = (12, 4)`, `mode = A | B`).
-//  `NkArchive` n'a pas de type pour « symbole nu » : les deux sont des chaines.
-//
-//  La regle d'impression est donc : **litteral encore valable -> on imprime le
-//  litteral tel quel ; sinon on met des guillemets et on echappe.** Elle est
-//  complete a une condition -- que poser un jeton nu soit POSSIBLE. C'est
-//  `SetToken()`, et ce n'est pas un contournement : c'est la moitie manquante de
-//  `SetString()`. Sans elle, un modele qui reecrit une couleur produirait
-//  `color = "#F79A28"`, une chaine la ou le langage attend une couleur.
-//
-//  Le garde-fou anti-perime de `NkArchiveNode::SetLiteral` reste actif : un
-//  jeton nu dont on change la valeur SANS repasser par `SetToken()` perd son
-//  litteral et repart entre guillemets. C'est visible, et une validation par
-//  role le rattrape -- au contraire d'une sortie qui aurait l'air correcte.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 
 #pragma once
 
@@ -124,10 +110,10 @@ namespace nkentseu {
 	 * `E-VERSION-INCOMPATIBLE`.
 	 */
 	struct NKENTSEU_SERIALIZATION_API NkGuiDiag {
-			NkString code;
-			NkString message;
-			nk_uint32 line = 0;
-			nk_uint32 column = 0;
+			NkString code;		  ///< code du format (`E-PARSE`, `E-VERSION-INCOMPATIBLE`...)
+			NkString message;	  ///< explication lisible de la faute
+			nk_uint32 line = 0;	  ///< ligne de la faute dans le fichier (0 : inconnue)
+			nk_uint32 column = 0; ///< colonne de la faute dans la ligne (0 : inconnue)
 	};
 
 	// =========================================================================
@@ -185,15 +171,15 @@ namespace nkentseu {
 	 */
 	enum class NkGuiValueKind : nk_uint8 {
 		NK_GuiValueKind_Invalid = 0, ///< ne correspond a AUCUNE forme de valeur du format
-		NK_GuiValueKind_Null,
-		NK_GuiValueKind_Number, ///< -?[0-9]+(.[0-9]+)?
-		NK_GuiValueKind_String, ///< "..."
-		NK_GuiValueKind_Color,	///< #RRGGBB ou #RRGGBBAA, et rien d'autre
-		NK_GuiValueKind_Vec2,	///< (x, y)
-		NK_GuiValueKind_Ident,	///< un identifiant, eventuellement pointe ; `true`/`false` compris
-		NK_GuiValueKind_Flags,	///< A | B | C
-		NK_GuiValueKind_List,	///< [ ... ]
-		NK_GuiValueKind_Dict	///< { cle = valeur, ... }
+		NK_GuiValueKind_Null,		 ///< la valeur nulle du format
+		NK_GuiValueKind_Number,		 ///< -?[0-9]+(.[0-9]+)?
+		NK_GuiValueKind_String,		 ///< "..."
+		NK_GuiValueKind_Color,		 ///< #RRGGBB ou #RRGGBBAA, et rien d'autre
+		NK_GuiValueKind_Vec2,		 ///< (x, y)
+		NK_GuiValueKind_Ident,		 ///< un identifiant, eventuellement pointe ; `true`/`false` compris
+		NK_GuiValueKind_Flags,		 ///< A | B | C
+		NK_GuiValueKind_List,		 ///< [ ... ]
+		NK_GuiValueKind_Dict		 ///< { cle = valeur, ... }
 	};
 
 	/// Le TYPE au nom duquel les migrations `.nkgui` sont enregistrees. Il n'a pas
@@ -238,8 +224,8 @@ namespace nkentseu {
 			///    diagnostic de version impossible »). Les documents 0.3 existants
 			///    restent 0.3 et continuent de s'ouvrir : ce chiffre dit ce que la
 			///    bibliotheque CONNAIT, pas ce qu'elle impose.
-			static const nk_int32 kMajor = 0;
-			static const nk_int32 kMinor = 4;
+			static const nk_int32 kMajor = 0; ///< version majeure du format que la bibliothèque connaît
+			static const nk_int32 kMinor = 4; ///< version mineure du format que la bibliothèque connaît
 
 			// -----------------------------------------------------------------
 			// LES CLES RESERVEES
@@ -631,8 +617,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_SERIALIZATION_NKGUIARCHIVE_H
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

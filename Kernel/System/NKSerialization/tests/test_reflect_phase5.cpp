@@ -1,15 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_reflect_phase5.cpp
-// =============================================================================
-// Tests Phase 5 du chantier NKReflection :
-//   1. API INSPECTEUR     : EnumerateEditableProperties + Set/GetPropertyByName
-//   2. INVOCATION METHODES: MakeFromMember N-args + InvokeVariant generique
-//   3. SERIALISATION PROF.: Transform{Vec3,Quat,Vec3} round-trip JSON
-// Standalone (sans framework externe), sur le modele de test_reflect_phase3.cpp.
-// =============================================================================
+/**
+ * @file test_reflect_phase5.cpp
+ * @brief Tests Phase 5 du chantier NKReflection :
+ *        1. API INSPECTEUR     : EnumerateEditableProperties + Set/GetPropertyByName
+ *        2. INVOCATION METHODES: MakeFromMember N-args + InvokeVariant generique
+ *        3. SERIALISATION PROF.: Transform{Vec3,Quat,Vec3} round-trip JSON
+ *        Standalone (sans framework externe), sur le modele de test_reflect_phase3.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 #include <cstring>
@@ -521,8 +519,3 @@ int main() {
 	printf("======================================================\n");
 	return s_fail == 0 ? 0 : 1;
 }
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

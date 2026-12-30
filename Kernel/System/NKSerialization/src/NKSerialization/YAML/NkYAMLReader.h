@@ -1,38 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/YAML/NkYAMLReader.h
-// Désérialiseur YAML pour NkArchive — lecture de données structurées depuis YAML.
-//
-// Design :
-//  - Parsing ligne par ligne avec gestion de l'indentation
-//  - Support des blocs scalaires, objets (mappings) et tableaux (sequences)
-//  - Gestion des quotes single/double et échappement YAML
-//  - Détection des marqueurs de document (---, ...)
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Message d'erreur optionnel via paramètre NkString* outError
-//
-// Format YAML supporté :
-//  - Block mappings : clé: valeur avec indentation
-//  - Block sequences : - élément avec indentation
-//  - Scalar values : null (~), booléens, nombres, strings quotés
-//  - Commentaires : lignes commençant par # (ignorées)
-//
-// Limitations connues :
-//  - Pas de support des flow styles {key: val} ou [item, item]
-//  - Pas de support des multi-line strings (| ou >)
-//  - Tableaux imbriqués simplifiés (nested arrays → ignorés ou [] )
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkYAMLReader.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Désérialiseur YAML vers NkArchive.
+ * @details Désérialiseur YAML pour NkArchive — lecture de données structurées depuis YAML.
+ *
+ *          Design :
+ *           - Parsing ligne par ligne avec gestion de l'indentation
+ *           - Support des blocs scalaires, objets (mappings) et tableaux (sequences)
+ *           - Gestion des quotes single/double et échappement YAML
+ *           - Détection des marqueurs de document (---, ...)
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Message d'erreur optionnel via paramètre NkString* outError
+ *
+ *          Format YAML supporté :
+ *           - Block mappings : clé: valeur avec indentation
+ *           - Block sequences : - élément avec indentation
+ *           - Scalar values : null (~), booléens, nombres, strings quotés
+ *           - Commentaires : lignes commençant par # (ignorées)
+ *
+ *          Limitations connues :
+ *           - Pas de support des flow styles {key: val} ou [item, item]
+ *           - Pas de support des multi-line strings (| ou >)
+ *           - Tableaux imbriqués simplifiés (nested arrays → ignorés ou [] )
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -115,9 +106,9 @@ namespace nkentseu {
 	 * if (nkentseu::NkYAMLReader::ReadArchive(yaml, config, &error)) {
 	 *     nkentseu::NkString appName;
 	 *     config.GetString("app.name", appName);
-	 *     printf("App: %s\n", appName.CStr());
+	 *     NK_FOUNDATION_LOG_INFO("Application : %s", appName.CStr());
 	 * } else {
-	 *     printf("Parse error: %s\n", error.CStr());
+	 *     NK_FOUNDATION_LOG_ERROR("Erreur de lecture : %s", error.CStr());
 	 * }
 	 * @endcode
 	 */
@@ -250,13 +241,13 @@ namespace nkentseu {
 		nkentseu::NkString error;
 
 		if (!nkentseu::NkYAMLReader::ReadArchive(yaml, result, &error)) {
-			// Affichage de l'erreur pour debugging
-			printf("YAML Error: %s\n", error.CStr());
+			// Affichage de l'erreur pour la mise au point
+			NK_FOUNDATION_LOG_ERROR("Erreur YAML : %s", error.CStr());
 
-			// En production : logging structuré ou retour à l'utilisateur
-			// logger.Error("Config parse error: %s", error.CStr());
+			// En production : journal structuré ou retour à l'utilisateur
+			// logger.Error("Erreur de lecture de la configuration : %s", error.CStr());
 		} else {
-			printf("Parsed %zu entries successfully\n", result.Size());
+			NK_FOUNDATION_LOG_INFO("%zu entrées lues", result.Size());
 		}
 	}
 */
@@ -293,11 +284,9 @@ namespace nkentseu {
 			if (data.GetObject("game", game)) {
 				nkentseu::NkString title;
 				game.GetString("title", title);
-				printf("Game: %s v", title.CStr());
-
 				nk_float64 version = 0.0;
 				game.GetFloat64("version", version);
-				printf("%.1f\n", version);
+				NK_FOUNDATION_LOG_INFO("Jeu : %s v%.1f", title.CStr(), version);
 			}
 		}
 	}
@@ -341,8 +330,3 @@ namespace nkentseu {
 	// auto* player = LoadSerializableFromYAML(yamlData, "PlayerData");
 	// if (player) { utiliser... delete player; }
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

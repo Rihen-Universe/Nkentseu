@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/JSON/NkJSONReader.cpp
-// Implémentation du désérialiseur JSON pour NkArchive.
-//
-// Design :
-//  - Parser récursif avec struct NkJSONParser pour état de parsing
-//  - Gestion robuste des whitespace et erreurs de syntaxe JSON
-//  - Parsing des scalaires, objets {} et tableaux [] avec récursion
-//  - Message d'erreur optionnel avec position pour debugging
-//  - Aucune allocation dynamique inutile : parsing in-place sur NkStringView
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkJSONReader.cpp
+ * @brief Implémentation du désérialiseur JSON pour NkArchive.
+ * @details Design :
+ *          - Parser récursif avec struct NkJSONParser pour état de parsing
+ *          - Gestion robuste des whitespace et erreurs de syntaxe JSON
+ *          - Parsing des scalaires, objets {} et tableaux [] avec récursion
+ *          - Message d'erreur optionnel avec position pour debugging
+ *          - Aucune allocation dynamique inutile : parsing in-place sur NkStringView
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/JSON/NkJSONReader.h"
 #include "NKSerialization/JSON/NkJSONValue.h"
@@ -582,8 +576,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

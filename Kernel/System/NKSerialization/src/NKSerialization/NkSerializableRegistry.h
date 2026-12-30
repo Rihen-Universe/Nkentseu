@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkSerializableRegistry.h
-// =============================================================================
-// Registre des composants ECS sérialisables.
-//
-// Corrections vs version originale :
-//  - std::function / std::unordered_map → NkVector + pointeurs de fonctions
-//  - DefaultSerialize fallback binaire corrigé (taille fixe non portable → JSON)
-//  - Find() : méthode correctement déclarée en static dans la classe
-//  - NkComponentId → NkTypeId (cohérence avec NkSchemaVersioning)
-// =============================================================================
 /**
  * @file NkSerializableRegistry.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Registre des composants ECS sérialisables.
+ * @details Corrections vs version originale :
+ *          - std::function / std::unordered_map → NkVector + pointeurs de fonctions
+ *          - DefaultSerialize fallback binaire corrigé (taille fixe non portable → JSON)
+ *          - Find() : méthode correctement déclarée en static dans la classe
+ *          - NkComponentId → NkTypeId (cohérence avec NkSchemaVersioning)
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef NKENTSEU_SERIALIZATION_NKSERIALIZABLEREGISTRY_H
@@ -82,10 +75,10 @@ namespace nkentseu {
 			 * (de)serialisation.
 			 */
 			struct Entry {
-					NkTypeId typeId = 0u;
-					const char *name = nullptr;
-					SerializeFn serialize = nullptr;
-					DeserializeFn deserialize = nullptr;
+					NkTypeId typeId = 0u;				 ///< identifiant du type (0 : entrée vide)
+					const char *name = nullptr;			 ///< nom du type, chaîne statique (non copiée)
+					SerializeFn serialize = nullptr;	 ///< écrit l'objet dans l'archive
+					DeserializeFn deserialize = nullptr; ///< relit l'objet depuis l'archive
 			};
 
 			/**

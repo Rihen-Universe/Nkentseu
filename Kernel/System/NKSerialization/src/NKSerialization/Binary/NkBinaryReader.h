@@ -1,44 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Binary/NkBinaryReader.h
-// Désérialiseur binaire simple "NKS0" pour archives plates.
-//
-// Design :
-//  - Parsing binaire little-endian avec validation de header
-//  - Reconstruction des types scalaires depuis leur représentation textuelle
-//  - Gestion tolérante des bytes de padding en fin de fichier (non-fatal)
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Message d'erreur optionnel via paramètre NkString* outError
-//
-// Format attendu (NKS0) :
-//   [Header: 12 bytes]
-//     - Magic:4 = 'NKS0' (0x304B534E)
-//     - Version:2 = 1
-//     - Reserved:2 = 0
-//     - EntryCount:4 = nombre d'entrées
-//   [Entries: variable]
-//     Pour chaque entrée :
-//       - KeyLen:4 + Key:KeyLen (UTF-8)
-//       - Type:1 = NkArchiveValueType
-//       - ValueLen:4 + Value:ValueLen (texte brut)
-//
-// Reconstruction des valeurs :
-//  - Le texte est parsé selon le type pour reconstruire l'union raw
-//  - Bool : "true" → raw.b=true, autre → raw.b=false
-//  - Int64/UInt64/Float64 : parsing via ToInt64/ToUInt64/ToDouble
-//  - Null/String : texte utilisé tel quel
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkBinaryReader.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Désérialiseur binaire simple NKS0 pour archives plates.
+ * @details Design :
+ *           - Parsing binaire little-endian avec validation de header
+ *           - Reconstruction des types scalaires depuis leur représentation textuelle
+ *           - Gestion tolérante des bytes de padding en fin de fichier (non-fatal)
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Message d'erreur optionnel via paramètre NkString* outError
+ *
+ *          Format attendu (NKS0) :
+ *            [Header: 12 bytes]
+ *              - Magic:4 = 'NKS0' (0x304B534E)
+ *              - Version:2 = 1
+ *              - Reserved:2 = 0
+ *              - EntryCount:4 = nombre d'entrées
+ *            [Entries: variable]
+ *              Pour chaque entrée :
+ *                - KeyLen:4 + Key:KeyLen (UTF-8)
+ *                - Type:1 = NkArchiveValueType
+ *                - ValueLen:4 + Value:ValueLen (texte brut)
+ *
+ *          Reconstruction des valeurs :
+ *           - Le texte est parsé selon le type pour reconstruire l'union raw
+ *           - Bool : "true" → raw.b=true, autre → raw.b=false
+ *           - Int64/UInt64/Float64 : parsing via ToInt64/ToUInt64/ToDouble
+ *           - Null/String : texte utilisé tel quel
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -112,9 +101,9 @@ namespace nkentseu {
 	 *     // result contient les données désérialisées
 	 *     nk_int32 port = 0;
 	 *     result.GetInt32("server.port", port);
-	 *     printf("Port: %d\n", port);
+	 *     NK_FOUNDATION_LOG_INFO("Port : %d", port);
 	 * } else {
-	 *     printf("Load failed: %s\n", error.CStr());
+	 *     NK_FOUNDATION_LOG_ERROR("Échec du chargement : %s", error.CStr());
 	 * }
 	 * @endcode
 	 */
@@ -187,7 +176,7 @@ namespace nkentseu {
 		// Parsing binaire NKS0
 		nkentseu::NkString error;
 		if (!nkentseu::NkBinaryReader::ReadArchive(fileData.Data(), fileData.Size(), outConfig, &error)) {
-			printf("Binary parse error in %s: %s\n", filename, error.CStr());
+			NK_FOUNDATION_LOG_ERROR("Erreur de lecture binaire dans %s : %s", filename, error.CStr());
 			return false;
 		}
 
@@ -212,19 +201,19 @@ namespace nkentseu {
 		nkentseu::NkString error;
 
 		if (!nkentseu::NkBinaryReader::ReadArchive(data, size, result, &error)) {
-			// Affichage de l'erreur pour debugging
-			printf("Binary Error: %s\n", error.CStr());
+			// Affichage de l'erreur pour la mise au point
+			NK_FOUNDATION_LOG_ERROR("Erreur binaire : %s", error.CStr());
 
-			// Analyse du type d'erreur pour récupération
+			// Analyse du type d'erreur pour récupération (le lecteur écrit ses messages en anglais)
 			if (error.StartsWith("Invalid binary magic")) {
-				printf("  → Wrong file format (expected NKS0)\n");
+				NK_FOUNDATION_LOG_ERROR("  → Mauvais format de fichier (NKS0 attendu)");
 			} else if (error.StartsWith("Unsupported binary version")) {
-				printf("  → File created with incompatible version\n");
+				NK_FOUNDATION_LOG_ERROR("  → Fichier écrit par une version incompatible");
 			} else if (error.StartsWith("Corrupted entry")) {
-				printf("  → Data corruption detected in specific entry\n");
+				NK_FOUNDATION_LOG_ERROR("  → Données corrompues dans une entrée");
 			}
 		} else {
-			printf("Parsed %zu entries successfully\n", result.Size());
+			NK_FOUNDATION_LOG_INFO("%zu entrées lues", result.Size());
 		}
 	}
 */
@@ -251,9 +240,9 @@ namespace nkentseu {
 				// stats contient maintenant l'objet reconstruit
 				nk_int32 level = 0;
 				stats.GetInt32("level", level);
-				printf("Player level: %d\n", level);
+				NK_FOUNDATION_LOG_INFO("Niveau du joueur : %d", level);
 			} else {
-				printf("Failed to parse nested JSON: %s\n", parseError.CStr());
+				NK_FOUNDATION_LOG_ERROR("Échec de lecture du JSON imbriqué : %s", parseError.CStr());
 			}
 		}
 	}
@@ -273,25 +262,25 @@ namespace nkentseu {
 		nkentseu::NkArchive flat;
 		nkentseu::NkString error;
 		if (!nkentseu::NkBinaryReader::ReadArchive(data, size, flat, &error)) {
-			printf("Binary parse failed: %s\n", error.CStr());
+			NK_FOUNDATION_LOG_ERROR("Échec de la lecture binaire : %s", error.CStr());
 			return nullptr;
 		}
 
-		// Création dynamique via registry
+		// Création dynamique par le registre
 		auto* obj = nkentseu::NkSerializableRegistry::Global().Create(expectedType);
 		if (!obj) {
-			printf("Type '%s' not registered\n", expectedType);
+			NK_FOUNDATION_LOG_ERROR("Type '%s' non enregistré", expectedType);
 			return nullptr;
 		}
 
 		// Désérialisation via l'interface de base
 		if (!obj->Deserialize(flat)) {
-			printf("Deserialize failed for type '%s'\n", expectedType);
-			delete obj;  // Cleanup en cas d'échec
+			NK_FOUNDATION_LOG_ERROR("Échec de la désérialisation du type '%s'", expectedType);
+			delete obj;  // Nettoyage en cas d'échec
 			return nullptr;
 		}
 
-		return obj;  // Ownership transfer to caller
+		return obj;  // L'appelant devient propriétaire
 	}
 
 	// Usage :
@@ -312,18 +301,13 @@ namespace nkentseu {
 		nkentseu::NkArchive result;
 		nkentseu::NkString warning;  // Utilisé pour les avertissements non-fataux
 
-		// Le lecteur accepte les bytes trailing sans échec
+		// Le lecteur accepte les octets en trop à la fin sans échouer
 		if (nkentseu::NkBinaryReader::ReadArchive(paddedData.Data(), paddedData.Size(), result, &warning)) {
 			if (!warning.Empty()) {
-				// warning contient un message sur les bytes trailing (optionnel)
-				printf("Note: %s\n", warning.CStr());
+				// warning contient un message sur les octets en trop (optionnel)
+				NK_FOUNDATION_LOG_WARN("Remarque : %s", warning.CStr());
 			}
 			// result contient les données valides malgré le padding
 		}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

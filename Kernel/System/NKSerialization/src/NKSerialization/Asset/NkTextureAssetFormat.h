@@ -1,54 +1,49 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkTextureAssetFormat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le payload d'un actif texture cuit : formats de pixels, en-tête, niveaux de mips, encodage et décodage.
+ * @details Le PAYLOAD d'un actif texture — ce que le four produit et que le moteur
+ *          televerse SANS DECODER.
+ *
+ *          Ce fichier ne definit PAS un nouveau format de fichier. Le conteneur existe
+ *          deja et il est bon : `NkAssetFileHeader` (40 o, magie + versions + CRC) suivi
+ *          des metadonnees NkNative, puis d'un payload d'octets libres — cf.
+ *          `NkAssetMetadata.h` et `CONVENTIONS_FICHIERS.md`. Un `.nktex` est donc un
+ *          fichier d'actif ordinaire dont le payload a la forme decrite ici.
+ *
+ *            .nktex = NkAssetFileHeader(40) + NkAssetMetadata(NkNative) + CE PAYLOAD
+ *
+ *          Ce que le payload porte :
+ *            - un en-tete : magie, version, code de format de pixel, dimensions,
+ *              nombre de niveaux de mip, espace colorimetrique, mode d'adressage,
+ *              alignement de televersement ;
+ *            - une table de niveaux (un par mip x couche) : dimensions, pas de ligne,
+ *              position et taille dans les donnees ;
+ *            - les octets de pixels, DEJA dans la disposition attendue par le GPU.
+ *
+ *          ── DEUX REGLES QUI ONT DICTE CETTE FORME ────────────────────────────────────
+ *
+ *          1. **Le code de format est STABLE, ce n'est PAS l'ordinal d'un enum C++.**
+ *             `NkTextureAsset` (NKRenderer) ecrit aujourd'hui `static_cast<nk_uint32>`
+ *             d'un `NkGPUFormat` : inserer une valeur dans `NKRHI/Core/NkTypes.h`
+ *             changerait en silence la signification de tous les fichiers deja ecrits.
+ *             Ici les codes sont des constantes numerotees a la main, jamais reordonnees,
+ *             et une nouvelle valeur s'AJOUTE a la fin de sa famille.
+ *
+ *          2. **ADDITIF : un champ inconnu se relit et se reemet intact.** L'en-tete
+ *             porte sa propre taille (`headerSize`) et la table porte la taille d'une
+ *             entree (`levelEntrySize`). Un lecteur ancien saute ce qu'il ne connait pas
+ *             au lieu de se desynchroniser, `Decode` lui rend ces octets, et `Encode`
+ *             les remet — donc un aller-retour par une version ancienne ne DETRUIT pas
+ *             ce qu'une version recente avait ecrit.
+ *
+ *          Tout est encode en petit-boutiste explicite : un actif cuit sur un poste
+ *          Windows doit se lire sur Android, iOS et Web sans dependre de la machine qui
+ *          l'a produit.
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NKSerialization/Asset/NkTextureAssetFormat.h
-// =============================================================================
-// Le PAYLOAD d'un actif texture — ce que le four produit et que le moteur
-// televerse SANS DECODER.
-//
-// Ce fichier ne definit PAS un nouveau format de fichier. Le conteneur existe
-// deja et il est bon : `NkAssetFileHeader` (40 o, magie + versions + CRC) suivi
-// des metadonnees NkNative, puis d'un payload d'octets libres — cf.
-// `NkAssetMetadata.h` et `CONVENTIONS_FICHIERS.md`. Un `.nktex` est donc un
-// fichier d'actif ordinaire dont le payload a la forme decrite ici.
-//
-//   .nktex = NkAssetFileHeader(40) + NkAssetMetadata(NkNative) + CE PAYLOAD
-//
-// Ce que le payload porte :
-//   - un en-tete : magie, version, code de format de pixel, dimensions,
-//     nombre de niveaux de mip, espace colorimetrique, mode d'adressage,
-//     alignement de televersement ;
-//   - une table de niveaux (un par mip x couche) : dimensions, pas de ligne,
-//     position et taille dans les donnees ;
-//   - les octets de pixels, DEJA dans la disposition attendue par le GPU.
-//
-// ── DEUX REGLES QUI ONT DICTE CETTE FORME ────────────────────────────────────
-//
-// 1. **Le code de format est STABLE, ce n'est PAS l'ordinal d'un enum C++.**
-//    `NkTextureAsset` (NKRenderer) ecrit aujourd'hui `static_cast<nk_uint32>`
-//    d'un `NkGPUFormat` : inserer une valeur dans `NKRHI/Core/NkTypes.h`
-//    changerait en silence la signification de tous les fichiers deja ecrits.
-//    Ici les codes sont des constantes numerotees a la main, jamais reordonnees,
-//    et une nouvelle valeur s'AJOUTE a la fin de sa famille.
-//
-// 2. **ADDITIF : un champ inconnu se relit et se reemet intact.** L'en-tete
-//    porte sa propre taille (`headerSize`) et la table porte la taille d'une
-//    entree (`levelEntrySize`). Un lecteur ancien saute ce qu'il ne connait pas
-//    au lieu de se desynchroniser, `Decode` lui rend ces octets, et `Encode`
-//    les remet — donc un aller-retour par une version ancienne ne DETRUIT pas
-//    ce qu'une version recente avait ecrit.
-//
-// Tout est encode en petit-boutiste explicite : un actif cuit sur un poste
-// Windows doit se lire sur Android, iOS et Web sans dependre de la machine qui
-// l'a produit.
-// =============================================================================
+
 #pragma once
 
 #ifndef NKENTSEU_SERIALIZATION_ASSET_NKTEXTUREASSETFORMAT_H
@@ -77,22 +72,22 @@ namespace nkentseu {
 	 * reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
 	 */
 	enum NkTexFormatCode : nk_uint32 {
-		NK_TexFormatCode_Unknown = 0u,
+		NK_TexFormatCode_Unknown = 0u, ///< format inconnu
 
-		// Valeur de DEMANDE, jamais ecrite dans un fichier : « choisis pour moi ».
+		/// @brief Valeur de DEMANDE, jamais ecrite dans un fichier : « choisis pour moi ».
 		NK_TexFormatCode_Auto = 0xFFFFFFFFu,
 
 		// ── 1..99 : non compresses, un octet par canal ──
-		NK_TexFormatCode_R8_Unorm = 1u,
-		NK_TexFormatCode_RG8_Unorm = 2u,
-		NK_TexFormatCode_RGB8_Unorm = 3u,
-		NK_TexFormatCode_RGBA8_Unorm = 4u,
-		NK_TexFormatCode_RGB8_SRGB = 5u,
-		NK_TexFormatCode_RGBA8_SRGB = 6u,
+		NK_TexFormatCode_R8_Unorm = 1u,	   ///< un canal (rouge), 8 bits normalisés
+		NK_TexFormatCode_RG8_Unorm = 2u,   ///< deux canaux (rouge, vert), 8 bits normalisés
+		NK_TexFormatCode_RGB8_Unorm = 3u,  ///< trois canaux, 8 bits normalisés
+		NK_TexFormatCode_RGBA8_Unorm = 4u, ///< quatre canaux, 8 bits normalisés
+		NK_TexFormatCode_RGB8_SRGB = 5u,   ///< trois canaux, 8 bits, espace sRGB
+		NK_TexFormatCode_RGBA8_SRGB = 6u,  ///< quatre canaux, 8 bits, espace sRGB (alpha linéaire)
 
 		// ── 100..199 : non compresses, flottants ──
-		NK_TexFormatCode_RGB32_Float = 100u,
-		NK_TexFormatCode_RGBA32_Float = 101u,
+		NK_TexFormatCode_RGB32_Float = 100u,  ///< trois canaux, flottants 32 bits
+		NK_TexFormatCode_RGBA32_Float = 101u, ///< quatre canaux, flottants 32 bits
 
 		// ── 1000..1999 : compresses par blocs — PALIER SUIVANT, NON LIVRE.
 		//    Les codes sont reserves ici pour qu'un fichier ecrit aujourd'hui
@@ -100,17 +95,17 @@ namespace nkentseu {
 		//    four ne les produit pas encore, et le RHI ne sait pas les
 		//    televerser (`NkFormatBytesPerPixel` rend 0 pour tous les formats
 		//    par blocs — mesure du 2026-09-05).
-		NK_TexFormatCode_BC1_RGB_Unorm = 1000u,
-		NK_TexFormatCode_BC1_RGB_SRGB = 1001u,
-		NK_TexFormatCode_BC3_Unorm = 1002u,
-		NK_TexFormatCode_BC3_SRGB = 1003u,
-		NK_TexFormatCode_BC5_Unorm = 1004u,
-		NK_TexFormatCode_BC7_Unorm = 1005u,
-		NK_TexFormatCode_BC7_SRGB = 1006u,
-		NK_TexFormatCode_ETC2_RGB_Unorm = 1100u,
-		NK_TexFormatCode_ETC2_RGBA_Unorm = 1101u,
-		NK_TexFormatCode_ASTC_4x4_Unorm = 1200u,
-		NK_TexFormatCode_ASTC_4x4_SRGB = 1201u,
+		NK_TexFormatCode_BC1_RGB_Unorm = 1000u,	  ///< BC1, trois canaux, normalisé (réservé)
+		NK_TexFormatCode_BC1_RGB_SRGB = 1001u,	  ///< BC1, trois canaux, sRGB (réservé)
+		NK_TexFormatCode_BC3_Unorm = 1002u,		  ///< BC3, quatre canaux, normalisé (réservé)
+		NK_TexFormatCode_BC3_SRGB = 1003u,		  ///< BC3, quatre canaux, sRGB (réservé)
+		NK_TexFormatCode_BC5_Unorm = 1004u,		  ///< BC5, deux canaux, normalisé (réservé)
+		NK_TexFormatCode_BC7_Unorm = 1005u,		  ///< BC7, quatre canaux, normalisé (réservé)
+		NK_TexFormatCode_BC7_SRGB = 1006u,		  ///< BC7, quatre canaux, sRGB (réservé)
+		NK_TexFormatCode_ETC2_RGB_Unorm = 1100u,  ///< ETC2, trois canaux, normalisé (réservé)
+		NK_TexFormatCode_ETC2_RGBA_Unorm = 1101u, ///< ETC2, quatre canaux, normalisé (réservé)
+		NK_TexFormatCode_ASTC_4x4_Unorm = 1200u,  ///< ASTC en blocs de 4x4, normalisé (réservé)
+		NK_TexFormatCode_ASTC_4x4_SRGB = 1201u,	  ///< ASTC en blocs de 4x4, sRGB (réservé)
 	};
 
 	// Octets par pixel d'un format NON compresse. Rend 0 pour un format
@@ -227,11 +222,11 @@ namespace nkentseu {
 	 * @brief Drapeaux d'une texture (combinables par OU binaire).
 	 */
 	enum NkTexFlag : nk_uint32 {
-		NK_TexFlag_None = 0u,
-		NK_TexFlag_SRGB = 1u << 0,			  // l'echantillonnage doit deliner
-		NK_TexFlag_Cubemap = 1u << 1,		  // arrayLayers == 6, ordre +X -X +Y -Y +Z -Z
-		NK_TexFlag_Alpha_Premult = 1u << 2,	  // couleur deja multipliee par alpha
-		NK_TexFlag_Precomputed_Mips = 1u << 3 // les niveaux > 0 sont dans le fichier
+		NK_TexFlag_None = 0u,				  ///< aucun drapeau
+		NK_TexFlag_SRGB = 1u << 0,			  ///< l'echantillonnage doit deliner
+		NK_TexFlag_Cubemap = 1u << 1,		  ///< arrayLayers == 6, ordre +X -X +Y -Y +Z -Z
+		NK_TexFlag_Alpha_Premult = 1u << 2,	  ///< couleur deja multipliee par alpha
+		NK_TexFlag_Precomputed_Mips = 1u << 3 ///< les niveaux > 0 sont dans le fichier
 	};
 
 	/**
@@ -239,9 +234,9 @@ namespace nkentseu {
 	 * @brief Mode d'adressage hors de [0, 1].
 	 */
 	enum NkTexAddressMode : nk_uint32 {
-		NK_TexAddressMode_Repeat = 0u,
-		NK_TexAddressMode_Clamp = 1u,
-		NK_TexAddressMode_Mirror = 2u,
+		NK_TexAddressMode_Repeat = 0u, ///< la texture se répète
+		NK_TexAddressMode_Clamp = 1u,  ///< le bord se prolonge
+		NK_TexAddressMode_Mirror = 2u, ///< la texture se répète en miroir
 	};
 
 	/**
@@ -249,23 +244,27 @@ namespace nkentseu {
 	 * @brief Mode de filtrage a l'echantillonnage.
 	 */
 	enum NkTexFilterMode : nk_uint32 {
-		NK_TexFilterMode_Linear = 0u,
-		NK_TexFilterMode_Nearest = 1u,
-		NK_TexFilterMode_Aniso = 2u,
+		NK_TexFilterMode_Linear = 0u,  ///< filtrage linéaire
+		NK_TexFilterMode_Nearest = 1u, ///< le texel le plus proche
+		NK_TexFilterMode_Aniso = 2u,   ///< filtrage anisotrope
 	};
 
 	// =========================================================================
 	// Constantes de disposition — ce qui est ECRIT dans le fichier
 	// =========================================================================
+	/// @brief Version du format de la charge utile d'une texture.
 	inline constexpr nk_uint32 kNkTexPayloadVersion = 1u;
-	// 8 (magie) + 2 (version) + 2 (headerSize) + 15 x 4 = 72 octets, multiple de 8.
+	/// @brief Taille de l'en-tête de la version 1, en octets.
+	/// @details 8 (magie) + 2 (version) + 2 (headerSize) + 15 x 4 = 72 octets, multiple de 8.
 	// ⚠️ Ce nombre et la suite d'ecritures d'`Encode` DOIVENT concorder : la
 	// premiere version de ce fichier annoncait 64 en en ecrivant 68, et le
 	// decodeur lisait alors la table des niveaux quatre octets trop tot. Le
 	// defaut est desormais impossible a laisser passer — `Encode` compte ce
 	// qu'il a ecrit et REFUSE si le compte ne tombe pas juste.
 	inline constexpr nk_uint32 kNkTexHeaderSizeV1 = 72u;
+	/// @brief Taille d'une entrée de la table des niveaux (version 1), en octets.
 	inline constexpr nk_uint32 kNkTexLevelEntrySizeV1 = 32u;
+	/// @brief Signature de la charge utile : « NKTEXPL1 ».
 	inline constexpr char kNkTexMagic[8] = {'N', 'K', 'T', 'E', 'X', 'P', 'L', '1'};
 
 	// =========================================================================
@@ -327,13 +326,13 @@ namespace nkentseu {
 	 * @brief Un niveau (mip x couche) fourni au four ; `data` pointe vers les pixels, que l'appelant garde.
 	 */
 	struct NkTexSourceLevel {
-			nk_uint32 width = 0u;
-			nk_uint32 height = 0u;
-			nk_uint32 depth = 1u;
-			nk_uint32 rowPitch = 0u;   // 0 = serre (width * octetsParPixel)
-			nk_uint32 slicePitch = 0u; // 0 = rowPitch * height
-			const nk_uint8 *data = nullptr;
-			nk_uint32 size = 0u;
+			nk_uint32 width = 0u;			///< largeur du niveau, en pixels
+			nk_uint32 height = 0u;			///< hauteur du niveau, en pixels
+			nk_uint32 depth = 1u;			///< profondeur du niveau (1 pour une texture 2D)
+			nk_uint32 rowPitch = 0u;		///< octets par ligne (0 : serré, width * octets par pixel)
+			nk_uint32 slicePitch = 0u;		///< octets par tranche (0 : rowPitch * height)
+			const nk_uint8 *data = nullptr; ///< les pixels, gardés par l'appelant
+			nk_uint32 size = 0u;			///< taille des pixels, en octets
 	};
 
 	// Ce que le four assemble.
@@ -343,18 +342,18 @@ namespace nkentseu {
 	 * et octets d'en-tete d'une version plus recente (`unknownHeader`).
 	 */
 	struct NkTexBakeSettings {
-			nk_uint32 formatCode = NK_TexFormatCode_Unknown;
-			nk_uint32 width = 0u;
-			nk_uint32 height = 0u;
-			nk_uint32 depth = 1u;
-			nk_uint32 arrayLayers = 1u;
-			nk_uint32 flags = NK_TexFlag_None;
-			nk_uint32 addressMode = NK_TexAddressMode_Repeat;
-			nk_uint32 filterMode = NK_TexFilterMode_Linear;
-			nk_uint32 rowAlignment = 1u;
-			// Niveaux, dans l'ordre mip 0..N-1 pour la couche 0, puis couche 1, etc.
+			nk_uint32 formatCode = NK_TexFormatCode_Unknown;  ///< code de format (NkTexFormatCode)
+			nk_uint32 width = 0u;							  ///< largeur du niveau 0, en pixels
+			nk_uint32 height = 0u;							  ///< hauteur du niveau 0, en pixels
+			nk_uint32 depth = 1u;							  ///< profondeur du niveau 0
+			nk_uint32 arrayLayers = 1u;						  ///< nombre de couches (6 pour un cubemap)
+			nk_uint32 flags = NK_TexFlag_None;				  ///< drapeaux (NkTexFlag, combinés)
+			nk_uint32 addressMode = NK_TexAddressMode_Repeat; ///< mode d'adressage (NkTexAddressMode)
+			nk_uint32 filterMode = NK_TexFilterMode_Linear;	  ///< mode de filtrage (NkTexFilterMode)
+			nk_uint32 rowAlignment = 1u;					  ///< alignement des lignes, en octets
+			/// @brief Niveaux, dans l'ordre mip 0..N-1 pour la couche 0, puis couche 1, etc.
 			NkVector<NkTexSourceLevel> levels;
-			// Octets d'en-tete qu'une version PLUS RECENTE avait ecrits et que
+			/// @brief Octets d'en-tete qu'une version PLUS RECENTE avait ecrits et que
 			// cette version ne comprend pas. Relus tels quels par `Decode`, remis
 			// tels quels par `Encode` — c'est la regle additive du depot.
 			NkVector<nk_uint8> unknownHeader;
@@ -368,13 +367,13 @@ namespace nkentseu {
 	 * @brief Un niveau vu en lecture : fenetre sur le tampon decode, sans copie (valable tant que le tampon vit).
 	 */
 	struct NkTexLevelView {
-			nk_uint32 width = 0u;
-			nk_uint32 height = 0u;
-			nk_uint32 depth = 1u;
-			nk_uint32 rowPitch = 0u;
-			nk_uint32 slicePitch = 0u;
-			const nk_uint8 *data = nullptr;
-			nk_uint32 size = 0u;
+			nk_uint32 width = 0u;			///< largeur du niveau, en pixels
+			nk_uint32 height = 0u;			///< hauteur du niveau, en pixels
+			nk_uint32 depth = 1u;			///< profondeur du niveau
+			nk_uint32 rowPitch = 0u;		///< octets par ligne
+			nk_uint32 slicePitch = 0u;		///< octets par tranche
+			const nk_uint8 *data = nullptr; ///< les pixels, dans le tampon décodé (non possédés)
+			nk_uint32 size = 0u;			///< taille des pixels, en octets
 	};
 
 	/**
@@ -382,19 +381,19 @@ namespace nkentseu {
 	 * @brief Une texture decodee : en-tete et un NkTexLevelView par niveau ; ne possede pas les pixels.
 	 */
 	struct NkTexView {
-			nk_uint32 version = 0u;
-			nk_uint32 formatCode = NK_TexFormatCode_Unknown;
-			nk_uint32 width = 0u;
-			nk_uint32 height = 0u;
-			nk_uint32 depth = 1u;
-			nk_uint32 arrayLayers = 1u;
-			nk_uint32 mipCount = 0u;
-			nk_uint32 flags = NK_TexFlag_None;
-			nk_uint32 addressMode = NK_TexAddressMode_Repeat;
-			nk_uint32 filterMode = NK_TexFilterMode_Linear;
-			nk_uint32 rowAlignment = 1u;
-			NkVector<NkTexLevelView> levels;
-			NkVector<nk_uint8> unknownHeader; // copie des octets d'en-tete non compris
+			nk_uint32 version = 0u;							  ///< version du format lue dans le fichier
+			nk_uint32 formatCode = NK_TexFormatCode_Unknown;  ///< code de format (NkTexFormatCode)
+			nk_uint32 width = 0u;							  ///< largeur du niveau 0, en pixels
+			nk_uint32 height = 0u;							  ///< hauteur du niveau 0, en pixels
+			nk_uint32 depth = 1u;							  ///< profondeur du niveau 0
+			nk_uint32 arrayLayers = 1u;						  ///< nombre de couches
+			nk_uint32 mipCount = 0u;						  ///< nombre de niveaux de mip par couche
+			nk_uint32 flags = NK_TexFlag_None;				  ///< drapeaux (NkTexFlag, combinés)
+			nk_uint32 addressMode = NK_TexAddressMode_Repeat; ///< mode d'adressage (NkTexAddressMode)
+			nk_uint32 filterMode = NK_TexFilterMode_Linear;	  ///< mode de filtrage (NkTexFilterMode)
+			nk_uint32 rowAlignment = 1u;					  ///< alignement des lignes, en octets
+			NkVector<NkTexLevelView> levels;				  ///< une vue par niveau
+			NkVector<nk_uint8> unknownHeader;				  ///< copie des octets d'en-tete non compris
 
 			/**
 			 * @fn IsSrgb

@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkArchive.cpp
-// Implémentation de l'archive centrale clé/valeur NkArchive.
-//
-// Design :
-//  - Implémentation minimale : logique métier dans le header pour inlining
-//  - Gestion manuelle de la mémoire pour NkArchiveNode::object (owning raw ptr)
-//  - Coercition de types dans les getters avec fallback parsing depuis string
-//  - Navigation hiérarchique récursive via SetPath/GetPath
-//  - Méta-données stockées sous clé "__meta__" comme objet imbriqué
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkArchive.cpp
+ * @brief Implémentation de l'archive centrale clé/valeur NkArchive.
+ * @details Design :
+ *          - Implémentation minimale : logique métier dans le header pour inlining
+ *          - Gestion manuelle de la mémoire pour NkArchiveNode::object (owning raw ptr)
+ *          - Coercition de types dans les getters avec fallback parsing depuis string
+ *          - Navigation hiérarchique récursive via SetPath/GetPath
+ *          - Méta-données stockées sous clé "__meta__" comme objet imbriqué
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/NkArchive.h"
 
@@ -1370,8 +1364,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

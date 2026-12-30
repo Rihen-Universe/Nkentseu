@@ -1,39 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkSchemaVersioning.h
-// Système de migration de schéma entre versions d'assets.
-//
-// Design :
-//  - Architecture STL-free : NkVector, pointeurs de fonction, pas d'allocations dynamiques
-//  - NkTypeId : identifiant de type basé sur l'adresse de variable statique (technique EnTT)
-//  - NkSchemaVersion : versionnage sémantique (major.minor.patch) avec packing 64-bit
-//  - NkSchemaMigration : fonctions de migration chaînables entre versions
-//  - NkSchemaRegistry : singleton global pour gestion centralisée des migrations
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Macros NK_SCHEMA_CURRENT_VERSION et NK_REGISTER_MIGRATION pour enregistrement automatique
-//
-// Philosophie STL-FREE :
-//  - Aucun usage de std::vector, std::function, ou <memory>
-//  - Gestion mémoire explicite via conteneurs maison (NkVector)
-//  - Pointeurs de fonction C pour les callbacks de migration
-//  - Compatibilité avec les systèmes embarqués et temps-réel
-//
-// Thread-safety :
-//  - Le registry global est thread-safe en lecture après initialisation
-//  - L'enregistrement (SetCurrentVersion/RegisterMigration) doit être fait avant accès concurrent
-//  - Typiquement : enregistrer toutes les migrations au démarrage, dans un seul thread
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkSchemaVersioning.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Versions de schéma et migrations des archives d'un type entre ses versions.
+ * @details Système de migration de schéma entre versions d'assets.
+ *
+ *          Design :
+ *           - Architecture STL-free : NkVector, pointeurs de fonction, pas d'allocations dynamiques
+ *           - NkTypeId : identifiant de type basé sur l'adresse de variable statique (technique EnTT)
+ *           - NkSchemaVersion : versionnage sémantique (major.minor.patch) avec packing 64-bit
+ *           - NkSchemaMigration : fonctions de migration chaînables entre versions
+ *           - NkSchemaRegistry : singleton global pour gestion centralisée des migrations
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Macros NK_SCHEMA_CURRENT_VERSION et NK_REGISTER_MIGRATION pour enregistrement automatique
+ *
+ *          Philosophie STL-FREE :
+ *           - Aucun usage de std::vector, std::function, ou <memory>
+ *           - Gestion mémoire explicite via conteneurs maison (NkVector)
+ *           - Pointeurs de fonction C pour les callbacks de migration
+ *           - Compatibilité avec les systèmes embarqués et temps-réel
+ *
+ *          Thread-safety :
+ *           - Le registry global est thread-safe en lecture après initialisation
+ *           - L'enregistrement (SetCurrentVersion/RegisterMigration) doit être fait avant accès concurrent
+ *           - Typiquement : enregistrer toutes les migrations au démarrage, dans un seul thread
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -589,10 +580,14 @@ namespace nkentseu {
 	// Ces définitions doivent être dans le header car template, mais le linker
 	// fusionnera les instances identiques (ODR) — comportement standard C++.
 
+	/** @brief Définition de s_getDefault : la fonction qui rend la valeur par défaut du champ ajouté. */
 	template <typename ReturnType> NkFunction<ReturnType()> NkFieldMigrationAdapter<ReturnType>::s_getDefault;
 
+	/** @brief Définition de s_fieldName : le nom du champ ajouté (127 caractères au plus, terminé par zéro). */
 	template <typename ReturnType> char NkFieldMigrationAdapter<ReturnType>::s_fieldName[128] = {};
 
+	/** @brief Définition de s_setter : la fonction qui écrit la valeur dans l'archive (nulle si le type n'est pas pris
+	 * en charge). */
 	template <typename ReturnType>
 	nk_bool (*NkFieldMigrationAdapter<ReturnType>::s_setter)(NkArchive &, const char *, ReturnType) noexcept = nullptr;
 
@@ -1041,7 +1036,7 @@ namespace nkentseu {
 				if (!Adapter::s_setter) {
 // Type non supporté : logging optionnel en debug
 #ifdef NKENTSEU_DEBUG
-// NK_LOG_WARN("AddFieldMigration: unsupported return type for field '%s'", fieldName);
+// NK_LOG_WARN("AddFieldMigration : type de retour non pris en charge pour le champ '%s'", fieldName);
 #endif
 					return;
 				}
@@ -1661,8 +1656,3 @@ namespace nkentseu {
 	   - Support des migrations asynchrones pour les assets volumineux
 	   - Journalisation détaillée des transformations appliquées pour audit
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

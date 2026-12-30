@@ -1,42 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAssetMeta.h
-// =============================================================================
-// Description :
-//   LE FICHIER DE METADONNEES qui accompagne chaque fichier d'un projet :
-//   « <fichier>.nkmeta », a cote de lui (CONVENTIONS_FICHIERS.md § 7, decision
-//   proposee le 2026-10-05). Il porte ce qui doit SURVIVRE a un deplacement, un
-//   renommage ou une copie du fichier : son identite (un GUID stable), sa
-//   nature, ses reglages d'import, pour un script sa classe et le cache de ses
-//   champs exposes, et l'empreinte du fichier (vignettes, import a refaire).
-//
-// Caracteristiques :
-//   - TEXTE (JSON, cles dans un ordre fixe) : il se lit, se compare et se
-//     fusionne sous git, comme le .meta d'Unity -- il fait partie du projet.
-//   - Le GUID ne change JAMAIS pour un fichier deplace ou renomme (le
-//     navigateur deplace le compagnon avec lui) ; une COPIE recoit un GUID neuf
-//     (Reidentify) : deux fichiers ne partagent jamais une identite.
-//   - Scenes, prefabs et Blueprints gardent le CHEMIN et le GUID de ce qu'ils
-//     citent : un chemin perime se repare par le GUID a l'ouverture.
-//   - Un champ inconnu d'un lecteur ancien est ignore ; un champ absent prend
-//     sa valeur par defaut (version 1).
-//
-// Algorithmes implementes :
-//   - GenerateUnique : 128 bits melanges (splitmix64) depuis l'horloge haute
-//     resolution, l'horloge murale, le processus, une adresse et un compteur --
-//     NkAssetId::Generate, lui, repart de la meme graine a chaque lancement.
-//   - Empreinte d'un fichier : FNV-1a 64 de sa taille et de sa date.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 /**
  * @file NkAssetMeta.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le compagnon .nkmeta d'un fichier de contenu : son identité (GUID) et ses réglages d'import, qui survivent à
- * un déplacement.
+ *        un déplacement.
+ * @details LE FICHIER DE METADONNEES qui accompagne chaque fichier d'un projet :
+ *            « <fichier>.nkmeta », a cote de lui (CONVENTIONS_FICHIERS.md § 7, decision
+ *            proposee le 2026-10-05). Il porte ce qui doit SURVIVRE a un deplacement, un
+ *            renommage ou une copie du fichier : son identite (un GUID stable), sa
+ *            nature, ses reglages d'import, pour un script sa classe et le cache de ses
+ *            champs exposes, et l'empreinte du fichier (vignettes, import a refaire).
+ *
+ *          Caracteristiques :
+ *            - TEXTE (JSON, cles dans un ordre fixe) : il se lit, se compare et se
+ *              fusionne sous git, comme le .meta d'Unity -- il fait partie du projet.
+ *            - Le GUID ne change JAMAIS pour un fichier deplace ou renomme (le
+ *              navigateur deplace le compagnon avec lui) ; une COPIE recoit un GUID neuf
+ *              (Reidentify) : deux fichiers ne partagent jamais une identite.
+ *            - Scenes, prefabs et Blueprints gardent le CHEMIN et le GUID de ce qu'ils
+ *              citent : un chemin perime se repare par le GUID a l'ouverture.
+ *            - Un champ inconnu d'un lecteur ancien est ignore ; un champ absent prend
+ *              sa valeur par defaut (version 1).
+ *
+ *          Algorithmes implementes :
+ *            - GenerateUnique : 128 bits melanges (splitmix64) depuis l'horloge haute
+ *              resolution, l'horloge murale, le processus, une adresse et un compteur --
+ *              NkAssetId::Generate, lui, repart de la meme graine a chaque lancement.
+ *            - Empreinte d'un fichier : FNV-1a 64 de sa taille et de sa date.
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -63,8 +54,8 @@ namespace nkentseu {
 	 * @brief Un reglage d'import : une cle, une valeur en texte.
 	 */
 	struct NkAssetMetaSetting {
-			NkString key;
-			NkString value;
+			NkString key;	///< nom du réglage
+			NkString value; ///< valeur du réglage, en texte
 	};
 
 	/**
@@ -72,21 +63,23 @@ namespace nkentseu {
 	 * @brief Le contenu d'un « .nkmeta ».
 	 */
 	struct NkAssetMeta {
-			/// L'IDENTITE du fichier : stable a travers deplacements et renommages.
+			/// @brief L'IDENTITE du fichier : stable a travers deplacements et renommages.
 			NkAssetId guid;
-			/// La nature (NkAssetTypeName, ou « File » pour un fichier quelconque).
+			/// @brief La nature (NkAssetTypeName, ou « File » pour un fichier quelconque).
 			NkString nature;
+			/// @brief Les réglages d'import du fichier (clé, valeur en texte).
 			NkVector<NkAssetMetaSetting> importSettings;
-			/// (scripts) Les classes que le fichier declare, et leurs champs exposes.
+			/// @brief (scripts) Les classes que le fichier declare.
 			NkVector<NkString> scriptClasses;
+			/// @brief (scripts) Les champs exposes de ces classes.
 			NkVector<NkAssetMetaField> scriptFields;
-			/// L'empreinte du fichier quand ce .nkmeta a ete mis a jour (taille,
+			/// @brief L'empreinte du fichier quand ce .nkmeta a ete mis a jour (taille,
 			/// date) : une vignette ou un import plus ancien est a refaire.
 			nk_uint64 sourceFingerprint = 0u;
-			/// L'empreinte du fichier pour laquelle la vignette en cache a ete
+			/// @brief L'empreinte du fichier pour laquelle la vignette en cache a ete
 			/// faite (0 : aucune vignette).
 			nk_uint64 thumbnailFingerprint = 0u;
-			/// Le chemin (relatif au projet) ou ce compagnon a ete vu pour la derniere
+			/// @brief Le chemin (relatif au projet) ou ce compagnon a ete vu pour la derniere
 			/// fois. Deux fichiers au meme GUID (une copie faite HORS de l'editeur) :
 			/// celui qui est a CETTE place garde l'identite, l'autre en recoit une neuve.
 			NkString lastPath;
@@ -115,7 +108,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_SERIALIZATION_CLASS_EXPORT NkAssetMetaIO {
 		public:
-			/// L'extension du compagnon, point compris.
+			/// @brief L'extension du compagnon, point compris.
 			static constexpr const char *EXTENSION = ".nkmeta";
 			/**
 			 * @fn PathFor

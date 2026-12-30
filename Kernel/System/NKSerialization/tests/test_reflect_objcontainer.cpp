@@ -1,20 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_reflect_objcontainer.cpp
-// =============================================================================
-// Finition Phase 3 (report) : conteneurs d'OBJETS reflechis.
-//   - NkArchive::SetObjectArray (ajoute en complement de GetObjectArray).
-//   - NkReflectSerializer : une propriete NkVector<SousObjet NK_TypeCategory_Class> est
-//     serialisee en object-array (chaque element = sous-objet recursif) et
-//     re-desserialisee a l'identique.
-//
-// Round-trip : Polygon { NkString name; NkVector<Point{x,y}> points; } ->
-// archive -> JSON -> archive reparsee -> Polygon vierge, verifie egalite.
-//
-// Standalone, zero-STL cote moteur.
-// =============================================================================
+/**
+ * @file test_reflect_objcontainer.cpp
+ * @brief Finition Phase 3 (report) : conteneurs d'OBJETS reflechis.
+ * @details - NkArchive::SetObjectArray (ajoute en complement de GetObjectArray).
+ *            - NkReflectSerializer : une propriete NkVector<SousObjet NK_TypeCategory_Class> est
+ *              serialisee en object-array (chaque element = sous-objet recursif) et
+ *              re-desserialisee a l'identique.
+ *
+ *          Round-trip : Polygon { NkString name; NkVector<Point{x,y}> points; } ->
+ *          archive -> JSON -> archive reparsee -> Polygon vierge, verifie egalite.
+ *
+ *          Standalone, zero-STL cote moteur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 

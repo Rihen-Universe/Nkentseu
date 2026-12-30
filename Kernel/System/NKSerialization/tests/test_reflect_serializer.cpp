@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_reflect_serializer.cpp
-// =============================================================================
-// Test round-trip du pont Reflection <-> Serialization (NkReflectSerializer).
-// Declare des classes reflechies, serialise une instance vers un NkArchive,
-// passe par JSON (string), puis deserialise dans une instance vierge et verifie
-// l'egalite des valeurs. Standalone (sans framework de test externe).
-// =============================================================================
+/**
+ * @file test_reflect_serializer.cpp
+ * @brief Test round-trip du pont Reflection <-> Serialization (NkReflectSerializer).
+ * @details Declare des classes reflechies, serialise une instance vers un NkArchive,
+ *          passe par JSON (string), puis deserialise dans une instance vierge et verifie
+ *          l'egalite des valeurs. Standalone (sans framework de test externe).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <cstdio>
 #include <cstring>

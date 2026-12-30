@@ -1,29 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Asset/NkAssetMetadata.h
-// =============================================================================
-// Système de fichiers d'assets et de métadonnées inspiré d'Unreal Engine.
-//
-// Concepts :
-//   NkAssetId       — GUID 128-bit unique par asset
-//   NkAssetPath     — Chemin logique style "/Game/Meshes/Cube"
-//   NkAssetMetadata — Métadonnées attachées à tout asset
-//   NkAssetRegistry — Registre global (scan de répertoire + lookup)
-//   NkAssetFile     — Fichier .nkasset = Header + Archive + Payload binaire optionnel
-//
-// Format fichier .nkasset :
-//   [FileHeader:32][MetadataSize:4][Metadata:NkNative][PayloadSize:8][Payload:bytes]
-//   L'archive de métadonnées est en format NkNative (avec CRC).
-//   Le payload brut est la donnée d'asset (texture, mesh, audio…).
-// =============================================================================
 /**
  * @file NkAssetMetadata.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Identifiant, chemin logique et métadonnées d'un asset, le conteneur .nkasset et le registre des assets.
+ * @details Système de fichiers d'assets et de métadonnées inspiré d'Unreal Engine.
+ *
+ *          Concepts :
+ *            NkAssetId       — GUID 128-bit unique par asset
+ *            NkAssetPath     — Chemin logique style "/Game/Meshes/Cube"
+ *            NkAssetMetadata — Métadonnées attachées à tout asset
+ *            NkAssetRegistry — Registre global (scan de répertoire + lookup)
+ *            NkAssetFile     — Fichier .nkasset = Header + Archive + Payload binaire optionnel
+ *
+ *          Format fichier .nkasset :
+ *            [FileHeader:32][MetadataSize:4][Metadata:NkNative][PayloadSize:8][Payload:bytes]
+ *            L'archive de métadonnées est en format NkNative (avec CRC).
+ *            Le payload brut est la donnée d'asset (texture, mesh, audio…).
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef NKENTSEU_SERIALIZATION_ASSET_NKASSETMETADATA_H
@@ -57,8 +52,8 @@ namespace nkentseu {
 	 * @brief Identifiant 128 bits d'un asset (deux mots de 64 bits). Tout a zero = invalide.
 	 */
 	struct NkAssetId {
-			nk_uint64 lo = 0;
-			nk_uint64 hi = 0;
+			nk_uint64 lo = 0; ///< les 64 bits de poids faible
+			nk_uint64 hi = 0; ///< les 64 bits de poids fort
 
 			/**
 			 * @fn IsValid
@@ -221,11 +216,16 @@ namespace nkentseu {
 	 * @brief Chemin logique d'un asset (ex. "/Game/Meshes/Cube") et son nom (dernier segment).
 	 */
 	struct NkAssetPath {
-			NkString path; // ex: "/Game/Meshes/Cube"
-			NkString name; // ex: "Cube"
+			NkString path; ///< le chemin logique complet, par exemple « /Game/Meshes/Cube »
+			NkString name; ///< le dernier segment du chemin, par exemple « Cube »
 
+			/** @brief Chemin vide. */
 			NkAssetPath() noexcept = default;
 
+			/**
+			 * @brief Construit le chemin depuis `p` et en tire le nom (le texte après le dernier « / »).
+			 * @param p Chemin logique, par exemple « /Game/Meshes/Cube ».
+			 */
 			explicit NkAssetPath(NkStringView p) noexcept : path(p) {
 				// Extraire le nom
 				const char *raw = p.Data();
@@ -308,28 +308,28 @@ namespace nkentseu {
 	 * ajoute a la fin.
 	 */
 	enum class NkAssetType : nk_uint16 {
-		NK_AssetType_Unknown = 0,
-		NK_AssetType_Static_Mesh = 1,
-		NK_AssetType_Skeletal_Mesh = 2,
-		NK_AssetType_Texture_2D = 3,
-		NK_AssetType_Texture_Cube = 4,
-		NK_AssetType_Material = 5,
-		NK_AssetType_Material_Instance = 6,
-		NK_AssetType_Sound = 7,
-		NK_AssetType_Animation = 8,
-		NK_AssetType_Blueprint = 9,
-		NK_AssetType_Data_Table = 10,
-		NK_AssetType_Map = 11,
-		NK_AssetType_World = 12,
-		NK_AssetType_Prefab = 13,
-		NK_AssetType_Font = 14,
-		NK_AssetType_Shader = 15,
-		NK_AssetType_Script = 16,
+		NK_AssetType_Unknown = 0,			///< catégorie inconnue
+		NK_AssetType_Static_Mesh = 1,		///< maillage statique
+		NK_AssetType_Skeletal_Mesh = 2,		///< maillage animé par un squelette
+		NK_AssetType_Texture_2D = 3,		///< texture 2D
+		NK_AssetType_Texture_Cube = 4,		///< texture cubique (six faces)
+		NK_AssetType_Material = 5,			///< matériau
+		NK_AssetType_Material_Instance = 6, ///< instance de matériau (paramètres d'un matériau parent)
+		NK_AssetType_Sound = 7,				///< son
+		NK_AssetType_Animation = 8,			///< clip d'animation (.nkanim)
+		NK_AssetType_Blueprint = 9,			///< blueprint (script visuel)
+		NK_AssetType_Data_Table = 10,		///< table de données
+		NK_AssetType_Map = 11,				///< carte
+		NK_AssetType_World = 12,			///< monde
+		NK_AssetType_Prefab = 13,			///< préfabriqué (entités réutilisables)
+		NK_AssetType_Font = 14,				///< police de caractères
+		NK_AssetType_Shader = 15,			///< shader
+		NK_AssetType_Script = 16,			///< script
 		// Ajout du 2026-09-30 (decision de Rihen) : la machine a etats
 		// d'animation (NKAnima) a sa nature et son extension, `.nkanimctl`. Un
 		// clip reste `Animation` / `.nkanim`. Valeur APRES les existantes : un
 		// numero deja ecrit dans un fichier ne change jamais de sens.
-		NK_AssetType_Animation_Controller = 17,
+		NK_AssetType_Animation_Controller = 17, ///< machine à états d'animation (.nkanimctl)
 		// AJOUTES le 2026-09-29, apres AnimationController (arrive le premier a
 		// la fusion) : aucun fichier n'ecrivait encore 17 ni 18 pour une scene
 		// (.nkscene est du JSON qui porte son "format"), rien ne change de sens.
@@ -342,7 +342,7 @@ namespace nkentseu {
 		// les deux sont exclusifs) : d'ou sa nature et son extension (regle du § 1
 		// de CONVENTIONS_FICHIERS.md). JSON qui porte son "format" (« unkeny.maillage2d »).
 		NK_AssetType_Mesh_2D = 20, ///< un maillage 2D d'Unkeny (.nkmesh2d)
-		NK_AssetType_Custom = 255,
+		NK_AssetType_Custom = 255, ///< catégorie propre à l'application
 	};
 
 	/**
@@ -542,9 +542,9 @@ namespace nkentseu {
 	 * @brief Reference d'un asset vers un autre : `hardRef` true = bloque le chargement, false = chargement paresseux.
 	 */
 	struct NkAssetDependency {
-			NkAssetId id;
-			NkAssetPath path;
-			bool hardRef = true; // hard = bloque le chargement, soft = lazy
+			NkAssetId id;		 ///< identifiant de l'asset visé
+			NkAssetPath path;	 ///< chemin logique de l'asset visé
+			bool hardRef = true; ///< vrai : bloque le chargement ; faux : chargement paresseux
 	};
 
 	// =============================================================================
@@ -557,33 +557,33 @@ namespace nkentseu {
 	 */
 	struct NkAssetMetadata {
 			// ── Identité ─────────────────────────────────────────────────────────────
-			NkAssetId id;
-			NkAssetPath assetPath;
-			NkAssetType type = NkAssetType::NK_AssetType_Unknown;
-			NkString typeName;		 // Nom de classe C++ (ex: "UStaticMesh")
-			NkString sourceFilePath; // Fichier source avant import (ex: .fbx, .png)
+			NkAssetId id;										  ///< identifiant de l'asset
+			NkAssetPath assetPath;								  ///< chemin logique de l'asset
+			NkAssetType type = NkAssetType::NK_AssetType_Unknown; ///< catégorie de l'asset
+			NkString typeName;		 ///< nom de la classe C++ (par exemple « UStaticMesh »)
+			NkString sourceFilePath; ///< fichier source avant l'import (.fbx, .png...)
 
-			// ── Versioning ────────────────────────────────────────────────────────────
-			nk_uint32 assetVersion = 1u;	// Version du schéma de cet asset
-			nk_uint32 engineVersion = 0u;	// Version du moteur lors de la sauvegarde
-			nk_uint64 importTimestamp = 0u; // Unix timestamp de l'import
+			// ── Versions ──────────────────────────────────────────────────────────────
+			nk_uint32 assetVersion = 1u;	///< version du schéma de cet asset
+			nk_uint32 engineVersion = 0u;	///< version du moteur à la sauvegarde
+			nk_uint64 importTimestamp = 0u; ///< date de l'import (horodatage Unix)
 
-			// ── Payload ───────────────────────────────────────────────────────────────
-			nk_uint64 payloadOffset = 0u; // Offset dans le fichier vers les données brutes
-			nk_uint64 payloadSize = 0u;	  // Taille des données brutes (0 si inexistant)
-			nk_uint32 payloadCRC = 0u;	  // CRC32 du payload
+			// ── Charge utile ──────────────────────────────────────────────────────────
+			nk_uint64 payloadOffset = 0u; ///< position des données brutes dans le fichier
+			nk_uint64 payloadSize = 0u;	  ///< taille des données brutes (0 s'il n'y en a pas)
+			nk_uint32 payloadCRC = 0u;	  ///< CRC32 de la charge utile
 
-			// ── Tags et propriétés utilisateur ───────────────────────────────────────
-			NkVector<NkString> tags;
-			NkArchive properties; // Propriétés custom (clé/valeur libres)
+			// ── Étiquettes et propriétés de l'utilisateur ─────────────────────────────
+			NkVector<NkString> tags; ///< étiquettes de l'asset
+			NkArchive properties;	 ///< propriétés libres (clé, valeur)
 
 			// ── Dépendances ───────────────────────────────────────────────────────────
-			NkVector<NkAssetDependency> dependencies;
+			NkVector<NkAssetDependency> dependencies; ///< les assets dont celui-ci dépend
 
-			// ── Thumbnail ────────────────────────────────────────────────────────────
-			NkVector<nk_uint8> thumbnailData; // PNG 128x128 ou vide
+			// ── Vignette ──────────────────────────────────────────────────────────────
+			NkVector<nk_uint8> thumbnailData; ///< image PNG de 128x128, ou vide
 
-			// ── Helpers ───────────────────────────────────────────────────────────────
+			// ── Aides ─────────────────────────────────────────────────────────────────
 			/**
 			 * @fn AddTag
 			 * @brief Ajoute `tag` s'il n'y est pas deja.
@@ -754,7 +754,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// NkAssetFileHeader — En-tête du fichier .nkasset (32 bytes, taille fixe)
+	// NkAssetFileHeader — En-tête du fichier .nkasset (40 octets, taille fixe)
 	// =============================================================================
 	/**
 	 * @struct NkAssetFileHeader
@@ -762,14 +762,14 @@ namespace nkentseu {
 	 * payload, CRC32 de l'en-tete.
 	 */
 	struct NkAssetFileHeader {
-			nk_uint8 magic[8] = {'N', 'K', 'A', 'S', 'S', 'E', 'T', '0'};
-			nk_uint16 formatVersion = 1u;
-			nk_uint16 flags = 0u;		  // réservé
-			nk_uint32 metadataSize = 0u;  // taille du bloc metadata NkNative
-			nk_uint64 payloadOffset = 0u; // offset absolu dans le fichier vers le payload
-			nk_uint64 payloadSize = 0u;	  // taille en bytes du payload
-			nk_uint32 payloadCRC = 0u;	  // CRC32 du payload
-			nk_uint32 headerCRC = 0u;	  // CRC32 de ce header (champ mis à 0 pendant calcul)
+			nk_uint8 magic[8] = {'N', 'K', 'A', 'S', 'S', 'E', 'T', '0'}; ///< signature « NKASSET0 »
+			nk_uint16 formatVersion = 1u;								  ///< version du format
+			nk_uint16 flags = 0u;										  ///< réservé
+			nk_uint32 metadataSize = 0u;								  ///< taille du bloc de métadonnées NkNative
+			nk_uint64 payloadOffset = 0u; ///< position absolue de la charge utile dans le fichier
+			nk_uint64 payloadSize = 0u;	  ///< taille de la charge utile, en octets
+			nk_uint32 payloadCRC = 0u;	  ///< CRC32 de la charge utile
+			nk_uint32 headerCRC = 0u;	  ///< CRC32 de cet en-tête (calculé avec ce champ à 0)
 	};
 
 	static_assert(sizeof(NkAssetFileHeader) == 40u, "NkAssetFileHeader must be 40 bytes");
@@ -1040,12 +1040,12 @@ namespace nkentseu {
 	 * chargement (sans payload).
 	 */
 	struct NkAssetRecord {
-			NkAssetId id;
-			NkAssetPath assetPath;
-			NkAssetType type = NkAssetType::NK_AssetType_Unknown;
-			NkString typeName;
-			NkString diskPath; // Chemin réel du fichier .nkasset sur le disque
-			bool loaded = false;
+			NkAssetId id;										  ///< identifiant de l'asset
+			NkAssetPath assetPath;								  ///< chemin logique de l'asset
+			NkAssetType type = NkAssetType::NK_AssetType_Unknown; ///< catégorie de l'asset
+			NkString typeName;									  ///< nom de la classe C++
+			NkString diskPath;									  ///< chemin réel du fichier .nkasset sur le disque
+			bool loaded = false;								  ///< vrai si l'asset est chargé en mémoire
 	};
 
 	// =============================================================================

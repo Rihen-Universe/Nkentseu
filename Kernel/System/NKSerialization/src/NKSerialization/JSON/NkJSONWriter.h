@@ -1,32 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/JSON/NkJSONWriter.h
-// Sérialiseur JSON pour NkArchive — écriture de données structurées en format JSON.
-//
-// Design :
-//  - Écriture récursive avec gestion configurable de l'indentation
-//  - Support complet des nœuds : scalaires, objets (mappings) et tableaux (arrays)
-//  - Échappement JSON-safe des caractères spéciaux (\", \\, \n, etc.)
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Options de formatage : pretty-print avec indentation configurable ou compact
-//
-// Format JSON produit :
-//  - Objet racine : { "key1": value1, "key2": value2, ... }
-//  - Valeurs scalaires : null, booléens, nombres, strings échappés
-//  - Objets imbriqués : { "nested": { "key": "value" } }
-//  - Tableaux : [ "item1", "item2", { "obj": "val" } ]
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkJSONWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Sérialiseur JSON depuis NkArchive.
+ * @details Sérialiseur JSON pour NkArchive — écriture de données structurées en format JSON.
+ *
+ *          Design :
+ *           - Écriture récursive avec gestion configurable de l'indentation
+ *           - Support complet des nœuds : scalaires, objets (mappings) et tableaux (arrays)
+ *           - Échappement JSON-safe des caractères spéciaux (\", \\, \n, etc.)
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Options de formatage : pretty-print avec indentation configurable ou compact
+ *
+ *          Format JSON produit :
+ *           - Objet racine : { "key1": value1, "key2": value2, ... }
+ *           - Valeurs scalaires : null, booléens, nombres, strings échappés
+ *           - Objets imbriqués : { "nested": { "key": "value" } }
+ *           - Tableaux : [ "item1", "item2", { "obj": "val" } ]
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -107,7 +98,7 @@ namespace nkentseu {
 	 *
 	 * // Écriture avec pretty-print par défaut
 	 * nkentseu::NkString json = nkentseu::NkJSONWriter::WriteArchive(config);
-	 * printf("%s\n", json.CStr());
+	 * NK_FOUNDATION_LOG_INFO("%s", json.CStr());
 	 *
 	 * // Ou écriture compacte dans un buffer existant
 	 * nkentseu::NkString buffer;
@@ -334,8 +325,3 @@ namespace nkentseu {
 		#endif
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

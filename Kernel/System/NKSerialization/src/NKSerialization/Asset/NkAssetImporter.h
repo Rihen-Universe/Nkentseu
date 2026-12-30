@@ -1,24 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Asset/NkAssetImporter.h
-// =============================================================================
-// Système d'import d'assets inspiré d'Unreal Engine.
-//
-// Pipeline :
-//   Fichier source (fbx, png, wav…)
-//      → NkAssetImporter::Import()
-//          → NkAssetMetadata + payload binaire
-//              → NkAssetIO::Write() → .nkasset
-//
-// Fonctionnalités :
-//   - Détection automatique du type par extension
-//   - Génération de l'AssetId unique
-//   - Stockage du chemin source pour re-import
-//   - Timestamps pour détecter les changements
-//   - Compression optionnelle du payload
-// =============================================================================
+/**
+ * @file NkAssetImporter.h
+ * @brief Système d'import d'assets inspiré d'Unreal Engine.
+ * @details Pipeline :
+ *            Fichier source (fbx, png, wav…)
+ *               → NkAssetImporter::Import()
+ *                   → NkAssetMetadata + payload binaire
+ *                       → NkAssetIO::Write() → .nkasset
+ *
+ *          Fonctionnalités :
+ *            - Détection automatique du type par extension
+ *            - Génération de l'AssetId unique
+ *            - Stockage du chemin source pour re-import
+ *            - Timestamps pour détecter les changements
+ *            - Compression optionnelle du payload
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef NKENTSEU_SERIALIZATION_ASSET_NKASSETIMPORTER_H
@@ -40,22 +38,22 @@ namespace nkentseu {
 	 * Valeurs par defaut = import brut.
 	 */
 	struct NkImportOptions {
-			// Compression du payload (requiert LZ4 en production)
+			/// @brief Compresser la charge utile (demande LZ4 en production).
 			bool compressPayload = false;
 
-			// Générer un thumbnail 128x128 (pas implémenté sans librairie image)
+			/// @brief Produire une vignette de 128x128 (pas faite sans bibliothèque d'images).
 			bool generateThumbnail = false;
 
-			// Chemin logique cible ex: "/Game/Textures"
+			/// @brief Chemin logique cible, par exemple « /Game/Textures ».
 			NkString targetPath;
 
-			// Nom custom (vide = nom du fichier source sans extension)
+			/// @brief Nom choisi (vide : le nom du fichier source sans extension).
 			NkString overrideName;
 
-			// Tags à ajouter automatiquement
+			/// @brief Étiquettes ajoutées d'office.
 			NkVector<NkString> autoTags;
 
-			// Propriétés custom
+			/// @brief Propriétés ajoutées par l'appelant.
 			NkArchive extraProperties;
 	};
 
@@ -68,12 +66,12 @@ namespace nkentseu {
 	 * les tailles sont remplis.
 	 */
 	struct NkImportResult {
-			bool success = false;
-			NkAssetId assetId;
-			NkString outputPath; // chemin du .nkasset généré
-			NkString error;
-			nk_size payloadSize = 0u;
-			nk_size outputSize = 0u; // taille totale du .nkasset
+			bool success = false;	  ///< vrai si l'import a réussi
+			NkAssetId assetId;		  ///< identifiant de l'asset produit
+			NkString outputPath;	  ///< chemin du .nkasset produit
+			NkString error;			  ///< la raison de l'échec (vide en cas de succès)
+			nk_size payloadSize = 0u; ///< taille de la charge utile, en octets
+			nk_size outputSize = 0u;  ///< taille totale du .nkasset, en octets
 	};
 
 	// =============================================================================
@@ -382,11 +380,11 @@ namespace nkentseu {
 			 * taille maximale des textures (pixels, 0 = sans limite).
 			 */
 			struct CookOptions {
-					Platform platform = Platform::NK_Platform_PC;
-					bool compressPayload = true;
-					bool stripSourcePaths = true; // Retirer sourceFilePath du cooked build
-					bool stripThumbnails = true;
-					nk_uint32 maxTextureSize = 4096u; // px (0 = pas de limite)
+					Platform platform = Platform::NK_Platform_PC; ///< plateforme visée
+					bool compressPayload = true;				  ///< compresser la charge utile
+					bool stripSourcePaths = true;				  ///< retirer sourceFilePath de la version cuite
+					bool stripThumbnails = true;				  ///< retirer les vignettes
+					nk_uint32 maxTextureSize = 4096u; ///< taille maximale des textures, en pixels (0 : sans limite)
 			};
 
 			// Cuit un .nkasset vers un répertoire de destination

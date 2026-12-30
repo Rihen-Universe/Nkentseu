@@ -1,20 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NKSerialization/JSON/NkJSONValue.cpp
-// Implémentation des utilitaires d'échappement/déchappement JSON.
-//
-// Design :
-//  - NkJSONEscapeString : échappement RFC 8259 avec pré-allocation
-//  - NkJSONUnescapeString : décodage robuste avec gestion d'erreurs
-//  - Support minimal de \uXXXX (émet '?' pour extension future)
-//  - Aucune allocation dynamique inutile : Reserve() pour éviter les realloc
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkJSONValue.cpp
+ * @brief Implémentation des utilitaires d'échappement/déchappement JSON.
+ * @details Design :
+ *          - NkJSONEscapeString : échappement RFC 8259 avec pré-allocation
+ *          - NkJSONUnescapeString : décodage robuste avec gestion d'erreurs
+ *          - Support minimal de \uXXXX (émet '?' pour extension future)
+ *          - Aucune allocation dynamique inutile : Reserve() pour éviter les realloc
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/JSON/NkJSONValue.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -169,8 +163,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

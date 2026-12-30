@@ -1,33 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Native/NkReflect.h
-// Système de réflexion statique minimaliste pour sérialisation automatique.
-//
-// Design :
-//  - Réflexion compile-time via macros et SFINAE (aucun RTTI runtime)
-//  - Sérialisation automatique des structs C++ via NK_REFLECT_* macros
-//  - Support des types scalaires, strings, et types imbriqués réfléchis
-//  - Intégration transparente avec NkISerializable pour polymorphisme
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_API (header-only, inline)
-//  - Aucune allocation dynamique : tout passe par NkArchive intermédiaire
-//
-// Types supportés automatiquement :
-//  - Scalaires : bool, int8..int64, uint8..uint64, float32, float64
-//  - Strings : NkString (UTF-8)
-//  - Types imbriqués : tout type avec NK_REFLECT_BEGIN/END
-//  - Polymorphique : tout type dérivant de NkISerializable
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkReflect.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Réflexion statique minimale pour la sérialisation automatique.
+ * @details Design :
+ *           - Réflexion compile-time via macros et SFINAE (aucun RTTI runtime)
+ *           - Sérialisation automatique des structs C++ via NK_REFLECT_* macros
+ *           - Support des types scalaires, strings, et types imbriqués réfléchis
+ *           - Intégration transparente avec NkISerializable pour polymorphisme
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_API (header-only, inline)
+ *           - Aucune allocation dynamique : tout passe par NkArchive intermédiaire
+ *
+ *          Types supportés automatiquement :
+ *           - Scalaires : bool, int8..int64, uint8..uint64, float32, float64
+ *           - Strings : NkString (UTF-8)
+ *           - Types imbriqués : tout type avec NK_REFLECT_BEGIN/END
+ *           - Polymorphique : tout type dérivant de NkISerializable
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -882,8 +871,3 @@ namespace nkentseu {
 	   - Toutes les fonctions sont stateless — thread-safe par conception
 	   - L'archive NkArchive passé en paramètre n'est pas thread-safe — synchronisation externe requise si partagé
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

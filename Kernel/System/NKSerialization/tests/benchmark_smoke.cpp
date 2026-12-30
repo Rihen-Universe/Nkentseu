@@ -1,11 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/benchmark_smoke.cpp
-// =============================================================================
-// Benchmark minimal standalone (sans framework de test).
-// =============================================================================
+/**
+ * @file benchmark_smoke.cpp
+ * @brief Benchmark minimal standalone (sans framework de test).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSerialization/NkArchive.h"
 #include "NKSerialization/JSON/NkJSONReader.h"
 #include "NKSerialization/JSON/NkJSONWriter.h"

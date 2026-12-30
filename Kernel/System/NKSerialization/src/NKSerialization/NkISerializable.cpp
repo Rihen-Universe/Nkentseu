@@ -1,29 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkISerializable.cpp — Implémentations non-template
-// =============================================================================
 /**
  * @file NkISerializable.cpp
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Implémentation des méthodes non-template de NkISerializable et NkSerializableRegistry.
  *
- * Ce fichier contient :
- * - Le destructeur virtuel de NkISerializable (définition pour vtable)
- * - L'implémentation du singleton Global() de NkSerializableRegistry
- * - Les méthodes RegisterFactory(), Unregister(), Create(), IsRegistered()
- * - La logique de recherche/insertion/suppression dans le registre
+ *        Ce fichier contient :
+ *        - Le destructeur virtuel de NkISerializable (définition pour vtable)
+ *        - L'implémentation du singleton Global() de NkSerializableRegistry
+ *        - Les méthodes RegisterFactory(), Unregister(), Create(), IsRegistered()
+ *        - La logique de recherche/insertion/suppression dans le registre
  *
- * 🔹 Pourquoi séparer ?
- * - Réduction du temps de compilation : la logique du registry n'est recompilée
- *   que si ce .cpp change, pas à chaque inclusion du header
- * - Encapsulation : les détails d'implémentation (recherche linéaire, buffer fixe)
- *   sont cachés aux utilisateurs du header
- * - Maintenance : plus facile de profiler/déboguer les opérations du registry
- *
+ *        🔹 Pourquoi séparer ?
+ *        - Réduction du temps de compilation : la logique du registry n'est recompilée
+ *          que si ce .cpp change, pas à chaque inclusion du header
+ *        - Encapsulation : les détails d'implémentation (recherche linéaire, buffer fixe)
+ *          sont cachés aux utilisateurs du header
+ *        - Maintenance : plus facile de profiler/déboguer les opérations du registry
+ * @details Implémentations non-template
  * @note Les méthodes template (Register<T>) restent dans le header car requises
  *       pour l'instantiation à chaque site d'appel — contrainte du langage C++.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #include "NkISerializable.h"

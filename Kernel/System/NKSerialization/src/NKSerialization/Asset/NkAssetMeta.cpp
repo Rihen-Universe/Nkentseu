@@ -1,16 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAssetMeta.cpp
-// =============================================================================
-// Description :
-//   Le fichier de metadonnees « .nkmeta » (NkAssetMeta.h) : texte JSON a cles
-//   ordonnees (NkArchive garde l'ordre d'insertion), lecture tolerante, GUID
-//   unique, empreinte d'un fichier.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkAssetMeta.cpp
+ * @brief Le fichier de metadonnees « .nkmeta » (NkAssetMeta.h) : texte JSON a cles
+ *        ordonnees (NkArchive garde l'ordre d'insertion), lecture tolerante, GUID
+ *        unique, empreinte d'un fichier.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSerialization/Asset/NkAssetMeta.h"
 
 #include "NKFileSystem/NkFile.h"

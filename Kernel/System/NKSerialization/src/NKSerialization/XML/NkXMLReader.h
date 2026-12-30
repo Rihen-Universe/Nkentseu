@@ -1,40 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/XML/NkXMLReader.h
-// Désérialiseur XML pour NkArchive — lecture de données structurées depuis XML.
-//
-// Design :
-//  - Parsing token par token avec gestion récursive des blocs imbriqués
-//  - Support des éléments <entry>, <object> et <array> avec attributs
-//  - Unescape XML des entités (&amp;, &lt;, &gt;, &quot;, &apos;)
-//  - Reconstruction des types via attribut type= pour round-trip fidelity
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Message d'erreur optionnel via paramètre NkString* outError
-//
-// Format XML supporté :
-//  - Racine obligatoire : <archive>...</archive>
-//  - Scalaires : <entry key="..." type="...">value</entry>
-//  - Objets : <object key="...">[enfants]</object>
-//  - Tableaux : <array key="..." count="N">[éléments indexés]</array>
-//  - Types : null, bool, int64, uint64, float64, string
-//
-// Limitations connues :
-//  - Pas de support des espaces de noms XML (xmlns)
-//  - Pas de support des CDATA ou processing instructions
-//  - Les attributs autres que key/type/count sont ignorés
-//  - Parsing non-validant : tolérant aux erreurs mineures
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkXMLReader.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Désérialiseur XML vers NkArchive.
+ * @details Désérialiseur XML pour NkArchive — lecture de données structurées depuis XML.
+ *
+ *          Design :
+ *           - Parsing token par token avec gestion récursive des blocs imbriqués
+ *           - Support des éléments <entry>, <object> et <array> avec attributs
+ *           - Unescape XML des entités (&amp;, &lt;, &gt;, &quot;, &apos;)
+ *           - Reconstruction des types via attribut type= pour round-trip fidelity
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Message d'erreur optionnel via paramètre NkString* outError
+ *
+ *          Format XML supporté :
+ *           - Racine obligatoire : <archive>...</archive>
+ *           - Scalaires : <entry key="..." type="...">value</entry>
+ *           - Objets : <object key="...">[enfants]</object>
+ *           - Tableaux : <array key="..." count="N">[éléments indexés]</array>
+ *           - Types : null, bool, int64, uint64, float64, string
+ *
+ *          Limitations connues :
+ *           - Pas de support des espaces de noms XML (xmlns)
+ *           - Pas de support des CDATA ou processing instructions
+ *           - Les attributs autres que key/type/count sont ignorés
+ *           - Parsing non-validant : tolérant aux erreurs mineures
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -118,9 +109,9 @@ namespace nkentseu {
 	 * if (nkentseu::NkXMLReader::ReadArchive(xml, config, &error)) {
 	 *     nkentseu::NkString appName;
 	 *     config.GetString("app.name", appName);
-	 *     printf("App: %s\n", appName.CStr());
+	 *     NK_FOUNDATION_LOG_INFO("Application : %s", appName.CStr());
 	 * } else {
-	 *     printf("Parse error: %s\n", error.CStr());
+	 *     NK_FOUNDATION_LOG_ERROR("Erreur de lecture : %s", error.CStr());
 	 * }
 	 * @endcode
 	 */
@@ -253,13 +244,13 @@ namespace nkentseu {
 		nkentseu::NkString error;
 
 		if (!nkentseu::NkXMLReader::ReadArchive(xml, result, &error)) {
-			// Affichage de l'erreur pour debugging
-			printf("XML Error: %s\n", error.CStr());
+			// Affichage de l'erreur pour la mise au point
+			NK_FOUNDATION_LOG_ERROR("Erreur XML : %s", error.CStr());
 
-			// En production : logging structuré ou retour à l'utilisateur
-			// logger.Error("Config parse error: %s", error.CStr());
+			// En production : journal structuré ou retour à l'utilisateur
+			// logger.Error("Erreur de lecture de la configuration : %s", error.CStr());
 		} else {
-			printf("Parsed %zu entries successfully\n", result.Size());
+			NK_FOUNDATION_LOG_INFO("%zu entrées lues", result.Size());
 		}
 	}
 */
@@ -294,11 +285,9 @@ namespace nkentseu {
 			if (data.GetObject("game", game)) {
 				nkentseu::NkString title;
 				game.GetString("title", title);
-				printf("Game: %s v", title.CStr());
-
 				nk_float64 version = 0.0;
 				game.GetFloat64("version", version);
-				printf("%.1f\n", version);
+				NK_FOUNDATION_LOG_INFO("Jeu : %s v%.1f", title.CStr(), version);
 			}
 		}
 	}
@@ -342,8 +331,3 @@ namespace nkentseu {
 	// auto* player = LoadSerializableFromXML(xmlData, "PlayerData");
 	// if (player) { utiliser... delete player; }
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

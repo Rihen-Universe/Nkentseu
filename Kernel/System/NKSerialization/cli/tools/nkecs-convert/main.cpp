@@ -1,13 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// cli/tools/nkecs-convert/main.cpp
-// =============================================================================
-// Outil de conversion entre formats de sérialisation.
-// Usage: nkecs-convert <input> <output>
-//   Formats détectés automatiquement depuis l'extension.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief Outil de conversion entre formats de sérialisation.
+ *        Utilisation : nkecs-convert <entrée> <sortie>
+ *        Formats détectés automatiquement depuis l'extension.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSerialization/NkAllHeaders.h"
 #include <cstdio>
 #include <cstring>

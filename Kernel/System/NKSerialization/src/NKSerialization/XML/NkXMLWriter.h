@@ -1,34 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/XML/NkXMLWriter.h
-// Sérialiseur XML pour NkArchive — écriture de données structurées en format XML.
-//
-// Design :
-//  - Écriture récursive avec gestion configurable de l'indentation
-//  - Support des nœuds scalaires, objets (éléments imbriqués) et tableaux (séquences)
-//  - Échappement XML-safe des caractères spéciaux (&, <, >, ", ')
-//  - Attributs type pour préservation sémantique des valeurs scalaires
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Options de formatage : pretty-print avec indentation configurable
-//
-// Format XML produit :
-//  - Racine <archive> contenant tous les éléments
-//  - Éléments <entry key="..." type="..."> pour les scalaires
-//  - Éléments <object key="..."> pour les objets imbriqués
-//  - Éléments <array key="..." count="N"> pour les tableaux
-//  - Attribut type : null, bool, int64, uint64, float64, string
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkXMLWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Sérialiseur XML depuis NkArchive.
+ * @details Sérialiseur XML pour NkArchive — écriture de données structurées en format XML.
+ *
+ *          Design :
+ *           - Écriture récursive avec gestion configurable de l'indentation
+ *           - Support des nœuds scalaires, objets (éléments imbriqués) et tableaux (séquences)
+ *           - Échappement XML-safe des caractères spéciaux (&, <, >, ", ')
+ *           - Attributs type pour préservation sémantique des valeurs scalaires
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Options de formatage : pretty-print avec indentation configurable
+ *
+ *          Format XML produit :
+ *           - Racine <archive> contenant tous les éléments
+ *           - Éléments <entry key="..." type="..."> pour les scalaires
+ *           - Éléments <object key="..."> pour les objets imbriqués
+ *           - Éléments <array key="..." count="N"> pour les tableaux
+ *           - Attribut type : null, bool, int64, uint64, float64, string
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -118,7 +109,7 @@ namespace nkentseu {
 	 *
 	 * // Écriture avec pretty-print par défaut
 	 * nkentseu::NkString xml = nkentseu::NkXMLWriter::WriteArchive(config);
-	 * printf("%s\n", xml.CStr());
+	 * NK_FOUNDATION_LOG_INFO("%s", xml.CStr());
 	 *
 	 * // Ou écriture compacte dans un buffer existant
 	 * nkentseu::NkString buffer;
@@ -349,8 +340,3 @@ namespace nkentseu {
 		#endif
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

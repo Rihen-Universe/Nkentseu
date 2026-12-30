@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/XML/NkXMLReader.cpp
-// Implémentation du désérialiseur XML pour NkArchive.
-//
-// Design :
-//  - Parsing token par token avec suivi de curseur dans la source
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Gestion robuste des entités XML et des attributs
-//  - Parsing récursif des blocs <object> et <array>
-//  - Message d'erreur optionnel pour debugging en production
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkXMLReader.cpp
+ * @brief Implémentation du désérialiseur XML pour NkArchive.
+ * @details Design :
+ *          - Parsing token par token avec suivi de curseur dans la source
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Gestion robuste des entités XML et des attributs
+ *          - Parsing récursif des blocs <object> et <array>
+ *          - Message d'erreur optionnel pour debugging en production
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/XML/NkXMLReader.h"
 
@@ -500,8 +494,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

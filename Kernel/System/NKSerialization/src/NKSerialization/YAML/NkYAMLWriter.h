@@ -1,33 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/YAML/NkYAMLWriter.h
-// Sérialiseur YAML pour NkArchive — écriture de données structurées en format YAML.
-//
-// Design :
-//  - Écriture récursive avec gestion correcte de l'indentation
-//  - Support des nœuds scalaires, objets (block mapping) et tableaux (block sequence)
-//  - Échappement sécurisé des chaînes avec single quotes YAML
-//  - Détection automatique des clés nécessitant des guillemets
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Aucune allocation dynamique inutile : réutilisation de NkString pour le buffer
-//
-// Format YAML produit :
-//  - Blocs indentés avec 2 espaces par niveau (standard YAML lisible)
-//  - Clés simples non quotées, clés spéciales quotées avec single quotes
-//  - Valeurs scalaires : null (~), booléens, nombres, strings échappés
-//  - Tableaux : syntaxe "- item" avec indentation correcte
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkYAMLWriter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Sérialiseur YAML depuis NkArchive.
+ * @details Sérialiseur YAML pour NkArchive — écriture de données structurées en format YAML.
+ *
+ *          Design :
+ *           - Écriture récursive avec gestion correcte de l'indentation
+ *           - Support des nœuds scalaires, objets (block mapping) et tableaux (block sequence)
+ *           - Échappement sécurisé des chaînes avec single quotes YAML
+ *           - Détection automatique des clés nécessitant des guillemets
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Aucune allocation dynamique inutile : réutilisation de NkString pour le buffer
+ *
+ *          Format YAML produit :
+ *           - Blocs indentés avec 2 espaces par niveau (standard YAML lisible)
+ *           - Clés simples non quotées, clés spéciales quotées avec single quotes
+ *           - Valeurs scalaires : null (~), booléens, nombres, strings échappés
+ *           - Tableaux : syntaxe "- item" avec indentation correcte
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -105,7 +96,7 @@ namespace nkentseu {
 	 *
 	 * // Écriture dans une chaîne
 	 * nkentseu::NkString yaml = nkentseu::NkYAMLWriter::WriteArchive(config);
-	 * printf("%s\n", yaml.CStr());
+	 * NK_FOUNDATION_LOG_INFO("%s", yaml.CStr());
 	 *
 	 * // Ou écriture dans un buffer existant
 	 * nkentseu::NkString buffer;
@@ -341,8 +332,3 @@ namespace nkentseu {
 	// PlayerData player;
 	// SaveSerializable(&player, "player_save.yaml");
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

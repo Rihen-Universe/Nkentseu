@@ -1,45 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Native/NkNativeFormat.h
-// Format binaire maison optimisé "NKS1" avec compression et CRC32.
-//
-// Design :
-//  - Format binaire compact avec header versionné et flags extensibles
-//  - Sérialisation little-endian pour portabilité multi-plateforme
-//  - CRC32 IEEE 802.3 pour détection de corruption (optionnel)
-//  - Stub de compression LZ4-ready (copie directe si LZ4 absent)
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Aucune dépendance STL : tout via NkVector, NkString, types natifs
-//
-// Structure binaire :
-//   [Header: 12 bytes]
-//     - Magic:4 = 'NKS1' (0x314B534E little-endian)
-//     - Version:2 = 2 (support int64/uint64/float64 full-width)
-//     - Flags:2 = bit0=compression, bit1=CRC32 footer
-//     - UncompressedSize:4 = taille des données avant compression
-//   [Payload: variable]
-//     - EntryCount:4
-//     - Pour chaque entrée :
-//       - KeyLen:2 + Key:KeyLen + Type:1 + ValueLen:4 + Value:ValueLen
-//       - (optionnel) EntryChecksum:2 si flag CHECKSUM
-//   [Footer: 8 bytes] (si flag CHECKSUM)
-//     - CRC32:4 + Reserved:4
-//
-// Types natifs supportés :
-//   - Null, Bool, Int64, UInt64, Float64, String, Object, Array
-//   - Tous stockés en little-endian pour cohérence multi-plateforme
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkNativeFormat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Format binaire maison NKS1, avec compression et CRC32.
+ * @details Design :
+ *           - Format binaire compact avec header versionné et flags extensibles
+ *           - Sérialisation little-endian pour portabilité multi-plateforme
+ *           - CRC32 IEEE 802.3 pour détection de corruption (optionnel)
+ *           - Stub de compression LZ4-ready (copie directe si LZ4 absent)
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Aucune dépendance STL : tout via NkVector, NkString, types natifs
+ *
+ *          Structure binaire :
+ *            [Header: 12 bytes]
+ *              - Magic:4 = 'NKS1' (0x314B534E little-endian)
+ *              - Version:2 = 2 (support int64/uint64/float64 full-width)
+ *              - Flags:2 = bit0=compression, bit1=CRC32 footer
+ *              - UncompressedSize:4 = taille des données avant compression
+ *            [Payload: variable]
+ *              - EntryCount:4
+ *              - Pour chaque entrée :
+ *                - KeyLen:2 + Key:KeyLen + Type:1 + ValueLen:4 + Value:ValueLen
+ *                - (optionnel) EntryChecksum:2 si flag CHECKSUM
+ *            [Footer: 8 bytes] (si flag CHECKSUM)
+ *              - CRC32:4 + Reserved:4
+ *
+ *          Types natifs supportés :
+ *            - Null, Bool, Int64, UInt64, Float64, String, Object, Array
+ *            - Tous stockés en little-endian pour cohérence multi-plateforme
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -970,7 +959,7 @@ namespace nkentseu {
 		 *         fileData.Data(), fileData.Size(), result, &error)) {
 		 *     // result contient les données désérialisées
 		 * } else {
-		 *     printf("Load failed: %s\n", error.CStr());
+		 *     NK_FOUNDATION_LOG_ERROR("Échec du chargement : %s", error.CStr());
 		 * }
 		 * @endcode
 		 */
@@ -1336,9 +1325,9 @@ namespace nkentseu {
 		 * Player loaded;
 		 * nkentseu::NkString error;
 		 * if (nkentseu::native::DeserializeFromNative(buffer.Data(), buffer.Size(), loaded, &error)) {
-		 *     // loaded contient les données du player
+		 *     // loaded contient les données du joueur
 		 * } else {
-		 *     printf("Load failed: %s\n", error.CStr());
+		 *     NK_FOUNDATION_LOG_ERROR("Échec du chargement : %s", error.CStr());
 		 * }
 		 * @endcode
 		 */
@@ -1379,7 +1368,7 @@ namespace nkentseu {
 		// Sérialisation en binaire NKS1
 		nkentseu::NkVector<nk_uint8> buffer;
 		if (!nkentseu::native::NkNativeWriter::WriteArchive(data, buffer)) {
-			printf("Serialization failed\n");
+			NK_FOUNDATION_LOG_ERROR("Échec de la sérialisation");
 			return;
 		}
 
@@ -1396,9 +1385,9 @@ namespace nkentseu {
 			// Utilisation des données chargées
 			nk_int32 count = 0;
 			result.GetInt32("count", count);
-			printf("Loaded count: %d\n", count);
+			NK_FOUNDATION_LOG_INFO("Compte chargé : %d", count);
 		} else {
-			printf("Deserialization failed: %s\n", error.CStr());
+			NK_FOUNDATION_LOG_ERROR("Échec de la désérialisation : %s", error.CStr());
 		}
 	}
 */
@@ -1426,10 +1415,10 @@ namespace nkentseu {
 		nkentseu::NkString error;
 		if (nkentseu::native::NkNativeReader::ReadArchive(
 				safeBuffer.Data(), safeBuffer.Size(), loaded, &error)) {
-			printf("Config loaded successfully\n");
+			NK_FOUNDATION_LOG_INFO("Configuration chargée");
 		} else {
 			// En cas de corruption : error contiendra "CRC32 mismatch"
-			printf("Integrity check failed: %s\n", error.CStr());
+			NK_FOUNDATION_LOG_ERROR("Échec du contrôle d'intégrité : %s", error.CStr());
 		}
 	}
 */
@@ -1457,8 +1446,8 @@ namespace nkentseu {
 		nkentseu::NkVector<nk_uint8> uncompressed;
 		nkentseu::native::NkNativeWriter::WriteArchive(largeData, uncompressed);
 
-		printf("Uncompressed: %zu bytes\n", uncompressed.Size());
-		printf("Compressed:   %zu bytes\n", compressed.Size());
+		NK_FOUNDATION_LOG_INFO("Non compressé : %zu octets", uncompressed.Size());
+		NK_FOUNDATION_LOG_INFO("Compressé :     %zu octets", compressed.Size());
 		// En production avec LZ4 : compressed sera significativement plus petit
 
 		// La désérialisation gère automatiquement le flag COMPRESSED :
@@ -1512,10 +1501,10 @@ namespace nkentseu {
 
 		if (nkentseu::native::DeserializeFromNative(
 				saveBuffer.Data(), saveBuffer.Size(), loaded, &error)) {
-			printf("Loaded: level=%u, health=%.1f, zone=%s\n",
+			NK_FOUNDATION_LOG_INFO("Chargé : niveau=%u, santé=%.1f, zone=%s",
 				   loaded.level, loaded.playerHealth, loaded.currentZone.CStr());
 		} else {
-			printf("Load failed: %s\n", error.CStr());
+			NK_FOUNDATION_LOG_ERROR("Échec du chargement : %s", error.CStr());
 		}
 	}
 */
@@ -1530,7 +1519,7 @@ namespace nkentseu {
 		// Chargement du fichier
 		nkentseu::NkVector<nk_uint8> fileData = File::ReadBinary(filename);
 		if (fileData.Empty()) {
-			printf("Failed to read file: %s\n", filename);
+			NK_FOUNDATION_LOG_ERROR("Lecture du fichier impossible : %s", filename);
 			return false;
 		}
 
@@ -1538,23 +1527,23 @@ namespace nkentseu {
 		nkentseu::NkString error;
 		if (!nkentseu::native::NkNativeReader::ReadArchive(
 				fileData.Data(), fileData.Size(), out, &error)) {
-			// Logging structuré pour debugging
-			printf("Parse error in %s: %s\n", filename, error.CStr());
+			// Journal structuré pour la mise au point
+			NK_FOUNDATION_LOG_ERROR("Erreur de lecture dans %s : %s", filename, error.CStr());
 
-			// Analyse du type d'erreur pour récupération
+			// Analyse du type d'erreur pour récupération (le lecteur écrit ses messages en anglais)
 			if (error.StartsWith("Invalid native magic")) {
-				printf("  → Wrong file format (expected NKS1)\n");
+				NK_FOUNDATION_LOG_ERROR("  → Mauvais format de fichier (NKS1 attendu)");
 			} else if (error.StartsWith("Unsupported native version")) {
-				printf("  → File created with newer version of the engine\n");
+				NK_FOUNDATION_LOG_ERROR("  → Fichier écrit par une version plus récente du moteur");
 			} else if (error.StartsWith("CRC32 mismatch")) {
-				printf("  → File corrupted during storage or transfer\n");
+				NK_FOUNDATION_LOG_ERROR("  → Fichier corrompu pendant le stockage ou le transfert");
 			}
 			return false;
 		}
 
-		// Validation post-parsing optionnelle
+		// Validation optionnelle après la lecture
 		if (out.Empty()) {
-			printf("Warning: archive is empty (valid but no data)\n");
+			NK_FOUNDATION_LOG_WARN("Attention : archive vide (valide mais sans données)");
 		}
 
 		return true;
@@ -1601,8 +1590,3 @@ namespace nkentseu {
 	   - Magic number lisible "NKS1" : permet l'inspection hexadécimale rapide
 	   - Structure prévisible : header(12) + payload + footer(8 optionnel)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

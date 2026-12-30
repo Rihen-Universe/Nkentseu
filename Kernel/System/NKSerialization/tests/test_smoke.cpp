@@ -1,11 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// tests/test_smoke.cpp
-// =============================================================================
-// Tests fonctionnels standalone (sans framework de test externe).
-// =============================================================================
+/**
+ * @file test_smoke.cpp
+ * @brief Tests fonctionnels standalone (sans framework de test externe).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <cstdio>
 #include <cstring>
 #include <cassert>

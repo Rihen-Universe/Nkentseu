@@ -1,20 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/JSON/NkJSONWriter.cpp
-// Implémentation du sérialiseur JSON pour NkArchive.
-//
-// Design :
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Écriture récursive avec gestion configurable de l'indentation
-//  - Échappement JSON-safe des caractères spéciaux via NkJSONEscapeString()
-//  - Aucune allocation dynamique inutile : buffer réutilisé par l'appelant
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkJSONWriter.cpp
+ * @brief Implémentation du sérialiseur JSON pour NkArchive.
+ * @details Design :
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Écriture récursive avec gestion configurable de l'indentation
+ *          - Échappement JSON-safe des caractères spéciaux via NkJSONEscapeString()
+ *          - Aucune allocation dynamique inutile : buffer réutilisé par l'appelant
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/JSON/NkJSONWriter.h"
 #include "NKSerialization/JSON/NkJSONValue.h"
@@ -301,8 +295,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

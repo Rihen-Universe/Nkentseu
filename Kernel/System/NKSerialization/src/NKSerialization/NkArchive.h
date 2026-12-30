@@ -1,34 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkArchive.h
-// Archive centrale clé/valeur servant d'intermédiaire universel entre formats.
-//
-// Design :
-//  - Architecture hiérarchique : NkArchiveValue → NkArchiveNode → NkArchive
-//  - Support multi-format : JSON, YAML, XML, Binary, NkNative via interface unifiée
-//  - Double API : plate (clés simples) ET hiérarchique (chemins "a.b.c")
-//  - Sérialisation canonique : représentation textuelle + union binaire optimisée
-//  - Compatibilité Unreal-style : méta-données via clé "__meta__"
-//  - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Enums en UPPER_SNAKE_CASE strict pour cohérence projet
-//
-// Hiérarchie des types :
-//   NkArchiveValue  → scalaire portable (null, bool, int64, uint64, float64, string)
-//   NkArchiveNode   → conteneur polymorphe (scalaire | objet | array)
-//   NkArchive       → table associative ordonnée clé → NkArchiveNode
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkArchive.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Archive centrale clé/valeur, intermédiaire commun à tous les formats.
+ * @details Design :
+ *           - Architecture hiérarchique : NkArchiveValue → NkArchiveNode → NkArchive
+ *           - Support multi-format : JSON, YAML, XML, Binary, NkNative via interface unifiée
+ *           - Double API : plate (clés simples) ET hiérarchique (chemins "a.b.c")
+ *           - Sérialisation canonique : représentation textuelle + union binaire optimisée
+ *           - Compatibilité Unreal-style : méta-données via clé "__meta__"
+ *           - Export contrôlé via NKENTSEU_SERIALIZATION_CLASS_EXPORT
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Enums en UPPER_SNAKE_CASE strict pour cohérence projet
+ *
+ *          Hiérarchie des types :
+ *            NkArchiveValue  → scalaire portable (null, bool, int64, uint64, float64, string)
+ *            NkArchiveNode   → conteneur polymorphe (scalaire | objet | array)
+ *            NkArchive       → table associative ordonnée clé → NkArchiveNode
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -983,7 +972,7 @@ namespace nkentseu {
 	 *
 	 * nkentseu::NkString appName;
 	 * if (config.GetString("app.name", appName)) {
-	 *     printf("App: %s\n", appName.CStr());
+	 *     NK_FOUNDATION_LOG_INFO("Application : %s", appName.CStr());
 	 * }
 	 * @endcode
 	 */
@@ -1455,7 +1444,7 @@ namespace nkentseu {
 			 * // Lecture hiérarchique
 			 * const auto* hostNode = archive.GetPath("database.host");
 			 * if (hostNode && hostNode->IsScalar()) {
-			 *     printf("Host: %s\n", hostNode->value.text.CStr());
+			 *     NK_FOUNDATION_LOG_INFO("Hôte : %s", hostNode->value.text.CStr());
 			 * }
 			 * @endcode
 			 */
@@ -1952,7 +1941,7 @@ namespace nkentseu {
 		nkentseu::NkVector<nkentseu::NkArchiveValue> retrievedTags;
 		if (metadata.GetArray("asset.tags", retrievedTags)) {
 			for (nk_size i = 0; i < retrievedTags.Size(); ++i) {
-				printf("Tag %zu: %s\n", i, retrievedTags[i].text.CStr());
+				NK_FOUNDATION_LOG_INFO("Étiquette %zu : %s", i, retrievedTags[i].text.CStr());
 			}
 		}
 	}
@@ -2083,7 +2072,7 @@ namespace nkentseu {
 		// Accès direct via FindNode pour performance (pas de copie)
 		const auto* aliceRoles = doc.FindNode("users.alice.roles");
 		if (aliceRoles && aliceRoles->IsScalar()) {
-			printf("Alice role: %s\n", aliceRoles->value.text.CStr());
+			NK_FOUNDATION_LOG_INFO("Rôle d'Alice : %s", aliceRoles->value.text.CStr());
 		}
 
 		// Attention : les pointeurs FindNode sont invalidés par toute mutation
@@ -2131,8 +2120,3 @@ namespace nkentseu {
 		 * Gestion des types via discriminant NkArchiveValueType
 		 * Préservation de l'ordre d'insertion pour déterminisme
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

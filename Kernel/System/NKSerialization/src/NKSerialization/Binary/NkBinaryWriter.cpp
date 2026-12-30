@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Binary/NkBinaryWriter.cpp
-// Implémentation du sérialiseur binaire plat "NKS0" pour NkArchive.
-//
-// Design :
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Écriture binaire little-endian inline sans overhead
-//  - Conversion transparente des objets/tableaux en JSON texte via NkJSONWriter
-//  - Pré-allocation du buffer pour éviter les réallocations multiples
-//  - Aucune allocation dynamique inutile : tout via NkVector fourni par l'appelant
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkBinaryWriter.cpp
+ * @brief Implémentation du sérialiseur binaire plat "NKS0" pour NkArchive.
+ * @details Design :
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Écriture binaire little-endian inline sans overhead
+ *          - Conversion transparente des objets/tableaux en JSON texte via NkJSONWriter
+ *          - Pré-allocation du buffer pour éviter les réallocations multiples
+ *          - Aucune allocation dynamique inutile : tout via NkVector fourni par l'appelant
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/Binary/NkBinaryWriter.h"
 #include "NKSerialization/JSON/NkJSONWriter.h"
@@ -230,8 +224,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

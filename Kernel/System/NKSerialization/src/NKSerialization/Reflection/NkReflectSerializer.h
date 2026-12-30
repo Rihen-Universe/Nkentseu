@@ -1,57 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkReflectSerializer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Pont entre la réflexion et la sérialisation : un objet réfléchi s'écrit et se relit sans code à la main.
+ * @details Pont Reflection <-> Serialization : (de)serialisation AUTOMATIQUE d'un objet
+ *          reflechi (NKReflection) vers/depuis un NkArchive, par iteration des proprietes.
+ *
+ *          Phase 2 du chantier NKReflection. Permet de sauver/charger un objet sans
+ *          ecrire de Serialize() a la main : on parcourt les NkProperty de son NkClass,
+ *          on lit chaque valeur via NkProperty::GetValueGeneric (NkReflectVariant) puis
+ *          on la pousse dans l'archive selon la categorie du type (int/float/bool/string/
+ *          enum/objet imbrique). La deserialisation est symetrique via SetValueGeneric.
+ *
+ *          Couverture Phase 2 :
+ *           - Primitifs (bool, int8..int64, uint8..uint64, float32/64)                 : OK
+ *           - NkString (categorie NK_TypeCategory_String)                              : OK
+ *           - Enums (categorie NK_TypeCategory_Enum, traites comme int64)              : OK
+ *           - Objets imbriques reflechis (NK_TypeCategory_Class avec NkClass associe)  : OK (recursif)
+ *           - Heritage (proprietes des classes de base)                                : OK (remontee)
+ *
+ *          Couverture Phase 3 -- FAITE, et MESUREE le 2026-08-21 :
+ *           - Conteneurs de scalaires/strings (NkVector<T>)               : OK
+ *             (WriteContainerProperty / ReadContainerProperty, .cpp l. 386 / 440)
+ *           - Conteneurs d'OBJETS reflechis, en object-array recursif     : OK
+ *             (WriteObjectContainerProperty / ReadObjectContainerProperty, .cpp l. 358 / 416)
+ *           - Conteneurs IMBRIQUES : un conteneur d'objets dont les objets
+ *             portent eux-memes un conteneur, sur trois niveaux           : OK
+ *          Restant (Phase 4) :
+ *           - Pointeurs                                                   : non geres
+ *           - Noms symboliques d'enum (ici stockes en valeur numerique)
+ *
+ *          ATTENTION -- ce bloc a menti pendant deux mois. Il annoncait la Phase 3
+ *          "repoussee, non geree" alors que le .cpp l'implementait deja, et cette
+ *          affirmation a servi de base a une decision d'architecture (chantier
+ *          NkUIDesign, 2026-08-21) qui a failli refaire un travail deja fait.
+ *          Les bancs de tests/ NE TOURNENT PAS : la politique du workspace
+ *          (disableunittestexecution) les compile sans les executer, donc rien ne
+ *          contredisait l'en-tete. La preuve executable est desormais dans
+ *          Sandbox/System/NKSerialization (application console, 47/47).
+ *          Si tu modifies la couverture, mets ce bloc a jour DANS LE MEME COMMIT.
+ *
+ *          Zero-STL : aucune dependance std::, conteneurs/chaines maison, NKMemory.
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NKSerialization/Reflection/NkReflectSerializer.h
-// Pont Reflection <-> Serialization : (de)serialisation AUTOMATIQUE d'un objet
-// reflechi (NKReflection) vers/depuis un NkArchive, par iteration des proprietes.
-//
-// Phase 2 du chantier NKReflection. Permet de sauver/charger un objet sans
-// ecrire de Serialize() a la main : on parcourt les NkProperty de son NkClass,
-// on lit chaque valeur via NkProperty::GetValueGeneric (NkReflectVariant) puis
-// on la pousse dans l'archive selon la categorie du type (int/float/bool/string/
-// enum/objet imbrique). La deserialisation est symetrique via SetValueGeneric.
-//
-// Couverture Phase 2 :
-//  - Primitifs (bool, int8..int64, uint8..uint64, float32/64)                 : OK
-//  - NkString (categorie NK_TypeCategory_String)                              : OK
-//  - Enums (categorie NK_TypeCategory_Enum, traites comme int64)              : OK
-//  - Objets imbriques reflechis (NK_TypeCategory_Class avec NkClass associe)  : OK (recursif)
-//  - Heritage (proprietes des classes de base)                                : OK (remontee)
-//
-// Couverture Phase 3 -- FAITE, et MESUREE le 2026-08-21 :
-//  - Conteneurs de scalaires/strings (NkVector<T>)               : OK
-//    (WriteContainerProperty / ReadContainerProperty, .cpp l. 386 / 440)
-//  - Conteneurs d'OBJETS reflechis, en object-array recursif     : OK
-//    (WriteObjectContainerProperty / ReadObjectContainerProperty, .cpp l. 358 / 416)
-//  - Conteneurs IMBRIQUES : un conteneur d'objets dont les objets
-//    portent eux-memes un conteneur, sur trois niveaux           : OK
-// Restant (Phase 4) :
-//  - Pointeurs                                                   : non geres
-//  - Noms symboliques d'enum (ici stockes en valeur numerique)
-//
-// ATTENTION -- ce bloc a menti pendant deux mois. Il annoncait la Phase 3
-// "repoussee, non geree" alors que le .cpp l'implementait deja, et cette
-// affirmation a servi de base a une decision d'architecture (chantier
-// NkUIDesign, 2026-08-21) qui a failli refaire un travail deja fait.
-// Les bancs de tests/ NE TOURNENT PAS : la politique du workspace
-// (disableunittestexecution) les compile sans les executer, donc rien ne
-// contredisait l'en-tete. La preuve executable est desormais dans
-// Sandbox/System/NKSerialization (application console, 47/47).
-// Si tu modifies la couverture, mets ce bloc a jour DANS LE MEME COMMIT.
-//
-// Zero-STL : aucune dependance std::, conteneurs/chaines maison, NKMemory.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date   : 2026-06-24
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 
 #pragma once
 
@@ -177,8 +168,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_SERIALIZATION_REFLECTION_NKREFLECTSERIALIZER_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

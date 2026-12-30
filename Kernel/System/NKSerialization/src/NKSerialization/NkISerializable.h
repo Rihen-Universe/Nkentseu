@@ -1,73 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// =============================================================================
-// NKSerialization/NkISerializable.h — v3 (interface unifiée, STL-free)
-// =============================================================================
 /**
  * @file NkISerializable.h
- * @brief Interface de base et registry pour la sérialisation/désérialisation.
+ * @brief Interface de base des types sérialisables et registre de leurs fabriques, par nom de type.
+ * @details Ce fichier fournit :
+ *           - l'interface NkISerializable, que déclare tout type sérialisable ;
+ *           - l'enregistrement des fabriques de création dans NkSerializableRegistry ;
+ *           - la création d'une instance à partir du nom de son type (polymorphisme) ;
+ *           - la sérialisation et la désérialisation au travers de NkArchive (binaire, JSON, texte...).
  *
- * Ce fichier définit l'infrastructure pour :
- * - Déclarer des types sérialisables via l'interface NkISerializable
- * - Enregistrer des factories de création via NkSerializableRegistry
- * - Créer dynamiquement des instances par nom de type (polymorphisme)
- * - Sérialiser/désérialiser via NkArchive (binaire, JSON, texte, etc.)
+ *          Sans bibliothèque standard : ni std::unique_ptr, ni std::function, ni <memory>. La mémoire se gère à
+ *          la main, avec des pointeurs nus dont la propriété est écrite dans la documentation.
  *
- * 🔹 PHILOSOPHIE STL-FREE :
- *    • Aucun usage de std::unique_ptr, std::function, ou <memory>
- *    • Gestion mémoire explicite via raw pointers + documentation d'ownership
- *    • Compatibilité avec NkOwned<T> ou autres wrappers maison si nécessaire
+ *          Contrat de mémoire : NkSerializableRegistry::Create() rend un pointeur alloué par new ; l'APPELANT en
+ *          est propriétaire et doit le détruire par delete.
  *
- * 🔹 GESTION MÉMOIRE — CONTRAT CLAIR :
- *    • NkSerializableRegistry::Create() retourne un raw pointer via new
- *    • L'APPELANT EST RESPONSABLE du delete — documenté explicitement
- *    • Alternative : utiliser NkOwned<NkISerializable> pour RAII automatique
- *
- * 🔹 THREAD-SAFETY :
- *    • Le registry global est thread-safe en lecture après initialisation
- *    • L'enregistrement (Register) doit être fait avant tout accès concurrent
- *    • Typiquement : enregistrer tous les types au démarrage, dans un seul thread
- *
+ *          Fils d'exécution : le registre global se lit sans risque depuis plusieurs fils une fois rempli ;
+ *          l'enregistrement (Register) se fait avant tout accès concurrent, en général au démarrage, dans un
+ *          seul fil.
+ * @note Le fichier porte deux « #pragma once » de suite (le second est sans effet) ; la phase des commentaires
+ *       ne change pas le code.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
- * @version 3.0
- * @date 2026
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+#pragma once
 
 #pragma once
-// =============================================================================
-// NKSerialization/NkISerializable.h — v3 (interface unifiée, STL-free)
-// =============================================================================
-/**
- * @file NkISerializable.h
- * @brief Interface de base et registry pour la sérialisation/désérialisation.
- *
- * Ce fichier définit l'infrastructure pour :
- * - Déclarer des types sérialisables via l'interface NkISerializable
- * - Enregistrer des factories de création via NkSerializableRegistry
- * - Créer dynamiquement des instances par nom de type (polymorphisme)
- * - Sérialiser/désérialiser via NkArchive (binaire, JSON, texte, etc.)
- *
- * 🔹 PHILOSOPHIE STL-FREE :
- *    • Aucun usage de std::unique_ptr, std::function, ou <memory>
- *    • Gestion mémoire explicite via raw pointers + documentation d'ownership
- *    • Compatibilité avec NkOwned<T> ou autres wrappers maison si nécessaire
- *
- * 🔹 GESTION MÉMOIRE — CONTRAT CLAIR :
- *    • NkSerializableRegistry::Create() retourne un raw pointer via new
- *    • L'APPELANT EST RESPONSABLE du delete — documenté explicitement
- *    • Alternative : utiliser NkOwned<NkISerializable> pour RAII automatique
- *
- * 🔹 THREAD-SAFETY :
- *    • Le registry global est thread-safe en lecture après initialisation
- *    • L'enregistrement (Register) doit être fait avant tout accès concurrent
- *    • Typiquement : enregistrer tous les types au démarrage, dans un seul thread
- *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
- * @version 3.0
- * @date 2026
- */
 
 #ifndef NKENTSEU_SERIALIZATION_NKISERIALIZABLE_H
 #define NKENTSEU_SERIALIZATION_NKISERIALIZABLE_H
@@ -134,7 +90,7 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_SERIALIZATION_CLASS_EXPORT NkISerializable {
 		public:
-			/// Destructeur virtuel noexcept pour suppression polymorphique sûre
+			/// @brief Destructeur virtuel (noexcept) : détruire un objet par un pointeur de base est sûr.
 			virtual ~NkISerializable() noexcept;
 
 			/**
@@ -262,10 +218,10 @@ namespace nkentseu {
 			 *       cohérent avec la philosophie STL-free et performance-critical.
 			 */
 			struct Entry {
-					/// Nom du type (buffer fixe, null-terminated, max 127 chars)
+					/// @brief Nom du type (tampon fixe terminé par zéro, 127 caractères au plus).
 					char name[128] = {};
 
-					/// Factory pour créer une instance du type
+					/// @brief Fabrique qui crée une instance du type.
 					FactoryFn factory = nullptr;
 			};
 

@@ -1,40 +1,32 @@
-// =============================================================================
-// FICHIER  : Modules/System/NKSerialization/include/NKSerialization/NkSerializationBenchmark.h
-// MODULE   : NKSerialization
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// DATE     : 2026-02-07
-// VERSION  : 1.1.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// DESCRIPTION :
-//   Outil de benchmark comparatif pour les formats de serialisation du module
-//   NKSerialization. Mesure les performances de serialisation/deserialisation
-//   en termes de temps d'execution, taille des donnees et ratio de compression.
-//
-// CORRECTIONS ET AMELIORATIONS (v1.1.0) :
-//   - Suppression de la dependance NkTimer (non disponible) → utilisation de std::chrono
-//   - Correction API : SetInt32/GetInt32 → SetInt64/GetInt64 (API correcte de NkArchive)
-//   - BenchmarkData : heritage NkISerializable correctement implemente
-//   - Format de sortie : suppression des emojis pour compatibilite MSVC/terminal
-//   - Documentation Doxygen complete pour chaque element public
-//   - Indentation stricte des blocs, namespaces et sections d'acces
-//   - Une instruction par ligne pour lisibilite optimale
-//   - Exemples d'utilisation complets en fin de fichier
-//   - Notes de portabilite et de precision des mesures
-//
-// DEPENDANCES :
-//   - NKSerialization (NkSerializer, NkISerializable, NkArchive)
-//   - NKFileSystem (NkFile pour l'export des resultats)
-//   - NKContainers/String (NkFormat pour le formatage JSON)
-//   - <chrono> pour le chronometrage haute resolution (C++11+)
-// =============================================================================
 /**
  * @file NkSerializationBenchmark.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Banc comparatif des formats : temps, taille et taux de compression (en-tête désactivé dans NKSerialization.h).
+ * @details MODULE   : NKSerialization
+ *          VERSION  : 1.1.0
+ *
+ *            Outil de benchmark comparatif pour les formats de serialisation du module
+ *            NKSerialization. Mesure les performances de serialisation/deserialisation
+ *            en termes de temps d'execution, taille des donnees et ratio de compression.
+ *
+ *          CORRECTIONS ET AMELIORATIONS (v1.1.0) :
+ *            - Suppression de la dependance NkTimer (non disponible) → utilisation de std::chrono
+ *            - Correction API : SetInt32/GetInt32 → SetInt64/GetInt64 (API correcte de NkArchive)
+ *            - BenchmarkData : heritage NkISerializable correctement implemente
+ *            - Format de sortie : suppression des emojis pour compatibilite MSVC/terminal
+ *            - Documentation Doxygen complete pour chaque element public
+ *            - Indentation stricte des blocs, namespaces et sections d'acces
+ *            - Une instruction par ligne pour lisibilite optimale
+ *            - Exemples d'utilisation complets en fin de fichier
+ *            - Notes de portabilite et de precision des mesures
+ *
+ *          DEPENDANCES :
+ *            - NKSerialization (NkSerializer, NkISerializable, NkArchive)
+ *            - NKFileSystem (NkFile pour l'export des resultats)
+ *            - NKContainers/String (NkFormat pour le formatage JSON)
+ *            - <chrono> pour le chronometrage haute resolution (C++11+)
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -91,25 +83,25 @@ namespace nkentseu {
 		 *       (valeur < 1.0 indique une compression, > 1.0 une expansion)
 		 */
 		struct NkBenchmarkResult {
-				/** Format de serialisation teste */
+				/** @brief Format de sérialisation testé. */
 				NkSerializationFormat format = NkSerializationFormat::NK_SerializationFormat_JSON;
 
-				/** Taille approximative des donnees originales en octets */
+				/** @brief Taille approximative des données d'origine, en octets. */
 				nk_size originalSize = 0u;
 
-				/** Taille des donnees serialisees en octets */
+				/** @brief Taille des données sérialisées, en octets. */
 				nk_size serializedSize = 0u;
 
-				/** Temps moyen de serialisation par iteration (millisecondes) */
+				/** @brief Temps moyen de sérialisation par itération, en millisecondes. */
 				nk_float64 serializeMs = 0.0;
 
-				/** Temps moyen de deserialisation par iteration (millisecondes) */
+				/** @brief Temps moyen de désérialisation par itération, en millisecondes. */
 				nk_float64 deserializeMs = 0.0;
 
-				/** Ratio de compression : serializedSize / originalSize */
+				/** @brief Ratio de compression : serializedSize / originalSize. */
 				nk_float64 compressionRatio = 0.0;
 
-				/** Indicateur de succes global du benchmark */
+				/** @brief Vrai si toute la mesure a réussi. */
 				nk_bool success = false;
 
 				/**
@@ -148,22 +140,22 @@ namespace nkentseu {
 		 * @note Les valeurs par defaut sont choisies pour generer des donnees testables
 		 */
 		struct NkBenchmarkData : public NkISerializable {
-				/** Entier signe 64 bits pour tester la serialisation numerique */
+				/** @brief Entier signé 64 bits, pour tester la sérialisation numérique. */
 				nk_int64 intValue = 42;
 
-				/** Flottant double precision pour tester la precision des formats */
+				/** @brief Flottant double précision, pour tester la précision des formats. */
 				nk_float64 floatValue = 3.14159265358979;
 
-				/** Valeur booleenne pour tester la serialisation des flags */
+				/** @brief Booléen, pour tester la sérialisation des drapeaux. */
 				nk_bool boolValue = true;
 
-				/** Chaine de caracteres pour tester la serialisation de texte */
+				/** @brief Chaîne de caractères, pour tester la sérialisation de texte. */
 				NkString stringValue = NkString("Hello, NkECS benchmark!");
 
-				/** Identifiant d'entite 64 bits non signe pour simuler des IDs de jeu */
+				/** @brief Identifiant d'entité 64 bits non signé, pour simuler les identifiants d'un jeu. */
 				nk_uint64 entityId = 0x123456789ABCDEFull;
 
-				/** Chaine avec motifs repetes pour evaluer la compression */
+				/** @brief Chaîne aux motifs répétés, pour évaluer la compression. */
 				NkString nestedStr = NkString("Repeated pattern for compression. Repeated pattern.");
 
 				/**
@@ -274,7 +266,7 @@ namespace nkentseu {
 		 *     5000  // Plus d'iterations pour une mesure plus stable
 		 * );
 		 * if (result.success) {
-		 *     printf("JSON: %.4f ms serialize, %.4f ms deserialize\n",
+		 *     NK_FOUNDATION_LOG_INFO("JSON : sérialisation %.4f ms, désérialisation %.4f ms",
 		 *         result.serializeMs, result.deserializeMs);
 		 * }
 		 * @endcode
@@ -392,6 +384,10 @@ namespace nkentseu {
 		 * @note La sortie est compatible avec tous les terminaux (pas d'emojis)
 		 *       pour assurer la portabilite entre Windows, Linux et macOS
 		 *
+		 * @note À vérifier : cette fonction écrit par printf (bibliothèque standard) et ses libellés
+		 *       (« Success », « Bytes », « FAIL ») sont en anglais ; l'en-tête n'étant pas compilé,
+		 *       le passage au journal Nkentseu et aux libellés français revient à une phase de code.
+		 *
 		 * @example
 		 * @code
 		 * // Lancer tous les benchmarks avec 5000 iterations pour plus de precision
@@ -473,7 +469,7 @@ namespace nkentseu {
 		 * results.PushBack(nkentseu::benchmark::RunFormat(NkSerializationFormat::NK_SerializationFormat_Native));
 		 *
 		 * if (nkentseu::benchmark::ExportResultsJSON(results, "benchmarks/results.json")) {
-		 *     printf("Results exported to benchmarks/results.json\n");
+		 *     NK_FOUNDATION_LOG_INFO("Résultats exportés dans benchmarks/results.json");
 		 * }
 		 * @endcode
 		 */
@@ -575,15 +571,15 @@ namespace nkentseu {
 		);
 
 		if (result.success) {
-			NK_FOUNDATION_LOG_INFO("JSON Benchmark Results:");
-			NK_FOUNDATION_LOG_INFO("  Original size: %zu bytes", result.originalSize);
-			NK_FOUNDATION_LOG_INFO("  Serialized size: %zu bytes", result.serializedSize);
-			NK_FOUNDATION_LOG_INFO("  Compression ratio: %.2fx", result.compressionRatio);
-			NK_FOUNDATION_LOG_INFO("  Serialize time: %.4f ms/iter", result.serializeMs);
-			NK_FOUNDATION_LOG_INFO("  Deserialize time: %.4f ms/iter", result.deserializeMs);
-			NK_FOUNDATION_LOG_INFO("  Throughput: %.2f MB/s", result.ThroughputMBs());
+			NK_FOUNDATION_LOG_INFO("Mesure du format JSON :");
+			NK_FOUNDATION_LOG_INFO("  Taille d'origine : %zu octets", result.originalSize);
+			NK_FOUNDATION_LOG_INFO("  Taille sérialisée : %zu octets", result.serializedSize);
+			NK_FOUNDATION_LOG_INFO("  Ratio de compression : %.2fx", result.compressionRatio);
+			NK_FOUNDATION_LOG_INFO("  Sérialisation : %.4f ms par itération", result.serializeMs);
+			NK_FOUNDATION_LOG_INFO("  Désérialisation : %.4f ms par itération", result.deserializeMs);
+			NK_FOUNDATION_LOG_INFO("  Débit : %.2f Mo/s", result.ThroughputMBs());
 		} else {
-			NK_FOUNDATION_LOG_ERROR("JSON benchmark failed");
+			NK_FOUNDATION_LOG_ERROR("Échec de la mesure du format JSON");
 		}
 	}
 */
@@ -615,9 +611,9 @@ namespace nkentseu {
 
 		// Exporter vers JSON pour analyse ulterieure
 		if (nkentseu::benchmark::ExportResultsJSON(results, "benchmarks/results.json")) {
-			printf("Benchmark results exported to benchmarks/results.json\n");
+			NK_FOUNDATION_LOG_INFO("Résultats exportés dans benchmarks/results.json");
 		} else {
-			printf("Failed to export benchmark results\n");
+			NK_FOUNDATION_LOG_ERROR("Échec de l'export des résultats");
 		}
 	}
 */
@@ -629,7 +625,7 @@ namespace nkentseu {
 	#include <NKSerialization/NkSerializationBenchmark.h>
 
 	void CompareTextVsBinary() {
-		printf("\n=== Text vs Binary Format Comparison ===\n");
+		NK_FOUNDATION_LOG_INFO("=== Formats texte contre formats binaires ===");
 
 		// Formats texte
 		auto jsonResult = nkentseu::benchmark::RunFormat(
@@ -643,31 +639,31 @@ namespace nkentseu {
 		auto nativeResult = nkentseu::benchmark::RunFormat(
 			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, 5000u);
 
-		printf("\n%-10s %10s %12s %12s %10s\n",
-			"Format", "Size", "Ser(ms)", "Deser(ms)", "MB/s");
-		printf("%-10s %10s %12s %12s %10s\n",
-			"------", "----", "-------", "---------", "----");
+		NK_FOUNDATION_LOG_INFO("%-10s %10s %12s %12s %10s",
+			"Format", "Taille", "Sér.(ms)", "Désér.(ms)", "Mo/s");
+		NK_FOUNDATION_LOG_INFO("%-10s %10s %12s %12s %10s",
+			"------", "------", "--------", "----------", "----");
 
 		if (jsonResult.success) {
-			printf("%-10s %10zu %12.4f %12.4f %10.2f\n",
+			NK_FOUNDATION_LOG_INFO("%-10s %10zu %12.4f %12.4f %10.2f",
 				"JSON", jsonResult.serializedSize,
 				jsonResult.serializeMs, jsonResult.deserializeMs,
 				jsonResult.ThroughputMBs());
 		}
 		if (yamlResult.success) {
-			printf("%-10s %10zu %12.4f %12.4f %10.2f\n",
+			NK_FOUNDATION_LOG_INFO("%-10s %10zu %12.4f %12.4f %10.2f",
 				"YAML", yamlResult.serializedSize,
 				yamlResult.serializeMs, yamlResult.deserializeMs,
 				yamlResult.ThroughputMBs());
 		}
 		if (binResult.success) {
-			printf("%-10s %10zu %12.4f %12.4f %10.2f\n",
-				"Binary", binResult.serializedSize,
+			NK_FOUNDATION_LOG_INFO("%-10s %10zu %12.4f %12.4f %10.2f",
+				"Binaire", binResult.serializedSize,
 				binResult.serializeMs, binResult.deserializeMs,
 				binResult.ThroughputMBs());
 		}
 		if (nativeResult.success) {
-			printf("%-10s %10zu %12.4f %12.4f %10.2f\n",
+			NK_FOUNDATION_LOG_INFO("%-10s %10zu %12.4f %12.4f %10.2f",
 				"NkNative", nativeResult.serializedSize,
 				nativeResult.serializeMs, nativeResult.deserializeMs,
 				nativeResult.ThroughputMBs());
@@ -692,7 +688,7 @@ namespace nkentseu {
 				numbers.PushBack(i * 12345);
 				// Ancien appel (NkFormatf n'existe plus ; en-tête non compilé, 24/12) :
 				// texts.PushBack(nkentseu::NkFormatf("Item #%d with some text", i));
-				texts.PushBack(nkentseu::NkString::Fmtf("Item #%d with some text", i));
+				texts.PushBack(nkentseu::NkString::Fmtf("Élément n° %d avec un peu de texte", i));
 			}
 		}
 
@@ -718,7 +714,7 @@ namespace nkentseu {
 
 	void CustomDataBenchmark() {
 		LargeBenchmarkData data;
-		printf("Testing with large dataset: ~%zu bytes estimated\n", data.ApproxSize());
+		NK_FOUNDATION_LOG_INFO("Essai sur un gros jeu de données : environ %zu octets", data.ApproxSize());
 
 		// Adapter RunFormat pour utiliser LargeBenchmarkData necessiterait
 		// une version template de la fonction ou un callback de creation
@@ -727,7 +723,7 @@ namespace nkentseu {
 			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, 1000u);
 
 		if (result.success) {
-			printf("Large data benchmark complete\n");
+			NK_FOUNDATION_LOG_INFO("Mesure sur gros jeu de données terminée");
 		}
 	}
 */
@@ -752,37 +748,32 @@ namespace nkentseu {
 			nkentseu::NkSerializationFormat::NK_SerializationFormat_Native, iterations);
 
 		if (!nativeResult.success) {
-			printf("FAIL: Native format benchmark failed\n");
+			NK_FOUNDATION_LOG_ERROR("ÉCHEC : la mesure du format natif a échoué");
 			return false;
 		}
 
 		if (nativeResult.serializeMs > MAX_SERIALIZE_MS) {
-			printf("FAIL: Serialize time %.4f ms > threshold %.4f ms\n",
+			NK_FOUNDATION_LOG_ERROR("ÉCHEC : sérialisation %.4f ms > seuil %.4f ms",
 				nativeResult.serializeMs, MAX_SERIALIZE_MS);
 			allPassed = false;
 		}
 
 		if (nativeResult.deserializeMs > MAX_DESERIALIZE_MS) {
-			printf("FAIL: Deserialize time %.4f ms > threshold %.4f ms\n",
+			NK_FOUNDATION_LOG_ERROR("ÉCHEC : désérialisation %.4f ms > seuil %.4f ms",
 				nativeResult.deserializeMs, MAX_DESERIALIZE_MS);
 			allPassed = false;
 		}
 
 		if (nativeResult.ThroughputMBs() < MIN_THROUGHPUT_MBS) {
-			printf("FAIL: Throughput %.2f MB/s < threshold %.2f MB/s\n",
+			NK_FOUNDATION_LOG_ERROR("ÉCHEC : débit %.2f Mo/s < seuil %.2f Mo/s",
 				nativeResult.ThroughputMBs(), MIN_THROUGHPUT_MBS);
 			allPassed = false;
 		}
 
 		if (allPassed) {
-			printf("PASS: All performance thresholds met\n");
+			NK_FOUNDATION_LOG_INFO("RÉUSSI : tous les seuils de performance sont tenus");
 		}
 
 		return allPassed;
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

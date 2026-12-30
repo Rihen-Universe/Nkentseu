@@ -1,32 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkSerializationApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKSerialization.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
-//  - Macros spécifiques NKSerialization uniquement pour la configuration de build
-//  - Indépendance totale des modes de build entre modules
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Règles d'application des macros :
-//  - NKENTSEU_SERIALIZATION_API sur les fonctions libres et variables globales publiques
-//  - PAS sur les méthodes de classes (l'export de la classe suffit)
-//  - PAS sur les classes/structs/templates (géré par NKENTSEU_SERIALIZATION_CLASS_EXPORT)
-//  - PAS sur les fonctions inline définies dans les headers
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
 /**
  * @file NkSerializationApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Macros d'export et de visibilité de l'API du module.
+ * @details Gestion de la visibilité des symboles et de l'API publique du module NKSerialization.
+ *
+ *          Design :
+ *           - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
+ *           - Macros spécifiques NKSerialization uniquement pour la configuration de build
+ *           - Indépendance totale des modes de build entre modules
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_SERIALIZATION_API sur les fonctions libres et variables globales publiques
+ *           - PAS sur les méthodes de classes (l'export de la classe suffit)
+ *           - PAS sur les classes/structs/templates (géré par NKENTSEU_SERIALIZATION_CLASS_EXPORT)
+ *           - PAS sur les fonctions inline définies dans les headers
  * @ingroup NKSerialization
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -521,8 +512,3 @@
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,28 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/NkGui/NkGuiArchive.cpp
-// Le lecteur et l'ecrivain `.nkgui`, cote NkArchive.
-//
-// Trois passes, et la deuxieme est celle qui rend l'aller-retour a l'octet
-// possible :
-//   1. LEXEUR       -- la suite des jetons, avec l'OFFSET de debut et de fin de
-//                      chacun. Sans ces offsets, ni la trivia ni la conservation
-//                      verbatim d'une tranche inconnue ne sont possibles : les
-//                      deux ont besoin de retrouver la SOURCE, pas le jeton.
-//   2. TRIVIA       -- une passe unique sur les INTERVALLES entre jetons. Ce qui
-//                      separe deux jetons est du texte que personne ne modelise
-//                      et que tout le monde veut retrouver : commentaires,
-//                      lignes vides, indentation.
-//   3. ANALYSEUR    -- descendant, un seul jeton d'avance, et il ne connait que
-//                      trois formes : `cle = valeur`, `Type "id" { ... }`, et
-//                      « tout le reste », conserve en tranche de source.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkGuiArchive.cpp
+ * @brief Le lecteur et l'ecrivain `.nkgui`, cote NkArchive.
+ * @details Trois passes, et la deuxieme est celle qui rend l'aller-retour a l'octet
+ *          possible :
+ *            1. LEXEUR       -- la suite des jetons, avec l'OFFSET de debut et de fin de
+ *                               chacun. Sans ces offsets, ni la trivia ni la conservation
+ *                               verbatim d'une tranche inconnue ne sont possibles : les
+ *                               deux ont besoin de retrouver la SOURCE, pas le jeton.
+ *            2. TRIVIA       -- une passe unique sur les INTERVALLES entre jetons. Ce qui
+ *                               separe deux jetons est du texte que personne ne modelise
+ *                               et que tout le monde veut retrouver : commentaires,
+ *                               lignes vides, indentation.
+ *            3. ANALYSEUR    -- descendant, un seul jeton d'avance, et il ne connait que
+ *                               trois formes : `cle = valeur`, `Type "id" { ... }`, et
+ *                               « tout le reste », conserve en tranche de source.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/NkGui/NkGuiArchive.h"
 
@@ -2128,8 +2122,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

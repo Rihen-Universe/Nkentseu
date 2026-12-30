@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/YAML/NkYAMLReader.cpp
-// Implémentation du désérialiseur YAML pour NkArchive.
-//
-// Design :
-//  - Parsing ligne par ligne avec suivi d'indentation pour hiérarchie
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Gestion robuste des quotes, échappements et valeurs scalaires
-//  - Détection des structures imbriquées via comparaison d'indentation
-//  - Message d'erreur optionnel pour debugging en production
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkYAMLReader.cpp
+ * @brief Implémentation du désérialiseur YAML pour NkArchive.
+ * @details Design :
+ *          - Parsing ligne par ligne avec suivi d'indentation pour hiérarchie
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Gestion robuste des quotes, échappements et valeurs scalaires
+ *          - Détection des structures imbriquées via comparaison d'indentation
+ *          - Message d'erreur optionnel pour debugging en production
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/YAML/NkYAMLReader.h"
 
@@ -517,8 +511,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

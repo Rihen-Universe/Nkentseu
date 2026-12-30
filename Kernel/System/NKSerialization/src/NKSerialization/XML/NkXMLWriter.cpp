@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/XML/NkXMLWriter.cpp
-// Implémentation du sérialiseur XML pour NkArchive.
-//
-// Design :
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Écriture récursive avec gestion configurable de l'indentation
-//  - Échappement XML-safe des 5 caractères spéciaux standards
-//  - Attribution du type sémantique pour préservation round-trip
-//  - Aucune allocation dynamique inutile : buffer réutilisé par l'appelant
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkXMLWriter.cpp
+ * @brief Implémentation du sérialiseur XML pour NkArchive.
+ * @details Design :
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Écriture récursive avec gestion configurable de l'indentation
+ *          - Échappement XML-safe des 5 caractères spéciaux standards
+ *          - Attribution du type sémantique pour préservation round-trip
+ *          - Aucune allocation dynamique inutile : buffer réutilisé par l'appelant
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/XML/NkXMLWriter.h"
 
@@ -364,8 +358,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

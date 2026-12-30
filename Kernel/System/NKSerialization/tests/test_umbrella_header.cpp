@@ -1,21 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_umbrella_header.cpp
-//
-// NKSerialization/NKSerialization.h compile SEUL et s'emploie : cette unite de traduction n'inclut QUE lui
-// (et le cadre de test).
-//
-// POURQUOI (22/10/2026) : l'epreuve des kits du 21/10 l'a trouve casse partout : « namespace serial =
-// serialization; » (l. 151) visait un espace nkentseu::serialization qui n'existe pas (les types vivent dans
-// nkentseu). L'alias, que personne n'employait, est retire (garde en commentaire).
-//
-// PRE-ENREGISTREMENT :
-//   (s1) NkArchive : SetInt32 puis GetInt32 rend la valeur ; Has et Size disent l'entree ;
-//   (s2) une cle absente : GetInt32 rend faux.
-// Contre-epreuve : remettre « namespace serial = serialization; » : ce fichier ne compile plus.
-// =============================================================================
+/**
+ * @file test_umbrella_header.cpp
+ * @brief NKSerialization/NKSerialization.h compile SEUL et s'emploie : cette unite de traduction n'inclut QUE lui
+ *        (et le cadre de test).
+ * @details POURQUOI (22/10/2026) : l'epreuve des kits du 21/10 l'a trouve casse partout : « namespace serial =
+ *          serialization; » (l. 151) visait un espace nkentseu::serialization qui n'existe pas (les types vivent dans
+ *          nkentseu). L'alias, que personne n'employait, est retire (garde en commentaire).
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (s1) NkArchive : SetInt32 puis GetInt32 rend la valeur ; Has et Size disent l'entree ;
+ *            (s2) une cle absente : GetInt32 rend faux.
+ *          Contre-epreuve : remettre « namespace serial = serialization; » : ce fichier ne compile plus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

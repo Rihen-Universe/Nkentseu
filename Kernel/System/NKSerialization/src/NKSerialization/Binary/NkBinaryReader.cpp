@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKSerialization/Binary/NkBinaryReader.cpp
-// Implémentation du désérialiseur binaire plat "NKS0" pour NkArchive.
-//
-// Design :
-//  - Parsing token par token avec bounds-checking à chaque lecture
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Reconstruction des types scalaires depuis leur représentation textuelle
-//  - Gestion tolérante des bytes de padding en fin de fichier (non-fatal)
-//  - Message d'erreur optionnel pour debugging en production
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkBinaryReader.cpp
+ * @brief Implémentation du désérialiseur binaire plat "NKS0" pour NkArchive.
+ * @details Design :
+ *          - Parsing token par token avec bounds-checking à chaque lecture
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Reconstruction des types scalaires depuis leur représentation textuelle
+ *          - Gestion tolérante des bytes de padding en fin de fichier (non-fatal)
+ *          - Message d'erreur optionnel pour debugging en production
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKSerialization/Binary/NkBinaryReader.h"
 
@@ -287,8 +281,3 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
