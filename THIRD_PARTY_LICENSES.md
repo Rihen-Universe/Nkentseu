@@ -128,8 +128,9 @@ licence, et ce que la licence exige.
   commercial et redistribution permis ; obligation de conserver la mention de
   copyright.
 - **Ce qui est incorporé** :
-  `Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfGlyphList.cpp` — les
-  **4281 entrées** de `glyphlist.txt`, converties en table C++ **par script**
+  `Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfGlyphList.cpp` (la table elle-même
+  vit dans `NkPdfGlyphListTable1.inl` et `NkPdfGlyphListTable2.inl`, inclus dans ce
+  fichier depuis le 30/12/2026) — les **4281 entrées** de `glyphlist.txt`, converties en table C++ **par script**
   (aucune transcription manuelle), chaque entrée annotée de ses points de code
   d'origine. La table sert au repli de lecture des polices sans `/ToUnicode` :
   `/Encoding /Differences` et encodages en clair des programmes Type 1.

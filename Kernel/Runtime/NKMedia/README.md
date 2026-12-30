@@ -19,6 +19,11 @@
   (CELT et SILK, avec le rééchantillonneur de SILK).
 - **Documents** (`Document/`, `Pdf/`) : PDF (lecture, rendu en image, polices), EPUB, LaTeX, archives, pages web.
 
+**Fichiers découpés.** Les six plus gros fichiers (décodeurs AV1, VP9, HEVC et H.264, lecteur vidéo, table des noms
+de glyphes du PDF) sont découpés en morceaux `.inl` qui portent le nom du fichier suivi de leur partie (par exemple
+`NkAv1DecoderSyntax.inl`). Chaque morceau est inclus à sa place dans le `.cpp` d'origine, ne se compile pas seul et
+ne s'inclut nulle part ailleurs.
+
 **Dépendances.** `NKCore`, `NKPlatform`, `NKMemory`, `NKContainers`, `NKMath`, `NKLogger`, `NKStream`,
 `NKFileSystem`, `NKImage`, `NKFont`, `NKThreading` et `NKTime`, déclarées dans `NKMedia.jenga` par
 `nkentseudependson`. Construction par Jenga, depuis la racine du dépôt (`jenga build`).

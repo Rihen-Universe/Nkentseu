@@ -45,6 +45,10 @@
 | 10. **Lecteur de documents PDF** | ✅ | **LECTURE SEULE** — `src/NKMedia/Pdf/`, **10 990 lignes** (dont 4 415 de table de glyphes générée). Index `xref` classique **et** flux xref + `ObjStm` + chaîne `/Prev`, arbre de pages, interpréteur de flux de contenu, polices embarquées via `NkFontParser` (`FontFile2`/`FontFile3`), `/Differences` + CMaps `ToUnicode`, rastérisation non-zero/even-odd + clipping, ombrages, `/Info`, `/StructTreeRoot`. Consommateurs réels : **NKCode** (`Shell/NkPdfViewer`) et **NKIlyana**. Historique détaillé + corpus de 258 PDF : voir `Kernel/AI/Applications/NKIlyana/ROADMAP.md` |
 
 ## Livré
+- **Découpage des gros fichiers (30/12/2026, refonte)** : `NkAv1Decoder.cpp` (7 926 lignes, 7 morceaux),
+  `NkH264IntraDecoder.cpp`, `NkVp9Decoder.cpp`, `NkHevcCtu.cpp`, `NkVideoReader.cpp` (3 morceaux chacun) et
+  `NkPdfGlyphList.cpp` (2 morceaux de table) sont découpés en `.inl` inclus à leur place, fonctions déplacées
+  entières et sans changement (témoin : aucune ligne perdue ni ajoutée). Aucun fichier ne dépasse 2 200 lignes.
 - **Brique 1 (2026-07-10)** — `NkMediaProbe` (`NkMediaProbe.{h,cpp}`) : détection de conteneur + parseurs
   **ISOBMFF** (boîtes MP4 : `ftyp/moov/trak/mdia/minf/stbl/stsd/hdlr`, fourcc du sample entry, params audio)
   et **EBML** (Matroska/WebM : `Segment/Tracks/TrackEntry`, `CodecID`, `Audio` SamplingFrequency/Channels,
