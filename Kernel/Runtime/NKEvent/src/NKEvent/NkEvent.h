@@ -59,16 +59,14 @@
 
 namespace nkentseu {
 
-	// =====================================================================
-	// NkEventCategory
-	// Représente les catégories d'événements sous forme de flags de bits.
-	// Plusieurs catégories peuvent être combinées via les opérateurs | et &.
-	//
-	// Usage typique :
-	//   NkEventCategory::Value filter = NK_EventCategory_Input | NK_EventCategory_Keyboard;
-	//   if (NkCategoryHas(event.GetCategoryFlags(), filter)) { ... }
-	// =====================================================================
-
+	/**
+	 * @brief Représente les catégories d'événements sous forme de flags de bits.
+	 *        Plusieurs catégories peuvent être combinées via les opérateurs | et &.
+	 *
+	 * Usage typique :
+	 *   NkEventCategory::Value filter = NK_EventCategory_Input | NK_EventCategory_Keyboard;
+	 *   if (NkCategoryHas(event.GetCategoryFlags(), filter)) { ... }
+	 */
 	struct NKENTSEU_EVENT_CLASS_EXPORT NkEventCategory {
 			/// @brief Valeurs de catégorie (flags de bits)
 			/// Chaque valeur est un bit unique pour permettre les combinaisons.
@@ -107,30 +105,49 @@ namespace nkentseu {
 	// Permettent des expressions naturelles : cat1 | cat2, cat & flag, etc.
 	// -------------------------------------------------------------------------
 
+	/// @brief Réunit deux masques de catégories.
+	/// @param a Premier masque.
+	/// @param b Second masque.
+	/// @return Les bits présents dans a ou dans b.
 	inline NkEventCategory::Value operator|(NkEventCategory::Value a, NkEventCategory::Value b) {
 		return static_cast<NkEventCategory::Value>(static_cast<uint32>(a) | static_cast<uint32>(b));
 	}
 
+	/// @brief Garde les catégories communes à deux masques.
+	/// @param a Premier masque.
+	/// @param b Second masque.
+	/// @return Les bits présents dans a et dans b.
 	inline NkEventCategory::Value operator&(NkEventCategory::Value a, NkEventCategory::Value b) {
 		return static_cast<NkEventCategory::Value>(static_cast<uint32>(a) & static_cast<uint32>(b));
 	}
 
+	/// @brief Inverse un masque de catégories.
+	/// @param a Masque à inverser.
+	/// @return Tous les bits absents de a.
 	inline NkEventCategory::Value operator~(NkEventCategory::Value a) {
 		return static_cast<NkEventCategory::Value>(~static_cast<uint32>(a));
 	}
 
+	/// @brief Ajoute à un masque les catégories d'un autre.
+	/// @param a Masque modifié sur place.
+	/// @param b Catégories à ajouter.
+	/// @return Référence sur a.
 	inline NkEventCategory::Value &operator|=(NkEventCategory::Value &a, NkEventCategory::Value b) {
 		a = a | b;
 		return a;
 	}
 
+	/// @brief Restreint un masque aux catégories d'un autre.
+	/// @param a Masque modifié sur place.
+	/// @param b Catégories à garder.
+	/// @return Référence sur a.
 	inline NkEventCategory::Value &operator&=(NkEventCategory::Value &a, NkEventCategory::Value b) {
 		a = a & b;
 		return a;
 	}
 
 	// -------------------------------------------------------------------------
-	// Utilitaires de catégorie — fonctions helper pour manipuler les flags
+	// Utilitaires de catégorie : fonctions helper pour manipuler les flags
 	// -------------------------------------------------------------------------
 
 	/// @brief Retourne true si le flag est présent dans le set de catégories
@@ -155,28 +172,26 @@ namespace nkentseu {
 		return set == NkEventCategory::NK_EventCategory_All;
 	}
 
-	// =====================================================================
-	// NkEventType
-	// Énumération complète, unique et extensible de tous les types d'événements.
-	//
-	// Organisation :
-	//   - NK_NONE : valeur nulle par défaut
-	//   - Groupes thématiques : Application, Window, Input, System, etc.
-	//   - NK_EventType_Event_Count : sentinelle finale pour validation et itération
-	//
-	// Bonnes pratiques :
-	//   - Ne jamais réordonner les valeurs existantes (compatibilité binaire)
-	//   - Ajouter les nouveaux types à la fin du groupe concerné
-	//   - Utiliser NK_CUSTOM pour les événements définis par l'utilisateur
-	// =====================================================================
-
+	/**
+	 * @brief Énumération complète, unique et extensible de tous les types d'événements.
+	 *
+	 * Organisation :
+	 *   - NK_NONE : valeur nulle par défaut
+	 *   - Groupes thématiques : Application, Window, Input, System, etc.
+	 *   - NK_EventType_Event_Count : sentinelle finale pour validation et itération
+	 *
+	 * Bonnes pratiques :
+	 *   - Ne jamais réordonner les valeurs existantes (compatibilité binaire)
+	 *   - Ajouter les nouveaux types à la fin du groupe concerné
+	 *   - Utiliser NK_CUSTOM pour les événements définis par l'utilisateur
+	 */
 	struct NKENTSEU_EVENT_CLASS_EXPORT NkEventType {
-			/// @brief Valeurs de type d'événement — énumération exhaustive
+			/// @brief Valeurs de type d'événement : énumération exhaustive
 			enum Value : uint32 {
 				NK_EventType_None = 0, ///< Type invalide / non initialisé (valeur par défaut)
 
 				// -----------------------------------------------------------------
-				// Groupe : Application — Cycle de vie et logique métier
+				// Groupe : Application, Cycle de vie et logique métier
 				// -----------------------------------------------------------------
 				NK_EventType_App_Launch, ///< Lancement initial de l'application
 				NK_EventType_App_Tick,	 ///< Tick logique de la boucle principale (frame update)
@@ -185,7 +200,7 @@ namespace nkentseu {
 				NK_EventType_App_Close,	 ///< Demande de fermeture gracieuse de l'application
 
 				// -----------------------------------------------------------------
-				// Groupe : Fenêtre — Gestion des fenêtres natives
+				// Groupe : Fenêtre, Gestion des fenêtres natives
 				// -----------------------------------------------------------------
 				NK_EventType_Window_Create,		  ///< Fenêtre créée et prête à l'emploi
 				NK_EventType_Window_Close,		  ///< Fenêtre en cours de fermeture (requête utilisateur)
@@ -209,14 +224,18 @@ namespace nkentseu {
 				NK_EventType_Window_Shown,		  ///< Fenêtre rendue visible à l'écran
 				NK_EventType_Window_Hidden,		  ///< Fenêtre masquée (toujours en mémoire)
 
+				/// @brief Le clavier virtuel s'est ouvert, fermé ou a changé de hauteur (mobile)
 				NK_EventType_Window_Virtual_Keyboard_Changed,
+				/// @brief La zone sûre de l'écran a changé (encoche, barres du système)
 				NK_EventType_Window_Safe_Area_Changed,
-				NK_EventType_Window_Orientation_Changed,
+				NK_EventType_Window_Orientation_Changed, ///< L'orientation de l'écran a changé (portrait, paysage)
+				/// @brief La surface native de la fenêtre a été détruite (mise en arrière-plan sur mobile)
 				NK_EventType_Window_Surface_Destroyed,
+				/// @brief La surface native de la fenêtre a été recréée (retour au premier plan)
 				NK_EventType_Window_Surface_Created,
 
 				// -----------------------------------------------------------------
-				// Groupe : Clavier — Entrées texte et touches
+				// Groupe : Clavier, Entrées texte et touches
 				// -----------------------------------------------------------------
 				NK_EventType_Key_Pressed,  ///< Touche pressée pour la première fois (edge-triggered)
 				NK_EventType_Key_Repeated, ///< Touche maintenue avec auto-repeat (OS-level)
@@ -225,7 +244,7 @@ namespace nkentseu {
 				NK_EventType_Char_Entered, ///< Caractère individuel saisi (pour édition texte)
 
 				// -----------------------------------------------------------------
-				// Groupe : Souris — Pointage, clics et scroll
+				// Groupe : Souris, Pointage, clics et scroll
 				// -----------------------------------------------------------------
 				NK_EventType_Mouse_Move,			 ///< Déplacement du curseur en coordonnées écran
 				NK_EventType_Mouse_Raw,				 ///< Mouvement brut (delta sans accélération, pour FPS)
@@ -244,7 +263,7 @@ namespace nkentseu {
 				NK_EventType_Mouse_Capture_End,		 ///< Fin de capture souris (relâchement)
 
 				// -----------------------------------------------------------------
-				// Groupe : Manette — Gamepads et contrôleurs
+				// Groupe : Manette, Gamepads et contrôleurs
 				// -----------------------------------------------------------------
 				NK_EventType_Gamepad_Connect,		  ///< Manette connectée (hotplug)
 				NK_EventType_Gamepad_Disconnect,	  ///< Manette déconnectée (hot-unplug)
@@ -256,7 +275,7 @@ namespace nkentseu {
 				NK_EventType_Gamepad_Triggered,		  ///< Gâchette numérique ou analogique (LT/RT)
 
 				// -----------------------------------------------------------------
-				// Groupe : HID générique — Périphériques non catégorisés
+				// Groupe : HID générique, Périphériques non catégorisés
 				// -----------------------------------------------------------------
 				NK_EventType_Generic_Connect,		  ///< Périphérique HID connecté (non gamepad)
 				NK_EventType_Generic_Disconnect,	  ///< Périphérique HID déconnecté
@@ -268,7 +287,7 @@ namespace nkentseu {
 				NK_EventType_Generic_Triggered,		  ///< Gâchette ou trigger HID activé
 
 				// -----------------------------------------------------------------
-				// Groupe : Tactile / Gestures — Écrans tactiles et multi-touch
+				// Groupe : Tactile / Gestures, Écrans tactiles et multi-touch
 				// -----------------------------------------------------------------
 				NK_EventType_Touch_Begin,		 ///< Contact tactile initial (finger down)
 				NK_EventType_Touch_Move,		 ///< Contact tactile déplacé (finger drag)
@@ -284,7 +303,7 @@ namespace nkentseu {
 				NK_EventType_Gesture_Long_Press, ///< Geste appui long (context menu trigger)
 
 				// -----------------------------------------------------------------
-				// Groupe : Drag & Drop — Transfert interactif de données
+				// Groupe : Drag & Drop, Transfert interactif de données
 				// -----------------------------------------------------------------
 				NK_EventType_Drop_File,	 ///< Fichier déposé depuis l'explorateur
 				NK_EventType_Drop_Text,	 ///< Texte déposé depuis une autre application
@@ -294,7 +313,7 @@ namespace nkentseu {
 				NK_EventType_Drop_Leave, ///< Curseur avec données quitte zone de dépôt
 
 				// -----------------------------------------------------------------
-				// Groupe : Système — Événements OS et environnement
+				// Groupe : Système, Événements OS et environnement
 				// -----------------------------------------------------------------
 				NK_EventType_System_Power,	 ///< Changement d'état d'alimentation (veille, réveil, batterie)
 				NK_EventType_System_Locale,	 ///< Changement de locale système (langue, région)
@@ -302,12 +321,12 @@ namespace nkentseu {
 				NK_EventType_System_Memory,	 ///< Notification de pression mémoire (low memory warning)
 
 				// -----------------------------------------------------------------
-				// Groupe : Transfert — Échanges de données asynchrones
+				// Groupe : Transfert, Échanges de données asynchrones
 				// -----------------------------------------------------------------
 				NK_EventType_Transfer, ///< Transfert de données ou fichier en cours/terminé
 
 				// -----------------------------------------------------------------
-				// Groupe : Personnalisé — Extension par l'utilisateur
+				// Groupe : Personnalisé, Extension par l'utilisateur
 				// -----------------------------------------------------------------
 				NK_EventType_Custom, ///< Événement défini par l'utilisateur (type générique)
 
@@ -319,7 +338,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				NK_EventType_Text_Composition, ///< Composition IME en cours (NkTextCompositionEvent)
 
-				/// @brief Sentinelle finale — doit toujours rester en dernière position
+				/// @brief Sentinelle finale : doit toujours rester en dernière position
 				/// Utilisée pour la validation de plage et l'itération sécurisée
 				NK_EventType_Event_Count
 			};
@@ -336,7 +355,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTimestampMs — Type alias pour les timestamps en millisecondes
+	// NkTimestampMs : Type alias pour les timestamps en millisecondes
 	// =====================================================================
 
 	/// @brief Millisecondes écoulées depuis l'initialisation du système d'événements
@@ -407,27 +426,26 @@ namespace nkentseu {
 		return static_cast<uint32>(category_);                                                                         \
 	}
 
-	// =====================================================================
-	// NkEvent — Classe de base polymorphe pour tous les événements
-	//
-	// Cycle de vie typique :
-	//   1. Construction  : windowId, timestamp et état initialisés
-	//   2. Distribution  : transmis aux handlers enregistrés via EventManager
-	//   3. Traitement    : un handler appelle MarkHandled() pour stopper
-	//                      la propagation aux handlers suivants
-	//   4. Destruction   : nettoyage automatique via destructeur virtuel
-	//
-	// Contrat pour les classes dérivées :
-	//   - Surcharger GetType() et GetCategoryFlags() (via macros ci-dessus)
-	//   - Surcharger ToString() pour un débogage significatif
-	//   - Implémenter Clone() si une copie polymorphe est nécessaire (replay)
-	//   - Utiliser NK_EVENT_TYPE_FLAGS et NK_EVENT_CATEGORY_FLAGS pour éviter la duplication
-	//
-	// Thread-safety :
-	//   - Les événements sont typiquement créés et dispatchés sur le thread principal
-	//   - Pour un usage multi-thread, externaliser la synchronisation au niveau du dispatcher
-	// =====================================================================
-
+	/**
+	 * @brief Classe de base polymorphe pour tous les événements
+	 *
+	 * Cycle de vie typique :
+	 *   1. Construction  : windowId, timestamp et état initialisés
+	 *   2. Distribution  : transmis aux handlers enregistrés via EventManager
+	 *   3. Traitement    : un handler appelle MarkHandled() pour stopper
+	 *                      la propagation aux handlers suivants
+	 *   4. Destruction   : nettoyage automatique via destructeur virtuel
+	 *
+	 * Contrat pour les classes dérivées :
+	 *   - Surcharger GetType() et GetCategoryFlags() (via macros ci-dessus)
+	 *   - Surcharger ToString() pour un débogage significatif
+	 *   - Implémenter Clone() si une copie polymorphe est nécessaire (replay)
+	 *   - Utiliser NK_EVENT_TYPE_FLAGS et NK_EVENT_CATEGORY_FLAGS pour éviter la duplication
+	 *
+	 * Thread-safety :
+	 *   - Les événements sont typiquement créés et dispatchés sur le thread principal
+	 *   - Pour un usage multi-thread, externaliser la synchronisation au niveau du dispatcher
+	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkEvent {
 		public:
 			// -------------------------------------------------------------
@@ -470,16 +488,16 @@ namespace nkentseu {
 			/// @brief Constructeur par défaut (windowId = 0, événement global)
 			NkEvent();
 
-			/// @brief Constructeur de copie — copie profonde des membres de base
+			/// @brief Constructeur de copie : copie profonde des membres de base
 			/// @param other Référence constante vers l'événement à copier
 			NkEvent(const NkEvent &other);
 
-			/// @brief Destructeur virtuel — indispensable pour le polymorphisme
+			/// @brief Destructeur virtuel : indispensable pour le polymorphisme
 			/// @note Permet la destruction correcte via pointeur de base
 			virtual ~NkEvent() = default;
 
 			// -------------------------------------------------------------
-			// Accesseurs — lecture et modification des propriétés
+			// Accesseurs : lecture et modification des propriétés
 			// -------------------------------------------------------------
 
 			/// @brief Retourne la catégorie principale de l'événement
@@ -510,7 +528,7 @@ namespace nkentseu {
 			}
 
 			// -------------------------------------------------------------
-			// État de traitement — contrôle de la propagation
+			// État de traitement : contrôle de la propagation
 			// -------------------------------------------------------------
 
 			/// @brief Retourne true si l'événement a déjà été marqué comme traité
@@ -533,7 +551,7 @@ namespace nkentseu {
 			}
 
 			// -------------------------------------------------------------
-			// Vérifications et prédicats — tests rapides sur l'événement
+			// Vérifications et prédicats : tests rapides sur l'événement
 			// -------------------------------------------------------------
 
 			/// @brief Retourne true si l'événement a un type valide (différent de NK_NONE)
@@ -557,7 +575,7 @@ namespace nkentseu {
 			}
 
 			// -------------------------------------------------------------
-			// Casting polymorphe type-safe — alternative légère au RTTI
+			// Casting polymorphe type-safe : alternative légère au RTTI
 			// -------------------------------------------------------------
 
 			/// @brief Retourne true si l'événement est exactement du type T
@@ -585,7 +603,7 @@ namespace nkentseu {
 			}
 
 			// -------------------------------------------------------------
-			// Sérialisation et débogage — représentation textuelle
+			// Sérialisation et débogage : représentation textuelle
 			// -------------------------------------------------------------
 
 			/// @brief Retourne une représentation lisible de l'événement pour logs/debug
@@ -605,7 +623,7 @@ namespace nkentseu {
 
 		protected:
 			// -------------------------------------------------------------
-			// Membres protégés — accessibles aux classes dérivées
+			// Membres protégés : accessibles aux classes dérivées
 			// -------------------------------------------------------------
 
 			uint64 mWindowID = 0;		  ///< Identifiant de la fenêtre source (0 = global)
@@ -619,7 +637,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// Alias de callbacks pour les événements — flexibilité et type-safety
+	// Alias de callbacks pour les événements : flexibilité et type-safety
 	//
 	// Conventions de nommage :
 	//   - Observer  : handler recevant un événement modifiable (peut appeler MarkHandled)
@@ -627,7 +645,7 @@ namespace nkentseu {
 	//   - EventHandler  : alias sémantique pour un handler actif (modifie l'état)
 	//   - EventHandlerRef : alias sémantique pour un handler passif (logging, stats)
 	//
-	// Type sous-jacent : NkFunction — type-erased callable avec petite optimisation
+	// Type sous-jacent : NkFunction, type-erased callable avec petite optimisation
 	// =====================================================================
 
 	/// @brief Callback recevant un événement modifiable (peut le consommer)
@@ -643,11 +661,11 @@ namespace nkentseu {
 	using EventHandlerRef = NkFunction<void(const NkEvent &)>;
 
 	// =====================================================================
-	// NkEventCallback — Type de callback bas niveau pour compatibilité C/API
+	// NkEventCallback : Type de callback bas niveau pour compatibilité C/API
 	// =====================================================================
 
 	/// @brief Callback bas niveau recevant un pointeur brut vers NkEvent
-	/// @note À utiliser avec précaution — pas de gestion automatique de mémoire
+	/// @note À utiliser avec précaution : pas de gestion automatique de mémoire
 	/// @note Préférer EventObserver pour le code C++ moderne
 	using NkEventCallback = NkFunction<void(NkEvent *)>;
 
@@ -723,7 +741,7 @@ namespace nkentseu {
 		void Register(nkentseu::event::EventManager& eventMgr) {
 			using namespace nkentseu;
 
-			// Handler modifiable — peut consommer l'événement
+			// Handler modifiable : peut consommer l'événement
 			eventMgr.Subscribe<NkKeyPressEvent>(
 				[this](NkKeyPressEvent& event) {
 					if (event.GetKeyCode() == KEY_ESCAPE) {
@@ -733,7 +751,7 @@ namespace nkentseu {
 				}
 			);
 
-			// Handler en lecture seule — pour logging ou stats
+			// Handler en lecture seule : pour logging ou stats
 			eventMgr.SubscribeRef<NkMousePressEvent>(
 				[](const NkMousePressEvent& event) {
 					NK_FOUNDATION_LOG_DEBUG("Mouse click at ({}, {})",

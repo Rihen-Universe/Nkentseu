@@ -39,150 +39,134 @@ namespace nkentseu {
 	// Section : Constantes et types de configuration du mapper HID
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Constante : NK_HID_UNMAPPED
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Valeur sentinelle indiquant qu'un indice physique n'est pas mappé
-	//   à un indice logique (désactivation explicite ou absence de mapping).
-	// Utilisation :
-	//   - Comparaison avec les résultats de ResolveButton/ResolveAxis.
-	//   - Configuration de DisableButton/DisableAxis pour ignorer un contrôle.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Valeur sentinelle indiquant qu'un indice physique n'est pas mappé
+	 *        à un indice logique (désactivation explicite ou absence de mapping).
+	 *
+	 * Utilisation :
+	 *   - Comparaison avec les résultats de ResolveButton/ResolveAxis.
+	 *   - Configuration de DisableButton/DisableAxis pour ignorer un contrôle.
+	 */
 	inline constexpr uint32 NK_HID_UNMAPPED = 0xFFFFFFFFu;
 
-	// -------------------------------------------------------------------------
-	// Structure : NkHidAxisBinding
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur de paramètres de transformation pour un axe HID mappé.
-	//   Appliqué lors de la résolution d'un axe physique vers un axe logique.
-	// Paramètres :
-	//   - logicalAxis : Indice logique cible (NK_HID_UNMAPPED = désactivé).
-	//   - scale       : Facteur de multiplication appliqué à la valeur brute.
-	//   - offset      : Valeur additive appliquée après le scaling.
-	//   - deadzone    : Seuil en dessous duquel la valeur est ramenée à zéro.
-	//   - invert      : Inversion du signe de la valeur avant transformations.
-	// Ordre d'application :
-	//   1. Inversion (si invert=true) : v = -v
-	//   2. Scaling : v = v * scale
-	//   3. Offset : v = v + offset
-	//   4. Deadzone : si |v| < deadzone alors v = 0
-	//   5. Clamping : v = clamp(v, -1.0, +1.0)
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur de paramètres de transformation pour un axe HID mappé.
+	 *        Appliqué lors de la résolution d'un axe physique vers un axe logique.
+	 *
+	 * Ordre d'application :
+	 *   1. Inversion (si invert=true) : v = -v
+	 *   2. Scaling : v = v * scale
+	 *   3. Offset : v = v + offset
+	 *   4. Deadzone : si |v| < deadzone alors v = 0
+	 *   5. Clamping : v = clamp(v, -1.0, +1.0)
+	 *
+	 * @param logicalAxis Indice logique cible (NK_HID_UNMAPPED = désactivé).
+	 * @param scale Facteur de multiplication appliqué à la valeur brute.
+	 * @param offset Valeur additive appliquée après le scaling.
+	 * @param deadzone Seuil en dessous duquel la valeur est ramenée à zéro.
+	 * @param invert Inversion du signe de la valeur avant transformations.
+	 */
 	struct NkHidAxisBinding {
-			uint32 logicalAxis = NK_HID_UNMAPPED;
-			float32 scale = 1.f;
-			float32 offset = 0.f;
-			float32 deadzone = 0.f;
-			bool invert = false;
+			uint32 logicalAxis = NK_HID_UNMAPPED; ///< Indice logique visé ; NK_HID_UNMAPPED : axe désactivé
+			float32 scale = 1.f; ///< Facteur appliqué à la valeur brute
+			float32 offset = 0.f; ///< Valeur ajoutée après le facteur
+			float32 deadzone = 0.f; ///< Seuil en dessous duquel la valeur est ramenée à zéro
+			bool invert = false; ///< true pour inverser le signe avant les autres transformations
 	};
 
 	// =========================================================================
 	// Section : Classe principale NkGenericHidMapper
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGenericHidMapper
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Mapper générique pour la traduction des contrôles HID physiques
-	//   vers des identifiants logiques applicatifs.
-	// Responsabilités :
-	//   - Stockage des mappings par périphérique (deviceId).
-	//   - Résolution des boutons et axes avec transformations optionnelles.
-	//   - Interface simple pour configuration et interrogation des mappings.
-	// Utilisation typique :
-	//   - Instancier un mapper global ou par contexte d'entrée.
-	//   - Configurer les mappings au chargement d'un profil périphérique.
-	//   - Appeler MapButtonEvent/MapAxisEvent dans les callbacks HID.
-	// Notes :
-	//   - Les mappings non configurés retournent l'indice physique inchangé.
-	//   - La désactivation explicite retourne NK_HID_UNMAPPED.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Mapper générique pour la traduction des contrôles HID physiques
+	 *        vers des identifiants logiques applicatifs.
+	 *
+	 * Responsabilités :
+	 *   - Stockage des mappings par périphérique (deviceId).
+	 *   - Résolution des boutons et axes avec transformations optionnelles.
+	 *   - Interface simple pour configuration et interrogation des mappings.
+	 * Utilisation typique :
+	 *   - Instancier un mapper global ou par contexte d'entrée.
+	 *   - Configurer les mappings au chargement d'un profil périphérique.
+	 *   - Appeler MapButtonEvent/MapAxisEvent dans les callbacks HID.
+	 * Notes :
+	 *   - Les mappings non configurés retournent l'indice physique inchangé.
+	 *   - La désactivation explicite retourne NK_HID_UNMAPPED.
+	 */
 	class NkGenericHidMapper {
 		public:
-			// -----------------------------------------------------------------
-			// Méthode : Clear
-			// -----------------------------------------------------------------
-			// Description :
-			//   Supprime tous les mappings de tous les périphériques.
-			//   Réinitialise le mapper à son état vierge.
-			// Utilisation :
-			//   - Réinitialisation complète entre sessions ou tests.
-			//   - Libération mémoire avant destruction (optionnel).
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Supprime tous les mappings de tous les périphériques.
+			 *        Réinitialise le mapper à son état vierge.
+			 *
+			 * Utilisation :
+			 *   - Réinitialisation complète entre sessions ou tests.
+			 *   - Libération mémoire avant destruction (optionnel).
+			 */
 			void Clear() noexcept {
 				mDevices.Clear();
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : ClearDevice
-			// -----------------------------------------------------------------
-			// Description :
-			//   Supprime tous les mappings pour un périphérique spécifique.
-			// Paramètres :
-			//   - deviceId : Identifiant du périphérique à réinitialiser.
-			// Utilisation :
-			//   - Nettoyage lors de la déconnexion d'un périphérique.
-			//   - Rechargement dynamique de configuration par device.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Supprime tous les mappings pour un périphérique spécifique.
+			 *
+			 * Utilisation :
+			 *   - Nettoyage lors de la déconnexion d'un périphérique.
+			 *   - Rechargement dynamique de configuration par device.
+			 *
+			 * @param deviceId Identifiant du périphérique à réinitialiser.
+			 */
 			void ClearDevice(uint64 deviceId) noexcept {
 				mDevices.Erase(deviceId);
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : SetButtonMap
-			// -----------------------------------------------------------------
-			// Description :
-			//   Associe un bouton physique à un bouton logique pour un device.
-			// Paramètres :
-			//   - deviceId       : Identifiant du périphérique cible.
-			//   - physicalButton : Index du bouton physique (0-based).
-			//   - logicalButton  : Index logique applicatif cible.
-			// Notes :
-			//   - Écrase tout mapping précédent pour ce bouton physique.
-			//   - Utiliser DisableButton pour désactiver un bouton.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Associe un bouton physique à un bouton logique pour un device.
+			 *
+			 * Notes :
+			 *   - Écrase tout mapping précédent pour ce bouton physique.
+			 *   - Utiliser DisableButton pour désactiver un bouton.
+			 *
+			 * @param deviceId Identifiant du périphérique cible.
+			 * @param physicalButton Index du bouton physique (0-based).
+			 * @param logicalButton Index logique applicatif cible.
+			 */
 			void SetButtonMap(uint64 deviceId, uint32 physicalButton, uint32 logicalButton) {
 				mDevices[deviceId].buttonMap[physicalButton] = logicalButton;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : DisableButton
-			// -----------------------------------------------------------------
-			// Description :
-			//   Désactive explicitement un bouton physique pour un device.
-			// Paramètres :
-			//   - deviceId       : Identifiant du périphérique cible.
-			//   - physicalButton : Index du bouton physique à désactiver.
-			// Effet :
-			//   - ResolveButton retournera NK_HID_UNMAPPED pour ce bouton.
-			//   - MapButtonEvent retournera false, ignorant l'événement.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Désactive explicitement un bouton physique pour un device.
+			 *
+			 * Effet :
+			 *   - ResolveButton retournera NK_HID_UNMAPPED pour ce bouton.
+			 *   - MapButtonEvent retournera false, ignorant l'événement.
+			 *
+			 * @param deviceId Identifiant du périphérique cible.
+			 * @param physicalButton Index du bouton physique à désactiver.
+			 */
 			void DisableButton(uint64 deviceId, uint32 physicalButton) {
 				mDevices[deviceId].buttonMap[physicalButton] = NK_HID_UNMAPPED;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : SetAxisMap
-			// -----------------------------------------------------------------
-			// Description :
-			//   Configure le mapping d'un axe physique vers un axe logique
-			//   avec transformations optionnelles (scale, offset, deadzone...).
-			// Paramètres :
-			//   - deviceId      : Identifiant du périphérique cible.
-			//   - physicalAxis  : Index de l'axe physique (0-based).
-			//   - logicalAxis   : Index logique applicatif cible.
-			//   - invert        : Inverser le signe de la valeur (par défaut: false).
-			//   - scale         : Facteur de multiplication (par défaut: 1.0).
-			//   - deadzone      : Seuil de zone morte (par défaut: 0.0).
-			//   - offset        : Décalage additif (par défaut: 0.0).
-			// Notes :
-			//   - Les transformations sont appliquées dans l'ordre défini
-			//     dans la documentation de NkHidAxisBinding.
-			//   - Utiliser DisableAxis pour désactiver un axe.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Configure le mapping d'un axe physique vers un axe logique
+			 *        avec transformations optionnelles (scale, offset, deadzone...).
+			 *
+			 * Notes :
+			 *   - Les transformations sont appliquées dans l'ordre défini
+			 *     dans la documentation de NkHidAxisBinding.
+			 *   - Utiliser DisableAxis pour désactiver un axe.
+			 *
+			 * @param deviceId Identifiant du périphérique cible.
+			 * @param physicalAxis Index de l'axe physique (0-based).
+			 * @param logicalAxis Index logique applicatif cible.
+			 * @param invert Inverser le signe de la valeur (par défaut: false).
+			 * @param scale Facteur de multiplication (par défaut: 1.0).
+			 * @param deadzone Seuil de zone morte (par défaut: 0.0).
+			 * @param offset Décalage additif (par défaut: 0.0).
+			 */
 			void SetAxisMap(uint64 deviceId, uint32 physicalAxis, uint32 logicalAxis, bool invert = false,
 							float32 scale = 1.f, float32 deadzone = 0.f, float32 offset = 0.f) {
 				NkHidAxisBinding b;
@@ -194,39 +178,34 @@ namespace nkentseu {
 				mDevices[deviceId].axisMap[physicalAxis] = b;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : DisableAxis
-			// -----------------------------------------------------------------
-			// Description :
-			//   Désactive explicitement un axe physique pour un device.
-			// Paramètres :
-			//   - deviceId     : Identifiant du périphérique cible.
-			//   - physicalAxis : Index de l'axe physique à désactiver.
-			// Effet :
-			//   - ResolveAxis retournera false pour cet axe.
-			//   - MapAxisEvent retournera false, ignorant l'événement.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Désactive explicitement un axe physique pour un device.
+			 *
+			 * Effet :
+			 *   - ResolveAxis retournera false pour cet axe.
+			 *   - MapAxisEvent retournera false, ignorant l'événement.
+			 *
+			 * @param deviceId Identifiant du périphérique cible.
+			 * @param physicalAxis Index de l'axe physique à désactiver.
+			 */
 			void DisableAxis(uint64 deviceId, uint32 physicalAxis) {
 				NkHidAxisBinding b;
 				b.logicalAxis = NK_HID_UNMAPPED;
 				mDevices[deviceId].axisMap[physicalAxis] = b;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : ResolveButton
-			// -----------------------------------------------------------------
-			// Description :
-			//   Résout un indice de bouton physique en indice logique.
-			// Paramètres :
-			//   - deviceId       : Identifiant du périphérique source.
-			//   - physicalButton : Index du bouton physique à résoudre.
-			// Retour :
-			//   - Indice logique mappé, ou physicalButton si non configuré,
-			//     ou NK_HID_UNMAPPED si explicitement désactivé.
-			// Notes :
-			//   - Fonction noexcept : garantie de ne pas lever d'exception.
-			//   - Retourne l'indice physique inchangé si aucun mapping n'existe.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Résout un indice de bouton physique en indice logique.
+			 *
+			 * Notes :
+			 *   - Fonction noexcept : garantie de ne pas lever d'exception.
+			 *   - Retourne l'indice physique inchangé si aucun mapping n'existe.
+			 *
+			 * @param deviceId Identifiant du périphérique source.
+			 * @param physicalButton Index du bouton physique à résoudre.
+			 * @return Indice logique mappé, ou physicalButton si non configuré,
+			 *         ou NK_HID_UNMAPPED si explicitement désactivé.
+			 */
 			uint32 ResolveButton(uint64 deviceId, uint32 physicalButton) const noexcept {
 				const DeviceMapping *dm = FindDevice(deviceId);
 				if (!dm) {
@@ -240,27 +219,24 @@ namespace nkentseu {
 				return *val;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : ResolveAxis
-			// -----------------------------------------------------------------
-			// Description :
-			//   Résout un axe physique en axe logique avec transformations.
-			// Paramètres :
-			//   - deviceId      : Identifiant du périphérique source.
-			//   - physicalAxis  : Index de l'axe physique à résoudre.
-			//   - rawValue      : Valeur brute de l'axe (normalisée [-1,1]).
-			//   - outLogicalAxis : [OUT] Indice logique résultant.
-			//   - outValue       : [OUT] Valeur transformée et clampée.
-			// Retour :
-			//   - true si l'axe est actif et mappé (ou fallback par défaut).
-			//   - false si l'axe est explicitement désactivé (NK_HID_UNMAPPED).
-			// Transformations appliquées (si mapping configuré) :
-			//   1. Inversion : v = -v (si invert=true)
-			//   2. Scaling : v = v * scale
-			//   3. Offset : v = v + offset
-			//   4. Deadzone : si |v| < deadzone alors v = 0
-			//   5. Clamping : v = clamp(v, -1.0, +1.0)
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Résout un axe physique en axe logique avec transformations.
+			 *
+			 * Transformations appliquées (si mapping configuré) :
+			 *   1. Inversion : v = -v (si invert=true)
+			 *   2. Scaling : v = v * scale
+			 *   3. Offset : v = v + offset
+			 *   4. Deadzone : si |v| < deadzone alors v = 0
+			 *   5. Clamping : v = clamp(v, -1.0, +1.0)
+			 *
+			 * @param deviceId Identifiant du périphérique source.
+			 * @param physicalAxis Index de l'axe physique à résoudre.
+			 * @param rawValue Valeur brute de l'axe (normalisée [-1,1]).
+			 * @param outLogicalAxis [OUT] Indice logique résultant.
+			 * @param outValue [OUT] Valeur transformée et clampée.
+			 * @return true si l'axe est actif et mappé (ou fallback par défaut).
+			 *         false si l'axe est explicitement désactivé (NK_HID_UNMAPPED).
+			 */
 			bool ResolveAxis(uint64 deviceId, uint32 physicalAxis, float32 rawValue, uint32 &outLogicalAxis,
 							 float32 &outValue) const noexcept {
 				const DeviceMapping *dm = FindDevice(deviceId);
@@ -294,22 +270,19 @@ namespace nkentseu {
 				return true;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : MapButtonEvent
-			// -----------------------------------------------------------------
-			// Description :
-			//   Résout un événement de bouton HID en indices logiques.
-			// Paramètres :
-			//   - ev              : Événement NkHidButtonEvent source.
-			//   - outLogicalButton : [OUT] Indice logique du bouton.
-			//   - outState         : [OUT] État du bouton (pressed/released).
-			// Retour :
-			//   - true si le bouton est actif et mappé.
-			//   - false si le bouton est désactivé (NK_HID_UNMAPPED).
-			// Utilisation :
-			//   - Appeler dans le callback de NkHidButtonPressEvent/ReleaseEvent.
-			//   - Ignorer l'événement si la méthode retourne false.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Résout un événement de bouton HID en indices logiques.
+			 *
+			 * Utilisation :
+			 *   - Appeler dans le callback de NkHidButtonPressEvent/ReleaseEvent.
+			 *   - Ignorer l'événement si la méthode retourne false.
+			 *
+			 * @param ev Événement NkHidButtonEvent source.
+			 * @param outLogicalButton [OUT] Indice logique du bouton.
+			 * @param outState [OUT] État du bouton (pressed/released).
+			 * @return true si le bouton est actif et mappé.
+			 *         false si le bouton est désactivé (NK_HID_UNMAPPED).
+			 */
 			bool MapButtonEvent(const NkHidButtonEvent &ev, uint32 &outLogicalButton,
 								NkButtonState &outState) const noexcept {
 				outLogicalButton = ResolveButton(ev.GetDeviceId(), ev.GetButtonIndex());
@@ -320,22 +293,19 @@ namespace nkentseu {
 				return true;
 			}
 
-			// -----------------------------------------------------------------
-			// Méthode : MapAxisEvent
-			// -----------------------------------------------------------------
-			// Description :
-			//   Résout un événement d'axe HID en indice et valeur logiques.
-			// Paramètres :
-			//   - ev            : Événement NkHidAxisEvent source.
-			//   - outLogicalAxis : [OUT] Indice logique de l'axe.
-			//   - outValue       : [OUT] Valeur transformée et clampée.
-			// Retour :
-			//   - true si l'axe est actif et mappé (ou fallback par défaut).
-			//   - false si l'axe est explicitement désactivé.
-			// Utilisation :
-			//   - Appeler dans le callback de NkHidAxisEvent.
-			//   - Ignorer l'événement si la méthode retourne false.
-			// -----------------------------------------------------------------
+			/**
+			 * @brief Résout un événement d'axe HID en indice et valeur logiques.
+			 *
+			 * Utilisation :
+			 *   - Appeler dans le callback de NkHidAxisEvent.
+			 *   - Ignorer l'événement si la méthode retourne false.
+			 *
+			 * @param ev Événement NkHidAxisEvent source.
+			 * @param outLogicalAxis [OUT] Indice logique de l'axe.
+			 * @param outValue [OUT] Valeur transformée et clampée.
+			 * @return true si l'axe est actif et mappé (ou fallback par défaut).
+			 *         false si l'axe est explicitement désactivé.
+			 */
 			bool MapAxisEvent(const NkHidAxisEvent &ev, uint32 &outLogicalAxis, float32 &outValue) const noexcept {
 				return ResolveAxis(ev.GetDeviceId(), ev.GetAxisIndex(), ev.GetValue(), outLogicalAxis, outValue);
 			}

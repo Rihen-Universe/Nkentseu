@@ -53,7 +53,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkWindowTheme — Énumération des thèmes d'interface système
+	// NkWindowTheme : Énumération des thèmes d'interface système
 	// =====================================================================
 
 	/// @brief Représente les thèmes d'interface disponibles au niveau du système d'exploitation
@@ -84,7 +84,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkWindowState — Codes d'état de fenêtre pour suivi et debugging
+	// NkWindowState : Codes d'état de fenêtre pour suivi et debugging
 	// =====================================================================
 
 	/// @brief Convertit un code d'état numérique en chaîne lisible pour le débogage
@@ -92,7 +92,7 @@ namespace nkentseu {
 	/// @return Pointeur vers une chaîne littérale statique (ne pas libérer)
 	/// @note Cette fonction utilise des valeurs numériques explicites pour compatibilité
 	///       avec les APIs système qui peuvent retourner des codes entiers
-	/// @warning Ne pas dépendre de l'ordre ou des valeurs numériques — utiliser les
+	/// @warning Ne pas dépendre de l'ordre ou des valeurs numériques : utiliser les
 	///          constantes définies dans NkEventState.h si disponibles
 	inline const char *NkWindowStateToString(uint32 code) noexcept {
 		switch (code) {
@@ -116,7 +116,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkWindowEvent — Classe de base abstraite pour événements fenêtre
+	// NkWindowEvent : Classe de base abstraite pour événements fenêtre
 	// =====================================================================
 
 	/**
@@ -143,14 +143,14 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param windowId Identifiant de la fenêtre source (0 = événement global)
 			explicit NkWindowEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
 			}
 	};
 
 	// =====================================================================
-	// NkWindowCreateEvent — Événement de création de fenêtre
+	// NkWindowCreateEvent : Événement de création de fenêtre
 	// =====================================================================
 
 	/**
@@ -211,7 +211,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkWindowCloseEvent — Requête de fermeture de fenêtre
+	// NkWindowCloseEvent : Requête de fermeture de fenêtre
 	// =====================================================================
 
 	/**
@@ -283,7 +283,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkWindowDestroyEvent — Destruction définitive de fenêtre
+	// NkWindowDestroyEvent : Destruction définitive de fenêtre
 	// =====================================================================
 
 	/**
@@ -327,7 +327,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkWindowPaintEvent — Demande de repaint de fenêtre
+	// NkWindowPaintEvent : Demande de repaint de fenêtre
 	// =====================================================================
 
 	/**
@@ -428,7 +428,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkWindowResizeEvent — Redimensionnement de fenêtre avec historique
+	// NkWindowResizeEvent : Redimensionnement de fenêtre avec historique
 	// =====================================================================
 
 	/**
@@ -616,7 +616,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkWindowMoveEvent — Déplacement de fenêtre avec historique
+	// NkWindowMoveEvent : Déplacement de fenêtre avec historique
 	// =====================================================================
 
 	/**
@@ -721,10 +721,14 @@ namespace nkentseu {
 			NkWindowMoveBeginEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowMoveBeginEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowMoveBegin()";
 			}
@@ -738,10 +742,14 @@ namespace nkentseu {
 			NkWindowMoveEndEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowMoveEndEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowMoveEnd()";
 			}
@@ -771,10 +779,14 @@ namespace nkentseu {
 			NkWindowFocusGainedEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowFocusGainedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowFocusGained()";
 			}
@@ -800,10 +812,14 @@ namespace nkentseu {
 			NkWindowFocusLostEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowFocusLostEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowFocusLost()";
 			}
@@ -822,10 +838,14 @@ namespace nkentseu {
 			NkWindowMinimizeEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowMinimizeEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowMinimize()";
 			}
@@ -839,10 +859,14 @@ namespace nkentseu {
 			NkWindowMaximizeEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowMaximizeEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowMaximize()";
 			}
@@ -856,10 +880,14 @@ namespace nkentseu {
 			NkWindowRestoreEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowRestoreEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowRestore()";
 			}
@@ -889,10 +917,14 @@ namespace nkentseu {
 			NkWindowFullscreenEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowFullscreenEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowFullscreen()";
 			}
@@ -916,17 +948,21 @@ namespace nkentseu {
 			NkWindowWindowedEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowWindowedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowWindowed()";
 			}
 	};
 
 	// =====================================================================
-	// NkWindowDpiEvent — Changement de facteur d'échelle DPI
+	// NkWindowDpiEvent : Changement de facteur d'échelle DPI
 	// =====================================================================
 
 	/**
@@ -1000,7 +1036,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkWindowThemeEvent — Changement de thème d'interface système
+	// NkWindowThemeEvent : Changement de thème d'interface système
 	// =====================================================================
 
 	/**
@@ -1088,7 +1124,7 @@ namespace nkentseu {
 	 * Cet événement indique que la fenêtre est maintenant affichée et peut
 	 * recevoir des événements de peinture et d'interaction utilisateur.
 	 *
-	 * @note Une fenêtre peut être "créée" mais pas encore "shown" — cet événement
+	 * @note Une fenêtre peut être "créée" mais pas encore "shown" : cet événement
 	 *       marque le moment où elle apparaît effectivement à l'utilisateur.
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkWindowShownEvent final : public NkWindowEvent {
@@ -1098,10 +1134,14 @@ namespace nkentseu {
 			NkWindowShownEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowShownEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowShown()";
 			}
@@ -1126,10 +1166,14 @@ namespace nkentseu {
 			NkWindowHiddenEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowHiddenEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowHidden()";
 			}
@@ -1165,10 +1209,14 @@ namespace nkentseu {
 				: NkWindowEvent(windowId), mWidth(width), mHeight(height) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowSurfaceCreatedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("WindowSurfaceCreated({0}x{1})", mWidth, mHeight);
 			}
@@ -1207,10 +1255,14 @@ namespace nkentseu {
 			NkWindowSurfaceDestroyedEvent(uint64 windowId = 0) noexcept : NkWindowEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowSurfaceDestroyedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "WindowSurfaceDestroyed()";
 			}
@@ -1252,10 +1304,14 @@ namespace nkentseu {
 				: NkWindowEvent(windowId), mOrientation(orientation), mRotationDeg(rotationDeg) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowOrientationChangedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("WindowOrientationChanged(deg={0})", mRotationDeg);
 			}
@@ -1327,10 +1383,14 @@ namespace nkentseu {
 				: NkWindowEvent(windowId), mInsets(insets) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowSafeAreaChangedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("WindowSafeAreaChanged(top={0} right={1} bottom={2} left={3})", mInsets.top,
 									 mInsets.right, mInsets.bottom, mInsets.left);
@@ -1419,10 +1479,14 @@ namespace nkentseu {
 				: NkWindowEvent(windowId), mVisible(visible), mHeight(height) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkWindowVirtualKeyboardChangedEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("WindowVirtualKeyboard(visible={0} height={1})", mVisible ? "true" : "false",
 									 mHeight);
@@ -1634,7 +1698,7 @@ namespace nkentseu {
 		void OnWindowCloseRequest(nkentseu::NkWindowCloseEvent& event) {
 			using namespace nkentseu;
 
-			// Ignorer les fermetures forcées (shutdown OS) — sauvegarde d'urgence seulement
+			// Ignorer les fermetures forcées (shutdown OS) : sauvegarde d'urgence seulement
 			if (event.IsForced()) {
 				NK_FOUNDATION_LOG_WARNING("Forced window close: emergency save only");
 				Document::AutoSaveQuick();

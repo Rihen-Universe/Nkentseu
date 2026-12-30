@@ -1,44 +1,44 @@
 /**
  * @file NkGamepadSystem.h
- * @brief SystÃ¨me gamepad / joystick cross-platform.
+ * @brief Système gamepad / joystick cross-platform.
  * @details Architecture :
- *            NkGamepadSystem  â€” possÃ©dÃ© par NkSystem (plus de singleton autoproclamÃ©)
- *            NkIGamepad       â€” interface PIMPL par plateforme
+ *            NkGamepadSystem : possédé par NkSystem (plus de singleton autoproclamé)
+ *            NkIGamepad : interface PIMPL par plateforme
  *
  *          CORRECTION 1 : NkGamepadSystem n'est plus un singleton.
- *            Avant : NkGamepadSystem::Instance().Init()   (Meyer singleton cachÃ©)
- *            AprÃ¨s : NkWESystem::Instance().GetGamepadSystem()  (propriÃ©tÃ© explicite)
- *            Le raccourci NkGamepads() dÃ©lÃ¨gue Ã  NkSystem::Gamepads() (dÃ©fini dans NkSystem.h).
+ *            Avant : NkGamepadSystem::Instance().Init()   (Meyer singleton caché)
+ *            Après : NkWESystem::Instance().GetGamepadSystem()  (propriété explicite)
+ *            Le raccourci NkGamepads() délègue à NkSystem::Gamepads() (défini dans NkSystem.h).
  *
- *          Backends disponibles (implÃ©mentations concrÃ¨tes) :
- *            NkWin32Gamepad    â€” XInput (Xbox) + DirectInput HID (Win32)
- *            NkCocoaGamepad    â€” IOKit HID / GCController (macOS)
- *            NkUIKitGamepad    â€” GCController (iOS / tvOS)
- *            NkAndroidGamepad  â€” android/input.h AInputEvent (Android)
- *            NkLinuxGamepad    â€” evdev /dev/input/event* (Linux)
- *            NkEmscriptenGamepad     â€” Gamepad Web API (WASM / navigateur)
- *            NkNoopGamepad     â€” stub sans opÃ©ration (headless / fallback)
+ *          Backends disponibles (implémentations concrètes) :
+ *            NkWin32Gamepad : XInput (Xbox) + DirectInput HID (Win32)
+ *            NkCocoaGamepad : IOKit HID / GCController (macOS)
+ *            NkUIKitGamepad : GCController (iOS / tvOS)
+ *            NkAndroidGamepad : android/input.h AInputEvent (Android)
+ *            NkLinuxGamepad : evdev /dev/input/event* (Linux)
+ *            NkEmscriptenGamepad : Gamepad Web API (WASM / navigateur)
+ *            NkNoopGamepad : stub sans opération (headless / fallback)
  *
- *          IntÃ©gration avec EventSystem :
- *            PollGamepads() dÃ©tecte les deltas de boutons et d'axes par rapport Ã
- *            l'Ã©tat prÃ©cÃ©dent et Ã©met les Ã©vÃ©nements NkGamepad* correspondants via
+ *          Intégration avec EventSystem :
+ *            PollGamepads() détecte les deltas de boutons et d'axes par rapport à
+ *            l'état précédent et émet les événements NkGamepad* correspondants via
  *            EventSystem::DispatchEvent().
  *            EventSystem::PollEvents() appelle PollGamepads() automatiquement si
- *            SetAutoGamepadPoll(true) (activÃ© par dÃ©faut).
+ *            SetAutoGamepadPoll(true) (activé par défaut).
  *
  *          Usage minimal :
- *            // Init (appelÃ© automatiquement par NkSystem::Initialise) :
+ *            // Init (appelé automatiquement par NkSystem::Initialise) :
  *            NkWESystem::Instance().Initialise();
  *
  *            // Callbacks :
  *            NkGamepads().SetConnectCallback([](const NkGamepadInfo& info, bool connected) {
- *                Log("Gamepad", info.name, connected ? "connectÃ©e" : "dÃ©connectÃ©e");
+ *                Log("Gamepad", info.name, connected ? "connectée" : "déconnectée");
  *            });
  *
  *            // Boucle principale :
  *            NkGamepads().PollGamepads();
  *
- *            // Polling direct (ne gÃ©nÃ¨re pas d'Ã©vÃ©nements) :
+ *            // Polling direct (ne génère pas d'événements) :
  *            if (NkGamepads().IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) Fire();
  *            float lx = NkGamepads().GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
  *
@@ -73,13 +73,13 @@ namespace nkentseu {
 	// Constante
 	// ---------------------------------------------------------------------------
 
-	/// @brief Nombre maximal de manettes supportÃ©es simultanÃ©ment
+	/// @brief Nombre maximal de manettes supportées simultanément
 	inline constexpr uint32 NK_MAX_GAMEPADS = 8;
-	/// @brief Valeur sentinelle pour dÃ©sactiver un mapping bouton/axe.
+	/// @brief Valeur sentinelle pour désactiver un mapping bouton/axe.
 	inline constexpr uint32 NK_GAMEPAD_UNMAPPED = 0xFFFFFFFFu;
-	/// @brief CapacitÃ© de mapping boutons (physiques/logiques) demandÃ©e.
+	/// @brief Capacité de mapping boutons (physiques/logiques) demandée.
 	inline constexpr uint32 NK_GAMEPAD_BUTTON_MAPPING_CAPACITY = 102;
-	/// @brief CapacitÃ© de mapping axes (physiques/logiques) demandÃ©e.
+	/// @brief Capacité de mapping axes (physiques/logiques) demandée.
 	inline constexpr uint32 NK_GAMEPAD_AXIS_MAPPING_CAPACITY = 54;
 
 	// ---------------------------------------------------------------------------
@@ -87,40 +87,47 @@ namespace nkentseu {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * @brief Snapshot complet de l'Ã©tat d'une manette Ã  un instant donnÃ©.
+	 * @brief Snapshot complet de l'état d'une manette à un instant donné.
 	 *
-	 * DiffÃ©rent de NkGamepadInputState (dans NkEventState.h) qui est mis Ã  jour
-	 * par les Ã©vÃ©nements. NkGamepadSnapshot est fourni directement par le backend
-	 * Ã  chaque appel de Poll(), avant le calcul des deltas.
+	 * Différent de NkGamepadInputState (dans NkEventState.h) qui est mis à jour
+	 * par les événements. NkGamepadSnapshot est fourni directement par le backend
+	 * à chaque appel de Poll(), avant le calcul des deltas.
 	 */
 	struct NkGamepadSnapshot {
-			bool connected = false;
-			NkGamepadInfo info;
+			bool connected = false; ///< true si une manette occupe cet emplacement
+			NkGamepadInfo info; ///< Description de la manette
 
-			// Boutons â€” capacitÃ© Ã©tendue pour les pÃ©riphÃ©riques riches
-			bool buttons[NK_GAMEPAD_BUTTON_MAPPING_CAPACITY] = {};
+			// Boutons : capacité étendue pour les périphériques riches
+			bool buttons[NK_GAMEPAD_BUTTON_MAPPING_CAPACITY] = {}; ///< État des boutons, indexé par bouton logique
 
-			// Axes analogiques â€” capacitÃ© Ã©tendue
-			float32 axes[NK_GAMEPAD_AXIS_MAPPING_CAPACITY] = {};
+			// Axes analogiques : capacité étendue
+			float32 axes[NK_GAMEPAD_AXIS_MAPPING_CAPACITY] = {}; ///< Valeur des axes, indexée par axe logique
 
 			// Capteurs (si disponibles)
 			float32 gyroX = 0.f, gyroY = 0.f, gyroZ = 0.f;	  ///< [rad/s]
-			float32 accelX = 0.f, accelY = 0.f, accelZ = 0.f; ///< [m/sÂ²]
+			float32 accelX = 0.f, accelY = 0.f, accelZ = 0.f; ///< [m/s²]
 
 			// Batterie
 			float32 batteryLevel = -1.f; ///< [0,1] ou -1 (filaire / inconnu)
-			bool isCharging = false;
+			bool isCharging = false; ///< true pendant la charge de la batterie
 
+			/// @brief Dit si un bouton est enfoncé.
+			/// @param b Bouton à interroger.
+			/// @return true s'il est enfoncé ; false pour un bouton hors du tableau.
 			bool IsButtonDown(NkGamepadButton b) const noexcept {
 				uint32 idx = static_cast<uint32>(b);
 				return (idx < NK_GAMEPAD_BUTTON_MAPPING_CAPACITY) && buttons[idx];
 			}
 
+			/// @brief Valeur d'un axe.
+			/// @param a Axe à lire.
+			/// @return La valeur normalisée ; 0 pour un axe hors du tableau.
 			float32 GetAxis(NkGamepadAxis a) const noexcept {
 				uint32 idx = static_cast<uint32>(a);
 				return (idx < NK_GAMEPAD_AXIS_MAPPING_CAPACITY) ? axes[idx] : 0.f;
 			}
 
+			/// @brief Remet l'instantané à zéro (manette absente).
 			void Clear() noexcept {
 				connected = false;
 				info = {};
@@ -137,22 +144,26 @@ namespace nkentseu {
 	// Callbacks
 	// ---------------------------------------------------------------------------
 
+	/// @brief Rappel de connexion : description de la manette, puis true à la connexion et false à la déconnexion
 	using NkGamepadConnectCallback = NkFunction<void(const NkGamepadInfo &, bool)>;
+	/// @brief Rappel de bouton : emplacement, bouton, nouvel état
 	using NkGamepadButtonCallback = NkFunction<void(uint32, NkGamepadButton, NkButtonState)>;
+	/// @brief Rappel d'axe : emplacement, axe, nouvelle valeur
 	using NkGamepadAxisCallback = NkFunction<void(uint32, NkGamepadAxis, float32)>;
 
 	// ===========================================================================
-	// NkIGamepad â€” interface PIMPL du backend manette
+	// NkIGamepad : interface PIMPL du backend manette
 	// ===========================================================================
 
 	/**
 	 * @brief Interface pure pour le backend de gestion des manettes.
 	 *
-	 * Chaque plateforme fournit une implÃ©mentation concrÃ¨te. Le backend est
-	 * crÃ©Ã© par NkGamepadSystem::Init() via une factory selon la plateforme compilÃ©e.
+	 * Chaque plateforme fournit une implémentation concrète. Le backend est
+	 * créé par NkGamepadSystem::Init() via une factory selon la plateforme compilée.
 	 */
 	class NkIGamepad {
 		public:
+			/// @brief Destructeur virtuel : un dorsal se détruit par un pointeur vers l'interface.
 			virtual ~NkIGamepad() = default;
 
 			// -----------------------------------------------------------------------
@@ -161,14 +172,14 @@ namespace nkentseu {
 
 			/**
 			 * @brief Initialise le backend (ouvre les descripteurs, enregistre les
-			 *        callbacks OS, configure XInputâ€¦).
-			 * @return true si l'initialisation a rÃ©ussi.
+			 *        callbacks OS, configure XInput…).
+			 * @return true si l'initialisation a réussi.
 			 */
 			virtual bool Init() = 0;
 
 			/**
-			 * @brief LibÃ¨re toutes les ressources (ferme les descripteurs, supprime
-			 *        les callbacks OSâ€¦).
+			 * @brief Libère toutes les ressources (ferme les descripteurs, supprime
+			 *        les callbacks OS…).
 			 */
 			virtual void Shutdown() = 0;
 
@@ -177,23 +188,23 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 
 			/**
-			 * @brief Pompe les Ã©vÃ©nements manette et met Ã  jour les snapshots internes.
+			 * @brief Pompe les événements manette et met à jour les snapshots internes.
 			 *
-			 * Cette mÃ©thode ne gÃ©nÃ¨re PAS d'Ã©vÃ©nements NkGamepad* â€” c'est
-			 * NkGamepadSystem::PollGamepads() qui compare avec l'Ã©tat prÃ©cÃ©dent
-			 * et Ã©met les Ã©vÃ©nements.
+			 * Cette méthode ne génère PAS d'événements NkGamepad* : c'est
+			 * NkGamepadSystem::PollGamepads() qui compare avec l'état précédent
+			 * et émet les événements.
 			 */
 			virtual void Poll() = 0;
 
 			// -----------------------------------------------------------------------
-			// AccÃ¨s Ã  l'Ã©tat courant
+			// Accès à l'état courant
 			// -----------------------------------------------------------------------
 
-			/// @brief Nombre de manettes actuellement connectÃ©es
+			/// @brief Nombre de manettes actuellement connectées
 			virtual uint32 GetConnectedCount() const = 0;
 
 			/**
-			 * @brief Snapshot complet de la manette Ã  l'indice idx.
+			 * @brief Snapshot complet de la manette à l'indice idx.
 			 * @param idx  Indice de la manette (0-based).
 			 */
 			virtual const NkGamepadSnapshot &GetSnapshot(uint32 idx) const = 0;
@@ -205,27 +216,27 @@ namespace nkentseu {
 			/**
 			 * @brief Lance une vibration sur la manette idx.
 			 *
-			 * Les valeurs sont dans [0,1]. L'implÃ©mentation ignore silencieusement
+			 * Les valeurs sont dans [0,1]. L'implémentation ignore silencieusement
 			 * si la manette ne supporte pas la vibration.
 			 *
 			 * @param idx          Indice de la manette.
-			 * @param motorLow     Moteur basse frÃ©quence [0,1].
-			 * @param motorHigh    Moteur haute frÃ©quence [0,1].
-			 * @param triggerLeft  GÃ¢chette gauche [0,1] (DualSense, Xbox Elite).
-			 * @param triggerRight GÃ¢chette droite [0,1].
-			 * @param durationMs   DurÃ©e [ms], 0 = jusqu'Ã  l'appel Stop suivant.
+			 * @param motorLow     Moteur basse fréquence [0,1].
+			 * @param motorHigh    Moteur haute fréquence [0,1].
+			 * @param triggerLeft  Gâchette gauche [0,1] (DualSense, Xbox Elite).
+			 * @param triggerRight Gâchette droite [0,1].
+			 * @param durationMs   Durée [ms], 0 = jusqu'à l'appel Stop suivant.
 			 */
 			virtual void Rumble(uint32 idx, float32 motorLow, float32 motorHigh, float32 triggerLeft,
 								float32 triggerRight, uint32 durationMs) = 0;
 
 			/**
-			 * @brief DÃ©finit la couleur de la LED d'une manette.
+			 * @brief Définit la couleur de la LED d'une manette.
 			 *
 			 * @param idx   Indice de la manette.
 			 * @param rgba  Couleur RGBA 0xRRGGBBAA (ex: 0xFF0000FF = rouge opaque).
 			 *
-			 * @note  SupportÃ© par DualSense, DualShock 4, Joy-Con.
-			 *        IgnorÃ© silencieusement si non supportÃ©.
+			 * @note  Supporté par DualSense, DualShock 4, Joy-Con.
+			 *        Ignoré silencieusement si non supporté.
 			 */
 			virtual void SetLEDColor(uint32 idx, uint32 rgba) {
 				(void)idx;
@@ -234,7 +245,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne true si la manette dispose de capteurs inertiels
-			 *        (gyroscope + accÃ©lÃ©romÃ¨tre).
+			 *        (gyroscope + accéléromètre).
 			 */
 			virtual bool HasMotion(uint32 idx) const noexcept {
 				(void)idx;
@@ -249,47 +260,58 @@ namespace nkentseu {
 	};
 
 	// ===========================================================================
-	// NkGamepadSystem â€” possÃ©dÃ© par NkSystem (CORRECTION 1 : plus de singleton)
+	// NkGamepadSystem : possédé par NkSystem (CORRECTION 1 : plus de singleton)
 	// ===========================================================================
 
 	/**
-	 * @brief SystÃ¨me de gestion des manettes cross-platform.
+	 * @brief Système de gestion des manettes cross-platform.
 	 *
-	 * GÃ¨re le cycle de vie du backend, maintient les snapshots par slot,
-	 * dÃ©tecte les deltas boutons/axes et Ã©met les Ã©vÃ©nements NkGamepad* via
+	 * Gère le cycle de vie du backend, maintient les snapshots par slot,
+	 * détecte les deltas boutons/axes et émet les événements NkGamepad* via
 	 * EventSystem::DispatchEvent().
 	 *
-	 * CORRECTION 1 : plus de singleton â€” NkSystem en est le propriÃ©taire unique.
-	 * AccÃ¨s via : NkWESystem::Instance().GetGamepadSystem()  ou  NkGamepads()
+	 * CORRECTION 1 : plus de singleton, NkSystem en est le propriétaire unique.
+	 * Accès via : NkWESystem::Instance().GetGamepadSystem()  ou  NkGamepads()
 	 */
 	class NkGamepadSystem {
 		public:
+			/// @brief Nombre de boutons physiques qu'un profil peut réaffecter
 			static constexpr uint32 BUTTON_COUNT = NK_GAMEPAD_BUTTON_MAPPING_CAPACITY;
+			/// @brief Nombre d'axes physiques qu'un profil peut réaffecter
 			static constexpr uint32 AXIS_COUNT = NK_GAMEPAD_AXIS_MAPPING_CAPACITY;
+			/// @brief Nombre de boutons logiques (ceux des événements)
 			static constexpr uint32 EVENT_BUTTON_COUNT = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+			/// @brief Nombre d'axes logiques (ceux des événements)
 			static constexpr uint32 EVENT_AXIS_COUNT = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 
+			/// @brief Réaffectation d'un axe physique vers un axe logique.
 			struct NkAxisRemap {
+					/// @brief Axe logique visé ; NK_GAMEPAD_UNMAPPED : axe désactivé
 					uint32 logicalAxis = NK_GAMEPAD_UNMAPPED;
-					float32 scale = 1.f;
-					bool invert = false;
+					float32 scale = 1.f; ///< Facteur appliqué à la valeur
+					bool invert = false; ///< true pour inverser le sens de l'axe
 			};
 
+			/// @brief Profil de réaffectation des boutons et des axes d'un emplacement.
 			struct NkRemapProfile {
-					bool active = false;
-					NkArray<uint32, BUTTON_COUNT> buttonMap{};
-					NkArray<NkAxisRemap, AXIS_COUNT> axisMap{};
+					bool active = false; ///< true si le profil s'applique ; false : la manette est lue telle quelle
+					NkArray<uint32, BUTTON_COUNT> buttonMap{}; ///< Bouton logique de chaque bouton physique
+					NkArray<NkAxisRemap, AXIS_COUNT> axisMap{}; ///< Réaffectation de chaque axe physique
 			};
 
-			// PossÃ©dÃ© par NkSystem â€” constructeur public pour dÃ©claration membre valeur.
+			// Possédé par NkSystem : constructeur public pour déclaration membre valeur.
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkGamepadSystem() = default;
 
+			/// @brief Arrête le système s'il est encore prêt.
 			~NkGamepadSystem() {
 				if (mReady)
 					Shutdown();
 			}
 
+			/// @brief Copie interdite : un seul système de manettes par application.
 			NkGamepadSystem(const NkGamepadSystem &) = delete;
+			/// @brief Affectation par copie interdite : un seul système de manettes par application.
 			NkGamepadSystem &operator=(const NkGamepadSystem &) = delete;
 
 			// =========================================================================
@@ -297,19 +319,21 @@ namespace nkentseu {
 			// =========================================================================
 
 			/**
-			 * @brief Initialise le systÃ¨me et le backend plateforme.
+			 * @brief Initialise le système et le backend plateforme.
 			 *
-			 * CrÃ©e automatiquement le backend appropriÃ© selon la plateforme.
-			 * Peut Ãªtre appelÃ© avec un backend externe (tests, mocking).
+			 * Crée automatiquement le backend approprié selon la plateforme.
+			 * Peut être appelé avec un backend externe (tests, mocking).
 			 *
-			 * @param backend  Backend personnalisÃ© (nullptr = factory automatique).
-			 * @return true si l'initialisation a rÃ©ussi.
+			 * @param backend  Backend personnalisé (nullptr = factory automatique).
+			 * @return true si l'initialisation a réussi.
 			 */
 			bool Init(memory::NkUniquePtr<NkIGamepad> backend = {});
 
-			/// @brief LibÃ¨re le backend et l'Ã©tat interne
+			/// @brief Libère le backend et l'état interne
 			void Shutdown();
 
+			/// @brief Dit si le système est initialisé.
+			/// @return true entre l'initialisation et l'arrêt.
 			bool IsReady() const noexcept {
 				return mReady && static_cast<nk_bool>(mBackend);
 			}
@@ -319,30 +343,30 @@ namespace nkentseu {
 			// =========================================================================
 
 			/**
-			 * @brief Pompe le backend, dÃ©tecte les deltas et Ã©met les Ã©vÃ©nements.
+			 * @brief Pompe le backend, détecte les deltas et émet les événements.
 			 *
-			 * SÃ©quence pour chaque slot manette :
+			 * Séquence pour chaque slot manette :
 			 *   1. Appelle mBackend->Poll()
 			 *   2. Compare le snapshot courant avec mPrevSnapshot[idx]
-			 *   3. Pour chaque bouton changÃ© : Ã©met NkGamepadButtonPressEvent ou
+			 *   3. Pour chaque bouton changé : émet NkGamepadButtonPressEvent ou
 			 *      NkGamepadButtonReleaseEvent via EventSystem::DispatchEvent()
-			 *   4. Pour chaque axe ayant bougÃ© au-delÃ  d'un epsilon : Ã©met
+			 *   4. Pour chaque axe ayant bougé au-delà d'un epsilon : émet
 			 *      NkGamepadAxisEvent
-			 *   5. Met Ã  jour mPrevSnapshot[idx]
+			 *   5. Met à jour mPrevSnapshot[idx]
 			 *   6. Appelle les callbacks directs mButtonCb, mAxisCb
-			 *   7. Met Ã  jour NkEventState dans EventSystem si activÃ©
+			 *   7. Met à jour NkEventState dans EventSystem si activé
 			 *
-			 * AppelÃ© automatiquement par EventSystem::PollEvents() si
-			 * SetAutoGamepadPoll(true) (dÃ©faut).
+			 * Appelé automatiquement par EventSystem::PollEvents() si
+			 * SetAutoGamepadPoll(true) (défaut).
 			 */
 			void PollGamepads();
 
 			// =========================================================================
-			// Callbacks directs (alternatif aux Ã©vÃ©nements)
+			// Callbacks directs (alternatif aux événements)
 			// =========================================================================
 
 			/**
-			 * @brief Callback dÃ©clenchÃ© lors de la connexion / dÃ©connexion d'une manette.
+			 * @brief Callback déclenché lors de la connexion / déconnexion d'une manette.
 			 * @code
 			 *   NkGamepads().SetConnectCallback([](const NkGamepadInfo& info, bool connected) {
 			 *       Log(info.name, connected);
@@ -354,57 +378,73 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Callback dÃ©clenchÃ© pour chaque changement d'Ã©tat de bouton.
+			 * @brief Callback déclenché pour chaque changement d'état de bouton.
 			 */
 			void SetButtonCallback(NkGamepadButtonCallback cb) {
 				mButtonCb = traits::NkMove(cb);
 			}
 
 			/**
-			 * @brief Callback dÃ©clenchÃ© pour chaque mouvement d'axe significatif.
+			 * @brief Callback déclenché pour chaque mouvement d'axe significatif.
 			 */
 			void SetAxisCallback(NkGamepadAxisCallback cb) {
 				mAxisCb = traits::NkMove(cb);
 			}
 
 			// =========================================================================
-			// Polling direct (ne gÃ©nÃ¨re pas d'Ã©vÃ©nements)
+			// Polling direct (ne génère pas d'événements)
 			// =========================================================================
 
-			/// @brief Nombre de manettes connectÃ©es
+			/// @brief Nombre de manettes connectées
 			uint32 GetConnectedCount() const noexcept;
 
-			/// @brief Retourne true si la manette idx est connectÃ©e
+			/// @brief Retourne true si la manette idx est connectée
 			bool IsConnected(uint32 idx) const noexcept;
 
 			/**
 			 * @brief Informations sur la manette idx.
-			 * @return RÃ©fÃ©rence vers des donnÃ©es vides si idx est invalide.
+			 * @return Référence vers des données vides si idx est invalide.
 			 */
 			const NkGamepadInfo &GetInfo(uint32 idx) const noexcept;
 
 			/**
 			 * @brief Snapshot complet de la manette idx.
-			 * @return RÃ©fÃ©rence vers un snapshot vide si idx est invalide.
+			 * @return Référence vers un snapshot vide si idx est invalide.
 			 */
 			const NkGamepadSnapshot &GetSnapshot(uint32 idx) const noexcept;
 
-			/// @brief Retourne true si le bouton btn est enfoncÃ© sur la manette idx
+			/// @brief Retourne true si le bouton btn est enfoncé sur la manette idx
 			bool IsButtonDown(uint32 idx, NkGamepadButton btn) const noexcept;
+			/// @brief Dit si un bouton est enfoncé, désigné par son indice logique (après réaffectation).
+			/// @param idx Emplacement de la manette.
+			/// @param btnIndex Indice du bouton.
+			/// @return true s'il est enfoncé ; false si un indice est hors bornes.
 			bool IsButtonDownByIndex(uint32 idx, uint32 btnIndex) const noexcept;
 
 			/**
 			 * @brief Valeur de l'axe ax sur la manette idx.
-			 * @return Valeur normalisÃ©e [-1,1] ou [0,1] selon l'axe, 0 si invalide.
+			 * @return Valeur normalisée [-1,1] ou [0,1] selon l'axe, 0 si invalide.
 			 */
 			float32 GetAxis(uint32 idx, NkGamepadAxis ax) const noexcept;
+			/// @brief Valeur d'un axe désigné par son indice logique (après réaffectation).
+			/// @param idx Emplacement de la manette.
+			/// @param axisIndex Indice de l'axe.
+			/// @return La valeur de l'axe ; 0 si un indice est hors bornes.
 			float32 GetAxisByIndex(uint32 idx, uint32 axisIndex) const noexcept;
 
 			/**
 			 * @brief Snapshot brut (avant remapping utilisateur).
 			 */
 			const NkGamepadSnapshot &GetRawSnapshot(uint32 idx) const noexcept;
+			/// @brief Dit si un bouton physique est enfoncé (avant réaffectation).
+			/// @param idx Emplacement de la manette.
+			/// @param btnIndex Indice physique du bouton.
+			/// @return true s'il est enfoncé ; false si un indice est hors bornes.
 			bool IsRawButtonDownByIndex(uint32 idx, uint32 btnIndex) const noexcept;
+			/// @brief Valeur d'un axe physique (avant réaffectation).
+			/// @param idx Emplacement de la manette.
+			/// @param axisIndex Indice physique de l'axe.
+			/// @return La valeur de l'axe ; 0 si un indice est hors bornes.
 			float32 GetRawAxisByIndex(uint32 idx, uint32 axisIndex) const noexcept;
 
 			// =========================================================================
@@ -415,21 +455,21 @@ namespace nkentseu {
 			 * @brief Lance une vibration sur la manette idx.
 			 *
 			 * @param idx          Indice du joueur (0-based).
-			 * @param motorLow     Moteur basse frÃ©quence [0,1].
-			 * @param motorHigh    Moteur haute frÃ©quence [0,1].
-			 * @param triggerLeft  GÃ¢chette gauche [0,1].
-			 * @param triggerRight GÃ¢chette droite [0,1].
-			 * @param durationMs   DurÃ©e [ms], 0 = infini jusqu'Ã  Rumble(0,0,0,0).
+			 * @param motorLow     Moteur basse fréquence [0,1].
+			 * @param motorHigh    Moteur haute fréquence [0,1].
+			 * @param triggerLeft  Gâchette gauche [0,1].
+			 * @param triggerRight Gâchette droite [0,1].
+			 * @param durationMs   Durée [ms], 0 = infini jusqu'à Rumble(0,0,0,0).
 			 */
 			void Rumble(uint32 idx, float32 motorLow = 0.f, float32 motorHigh = 0.f, float32 triggerLeft = 0.f,
 						float32 triggerRight = 0.f, uint32 durationMs = 100);
 
-			/// @brief ArrÃªte toutes les vibrations de la manette idx
+			/// @brief Arrête toutes les vibrations de la manette idx
 			void RumbleStop(uint32 idx) {
 				Rumble(idx, 0.f, 0.f, 0.f, 0.f, 0);
 			}
 
-			/// @brief DÃ©finit la couleur LED de la manette idx (0xRRGGBBAA)
+			/// @brief Définit la couleur LED de la manette idx (0xRRGGBBAA)
 			void SetLEDColor(uint32 idx, uint32 rgba);
 
 			// =========================================================================
@@ -437,12 +477,12 @@ namespace nkentseu {
 			// =========================================================================
 
 			/**
-			 * @brief Zone morte appliquÃ©e par PollGamepads() avant Ã©mission d'un
+			 * @brief Zone morte appliquée par PollGamepads() avant émission d'un
 			 *        NkGamepadAxisEvent.
 			 *
-			 * Si |value| < deadzone, l'axe est forcÃ© Ã  0 et aucun Ã©vÃ©nement n'est
-			 * Ã©mis.
-			 * @param deadzone  Valeur dans [0, 0.5] (dÃ©faut 0.08).
+			 * Si |value| < deadzone, l'axe est forcé à 0 et aucun événement n'est
+			 * émis.
+			 * @param deadzone  Valeur dans [0, 0.5] (défaut 0.08).
 			 */
 			void SetDeadzone(float32 deadzone) noexcept {
 				if (!math::NkIsFinite(deadzone))
@@ -454,13 +494,15 @@ namespace nkentseu {
 				mDeadzone = deadzone;
 			}
 
+			/// @brief Zone morte appliquée aux axes.
+			/// @return Le rayon de la zone morte.
 			float32 GetDeadzone() const noexcept {
 				return mDeadzone;
 			}
 
 			/**
-			 * @brief Seuil de changement minimum sur un axe pour Ã©mettre un Ã©vÃ©nement.
-			 * @param epsilon  Valeur dans [0, 0.1] (dÃ©faut 0.001).
+			 * @brief Seuil de changement minimum sur un axe pour émettre un événement.
+			 * @param epsilon  Valeur dans [0, 0.1] (défaut 0.001).
 			 */
 			void SetAxisEpsilon(float32 epsilon) noexcept {
 				if (!math::NkIsFinite(epsilon))
@@ -472,6 +514,8 @@ namespace nkentseu {
 				mAxisEpsilon = epsilon;
 			}
 
+			/// @brief Variation minimale d'un axe qui produit un événement.
+			/// @return Le seuil.
 			float32 GetAxisEpsilon() const noexcept {
 				return mAxisEpsilon;
 			}
@@ -481,23 +525,23 @@ namespace nkentseu {
 			// =========================================================================
 
 			/**
-			 * @brief Remet le slot en mapping identitÃ© (aucun remap).
+			 * @brief Remet le slot en mapping identité (aucun remap).
 			 */
 			void ClearMapping(uint32 idx) noexcept;
 
 			/**
-			 * @brief Remet tous les slots en mapping identitÃ©.
+			 * @brief Remet tous les slots en mapping identité.
 			 */
 			void ClearAllMappings() noexcept;
 
 			/**
 			 * @brief Mappe un bouton physique (index backend) vers un bouton logique.
-			 *        logicalButton = NK_GamepadButton_Unknown dÃ©sactive ce bouton physique.
+			 *        logicalButton = NK_GamepadButton_Unknown désactive ce bouton physique.
 			 */
 			void SetButtonMapByIndex(uint32 idx, uint32 physicalButtonIndex, NkGamepadButton logicalButton) noexcept;
 
 			/**
-			 * @brief Version typÃ©e de SetButtonMapByIndex.
+			 * @brief Version typée de SetButtonMapByIndex.
 			 */
 			void SetButtonMap(uint32 idx, NkGamepadButton physicalButton, NkGamepadButton logicalButton) noexcept {
 				SetButtonMapByIndex(idx, static_cast<uint32>(physicalButton), logicalButton);
@@ -506,13 +550,13 @@ namespace nkentseu {
 			/**
 			 * @brief Mappe un axe physique vers un axe logique.
 			 * @param invert Inverse le signe (utile pour Y).
-			 * @param scale  Gain multiplicatif appliquÃ© Ã  l'axe.
+			 * @param scale  Gain multiplicatif appliqué à l'axe.
 			 */
 			void SetAxisMapByIndex(uint32 idx, uint32 physicalAxisIndex, NkGamepadAxis logicalAxis, bool invert = false,
 								   float32 scale = 1.f) noexcept;
 
 			/**
-			 * @brief Version typÃ©e de SetAxisMapByIndex.
+			 * @brief Version typée de SetAxisMapByIndex.
 			 */
 			void SetAxisMap(uint32 idx, NkGamepadAxis physicalAxis, NkGamepadAxis logicalAxis, bool invert = false,
 							float32 scale = 1.f) noexcept {
@@ -520,17 +564,17 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief DÃ©sactive un bouton physique (il n'alimente plus l'Ã©tat logique).
+			 * @brief Désactive un bouton physique (il n'alimente plus l'état logique).
 			 */
 			void DisableButtonByIndex(uint32 idx, uint32 physicalButtonIndex) noexcept;
 
 			/**
-			 * @brief DÃ©sactive un axe physique.
+			 * @brief Désactive un axe physique.
 			 */
 			void DisableAxisByIndex(uint32 idx, uint32 physicalAxisIndex) noexcept;
 
 			/**
-			 * @brief AccÃ¨s lecture au profil de remap d'un slot.
+			 * @brief Accès lecture au profil de remap d'un slot.
 			 */
 			const NkRemapProfile *GetMapping(uint32 idx) const noexcept;
 
@@ -538,37 +582,66 @@ namespace nkentseu {
 			// Persistance des profils de mapping (format configurable)
 			// =========================================================================
 
+			/// @brief Remplace l'implémentation de persistance des profils.
+			/// @param persistence Nouvelle implémentation, dont le système prend la propriété ; nulle pour s'en passer.
 			void SetMappingPersistence(memory::NkUniquePtr<NkIGamepadMappingPersistence> persistence);
 
+			/// @brief Implémentation de persistance en service.
+			/// @return L'implémentation, ou nullptr s'il n'y en a pas.
 			NkIGamepadMappingPersistence *GetMappingPersistence() noexcept {
 				return mMappingPersistence.Get();
 			}
 
+			/// @brief Implémentation de persistance en service, en lecture.
+			/// @return L'implémentation, ou nullptr s'il n'y en a pas.
 			const NkIGamepadMappingPersistence *GetMappingPersistence() const noexcept {
 				return mMappingPersistence.Get();
 			}
 
+			/// @brief Rassemble les profils de réaffectation de tous les emplacements.
+			/// @return Les données prêtes à être enregistrées.
 			NkGamepadMappingProfileData ExportMappingProfile() const;
+			/// @brief Applique des profils de réaffectation.
+			/// @param profile Données à appliquer.
+			/// @param clearExisting true : les profils en place sont d'abord effacés.
+			/// @param outError Reçoit la raison d'un refus ; peut être nul.
+			/// @return true si les données ont été appliquées.
 			bool ImportMappingProfile(const NkGamepadMappingProfileData &profile, bool clearExisting = true,
 									  NkString *outError = nullptr);
 
+			/// @brief Enregistre les profils par l'implémentation de persistance.
+			/// @param userId Utilisateur dont on enregistre les profils.
+			/// @param outError Reçoit la raison d'un échec ; peut être nul.
+			/// @return true si l'enregistrement a réussi ; false aussi quand aucune persistance n'est en service.
 			bool SaveMappingProfile(const NkString &userId = {}, NkString *outError = nullptr) const;
+			/// @brief Charge puis applique les profils d'un utilisateur.
+			/// @param userId Utilisateur dont on charge les profils.
+			/// @param clearExisting true : les profils en place sont d'abord effacés.
+			/// @param outError Reçoit la raison d'un échec ; peut être nul.
+			/// @return true si le chargement a réussi ; false aussi quand aucune persistance n'est en service.
 			bool LoadMappingProfile(const NkString &userId = {}, bool clearExisting = true,
 									NkString *outError = nullptr);
 
 			// =========================================================================
-			// AccÃ¨s backend
+			// Accès backend
 			// =========================================================================
 
 			// Injection de dependance -- appele par NkSystem::Initialise()
+			/// @brief Branche le système d'événements qui reçoit les événements des manettes (appelé à
+			///        l'initialisation).
+			/// @param es Système d'événements, non possédé.
 			void SetEventSystem(NkEventSystem *es) noexcept {
 				mEventSystem = es;
 			}
 
+			/// @brief Dorsal de plateforme en service.
+			/// @return Le dorsal, ou nullptr avant l'initialisation.
 			NkIGamepad *GetBackend() noexcept {
 				return mBackend.Get();
 			}
 
+			/// @brief Dorsal de plateforme en service, en lecture.
+			/// @return Le dorsal, ou nullptr avant l'initialisation.
 			const NkIGamepad *GetBackend() const noexcept {
 				return mBackend.Get();
 			}
@@ -600,7 +673,7 @@ namespace nkentseu {
 			NkGamepadButtonCallback mButtonCb;
 			NkGamepadAxisCallback mAxisCb;
 
-			// Snapshots prÃ©cÃ©dents pour dÃ©tection de delta
+			// Snapshots précédents pour détection de delta
 			NkArray<NkGamepadSnapshot, NK_MAX_GAMEPADS> mRawSnapshot;
 			NkArray<NkGamepadSnapshot, NK_MAX_GAMEPADS> mMappedSnapshot;
 			NkArray<NkGamepadSnapshot, NK_MAX_GAMEPADS> mPrevSnapshot;
@@ -611,7 +684,7 @@ namespace nkentseu {
 			float32 mAxisEpsilon = 0.001f;
 			memory::NkUniquePtr<NkIGamepadMappingPersistence> mMappingPersistence;
 
-			// Sentinelles pour les accÃ¨s invalides
+			// Sentinelles pour les accès invalides
 			static NkGamepadSnapshot mDummySnapshot;
 			static NkGamepadInfo mDummyInfo;
 
@@ -622,8 +695,8 @@ namespace nkentseu {
 	// Raccourci global
 	// ---------------------------------------------------------------------------
 
-	// NkGamepads() est dÃ©fini dans NkSystem.h pour Ã©viter la dÃ©pendance circulaire.
-	// Il dÃ©lÃ¨gue Ã  NkWESystem::Instance().GetGamepadSystem().
+	// NkGamepads() est défini dans NkSystem.h pour éviter la dépendance circulaire.
+	// Il délègue à NkWESystem::Instance().GetGamepadSystem().
 	// Inclure NkSystem.h (ou NkWindow.h) pour l'utiliser.
 
 } // namespace nkentseu

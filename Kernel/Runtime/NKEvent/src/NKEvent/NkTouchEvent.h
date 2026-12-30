@@ -57,7 +57,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkTouchPhase — Énumération des phases d'un contact tactile
+	// NkTouchPhase : Énumération des phases d'un contact tactile
 	// =====================================================================
 
 	/// @brief Représente la phase actuelle d'un contact tactile individuel
@@ -72,7 +72,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSwipeDirection — Énumération des directions de swipe
+	// NkSwipeDirection : Énumération des directions de swipe
 	// =====================================================================
 
 	/// @brief Représente la direction détectée pour un geste de balayage (swipe)
@@ -116,7 +116,7 @@ namespace nkentseu {
 	static constexpr uint32 NK_MAX_TOUCH_POINTS = 32;
 
 	// =====================================================================
-	// NkTouchPoint — Structure descriptive d'un contact tactile individuel
+	// NkTouchPoint : Structure descriptive d'un contact tactile individuel
 	// =====================================================================
 
 	/**
@@ -180,7 +180,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTouchEvent — Classe de base abstraite pour événements tactiles
+	// NkTouchEvent : Classe de base abstraite pour événements tactiles
 	// =====================================================================
 
 	/**
@@ -233,7 +233,7 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param points Tableau de NkTouchPoint à copier dans le buffer interne
 			/// @param count Nombre de contacts dans le tableau (sera clampé à NK_MAX_TOUCH_POINTS)
 			/// @param windowId Identifiant de la fenêtre source (0 = événement global)
@@ -268,7 +268,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTouchBeginEvent — Nouveau(x) contact(s) tactile(s)
+	// NkTouchBeginEvent : Nouveau(x) contact(s) tactile(s)
 	// =====================================================================
 
 	/**
@@ -317,7 +317,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTouchMoveEvent — Contact(s) tactile(s) déplacé(s)
+	// NkTouchMoveEvent : Contact(s) tactile(s) déplacé(s)
 	// =====================================================================
 
 	/**
@@ -366,7 +366,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTouchEndEvent — Contact(s) tactile(s) levé(s)
+	// NkTouchEndEvent : Contact(s) tactile(s) levé(s)
 	// =====================================================================
 
 	/**
@@ -414,7 +414,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTouchCancelEvent — Contact(s) tactile(s) annulé(s) par le système
+	// NkTouchCancelEvent : Contact(s) tactile(s) annulé(s) par le système
 	// =====================================================================
 
 	/**
@@ -462,7 +462,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkGesturePinchEvent — Geste de pincement/zoom à deux doigts
+	// NkGesturePinchEvent : Geste de pincement/zoom à deux doigts
 	// =====================================================================
 
 	/**
@@ -556,7 +556,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkGestureRotateEvent — Geste de rotation à deux doigts
+	// NkGestureRotateEvent : Geste de rotation à deux doigts
 	// =====================================================================
 
 	/**
@@ -628,7 +628,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkGesturePanEvent — Geste de panoramique/défilement
+	// NkGesturePanEvent : Geste de panoramique/défilement
 	// =====================================================================
 
 	/**
@@ -721,7 +721,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkGestureSwipeEvent — Geste de balayage rapide (swipe)
+	// NkGestureSwipeEvent : Geste de balayage rapide (swipe)
 	// =====================================================================
 
 	/**
@@ -819,7 +819,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkGestureTapEvent — Geste de tape simple ou multiple
+	// NkGestureTapEvent : Geste de tape simple ou multiple
 	// =====================================================================
 
 	/**
@@ -908,7 +908,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkGestureLongPressEvent — Geste d'appui long
+	// NkGestureLongPressEvent : Geste d'appui long
 	// =====================================================================
 
 	/**
@@ -1231,7 +1231,7 @@ namespace nkentseu {
 */
 
 // -----------------------------------------------------------------------------
-// Exemple 5 : Accessibilité — adaptation aux préférences de mouvement réduit
+// Exemple 5 : Accessibilité, adaptation aux préférences de mouvement réduit
 // -----------------------------------------------------------------------------
 /*
 	#include "NKEvent/NkTouchEvent.h"

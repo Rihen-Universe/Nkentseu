@@ -43,135 +43,108 @@ namespace nkentseu {
 	// Section : Constantes et types de base pour le mapping gamepad
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Constante : NK_GAMEPAD_MAPPING_UNMAPPED
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Valeur sentinelle indiquant qu'un indice physique n'est pas mappé
-	//   à un indice logique (désactivation explicite ou absence de mapping).
-	// Utilisation :
-	//   - Comparaison avec les champs logicalButton/logicalAxis.
-	//   - Configuration pour ignorer un contrôle physique spécifique.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Valeur sentinelle indiquant qu'un indice physique n'est pas mappé
+	 *        à un indice logique (désactivation explicite ou absence de mapping).
+	 *
+	 * Utilisation :
+	 *   - Comparaison avec les champs logicalButton/logicalAxis.
+	 *   - Configuration pour ignorer un contrôle physique spécifique.
+	 */
 	inline constexpr uint32 NK_GAMEPAD_MAPPING_UNMAPPED = 0xFFFFFFFFu;
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadButtonMapEntry
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Association simple entre un indice de bouton physique et un indice
-	//   logique pour la personnalisation des contrôles.
-	// Champs :
-	//   - physicalButton : Index du bouton sur le périphérique hardware (0-based).
-	//   - logicalButton  : Index logique applicatif cible (ou UNMAPPED pour désactiver).
-	// Utilisation :
-	//   - Stockage dans NkGamepadMappingSlotData pour un slot joueur donné.
-	//   - Chargement/sauvegarde via les backends de persistance.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Association simple entre un indice de bouton physique et un indice
+	 *        logique pour la personnalisation des contrôles.
+	 *
+	 * Utilisation :
+	 *   - Stockage dans NkGamepadMappingSlotData pour un slot joueur donné.
+	 *   - Chargement/sauvegarde via les backends de persistance.
+	 */
 	struct NkGamepadButtonMapEntry {
-			uint32 physicalButton = 0;
-			uint32 logicalButton = 0;
+			uint32 physicalButton = 0; ///< Index du bouton sur le périphérique hardware (0-based).
+			uint32 logicalButton = 0; ///< Index logique applicatif cible (ou UNMAPPED pour désactiver).
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadAxisMapEntry
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Association entre un axe physique et un axe logique avec paramètres
-	//   de transformation optionnels pour l'adaptation du comportement.
-	// Champs :
-	//   - physicalAxis : Index de l'axe sur le périphérique hardware (0-based).
-	//   - logicalAxis  : Index logique applicatif cible (ou UNMAPPED pour désactiver).
-	//   - scale        : Facteur de multiplication appliqué à la valeur brute (défaut: 1.0).
-	//   - invert       : Inversion du signe de la valeur avant application (défaut: false).
-	// Ordre d'application des transformations :
-	//   1. Inversion : v = -v (si invert=true)
-	//   2. Scaling : v = v * scale
-	//   3. Clamping : v = clamp(v, -1.0, +1.0) ou [0,1] selon l'axe
-	// Utilisation :
-	//   - Adaptation de la sensibilité des sticks ou gâchettes.
-	//   - Inversion des axes Y pour compatibilité avec certaines préférences.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Association entre un axe physique et un axe logique avec paramètres
+	 *        de transformation optionnels pour l'adaptation du comportement.
+	 *
+	 * Ordre d'application des transformations :
+	 *   1. Inversion : v = -v (si invert=true)
+	 *   2. Scaling : v = v * scale
+	 *   3. Clamping : v = clamp(v, -1.0, +1.0) ou [0,1] selon l'axe
+	 * Utilisation :
+	 *   - Adaptation de la sensibilité des sticks ou gâchettes.
+	 *   - Inversion des axes Y pour compatibilité avec certaines préférences.
+	 */
 	struct NkGamepadAxisMapEntry {
-			uint32 physicalAxis = 0;
+			uint32 physicalAxis = 0; ///< Index de l'axe sur le périphérique hardware (0-based).
+			/// @brief Index logique applicatif cible (ou UNMAPPED pour désactiver).
 			uint32 logicalAxis = NK_GAMEPAD_MAPPING_UNMAPPED;
-			float32 scale = 1.f;
-			bool invert = false;
+			float32 scale = 1.f; ///< Facteur de multiplication appliqué à la valeur brute (défaut: 1.0).
+			bool invert = false; ///< Inversion du signe de la valeur avant application (défaut: false).
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadMappingSlotData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur des mappings de boutons et axes pour un slot joueur unique.
-	//   Permet de gérer plusieurs configurations par profil utilisateur.
-	// Champs :
-	//   - slotIndex : Identifiant du slot joueur (0 = joueur 1, etc.).
-	//   - active    : Indicateur d'activation du slot (true = utilisé).
-	//   - buttons   : Liste des associations bouton physique → logique.
-	//   - axes      : Liste des associations axe physique → logique avec transformations.
-	// Utilisation :
-	//   - Regroupement des mappings par joueur dans un profil.
-	//   - Activation/désactivation dynamique de configurations.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur des mappings de boutons et axes pour un slot joueur unique.
+	 *        Permet de gérer plusieurs configurations par profil utilisateur.
+	 *
+	 * Utilisation :
+	 *   - Regroupement des mappings par joueur dans un profil.
+	 *   - Activation/désactivation dynamique de configurations.
+	 */
 	struct NkGamepadMappingSlotData {
-			uint32 slotIndex = 0;
-			bool active = false;
-			NkVector<NkGamepadButtonMapEntry> buttons;
+			uint32 slotIndex = 0; ///< Identifiant du slot joueur (0 = joueur 1, etc.).
+			bool active = false; ///< Indicateur d'activation du slot (true = utilisé).
+			NkVector<NkGamepadButtonMapEntry> buttons; ///< Liste des associations bouton physique → logique.
+			/// @brief Liste des associations axe physique → logique avec transformations.
 			NkVector<NkGamepadAxisMapEntry> axes;
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadMappingProfileData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Profil complet de mapping gamepad avec métadonnées de version et
-	//   d'identification du backend utilisé pour la sérialisation.
-	// Champs :
-	//   - version     : Numéro de version du format de profil (pour migration).
-	//   - backendName : Nom du backend de persistance ayant généré ce profil.
-	//   - slots       : Collection des slots joueurs avec leurs mappings respectifs.
-	// Gestion de version :
-	//   - Permet la migration ascendante des profils entre versions du moteur.
-	//   - Les anciens profils peuvent être chargés et mis à jour automatiquement.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Profil complet de mapping gamepad avec métadonnées de version et
+	 *        d'identification du backend utilisé pour la sérialisation.
+	 *
+	 * Gestion de version :
+	 *   - Permet la migration ascendante des profils entre versions du moteur.
+	 *   - Les anciens profils peuvent être chargés et mis à jour automatiquement.
+	 */
 	struct NkGamepadMappingProfileData {
-			uint32 version = 1;
-			NkString backendName;
-			NkVector<NkGamepadMappingSlotData> slots;
+			uint32 version = 1; ///< Numéro de version du format de profil (pour migration).
+			NkString backendName; ///< Nom du backend de persistance ayant généré ce profil.
+			NkVector<NkGamepadMappingSlotData> slots; ///< Collection des slots joueurs avec leurs mappings respectifs.
 	};
 
 	// =========================================================================
 	// Section : Interface abstraite pour la persistance des mappings
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkIGamepadMappingPersistence
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Interface abstraite définissant le contrat pour les backends de
-	//   persistance des profils de mapping gamepad.
-	// Responsabilités :
-	//   - Fournir un point d'extension pour formats personnalisés (JSON, YAML...).
-	//   - Isoler la logique de sérialisation du reste du système d'entrée.
-	//   - Permettre le remplacement dynamique du backend à l'exécution.
-	// Méthodes pures virtuelles :
-	//   - GetFormatName() : Retourne l'identifiant du format supporté.
-	//   - Save() : Sérialise un profil vers le stockage persistant.
-	//   - Load() : Désérialise un profil depuis le stockage persistant.
-	// Utilisation :
-	//   - Hériter de cette classe pour implémenter un backend personnalisé.
-	//   - Injecter l'implémentation via dépendance dans le système d'entrée.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Interface abstraite définissant le contrat pour les backends de
+	 *        persistance des profils de mapping gamepad.
+	 *
+	 * Responsabilités :
+	 *   - Fournir un point d'extension pour formats personnalisés (JSON, YAML...).
+	 *   - Isoler la logique de sérialisation du reste du système d'entrée.
+	 *   - Permettre le remplacement dynamique du backend à l'exécution.
+	 * Utilisation :
+	 *   - Hériter de cette classe pour implémenter un backend personnalisé.
+	 *   - Injecter l'implémentation via dépendance dans le système d'entrée.
+	 */
 	class NkIGamepadMappingPersistence {
 		public:
+			/// @brief Destructeur virtuel : une implémentation se détruit par un pointeur vers l'interface.
 			virtual ~NkIGamepadMappingPersistence() = default;
 
+			/// @brief Retourne l'identifiant du format supporté.
 			virtual const char *GetFormatName() const noexcept = 0;
 
+			/// @brief Sérialise un profil vers le stockage persistant.
 			virtual bool Save(const NkString &userId, const NkGamepadMappingProfileData &profile,
 							  NkString *outError) = 0;
 
+			/// @brief Désérialise un profil depuis le stockage persistant.
 			virtual bool Load(const NkString &userId, NkGamepadMappingProfileData &outProfile, NkString *outError) = 0;
 	};
 
@@ -179,50 +152,75 @@ namespace nkentseu {
 	// Section : Implémentation texte par défaut pour la persistance
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkTextGamepadMappingPersistence
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Implémentation de référence utilisant un format texte simple, lisible
-	//   et sans dépendances externes pour la persistance des mappings.
-	// Format de fichier :
-	//   - En-tête : "nkmap <version>" suivi de "backend <nom>"
-	//   - Blocs slot : "slot <index> <active>" ... "end_slot"
-	//   - Entrées bouton : "button <physique> <logique>"
-	//   - Entrées axe : "axis <physique> <logique> <scale> <invert>"
-	//   - Commentaires : lignes commençant par '#' ignorées (futur)
-	// Gestion des chemins :
-	//   - BaseDirectory configurable via constructeur ou setter.
-	//   - Résolution automatique des répertoires par plateforme.
-	//   - Création automatique des répertoires intermédiaires si nécessaire.
-	// Sécurité :
-	//   - Sanitisation des userId pour éviter l'injection de chemins.
-	//   - Validation des tokens numériques avant conversion.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Implémentation de référence utilisant un format texte simple, lisible
+	 *        et sans dépendances externes pour la persistance des mappings.
+	 *
+	 * Format de fichier :
+	 *   - En-tête : "nkmap <version>" suivi de "backend <nom>"
+	 *   - Blocs slot : "slot <index> <active>" ... "end_slot"
+	 *   - Entrées bouton : "button <physique> <logique>"
+	 *   - Entrées axe : "axis <physique> <logique> <scale> <invert>"
+	 *   - Commentaires : lignes commençant par '#' ignorées (futur)
+	 * Gestion des chemins :
+	 *   - BaseDirectory configurable via constructeur ou setter.
+	 *   - Résolution automatique des répertoires par plateforme.
+	 *   - Création automatique des répertoires intermédiaires si nécessaire.
+	 * Sécurité :
+	 *   - Sanitisation des userId pour éviter l'injection de chemins.
+	 *   - Validation des tokens numériques avant conversion.
+	 */
 	class NkTextGamepadMappingPersistence final : public NkIGamepadMappingPersistence {
 		public:
+			/// @brief Construit la persistance en fichiers texte.
+			/// @param baseDirectory Dossier des profils ; vide : le dossier par défaut de la plateforme
+			///                      (ResolveDefaultBaseDirectory).
+			/// @param fileExtension Extension des fichiers, point compris.
 			explicit NkTextGamepadMappingPersistence(NkString baseDirectory = {}, NkString fileExtension = ".nkmap");
 
+			/// @brief Nom du format écrit par cette implémentation.
+			/// @return Chaîne statique, à ne pas libérer.
 			const char *GetFormatName() const noexcept override {
 				return "text/nkmap";
 			}
 
+			/// @brief Écrit le profil d'un utilisateur dans son fichier texte.
+			/// @param userId Identifiant de l'utilisateur, assaini avant de former le nom du fichier.
+			/// @param profile Profil à écrire.
+			/// @param outError Reçoit la raison d'un échec ; peut être nul.
+			/// @return true si le fichier a été écrit.
 			bool Save(const NkString &userId, const NkGamepadMappingProfileData &profile, NkString *outError) override;
 
+			/// @brief Lit le profil d'un utilisateur depuis son fichier texte.
+			/// @param userId Identifiant de l'utilisateur, assaini avant de former le nom du fichier.
+			/// @param outProfile Reçoit le profil lu.
+			/// @param outError Reçoit la raison d'un échec ; peut être nul.
+			/// @return true si le fichier a été lu et compris.
 			bool Load(const NkString &userId, NkGamepadMappingProfileData &outProfile, NkString *outError) override;
 
+			/// @brief Change le dossier des profils.
+			/// @param dir Nouveau dossier.
 			void SetBaseDirectory(const NkString &dir) {
 				mBaseDirectory = dir;
 			}
 
+			/// @brief Dossier des profils.
+			/// @return Le dossier courant.
 			const NkString &GetBaseDirectory() const noexcept {
 				return mBaseDirectory;
 			}
 
+			/// @brief Dossier des profils par défaut de la plateforme.
+			/// @return Le chemin du dossier.
 			static NkString ResolveDefaultBaseDirectory();
 
+			/// @brief Identifiant de l'utilisateur courant du système.
+			/// @return L'identifiant, déjà utilisable comme nom de fichier.
 			static NkString ResolveCurrentUserId();
 
+			/// @brief Rend un identifiant utilisable comme nom de fichier (aucun séparateur de chemin).
+			/// @param raw Identifiant brut.
+			/// @return L'identifiant assaini.
 			static NkString SanitizeUserId(const NkString &raw);
 
 		private:

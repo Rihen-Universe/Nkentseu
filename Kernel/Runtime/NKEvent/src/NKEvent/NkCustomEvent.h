@@ -73,7 +73,7 @@ namespace nkentseu {
 	static constexpr uint32 NK_CUSTOM_PAYLOAD_MAX = 128;
 
 	// =====================================================================
-	// NkCustomEvent — Événement générique à payload inline fixe
+	// NkCustomEvent : Événement générique à payload inline fixe
 	// =====================================================================
 
 	/**
@@ -260,7 +260,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkCustomPtrEvent — Événement avec payload dynamique via NkVector
+	// NkCustomPtrEvent : Événement avec payload dynamique via NkVector
 	// =====================================================================
 
 	/**
@@ -403,7 +403,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkCustomStringEvent — Événement transportant un message texte UTF-8
+	// NkCustomStringEvent : Événement transportant un message texte UTF-8
 	// =====================================================================
 
 	/**
@@ -856,9 +856,9 @@ namespace nkentseu {
 	   - Pour ownership, préférer inclure les données dans le payload lui-même
 
 	4. PERFORMANCE ET ALLOCATIONS :
-	   - NkCustomEvent : zéro allocation heap (buffer inline) — idéal pour événements fréquents
-	   - NkCustomPtrEvent : allocation via NkVector — utiliser avec modération dans les boucles critiques
-	   - NkCustomStringEvent : allocation pour NkString — acceptable pour notifications peu fréquentes
+	   - NkCustomEvent : zéro allocation heap (buffer inline), idéal pour événements fréquents
+	   - NkCustomPtrEvent : allocation via NkVector, utiliser avec modération dans les boucles critiques
+	   - NkCustomStringEvent : allocation pour NkString, acceptable pour notifications peu fréquentes
 	   - Pour du logging haute fréquence, envisager un buffer pool ou logging asynchrone
 
 	5. EXTENSIBILITÉ ET MAINTENANCE :

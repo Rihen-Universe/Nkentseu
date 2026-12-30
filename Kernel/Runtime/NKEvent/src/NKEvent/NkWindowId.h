@@ -1,6 +1,6 @@
 /**
  * @file NkWindowId.h
- * @brief Identifiant unique de fenêtre — définition centralisée pour éviter la duplication.
+ * @brief Identifiant unique de fenêtre : définition centralisée pour éviter la duplication.
  * @details Design :
  *            - Alias de type NkWindowId basé sur uint64 pour identification unique
  *            - Constante NK_INVALID_WINDOW_ID pour représenter l'absence de fenêtre valide
@@ -29,7 +29,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkWindowId — Alias de type pour l'identifiant unique de fenêtre
+	// NkWindowId : Alias de type pour l'identifiant unique de fenêtre
 	// =====================================================================
 
 	/// @brief Type alias pour l'identifiant unique d'une fenêtre

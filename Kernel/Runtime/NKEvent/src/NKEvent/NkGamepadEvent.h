@@ -50,49 +50,36 @@ namespace nkentseu {
 	// Section : Énumérations pour l'identification des manettes
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Énumération : NkGamepadType
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classification des familles de manettes pour l'adaptation des
-	//   prompts visuels et des comportements spécifiques.
-	// Valeurs :
-	//   - NK_GamepadType_Xbox        : Manettes Microsoft (360, One, Series X|S)
-	//   - NK_GamepadType_Playstation : Manettes Sony (DualShock 3/4, DualSense)
-	//   - NK_GamepadType_Nintendo    : Manettes Nintendo (Joy-Con, Pro Controller)
-	//   - NK_GamepadType_Steam       : Steam Controller et compatibles
-	//   - NK_GamepadType_Stadia      : Manette Google Stadia
-	//   - NK_GamepadType_Generic     : Périphérique HID générique non identifié
-	//   - NK_GamepadType_Mobile      : Manettes mobiles (iOS MFi, Android)
-	// Utilisation :
-	//   - Sélection des icônes de boutons dans l'interface utilisateur.
-	//   - Adaptation des schémas de contrôle par plateforme.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classification des familles de manettes pour l'adaptation des
+	 *        prompts visuels et des comportements spécifiques.
+	 *
+	 * Utilisation :
+	 *   - Sélection des icônes de boutons dans l'interface utilisateur.
+	 *   - Adaptation des schémas de contrôle par plateforme.
+	 */
 	enum class NkGamepadType : uint32 {
-		NK_GamepadType_Unknown = 0,
-		NK_GamepadType_Xbox,
-		NK_GamepadType_Playstation,
-		NK_GamepadType_Nintendo,
-		NK_GamepadType_Steam,
-		NK_GamepadType_Stadia,
-		NK_GamepadType_Generic,
-		NK_GamepadType_Mobile,
-		NK_GamepadType_Max
+		NK_GamepadType_Unknown = 0, ///< Famille non reconnue
+		NK_GamepadType_Xbox, ///< Manettes Microsoft (360, One, Series X|S)
+		NK_GamepadType_Playstation, ///< Manettes Sony (DualShock 3/4, DualSense)
+		NK_GamepadType_Nintendo, ///< Manettes Nintendo (Joy-Con, Pro Controller)
+		NK_GamepadType_Steam, ///< Steam Controller et compatibles
+		NK_GamepadType_Stadia, ///< Manette Google Stadia
+		NK_GamepadType_Generic, ///< Périphérique HID générique non identifié
+		NK_GamepadType_Mobile, ///< Manettes mobiles (iOS MFi, Android)
+		NK_GamepadType_Max ///< Sentinelle : nombre de familles, pas une famille
 	};
 
-	// -------------------------------------------------------------------------
-	// Fonction : NkGamepadTypeToString
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Convertit une valeur NkGamepadType en chaîne de caractères lisible.
-	// Paramètres :
-	//   - t : Valeur de l'énumération à convertir.
-	// Retour :
-	//   Pointeur vers une chaîne statique décrivant le type de manette.
-	// Notes :
-	//   - Fonction noexcept : garantie de ne pas lever d'exception.
-	//   - Retourne "Unknown" pour toute valeur non reconnue.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Convertit une valeur NkGamepadType en chaîne de caractères lisible.
+	 *
+	 * Notes :
+	 *   - Fonction noexcept : garantie de ne pas lever d'exception.
+	 *   - Retourne "Unknown" pour toute valeur non reconnue.
+	 *
+	 * @param t Valeur de l'énumération à convertir.
+	 * @return Pointeur vers une chaîne statique décrivant le type de manette.
+	 */
 	inline const char *NkGamepadTypeToString(NkGamepadType t) noexcept {
 		switch (t) {
 			case NkGamepadType::NK_GamepadType_Xbox:
@@ -114,63 +101,58 @@ namespace nkentseu {
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// Énumération : NkGamepadButton
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Layout universel de boutons basé sur le standard Xbox pour une
-	//   abstraction multi-plateforme cohérente.
-	// Conventions de nommage :
-	//   - Directions cardinales : SOUTH=A/Cross, EAST=B/Circle, etc.
-	//   - LB/RB : Bumpers gauche/droit (boutons d'épaule digitaux)
-	//   - LT/RT : Triggers/gâchettes (avec variantes digitale/analogique)
-	//   - L3/R3 : Clicks des sticks analogiques gauche/droit
-	// Correspondances multi-plateformes :
-	//   - Xbox : A/B/X/Y, LB/RB, LT/RT, View/Menu, Xbox button
-	//   - PlayStation : Cross/Circle/Square/Triangle, L1/R1, L2/R2, Share/Options, PS button
-	//   - Nintendo : B/A/Y/X, L/R, ZL/ZR, -/+, Capture, Home button
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Layout universel de boutons basé sur le standard Xbox pour une
+	 *        abstraction multi-plateforme cohérente.
+	 *
+	 * Conventions de nommage :
+	 *   - Directions cardinales : SOUTH=A/Cross, EAST=B/Circle, etc.
+	 *   - LB/RB : Bumpers gauche/droit (boutons d'épaule digitaux)
+	 *   - LT/RT : Triggers/gâchettes (avec variantes digitale/analogique)
+	 *   - L3/R3 : Clicks des sticks analogiques gauche/droit
+	 * Correspondances multi-plateformes :
+	 *   - Xbox : A/B/X/Y, LB/RB, LT/RT, View/Menu, Xbox button
+	 *   - PlayStation : Cross/Circle/Square/Triangle, L1/R1, L2/R2, Share/Options, PS button
+	 *   - Nintendo : B/A/Y/X, L/R, ZL/ZR, -/+, Capture, Home button
+	 */
 	enum class NkGamepadButton : uint32 {
-		NK_GamepadButton_Unknown = 0,
-		NK_GamepadButton_South,
-		NK_GamepadButton_East,
-		NK_GamepadButton_West,
-		NK_GamepadButton_North,
-		NK_GamepadButton_LB,
-		NK_GamepadButton_RB,
-		NK_GamepadButton_LT_Digital,
-		NK_GamepadButton_RT_Digital,
-		NK_GamepadButton_Left_Stick,
-		NK_GamepadButton_Right_Stick,
-		NK_GamepadButton_DPad_Up,
-		NK_GamepadButton_DPad_Down,
-		NK_GamepadButton_DPad_Left,
-		NK_GamepadButton_DPad_Right,
-		NK_GamepadButton_Start,
-		NK_GamepadButton_Back,
-		NK_GamepadButton_Guide,
-		NK_GamepadButton_Touchpad,
-		NK_GamepadButton_Capture,
-		NK_GamepadButton_Mic,
-		NK_GamepadButton_Paddle_1,
-		NK_GamepadButton_Paddle_2,
-		NK_GamepadButton_Paddle_3,
-		NK_GamepadButton_Paddle_4,
-		NK_GamepadButton_Max
+		NK_GamepadButton_Unknown = 0, ///< Bouton inconnu ou non géré
+		NK_GamepadButton_South, ///< Bouton de façade du bas (A, Croix)
+		NK_GamepadButton_East, ///< Bouton de façade de droite (B, Rond)
+		NK_GamepadButton_West, ///< Bouton de façade de gauche (X, Carré)
+		NK_GamepadButton_North, ///< Bouton de façade du haut (Y, Triangle)
+		NK_GamepadButton_LB, ///< Bouton d'épaule gauche
+		NK_GamepadButton_RB, ///< Bouton d'épaule droit
+		NK_GamepadButton_LT_Digital, ///< Gâchette gauche lue comme un bouton (tout ou rien)
+		NK_GamepadButton_RT_Digital, ///< Gâchette droite lue comme un bouton (tout ou rien)
+		NK_GamepadButton_Left_Stick, ///< Clic du stick gauche (L3)
+		NK_GamepadButton_Right_Stick, ///< Clic du stick droit (R3)
+		NK_GamepadButton_DPad_Up, ///< Croix directionnelle : haut
+		NK_GamepadButton_DPad_Down, ///< Croix directionnelle : bas
+		NK_GamepadButton_DPad_Left, ///< Croix directionnelle : gauche
+		NK_GamepadButton_DPad_Right, ///< Croix directionnelle : droite
+		NK_GamepadButton_Start, ///< Bouton de menu de droite (Start, Options, +)
+		NK_GamepadButton_Back, ///< Bouton de menu de gauche (Back, Share, -)
+		NK_GamepadButton_Guide, ///< Bouton central du système
+		NK_GamepadButton_Touchpad, ///< Clic du pavé tactile
+		NK_GamepadButton_Capture, ///< Bouton de capture d'écran
+		NK_GamepadButton_Mic, ///< Bouton du microphone
+		NK_GamepadButton_Paddle_1, ///< Palette arrière 1
+		NK_GamepadButton_Paddle_2, ///< Palette arrière 2
+		NK_GamepadButton_Paddle_3, ///< Palette arrière 3
+		NK_GamepadButton_Paddle_4, ///< Palette arrière 4
+		NK_GamepadButton_Max ///< Sentinelle : nombre de boutons, pas un bouton
 	};
 
-	// -------------------------------------------------------------------------
-	// Fonction : NkGamepadButtonToString
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Convertit une valeur NkGamepadButton en chaîne lisible avec aliases.
-	// Paramètres :
-	//   - b : Valeur de l'énumération à convertir.
-	// Retour :
-	//   Pointeur vers une chaîne statique avec labels multi-plateformes.
-	// Exemple :
-	//   NK_GP_SOUTH → "South(A/Cross)" pour affichage UI cohérent.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Convertit une valeur NkGamepadButton en chaîne lisible avec aliases.
+	 *
+	 * Exemple :
+	 *   NK_GP_SOUTH → "South(A/Cross)" pour affichage UI cohérent.
+	 *
+	 * @param b Valeur de l'énumération à convertir.
+	 * @return Pointeur vers une chaîne statique avec labels multi-plateformes.
+	 */
 	inline const char *NkGamepadButtonToString(NkGamepadButton b) noexcept {
 		switch (b) {
 			case NkGamepadButton::NK_GamepadButton_South:
@@ -226,31 +208,29 @@ namespace nkentseu {
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// Énumération : NkGamepadAxis
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Identification des axes analogiques avec conventions de valeurs.
-	// Conventions de valeurs :
-	//   - Sticks (LX/LY/RX/RY) : [-1.0, +1.0], centre à 0.0
-	//     * LX/RX : -1=gauche, +1=droite
-	//     * LY/RY : -1=bas, +1=haut (convention HID : Y+ vers le haut)
-	//   - Gâchettes (LT/RT) : [0.0, +1.0], 0=relâchée, 1=enfoncée à fond
-	//   - D-Pad analogique : [-1.0, +1.0] ou valeurs discrètes selon hardware
-	// Notes :
-	//   - La zone morte (deadzone) est appliquée en amont par la couche d'entrée.
-	//   - Les valeurs sont déjà normalisées et filtrées avant émission.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Identification des axes analogiques avec conventions de valeurs.
+	 *
+	 * Conventions de valeurs :
+	 *   - Sticks (LX/LY/RX/RY) : [-1.0, +1.0], centre à 0.0
+	 *     * LX/RX : -1=gauche, +1=droite
+	 *     * LY/RY : -1=bas, +1=haut (convention HID : Y+ vers le haut)
+	 *   - Gâchettes (LT/RT) : [0.0, +1.0], 0=relâchée, 1=enfoncée à fond
+	 *   - D-Pad analogique : [-1.0, +1.0] ou valeurs discrètes selon hardware
+	 * Notes :
+	 *   - La zone morte (deadzone) est appliquée en amont par la couche d'entrée.
+	 *   - Les valeurs sont déjà normalisées et filtrées avant émission.
+	 */
 	enum class NkGamepadAxis : uint32 {
-		NK_GamepadAxis_LX = 0,
-		NK_GamepadAxis_LY,
-		NK_GamepadAxis_RX,
-		NK_GamepadAxis_RY,
-		NK_GamepadAxis_LT,
-		NK_GamepadAxis_RT,
-		NK_GamepadAxis_DPad_X,
-		NK_GamepadAxis_DPad_Y,
-		NK_GamepadAxis_Max
+		NK_GamepadAxis_LX = 0, ///< Stick gauche, horizontal : -1 à gauche, +1 à droite
+		NK_GamepadAxis_LY, ///< Stick gauche, vertical : -1 en bas, +1 en haut
+		NK_GamepadAxis_RX, ///< Stick droit, horizontal : -1 à gauche, +1 à droite
+		NK_GamepadAxis_RY, ///< Stick droit, vertical : -1 en bas, +1 en haut
+		NK_GamepadAxis_LT, ///< Gâchette gauche : 0 relâchée, 1 à fond
+		NK_GamepadAxis_RT, ///< Gâchette droite : 0 relâchée, 1 à fond
+		NK_GamepadAxis_DPad_X, ///< Croix directionnelle lue comme un axe horizontal
+		NK_GamepadAxis_DPad_Y, ///< Croix directionnelle lue comme un axe vertical
+		NK_GamepadAxis_Max ///< Sentinelle : nombre d'axes, pas un axe
 	};
 
 	// -------------------------------------------------------------------------
@@ -386,6 +366,9 @@ namespace nkentseu {
 		return NkGamepadAxis::NK_GamepadAxis_DPad_Y;
 	}
 
+	/// @brief Nom lisible d'un axe, pour les journaux.
+	/// @param a Axe à nommer.
+	/// @return Chaîne statique, jamais nulle (« Unknown » pour une valeur hors de l'énumération).
 	inline const char *NkGamepadAxisToString(NkGamepadAxis a) noexcept {
 		switch (a) {
 			case NkGamepadAxis::NK_GamepadAxis_LX:
@@ -413,46 +396,31 @@ namespace nkentseu {
 	// Section : Structures de métadonnées des manettes
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadInfo
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur complet des métadonnées d'une manette connectée.
-	//   Centralise toutes les informations d'identification et de capacités.
-	// Champs d'identification :
-	//   - index     : Indice du joueur (0 = joueur 1, 1 = joueur 2, etc.)
-	//   - id        : Identifiant opaque système (GUID SDL, chemin /dev/input...)
-	//   - name      : Nom lisible fourni par le périphérique ou le pilote
-	//   - type      : Famille de manette détectée (NkGamepadType)
-	//   - vendorId/productId : Identifiants USB pour reconnaissance matérielle
-	// Champs de capacités :
-	//   - numButtons/numAxes : Nombre de contrôles physiques disponibles
-	//   - hasRumble          : Support des moteurs de vibration classiques
-	//   - hasTriggerRumble   : Support de la vibration dans les gâchettes
-	//   - hasTouchpad        : Présence d'un pavé tactile (DualShock/DualSense)
-	//   - hasGyro            : Présence de capteurs de mouvement (gyro/accéléro)
-	//   - hasLED             : LED de couleur programmable pour feedback visuel
-	//   - hasBattery         : Alimentation par batterie (vs connexion filaire)
-	// Notes :
-	//   - Les tableaux id/name sont initialisés à zéro au constructeur.
-	//   - L'index joueur peut changer si les manettes sont reconnectées.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur complet des métadonnées d'une manette connectée.
+	 *        Centralise toutes les informations d'identification et de capacités.
+	 *
+	 * Notes :
+	 *   - Les tableaux id/name sont initialisés à zéro au constructeur.
+	 *   - L'index joueur peut changer si les manettes sont reconnectées.
+	 */
 	struct NkGamepadInfo {
-			uint32 index = 0;
-			char id[128] = {};
-			char name[128] = {};
-			NkGamepadType type = NkGamepadType::NK_GamepadType_Unknown;
-			uint16 vendorId = 0;
-			uint16 productId = 0;
-			uint32 numButtons = 0;
-			uint32 numAxes = 0;
-			bool hasRumble = false;
-			bool hasTriggerRumble = false;
-			bool hasTouchpad = false;
-			bool hasGyro = false;
-			bool hasLED = false;
-			bool hasBattery = false;
+			uint32 index = 0; ///< Indice du joueur (0 = joueur 1, 1 = joueur 2, etc.)
+			char id[128] = {}; ///< Identifiant opaque système (GUID SDL, chemin /dev/input...)
+			char name[128] = {}; ///< Nom lisible fourni par le périphérique ou le pilote
+			NkGamepadType type = NkGamepadType::NK_GamepadType_Unknown; ///< Famille de manette détectée (NkGamepadType)
+			uint16 vendorId = 0; ///< Identifiants USB pour reconnaissance matérielle
+			uint16 productId = 0; ///< Identifiants USB pour reconnaissance matérielle
+			uint32 numButtons = 0; ///< Nombre de contrôles physiques disponibles
+			uint32 numAxes = 0; ///< Nombre de contrôles physiques disponibles
+			bool hasRumble = false; ///< Support des moteurs de vibration classiques
+			bool hasTriggerRumble = false; ///< Support de la vibration dans les gâchettes
+			bool hasTouchpad = false; ///< Présence d'un pavé tactile (DualShock/DualSense)
+			bool hasGyro = false; ///< Présence de capteurs de mouvement (gyro/accéléro)
+			bool hasLED = false; ///< LED de couleur programmable pour feedback visuel
+			bool hasBattery = false; ///< Alimentation par batterie (vs connexion filaire)
 
+			/// @brief Construit une description vide : identifiant et nom remis à zéro.
 			NkGamepadInfo() {
 				memory::NkMemSet(id, 0, sizeof(id));
 				memory::NkMemSet(name, 0, sizeof(name));
@@ -463,22 +431,20 @@ namespace nkentseu {
 	// Section : Hiérarchie des classes d'événements manette
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classe de base abstraite pour tous les événements de manette.
-	//   Centralise l'index du joueur source pour tous les événements dérivés.
-	// Héritage :
-	//   - Public : NkEvent
-	// Catégorie :
-	//   - NK_EventCategory_Gamepad (via macro NK_EVENT_CATEGORY_FLAGS)
-	// Fonctionnalités :
-	//   - Fournit un accès constant à l'index du joueur via GetGamepadIndex().
-	//   - Propage l'identifiant de fenêtre source à la classe parente NkEvent.
-	// Utilisation :
-	//   Ne pas instancier directement. Utiliser les classes dérivées.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classe de base abstraite pour tous les événements de manette.
+	 *        Centralise l'index du joueur source pour tous les événements dérivés.
+	 *
+	 * Héritage :
+	 *   - Public : NkEvent
+	 * Catégorie :
+	 *   - NK_EventCategory_Gamepad (via macro NK_EVENT_CATEGORY_FLAGS)
+	 * Fonctionnalités :
+	 *   - Fournit un accès constant à l'index du joueur via GetGamepadIndex().
+	 *   - Propage l'identifiant de fenêtre source à la classe parente NkEvent.
+	 * Utilisation :
+	 *   Ne pas instancier directement. Utiliser les classes dérivées.
+	 */
 	class NkGamepadEvent : public NkEvent {
 		public:
 			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Gamepad)
@@ -495,21 +461,19 @@ namespace nkentseu {
 			uint32 mGamepadIndex = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadConnectEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'une manette est détectée et initialisée.
-	// Déclenchement :
-	//   - Connexion USB/Bluetooth d'une manette supportée.
-	//   - Ré-initialisation après reprise de veille ou reconnexion.
-	// Données transportées :
-	//   - Structure NkGamepadInfo complète pour identification et configuration.
-	// Utilisation typique :
-	//   - Attribution d'un slot joueur (player 1, player 2...).
-	//   - Chargement de profils de configuration spécifiques par type de manette.
-	//   - Mise à jour de l'interface pour afficher les prompts appropriés.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'une manette est détectée et initialisée.
+	 *
+	 * Déclenchement :
+	 *   - Connexion USB/Bluetooth d'une manette supportée.
+	 *   - Ré-initialisation après reprise de veille ou reconnexion.
+	 * Données transportées :
+	 *   - Structure NkGamepadInfo complète pour identification et configuration.
+	 * Utilisation typique :
+	 *   - Attribution d'un slot joueur (player 1, player 2...).
+	 *   - Chargement de profils de configuration spécifiques par type de manette.
+	 *   - Mise à jour de l'interface pour afficher les prompts appropriés.
+	 */
 	class NkGamepadConnectEvent final : public NkGamepadEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Connect)
@@ -518,15 +482,21 @@ namespace nkentseu {
 				: NkGamepadEvent(info.index, windowId), mInfo(info) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadConnectEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GamepadConnect(#{0} \"{1}\" {2})", mInfo.index, mInfo.name,
 									 NkGamepadTypeToString(mInfo.type));
 			}
 
+			/// @brief Description de la manette connectée ou déconnectée.
+			/// @return Les informations portées par l'événement.
 			const NkGamepadInfo &GetInfo() const noexcept {
 				return mInfo;
 			}
@@ -535,20 +505,18 @@ namespace nkentseu {
 			NkGamepadInfo mInfo;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadDisconnectEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'une manette est déconnectée ou devient indisponible.
-	// Déclenchement :
-	//   - Débranchement physique ou perte de connexion sans fil.
-	//   - Mise en veille de la manette ou du système hôte.
-	//   - Batterie faible entraînant une extinction automatique.
-	// Action requise :
-	//   - Libérer le slot joueur associé si nécessaire.
-	//   - Mettre à jour l'interface utilisateur (masquer les prompts...).
-	//   - Sauvegarder l'état de jeu si la déconnexion est critique.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'une manette est déconnectée ou devient indisponible.
+	 *
+	 * Déclenchement :
+	 *   - Débranchement physique ou perte de connexion sans fil.
+	 *   - Mise en veille de la manette ou du système hôte.
+	 *   - Batterie faible entraînant une extinction automatique.
+	 * Action requise :
+	 *   - Libérer le slot joueur associé si nécessaire.
+	 *   - Mettre à jour l'interface utilisateur (masquer les prompts...).
+	 *   - Sauvegarder l'état de jeu si la déconnexion est critique.
+	 */
 	class NkGamepadDisconnectEvent final : public NkGamepadEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Disconnect)
@@ -556,40 +524,48 @@ namespace nkentseu {
 			NkGamepadDisconnectEvent(uint32 index, uint64 windowId = 0) noexcept : NkGamepadEvent(index, windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadDisconnectEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GamepadDisconnect(#{0})", mGamepadIndex);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadButtonEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classe de base interne pour les événements de boutons de manette.
-	//   Factorise les données communes aux événements press/release.
-	// Données transportées :
-	//   - button      : Identifiant du bouton dans le layout universel.
-	//   - state       : État du bouton (NK_ButtonState_Pressed / NK_ButtonState_Released).
-	//   - analogValue : Valeur analogique [0,1] pour les gâchettes mappées en bouton.
-	// Notes :
-	//   - Classe protégée : ne pas instancier directement.
-	//   - Utiliser NkGamepadButtonPressEvent ou NkGamepadButtonReleaseEvent.
-	//   - analogValue permet de gérer le seuil de déclenchement des triggers.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classe de base interne pour les événements de boutons de manette.
+	 *        Factorise les données communes aux événements press/release.
+	 *
+	 * Données transportées :
+	 *   - button      : Identifiant du bouton dans le layout universel.
+	 *   - state       : État du bouton (NK_ButtonState_Pressed / NK_ButtonState_Released).
+	 *   - analogValue : Valeur analogique [0,1] pour les gâchettes mappées en bouton.
+	 * Notes :
+	 *   - Classe protégée : ne pas instancier directement.
+	 *   - Utiliser NkGamepadButtonPressEvent ou NkGamepadButtonReleaseEvent.
+	 *   - analogValue permet de gérer le seuil de déclenchement des triggers.
+	 */
 	class NkGamepadButtonEvent : public NkGamepadEvent {
 		public:
+			/// @brief Bouton concerné.
+			/// @return Le bouton qui a changé d'état.
 			NkGamepadButton GetButton() const noexcept {
 				return mButton;
 			}
 
+			/// @brief État du bouton après le changement.
+			/// @return Enfoncé ou relâché.
 			NkButtonState GetState() const noexcept {
 				return mState;
 			}
 
+			/// @brief Valeur analogique du bouton, quand le matériel la donne.
+			/// @return Une valeur de 0 à 1, utile pour une gâchette lue comme un bouton.
 			float32 GetAnalogValue() const noexcept {
 				return mAnalogValue;
 			}
@@ -605,23 +581,21 @@ namespace nkentseu {
 			float32 mAnalogValue = 0.f;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadButtonPressEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un bouton de manette est enfoncé.
-	// Déclenchement :
-	//   - Appui physique sur un bouton de la manette.
-	//   - Activation logicielle simulée (pour tests, macros ou accessibilité).
-	// Données transportées :
-	//   - Identifiant du bouton, état NK_ButtonState_Pressed, valeur analogique optionnelle.
-	// Utilisation typique :
-	//   - Déclenchement d'actions de jeu (saut, tir, interaction...).
-	//   - Début d'une séquence de contrôle (ex: combo, charge d'attaque...).
-	// Notes :
-	//   - Pour les gâchettes, analogValue indique le niveau d'enfoncement.
-	//   - analogValue = 1.0 par défaut pour les boutons digitaux.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un bouton de manette est enfoncé.
+	 *
+	 * Déclenchement :
+	 *   - Appui physique sur un bouton de la manette.
+	 *   - Activation logicielle simulée (pour tests, macros ou accessibilité).
+	 * Données transportées :
+	 *   - Identifiant du bouton, état NK_ButtonState_Pressed, valeur analogique optionnelle.
+	 * Utilisation typique :
+	 *   - Déclenchement d'actions de jeu (saut, tir, interaction...).
+	 *   - Début d'une séquence de contrôle (ex: combo, charge d'attaque...).
+	 * Notes :
+	 *   - Pour les gâchettes, analogValue indique le niveau d'enfoncement.
+	 *   - analogValue = 1.0 par défaut pour les boutons digitaux.
+	 */
 	class NkGamepadButtonPressEvent final : public NkGamepadButtonEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Button_Pressed)
@@ -631,31 +605,33 @@ namespace nkentseu {
 				: NkGamepadButtonEvent(index, button, NkButtonState::NK_ButtonState_Pressed, analogValue, windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadButtonPressEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GamepadButtonPress(#{0} {1})", mGamepadIndex, NkGamepadButtonToString(mButton));
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadButtonReleaseEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un bouton de manette est relâché.
-	// Déclenchement :
-	//   - Relâchement physique d'un bouton de la manette.
-	//   - Désactivation logicielle simulée.
-	// Données transportées :
-	//   - Identifiant du bouton, état NK_ButtonState_Released.
-	// Utilisation typique :
-	//   - Fin d'une action continue (ex: visée, accélération...).
-	//   - Détection de combos basés sur le timing des relâchements.
-	// Notes :
-	//   - analogValue est fixé à 0.0 pour les événements de relâchement.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un bouton de manette est relâché.
+	 *
+	 * Déclenchement :
+	 *   - Relâchement physique d'un bouton de la manette.
+	 *   - Désactivation logicielle simulée.
+	 * Données transportées :
+	 *   - Identifiant du bouton, état NK_ButtonState_Released.
+	 * Utilisation typique :
+	 *   - Fin d'une action continue (ex: visée, accélération...).
+	 *   - Détection de combos basés sur le timing des relâchements.
+	 * Notes :
+	 *   - analogValue est fixé à 0.0 pour les événements de relâchement.
+	 */
 	class NkGamepadButtonReleaseEvent final : public NkGamepadButtonEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Button_Released)
@@ -664,77 +640,95 @@ namespace nkentseu {
 				: NkGamepadButtonEvent(index, button, NkButtonState::NK_ButtonState_Released, 0.f, windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadButtonReleaseEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GamepadButtonRelease(#{0} {1})", mGamepadIndex, NkGamepadButtonToString(mButton));
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadAxisEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un axe analogique de manette change de valeur.
-	//   Transporte la valeur courante, précédente et la variation instantanée.
-	// Conventions de valeurs :
-	//   - Sticks (LX/LY/RX/RY) : [-1.0, +1.0], centre à 0.0
-	//   - Gâchettes (LT/RT) : [0.0, +1.0], 0=relâchée, 1=enfoncée
-	//   - D-Pad analogique : [-1.0, +1.0] ou valeurs discrètes selon hardware
-	// Traitement appliqué :
-	//   - Zone morte (deadzone) appliquée en amont : si |value| < deadzone → 0.0
-	//   - Valeurs déjà normalisées et filtrées avant émission de l'événement.
-	// Données transportées :
-	//   - axis      : Identifiant de l'axe dans l'énumération NkGamepadAxis.
-	//   - value     : Valeur courante après application de la deadzone.
-	//   - prevValue : Valeur précédente pour calcul de delta.
-	//   - delta     : Variation instantanée (value - prevValue).
-	//   - deadzone  : Seuil de zone morte utilisé pour le filtrage.
-	// Utilisation typique :
-	//   - Contrôle continu de mouvement, de caméra ou de paramètre.
-	//   - Détection de seuils, de zones mortes ou de courbes de réponse.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un axe analogique de manette change de valeur.
+	 *        Transporte la valeur courante, précédente et la variation instantanée.
+	 *
+	 * Conventions de valeurs :
+	 *   - Sticks (LX/LY/RX/RY) : [-1.0, +1.0], centre à 0.0
+	 *   - Gâchettes (LT/RT) : [0.0, +1.0], 0=relâchée, 1=enfoncée
+	 *   - D-Pad analogique : [-1.0, +1.0] ou valeurs discrètes selon hardware
+	 * Traitement appliqué :
+	 *   - Zone morte (deadzone) appliquée en amont : si |value| < deadzone → 0.0
+	 *   - Valeurs déjà normalisées et filtrées avant émission de l'événement.
+	 * Données transportées :
+	 *   - axis      : Identifiant de l'axe dans l'énumération NkGamepadAxis.
+	 *   - value     : Valeur courante après application de la deadzone.
+	 *   - prevValue : Valeur précédente pour calcul de delta.
+	 *   - delta     : Variation instantanée (value - prevValue).
+	 * Utilisation typique :
+	 *   - Contrôle continu de mouvement, de caméra ou de paramètre.
+	 *   - Détection de seuils, de zones mortes ou de courbes de réponse.
+	 */
 	class NkGamepadAxisEvent final : public NkGamepadEvent {
 		public:
-			static constexpr float32 DEFAULT_DEADZONE = 0.08f;
+			static constexpr float32 DEFAULT_DEADZONE = 0.08f; ///< Zone morte appliquée quand l'appelant n'en donne pas
 
 			NkGamepadAxisEvent(uint32 index, NkGamepadAxis axis, float32 value, float32 prevValue,
+							   /// @brief Seuil de zone morte utilisé pour le filtrage.
 							   float32 deadzone = DEFAULT_DEADZONE, uint64 windowId = 0) noexcept
 				: NkGamepadEvent(index, windowId), mAxis(axis), mValue(value), mPrevValue(prevValue),
 				  mDelta(value - prevValue), mDeadzone(deadzone) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadAxisEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GamepadAxis(#{0} {1}={2:.3} delta={3:.3})", mGamepadIndex,
 									 NkGamepadAxisToString(mAxis), mValue, mDelta);
 			}
 
+			/// @brief Axe concerné.
+			/// @return L'axe qui a bougé.
 			NkGamepadAxis GetAxis() const noexcept {
 				return mAxis;
 			}
 
+			/// @brief Valeur courante de l'axe.
+			/// @return La valeur normalisée, zone morte déjà appliquée.
 			float32 GetValue() const noexcept {
 				return mValue;
 			}
 
+			/// @brief Valeur de l'axe avant ce mouvement.
+			/// @return La valeur normalisée précédente.
 			float32 GetPrevValue() const noexcept {
 				return mPrevValue;
 			}
 
+			/// @brief Variation de l'axe.
+			/// @return La valeur courante moins la précédente.
 			float32 GetDelta() const noexcept {
 				return mDelta;
 			}
 
+			/// @brief Zone morte retenue pour cet événement.
+			/// @return Le rayon de la zone morte.
 			float32 GetDeadzone() const noexcept {
 				return mDeadzone;
 			}
 
+			/// @brief Dit si la valeur courante est dans la zone morte.
+			/// @return true si le module de la valeur est strictement inférieur à la zone morte.
 			bool IsInDeadzone() const noexcept {
 				return mValue > -mDeadzone && mValue < mDeadzone;
 			}
@@ -747,29 +741,27 @@ namespace nkentseu {
 			float32 mDeadzone = DEFAULT_DEADZONE;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadRumbleEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Commande sortante pour déclencher une vibration haptique sur une manette.
-	//   Cet événement est émis par l'application et consommé par le backend d'entrée.
-	// Type d'événement :
-	//   - Sortant (outgoing) : l'application → le système d'entrée → le hardware.
-	//   - Ne pas écouter cet événement pour du gameplay, mais pour du logging/debug.
-	// Paramètres de vibration :
-	//   - motorLow    : Intensité moteur basse fréquence [0,1] (effets larges, poignée gauche)
-	//   - motorHigh   : Intensité moteur haute fréquence [0,1] (détails fins, poignée droite)
-	//   - triggerLeft : Intensité vibration gâchette gauche [0,1] (DualSense/Xbox Elite)
-	//   - triggerRight: Intensité vibration gâchette droite [0,1]
-	//   - durationMs  : Durée de l'effet en millisecondes (0 = infini jusqu'à stop)
-	// Utilisation typique :
-	//   - Feedback haptique pour impacts, explosions, collisions.
-	//   - Effets immersifs : tension de corde d'arc, résistance de gâchette...
-	//   - Indications discrètes : direction d'une menace, proximité d'un objet...
-	// Notes :
-	//   - IsStop() retourne true si toutes les intensités sont à 0.0.
-	//   - durationMs = 0 signifie "maintenir jusqu'au prochain appel avec IsStop()=true".
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Commande sortante pour déclencher une vibration haptique sur une manette.
+	 *        Cet événement est émis par l'application et consommé par le backend d'entrée.
+	 *
+	 * Type d'événement :
+	 *   - Sortant (outgoing) : l'application → le système d'entrée → le hardware.
+	 *   - Ne pas écouter cet événement pour du gameplay, mais pour du logging/debug.
+	 * Paramètres de vibration :
+	 *   - motorLow    : Intensité moteur basse fréquence [0,1] (effets larges, poignée gauche)
+	 *   - motorHigh   : Intensité moteur haute fréquence [0,1] (détails fins, poignée droite)
+	 *   - triggerLeft : Intensité vibration gâchette gauche [0,1] (DualSense/Xbox Elite)
+	 *   - triggerRight: Intensité vibration gâchette droite [0,1]
+	 *   - durationMs  : Durée de l'effet en millisecondes (0 = infini jusqu'à stop)
+	 * Utilisation typique :
+	 *   - Feedback haptique pour impacts, explosions, collisions.
+	 *   - Effets immersifs : tension de corde d'arc, résistance de gâchette...
+	 *   - Indications discrètes : direction d'une menace, proximité d'un objet...
+	 * Notes :
+	 *   - IsStop() retourne true si toutes les intensités sont à 0.0.
+	 *   - durationMs = 0 signifie "maintenir jusqu'au prochain appel avec IsStop()=true".
+	 */
 	class NkGamepadRumbleEvent final : public NkGamepadEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Rumble)
@@ -781,35 +773,51 @@ namespace nkentseu {
 				  mTriggerLeft(triggerLeft), mTriggerRight(triggerRight), mDurationMs(durationMs) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadRumbleEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GamepadRumble(#{0} lo={1:.3} hi={2:.3} {3}ms)", mGamepadIndex, mMotorLow,
 									 mMotorHigh, mDurationMs);
 			}
 
+			/// @brief Intensité du moteur basse fréquence.
+			/// @return Une valeur de 0 à 1.
 			float32 GetMotorLow() const noexcept {
 				return mMotorLow;
 			}
 
+			/// @brief Intensité du moteur haute fréquence.
+			/// @return Une valeur de 0 à 1.
 			float32 GetMotorHigh() const noexcept {
 				return mMotorHigh;
 			}
 
+			/// @brief Intensité de la vibration de la gâchette gauche.
+			/// @return Une valeur de 0 à 1.
 			float32 GetTriggerLeft() const noexcept {
 				return mTriggerLeft;
 			}
 
+			/// @brief Intensité de la vibration de la gâchette droite.
+			/// @return Une valeur de 0 à 1.
 			float32 GetTriggerRight() const noexcept {
 				return mTriggerRight;
 			}
 
+			/// @brief Durée demandée de la vibration.
+			/// @return La durée en millisecondes.
 			uint32 GetDurationMs() const noexcept {
 				return mDurationMs;
 			}
 
+			/// @brief Dit si l'événement demande l'arrêt de la vibration.
+			/// @return true si les quatre intensités sont nulles.
 			bool IsStop() const noexcept {
 				return mMotorLow == 0.f && mMotorHigh == 0.f && mTriggerLeft == 0.f && mTriggerRight == 0.f;
 			}
@@ -822,26 +830,23 @@ namespace nkentseu {
 			uint32 mDurationMs = 100;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGamepadBatteryEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsque le niveau de batterie d'une manette sans fil change.
-	//   Permet d'avertir l'utilisateur et d'adapter le comportement du jeu.
-	// Niveaux de batterie :
-	//   - level = -1.0 : Manette filaire ou niveau inconnu (IsWired() = true)
-	//   - level = [0.0, 1.0] : Proportion de charge restante (0% à 100%)
-	// États associés :
-	//   - isCharging : true si la manette est actuellement en charge via câble.
-	//   - IsCritical() : Retourne true si level < 10% (alerte batterie faible).
-	// Utilisation typique :
-	//   - Affichage d'une notification ou d'un indicateur UI de batterie.
-	//   - Adaptation des effets haptiques pour économiser la batterie.
-	//   - Sauvegarde automatique en cas de batterie critique.
-	// Notes :
-	//   - Cet événement peut être émis périodiquement ou uniquement au changement.
-	//   - Le backend d'entrée détermine la fréquence de mise à jour.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsque le niveau de batterie d'une manette sans fil change.
+	 *        Permet d'avertir l'utilisateur et d'adapter le comportement du jeu.
+	 *
+	 * Niveaux de batterie :
+	 *   - level = -1.0 : Manette filaire ou niveau inconnu (IsWired() = true)
+	 *   - level = [0.0, 1.0] : Proportion de charge restante (0% à 100%)
+	 * États associés :
+	 *   - isCharging : true si la manette est actuellement en charge via câble.
+	 * Utilisation typique :
+	 *   - Affichage d'une notification ou d'un indicateur UI de batterie.
+	 *   - Adaptation des effets haptiques pour économiser la batterie.
+	 *   - Sauvegarde automatique en cas de batterie critique.
+	 * Notes :
+	 *   - Cet événement peut être émis périodiquement ou uniquement au changement.
+	 *   - Le backend d'entrée détermine la fréquence de mise à jour.
+	 */
 	class NkGamepadBatteryEvent final : public NkGamepadEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Connect)
@@ -851,10 +856,14 @@ namespace nkentseu {
 				: NkGamepadEvent(index, windowId), mLevel(level), mIsCharging(isCharging) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGamepadBatteryEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				NkString level =
 					(mLevel < 0.f) ? NkString("wired") : NkString::Fmt("{0}%", static_cast<int>(mLevel * 100));
@@ -862,18 +871,25 @@ namespace nkentseu {
 									 mIsCharging ? " charging" : "");
 			}
 
+			/// @brief Niveau de la batterie.
+			/// @return Une valeur de 0 à 1, ou une valeur négative pour une manette filaire ou un niveau inconnu.
 			float32 GetLevel() const noexcept {
 				return mLevel;
 			}
 
+			/// @brief Dit si la batterie est en charge.
+			/// @return true pendant la charge.
 			bool IsCharging() const noexcept {
 				return mIsCharging;
 			}
 
+			/// @brief Dit si la manette est filaire (ou sans niveau connu).
+			/// @return true si le niveau est négatif.
 			bool IsWired() const noexcept {
 				return mLevel < 0.f;
 			}
 
+			/// @brief Retourne true si level < 10% (alerte batterie faible).
 			bool IsCritical() const noexcept {
 				return mLevel >= 0.f && mLevel < 0.1f;
 			}

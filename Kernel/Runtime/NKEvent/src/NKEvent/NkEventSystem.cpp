@@ -1,10 +1,10 @@
 /**
  * @file NkEventSystem.cpp
- * @brief mÃ©thodes cross-plateforme
- * @details Corrections appliquÃ©es :
- *          CORRECTION 1 : NkGamepadSystem::Instance() â†’ NkSystem::Gamepads()
- *          CORRECTION 2 : PollEvent() pointer lifetime documentÃ© + PollEventCopy() ajoutÃ©
- *          CORRECTION 3 : ring buffer dual-prioritÃ© (HIGH no-drop / NORMAL drop-oldest)
+ * @brief méthodes cross-plateforme
+ * @details Corrections appliquées :
+ *          CORRECTION 1 : NkGamepadSystem::Instance() → NkSystem::Gamepads()
+ *          CORRECTION 2 : PollEvent() pointer lifetime documenté + PollEventCopy() ajouté
+ *          CORRECTION 3 : ring buffer dual-priorité (HIGH no-drop / NORMAL drop-oldest)
  *          CORRECTION 5 : assertions thread ID sur PollEvent() et PollEvents()
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -24,7 +24,7 @@
 namespace nkentseu {
 
 	namespace {
-		// Thread identity without STL thread wrapper: each thread has its own TLS address.
+		// Identité du fil sans passer par la bibliothèque standard : chaque fil a sa propre adresse de stockage local.
 		uint64 NkCurrentThreadTag() noexcept {
 			thread_local uint8 sThreadLocalTag = 0;
 			return static_cast<uint64>(reinterpret_cast<uintptr>(&sThreadLocalTag));
@@ -36,15 +36,15 @@ namespace nkentseu {
 	// =============================================================================
 
 	NkEventSystem::NkEventSystem() {
-		// DÃ©fensif: certains toolchains peuvent laisser bucket_count() Ã  0
-		// sur map vide, ce qui peut provoquer un modulo par zÃ©ro au 1er operator[].
+		// Défensif: certains toolchains peuvent laisser bucket_count() à 0
+		// sur map vide, ce qui peut provoquer un modulo par zéro au 1er operator[].
 		mWindowCallbacks.Rehash(32);
 		mTypedCallbacks.Rehash(static_cast<nk_size>(NkEventType::NK_EventType_Event_Count));
 		mTypedCallbacksWithToken.Rehash(static_cast<nk_size>(NkEventType::NK_EventType_Event_Count));
 
-		// PrÃ©-crÃ©e les buckets pour tous les types d'Ã©vÃ©nements afin d'Ã©viter
-		// des insertions ultÃ©rieures qui peuvent copier/dÃ©placer des callables
-		// enregistrÃ©s (chemin instable observÃ© sur Android x86).
+		// Pré-crée les buckets pour tous les types d'événements afin d'éviter
+		// des insertions ultérieures qui peuvent copier/déplacer des callables
+		// enregistrés (chemin instable observé sur Android x86).
 		for (uint32 i = 0; i < static_cast<uint32>(NkEventType::NK_EventType_Event_Count); ++i) {
 			const auto type = static_cast<NkEventType::Value>(i);
 			mTypedCallbacks.Insert(type, NkVector<NkEventCallback>{});
@@ -67,7 +67,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Shutdown
 	// WASM override: NkEmscriptenEventSystem.cpp fournit sa propre version de Shutdown()
-	// qui dÃ©senregistre les callbacks Emscripten avant de nettoyer.
+	// qui désenregistre les callbacks Emscripten avant de nettoyer.
 	// =============================================================================
 
 #if !defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && !defined(__EMSCRIPTEN__) &&                                              \
@@ -80,9 +80,9 @@ namespace nkentseu {
 	!defined(NKENTSEU_PLATFORM_ANDROID) && !defined(NKENTSEU_PLATFORM_MACOS) && !defined(NKENTSEU_PLATFORM_IOS) &&     \
 	!defined(NKENTSEU_PLATFORM_HARMONYOS)
 	// HarmonyOS : Shutdown() est fourni par NkHarmonyEventSystem.cpp (libère
-	// aussi mData, alloué par son Init()) — éviter le doublon au link.
+	// aussi mData, alloué par son Init()) : éviter le doublon au link.
 	// macOS/iOS : Shutdown() est fourni par le backend Cocoa/UIKit
-	// (NkCocoaEventSystem.mm / NkUIKitEventSystem.mm) — éviter le doublon au link.
+	// (NkCocoaEventSystem.mm / NkUIKitEventSystem.mm) : éviter le doublon au link.
 	void NkEventSystem::Shutdown() {
 		ClearAllCallbacks();
 		mHidMapper.Clear();
@@ -184,7 +184,7 @@ namespace nkentseu {
 		mTypedCallbacksWithToken.Clear(); // CORRECTION 4
 	}
 
-	// CORRECTION 4 : suppression d'un callback par token (appelÃ©e par NkCallbackGuard)
+	// CORRECTION 4 : suppression d'un callback par token (appelée par NkCallbackGuard)
 	void NkEventSystem::RemoveCallbackToken(NkEventType::Value type, uint64 token) {
 		auto *vec = mTypedCallbacksWithToken.Find(type);
 		if (!vec)
@@ -200,23 +200,23 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Enqueue â€” Point 3 + Point 4
+	// Enqueue : Point 3 + Point 4
 	//
-	// Point 4 : SetWindowId() est appelÃ© ici, avant le clone, pour que l'event
-	// stockÃ© dans le ring buffer porte dÃ©jÃ  l'id de sa fenÃªtre source.
-	// Pas besoin de le rÃ©pÃ©ter dans DispatchToCallbacks.
+	// Point 4 : SetWindowId() est appelé ici, avant le clone, pour que l'event
+	// stocké dans le ring buffer porte déjà l'id de sa fenêtre source.
+	// Pas besoin de le répéter dans DispatchToCallbacks.
 	//
-	// Point 3 : le clone est poussÃ© dans le ring buffer sans alloc supplÃ©mentaire
-	// (le ring buffer gÃ¨re la mÃ©moire de ses slots via unique_ptr).
+	// Point 3 : le clone est poussé dans le ring buffer sans alloc supplémentaire
+	// (le ring buffer gère la mémoire de ses slots via unique_ptr).
 	// =============================================================================
 
 	void NkEventSystem::Enqueue(NkEvent &evt, NkWindowId winId) {
-		// Point 4 : on estampille l'event avec l'id de sa fenÃªtre source
+		// Point 4 : on estampille l'event avec l'id de sa fenêtre source
 		evt.SetWindowId(winId);
 
 		// Evenement produit par un THREAD ETRANGER (callback systeme mobile) :
 		// on le met de cote au lieu de le livrer ici. Le livrer sur ce thread
-		// ferait tourner du code applicatif — donc potentiellement du code GPU —
+		// ferait tourner du code applicatif : donc potentiellement du code GPU
 		// sans contexte graphique courant.  Cf. mForeignEvents dans l'en-tete.
 		// mPumpThreadId vaut 0 tant que la boucle n'a pas demarre : pendant ce
 		// bootstrap on livre normalement, sinon rien ne partirait jamais.
@@ -233,12 +233,12 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// DeliverOnPumpThread — corps historique de Enqueue, desormais garanti
+	// DeliverOnPumpThread : corps historique de Enqueue, desormais garanti
 	// de s'executer sur le thread qui pompe les evenements.
 	// =============================================================================
 
 	void NkEventSystem::DeliverOnPumpThread(NkEvent &evt, NkWindowId winId) {
-		// Dispatch immÃ©diat des callbacks (pas besoin de stocker pour Ã§a)
+		// Dispatch immédiat des callbacks (pas besoin de stocker pour ça)
 		DispatchToCallbacks(&evt, winId);
 
 		++mTotalEventCount;
@@ -247,10 +247,10 @@ namespace nkentseu {
 			UpdateInputState(&evt);
 
 		// Point 3 : on clone et on pousse dans le ring buffer seulement si
-		// le mode queue est actif. Le clone porte dÃ©jÃ  le bon windowId.
+		// le mode queue est actif. Le clone porte déjà le bon windowId.
 		if (mQueueMode) {
 			NkEventPtr clone(evt.Clone());
-			// CORRECTION 3 : push dans la file prioritaire appropriÃ©e
+			// CORRECTION 3 : push dans la file prioritaire appropriée
 			NkEventPriority prio = NkGetEventPriority(evt.GetType());
 			NkScopedSpinLock lock(mQueueMutex);
 			mEventQueue.Push(traits::NkMove(clone), prio);
@@ -262,7 +262,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Les gestes — nourris par les contacts, avances par le temps
+	// Les gestes : nourris par les contacts, avances par le temps
 	// =============================================================================
 
 	void NkEventSystem::FeedGestures(const NkEvent &evt) noexcept {
@@ -290,7 +290,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// DrainForeignEvents — rejoue sur le thread pump ce qui vient d'ailleurs
+	// DrainForeignEvents : rejoue sur le thread pump ce qui vient d'ailleurs
 	// =============================================================================
 
 	void NkEventSystem::DrainForeignEvents() {
@@ -321,21 +321,21 @@ namespace nkentseu {
 		if (!ev)
 			return;
 
-		// Per-window callback â€” Point 4 : winId est dÃ©jÃ  dans ev->GetWindowId()
-		// On utilise le paramÃ¨tre winId (identique) pour la lookup map
+		// Per-window callback : Point 4 : winId est déjà dans ev->GetWindowId()
+		// On utilise le paramètre winId (identique) pour la lookup map
 		if (winId != NK_INVALID_WINDOW_ID) {
 			auto *cb = mWindowCallbacks.Find(winId);
 			if (cb && *cb)
 				(*cb)(ev);
 		}
 
-		// Typed callbacks (sans token â€” AddEventCallback classique)
+		// Typed callbacks (sans token : AddEventCallback classique)
 		{
 			auto *vecT = mTypedCallbacks.Find(ev->GetType());
 			if (vecT) {
 				// NOTE:
 				// Evite la copie des callables (function wrapper) qui peut
-				// Ãªtre coÃ»teuse et fragile sur certains runtimes Android x86.
+				// être coûteuse et fragile sur certains runtimes Android x86.
 				for (nk_size i = 0; i < vecT->Size(); ++i) {
 					auto &cb = (*vecT)[i];
 					if (cb)
@@ -344,8 +344,8 @@ namespace nkentseu {
 			}
 		}
 
-		// Typed callbacks tokÃ©nisÃ©s â€” CORRECTION 4 (RAII guard)
-		// CORRECTION 6 : le filtre windowId est encodÃ© dans le wrapper lui-mÃªme
+		// Typed callbacks tokénisés : CORRECTION 4 (RAII guard)
+		// CORRECTION 6 : le filtre windowId est encodé dans le wrapper lui-même
 		{
 			auto *vecTT = mTypedCallbacksWithToken.Find(ev->GetType());
 			if (vecTT) {
@@ -398,8 +398,8 @@ namespace nkentseu {
 			mInputState.mouse.OnButtonRelease(e.GetButton(), e.GetModifiers());
 		}
 		return;
-		// (ancien corps : vide — l'input state n'etait pas rempli de facon portable)
-		// Input state mis Ã  jour dans ProcessMessage platform-spÃ©cifique
+		// (ancien corps : vide, l'input state n'etait pas rempli de facon portable)
+		// Input state mis à jour dans ProcessMessage platform-spécifique
 	}
 
 	// =============================================================================
@@ -407,7 +407,7 @@ namespace nkentseu {
 	// =============================================================================
 
 	void NkEventSystem::PollEvents() {
-		// CORRECTION 5 : PollEvents() doit Ãªtre appelÃ© depuis le thread pump.
+		// CORRECTION 5 : PollEvents() doit être appelé depuis le thread pump.
 		if (mPumpThreadId == 0)
 			mPumpThreadId = NkCurrentThreadTag();
 		assert(NkCurrentThreadTag() == mPumpThreadId &&
@@ -428,23 +428,23 @@ namespace nkentseu {
 		TickGestures(); // un doigt immobile n'emet rien : l'appui long, c'est le temps
 
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && defined(__EMSCRIPTEN__)
-		// Web cooperative yielding is done by the application frame loop.
-		// Avoid yielding here to keep PollEvents synchronous.
+		// Sur le web, c'est la boucle d'images de l'application qui rend la main au navigateur.
+		// Ne pas rendre la main ici : PollEvents doit rester synchrone.
 #endif
 	}
 
 	// =============================================================================
-	// PollEvent â€” Point 3 + Point 5
+	// PollEvent : Point 3 + Point 5
 	//
 	// Point 3 : lecture depuis le ring buffer au lieu de la deque.
-	// Point 5 : mQueueMutex protÃ¨ge chaque accÃ¨s Ã  mEventQueue.
+	// Point 5 : mQueueMutex protège chaque accès à mEventQueue.
 	//           On prend le lock le moins longtemps possible :
-	//           on extrait l'unique_ptr, on relÃ¢che, puis on utilise l'event.
+	//           on extrait l'unique_ptr, on relâche, puis on utilise l'event.
 	// =============================================================================
 
 	NkEvent *NkEventSystem::PollEvent() {
-		// CORRECTION 5 : PollEvent() doit Ãªtre appelÃ© depuis le thread qui a appelÃ© Init().
-		// Si mPumpThreadId n'est pas encore enregistrÃ© (Init() pas encore appelÃ© depuis
+		// CORRECTION 5 : PollEvent() doit être appelé depuis le thread qui a appelé Init().
+		// Si mPumpThreadId n'est pas encore enregistré (Init() pas encore appelé depuis
 		// un .cpp platform-specific), on l'enregistre maintenant au premier appel.
 		if (mPumpThreadId == 0)
 			mPumpThreadId = NkCurrentThreadTag();
@@ -454,7 +454,7 @@ namespace nkentseu {
 		// Livrer d'abord ce que les callbacks systeme ont pousse depuis leur
 		// propre thread. INDISPENSABLE ici et pas seulement dans PollEvents() :
 		// les applications qui pompent a la main (Pong, Mou) n'appellent QUE
-		// PollEvent(). Sans ce drain, leurs evenements — le tactile en premier —
+		// PollEvent(). Sans ce drain, leurs evenements : le tactile en premier
 		// restaient en attente indefiniment, et l'ecran repondait a un doigt qui
 		// touchait bien la dalle mais dont personne n'entendait parler.
 		DrainForeignEvents();
@@ -462,9 +462,9 @@ namespace nkentseu {
 		// PollEvents(), et un doigt immobile n'y produirait rien.
 		TickGestures();
 
-		// Tenter de dÃ©piler un event dÃ©jÃ  en queue
-		// CORRECTION 2 : mCurrentEvent garde la propriÃ©tÃ© unique_ptr ; le pointeur
-		// retournÃ© est valide jusqu'au PROCHAIN appel de PollEvent().
+		// Tenter de dépiler un event déjà en queue
+		// CORRECTION 2 : mCurrentEvent garde la propriété unique_ptr ; le pointeur
+		// retourné est valide jusqu'au PROCHAIN appel de PollEvent().
 		{
 			NkScopedSpinLock lock(mQueueMutex);
 			auto ev = mEventQueue.Pop();
@@ -474,7 +474,7 @@ namespace nkentseu {
 			}
 		}
 
-		// Queue vide â€” pomper l'OS pour remplir
+		// Queue vide : pomper l'OS pour remplir
 		if (mAutoGamepadPoll) {
 			if (mGamepadSystem && mGamepadSystem->IsReady())
 				mGamepadSystem->PollGamepads();
@@ -483,7 +483,7 @@ namespace nkentseu {
 		PumpOS();
 		RefreshAxes(); // un axe se relit une fois par tour, il ne s'attend pas
 
-		// Retenter aprÃ¨s le pump
+		// Retenter après le pump
 		{
 			NkScopedSpinLock lock(mQueueMutex);
 			auto ev = mEventQueue.Pop();
@@ -494,8 +494,8 @@ namespace nkentseu {
 		}
 
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && defined(__EMSCRIPTEN__)
-		// Web cooperative yielding is done by the application frame loop.
-		// Avoid async unwind from inside PollEvent().
+		// Sur le web, c'est la boucle d'images de l'application qui rend la main au navigateur.
+		// Pas de déroulement asynchrone depuis l'intérieur de PollEvent().
 #endif
 
 		return nullptr;
@@ -506,9 +506,9 @@ namespace nkentseu {
 		return event != nullptr;
 	}
 
-	// CORRECTION 2 : PollEventCopy() â€” durÃ©e de vie contrÃ´lÃ©e par l'appelant.
-	// Le unique_ptr retournÃ© est indÃ©pendant de mCurrentEvent : peut Ãªtre stockÃ©
-	// entre frames, mis en file asynchrone, ou passÃ© Ã  un autre thread.
+	// CORRECTION 2 : PollEventCopy(), durée de vie contrôlée par l'appelant.
+	// Le unique_ptr retourné est indépendant de mCurrentEvent : peut être stocké
+	// entre frames, mis en file asynchrone, ou passé à un autre thread.
 	NkEventPtr NkEventSystem::PollEventCopy() {
 		NkEvent *raw = PollEvent();
 		if (!raw)
@@ -517,11 +517,11 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// DispatchEvent (direct / immÃ©diat) â€” Point 5
+	// DispatchEvent (direct / immédiat) : Point 5
 	//
-	// mDispatchMutex protÃ¨ge uniquement ce chemin (appel externe direct).
-	// Il est distinct de mQueueMutex pour Ã©viter un deadlock si DispatchEvent
-	// est appelÃ© depuis un callback qui tient dÃ©jÃ  mQueueMutex.
+	// mDispatchMutex protège uniquement ce chemin (appel externe direct).
+	// Il est distinct de mQueueMutex pour éviter un deadlock si DispatchEvent
+	// est appelé depuis un callback qui tient déjà mQueueMutex.
 	// =============================================================================
 
 	void NkEventSystem::DispatchEvent(NkEvent &event) {
@@ -547,7 +547,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// RefreshAxes — relit tous les axes depuis l'etat courant
+	// RefreshAxes : relit tous les axes depuis l'etat courant
 	// =============================================================================
 	//
 	// Un axe n'est pas un evenement : il decrit ce qui est enfonce MAINTENANT.

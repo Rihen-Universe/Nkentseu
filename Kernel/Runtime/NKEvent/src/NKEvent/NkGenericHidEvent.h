@@ -53,65 +53,55 @@ namespace nkentseu {
 	// Section : Énumérations et types HID génériques
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Énumération : NkHidUsagePage
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Pages d'usage USB HID de premier niveau pour l'identification des
-	//   catégories fonctionnelles des périphériques connectés.
-	// Référence :
-	//   USB HID Usage Tables Specification v1.3+
-	// Utilisation :
-	//   - Filtrage des périphériques par catégorie fonctionnelle.
-	//   - Interprétation sémantique des contrôles rapportés.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Pages d'usage USB HID de premier niveau pour l'identification des
+	 *        catégories fonctionnelles des périphériques connectés.
+	 *
+	 * Référence :
+	 *   USB HID Usage Tables Specification v1.3+
+	 * Utilisation :
+	 *   - Filtrage des périphériques par catégorie fonctionnelle.
+	 *   - Interprétation sémantique des contrôles rapportés.
+	 */
 	enum class NkHidUsagePage : uint16 {
-		NK_HidUsagePage_Undefined = 0x00,
-		NK_HidUsagePage_Generic = 0x01,
-		NK_HidUsagePage_Simulation = 0x02,
-		NK_HidUsagePage_VR = 0x03,
-		NK_HidUsagePage_Sport = 0x04,
-		NK_HidUsagePage_Game = 0x05,
-		NK_HidUsagePage_Keyboard = 0x07,
-		NK_HidUsagePage_Led = 0x08,
-		NK_HidUsagePage_Button = 0x09,
-		NK_HidUsagePage_Digitizer = 0x0D,
-		NK_HidUsagePage_Consumer = 0x0C,
-		NK_HidUsagePage_Sensor = 0x20,
-		NK_HidUsagePage_Vendor_First = 0xFF00,
-		NK_HidUsagePage_Vendor_Last = 0xFFFF
+		NK_HidUsagePage_Undefined = 0x00, ///< Page non définie
+		NK_HidUsagePage_Generic = 0x01, ///< Contrôles génériques de bureau (souris, manette, clavier, axes)
+		NK_HidUsagePage_Simulation = 0x02, ///< Contrôles de simulation (volant, palonnier, manche)
+		NK_HidUsagePage_VR = 0x03, ///< Contrôles de réalité virtuelle
+		NK_HidUsagePage_Sport = 0x04, ///< Contrôles de sport
+		NK_HidUsagePage_Game = 0x05, ///< Contrôles de jeu
+		NK_HidUsagePage_Keyboard = 0x07, ///< Clavier et pavé numérique
+		NK_HidUsagePage_Led = 0x08, ///< Voyants
+		NK_HidUsagePage_Button = 0x09, ///< Boutons
+		NK_HidUsagePage_Digitizer = 0x0D, ///< Numériseurs (stylet, écran tactile)
+		NK_HidUsagePage_Consumer = 0x0C, ///< Contrôles grand public (multimédia)
+		NK_HidUsagePage_Sensor = 0x20, ///< Capteurs
+		NK_HidUsagePage_Vendor_First = 0xFF00, ///< Début de la plage réservée aux constructeurs
+		NK_HidUsagePage_Vendor_Last = 0xFFFF ///< Fin de la plage réservée aux constructeurs
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkHidDeviceInfo
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur de métadonnées pour un périphérique HID connecté.
-	//   Centralise toutes les informations d'identification et de capacités.
-	// Champs principaux :
-	//   - deviceId    : Identifiant opaque unique attribué par le système.
-	//   - name/path   : Nom lisible et chemin système du périphérique.
-	//   - vendorId/productId : Identifiants USB pour reconnaissance matérielle.
-	//   - usagePage/usageId  : Identifiants HID pour interprétation fonctionnelle.
-	//   - numButtons/numAxes/numHats : Capacités déclarées du périphérique.
-	//   - isWireless  : Indicateur de connexion sans fil.
-	// Notes :
-	//   - Les tableaux name/path sont initialisés à zéro au constructeur.
-	//   - L'identifiant deviceId reste stable pendant la session de connexion.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur de métadonnées pour un périphérique HID connecté.
+	 *        Centralise toutes les informations d'identification et de capacités.
+	 *
+	 * Notes :
+	 *   - Les tableaux name/path sont initialisés à zéro au constructeur.
+	 *   - L'identifiant deviceId reste stable pendant la session de connexion.
+	 */
 	struct NkHidDeviceInfo {
-			uint64 deviceId = 0;
-			char name[128] = {};
-			char path[256] = {};
-			uint16 vendorId = 0;
-			uint16 productId = 0;
-			uint16 usagePage = 0;
-			uint16 usageId = 0;
-			uint32 numButtons = 0;
-			uint32 numAxes = 0;
-			uint32 numHats = 0;
-			bool isWireless = false;
+			uint64 deviceId = 0; ///< Identifiant opaque unique attribué par le système.
+			char name[128] = {}; ///< Nom lisible et chemin système du périphérique.
+			char path[256] = {}; ///< Nom lisible et chemin système du périphérique.
+			uint16 vendorId = 0; ///< Identifiants USB pour reconnaissance matérielle.
+			uint16 productId = 0; ///< Identifiants USB pour reconnaissance matérielle.
+			uint16 usagePage = 0; ///< Identifiants HID pour interprétation fonctionnelle.
+			uint16 usageId = 0; ///< Identifiants HID pour interprétation fonctionnelle.
+			uint32 numButtons = 0; ///< Capacités déclarées du périphérique.
+			uint32 numAxes = 0; ///< Capacités déclarées du périphérique.
+			uint32 numHats = 0; ///< Capacités déclarées du périphérique.
+			bool isWireless = false; ///< Indicateur de connexion sans fil.
 
+			/// @brief Construit une description vide : nom et chemin remis à zéro.
 			NkHidDeviceInfo() {
 				memory::NkMemSet(name, 0, sizeof(name));
 				memory::NkMemSet(path, 0, sizeof(path));
@@ -122,23 +112,21 @@ namespace nkentseu {
 	// Section : Hiérarchie des classes d'événements HID génériques
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGenericHidEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classe de base abstraite pour tous les événements de périphériques
-	//   HID ne relevant pas des catégories d'entrée standard.
-	// Héritage :
-	//   - Public : NkEvent
-	// Catégorie :
-	//   - NK_EventCategory_Generic_HID (via macro NK_EVENT_CATEGORY_FLAGS)
-	// Fonctionnalités :
-	//   - Centralise l'identifiant du périphérique source pour tous les
-	//     événements dérivés.
-	//   - Fournit un accès constant à deviceId via GetDeviceId().
-	// Utilisation :
-	//   Ne pas instancier directement. Utiliser les classes dérivées.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classe de base abstraite pour tous les événements de périphériques
+	 *        HID ne relevant pas des catégories d'entrée standard.
+	 *
+	 * Héritage :
+	 *   - Public : NkEvent
+	 * Catégorie :
+	 *   - NK_EventCategory_Generic_HID (via macro NK_EVENT_CATEGORY_FLAGS)
+	 * Fonctionnalités :
+	 *   - Centralise l'identifiant du périphérique source pour tous les
+	 *     événements dérivés.
+	 *   - Fournit un accès constant à deviceId via GetDeviceId().
+	 * Utilisation :
+	 *   Ne pas instancier directement. Utiliser les classes dérivées.
+	 */
 	class NkGenericHidEvent : public NkEvent {
 		public:
 			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Generic_HID)
@@ -154,22 +142,20 @@ namespace nkentseu {
 			uint64 mDeviceId = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidConnectEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un périphérique HID générique est détecté,
-	//   initialisé et prêt à recevoir des commandes.
-	// Déclenchement :
-	//   - Détection Plug & Play (USB/BT) d'un périphérique supporté.
-	//   - Ré-initialisation après reprise de veille ou reconnexion.
-	// Données transportées :
-	//   - Structure NkHidDeviceInfo complète pour identification et
-	//     configuration du périphérique.
-	// Utilisation typique :
-	//   - Enregistrement du périphérique dans le gestionnaire d'entrées.
-	//   - Chargement de profils de configuration spécifiques (mapping...).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un périphérique HID générique est détecté,
+	 *        initialisé et prêt à recevoir des commandes.
+	 *
+	 * Déclenchement :
+	 *   - Détection Plug & Play (USB/BT) d'un périphérique supporté.
+	 *   - Ré-initialisation après reprise de veille ou reconnexion.
+	 * Données transportées :
+	 *   - Structure NkHidDeviceInfo complète pour identification et
+	 *     configuration du périphérique.
+	 * Utilisation typique :
+	 *   - Enregistrement du périphérique dans le gestionnaire d'entrées.
+	 *   - Chargement de profils de configuration spécifiques (mapping...).
+	 */
 	class NkHidConnectEvent final : public NkGenericHidEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Connect)
@@ -178,14 +164,20 @@ namespace nkentseu {
 				: NkGenericHidEvent(info.deviceId, windowId), mInfo(info) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkHidConnectEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("HidConnect({0} VID={1} PID={2})", mInfo.name, mInfo.vendorId, mInfo.productId);
 			}
 
+			/// @brief Description du périphérique connecté ou déconnecté.
+			/// @return Les informations portées par l'événement.
 			const NkHidDeviceInfo &GetInfo() const noexcept {
 				return mInfo;
 			}
@@ -194,20 +186,18 @@ namespace nkentseu {
 			NkHidDeviceInfo mInfo;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidDisconnectEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un périphérique HID générique est déconnecté
-	//   ou devient indisponible.
-	// Déclenchement :
-	//   - Débranchement physique ou perte de connexion sans fil.
-	//   - Mise en veille du périphérique ou du système hôte.
-	//   - Erreur de communication ou retrait forcé par le pilote.
-	// Action requise :
-	//   - Libérer les ressources associées au périphérique (mapping, états...).
-	//   - Mettre à jour l'interface utilisateur si nécessaire.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un périphérique HID générique est déconnecté
+	 *        ou devient indisponible.
+	 *
+	 * Déclenchement :
+	 *   - Débranchement physique ou perte de connexion sans fil.
+	 *   - Mise en veille du périphérique ou du système hôte.
+	 *   - Erreur de communication ou retrait forcé par le pilote.
+	 * Action requise :
+	 *   - Libérer les ressources associées au périphérique (mapping, états...).
+	 *   - Mettre à jour l'interface utilisateur si nécessaire.
+	 */
 	class NkHidDisconnectEvent final : public NkGenericHidEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Disconnect)
@@ -216,43 +206,53 @@ namespace nkentseu {
 				: NkGenericHidEvent(deviceId, windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkHidDisconnectEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("HidDisconnect(device={0})", mDeviceId);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidButtonEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classe de base interne pour les événements de boutons HID.
-	//   Factorise les données communes aux événements press/release.
-	// Données transportées :
-	//   - buttonIndex : Index logique du bouton dans le périphérique (0-based).
-	//   - state       : État du bouton (NK_ButtonState_Pressed / NK_ButtonState_Released).
-	//   - usagePage/usageId : Identifiants HID standards pour interprétation.
-	// Notes :
-	//   - Classe protégée : ne pas instancier directement.
-	//   - Utiliser NkHidButtonPressEvent ou NkHidButtonReleaseEvent.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classe de base interne pour les événements de boutons HID.
+	 *        Factorise les données communes aux événements press/release.
+	 *
+	 * Données transportées :
+	 *   - buttonIndex : Index logique du bouton dans le périphérique (0-based).
+	 *   - state       : État du bouton (NK_ButtonState_Pressed / NK_ButtonState_Released).
+	 *   - usagePage/usageId : Identifiants HID standards pour interprétation.
+	 * Notes :
+	 *   - Classe protégée : ne pas instancier directement.
+	 *   - Utiliser NkHidButtonPressEvent ou NkHidButtonReleaseEvent.
+	 */
 	class NkHidButtonEvent : public NkGenericHidEvent {
 		public:
+			/// @brief Indice du bouton sur le périphérique.
+			/// @return L'indice physique du bouton.
 			uint32 GetButtonIndex() const noexcept {
 				return mButtonIndex;
 			}
 
+			/// @brief État du bouton après le changement.
+			/// @return Enfoncé ou relâché.
 			NkButtonState GetState() const noexcept {
 				return mState;
 			}
 
+			/// @brief Page d'usage HID du contrôle.
+			/// @return La page d'usage rapportée par le périphérique.
 			uint16 GetUsagePage() const noexcept {
 				return mUsagePage;
 			}
 
+			/// @brief Identifiant d'usage HID du contrôle, dans sa page.
+			/// @return L'identifiant d'usage.
 			uint16 GetUsageId() const noexcept {
 				return mUsageId;
 			}
@@ -270,20 +270,18 @@ namespace nkentseu {
 			uint16 mUsageId = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidButtonPressEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un bouton HID est enfoncé.
-	// Déclenchement :
-	//   - Appui physique sur un bouton du périphérique.
-	//   - Activation logicielle simulée (pour tests ou macros).
-	// Données transportées :
-	//   - Index du bouton, identifiants HID, état NK_ButtonState_Pressed.
-	// Utilisation typique :
-	//   - Déclenchement d'actions de jeu ou d'interface.
-	//   - Début d'une séquence de contrôle (ex: freinage, tir...).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un bouton HID est enfoncé.
+	 *
+	 * Déclenchement :
+	 *   - Appui physique sur un bouton du périphérique.
+	 *   - Activation logicielle simulée (pour tests ou macros).
+	 * Données transportées :
+	 *   - Index du bouton, identifiants HID, état NK_ButtonState_Pressed.
+	 * Utilisation typique :
+	 *   - Déclenchement d'actions de jeu ou d'interface.
+	 *   - Début d'une séquence de contrôle (ex: freinage, tir...).
+	 */
 	class NkHidButtonPressEvent final : public NkHidButtonEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Button_Pressed)
@@ -294,29 +292,31 @@ namespace nkentseu {
 								   windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkHidButtonPressEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("HidButtonPress(dev={0} btn={1})", mDeviceId, mButtonIndex);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidButtonReleaseEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un bouton HID est relâché.
-	// Déclenchement :
-	//   - Relâchement physique d'un bouton du périphérique.
-	//   - Désactivation logicielle simulée.
-	// Données transportées :
-	//   - Index du bouton, identifiants HID, état NK_ButtonState_Released.
-	// Utilisation typique :
-	//   - Fin d'une action continue (ex: accélération, visée...).
-	//   - Détection de combos ou de séquences temporelles.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un bouton HID est relâché.
+	 *
+	 * Déclenchement :
+	 *   - Relâchement physique d'un bouton du périphérique.
+	 *   - Désactivation logicielle simulée.
+	 * Données transportées :
+	 *   - Index du bouton, identifiants HID, état NK_ButtonState_Released.
+	 * Utilisation typique :
+	 *   - Fin d'une action continue (ex: accélération, visée...).
+	 *   - Détection de combos ou de séquences temporelles.
+	 */
 	class NkHidButtonReleaseEvent final : public NkHidButtonEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Button_Released)
@@ -327,34 +327,36 @@ namespace nkentseu {
 								   windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkHidButtonReleaseEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("HidButtonRelease(dev={0} btn={1})", mDeviceId, mButtonIndex);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidAxisEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un axe analogique HID change de valeur.
-	//   Transporte à la fois la valeur normalisée et la valeur brute.
-	// Normalisation :
-	//   - Axes bidirectionnels (joystick, volant) : [-1.0, +1.0]
-	//   - Axes unidirectionnels (pédales, gâchettes) : [0.0, +1.0]
-	// Données transportées :
-	//   - axisIndex : Index logique de l'axe dans le périphérique.
-	//   - value/prevValue : Valeurs normalisée actuelle et précédente.
-	//   - delta : Variation instantanée (value - prevValue).
-	//   - rawValue : Valeur brute entière fournie par le pilote HID.
-	//   - usagePage/usageId : Identifiants HID pour interprétation.
-	// Utilisation typique :
-	//   - Contrôle continu de mouvement, de force ou de paramètre.
-	//   - Détection de seuils, de zones mortes ou de courbes de réponse.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un axe analogique HID change de valeur.
+	 *        Transporte à la fois la valeur normalisée et la valeur brute.
+	 *
+	 * Normalisation :
+	 *   - Axes bidirectionnels (joystick, volant) : [-1.0, +1.0]
+	 *   - Axes unidirectionnels (pédales, gâchettes) : [0.0, +1.0]
+	 * Données transportées :
+	 *   - axisIndex : Index logique de l'axe dans le périphérique.
+	 *   - value/prevValue : Valeurs normalisée actuelle et précédente.
+	 *   - delta : Variation instantanée (value - prevValue).
+	 *   - rawValue : Valeur brute entière fournie par le pilote HID.
+	 *   - usagePage/usageId : Identifiants HID pour interprétation.
+	 * Utilisation typique :
+	 *   - Contrôle continu de mouvement, de force ou de paramètre.
+	 *   - Détection de seuils, de zones mortes ou de courbes de réponse.
+	 */
 	class NkHidAxisEvent final : public NkGenericHidEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Axis_Motion)
@@ -365,39 +367,57 @@ namespace nkentseu {
 				  mDelta(value - prevValue), mRawValue(rawValue), mUsagePage(usagePage), mUsageId(usageId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkHidAxisEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("HidAxis(dev={0} axis={1} val={2:.3} delta={3:.3})", mDeviceId, mAxisIndex, mValue,
 									 mDelta);
 			}
 
+			/// @brief Indice de l'axe sur le périphérique.
+			/// @return L'indice physique de l'axe.
 			uint32 GetAxisIndex() const noexcept {
 				return mAxisIndex;
 			}
 
+			/// @brief Valeur courante de l'axe.
+			/// @return La valeur normalisée.
 			float32 GetValue() const noexcept {
 				return mValue;
 			}
 
+			/// @brief Valeur de l'axe avant ce mouvement.
+			/// @return La valeur normalisée précédente.
 			float32 GetPrevValue() const noexcept {
 				return mPrevValue;
 			}
 
+			/// @brief Variation de l'axe.
+			/// @return La valeur courante moins la précédente.
 			float32 GetDelta() const noexcept {
 				return mDelta;
 			}
 
+			/// @brief Valeur brute de l'axe, telle que le périphérique la rapporte.
+			/// @return La valeur avant normalisation.
 			int32 GetRawValue() const noexcept {
 				return mRawValue;
 			}
 
+			/// @brief Page d'usage HID de l'axe.
+			/// @return La page d'usage rapportée par le périphérique.
 			uint16 GetUsagePage() const noexcept {
 				return mUsagePage;
 			}
 
+			/// @brief Identifiant d'usage HID de l'axe, dans sa page.
+			/// @return L'identifiant d'usage.
 			uint16 GetUsageId() const noexcept {
 				return mUsageId;
 			}
@@ -412,25 +432,23 @@ namespace nkentseu {
 			uint16 mUsageId = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkHidRawInputEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement transportant un rapport HID brut non interprété.
-	//   Permet le traitement personnalisé de périphériques non standard.
-	// Cas d'usage :
-	//   - Tablettes graphiques avec données de pression/tilt complexes.
-	//   - Périphériques médicaux avec protocoles propriétaires.
-	//   - Matériel industriel avec formats de rapport spécifiques.
-	// Données transportées :
-	//   - reportId : Identifiant du rapport HID (0 si unique/non utilisé).
-	//   - data     : Vecteur de bytes contenant le rapport complet.
-	// Notes importantes :
-	//   - L'interprétation des données nécessite la connaissance du
-	//     descripteur HID du périphérique (vendorId + productId).
-	//   - Les données sont copiées lors de la construction de l'événement.
-	//   - Utiliser GetBytes() et GetSize() pour un accès efficace.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement transportant un rapport HID brut non interprété.
+	 *        Permet le traitement personnalisé de périphériques non standard.
+	 *
+	 * Cas d'usage :
+	 *   - Tablettes graphiques avec données de pression/tilt complexes.
+	 *   - Périphériques médicaux avec protocoles propriétaires.
+	 *   - Matériel industriel avec formats de rapport spécifiques.
+	 * Données transportées :
+	 *   - reportId : Identifiant du rapport HID (0 si unique/non utilisé).
+	 *   - data     : Vecteur de bytes contenant le rapport complet.
+	 * Notes importantes :
+	 *   - L'interprétation des données nécessite la connaissance du
+	 *     descripteur HID du périphérique (vendorId + productId).
+	 *   - Les données sont copiées lors de la construction de l'événement.
+	 *   - Utiliser GetBytes() et GetSize() pour un accès efficace.
+	 */
 	class NkHidRawInputEvent final : public NkGenericHidEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Generic_Button_Pressed)
@@ -439,26 +457,38 @@ namespace nkentseu {
 				: NkGenericHidEvent(deviceId, windowId), mReportId(reportId), mData(traits::NkMove(data)) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkHidRawInputEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("HidRawInput(dev={0} reportId={1} size={2}B)", mDeviceId, mReportId, mData.Size());
 			}
 
+			/// @brief Identifiant du rapport HID reçu.
+			/// @return Le numéro du rapport.
 			uint8 GetReportId() const noexcept {
 				return mReportId;
 			}
 
+			/// @brief Octets du rapport.
+			/// @return Le tampon, possédé par l'événement.
 			const NkVector<uint8> &GetData() const noexcept {
 				return mData;
 			}
 
+			/// @brief Accès direct aux octets du rapport.
+			/// @return Le premier octet, valide tant que l'événement vit.
 			const uint8 *GetBytes() const noexcept {
 				return mData.Data();
 			}
 
+			/// @brief Taille du rapport.
+			/// @return Le nombre d'octets.
 			uint32 GetSize() const noexcept {
 				return static_cast<uint32>(mData.Size());
 			}

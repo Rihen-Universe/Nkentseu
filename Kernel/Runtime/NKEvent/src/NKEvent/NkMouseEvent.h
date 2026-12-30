@@ -54,7 +54,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkMouseButton — Énumération des boutons souris supportés
+	// NkMouseButton : Énumération des boutons souris supportés
 	// =====================================================================
 
 	/// @brief Représente les boutons physiques d'une souris ou d'un périphérique de pointage
@@ -118,7 +118,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkButtonState — Énumération de l'état binaire d'un bouton
+	// NkButtonState : Énumération de l'état binaire d'un bouton
 	// =====================================================================
 
 	/// @brief Représente l'état actuel d'un bouton souris (pressé ou relâché)
@@ -129,7 +129,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseButtons — Structure de masque de bits pour boutons multiples
+	// NkMouseButtons : Structure de masque de bits pour boutons multiples
 	// =====================================================================
 
 	/**
@@ -184,7 +184,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseEvent — Classe de base abstraite pour événements souris
+	// NkMouseEvent : Classe de base abstraite pour événements souris
 	// =====================================================================
 
 	/**
@@ -212,14 +212,14 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param windowId Identifiant de la fenêtre source (0 = événement global)
 			explicit NKENTSEU_EVENT_API NkMouseEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
 			}
 	};
 
 	// =====================================================================
-	// NkMouseMoveEvent — Déplacement du curseur avec coordonnées et deltas
+	// NkMouseMoveEvent : Déplacement du curseur avec coordonnées et deltas
 	// =====================================================================
 
 	/**
@@ -344,7 +344,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseRawEvent — Mouvement brut sans accélération OS
+	// NkMouseRawEvent : Mouvement brut sans accélération OS
 	// =====================================================================
 
 	/**
@@ -421,7 +421,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseButtonEvent — Classe de base pour événements de bouton
+	// NkMouseButtonEvent : Classe de base pour événements de bouton
 	// =====================================================================
 
 	/**
@@ -511,7 +511,7 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param button Bouton concerné par l'événement
 			/// @param state État du bouton (NK_ButtonState_Pressed ou NK_ButtonState_Released)
 			/// @param x Position horizontale client au moment de l'événement
@@ -539,7 +539,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseButtonPressEvent — Bouton souris pressé
+	// NkMouseButtonPressEvent : Bouton souris pressé
 	// =====================================================================
 
 	/**
@@ -595,7 +595,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseButtonReleaseEvent — Bouton souris relâché
+	// NkMouseButtonReleaseEvent : Bouton souris relâché
 	// =====================================================================
 
 	/**
@@ -650,7 +650,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseDoubleClickEvent — Double-clic détecté par l'OS
+	// NkMouseDoubleClickEvent : Double-clic détecté par l'OS
 	// =====================================================================
 
 	/**
@@ -716,7 +716,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseWheelEvent — Classe de base pour événements de molette
+	// NkMouseWheelEvent : Classe de base pour événements de molette
 	// =====================================================================
 
 	/**
@@ -800,7 +800,7 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param dX Delta logique horizontal (en clics de molette)
 			/// @param dY Delta logique vertical (en clics de molette)
 			/// @param pdX Delta physique horizontal en pixels
@@ -828,7 +828,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseScrollEvent — Scroll unifié 2D pour trackpad smooth-scroll
+	// NkMouseScrollEvent : Scroll unifié 2D pour trackpad smooth-scroll
 	// =====================================================================
 
 	/**
@@ -982,7 +982,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseWheelVerticalEvent — Molette verticale classique
+	// NkMouseWheelVerticalEvent : Molette verticale classique
 	// =====================================================================
 
 	/**
@@ -1048,7 +1048,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMouseWheelHorizontalEvent — Molette horizontale
+	// NkMouseWheelHorizontalEvent : Molette horizontale
 	// =====================================================================
 
 	/**
@@ -1132,7 +1132,7 @@ namespace nkentseu {
 	 *       Pour le suivi continu, utiliser NkMouseMoveEvent après réception.
 	 *
 	 * @note Si la fenêtre est derrière une autre, cet événement ne sera pas émis
-	 *       même si le curseur passe "dessus" géométriquement — l'OS gère le hit-testing.
+	 *       même si le curseur passe "dessus" géométriquement : l'OS gère le hit-testing.
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseEnterEvent final : public NkMouseEvent {
 		public:
@@ -1166,7 +1166,7 @@ namespace nkentseu {
 	 *   - Peut déclencher un fallback vers un autre handler de souris
 	 *
 	 * @note Cet événement n'est pas émis si la fenêtre est détruite ou minimisée
-	 *       pendant que le curseur est à l'intérieur — gérer ces cas séparément.
+	 *       pendant que le curseur est à l'intérieur : gérer ces cas séparément.
 	 *
 	 * @note Après cet événement, les NkMouseMoveEvent ne seront plus émis
 	 *       pour cette fenêtre jusqu'au prochain NkMouseEnterEvent.
@@ -1336,7 +1336,7 @@ namespace nkentseu {
 	 *   - Utile pour nettoyer l'état de drag ou d'interaction modale
 	 *
 	 * @note Cet événement peut survenir même si NkMouseCaptureBeginEvent
-	 *       n'a pas été explicitement géré — l'OS peut forcer la libération
+	 *       n'a pas été explicitement géré : l'OS peut forcer la libération
 	 *       (ex: perte de focus, changement de fenêtre active).
 	 *
 	 * @note Toujours libérer la capture dans le handler de release correspondant

@@ -47,7 +47,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkAppEvent — Classe de base abstraite pour événements application
+	// NkAppEvent : Classe de base abstraite pour événements application
 	// =====================================================================
 
 	/**
@@ -67,14 +67,14 @@ namespace nkentseu {
 			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Application)
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param windowId Identifiant de la fenêtre source (0 = événement global)
 			explicit NkAppEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
 			}
 	};
 
 	// =====================================================================
-	// NkAppLaunchEvent — Événement de lancement de l'application
+	// NkAppLaunchEvent : Événement de lancement de l'application
 	// =====================================================================
 
 	/**
@@ -147,7 +147,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkAppTickEvent — Tick logique de la boucle principale
+	// NkAppTickEvent : Tick logique de la boucle principale
 	// =====================================================================
 
 	/**
@@ -220,7 +220,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkAppUpdateEvent — Mise à jour de la logique applicative
+	// NkAppUpdateEvent : Mise à jour de la logique applicative
 	// =====================================================================
 
 	/**
@@ -284,7 +284,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkAppRenderEvent — Demande de rendu graphique d'une frame
+	// NkAppRenderEvent : Demande de rendu graphique d'une frame
 	// =====================================================================
 
 	/**
@@ -348,7 +348,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkAppCloseEvent — Demande de fermeture de l'application
+	// NkAppCloseEvent : Demande de fermeture de l'application
 	// =====================================================================
 
 	/**
@@ -408,7 +408,7 @@ namespace nkentseu {
 			}
 
 			/// @brief Indique si la fermeture est imposée par le système
-			/// @return true si IsForced() — l'annulation sera ignorée
+			/// @return true si IsForced() : l'annulation sera ignorée
 			NKENTSEU_EVENT_API_INLINE bool IsForced() const noexcept {
 				return mForced;
 			}

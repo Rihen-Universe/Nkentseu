@@ -62,37 +62,34 @@ namespace nkentseu {
 	// Section : États sémantiques qualitatifs (classes légères)
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Structure : NkWindowState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Décrit l'état courant du cycle de vie d'une fenêtre graphique.
-	//   Utilisé dans les événements de fenêtre et pour le polling d'état.
-	// Valeurs :
-	//   - NK_WindowState_Undefined   : État non initialisé ou inconnu
-	//   - NK_WindowState_Created     : Fenêtre créée et visible à l'écran
-	//   - NK_WindowState_Minimized   : Fenêtre réduite dans la barre des tâches
-	//   - NK_WindowState_Maximized   : Fenêtre agrandie pour occuper l'écran
-	//   - NK_WINDOW_FULLSCREEN  : Fenêtre en mode plein écran exclusif
-	//   - NK_WINDOW_HIDDEN      : Fenêtre masquée mais non détruite
-	//   - NK_WindowState_Closed      : Fenêtre fermée, handle système détruit
-	// Utilisation :
-	//   - Déclenchement d'actions conditionnelles selon l'état de la fenêtre.
-	//   - Adaptation du rendu (pause en minimized, ajustement en fullscreen...).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Décrit l'état courant du cycle de vie d'une fenêtre graphique.
+	 *        Utilisé dans les événements de fenêtre et pour le polling d'état.
+	 *
+	 * Valeurs :
+	 *   - NK_WINDOW_FULLSCREEN  : Fenêtre en mode plein écran exclusif
+	 *   - NK_WINDOW_HIDDEN      : Fenêtre masquée mais non détruite
+	 * Utilisation :
+	 *   - Déclenchement d'actions conditionnelles selon l'état de la fenêtre.
+	 *   - Adaptation du rendu (pause en minimized, ajustement en fullscreen...).
+	 */
 	struct NkWindowState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_WindowState_Undefined = 0,
-				NK_WindowState_Created,
-				NK_WindowState_Minimized,
-				NK_WindowState_Maximized,
-				NK_WindowState_Fullscreen,
-				NK_WindowState_Hidden,
-				NK_WindowState_Closed
+				NK_WindowState_Undefined = 0, ///< État non initialisé ou inconnu
+				NK_WindowState_Created, ///< Fenêtre créée et visible à l'écran
+				NK_WindowState_Minimized, ///< Fenêtre réduite dans la barre des tâches
+				NK_WindowState_Maximized, ///< Fenêtre agrandie pour occuper l'écran
+				NK_WindowState_Fullscreen, ///< Fenêtre en plein écran exclusif
+				NK_WindowState_Hidden, ///< Fenêtre masquée mais non détruite
+				NK_WindowState_Closed ///< Fenêtre fermée, handle système détruit
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_WindowState_Created:
@@ -113,32 +110,29 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkRegionState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Indique la relation spatiale entre un curseur/contact et une zone
-	//   définie (bouton UI, zone de drop, hotspot interactif...).
-	// Valeurs :
-	//   - NK_RegionState_Undefined : Relation non initialisée ou inconnue
-	//   - NK_RegionState_Entered   : Le curseur vient juste d'entrer dans la zone
-	//   - NK_RegionState_Inside    : Le curseur est actuellement à l'intérieur
-	//   - NK_RegionState_Exited    : Le curseur vient juste de quitter la zone
-	// Utilisation :
-	//   - Déclenchement d'effets hover/tooltip à l'entrée.
-	//   - Gestion des états visuels des boutons (normal/hover/pressed).
-	//   - Détection de drop targets pour le drag & drop.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Indique la relation spatiale entre un curseur/contact et une zone
+	 *        définie (bouton UI, zone de drop, hotspot interactif...).
+	 *
+	 * Utilisation :
+	 *   - Déclenchement d'effets hover/tooltip à l'entrée.
+	 *   - Gestion des états visuels des boutons (normal/hover/pressed).
+	 *   - Détection de drop targets pour le drag & drop.
+	 */
 	struct NkRegionState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_RegionState_Undefined = 0,
-				NK_RegionState_Entered,
-				NK_RegionState_Inside,
-				NK_RegionState_Exited
+				NK_RegionState_Undefined = 0, ///< Relation non initialisée ou inconnue
+				NK_RegionState_Entered, ///< Le curseur vient juste d'entrer dans la zone
+				NK_RegionState_Inside, ///< Le curseur est actuellement à l'intérieur
+				NK_RegionState_Exited ///< Le curseur vient juste de quitter la zone
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_RegionState_Entered:
@@ -153,30 +147,28 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkConnectionState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Décrit l'état de connexion d'un périphérique d'entrée (manette,
-	//   HID générique, périphérique audio...) au système.
-	// Valeurs :
-	//   - NK_ConnectionState_Undefined   : État non initialisé ou inconnu
-	//   - NK_ConnectionState_Established : Périphérique connecté et opérationnel
-	//   - NK_ConnectionState_Terminated  : Périphérique déconnecté ou retiré
-	// Utilisation :
-	//   - Mise à jour de l'interface selon la disponibilité des périphériques.
-	//   - Gestion dynamique des slots joueurs pour les manettes.
-	//   - Déclenchement de notifications de connexion/déconnexion.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Décrit l'état de connexion d'un périphérique d'entrée (manette,
+	 *        HID générique, périphérique audio...) au système.
+	 *
+	 * Utilisation :
+	 *   - Mise à jour de l'interface selon la disponibilité des périphériques.
+	 *   - Gestion dynamique des slots joueurs pour les manettes.
+	 *   - Déclenchement de notifications de connexion/déconnexion.
+	 */
 	struct NkConnectionState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_ConnectionState_Undefined = 0,
-				NK_ConnectionState_Established,
-				NK_ConnectionState_Terminated
+				NK_ConnectionState_Undefined = 0, ///< État non initialisé ou inconnu
+				NK_ConnectionState_Established, ///< Périphérique connecté et opérationnel
+				NK_ConnectionState_Terminated ///< Périphérique déconnecté ou retiré
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_ConnectionState_Established:
@@ -189,32 +181,29 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkResizeState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Décrit la nature d'un changement de dimensions d'une fenêtre ou
-	//   d'un framebuffer de rendu.
-	// Valeurs :
-	//   - NK_ResizeState_Undefined : Changement non initialisé ou inconnu
-	//   - NK_ResizeState_Expanded  : Nouvelle dimension > ancienne (agrandissement)
-	//   - NK_ResizeState_Reduced   : Nouvelle dimension < ancienne (réduction)
-	//   - NK_ResizeState_No_Change : Dimensions identiques (déplacement seulement)
-	// Utilisation :
-	//   - Optimisation du re-rendu selon la direction du redimensionnement.
-	//   - Adaptation des effets de transition UI (zoom in/out).
-	//   - Déclenchement de recalculs de layout conditionnels.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Décrit la nature d'un changement de dimensions d'une fenêtre ou
+	 *        d'un framebuffer de rendu.
+	 *
+	 * Utilisation :
+	 *   - Optimisation du re-rendu selon la direction du redimensionnement.
+	 *   - Adaptation des effets de transition UI (zoom in/out).
+	 *   - Déclenchement de recalculs de layout conditionnels.
+	 */
 	struct NkResizeState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_ResizeState_Undefined = 0,
-				NK_ResizeState_Expanded,
-				NK_ResizeState_Reduced,
-				NK_ResizeState_No_Change
+				NK_ResizeState_Undefined = 0, ///< Changement non initialisé ou inconnu
+				NK_ResizeState_Expanded, ///< Nouvelle dimension > ancienne (agrandissement)
+				NK_ResizeState_Reduced, ///< Nouvelle dimension < ancienne (réduction)
+				NK_ResizeState_No_Change ///< Dimensions identiques (déplacement seulement)
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_ResizeState_Expanded:
@@ -229,34 +218,29 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkAxisState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classification qualitative de la valeur d'un axe analogique.
-	//   Permet de déclencher des actions logiques sans seuils codés en dur.
-	// Valeurs :
-	//   - NK_AxisState_Undefined : État non initialisé ou valeur invalide
-	//   - NK_AxisState_Neutral   : Valeur dans la zone morte (|value| < deadzone)
-	//   - NK_AxisState_Positive  : Valeur dépasse le seuil positif (+deadzone)
-	//   - NK_AxisState_Negative  : Valeur dépasse le seuil négatif (-deadzone)
-	// Méthode utilitaire :
-	//   - Classify() : Classe une valeur normalisée [-1,1] avec deadzone configurable
-	// Utilisation :
-	//   - Détection de direction d'entrée sans gestion manuelle des seuils.
-	//   - Simplification des conditions de gameplay (ex: "si stick à droite...").
-	//   - Abstraction de la précision analogique pour des inputs binaires.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classification qualitative de la valeur d'un axe analogique.
+	 *        Permet de déclencher des actions logiques sans seuils codés en dur.
+	 *
+	 * Utilisation :
+	 *   - Détection de direction d'entrée sans gestion manuelle des seuils.
+	 *   - Simplification des conditions de gameplay (ex: "si stick à droite...").
+	 *   - Abstraction de la précision analogique pour des inputs binaires.
+	 */
 	struct NkAxisState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_AxisState_Undefined = 0,
-				NK_AxisState_Neutral,
-				NK_AxisState_Positive,
-				NK_AxisState_Negative
+				NK_AxisState_Undefined = 0, ///< État non initialisé ou valeur invalide
+				NK_AxisState_Neutral, ///< Valeur dans la zone morte (|value| < deadzone)
+				NK_AxisState_Positive, ///< Valeur dépasse le seuil positif (+deadzone)
+				NK_AxisState_Negative ///< Valeur dépasse le seuil négatif (-deadzone)
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_AxisState_Neutral:
@@ -270,6 +254,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Classe une valeur normalisée [-1,1] avec deadzone configurable
 			static Value Classify(float value, float deadzone = 0.1f) noexcept {
 				if (value > deadzone) {
 					return NK_AxisState_Positive;
@@ -281,40 +266,33 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkAxisDirection
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Décrit les dimensions spatiales d'un contrôle analogique multi-axe.
-	//   Utile pour l'abstraction des schémas de contrôle complexes.
-	// Valeurs :
-	//   - NK_AxisDirection_Undefined          : Direction non spécifiée
-	//   - NK_AxisDirection_Horizontal         : 1D horizontal (axe X seul)
-	//   - NK_AxisDirection_Vertical           : 1D vertical (axe Y seul)
-	//   - NK_AxisDirection_Depth              : 1D profondeur (axe Z seul)
-	//   - NK_AxisDirection_Horizontal_Vertical : 2D XY (stick analogique standard)
-	//   - NK_AxisDirection_Horizontal_Depth   : 2D XZ (contrôle de vol/simulation)
-	//   - NK_AxisDirection_Vertical_Depth     : 2D YZ (contrôle spécialisé)
-	//   - NK_AxisDirection_All                : 3D XYZ (contrôle spatial complet)
-	// Utilisation :
-	//   - Configuration dynamique des schémas de contrôle par type de périphérique.
-	//   - Adaptation des prompts UI selon la dimensionalité des contrôles.
-	//   - Validation des mappings axe → action dans les options de contrôle.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Décrit les dimensions spatiales d'un contrôle analogique multi-axe.
+	 *        Utile pour l'abstraction des schémas de contrôle complexes.
+	 *
+	 * Utilisation :
+	 *   - Configuration dynamique des schémas de contrôle par type de périphérique.
+	 *   - Adaptation des prompts UI selon la dimensionalité des contrôles.
+	 *   - Validation des mappings axe → action dans les options de contrôle.
+	 */
 	struct NkAxisDirection {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_AxisDirection_Undefined = 0,
-				NK_AxisDirection_Horizontal,
-				NK_AxisDirection_Vertical,
-				NK_AxisDirection_Depth,
-				NK_AxisDirection_Horizontal_Vertical,
-				NK_AxisDirection_Horizontal_Depth,
-				NK_AxisDirection_Vertical_Depth,
-				NK_AxisDirection_All
+				NK_AxisDirection_Undefined = 0, ///< Direction non spécifiée
+				NK_AxisDirection_Horizontal, ///< 1D horizontal (axe X seul)
+				NK_AxisDirection_Vertical, ///< 1D vertical (axe Y seul)
+				NK_AxisDirection_Depth, ///< 1D profondeur (axe Z seul)
+				NK_AxisDirection_Horizontal_Vertical, ///< 2D XY (stick analogique standard)
+				NK_AxisDirection_Horizontal_Depth, ///< 2D XZ (contrôle de vol/simulation)
+				NK_AxisDirection_Vertical_Depth, ///< 2D YZ (contrôle spécialisé)
+				NK_AxisDirection_All ///< 3D XYZ (contrôle spatial complet)
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_AxisDirection_Horizontal:
@@ -337,32 +315,29 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkStatusState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   État générique de disponibilité d'un périphérique, service ou
-	//   ressource système au sein du moteur.
-	// Valeurs :
-	//   - NK_StatusState_Undefined    : État non initialisé ou inconnu
-	//   - NK_StatusState_Connected    : Opérationnel et fonctionnel
-	//   - NK_StatusState_Disconnected : Déconnecté mais récupérable (reconnectable)
-	//   - NK_StatusState_Unavailable  : Non disponible (erreur matérielle, driver absent...)
-	// Utilisation :
-	//   - Gestion robuste des ressources avec fallback en cas d'indisponibilité.
-	//   - Affichage d'état dans les menus de configuration système.
-	//   - Déclenchement de tentatives de reconnexion automatique.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief État générique de disponibilité d'un périphérique, service ou
+	 *        ressource système au sein du moteur.
+	 *
+	 * Utilisation :
+	 *   - Gestion robuste des ressources avec fallback en cas d'indisponibilité.
+	 *   - Affichage d'état dans les menus de configuration système.
+	 *   - Déclenchement de tentatives de reconnexion automatique.
+	 */
 	struct NkStatusState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_StatusState_Undefined = 0,
-				NK_StatusState_Connected,
-				NK_StatusState_Disconnected,
-				NK_StatusState_Unavailable
+				NK_StatusState_Undefined = 0, ///< État non initialisé ou inconnu
+				NK_StatusState_Connected, ///< Opérationnel et fonctionnel
+				NK_StatusState_Disconnected, ///< Déconnecté mais récupérable (reconnectable)
+				NK_StatusState_Unavailable ///< Non disponible (erreur matérielle, driver absent...)
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_StatusState_Connected:
@@ -377,32 +352,29 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDraggedState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Phase d'une opération de glisser-déposer (drag & drop) dans l'interface.
-	//   Permet de gérer le cycle de vie complet d'un drag operation.
-	// Valeurs :
-	//   - NK_DraggedState_Undefined : État non initialisé ou opération invalide
-	//   - NK_DraggedState_Active    : L'objet est en cours de glissement (drag en cours)
-	//   - NK_DraggedState_Dropped   : L'objet a été déposé sur une cible valide
-	//   - NK_DraggedState_Cancelled : L'opération a été annulée (Échap, clic droit...)
-	// Utilisation :
-	//   - Gestion des états visuels pendant le drag (opacité, curseur...).
-	//   - Validation des drop targets selon l'état de l'opération.
-	//   - Nettoyage des ressources temporaires en cas d'annulation.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Phase d'une opération de glisser-déposer (drag & drop) dans l'interface.
+	 *        Permet de gérer le cycle de vie complet d'un drag operation.
+	 *
+	 * Utilisation :
+	 *   - Gestion des états visuels pendant le drag (opacité, curseur...).
+	 *   - Validation des drop targets selon l'état de l'opération.
+	 *   - Nettoyage des ressources temporaires en cas d'annulation.
+	 */
 	struct NkDraggedState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
 			enum Value : Code {
-				NK_DraggedState_Undefined = 0,
-				NK_DraggedState_Active,
-				NK_DraggedState_Dropped,
-				NK_DraggedState_Cancelled
+				NK_DraggedState_Undefined = 0, ///< État non initialisé ou opération invalide
+				NK_DraggedState_Active, ///< L'objet est en cours de glissement (drag en cours)
+				NK_DraggedState_Dropped, ///< L'objet a été déposé sur une cible valide
+				NK_DraggedState_Cancelled ///< L'opération a été annulée (Échap, clic droit...)
 			};
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_DraggedState_Active:
@@ -417,26 +389,27 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkFocusState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Indique si une fenêtre possède actuellement le focus clavier système.
-	//   Critique pour la gestion des inputs et de la pause automatique.
-	// Valeurs :
-	//   - NK_FocusState_Undefined : État non initialisé ou inconnu
-	//   - NK_FocusState_Gained    : La fenêtre vient d'obtenir le focus clavier
-	//   - NK_FocusState_Lost      : La fenêtre vient de perdre le focus clavier
-	// Utilisation :
-	//   - Pause automatique du jeu lors de la perte de focus.
-	//   - Désactivation des raccourcis clavier quand la fenêtre n'est pas active.
-	//   - Adaptation du rendu (réduction de la fréquence d'update en background).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Indique si une fenêtre possède actuellement le focus clavier système.
+	 *        Critique pour la gestion des inputs et de la pause automatique.
+	 *
+	 * Utilisation :
+	 *   - Pause automatique du jeu lors de la perte de focus.
+	 *   - Désactivation des raccourcis clavier quand la fenêtre n'est pas active.
+	 *   - Adaptation du rendu (réduction de la fréquence d'update en background).
+	 */
 	struct NkFocusState {
-			using Code = uint32;
+			using Code = uint32; ///< Entier qui porte une valeur de cet état
 
+			/// @brief Valeurs possibles de cet état.
+			/// - NK_FocusState_Undefined : état non initialisé ou inconnu ;
+			/// - NK_FocusState_Gained : la fenêtre vient d'obtenir le focus clavier ;
+			/// - NK_FocusState_Lost : la fenêtre vient de perdre le focus clavier.
 			enum Value : Code { NK_FocusState_Undefined = 0, NK_FocusState_Gained, NK_FocusState_Lost };
 
+			/// @brief Nom lisible d'une valeur, pour les journaux.
+			/// @param v Valeur à nommer.
+			/// @return Chaîne statique, jamais nulle (un texte de repli pour une valeur inconnue) ; ne pas la libérer.
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
 					case NK_FocusState_Gained:
@@ -453,45 +426,48 @@ namespace nkentseu {
 	// Section : Snapshots d'entrée pour le polling en temps réel
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Structure : NkKeyboardInputState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Snapshot de l'état courant du clavier, mis à jour par EventSystem
-	//   en réponse aux événements NkKeyPressEvent / NkKeyReleaseEvent.
-	// Organisation mémoire :
-	//   - pressed[256]  : Bitset des touches actuellement enfoncées (indexé par NkKey)
-	//   - repeated[256] : Bitset des touches en auto-repeat OS (subset de pressed)
-	//   - modifiers     : État des modificateurs (Ctrl, Alt, Shift, Super)
-	//   - lastKey/lastScancode : Dernière touche/scancode traité pour référence
-	// Taille approximative : ~64 octets + overhead des modificateurs
-	// Utilisation :
-	//   - Polling d'état clavier sans dépendance aux callbacks d'événements.
-	//   - Détection de combinaisons de touches (modificateurs + touche).
-	//   - Implémentation de raccourcis clavier et de bindings configurables.
-	// Notes :
-	//   - Les tableaux sont indexés par la valeur uint32 de NkKey/NkScancode.
-	//   - La méthode IsKeyPressed() inclut les vérifications de bounds.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Snapshot de l'état courant du clavier, mis à jour par EventSystem
+	 *        en réponse aux événements NkKeyPressEvent / NkKeyReleaseEvent.
+	 *
+	 * Organisation mémoire :
+	 * Taille approximative : ~64 octets + overhead des modificateurs
+	 * Utilisation :
+	 *   - Polling d'état clavier sans dépendance aux callbacks d'événements.
+	 *   - Détection de combinaisons de touches (modificateurs + touche).
+	 *   - Implémentation de raccourcis clavier et de bindings configurables.
+	 * Notes :
+	 *   - Les tableaux sont indexés par la valeur uint32 de NkKey/NkScancode.
+	 *   - La méthode IsKeyPressed() inclut les vérifications de bounds.
+	 */
 	struct NkKeyboardInputState {
-			static constexpr uint32 KEY_COUNT = 256;
+			static constexpr uint32 KEY_COUNT = 256; ///< Taille des tableaux d'état, indexés par la valeur de NkKey
 
-			bool pressed[KEY_COUNT] = {};
-			bool repeated[KEY_COUNT] = {};
-			NkModifierState modifiers;
-			NkKey lastKey = NkKey::NK_Key_Unknown;
+			bool pressed[KEY_COUNT] = {}; ///< Bitset des touches actuellement enfoncées (indexé par NkKey)
+			bool repeated[KEY_COUNT] = {}; ///< Bitset des touches en auto-repeat OS (subset de pressed)
+			NkModifierState modifiers; ///< État des modificateurs (Ctrl, Alt, Shift, Super)
+			NkKey lastKey = NkKey::NK_Key_Unknown; ///< Dernière touche/scancode traité pour référence
+			/// @brief Dernière touche/scancode traité pour référence
 			NkScancode lastScancode = NkScancode::NK_Scancode_Unknown;
 
+			/// @brief Dit si une touche est enfoncée.
+			/// @param key Touche à interroger.
+			/// @return true si elle est enfoncée ; false pour une touche hors du tableau.
 			bool IsKeyPressed(NkKey key) const noexcept {
 				uint32 idx = static_cast<uint32>(key);
 				return (idx < KEY_COUNT) ? pressed[idx] : false;
 			}
 
+			/// @brief Dit si une touche est en répétition automatique du système.
+			/// @param key Touche à interroger.
+			/// @return true si elle se répète ; false pour une touche hors du tableau.
 			bool IsKeyRepeated(NkKey key) const noexcept {
 				uint32 idx = static_cast<uint32>(key);
 				return (idx < KEY_COUNT) ? repeated[idx] : false;
 			}
 
+			/// @brief Dit si au moins une touche est enfoncée.
+			/// @return true dès qu'une touche du tableau est enfoncée.
 			bool IsAnyKeyPressed() const noexcept {
 				for (uint32 i = 0; i < KEY_COUNT; ++i) {
 					if (pressed[i]) {
@@ -501,22 +477,34 @@ namespace nkentseu {
 				return false;
 			}
 
+			/// @brief Dit si Ctrl est enfoncé, d'après les modificateurs du dernier événement.
+			/// @return true si Ctrl est maintenu.
 			bool IsCtrlDown() const noexcept {
 				return modifiers.ctrl;
 			}
 
+			/// @brief Dit si Alt est enfoncé, d'après les modificateurs du dernier événement.
+			/// @return true si Alt est maintenu.
 			bool IsAltDown() const noexcept {
 				return modifiers.alt;
 			}
 
+			/// @brief Dit si Maj est enfoncé, d'après les modificateurs du dernier événement.
+			/// @return true si Maj est maintenu.
 			bool IsShiftDown() const noexcept {
 				return modifiers.shift;
 			}
 
+			/// @brief Dit si Super est enfoncé, d'après les modificateurs du dernier événement.
+			/// @return true si Super est maintenu.
 			bool IsSuperDown() const noexcept {
 				return modifiers.super;
 			}
 
+			/// @brief Enregistre l'appui d'une touche.
+			/// @param key Touche enfoncée ; hors du tableau, seuls lastKey, lastScancode et modifiers changent.
+			/// @param sc Code physique de la touche.
+			/// @param mods Modificateurs au moment de l'appui.
 			void OnKeyPress(NkKey key, NkScancode sc, const NkModifierState &mods) noexcept {
 				uint32 idx = static_cast<uint32>(key);
 				if (idx < KEY_COUNT) {
@@ -527,6 +515,10 @@ namespace nkentseu {
 				modifiers = mods;
 			}
 
+			/// @brief Enregistre la répétition automatique d'une touche maintenue.
+			/// @param key Touche répétée.
+			/// @param sc Code physique de la touche.
+			/// @param mods Modificateurs au moment de la répétition.
 			void OnKeyRepeat(NkKey key, NkScancode sc, const NkModifierState &mods) noexcept {
 				uint32 idx = static_cast<uint32>(key);
 				if (idx < KEY_COUNT) {
@@ -538,6 +530,9 @@ namespace nkentseu {
 				modifiers = mods;
 			}
 
+			/// @brief Enregistre le relâchement d'une touche (elle n'est plus ni enfoncée ni répétée).
+			/// @param key Touche relâchée.
+			/// @param mods Modificateurs au moment du relâchement.
 			void OnKeyRelease(NkKey key, const NkModifierState &mods) noexcept {
 				uint32 idx = static_cast<uint32>(key);
 				if (idx < KEY_COUNT) {
@@ -547,6 +542,7 @@ namespace nkentseu {
 				modifiers = mods;
 			}
 
+			/// @brief Remet tout l'état du clavier à zéro (aucune touche enfoncée).
 			void Clear() noexcept {
 				memory::NkMemSet(pressed, 0, sizeof(pressed));
 				memory::NkMemSet(repeated, 0, sizeof(repeated));
@@ -556,51 +552,39 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkMouseInputState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Snapshot de l'état courant de la souris, avec positions relatives
-	//   et absolues, mouvements bruts et état des boutons.
-	// Coordonnées :
-	//   - x/y         : Position dans la zone client de la fenêtre [pixels]
-	//   - screenX/Y   : Position absolue sur l'écran [pixels]
-	//   - deltaX/Y    : Déplacement depuis le dernier poll (avec accélération OS)
-	//   - rawDeltaX/Y : Mouvement brut sans accélération (pour FPS/aiming)
-	// États :
-	//   - buttons     : Bitset des boutons actuellement enfoncés
-	//   - modifiers   : Modificateurs clavier au dernier événement souris
-	//   - captured    : Capture souris active (SetCapture / grab cursor)
-	//   - insideWindow : Curseur dans la zone client de la fenêtre
-	//   - insideFrame  : Curseur dans le cadre de la fenêtre (titre, bordures...)
-	// Utilisation :
-	//   - Contrôle de caméra FPS avec rawDelta pour précision maximale.
-	//   - Détection de drag/drop avec état des boutons et position.
-	//   - Menus contextuels avec détection de clic droit + modificateurs.
-	// Notes :
-	//   - Toutes les coordonnées sont en pixels physiques (non DPI-scalés).
-	//   - Le coin supérieur gauche de la zone client est l'origine (0,0).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Snapshot de l'état courant de la souris, avec positions relatives
+	 *        et absolues, mouvements bruts et état des boutons.
+	 *
+	 * Utilisation :
+	 *   - Contrôle de caméra FPS avec rawDelta pour précision maximale.
+	 *   - Détection de drag/drop avec état des boutons et position.
+	 *   - Menus contextuels avec détection de clic droit + modificateurs.
+	 * Notes :
+	 *   - Toutes les coordonnées sont en pixels physiques (non DPI-scalés).
+	 *   - Le coin supérieur gauche de la zone client est l'origine (0,0).
+	 */
 	struct NkMouseInputState {
-			int32 x = 0;
-			int32 y = 0;
-			int32 screenX = 0;
-			int32 screenY = 0;
-			int32 deltaX = 0;
+			int32 x = 0; ///< Position dans la zone client de la fenêtre [pixels]
+			int32 y = 0; ///< Position dans la zone client de la fenêtre [pixels]
+			int32 screenX = 0; ///< Position absolue sur l'écran [pixels]
+			int32 screenY = 0; ///< Position absolue sur l'écran [pixels]
+			int32 deltaX = 0; ///< Déplacement depuis le dernier poll (avec accélération OS)
 			// ── LE DELTA DE L'IMAGE (2026-09-26) ─────────────────────────────
 			// ⚠️ `deltaX/Y` ci-dessus est le delta du dernier EVENEMENT de
 			//    mouvement : il PERSISTE tant que la souris ne bouge pas. Ces
 			//    deux-ci CUMULENT les mouvements de l'image et sont remis a ZERO
 			//    par `BeginFrame()`, que la boucle de l'application appelle.
 			//    Souris immobile -> ils valent 0 ; `deltaX/Y` garde sa valeur.
+			/// @brief Déplacement horizontal cumulé depuis BeginFrame() ; 0 quand la souris est immobile
 			int32 frameDeltaX = 0;
-			int32 frameDeltaY = 0;
-			int32 deltaY = 0;
-			int32 rawDeltaX = 0;
-			int32 rawDeltaY = 0;
+			int32 frameDeltaY = 0; ///< Déplacement vertical cumulé depuis BeginFrame() ; 0 quand la souris est immobile
+			int32 deltaY = 0; ///< Déplacement depuis le dernier poll (avec accélération OS)
+			int32 rawDeltaX = 0; ///< Mouvement brut sans accélération (pour FPS/aiming)
+			int32 rawDeltaY = 0; ///< Mouvement brut sans accélération (pour FPS/aiming)
 
-			NkMouseButtons buttons;
-			NkModifierState modifiers;
+			NkMouseButtons buttons; ///< Bitset des boutons actuellement enfoncés
+			NkModifierState modifiers; ///< Modificateurs clavier au dernier événement souris
 
 			// 🔴 CE CHAMP N'EST JAMAIS MIS A `true`. Mesure du 2026-09-26 :
 			//    la SEULE ecriture du depot est `Clear()`, qui le remet a `false`.
@@ -621,30 +605,46 @@ namespace nkentseu {
 			//
 			//    CONDITION DE RETRAIT de cet avertissement : le jour ou une
 			//    ecriture a `true` existera, il part avec.
-			bool captured = false;
-			bool insideWindow = false;
-			bool insideFrame = false;
+			bool captured = false; ///< Capture souris active (SetCapture / grab cursor)
+			bool insideWindow = false; ///< Curseur dans la zone client de la fenêtre
+			bool insideFrame = false; ///< Curseur dans le cadre de la fenêtre (titre, bordures...)
 
+			/// @brief Dit si un bouton de souris est enfoncé.
+			/// @param btn Bouton à interroger.
+			/// @return true s'il est enfoncé.
 			bool IsButtonPressed(NkMouseButton btn) const noexcept {
 				return buttons.IsDown(btn);
 			}
 
+			/// @brief Dit si au moins un bouton de souris est enfoncé.
+			/// @return true si un bouton quelconque est enfoncé.
 			bool IsAnyButtonPressed() const noexcept {
 				return buttons.Any();
 			}
 
+			/// @brief Dit si le bouton gauche est enfoncé.
+			/// @return true s'il est enfoncé.
 			bool IsLeftDown() const noexcept {
 				return buttons.IsDown(NkMouseButton::NK_MouseButton_Left);
 			}
 
+			/// @brief Dit si le bouton droit est enfoncé.
+			/// @return true s'il est enfoncé.
 			bool IsRightDown() const noexcept {
 				return buttons.IsDown(NkMouseButton::NK_MouseButton_Right);
 			}
 
+			/// @brief Dit si le bouton du milieu est enfoncé.
+			/// @return true s'il est enfoncé.
 			bool IsMiddleDown() const noexcept {
 				return buttons.IsDown(NkMouseButton::NK_MouseButton_Middle);
 			}
 
+			/// @brief Enregistre un déplacement du curseur : calcule deltaX/Y et l'ajoute au delta de l'image.
+			/// @param nx Nouvelle abscisse dans la zone client, en pixels.
+			/// @param ny Nouvelle ordonnée dans la zone client, en pixels.
+			/// @param nsx Nouvelle abscisse à l'écran, en pixels.
+			/// @param nsy Nouvelle ordonnée à l'écran, en pixels.
 			void OnMove(int32 nx, int32 ny, int32 nsx, int32 nsy) noexcept {
 				deltaX = nx - x;
 				deltaY = ny - y;
@@ -659,35 +659,50 @@ namespace nkentseu {
 
 			// Remet a zero le delta de l'image. A appeler UNE FOIS par image, au
 			// debut -- via `NkInput.NewFrame()`.
+			/// @brief Remet à zéro le delta de l'image.
+			/// À appeler une fois par image, au début, par NkInput.NewFrame().
 			void BeginFrame() noexcept {
 				frameDeltaX = 0;
 				frameDeltaY = 0;
 			}
 
+			/// @brief Enregistre un mouvement brut (sans accélération du système).
+			/// @param rdx Déplacement horizontal brut.
+			/// @param rdy Déplacement vertical brut.
 			void OnRaw(int32 rdx, int32 rdy) noexcept {
 				rawDeltaX = rdx;
 				rawDeltaY = rdy;
 			}
 
+			/// @brief Enregistre l'appui d'un bouton.
+			/// @param btn Bouton enfoncé.
+			/// @param mods Modificateurs du clavier au moment de l'appui.
 			void OnButtonPress(NkMouseButton btn, const NkModifierState &mods) noexcept {
 				buttons.Set(btn);
 				modifiers = mods;
 			}
 
+			/// @brief Enregistre le relâchement d'un bouton.
+			/// @param btn Bouton relâché.
+			/// @param mods Modificateurs du clavier au moment du relâchement.
 			void OnButtonRelease(NkMouseButton btn, const NkModifierState &mods) noexcept {
 				buttons.Clear(btn);
 				modifiers = mods;
 			}
 
+			/// @brief Note que le curseur est entré dans la zone client.
 			void OnEnter() noexcept {
 				insideWindow = true;
 			}
 
+			/// @brief Note que le curseur a quitté la zone client ; tous les boutons sont relâchés (leur relâchement
+			///        hors fenêtre ne serait pas reçu).
 			void OnLeave() noexcept {
 				insideWindow = false;
 				buttons = {};
 			}
 
+			/// @brief Remet tout l'état de la souris à sa valeur initiale.
 			void Clear() noexcept {
 				x = 0;
 				y = 0;
@@ -707,60 +722,44 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkTouchInputState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Snapshot de l'état courant du multi-touch, gérant jusqu'à
-	//   NK_MAX_TOUCH_POINTS contacts simultanés avec identification stable.
-	// Structure interne TouchSlot :
-	//   - id       : Identifiant unique du contact (stable pendant sa durée de vie)
-	//   - x/y      : Position du contact dans la zone client [pixels flottants]
-	//   - pressure : Pression du contact [0.0 = aucun, 1.0 = maximal]
-	//   - active   : Indicateur de validité du slot (true = contact actif)
-	// Métriques globales :
-	//   - activeCount : Nombre de contacts actifs actuellement
-	//   - centroidX/Y : Position moyenne (barycentre) des contacts actifs
-	// Méthodes utilitaires :
-	//   - IsTouching()   : Retourne true si au moins un contact est actif
-	//   - IsMultiTouch() : Retourne true si deux contacts ou plus sont actifs
-	//   - FindById()     : Recherche un slot actif par identifiant (nullptr si absent)
-	// Mise à jour :
-	//   - OnBegin()  : Ajout d'un nouveau contact dans un slot libre
-	//   - OnMove()   : Mise à jour de position/pression d'un contact existant
-	//   - OnEnd()    : Libération d'un slot lors de la fin d'un contact
-	//   - OnCancel() : Annulation de tous les contacts (événement système)
-	//   - UpdateCentroid() : Recalcul du barycentre après modification
-	// Utilisation :
-	//   - Gestes multi-touch (pinch, rotate, swipe) via analyse des contacts.
-	//   - Contrôle de caméra ou d'interface via gestes tactiles complexes.
-	//   - Jeux mobiles avec inputs multi-doigts simultanés.
-	// Notes :
-	//   - NK_MAX_TOUCH_POINTS est défini dans NkTouchEvent.h (typiquement 10-20).
-	//   - Les positions sont en flottants pour précision sous-pixel.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Snapshot de l'état courant du multi-touch, gérant jusqu'à
+	 *        NK_MAX_TOUCH_POINTS contacts simultanés avec identification stable.
+	 *
+	 * Utilisation :
+	 *   - Gestes multi-touch (pinch, rotate, swipe) via analyse des contacts.
+	 *   - Contrôle de caméra ou d'interface via gestes tactiles complexes.
+	 *   - Jeux mobiles avec inputs multi-doigts simultanés.
+	 * Notes :
+	 *   - NK_MAX_TOUCH_POINTS est défini dans NkTouchEvent.h (typiquement 10-20).
+	 *   - Les positions sont en flottants pour précision sous-pixel.
+	 */
 	struct NkTouchInputState {
+			/// @brief Un contact tactile suivi d'un événement à l'autre.
 			struct TouchSlot {
-					uint64 id = 0;
-					float32 x = 0.f;
-					float32 y = 0.f;
-					float32 pressure = 1.f;
-					bool active = false;
+					uint64 id = 0; ///< Identifiant unique du contact (stable pendant sa durée de vie)
+					float32 x = 0.f; ///< Position du contact dans la zone client [pixels flottants]
+					float32 y = 0.f; ///< Position du contact dans la zone client [pixels flottants]
+					float32 pressure = 1.f; ///< Pression du contact [0.0 = aucun, 1.0 = maximal]
+					bool active = false; ///< Indicateur de validité du slot (true = contact actif)
 			};
 
-			TouchSlot slots[NK_MAX_TOUCH_POINTS] = {};
-			uint32 activeCount = 0;
-			float32 centroidX = 0.f;
-			float32 centroidY = 0.f;
+			TouchSlot slots[NK_MAX_TOUCH_POINTS] = {}; ///< Contacts suivis ; seuls ceux dont active vaut true comptent
+			uint32 activeCount = 0; ///< Nombre de contacts actifs actuellement
+			float32 centroidX = 0.f; ///< Position moyenne (barycentre) des contacts actifs
+			float32 centroidY = 0.f; ///< Position moyenne (barycentre) des contacts actifs
 
+			/// @brief Retourne true si au moins un contact est actif
 			bool IsTouching() const noexcept {
 				return activeCount > 0;
 			}
 
+			/// @brief Retourne true si deux contacts ou plus sont actifs
 			bool IsMultiTouch() const noexcept {
 				return activeCount >= 2;
 			}
 
+			/// @brief Recherche un slot actif par identifiant (nullptr si absent)
 			const TouchSlot *FindById(uint64 id) const noexcept {
 				for (uint32 i = 0; i < NK_MAX_TOUCH_POINTS; ++i) {
 					if (slots[i].active && slots[i].id == id) {
@@ -770,6 +769,7 @@ namespace nkentseu {
 				return nullptr;
 			}
 
+			/// @brief Ajout d'un nouveau contact dans un slot libre
 			void OnBegin(const NkTouchPoint &pt) noexcept {
 				for (uint32 i = 0; i < NK_MAX_TOUCH_POINTS; ++i) {
 					if (!slots[i].active) {
@@ -781,6 +781,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Mise à jour de position/pression d'un contact existant
 			void OnMove(const NkTouchPoint &pt) noexcept {
 				for (uint32 i = 0; i < NK_MAX_TOUCH_POINTS; ++i) {
 					if (slots[i].active && slots[i].id == pt.id) {
@@ -793,6 +794,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Libération d'un slot lors de la fin d'un contact
 			void OnEnd(uint64 id) noexcept {
 				for (uint32 i = 0; i < NK_MAX_TOUCH_POINTS; ++i) {
 					if (slots[i].active && slots[i].id == id) {
@@ -806,10 +808,12 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Annulation de tous les contacts (événement système)
 			void OnCancel() noexcept {
 				Clear();
 			}
 
+			/// @brief Recalcul du barycentre après modification
 			void UpdateCentroid() noexcept {
 				if (activeCount == 0) {
 					centroidX = 0.f;
@@ -828,6 +832,7 @@ namespace nkentseu {
 				centroidY = sy / static_cast<float32>(activeCount);
 			}
 
+			/// @brief Oublie tous les contacts et remet le barycentre à zéro.
 			void Clear() noexcept {
 				for (auto &s : slots) {
 					s = {};
@@ -838,76 +843,65 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadInputState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Snapshot de l'état d'une manette individuelle à un instant donné,
-	//   indexé par les énumérations NkGamepadButton et NkGamepadAxis.
-	// Organisation :
-	//   - connected    : Indicateur de connexion de la manette au système
-	//   - info         : Métadonnées de la manette (type, capacités, VID/PID...)
-	//   - batteryLevel : Niveau de batterie [0.0-1.0] ou -1.0 (filaire/inconnu)
-	//   - buttons[]    : Bitset des boutons actuellement enfoncés (indexé par NkGamepadButton)
-	//   - axes[]       : Valeurs des axes après application de la deadzone (indexé par NkGamepadAxis)
-	//   - prevAxes[]   : Valeurs des axes au poll précédent pour calcul de delta
-	// Méthodes d'accès :
-	//   - IsButtonDown() : Vérifie si un bouton spécifique est enfoncé
-	//   - GetAxis()      : Retourne la valeur courante d'un axe
-	//   - GetPrevAxis()  : Retourne la valeur précédente d'un axe
-	//   - GetAxisState() : Classe qualitativement un axe via NkAxisState::Classify()
-	//   - IsConnected()  : Vérifie si la manette est connectée
-	//   - IsCharging()   : Placeholder pour état de charge (rempli par NkGamepadBatteryEvent)
-	// Mise à jour :
-	//   - OnButtonPress()  : Marque un bouton comme enfoncé
-	//   - OnButtonRelease() : Marque un bouton comme relâché
-	//   - OnAxisMove()     : Met à jour la valeur d'un axe avec conservation de prev
-	//   - Clear()          : Réinitialise tous les champs à l'état par défaut
-	// Notes importantes :
-	//   - La deadzone est appliquée en amont par le backend : les valeurs dans axes[]
-	//     sont déjà filtrées (0.0 si |valeur| < deadzone).
-	//   - BUTTON_COUNT et AXIS_COUNT sont dérivés des énumérations correspondantes.
-	//   - Les tableaux utilisent l'index uint32 de l'enum pour l'accès direct.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Snapshot de l'état d'une manette individuelle à un instant donné,
+	 *        indexé par les énumérations NkGamepadButton et NkGamepadAxis.
+	 *
+	 * Notes importantes :
+	 *   - La deadzone est appliquée en amont par le backend : les valeurs dans axes[]
+	 *     sont déjà filtrées (0.0 si |valeur| < deadzone).
+	 *   - BUTTON_COUNT et AXIS_COUNT sont dérivés des énumérations correspondantes.
+	 *   - Les tableaux utilisent l'index uint32 de l'enum pour l'accès direct.
+	 */
 	struct NkGamepadInputState {
+			/// @brief Nombre de boutons d'une manette, tiré de NkGamepadButton
 			static constexpr uint32 BUTTON_COUNT = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+			/// @brief Nombre d'axes d'une manette, tiré de NkGamepadAxis
 			static constexpr uint32 AXIS_COUNT = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 
-			bool connected = false;
-			NkGamepadInfo info;
-			float32 batteryLevel = -1.f;
+			bool connected = false; ///< Indicateur de connexion de la manette au système
+			NkGamepadInfo info; ///< Métadonnées de la manette (type, capacités, VID/PID...)
+			float32 batteryLevel = -1.f; ///< Niveau de batterie [0.0-1.0] ou -1.0 (filaire/inconnu)
 
-			bool buttons[BUTTON_COUNT] = {};
+			bool buttons[BUTTON_COUNT] = {}; ///< Bitset des boutons actuellement enfoncés (indexé par NkGamepadButton)
+			/// @brief Valeurs des axes après application de la deadzone (indexé par NkGamepadAxis)
 			float32 axes[AXIS_COUNT] = {};
-			float32 prevAxes[AXIS_COUNT] = {};
+			float32 prevAxes[AXIS_COUNT] = {}; ///< Valeurs des axes au poll précédent pour calcul de delta
 
+			/// @brief Vérifie si un bouton spécifique est enfoncé
 			bool IsButtonDown(NkGamepadButton btn) const noexcept {
 				uint32 idx = static_cast<uint32>(btn);
 				return (idx < BUTTON_COUNT) ? buttons[idx] : false;
 			}
 
+			/// @brief Retourne la valeur courante d'un axe
 			float32 GetAxis(NkGamepadAxis ax) const noexcept {
 				uint32 idx = static_cast<uint32>(ax);
 				return (idx < AXIS_COUNT) ? axes[idx] : 0.f;
 			}
 
+			/// @brief Retourne la valeur précédente d'un axe
 			float32 GetPrevAxis(NkGamepadAxis ax) const noexcept {
 				uint32 idx = static_cast<uint32>(ax);
 				return (idx < AXIS_COUNT) ? prevAxes[idx] : 0.f;
 			}
 
+			/// @brief Classe qualitativement un axe via NkAxisState::Classify()
 			NkAxisState::Value GetAxisState(NkGamepadAxis ax, float32 deadzone = 0.1f) const noexcept {
 				return NkAxisState::Classify(GetAxis(ax), deadzone);
 			}
 
+			/// @brief Vérifie si la manette est connectée
 			bool IsConnected() const noexcept {
 				return connected;
 			}
 
+			/// @brief Placeholder pour état de charge (rempli par NkGamepadBatteryEvent)
 			bool IsCharging() const noexcept {
 				return false;
 			}
 
+			/// @brief Marque un bouton comme enfoncé
 			void OnButtonPress(NkGamepadButton btn) noexcept {
 				uint32 idx = static_cast<uint32>(btn);
 				if (idx < BUTTON_COUNT) {
@@ -915,6 +909,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Marque un bouton comme relâché
 			void OnButtonRelease(NkGamepadButton btn) noexcept {
 				uint32 idx = static_cast<uint32>(btn);
 				if (idx < BUTTON_COUNT) {
@@ -922,6 +917,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Met à jour la valeur d'un axe avec conservation de prev
 			void OnAxisMove(NkGamepadAxis ax, float32 value) noexcept {
 				uint32 idx = static_cast<uint32>(ax);
 				if (idx < AXIS_COUNT) {
@@ -930,6 +926,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Réinitialise tous les champs à l'état par défaut
 			void Clear() noexcept {
 				connected = false;
 				batteryLevel = -1.f;
@@ -939,57 +936,59 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkGamepadSetState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur gérant jusqu'à NK_MAX_GAMEPADS_STATE manettes simultanées,
-	//   avec accès indexé par slot joueur (0 = joueur 1, 1 = joueur 2, etc.).
-	// Constantes :
-	//   - NK_MAX_GAMEPADS_STATE = 8 : Nombre maximal de slots de manettes supportés
-	// Organisation :
-	//   - slots[] : Tableau fixe de NkGamepadInputState pour chaque slot
-	//   - connectedCount : Compteur de manettes actuellement connectées
-	// Méthodes d'accès :
-	//   - GetSlot(idx) : Retourne un pointeur vers le slot demandé (nullptr si hors bounds)
-	//   - IsButtonDown(idx, btn) : Vérifie un bouton sur une manette spécifique
-	//   - GetAxis(idx, ax) : Retourne la valeur d'un axe sur une manette spécifique
-	// Gestion de connexion :
-	//   - OnConnect(idx, info) : Initialise un slot avec les métadonnées de la manette
-	//   - OnDisconnect(idx)   : Réinitialise un slot et décrémente le compteur
-	//   - Clear()             : Réinitialise tous les slots et le compteur
-	// Utilisation :
-	//   - Jeux multi-joueurs locaux avec plusieurs manettes simultanées.
-	//   - Attribution dynamique des slots selon l'ordre de connexion.
-	//   - Gestion des déconnexions/reconnexions sans réorganisation des slots.
-	// Notes :
-	//   - Les slots non connectés retournent des valeurs par défaut (0/false).
-	//   - L'index idx est l'index du slot, pas l'identifiant système de la manette.
-	// -------------------------------------------------------------------------
-	static constexpr uint32 NK_MAX_GAMEPADS_STATE = 8;
+	static constexpr uint32 NK_MAX_GAMEPADS_STATE = 8; ///< Nombre maximal de manettes suivies en même temps
 
+	/**
+	 * @brief Conteneur gérant jusqu'à NK_MAX_GAMEPADS_STATE manettes simultanées,
+	 *        avec accès indexé par slot joueur (0 = joueur 1, 1 = joueur 2, etc.).
+	 *
+	 * Utilisation :
+	 *   - Jeux multi-joueurs locaux avec plusieurs manettes simultanées.
+	 *   - Attribution dynamique des slots selon l'ordre de connexion.
+	 *   - Gestion des déconnexions/reconnexions sans réorganisation des slots.
+	 * Notes :
+	 *   - Les slots non connectés retournent des valeurs par défaut (0/false).
+	 *   - L'index idx est l'index du slot, pas l'identifiant système de la manette.
+	 */
 	struct NkGamepadSetState {
-			NkGamepadInputState slots[NK_MAX_GAMEPADS_STATE];
-			uint32 connectedCount = 0;
+			NkGamepadInputState slots[NK_MAX_GAMEPADS_STATE]; ///< État de chaque emplacement (0 : joueur 1)
+			uint32 connectedCount = 0; ///< Nombre d'emplacements occupés par une manette connectée
 
+			/// @brief Accès à l'état d'un emplacement.
+			/// @param idx Emplacement, de 0 à NK_MAX_GAMEPADS_STATE - 1.
+			/// @return L'état de l'emplacement, ou nullptr si idx est hors bornes.
 			NkGamepadInputState *GetSlot(uint32 idx) noexcept {
 				return (idx < NK_MAX_GAMEPADS_STATE) ? &slots[idx] : nullptr;
 			}
 
+			/// @brief Accès en lecture à l'état d'un emplacement.
+			/// @param idx Emplacement, de 0 à NK_MAX_GAMEPADS_STATE - 1.
+			/// @return L'état de l'emplacement, ou nullptr si idx est hors bornes.
 			const NkGamepadInputState *GetSlot(uint32 idx) const noexcept {
 				return (idx < NK_MAX_GAMEPADS_STATE) ? &slots[idx] : nullptr;
 			}
 
+			/// @brief Dit si un bouton d'une manette est enfoncé.
+			/// @param idx Emplacement de la manette.
+			/// @param btn Bouton à interroger.
+			/// @return true s'il est enfoncé ; false si idx est hors bornes.
 			bool IsButtonDown(uint32 idx, NkGamepadButton btn) const noexcept {
 				const auto *s = GetSlot(idx);
 				return s && s->IsButtonDown(btn);
 			}
 
+			/// @brief Valeur d'un axe d'une manette.
+			/// @param idx Emplacement de la manette.
+			/// @param ax Axe à lire.
+			/// @return La valeur de l'axe ; 0 si idx est hors bornes.
 			float32 GetAxis(uint32 idx, NkGamepadAxis ax) const noexcept {
 				const auto *s = GetSlot(idx);
 				return s ? s->GetAxis(ax) : 0.f;
 			}
 
+			/// @brief Enregistre la connexion d'une manette : l'emplacement est remis à zéro puis marqué connecté.
+			/// @param idx Emplacement attribué ; ignoré s'il est hors bornes.
+			/// @param info Description de la manette.
 			void OnConnect(uint32 idx, const NkGamepadInfo &info) noexcept {
 				if (idx >= NK_MAX_GAMEPADS_STATE) {
 					return;
@@ -1000,6 +999,8 @@ namespace nkentseu {
 				++connectedCount;
 			}
 
+			/// @brief Enregistre la déconnexion d'une manette : l'emplacement est remis à zéro.
+			/// @param idx Emplacement libéré ; ignoré s'il est hors bornes.
 			void OnDisconnect(uint32 idx) noexcept {
 				if (idx >= NK_MAX_GAMEPADS_STATE) {
 					return;
@@ -1010,6 +1011,7 @@ namespace nkentseu {
 				}
 			}
 
+			/// @brief Remet tous les emplacements à zéro (aucune manette connectée).
 			void Clear() noexcept {
 				for (auto &s : slots) {
 					s.Clear();
@@ -1022,100 +1024,95 @@ namespace nkentseu {
 	// Section : Classe agrégée NkEventState (point d'entrée principal)
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkEventState
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Agrégat global de tous les snapshots d'entrée, maintenu comme instance
-	//   unique par EventSystem et mis à jour en temps réel à chaque frame.
-	//   Point d'entrée principal pour le polling d'entrées dans le code applicatif.
-	// Membres publics :
-	//   - keyboard : Snapshot de l'état clavier (NkKeyboardInputState)
-	//   - mouse    : Snapshot de l'état souris (NkMouseInputState)
-	//   - touch    : Snapshot de l'état tactile (NkTouchInputState)
-	//   - gamepads : Snapshot de l'ensemble des manettes (NkGamepadSetState)
-	// Accès en lecture :
-	//   - GetKeyboard() : Retourne une référence const au snapshot clavier
-	//   - GetMouse()    : Retourne une référence const au snapshot souris
-	//   - GetTouch()    : Retourne une référence const au snapshot tactile
-	//   - GetGamepads() : Retourne une référence const au snapshot manettes
-	// Accès en écriture (réservé à EventSystem) :
-	//   - Versions non-const des getters ci-dessus pour mise à jour interne
-	// Prédicats globaux :
-	//   - IsAnyInputActive() : Retourne true si au moins une entrée est active
-	// Réinitialisation :
-	//   - Clear() : Remet à zéro tous les snapshots (focus change, reset...)
-	// Modèle d'utilisation :
-	//   - Lecture seule recommandée depuis le code applicatif
-	//   - Mise à jour réservée à EventSystem ou aux backends d'entrée
-	//   - Pas de synchronisation interne : externaliser si accès multi-threads
-	// Exemple d'usage :
-	//   @code
-	//   const auto& state = EventSystem::Instance().GetInputState();
-	//
-	//   // Clavier : détection de touche avec modificateur
-	//   if (state.keyboard.IsKeyPressed(NkKey::NK_Key_Space)
-	//       && state.keyboard.IsCtrlDown()) {
-	//       ToggleDebugOverlay();
-	//   }
-	//
-	//   // Souris : drag avec bouton gauche
-	//   if (state.mouse.IsLeftDown()) {
-	//       StartDrag(state.mouse.x, state.mouse.y);
-	//   }
-	//
-	//   // Manette : tir avec bouton SOUTH sur joueur 1
-	//   if (state.gamepads.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) {
-	//       FireWeapon(0);
-	//   }
-	//
-	//   // Manette : mouvement avec stick gauche
-	//   float lx = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
-	//   float ly = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LY);
-	//   MovePlayer(0, lx, ly);
-	//   @endcode
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Agrégat global de tous les snapshots d'entrée, maintenu comme instance
+	 *        unique par EventSystem et mis à jour en temps réel à chaque frame.
+	 *        Point d'entrée principal pour le polling d'entrées dans le code applicatif.
+	 *
+	 * Accès en écriture (réservé à EventSystem) :
+	 *   - Versions non-const des getters ci-dessus pour mise à jour interne
+	 * Modèle d'utilisation :
+	 *   - Lecture seule recommandée depuis le code applicatif
+	 *   - Mise à jour réservée à EventSystem ou aux backends d'entrée
+	 *   - Pas de synchronisation interne : externaliser si accès multi-threads
+	 * Exemple d'usage :
+	 *   @code
+	 *   const auto& state = EventSystem::Instance().GetInputState();
+	 *
+	 *   // Clavier : détection de touche avec modificateur
+	 *   if (state.keyboard.IsKeyPressed(NkKey::NK_Key_Space)
+	 *       && state.keyboard.IsCtrlDown()) {
+	 *       ToggleDebugOverlay();
+	 *   }
+	 *
+	 *   // Souris : drag avec bouton gauche
+	 *   if (state.mouse.IsLeftDown()) {
+	 *       StartDrag(state.mouse.x, state.mouse.y);
+	 *   }
+	 *
+	 *   // Manette : tir avec bouton SOUTH sur joueur 1
+	 *   if (state.gamepads.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) {
+	 *       FireWeapon(0);
+	 *   }
+	 *
+	 *   // Manette : mouvement avec stick gauche
+	 *   float lx = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
+	 *   float ly = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LY);
+	 *   MovePlayer(0, lx, ly);
+	 *   @endcode
+	 */
 	class NkEventState {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkEventState() = default;
 
+			/// @brief Retourne une référence const au snapshot clavier
 			const NkKeyboardInputState &GetKeyboard() const noexcept {
 				return keyboard;
 			}
 
+			/// @brief Retourne une référence const au snapshot souris
 			const NkMouseInputState &GetMouse() const noexcept {
 				return mouse;
 			}
 
+			/// @brief Retourne une référence const au snapshot tactile
 			const NkTouchInputState &GetTouch() const noexcept {
 				return touch;
 			}
 
+			/// @brief Retourne une référence const au snapshot manettes
 			const NkGamepadSetState &GetGamepads() const noexcept {
 				return gamepads;
 			}
 
+			/// @brief Retourne une référence const au snapshot clavier
 			NkKeyboardInputState &GetKeyboard() noexcept {
 				return keyboard;
 			}
 
+			/// @brief Retourne une référence const au snapshot souris
 			NkMouseInputState &GetMouse() noexcept {
 				return mouse;
 			}
 
+			/// @brief Retourne une référence const au snapshot tactile
 			NkTouchInputState &GetTouch() noexcept {
 				return touch;
 			}
 
+			/// @brief Retourne une référence const au snapshot manettes
 			NkGamepadSetState &GetGamepads() noexcept {
 				return gamepads;
 			}
 
+			/// @brief Retourne true si au moins une entrée est active
 			bool IsAnyInputActive() const noexcept {
 				return keyboard.IsAnyKeyPressed() || mouse.IsAnyButtonPressed() || touch.IsTouching() ||
 					   gamepads.connectedCount > 0;
 			}
 
+			/// @brief Remet à zéro tous les snapshots (focus change, reset...)
 			void Clear() noexcept {
 				keyboard.Clear();
 				mouse.Clear();
@@ -1123,10 +1120,10 @@ namespace nkentseu {
 				gamepads.Clear();
 			}
 
-			NkKeyboardInputState keyboard;
-			NkMouseInputState mouse;
-			NkTouchInputState touch;
-			NkGamepadSetState gamepads;
+			NkKeyboardInputState keyboard; ///< Snapshot de l'état clavier (NkKeyboardInputState)
+			NkMouseInputState mouse; ///< Snapshot de l'état souris (NkMouseInputState)
+			NkTouchInputState touch; ///< Snapshot de l'état tactile (NkTouchInputState)
+			NkGamepadSetState gamepads; ///< Snapshot de l'ensemble des manettes (NkGamepadSetState)
 	};
 
 } // namespace nkentseu

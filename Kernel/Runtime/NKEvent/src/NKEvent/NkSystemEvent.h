@@ -46,7 +46,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkPowerState — Énumération des états du système d'alimentation
+	// NkPowerState : Énumération des états du système d'alimentation
 	// =====================================================================
 
 	/// @brief Représente les différents états possibles du système d'alimentation
@@ -94,7 +94,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkDisplayChange — Énumération des types de changements d'affichage
+	// NkDisplayChange : Énumération des types de changements d'affichage
 	// =====================================================================
 
 	/// @brief Représente les différents types de modifications de configuration d'affichage
@@ -110,7 +110,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkMemoryPressure — Énumération des niveaux de pression mémoire RAM
+	// NkMemoryPressure : Énumération des niveaux de pression mémoire RAM
 	// =====================================================================
 
 	/// @brief Représente les niveaux de pression sur la mémoire système
@@ -140,7 +140,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkDisplayInfo — Structure descriptive d'un moniteur physique
+	// NkDisplayInfo : Structure descriptive d'un moniteur physique
 	// =====================================================================
 
 	/**
@@ -174,7 +174,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemEvent — Classe de base abstraite pour événements système
+	// NkSystemEvent : Classe de base abstraite pour événements système
 	// =====================================================================
 
 	/**
@@ -194,14 +194,14 @@ namespace nkentseu {
 			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_System)
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param windowId Identifiant de la fenêtre source (0 = événement global OS)
 			explicit NkSystemEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
 			}
 	};
 
 	// =====================================================================
-	// NkSystemPowerEvent — Événement de transition d'état d'alimentation
+	// NkSystemPowerEvent : Événement de transition d'état d'alimentation
 	// =====================================================================
 
 	/**
@@ -289,7 +289,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemLocaleEvent — Événement de changement de locale système
+	// NkSystemLocaleEvent : Événement de changement de locale système
 	// =====================================================================
 
 	/**
@@ -350,7 +350,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemDisplayEvent — Événement de changement de configuration d'affichage
+	// NkSystemDisplayEvent : Événement de changement de configuration d'affichage
 	// =====================================================================
 
 	/**
@@ -438,7 +438,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemMemoryEvent — Événement de pression mémoire RAM
+	// NkSystemMemoryEvent : Événement de pression mémoire RAM
 	// =====================================================================
 
 	/**
@@ -526,7 +526,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemTimeZoneEvent — Événement de changement de fuseau horaire
+	// NkSystemTimeZoneEvent : Événement de changement de fuseau horaire
 	// =====================================================================
 
 	/**
@@ -603,7 +603,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemThemeEvent — Événement de changement de thème système OS
+	// NkSystemThemeEvent : Événement de changement de thème système OS
 	// =====================================================================
 
 	/**
@@ -723,7 +723,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkSystemAccessibilityEvent — Événement de changement d'accessibilité OS
+	// NkSystemAccessibilityEvent : Événement de changement d'accessibilité OS
 	// =====================================================================
 
 	/**

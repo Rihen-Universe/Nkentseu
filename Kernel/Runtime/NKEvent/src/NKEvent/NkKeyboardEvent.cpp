@@ -23,17 +23,17 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkKeyToString — Conversion NkKey → chaîne lisible pour débogage
+	// NkKeyToString : Conversion NkKey → chaîne lisible pour débogage
 	// =====================================================================
 
 	/// @brief Convertit une valeur NkKey en son nom symbolique pour le débogage
 	/// @param key La valeur de touche à convertir
 	/// @return Pointeur vers une chaîne littérale statique (ex: "NK_A", "NK_ENTER")
 	/// @note Fonction noexcept pour usage dans les contextes critiques
-	/// @note Ne pas libérer la chaîne retournée — mémoire statique en lecture seule
+	/// @note Ne pas libérer la chaîne retournée : mémoire statique en lecture seule
 	/// @note Retourne "NK_UNKNOWN" pour toute valeur non reconnue ou hors plage
 	const char *NkKeyToString(NkKey key) noexcept {
-		// Dispatch par switch exhaustif — optimisé en table de saut par le compilateur
+		// Dispatch par switch exhaustif : optimisé en table de saut par le compilateur
 		// Les cas sont groupés logiquement pour la maintenance
 		switch (key) {
 			// -------------------------------------------------------------
@@ -361,7 +361,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkInputNameEquals / NkKeyFromString — le chemin inverse
+	// NkInputNameEquals / NkKeyFromString : le chemin inverse
 	// =====================================================================
 	//
 	// POURQUOI CES DEUX FONCTIONS EXISTENT
@@ -461,7 +461,7 @@ namespace nkentseu {
 	/// @param key La touche à tester
 	/// @return true si key est dans la plage NK_NUM_LOCK à NK_NUMPAD_EQUALS (inclus)
 	/// @note Cette vérification par plage suppose que les NkKey::NK_NUMPAD_*
-	///       sont consécutifs dans l'enum — garantie par la définition dans le header
+	///       sont consécutifs dans l'enum : garantie par la définition dans le header
 	/// @note Fonction noexcept pour usage dans les hot paths de l'input
 	bool NkKeyIsNumpad(NkKey key) noexcept {
 		return (key >= NkKey::NK_Key_Num_Lock) && (key <= NkKey::NK_Key_Numpad_Equals);
@@ -471,24 +471,24 @@ namespace nkentseu {
 	/// @param key La touche à tester
 	/// @return true si key est dans la plage NK_F1 à NK_F24 (inclus)
 	/// @note Cette vérification par plage suppose que les NkKey::NK_Key_F*
-	///       sont consécutifs dans l'enum — garantie par la définition dans le header
+	///       sont consécutifs dans l'enum : garantie par la définition dans le header
 	/// @note Fonction noexcept pour usage dans les hot paths de l'input
 	bool NkKeyIsFunctionKey(NkKey key) noexcept {
 		return (key >= NkKey::NK_Key_F1) && (key <= NkKey::NK_Key_F24);
 	}
 
 	// =====================================================================
-	// NkScancodeToString — Conversion NkScancode → chaîne lisible
+	// NkScancodeToString : Conversion NkScancode → chaîne lisible
 	// =====================================================================
 
 	/// @brief Convertit un scancode USB HID en son nom symbolique pour le débogage
 	/// @param sc Le scancode à convertir
 	/// @return Pointeur vers une chaîne littérale statique (ex: "SC_A", "SC_ENTER")
 	/// @note Fonction noexcept pour usage dans les contextes critiques
-	/// @note Ne pas libérer la chaîne retournée — mémoire statique en lecture seule
+	/// @note Ne pas libérer la chaîne retournée : mémoire statique en lecture seule
 	/// @note Retourne "SC_UNKNOWN" pour toute valeur non reconnue ou hors plage
 	const char *NkScancodeToString(NkScancode sc) noexcept {
-		// Dispatch par switch exhaustif — optimisé en table de saut par le compilateur
+		// Dispatch par switch exhaustif : optimisé en table de saut par le compilateur
 		// Les cas sont groupés par catégorie fonctionnelle pour la maintenance
 		switch (sc) {
 			// -------------------------------------------------------------
@@ -748,7 +748,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkScancodeToKey — Mapping USB HID → NkKey (US-QWERTY invariant)
+	// NkScancodeToKey : Mapping USB HID → NkKey (US-QWERTY invariant)
 	// =====================================================================
 
 	/// @brief Convertit un scancode USB HID vers son équivalent NkKey (position US-QWERTY)
@@ -758,7 +758,7 @@ namespace nkentseu {
 	///       que la même touche physique produit le même NkKey sur toutes les plateformes
 	/// @note Fonction noexcept pour usage dans les hot paths de l'input
 	NkKey NkScancodeToKey(NkScancode sc) noexcept {
-		// Dispatch par switch exhaustif — optimisé en table de saut par le compilateur
+		// Dispatch par switch exhaustif : optimisé en table de saut par le compilateur
 		// Mapping direct : chaque NkScancode → NkKey correspondant (même position physique)
 		switch (sc) {
 			// -------------------------------------------------------------
@@ -1048,7 +1048,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkScancodeFromWin32 — Mapping PS/2 Set-1 (Win32) → USB HID
+	// NkScancodeFromWin32 : Mapping PS/2 Set-1 (Win32) → USB HID
 	// =====================================================================
 
 	/// @brief Convertit un scancode PS/2 Set-1 Win32 vers un scancode USB HID
@@ -1057,7 +1057,7 @@ namespace nkentseu {
 	/// @return NkScancode USB HID équivalent, ou NK_Scancode_Unknown si non mappé
 	/// @note Les touches étendues (flèches, Insert, Delete, Ctrl/Alt droits...)
 	///       ont un scancode PS/2 identique aux touches non-étendues mais avec
-	///       un préfixe 0xE0 — ce bit doit être passé séparément via le paramètre ext
+	///       un préfixe 0xE0 : ce bit doit être passé séparément via le paramètre ext
 	/// @note Fonction noexcept pour usage dans les hot paths de l'input
 	NkScancode NkScancodeFromWin32(uint32 win32, bool ext) noexcept {
 		// -------------------------------------------------------------
@@ -1161,9 +1161,9 @@ namespace nkentseu {
 			NkScancode::NK_Scancode_Numpad_3,		 // 0x51
 			NkScancode::NK_Scancode_Numpad_0,		 // 0x52
 			NkScancode::NK_Scancode_Numpad_Dot,		 // 0x53
-			NkScancode::NK_Scancode_Unknown,		 // 0x54 — SysRq (non mappé)
+			NkScancode::NK_Scancode_Unknown,		 // 0x54 : SysRq (non mappé)
 			NkScancode::NK_Scancode_Unknown,		 // 0x55
-			NkScancode::NK_Scancode_Nonus_Backslash, // 0x56 — ISO backslash
+			NkScancode::NK_Scancode_Nonus_Backslash, // 0x56 : ISO backslash
 			NkScancode::NK_Scancode_F11,			 // 0x57
 			NkScancode::NK_Scancode_F12,			 // 0x58
 			// 0x59–0x7F : Non définis → NK_Scancode_Unknown (remplissage automatique)
@@ -1231,7 +1231,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkScancodeFromLinux — Mapping evdev keycode → USB HID
+	// NkScancodeFromLinux : Mapping evdev keycode → USB HID
 	// =====================================================================
 
 	/// @brief Convertit un keycode Linux evdev vers un scancode USB HID
@@ -1243,7 +1243,7 @@ namespace nkentseu {
 	///       l'offset historique (xkeycode = evdev + 8)
 	/// @note Fonction noexcept pour usage dans les hot paths de l'input
 	NkScancode NkScancodeFromLinux(uint32 kc) noexcept {
-		// Dispatch par switch exhaustif — optimisé en table de saut par le compilateur
+		// Dispatch par switch exhaustif : optimisé en table de saut par le compilateur
 		// Mapping direct evdev → USB HID (valeurs très proches, souvent identité)
 		switch (kc) {
 			// -------------------------------------------------------------
@@ -1521,7 +1521,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkScancodeFromMac — Mapping Carbon keyCode (macOS) → USB HID
+	// NkScancodeFromMac : Mapping Carbon keyCode (macOS) → USB HID
 	// =====================================================================
 
 	/// @brief Convertit un keyCode Carbon macOS vers un scancode USB HID
@@ -1535,11 +1535,11 @@ namespace nkentseu {
 	///       - 0x72 : Help → Insert
 	/// @note Fonction noexcept pour usage dans les hot paths de l'input
 	NkScancode NkScancodeFromMac(uint32 kc) noexcept {
-		// Dispatch par switch exhaustif — optimisé en table de saut par le compilateur
+		// Dispatch par switch exhaustif : optimisé en table de saut par le compilateur
 		// Mapping direct Carbon keyCode → USB HID (basé sur position physique)
 		switch (kc) {
 			// -------------------------------------------------------------
-			// Lettres (layout QWERTY US de référence — ordre non alphabétique)
+			// Lettres (layout QWERTY US de référence : ordre non alphabétique)
 			// -------------------------------------------------------------
 			case 0x00:
 				return NkScancode::NK_Scancode_A;
@@ -1805,7 +1805,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkScancodeFromDOMCode — Mapping DOM KeyboardEvent.code → USB HID
+	// NkScancodeFromDOMCode : Mapping DOM KeyboardEvent.code → USB HID
 	// =====================================================================
 
 	/// @brief Convertit un DOM code Web vers un scancode USB HID

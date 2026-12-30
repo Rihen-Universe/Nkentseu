@@ -54,62 +54,48 @@ namespace nkentseu {
 	// Section : Énumérations pour la classification des types de drop
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Énumération : NkDropType
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classification du type de contenu transporté lors d'une opération
-	//   de drag & drop pour un routage approprié des événements.
-	// Valeurs :
-	//   - NK_DropType_Unknown  : Type non identifié ou non supporté
-	//   - NK_DropType_File     : Un ou plusieurs chemins de fichiers système
-	//   - NK_DropType_Text     : Chaîne de texte encodée en UTF-8
-	//   - NK_DropType_Image    : Image sous forme de données brutes ou URI
-	//   - NK_DropType_URL      : URL web ou URI de ressource distante
-	//   - NK_DropType_Max      : Valeur sentinelle pour itérations
-	// Utilisation :
-	//   - Filtrage des événements selon le type de contenu attendu.
-	//   - Adaptation de l'interface selon le type de drop accepté.
-	//   - Validation des opérations de drop avant traitement.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classification du type de contenu transporté lors d'une opération
+	 *        de drag & drop pour un routage approprié des événements.
+	 *
+	 * Utilisation :
+	 *   - Filtrage des événements selon le type de contenu attendu.
+	 *   - Adaptation de l'interface selon le type de drop accepté.
+	 *   - Validation des opérations de drop avant traitement.
+	 */
 	enum class NkDropType : uint32 {
-		NK_DropType_Unknown = 0,
-		NK_DropType_File,
-		NK_DropType_Text,
-		NK_DropType_Image,
-		NK_DropType_URL,
-		NK_DropType_Max
+		NK_DropType_Unknown = 0, ///< Type non identifié ou non supporté
+		NK_DropType_File, ///< Un ou plusieurs chemins de fichiers système
+		NK_DropType_Text, ///< Chaîne de texte encodée en UTF-8
+		NK_DropType_Image, ///< Image sous forme de données brutes ou URI
+		NK_DropType_URL, ///< URL web ou URI de ressource distante
+		NK_DropType_Max ///< Valeur sentinelle pour itérations
 	};
 
 	// =========================================================================
 	// Section : Structures de données pour les événements de drop
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropEnterData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Métadonnées transmises lorsqu'un objet glissé entre dans la zone
-	//   de la fenêtre cible, avant acceptation ou refus de l'opération.
-	// Champs :
-	//   - x, y      : Position du curseur dans la zone client [pixels]
-	//   - numFiles  : Nombre de fichiers proposés dans l'opération
-	//   - hasText   : Indicateur de présence de texte dans le drop
-	//   - hasImage  : Indicateur de présence d'image dans le drop
-	// Utilisation :
-	//   - Décision d'accepter ou refuser le drop selon les capacités.
-	//   - Affichage de feedback visuel (curseur autorisé/interdit).
-	//   - Pré-chargement ou pré-validation des ressources proposées.
-	// Méthodes :
-	//   - ToString() : Formatage lisible pour logging et debugging.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Métadonnées transmises lorsqu'un objet glissé entre dans la zone
+	 *        de la fenêtre cible, avant acceptation ou refus de l'opération.
+	 *
+	 * Utilisation :
+	 *   - Décision d'accepter ou refuser le drop selon les capacités.
+	 *   - Affichage de feedback visuel (curseur autorisé/interdit).
+	 *   - Pré-chargement ou pré-validation des ressources proposées.
+	 * Méthodes :
+	 *   - ToString() : Formatage lisible pour logging et debugging.
+	 */
 	struct NkDropEnterData {
-			int32 x = 0;
-			int32 y = 0;
-			uint32 numFiles = 0;
-			bool hasText = false;
-			bool hasImage = false;
+			int32 x = 0; ///< Position du curseur dans la zone client [pixels]
+			int32 y = 0; ///< Position du curseur dans la zone client [pixels]
+			uint32 numFiles = 0; ///< Nombre de fichiers proposés dans l'opération
+			bool hasText = false; ///< Indicateur de présence de texte dans le drop
+			bool hasImage = false; ///< Indicateur de présence d'image dans le drop
 
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				NkString s = NkString::Fmt("DropEnter(at {0},{1}", x, y);
 				if (numFiles) {
@@ -126,138 +112,140 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkDropEnterEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un objet glissé entre pour la première fois
-	//   dans la zone de la fenêtre cible.
-	// Déclenchement :
-	//   - Premier survol d'un drag operation sur la fenêtre.
-	//   - Ré-entrée après une sortie temporaire (si supporté par la plateforme).
-	// Données transportées :
-	//   - data : Structure NkDropEnterData avec métadonnées du drop.
-	// Utilisation typique :
-	//   - Mise en surbrillance de la zone de drop acceptante.
-	//   - Changement du curseur pour indiquer l'acceptation/refus.
-	//   - Pré-validation du contenu avant acceptation définitive.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un objet glissé entre pour la première fois
+	 *        dans la zone de la fenêtre cible.
+	 *
+	 * Déclenchement :
+	 *   - Premier survol d'un drag operation sur la fenêtre.
+	 *   - Ré-entrée après une sortie temporaire (si supporté par la plateforme).
+	 * Utilisation typique :
+	 *   - Mise en surbrillance de la zone de drop acceptante.
+	 *   - Changement du curseur pour indiquer l'acceptation/refus.
+	 *   - Pré-validation du contenu avant acceptation définitive.
+	 */
 	class NkDropEnterEvent final : public NkEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Enter)
 
-			NkDropEnterData data;
+			NkDropEnterData data; ///< Structure NkDropEnterData avec métadonnées du drop.
 
+			/// @brief Construit l'événement autour de ses données.
+			/// @param d Données transportées, copiées dans l'événement.
+			/// @param windowId Identifiant de la fenêtre émettrice (0 : événement global, sans fenêtre).
 			explicit NkDropEnterEvent(const NkDropEnterData &d = {}, uint64 windowId = 0) noexcept
 				: NkEvent(windowId), data(d) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkDropEnterEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "NkDropEnterEvent(" + data.ToString() + ")";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropOverData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Données de position transmises lors du survol continu d'un objet
-	//   glissé au-dessus de la fenêtre cible.
-	// Champs :
-	//   - x, y : Position courante du curseur dans la zone client [pixels]
-	// Utilisation :
-	//   - Mise à jour du feedback visuel en temps réel.
-	//   - Détection de zones de drop spécifiques dans la fenêtre.
-	//   - Calcul de trajectoire pour effets d'animation.
-	// Notes :
-	//   - Cet événement peut être émis très fréquemment (chaque frame).
-	//   - Optimiser le traitement pour éviter les impacts performance.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Données de position transmises lors du survol continu d'un objet
+	 *        glissé au-dessus de la fenêtre cible.
+	 *
+	 * Utilisation :
+	 *   - Mise à jour du feedback visuel en temps réel.
+	 *   - Détection de zones de drop spécifiques dans la fenêtre.
+	 *   - Calcul de trajectoire pour effets d'animation.
+	 * Notes :
+	 *   - Cet événement peut être émis très fréquemment (chaque frame).
+	 *   - Optimiser le traitement pour éviter les impacts performance.
+	 */
 	struct NkDropOverData {
-			int32 x = 0;
-			int32 y = 0;
+			int32 x = 0; ///< Position courante du curseur dans la zone client [pixels]
+			int32 y = 0; ///< Position courante du curseur dans la zone client [pixels]
 
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				return NkString::Fmt("DropOver({0},{1})", x, y);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkDropOverEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lors du déplacement continu d'un objet glissé
-	//   au-dessus de la fenêtre cible.
-	// Déclenchement :
-	//   - Mouvement du curseur pendant une opération de drag active.
-	//   - Mise à jour périodique de la position par le système hôte.
-	// Données transportées :
-	//   - data : Structure NkDropOverData avec position courante.
-	// Utilisation typique :
-	//   - Mise à jour de la position d'un indicateur de drop.
-	//   - Détection de zones de drop dynamiques (grid, liste...).
-	//   - Animation de prévisualisation du contenu à déposer.
-	// Notes :
-	//   - Fréquence d'émission dépendante de la plateforme et du driver.
-	//   - Peut être throttled/débounced côté application si nécessaire.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lors du déplacement continu d'un objet glissé
+	 *        au-dessus de la fenêtre cible.
+	 *
+	 * Déclenchement :
+	 *   - Mouvement du curseur pendant une opération de drag active.
+	 *   - Mise à jour périodique de la position par le système hôte.
+	 * Utilisation typique :
+	 *   - Mise à jour de la position d'un indicateur de drop.
+	 *   - Détection de zones de drop dynamiques (grid, liste...).
+	 *   - Animation de prévisualisation du contenu à déposer.
+	 * Notes :
+	 *   - Fréquence d'émission dépendante de la plateforme et du driver.
+	 *   - Peut être throttled/débounced côté application si nécessaire.
+	 */
 	class NkDropOverEvent final : public NkEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Over)
 
-			NkDropOverData data;
+			NkDropOverData data; ///< Structure NkDropOverData avec position courante.
 
+			/// @brief Construit l'événement autour de ses données.
+			/// @param d Données transportées, copiées dans l'événement.
+			/// @param windowId Identifiant de la fenêtre émettrice (0 : événement global, sans fenêtre).
 			explicit NkDropOverEvent(const NkDropOverData &d = {}, uint64 windowId = 0) noexcept
 				: NkEvent(windowId), data(d) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkDropOverEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "NkDropOverEvent(" + data.ToString() + ")";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropLeaveData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Marqueur de sortie d'un objet glissé hors de la zone de la fenêtre.
-	//   Structure minimaliste car l'information principale est l'événement lui-même.
-	// Utilisation :
-	//   - Nettoyage du feedback visuel de drop.
-	//   - Annulation des pré-chargements ou pré-validations.
-	//   - Réinitialisation de l'état interne de la zone de drop.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Marqueur de sortie d'un objet glissé hors de la zone de la fenêtre.
+	 *        Structure minimaliste car l'information principale est l'événement lui-même.
+	 *
+	 * Utilisation :
+	 *   - Nettoyage du feedback visuel de drop.
+	 *   - Annulation des pré-chargements ou pré-validations.
+	 *   - Réinitialisation de l'état interne de la zone de drop.
+	 */
 	struct NkDropLeaveData {
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				return "DropLeave";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkDropLeaveEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un objet glissé quitte la zone de la fenêtre
-	//   cible, annulant potentiellement l'opération de drop.
-	// Déclenchement :
-	//   - Sortie du curseur de la zone client de la fenêtre.
-	//   - Annulation explicite de l'opération par l'utilisateur (Échap).
-	//   - Interruption du drag par le système hôte.
-	// Données transportées :
-	//   - Aucune donnée supplémentaire (événement auto-descriptif).
-	// Utilisation typique :
-	//   - Masquage des indicateurs visuels de drop.
-	//   - Libération des ressources allouées pour la prévisualisation.
-	//   - Retour à l'état normal de l'interface utilisateur.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un objet glissé quitte la zone de la fenêtre
+	 *        cible, annulant potentiellement l'opération de drop.
+	 *
+	 * Déclenchement :
+	 *   - Sortie du curseur de la zone client de la fenêtre.
+	 *   - Annulation explicite de l'opération par l'utilisateur (Échap).
+	 *   - Interruption du drag par le système hôte.
+	 * Données transportées :
+	 *   - Aucune donnée supplémentaire (événement auto-descriptif).
+	 * Utilisation typique :
+	 *   - Masquage des indicateurs visuels de drop.
+	 *   - Libération des ressources allouées pour la prévisualisation.
+	 *   - Retour à l'état normal de l'interface utilisateur.
+	 */
 	class NkDropLeaveEvent final : public NkEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Leave)
@@ -265,276 +253,287 @@ namespace nkentseu {
 			explicit NkDropLeaveEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkDropLeaveEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "NkDropLeaveEvent()";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropFilePath
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur pour un chemin de fichier unique déposé via drag & drop.
-	//   Encapsule un buffer fixe pour éviter les allocations dynamiques.
-	// Champs :
-	//   - path[512] : Buffer statique pour le chemin du fichier (encodage plateforme)
-	// Constructeurs :
-	//   - Défaut : initialise un chemin vide.
-	//   - Paramétré : copie le chemin fourni avec troncation sécurisée.
-	// Sécurité :
-	//   - Copie limitée à sizeof(path)-1 pour garantir la terminaison nulle.
-	//   - Gestion des pointeurs nuls en entrée.
-	// Utilisation :
-	//   - Stockage temporaire dans NkDropFileData.
-	//   - Conversion vers NkString via ToString() pour traitement applicatif.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur pour un chemin de fichier unique déposé via drag & drop.
+	 *        Encapsule un buffer fixe pour éviter les allocations dynamiques.
+	 *
+	 * Champs :
+	 *   - path[512] : Buffer statique pour le chemin du fichier (encodage plateforme)
+	 * Constructeurs :
+	 *   - Défaut : initialise un chemin vide.
+	 *   - Paramétré : copie le chemin fourni avec troncation sécurisée.
+	 * Sécurité :
+	 *   - Copie limitée à sizeof(path)-1 pour garantir la terminaison nulle.
+	 *   - Gestion des pointeurs nuls en entrée.
+	 * Utilisation :
+	 *   - Stockage temporaire dans NkDropFileData.
+	 *   - Conversion vers NkString via ToString() pour traitement applicatif.
+	 */
 	struct NkDropFilePath {
-			char path[512] = {};
+			char path[512] = {}; ///< Chemin du fichier, terminé par zéro (511 octets utiles au plus)
 
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkDropFilePath() = default;
 
+			/// @brief Copie un chemin dans le tampon fixe.
+			/// @param p Chemin ; tronqué au-delà de 511 octets, ignoré s'il est nul.
 			explicit NkDropFilePath(const char *p) {
 				if (p) {
 					strncpy(path, p, sizeof(path) - 1);
 				}
 			}
 
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				return NkString(path);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropFileData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur pour les données d'un événement de drop de fichiers.
-	//   Gère une collection de chemins avec la position de dépose.
-	// Champs :
-	//   - x, y   : Position de dépose dans la zone client [pixels]
-	//   - paths  : Vecteur de chemins de fichiers déposés (NkString)
-	// Méthodes :
-	//   - AddPath()    : Ajoute un chemin à la collection.
-	//   - Count()      : Retourne le nombre de fichiers déposés.
-	//   - ToString()   : Formatage lisible pour logging et debugging.
-	// Utilisation :
-	//   - Transport des chemins de fichiers depuis le backend plateforme.
-	//   - Itération applicative pour traitement des fichiers déposés.
-	// Notes :
-	//   - Les chemins sont dans l'encodage natif de la plateforme.
-	//   - Conversion vers UTF-8 si nécessaire via NkStringUtils.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur pour les données d'un événement de drop de fichiers.
+	 *        Gère une collection de chemins avec la position de dépose.
+	 *
+	 * Méthodes :
+	 *   - AddPath()    : Ajoute un chemin à la collection.
+	 *   - Count()      : Retourne le nombre de fichiers déposés.
+	 *   - ToString()   : Formatage lisible pour logging et debugging.
+	 * Utilisation :
+	 *   - Transport des chemins de fichiers depuis le backend plateforme.
+	 *   - Itération applicative pour traitement des fichiers déposés.
+	 * Notes :
+	 *   - Les chemins sont dans l'encodage natif de la plateforme.
+	 *   - Conversion vers UTF-8 si nécessaire via NkStringUtils.
+	 */
 	struct NkDropFileData {
-			int32 x = 0;
-			int32 y = 0;
-			NkVector<NkString> paths;
-			/// (05/11) vrai : la CIBLE a repondu « deplacer » au systeme (Maj, ou une source qui le demande) : c'est a
+			int32 x = 0; ///< Position de dépose dans la zone client [pixels]
+			int32 y = 0; ///< Position de dépose dans la zone client [pixels]
+			NkVector<NkString> paths; ///< Vecteur de chemins de fichiers déposés (NkString)
+			/// @brief (05/11) vrai : la CIBLE a repondu « deplacer » au systeme (Maj, ou une source qui le demande) :
+			///        c'est a
 			/// elle de DEPLACER les fichiers, la source n'y touche pas. Faux : copie.
 			bool move = false;
 
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkDropFileData() = default;
 
+			/// @brief Ajoute un fichier à la liste des fichiers déposés.
+			/// @param p Chemin du fichier.
 			void AddPath(const NkString &p) {
 				paths.PushBack(p);
 			}
 
+			/// @brief Nombre de fichiers déposés.
+			/// @return La taille de la liste des chemins.
 			uint32 Count() const {
 				return static_cast<uint32>(paths.size());
 			}
 
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				return NkString::Fmt("DropFile({0} file(s) at {1},{2})", Count(), x, y);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkDropFileEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un ou plusieurs fichiers sont déposés
-	//   dans la zone de la fenêtre cible.
-	// Déclenchement :
-	//   - Relâchement du bouton de souris après un drag de fichiers.
-	//   - Validation de l'opération de drop par le système hôte.
-	// Données transportées :
-	//   - data : Structure NkDropFileData avec chemins et position.
-	// Utilisation typique :
-	//   - Ouverture des fichiers déposés dans l'application.
-	//   - Import de ressources (textures, modèles, configurations...).
-	//   - Gestion de batch de fichiers pour traitement en série.
-	// Notes :
-	//   - Les chemins peuvent être absolus ou relatifs selon la source.
-	//   - Validation des permissions d'accès recommandée avant traitement.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un ou plusieurs fichiers sont déposés
+	 *        dans la zone de la fenêtre cible.
+	 *
+	 * Déclenchement :
+	 *   - Relâchement du bouton de souris après un drag de fichiers.
+	 *   - Validation de l'opération de drop par le système hôte.
+	 * Utilisation typique :
+	 *   - Ouverture des fichiers déposés dans l'application.
+	 *   - Import de ressources (textures, modèles, configurations...).
+	 *   - Gestion de batch de fichiers pour traitement en série.
+	 * Notes :
+	 *   - Les chemins peuvent être absolus ou relatifs selon la source.
+	 *   - Validation des permissions d'accès recommandée avant traitement.
+	 */
 	class NkDropFileEvent final : public NkEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_File)
 
-			NkDropFileData data;
+			NkDropFileData data; ///< Structure NkDropFileData avec chemins et position.
 
+			/// @brief Construit l'événement autour de ses données.
+			/// @param d Données transportées, copiées dans l'événement.
+			/// @param windowId Identifiant de la fenêtre émettrice (0 : événement global, sans fenêtre).
 			explicit NkDropFileEvent(const NkDropFileData &d = {}, uint64 windowId = 0) noexcept
 				: NkEvent(windowId), data(d) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkDropFileEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "NkDropFileEvent(" + data.ToString() + ")";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropTextData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur pour les données d'un événement de drop de texte.
-	//   Transporte le contenu textuel avec métadonnées de type.
-	// Champs :
-	//   - x, y      : Position de dépose dans la zone client [pixels]
-	//   - text      : Contenu textuel encodé en UTF-8
-	//   - mimeType  : Type MIME du texte (ex: "text/plain", "text/html")
-	// Méthodes :
-	//   - ToString() : Formatage avec aperçu tronqué pour logging.
-	// Utilisation :
-	//   - Insertion de texte depuis des applications externes.
-	//   - Support du copier-coller enrichi via drag & drop.
-	//   - Traitement différencié selon le type MIME (HTML vs plain text).
-	// Notes :
-	//   - L'aperçu dans ToString() est limité à 40 caractères.
-	//   - Le texte complet est accessible via le champ 'text'.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur pour les données d'un événement de drop de texte.
+	 *        Transporte le contenu textuel avec métadonnées de type.
+	 *
+	 * Méthodes :
+	 *   - ToString() : Formatage avec aperçu tronqué pour logging.
+	 * Utilisation :
+	 *   - Insertion de texte depuis des applications externes.
+	 *   - Support du copier-coller enrichi via drag & drop.
+	 *   - Traitement différencié selon le type MIME (HTML vs plain text).
+	 * Notes :
+	 *   - L'aperçu dans ToString() est limité à 40 caractères.
+	 *   - Le texte complet est accessible via le champ 'text'.
+	 */
 	struct NkDropTextData {
-			int32 x = 0;
-			int32 y = 0;
-			NkString text;
-			NkString mimeType;
+			int32 x = 0; ///< Position de dépose dans la zone client [pixels]
+			int32 y = 0; ///< Position de dépose dans la zone client [pixels]
+			NkString text; ///< Contenu textuel encodé en UTF-8
+			NkString mimeType; ///< Type MIME du texte (ex: "text/plain", "text/html")
 
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				NkString preview = text.Size() > 40 ? text.SubStr(0, 40) : text;
 				return "DropText(\"" + preview + (text.Size() > 40 ? "..." : "") + "\")";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkDropTextEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'un contenu textuel est déposé
-	//   dans la zone de la fenêtre cible.
-	// Déclenchement :
-	//   - Relâchement d'un drag de texte depuis une application source.
-	//   - Validation de l'opération par le système de drag & drop hôte.
-	// Données transportées :
-	//   - data : Structure NkDropTextData avec contenu et type MIME.
-	// Utilisation typique :
-	//   - Insertion de texte dans des champs éditables.
-	//   - Parsing de contenu HTML ou markdown selon le mimeType.
-	//   - Recherche ou filtrage basé sur le texte déposé.
-	// Notes :
-	//   - Le texte est toujours en UTF-8 indépendamment de la source.
-	//   - Le mimeType permet d'adapter le traitement (sanitization HTML...).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'un contenu textuel est déposé
+	 *        dans la zone de la fenêtre cible.
+	 *
+	 * Déclenchement :
+	 *   - Relâchement d'un drag de texte depuis une application source.
+	 *   - Validation de l'opération par le système de drag & drop hôte.
+	 * Utilisation typique :
+	 *   - Insertion de texte dans des champs éditables.
+	 *   - Parsing de contenu HTML ou markdown selon le mimeType.
+	 *   - Recherche ou filtrage basé sur le texte déposé.
+	 * Notes :
+	 *   - Le texte est toujours en UTF-8 indépendamment de la source.
+	 *   - Le mimeType permet d'adapter le traitement (sanitization HTML...).
+	 */
 	class NkDropTextEvent final : public NkEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Text)
 
-			NkDropTextData data;
+			NkDropTextData data; ///< Structure NkDropTextData avec contenu et type MIME.
 
+			/// @brief Construit l'événement autour de ses données.
+			/// @param d Données transportées, copiées dans l'événement.
+			/// @param windowId Identifiant de la fenêtre émettrice (0 : événement global, sans fenêtre).
 			explicit NkDropTextEvent(const NkDropTextData &d = {}, uint64 windowId = 0) noexcept
 				: NkEvent(windowId), data(d) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkDropTextEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "NkDropTextEvent(" + data.ToString() + ")";
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Structure : NkDropImageData
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Conteneur pour les données d'un événement de drop d'image.
-	//   Supporte à la fois les images par URI et les données pixel brutes.
-	// Champs :
-	//   - x, y        : Position de dépose dans la zone client [pixels]
-	//   - sourceUri   : URI de la source de l'image (fichier, data:, http://...)
-	//   - mimeType    : Type MIME de l'image ("image/png", "image/jpeg"...)
-	//   - width/height: Dimensions de l'image en pixels (si disponibles)
-	//   - pixels      : Données RGBA8 brutes (optionnel, peut être vide)
-	// Méthodes :
-	//   - HasPixels() : Retourne true si les données pixel sont disponibles.
-	//   - ToString()  : Formatage lisible avec dimensions et type MIME.
-	// Utilisation :
-	//   - Import d'images depuis le gestionnaire de fichiers.
-	//   - Collage d'images depuis d'autres applications (capture d'écran...).
-	//   - Prévisualisation immédiate via données pixel si disponibles.
-	// Notes :
-	//   - Le format pixels est RGBA8 (4 octets par pixel, ordre R-G-B-A).
-	//   - Si pixels est vide, utiliser sourceUri pour chargement différé.
-	//   - Les dimensions peuvent être 0 si non disponibles dans les métadonnées.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Conteneur pour les données d'un événement de drop d'image.
+	 *        Supporte à la fois les images par URI et les données pixel brutes.
+	 *
+	 * Méthodes :
+	 *   - HasPixels() : Retourne true si les données pixel sont disponibles.
+	 *   - ToString()  : Formatage lisible avec dimensions et type MIME.
+	 * Utilisation :
+	 *   - Import d'images depuis le gestionnaire de fichiers.
+	 *   - Collage d'images depuis d'autres applications (capture d'écran...).
+	 *   - Prévisualisation immédiate via données pixel si disponibles.
+	 * Notes :
+	 *   - Le format pixels est RGBA8 (4 octets par pixel, ordre R-G-B-A).
+	 *   - Si pixels est vide, utiliser sourceUri pour chargement différé.
+	 *   - Les dimensions peuvent être 0 si non disponibles dans les métadonnées.
+	 */
 	struct NkDropImageData {
-			int32 x = 0;
-			int32 y = 0;
-			NkString sourceUri;
-			NkString mimeType;
-			uint32 width = 0;
-			uint32 height = 0;
-			NkVector<uint8> pixels;
+			int32 x = 0; ///< Position de dépose dans la zone client [pixels]
+			int32 y = 0; ///< Position de dépose dans la zone client [pixels]
+			NkString sourceUri; ///< URI de la source de l'image (fichier, data:, http://...)
+			NkString mimeType; ///< Type MIME de l'image ("image/png", "image/jpeg"...)
+			uint32 width = 0; ///< Dimensions de l'image en pixels (si disponibles)
+			uint32 height = 0; ///< Dimensions de l'image en pixels (si disponibles)
+			NkVector<uint8> pixels; ///< Données RGBA8 brutes (optionnel, peut être vide)
 
+			/// @brief Dit si l'image déposée est livrée avec ses pixels.
+			/// @return true si le tampon de pixels n'est pas vide ; false quand seule la source (URI) est connue.
 			bool HasPixels() const {
 				return !pixels.empty();
 			}
 
+			/// @brief Texte lisible de ces données, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const {
 				return NkString::Fmt("DropImage({0}x{1} {2})", width, height, mimeType);
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkDropImageEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsqu'une image est déposée dans la zone
-	//   de la fenêtre cible.
-	// Déclenchement :
-	//   - Relâchement d'un drag d'image depuis une source externe.
-	//   - Validation de l'opération par le système de drag & drop hôte.
-	// Données transportées :
-	//   - data : Structure NkDropImageData avec métadonnées et pixels optionnels.
-	// Utilisation typique :
-	//   - Import d'images dans un éditeur ou visualiseur.
-	//   - Création de textures GPU à partir des données pixel.
-	//   - Affichage de prévisualisation immédiate si pixels disponibles.
-	// Notes :
-	//   - Vérifier HasPixels() avant d'accéder au vecteur pixels.
-	//   - Utiliser sourceUri comme fallback si pixels n'est pas disponible.
-	//   - Le mimeType guide le décodage si un rechargement est nécessaire.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsqu'une image est déposée dans la zone
+	 *        de la fenêtre cible.
+	 *
+	 * Déclenchement :
+	 *   - Relâchement d'un drag d'image depuis une source externe.
+	 *   - Validation de l'opération par le système de drag & drop hôte.
+	 * Utilisation typique :
+	 *   - Import d'images dans un éditeur ou visualiseur.
+	 *   - Création de textures GPU à partir des données pixel.
+	 *   - Affichage de prévisualisation immédiate si pixels disponibles.
+	 * Notes :
+	 *   - Vérifier HasPixels() avant d'accéder au vecteur pixels.
+	 *   - Utiliser sourceUri comme fallback si pixels n'est pas disponible.
+	 *   - Le mimeType guide le décodage si un rechargement est nécessaire.
+	 */
 	class NkDropImageEvent final : public NkEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Drop_Image)
 
-			NkDropImageData data;
+			NkDropImageData data; ///< Structure NkDropImageData avec métadonnées et pixels optionnels.
 
+			/// @brief Construit l'événement autour de ses données.
+			/// @param d Données transportées, copiées dans l'événement.
+			/// @param windowId Identifiant de la fenêtre émettrice (0 : événement global, sans fenêtre).
 			explicit NkDropImageEvent(const NkDropImageData &d = {}, uint64 windowId = 0) noexcept
 				: NkEvent(windowId), data(d) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkDropImageEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "NkDropImageEvent(" + data.ToString() + ")";
 			}

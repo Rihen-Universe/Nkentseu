@@ -52,7 +52,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkKeycodeMap — Table de conversion cross-platform des codes clavier
+	// NkKeycodeMap : Table de conversion cross-platform des codes clavier
 	// =====================================================================
 
 	/**
@@ -261,7 +261,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// Implémentations inline — Conversion Scancode <-> NkKey
+	// Implémentations inline : Conversion Scancode <-> NkKey
 	// =====================================================================
 
 	/// @brief Implémentation de ScancodeToNkKey : délègue à la fonction globale
@@ -378,7 +378,7 @@ namespace nkentseu {
 				return NkKey::NK_Key_Num_9;
 
 			// -------------------------------------------------------------
-			// Lettres (A-Z) — mapping direct depuis les codes ASCII VK
+			// Lettres (A-Z) : mapping direct depuis les codes ASCII VK
 			// -------------------------------------------------------------
 			case 0x41:
 				return NkKey::NK_Key_A;
@@ -1990,7 +1990,7 @@ namespace nkentseu {
 			// Si le key est UNKNOWN, tenter de diagnostiquer la source
 			if (event.GetKey() == NkKey::NK_Key_Unknown) {
 				NK_FOUNDATION_LOG_WARNING(
-					"[{0}] Unknown key detected — verify platform mapping",
+					"[{0}] Unknown key detected : verify platform mapping",
 					platform
 				);
 			}

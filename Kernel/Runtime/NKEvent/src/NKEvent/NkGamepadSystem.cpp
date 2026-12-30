@@ -1,8 +1,8 @@
 /**
  * @file NkGamepadSystem.cpp
- * @brief implÃ©mentation faÃ§ade + sÃ©lection backend
+ * @brief implémentation façade + sélection backend
  * @details CORRECTION : NkEventSystem::Instance() n'existe plus.
- *          Tout dispatch passe par NkWESystem::Events() (NkEventSystem possÃ©dÃ© par NkSystem).
+ *          Tout dispatch passe par NkWESystem::Events() (NkEventSystem possédé par NkSystem).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -16,7 +16,7 @@
 #include "NKMath/NkFunctions.h"
 
 // ---------------------------------------------------------------------------
-// SÃ©lection du backend gamepad par plateforme
+// Sélection du backend gamepad par plateforme
 // ---------------------------------------------------------------------------
 
 namespace nkentseu {
@@ -31,13 +31,13 @@ namespace nkentseu {
 		}
 	} // namespace
 
-	// Sentinelles pour les accÃ¨s invalides
+	// Sentinelles pour les accès invalides
 	NkGamepadSnapshot NkGamepadSystem::mDummySnapshot;
 	NkGamepadInfo NkGamepadSystem::mDummyInfo;
 
 	// -------------------------------------------------------------------------
-	// Helper interne â€” seul point d'accÃ¨s Ã  NkEventSystem.
-	// NkEventSystem::Instance() n'existe plus â†’ NkWESystem::Events().
+	// Helper interne : seul point d'accès à NkEventSystem.
+	// NkEventSystem::Instance() n'existe plus → NkWESystem::Events().
 	// -------------------------------------------------------------------------
 
 	// -------------------------------------------------------------------------
@@ -49,7 +49,7 @@ namespace nkentseu {
 			return 0.f;
 		value = SanitizeAxisValue(value);
 
-		// Les gÃ¢chettes restent dans [0,1], les autres axes dans [-1,1].
+		// Les gâchettes restent dans [0,1], les autres axes dans [-1,1].
 		if (logicalAxisIndex == static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT) ||
 			logicalAxisIndex == static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)) {
 			return math::NkClamp(value, 0.f, 1.f);
@@ -132,7 +132,7 @@ namespace nkentseu {
 				dst = v;
 		}
 
-		// CohÃ©rence dpad boutons <-> axes si non fournis explicitement.
+		// Cohérence dpad boutons <-> axes si non fournis explicitement.
 		const uint32 dpadX = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X);
 		const uint32 dpadY = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y);
 		const uint32 left = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left);
@@ -161,7 +161,7 @@ namespace nkentseu {
 		if (!out.buttons[down] && dpadYValue < -0.5f)
 			out.buttons[down] = true;
 
-		// CohÃ©rence triggers analogiques -> boutons digitaux si absents.
+		// Cohérence triggers analogiques -> boutons digitaux si absents.
 		const uint32 ltA = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT);
 		const uint32 rtA = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT);
 		const uint32 ltB = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_LT_Digital);
@@ -317,7 +317,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// PollGamepads â€” dÃ©tection deltas boutons/axes + fire callbacks
+	// PollGamepads : détection deltas boutons/axes + fire callbacks
 	// -------------------------------------------------------------------------
 
 	void NkGamepadSystem::PollGamepads() {
@@ -331,7 +331,7 @@ namespace nkentseu {
 			const NkGamepadSnapshot &cur = ApplyRemap(i, mRawSnapshot[i]);
 			const NkGamepadSnapshot &prev = mPrevSnapshot[i];
 
-			// Connexion / dÃ©connexion
+			// Connexion / déconnexion
 			if (cur.connected != prev.connected)
 				FireConnect(cur.info, cur.connected);
 
@@ -340,7 +340,7 @@ namespace nkentseu {
 				continue;
 			}
 
-			// Boutons (Ã©vÃ©nements limitÃ©s aux boutons connus par l'enum)
+			// Boutons (événements limités aux boutons connus par l'enum)
 			for (uint32 b = 0; b < EVENT_BUTTON_COUNT; ++b) {
 				if (cur.buttons[b] != prev.buttons[b]) {
 					FireButton(i, static_cast<NkGamepadButton>(b),
@@ -434,7 +434,7 @@ namespace nkentseu {
 			return;
 		mBackend->Rumble(idx, motorLow, motorHigh, triggerLeft, triggerRight, durationMs);
 
-		// Dispatch de l'Ã©vÃ©nement rumble via NkWESystem::Events()
+		// Dispatch de l'événement rumble via NkWESystem::Events()
 		NkGamepadRumbleEvent event(idx, motorLow, motorHigh, triggerLeft, triggerRight, durationMs);
 		if (mEventSystem)
 			mEventSystem->DispatchEvent(event);
@@ -555,7 +555,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// Fire helpers â€” tout le dispatch passe par *mEventSystem = NkWESystem::Events()
+	// Fire helpers : tout le dispatch passe par *mEventSystem = NkWESystem::Events()
 	// -------------------------------------------------------------------------
 
 	void NkGamepadSystem::FireConnect(const NkGamepadInfo &info, bool connected) {
@@ -572,7 +572,7 @@ namespace nkentseu {
 			mEventSystem->DispatchEvent(ev);
 		}
 
-		// Mettre Ã  jour NkEventState.gamepads en mÃªme temps
+		// Mettre à jour NkEventState.gamepads en même temps
 		auto &gpState = mEventSystem->GetInputState().GetGamepads();
 		if (connected)
 			gpState.OnConnect(info.index, info);
@@ -600,7 +600,7 @@ namespace nkentseu {
 			mEventSystem->DispatchEvent(ev);
 		}
 
-		// Mettre Ã  jour NkEventState.gamepads
+		// Mettre à jour NkEventState.gamepads
 		auto *slot = mEventSystem->GetInputState().GetGamepads().GetSlot(idx);
 		if (slot) {
 			if (st == NkButtonState::NK_ButtonState_Pressed)
@@ -624,7 +624,7 @@ namespace nkentseu {
 		NkGamepadAxisEvent ev(idx, ax, value, prevValue);
 		mEventSystem->DispatchEvent(ev);
 
-		// Mettre Ã  jour NkEventState.gamepads
+		// Mettre à jour NkEventState.gamepads
 		auto *slot = mEventSystem->GetInputState().GetGamepads().GetSlot(idx);
 		if (slot)
 			slot->OnAxisMove(ax, value);

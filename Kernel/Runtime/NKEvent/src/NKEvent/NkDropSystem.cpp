@@ -149,9 +149,9 @@ namespace nkentseu {
 				if (!nativeHandle) {
 					return;
 				}
-				// HWND is native handle
-				// Implementation: Register IDropTarget via OLE or DragAcceptFiles()
-				// For now: stub with handle tracking
+				// Le handle natif est un HWND
+				// À faire : enregistrer un IDropTarget par OLE, ou appeler DragAcceptFiles()
+				// Pour l'instant : bouchon qui ne fait que suivre le handle
 				mDropTargets.Insert(reinterpret_cast<usize>(nativeHandle));
 			}
 
@@ -268,8 +268,8 @@ namespace nkentseu {
 				if (!nativeHandle) {
 					return;
 				}
-				// JNI handle to Activity
-				// Implementation: setOnDragListener() for content URIs
+				// Handle JNI de l'Activity
+				// À faire : setOnDragListener() pour les URI de contenu
 				mDropTargets.Insert(reinterpret_cast<usize>(nativeHandle));
 			}
 
@@ -311,8 +311,8 @@ namespace nkentseu {
 				if (!nativeHandle) {
 					return;
 				}
-				// Window (xcb_window_t or X11 Window)
-				// Implementation: Set XdndAware atoms + SelectInput for ClientMessage
+				// Fenêtre (xcb_window_t ou Window X11)
+				// À faire : poser les atomes XdndAware, puis SelectInput pour les ClientMessage
 				mDropTargets.Insert(reinterpret_cast<usize>(nativeHandle));
 			}
 
@@ -352,9 +352,9 @@ namespace nkentseu {
 				if (!nativeHandle) {
 					return;
 				}
-				// HTMLElement* is native handle
-				// Implementation: addEventListener("drop"), addEventListener("dragover")
-				// Use emscripten_run_script to attach DOM listeners
+				// Le handle natif est un HTMLElement*
+				// À faire : addEventListener("drop"), addEventListener("dragover")
+				// Les écouteurs du DOM s'attachent par emscripten_run_script
 				mDropTargets.Insert(reinterpret_cast<usize>(nativeHandle));
 			}
 

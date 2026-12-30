@@ -1,11 +1,11 @@
 /**
  * @file NkEventDispatcher.cpp
  * @brief Implémentation de :
- *        NkInputQuery    — polling direct via NkEventState (membres exacts)
- *        NkActionManager — actions nommées (portage d'ActionManager)
- *        NkAxisManager   — axes nommés (portage d'AxisManager)
+ *        NkInputQuery : polling direct via NkEventState (membres exacts)
+ *        NkActionManager : actions nommées (portage d'ActionManager)
+ *        NkAxisManager : axes nommés (portage d'AxisManager)
  * @details Membres NkEventState utilisés :
- *          state.keyboard.IsKeyPressed(key)    — NkKeyboardInputState
+ *          state.keyboard.IsKeyPressed(key) : NkKeyboardInputState
  *          state.keyboard.IsKeyRepeated(key)
  *          state.keyboard.IsCtrlDown() etc.
  *          state.keyboard.lastKey / lastScancode
@@ -14,7 +14,7 @@
  *          state.mouse.IsLeftDown() / IsRightDown() / IsMiddleDown()
  *          state.mouse.IsAnyButtonPressed()
  *          state.mouse.insideWindow
- *          state.gamepads.IsButtonDown(idx, btn)  — NkGamepadSetState
+ *          state.gamepads.IsButtonDown(idx, btn) : NkGamepadSetState
  *          state.gamepads.GetAxis(idx, ax)
  *          state.gamepads.slots[idx].connected
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -32,7 +32,7 @@
 namespace nkentseu {
 
 	// =========================================================================
-	// NkInputQuery — helper interne
+	// NkInputQuery : helper interne
 	// =========================================================================
 
 	const NkEventState &NkInputQuery::State() const noexcept {
@@ -41,7 +41,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// Clavier — NkKeyboardInputState
+	// Clavier : NkKeyboardInputState
 	// -------------------------------------------------------------------------
 
 	bool NkInputQuery::IsKeyDown(NkKey key) const noexcept {
@@ -77,7 +77,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// Souris — NkMouseInputState
+	// Souris : NkMouseInputState
 	// -------------------------------------------------------------------------
 
 	int32 NkInputQuery::MouseX() const noexcept {
@@ -166,7 +166,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// Manette — NkGamepadSetState (state.gamepads)
+	// Manette : NkGamepadSetState (state.gamepads)
 	// -------------------------------------------------------------------------
 
 	bool NkInputQuery::IsGamepadDown(uint32 idx, NkGamepadButton btn) const noexcept {
@@ -189,7 +189,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkActionManager — portage d'ActionManager
+	// NkActionManager : portage d'ActionManager
 	// =========================================================================
 
 	void NkActionManager::Clear() noexcept {
@@ -272,7 +272,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// NkAxisManager — portage d'AxisManager
+	// NkAxisManager : portage d'AxisManager
 	// =========================================================================
 
 	void NkAxisManager::Clear() noexcept {
@@ -361,26 +361,26 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// LA RAMPE — pourquoi elle travaille en NORMALISE puis multiplie
+	// LA RAMPE : pourquoi elle travaille en NORMALISE puis multiplie
 	//
 	// Une touche est binaire : le resolveur clavier rend 1 ou 0. La version
 	// ci-dessus multiplie par `scale` et sort, d'ou le saut de 0 a -100 que
 	// Rodolf a constate le 26/09. Il n'y avait rien a corriger dans ce calcul :
 	// la progression n'existait pas.
 	//
-	// On lisse donc la valeur NORMALISEE — la somme des bruts, signee par le
-	// sens de chaque `scale` — puis on la convertit avec la course de la
+	// On lisse donc la valeur NORMALISEE : la somme des bruts, signee par le
+	// sens de chaque `scale` : puis on la convertit avec la course de la
 	// commande dominante. C'est ce qui rend `sensitivity` independant de
 	// `scale` : la meme valeur se conduit pareil pour un axe a -1 et a -100.
 	//
 	// ⚠️ LE SIGNE VIENT DU `scale`, LA COURSE DE SA VALEUR ABSOLUE. Deux
 	//    commandes opposees (gauche a -100, droite a +100) toutes deux enfoncees
-	//    donnent une cible normalisee de 0, donc un retour au centre — et non
+	//    donnent une cible normalisee de 0, donc un retour au centre : et non
 	//    deux ordres qui s'additionnent.
 	// =========================================================================
 	void NkAxisManager::UpdateAxes(const NkAxisResolver &resolver, float dt) {
 		// ⚠️ Un `dt` negatif ferait RECULER la rampe, et un `dt` non fini la
-		//    rendrait NaN pour toujours — un axe mort qu'aucun relachement ne
+		//    rendrait NaN pour toujours : un axe mort qu'aucun relachement ne
 		//    reparerait. Les deux sont ramenes a 0 : la rampe ne bouge pas.
 		if (!math::NkIsFinite(dt) || dt < 0.f)
 			dt = 0.f;
@@ -441,7 +441,7 @@ namespace nkentseu {
 			//    redescend passe sous le seuil et cesserait d'emettre : le
 			//    consommateur garderait pour toujours la derniere valeur non
 			//    nulle, un axe bloque a mi-course. On emet donc aussi lorsque la
-			//    valeur a CHANGE, ce qui livre la derniere marche — celle qui
+			//    valeur a CHANGE, ce qui livre la derniere marche : celle qui
 			//    vaut zero.
 			if (math::NkFabs(value) >= dominant->GetMinInterval() || current != previous)
 				FireAxis(name, *dominant, value);

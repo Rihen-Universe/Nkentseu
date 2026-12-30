@@ -39,12 +39,16 @@
 
 namespace nkentseu {
 
+	/// @brief Étape d'une composition de texte (méthode de saisie).
 	enum class NkCompositionPhase : uint8 {
 		NK_CompositionPhase_Begin = 0, ///< l'IME ouvre une composition (texte vide)
 		NK_CompositionPhase_Update,	   ///< le texte en cours a change
 		NK_CompositionPhase_End		   ///< composition terminee (validee ou abandonnee)
 	};
 
+	/// @brief Nom lisible d'une phase, pour les journaux.
+	/// @param p Phase à nommer.
+	/// @return Chaîne statique, jamais nulle.
 	inline const char *NkCompositionPhaseToString(NkCompositionPhase p) noexcept {
 		switch (p) {
 			case NkCompositionPhase::NK_CompositionPhase_Begin:
@@ -58,9 +62,11 @@ namespace nkentseu {
 		}
 	}
 
+	/// @brief Événement de composition de texte : le texte en cours de saisie par une méthode d'entrée, avant
+	///        validation.
 	class NKENTSEU_EVENT_CLASS_EXPORT NkTextCompositionEvent final : public NkEvent {
 		public:
-			static constexpr uint32 TEXT_CAPACITY = 256;
+			static constexpr uint32 TEXT_CAPACITY = 256; ///< Capacité du tampon du texte de composition, en octets
 
 			NK_EVENT_TYPE_FLAGS(NK_EventType_Text_Composition)
 
@@ -74,39 +80,48 @@ namespace nkentseu {
 			/// @param cursor  position du curseur DANS la composition, en code
 			///                points (0 = avant le premier caractere)
 			/// @param windowId fenetre source
+			/// @brief Construit l'événement de composition (paramètres décrits ci-dessus).
 			NKENTSEU_EVENT_API NkTextCompositionEvent(NkCompositionPhase phase, const char *utf8, int32 cursor,
 													  uint64 windowId = 0) noexcept
 				: NkEvent(windowId), mPhase(phase), mCursor(cursor < 0 ? 0 : cursor) {
 				Copy(utf8);
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NKENTSEU_EVENT_API NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkTextCompositionEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NKENTSEU_EVENT_API NkString ToString() const override {
 				return NkString("TextComposition(") + NkCompositionPhaseToString(mPhase) + " \"" + mText + "\")";
 			}
 
+			/// @brief Étape de la composition.
+			/// @return La phase portée par l'événement.
 			NKENTSEU_EVENT_API_INLINE NkCompositionPhase GetPhase() const noexcept {
 				return mPhase;
 			}
 
-			/// La composition entiere, UTF-8, terminee par un zero.
+			/// @brief La composition entiere, UTF-8, terminee par un zero.
 			NKENTSEU_EVENT_API_INLINE const char *GetText() const noexcept {
 				return mText;
 			}
 
-			/// Longueur en OCTETS (pas en caracteres).
+			/// @brief Longueur en OCTETS (pas en caracteres).
 			NKENTSEU_EVENT_API_INLINE uint32 GetLength() const noexcept {
 				return mLength;
 			}
 
-			/// Le curseur, en code points depuis le debut de la composition.
+			/// @brief Le curseur, en code points depuis le debut de la composition.
 			NKENTSEU_EVENT_API_INLINE int32 GetCursor() const noexcept {
 				return mCursor;
 			}
 
+			/// @brief Dit si la composition est vide.
+			/// @return true si le texte a une longueur nulle.
 			NKENTSEU_EVENT_API_INLINE bool IsEmpty() const noexcept {
 				return mLength == 0;
 			}

@@ -57,7 +57,7 @@
 
 namespace nkentseu {
 
-	/// Les seuils. Les valeurs par defaut sont celles des systemes mobiles
+	/// @brief Les seuils. Les valeurs par defaut sont celles des systemes mobiles
 	/// (Android ViewConfiguration, UIKit), ramenees en pixels client.
 	/// ⚠️ EN PIXELS, PAS EN MILLIMETRES : un ecran dense demande des seuils
 	///    plus grands. L'appelant multiplie par la densite (GetDpiScale) s'il
@@ -67,29 +67,36 @@ namespace nkentseu {
 			float32 tapMaxMs = 250.f;		///< au-dela, ce n'est plus une tape
 			float32 doubleTapMaxMs = 300.f; ///< entre le relachement d'une tape et l'appui suivant
 			float32 doubleTapSlopPx = 40.f; ///< distance maximale entre deux tapes enchainees
-			float32 longPressMs = 500.f;
-			float32 swipeMinPx = 50.f;
-			float32 swipeMaxMs = 400.f;
+			float32 longPressMs = 500.f; ///< durée d'immobilité qui fait un appui long, en millisecondes
+			float32 swipeMinPx = 50.f; ///< distance minimale d'un balayage, en pixels
+			float32 swipeMaxMs = 400.f; ///< durée maximale d'un balayage, en millisecondes
 			float32 swipeMinSpeed = 500.f;	 ///< pixels par seconde, vitesse MOYENNE du geste
 			float32 pinchStartRatio = 0.05f; ///< 5 % d'ecart de distance
-			float32 rotateStartDeg = 5.f;
+			float32 rotateStartDeg = 5.f; ///< angle à partir duquel une rotation commence, en degrés
 	};
 
-	/// Recoit chaque geste reconnu. L'evenement vit le temps de l'appel.
+	/// @brief Recoit chaque geste reconnu. L'evenement vit le temps de l'appel.
 	using NkGestureSink = NkFunction<void(NkEvent &)>;
 
+	/// @brief Reconnaît les gestes tactiles (tape, double tape, appui long, balayage, pincement, rotation, déplacement)
+	///        à partir des contacts.
 	class NKENTSEU_EVENT_CLASS_EXPORT NkGestureRecognizer {
 		public:
+			/// @brief Construit un reconnaisseur aux seuils par défaut, sans contact en cours.
 			NkGestureRecognizer() noexcept;
 
+			/// @brief Remplace les seuils.
+			/// @param config Nouveaux seuils, en pixels client et en millisecondes.
 			void SetConfig(const NkGestureConfig &config) noexcept;
+			/// @brief Seuils en service.
+			/// @return La configuration courante.
 			const NkGestureConfig &GetConfig() const noexcept;
 
-			/// Ou partent les gestes. Sans destinataire, ils sont reconnus et
+			/// @brief Ou partent les gestes. Sans destinataire, ils sont reconnus et
 			/// comptes, mais personne ne les recoit.
 			void SetSink(NkGestureSink sink);
 
-			/// Lit un evenement. Tout ce qui n'est pas un contact tactile est
+			/// @brief Lit un evenement. Tout ce qui n'est pas un contact tactile est
 			/// ignore (rend 0).
 			/// @param event  l'evenement tel que la file le rend
 			/// @param timeMs son instant, en millisecondes (base libre, mais la
@@ -97,19 +104,27 @@ namespace nkentseu {
 			/// @return le nombre de gestes emis par cet appel
 			uint32 OnTouchEvent(const NkEvent &event, float64 timeMs) noexcept;
 
-			/// Fait passer le temps sans contact nouveau : c'est ce qui declenche
+			/// @brief Fait passer le temps sans contact nouveau : c'est ce qui declenche
 			/// l'appui long d'un doigt immobile, qui ne produit AUCUN evenement.
 			/// @return le nombre de gestes emis (0 ou 1)
 			uint32 Update(float64 timeMs) noexcept;
 
-			/// Oublie tout : contacts, geste en cours, tape precedente.
+			/// @brief Oublie tout : contacts, geste en cours, tape precedente.
 			void Reset() noexcept;
 
+			/// @brief Nombre de doigts posés.
+			/// @return Le nombre de contacts suivis.
 			uint32 GetActiveContactCount() const noexcept;
+			/// @brief Dit si un déplacement à plusieurs doigts est en cours.
+			/// @return true pendant le geste.
 			bool IsPanning() const noexcept;
+			/// @brief Dit si un pincement est en cours.
+			/// @return true pendant le geste.
 			bool IsPinching() const noexcept;
+			/// @brief Dit si une rotation est en cours.
+			/// @return true pendant le geste.
 			bool IsRotating() const noexcept;
-			/// Total des gestes emis depuis la construction (diagnostic).
+			/// @brief Total des gestes emis depuis la construction (diagnostic).
 			uint64 GetEmittedCount() const noexcept;
 
 		private:

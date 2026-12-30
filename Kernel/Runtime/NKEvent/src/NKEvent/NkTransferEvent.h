@@ -58,7 +58,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkTransferDirection — Énumération du sens de transfert
+	// NkTransferDirection : Énumération du sens de transfert
 	// =====================================================================
 
 	/// @brief Représente la direction d'un transfert de données
@@ -69,7 +69,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferProtocol — Énumération des protocoles/canaux de transfert
+	// NkTransferProtocol : Énumération des protocoles/canaux de transfert
 	// =====================================================================
 
 	/// @brief Représente le protocole ou canal utilisé pour un transfert
@@ -113,7 +113,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkTransferStatus — Énumération des résultats de transfert
+	// NkTransferStatus : Énumération des résultats de transfert
 	// =====================================================================
 
 	/// @brief Représente le résultat final d'un transfert de données
@@ -153,7 +153,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkTransferEvent — Classe de base abstraite pour événements de transfert
+	// NkTransferEvent : Classe de base abstraite pour événements de transfert
 	// =====================================================================
 
 	/**
@@ -184,7 +184,7 @@ namespace nkentseu {
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param transferId Identifiant unique du transfert à associer
 			/// @param windowId Identifiant de la fenêtre source (0 = événement global)
 			NKENTSEU_EVENT_API NkTransferEvent(uint64 transferId, uint64 windowId = 0) noexcept
@@ -195,7 +195,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferBeginEvent — Démarrage d'un transfert
+	// NkTransferBeginEvent : Démarrage d'un transfert
 	// =====================================================================
 
 	/**
@@ -302,7 +302,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferProgressEvent — Mise à jour de progression
+	// NkTransferProgressEvent : Mise à jour de progression
 	// =====================================================================
 
 	/**
@@ -397,7 +397,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferCompleteEvent — Transfert terminé avec succès
+	// NkTransferCompleteEvent : Transfert terminé avec succès
 	// =====================================================================
 
 	/**
@@ -482,7 +482,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferErrorEvent — Transfert interrompu par erreur
+	// NkTransferErrorEvent : Transfert interrompu par erreur
 	// =====================================================================
 
 	/**
@@ -562,7 +562,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferCancelledEvent — Transfert annulé volontairement
+	// NkTransferCancelledEvent : Transfert annulé volontairement
 	// =====================================================================
 
 	/**
@@ -620,7 +620,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTransferDataEvent — Paquet de données brut pour streaming
+	// NkTransferDataEvent : Paquet de données brut pour streaming
 	// =====================================================================
 
 	/**

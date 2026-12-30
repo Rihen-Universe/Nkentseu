@@ -1,6 +1,6 @@
 /**
  * @file NkWindowEvent.cpp
- * @brief Implémentation des événements fenêtre (corps vide — toute la logique
+ * @brief Implémentation des événements fenêtre (corps vide : toute la logique
  *        est inline dans le .h, ce fichier satisfait l'unité de compilation).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.

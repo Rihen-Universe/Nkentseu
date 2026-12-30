@@ -27,7 +27,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkEventCategory — Implémentation des méthodes de sérialisation
+	// NkEventCategory : Implémentation des méthodes de sérialisation
 	// =====================================================================
 
 	/// @brief Convertit une valeur de catégorie en chaîne lisible pour le débogage
@@ -142,7 +142,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkEventType — Implémentation des méthodes de sérialisation
+	// NkEventType : Implémentation des méthodes de sérialisation
 	// =====================================================================
 
 	/// @brief Convertit un type d'événement en chaîne symbolique pour le débogage
@@ -160,7 +160,7 @@ namespace nkentseu {
 				return "NK_NONE";
 
 			// -----------------------------------------------------------------
-			// Groupe : Application — Cycle de vie et logique métier
+			// Groupe : Application, Cycle de vie et logique métier
 			// -----------------------------------------------------------------
 			case NK_EventType_App_Launch:
 				return "NK_APP_LAUNCH";
@@ -174,7 +174,7 @@ namespace nkentseu {
 				return "NK_APP_CLOSE";
 
 			// -----------------------------------------------------------------
-			// Groupe : Fenêtre — Gestion des fenêtres natives
+			// Groupe : Fenêtre, Gestion des fenêtres natives
 			// -----------------------------------------------------------------
 			case NK_EventType_Window_Create:
 				return "NK_WINDOW_CREATE";
@@ -220,7 +220,7 @@ namespace nkentseu {
 				return "NK_WINDOW_HIDDEN";
 
 			// -----------------------------------------------------------------
-			// Groupe : Clavier — Entrées texte et touches
+			// Groupe : Clavier, Entrées texte et touches
 			// -----------------------------------------------------------------
 			case NK_EventType_Key_Pressed:
 				return "NK_KEY_PRESSED";
@@ -234,7 +234,7 @@ namespace nkentseu {
 				return "NK_CHAR_ENTERED";
 
 			// -----------------------------------------------------------------
-			// Groupe : Souris — Pointage, clics et scroll
+			// Groupe : Souris, Pointage, clics et scroll
 			// -----------------------------------------------------------------
 			case NK_EventType_Mouse_Move:
 				return "NK_MOUSE_MOVE";
@@ -266,7 +266,7 @@ namespace nkentseu {
 				return "NK_MOUSE_CAPTURE_END";
 
 			// -----------------------------------------------------------------
-			// Groupe : Manette — Gamepads et contrôleurs
+			// Groupe : Manette, Gamepads et contrôleurs
 			// -----------------------------------------------------------------
 			case NK_EventType_Gamepad_Connect:
 				return "NK_GAMEPAD_CONNECT";
@@ -286,7 +286,7 @@ namespace nkentseu {
 				return "NK_GAMEPAD_TRIGGERED";
 
 			// -----------------------------------------------------------------
-			// Groupe : HID générique — Périphériques non catégorisés
+			// Groupe : HID générique, Périphériques non catégorisés
 			// -----------------------------------------------------------------
 			case NK_EventType_Generic_Connect:
 				return "NK_GENERIC_CONNECT";
@@ -306,7 +306,7 @@ namespace nkentseu {
 				return "NK_GENERIC_TRIGGERED";
 
 			// -----------------------------------------------------------------
-			// Groupe : Tactile / Gestures — Écrans tactiles et multi-touch
+			// Groupe : Tactile / Gestures, Écrans tactiles et multi-touch
 			// -----------------------------------------------------------------
 			case NK_EventType_Touch_Begin:
 				return "NK_TOUCH_BEGIN";
@@ -334,7 +334,7 @@ namespace nkentseu {
 				return "NK_GESTURE_LONG_PRESS";
 
 			// -----------------------------------------------------------------
-			// Groupe : Drag & Drop — Transfert interactif de données
+			// Groupe : Drag & Drop, Transfert interactif de données
 			// -----------------------------------------------------------------
 			case NK_EventType_Drop_File:
 				return "NK_DROP_FILE";
@@ -350,7 +350,7 @@ namespace nkentseu {
 				return "NK_DROP_LEAVE";
 
 			// -----------------------------------------------------------------
-			// Groupe : Système — Événements OS et environnement
+			// Groupe : Système, Événements OS et environnement
 			// -----------------------------------------------------------------
 			case NK_EventType_System_Power:
 				return "NK_SYSTEM_POWER";
@@ -386,7 +386,7 @@ namespace nkentseu {
 	/// @note Ne couvre pas tous les types : ajouter les nouveaux types lors de l'extension
 	NkEventType::Value NkEventType::FromString(const NkString &str) {
 		// Série de comparaisons séquentielles pour chaque type défini
-		// Note : Cette implémentation est linéaire O(n) — suffisante pour le débogage
+		// Note : Cette implémentation est linéaire O(n), suffisante pour le débogage
 		// Pour un parsing fréquent en production, envisager une table de hachage
 
 		// Groupe : Application
@@ -532,7 +532,7 @@ namespace nkentseu {
 			return NK_EventType_Mouse_Capture_End;
 		}
 
-		// Groupe : Transfert et Personnalisé (liste partielle — à étendre si besoin)
+		// Groupe : Transfert et Personnalisé (liste partielle, à étendre si besoin)
 		if (str == "NK_TRANSFER") {
 			return NK_EventType_Transfer;
 		}
@@ -548,7 +548,7 @@ namespace nkentseu {
 	}
 
 	// =====================================================================
-	// NkEvent — Implémentation des méthodes de base
+	// NkEvent : Implémentation des méthodes de base
 	// =====================================================================
 
 	/// @brief Retourne le timestamp courant en millisecondes depuis l'init système
@@ -572,7 +572,7 @@ namespace nkentseu {
 	NkEvent::NkEvent() : mWindowID(0), mTimestamp(GetCurrentTimestamp()), mHandled(false) {
 	}
 
-	/// @brief Constructeur de copie — copie profonde des membres de base
+	/// @brief Constructeur de copie : copie profonde des membres de base
 	/// @param other Référence constante vers l'événement source à dupliquer
 	/// @note Copie les trois membres : windowId, timestamp, handled
 	/// @note Les données spécifiques aux dérivés sont copiées via leur propre copy-ctor
@@ -581,7 +581,7 @@ namespace nkentseu {
 	}
 
 	// -------------------------------------------------------------------------
-	// Implémentations virtuelles par défaut — à surcharger dans les dérivés
+	// Implémentations virtuelles par défaut : à surcharger dans les dérivés
 	// -------------------------------------------------------------------------
 
 	/// @brief Retourne le type de l'événement (implémentation par défaut)
@@ -656,7 +656,7 @@ namespace nkentseu {
 	/// @brief Wrapper statique vers NkEventType::ToString pour commodité d'usage
 	/// @param type Valeur NkEventType::Value à convertir en chaîne
 	/// @return NkString contenant le nom symbolique du type
-	/// @note Délègue directement à NkEventType::ToString() — aucun traitement supplémentaire
+	/// @note Délègue directement à NkEventType::ToString() : aucun traitement supplémentaire
 	NkString NkEvent::TypeToString(NkEventType::Value type) {
 		return NkEventType::ToString(type);
 	}
@@ -664,7 +664,7 @@ namespace nkentseu {
 	/// @brief Wrapper statique vers NkEventCategory::ToString pour commodité d'usage
 	/// @param category Valeur NkEventCategory::Value à convertir en chaîne
 	/// @return NkString contenant le nom symbolique de la catégorie
-	/// @note Délègue directement à NkEventCategory::ToString() — aucun traitement supplémentaire
+	/// @note Délègue directement à NkEventCategory::ToString() : aucun traitement supplémentaire
 	NkString NkEvent::CategoryToString(NkEventCategory::Value category) {
 		return NkEventCategory::ToString(category);
 	}
@@ -896,7 +896,7 @@ namespace nkentseu {
 
 	4. EXTENSIBILITÉ DES ENUMS :
 	   - Lors de l'ajout d'un nouveau NkEventType::Value :
-		 a) Ajouter le case dans ToString() (switch exhaustif — le compilateur avertira si oublié)
+		 a) Ajouter le case dans ToString() (switch exhaustif : le compilateur avertira si oublié)
 		 b) Ajouter le if dans FromString() si le parsing inverse est requis
 		 c) Mettre à jour la documentation Doxygen de l'enum dans NkEvent.h
 

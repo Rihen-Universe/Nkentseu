@@ -40,13 +40,13 @@
 
 namespace nkentseu {
 
-	/// La mutation de banc demandee (voir l'en-tete). Lue une fois.
+	/// @brief La mutation de banc demandee (voir l'en-tete). Lue une fois.
 	inline bool NkKeyboardMutation(const char *name) noexcept {
 		static const char *const v = getenv("NK_CLAVIER_MUTATION");
 		return v && name && std::strcmp(v, name) == 0;
 	}
 
-	/// (18/12/2026) LA LETTRE OU LE CHIFFRE d'un code natif qui vaut l'ASCII :
+	/// @brief (18/12/2026) LA LETTRE OU LE CHIFFRE d'un code natif qui vaut l'ASCII :
 	/// 'A'..'Z' et 'a'..'z' rendent NK_A..NK_Z, '0'..'9' rendent NK_NUM0..NK_NUM9, tout autre
 	/// code NK_UNKNOWN (la position sert alors). Fonction pure, la meme sur toutes les
 	/// plateformes (le banc clavier de l'editeur d'Unkeny la juge sous Windows, (c3)).
@@ -61,7 +61,7 @@ namespace nkentseu {
 		return NkKey::NK_Key_Unknown;
 	}
 
-	/// (18/12/2026) La lettre que la disposition donne, lue dans le code natif
+	/// @brief (18/12/2026) La lettre que la disposition donne, lue dans le code natif
 	/// HORS WINDOWS : Linux (XLib, XCB et Wayland posent le keysym de la disposition) et macOS
 	/// (Cocoa pose le premier caractere de charactersIgnoringModifiers). Les lettres et les
 	/// chiffres seulement ; NK_UNKNOWN ailleurs (Windows a son VK, les autres plateformes un
@@ -75,7 +75,7 @@ namespace nkentseu {
 #endif
 	}
 
-	/// La touche que la DISPOSITION nomme. Sous Windows, le code virtuel porte par
+	/// @brief La touche que la DISPOSITION nomme. Sous Windows, le code virtuel porte par
 	/// l'evenement (GetNativeKey, le VK de WM_KEYDOWN) suit la disposition pour les
 	/// lettres et les chiffres : la touche marquee A sur AZERTY donne VK 'A', quelle
 	/// que soit sa place. A defaut de code natif (un evenement fabrique sans lui) ou
@@ -103,7 +103,7 @@ namespace nkentseu {
 		return e.GetKey();
 	}
 
-	/// Ecrit ctrl, alt et altGr de `m` d'apres les quatre touches TENUES. Windows tient
+	/// @brief Ecrit ctrl, alt et altGr de `m` d'apres les quatre touches TENUES. Windows tient
 	/// AltGr comme Ctrl gauche + Alt droit : les deux ensemble sont AltGr, et ni Ctrl ni
 	/// Alt (un Ctrl droit ou un Alt gauche tenus EN PLUS restent, eux, Ctrl et Alt).
 	/// ⚠️ LIMITE CONNUE : sur une disposition sans AltGr (US), Ctrl gauche + Alt droit

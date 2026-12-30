@@ -56,7 +56,7 @@
 namespace nkentseu {
 
 	// =====================================================================
-	// NkKey — Codes touches sémantiques cross-platform (position US-QWERTY)
+	// NkKey : Codes touches sémantiques cross-platform (position US-QWERTY)
 	// =====================================================================
 
 	/**
@@ -79,7 +79,7 @@ namespace nkentseu {
 	 *       - Les contrôles de jeu (WASD, flèches, touches de fonction)
 	 *       - Toute logique dépendant de la POSITION physique de la touche
 	 *
-	 * @warning Ne pas utiliser NkKey pour la saisie de texte — utiliser
+	 * @warning Ne pas utiliser NkKey pour la saisie de texte : utiliser
 	 *          NkTextInputEvent qui gère correctement l'Unicode et les IME.
 	 */
 	enum class NkKey : uint32 {
@@ -342,7 +342,7 @@ namespace nkentseu {
 	 * ⚠️ CE PRÉDICAT EXISTE PARCE QUE LE TEST NAÏF EST FAUX SUR MOBILE. Écrire
 	 * `key == NK_ESCAPE` couvre le clavier et rate le bouton retour du
 	 * téléphone ; écrire `key == NK_Key_App_Back` fait l'inverse. Les deux
-	 * ensemble sont le même geste pour l'utilisateur — et la moitié qu'on
+	 * ensemble sont le même geste pour l'utilisateur : et la moitié qu'on
 	 * oublie est toujours celle de la plateforme sur laquelle on ne teste pas.
 	 *
 	 * 📌 Jusqu'au 2026-09-03, Android traduisait son bouton retour en
@@ -359,9 +359,9 @@ namespace nkentseu {
 	// Aliases NkKey pour les opérations du pavé numérique (compatibilité Win32 VK_*)
 	// Placés hors de l'enum pour ne pas perturber l'auto-incrément de NK_Key_Max.
 	// Distinction explicite :
-	//   NK_ADD      ≠ NK_EQUALS  — NK_ADD = pavé +, NK_EQUALS = touche = du clavier principal
-	//   NK_SUBTRACT ≠ NK_MINUS   — NK_SUBTRACT = pavé -, NK_MINUS = touche - du clavier principal
-	//   NK_DECIMAL  ≠ NK_PERIOD  — NK_DECIMAL = pavé ., NK_PERIOD = touche . du clavier principal
+	//   NK_ADD      ≠ NK_EQUALS : NK_ADD = pavé +, NK_EQUALS = touche = du clavier principal
+	//   NK_SUBTRACT ≠ NK_MINUS : NK_SUBTRACT = pavé -, NK_MINUS = touche - du clavier principal
+	//   NK_DECIMAL  ≠ NK_PERIOD : NK_DECIMAL = pavé ., NK_PERIOD = touche . du clavier principal
 	// =====================================================================
 	inline constexpr NkKey NK_ADD = NkKey::NK_Key_Numpad_Add;	   ///< Alias: pavé + (distinct de NK_EQUALS)
 	inline constexpr NkKey NK_SUBTRACT = NkKey::NK_Key_Numpad_Sub; ///< Alias: pavé - (distinct de NK_MINUS)
@@ -370,14 +370,14 @@ namespace nkentseu {
 	inline constexpr NkKey NK_DECIMAL = NkKey::NK_Key_Numpad_Dot;  ///< Alias: pavé . (distinct de NK_PERIOD)
 
 	// =====================================================================
-	// Utilitaires pour NkKey — fonctions helper de classification et formatage
+	// Utilitaires pour NkKey : fonctions helper de classification et formatage
 	// =====================================================================
 
 	/// @brief Convertit une valeur NkKey en chaîne lisible pour le débogage
 	/// @param key La valeur de touche à convertir
 	/// @return Pointeur vers une chaîne littérale statique (ex: "NK_A", "NK_SPACE")
 	/// @note Fonction noexcept pour usage dans les contextes critiques
-	/// @note Ne pas libérer la chaîne retournée — mémoire statique
+	/// @note Ne pas libérer la chaîne retournée : mémoire statique
 	const char *NkKeyToString(NkKey key) noexcept;
 
 	/// @brief Compare deux noms d'entrée sans tenir compte de la casse ni des préfixes.
@@ -414,7 +414,7 @@ namespace nkentseu {
 	bool NkKeyIsFunctionKey(NkKey key) noexcept;
 
 	// =====================================================================
-	// NkScancode — Codes physiques USB HID (indépendants du layout)
+	// NkScancode : Codes physiques USB HID (indépendants du layout)
 	// =====================================================================
 
 	/**
@@ -442,7 +442,7 @@ namespace nkentseu {
 		NK_Scancode_Unknown = 0, ///< Scancode inconnu ou non mappé
 
 		// -----------------------------------------------------------------
-		// Lettres (ordre HID, pas alphabétique — basé sur position physique)
+		// Lettres (ordre HID, pas alphabétique : basé sur position physique)
 		// -----------------------------------------------------------------
 		NK_Scancode_A = 0x04, ///< Scancode USB HID pour la touche A (position QWERTY)
 		NK_Scancode_B,		  ///< Scancode USB HID pour la touche B
@@ -498,7 +498,7 @@ namespace nkentseu {
 		NK_Scancode_Left_Bracket = 0x2F,  ///< Crochet ouvrant / accolade ([{)
 		NK_Scancode_Right_Bracket = 0x30, ///< Crochet fermant / accolade (]})
 		NK_Scancode_Backslash = 0x31,	  ///< Backslash / pipe (\|)
-		NK_Scancode_Nonus_Hash = 0x32,	  ///< Hash / tilde (#~) — ISO non-US (entre Enter et LShift)
+		NK_Scancode_Nonus_Hash = 0x32,	  ///< Hash / tilde (#~) : ISO non-US (entre Enter et LShift)
 		NK_Scancode_Semicolon = 0x33,	  ///< Point-virgule / deux-points (;:)
 		NK_Scancode_Apostrophe = 0x34,	  ///< Apostrophe / guillemet ('")
 		NK_Scancode_Grave = 0x35,		  ///< Accent grave / tilde (`~)
@@ -564,11 +564,11 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Aliases courts pour les opérations du pavé numérique
 		// Distinction explicite vis-à-vis des touches identiques du clavier principal :
-		//   NK_Scancode_Add      ≠ NK_Scancode_Equals  (0x2E)  — deux touches physiques distinctes
-		//   NK_Scancode_Subtract ≠ NK_Scancode_Minus   (0x2D)  — idem
+		//   NK_Scancode_Add      ≠ NK_Scancode_Equals  (0x2E) : deux touches physiques distinctes
+		//   NK_Scancode_Subtract ≠ NK_Scancode_Minus   (0x2D) : idem
 		//   NK_Scancode_Multiply : pas d'équivalent direct sur la rangée principale
 		//   NK_Scancode_Divide   : pas d'équivalent direct sur la rangée principale
-		//   NK_Scancode_Decimal  ≠ NK_Scancode_Period  (0x37)  — deux touches physiques distinctes
+		//   NK_Scancode_Decimal  ≠ NK_Scancode_Period  (0x37) : deux touches physiques distinctes
 		// Compatible Win32 (VK_ADD / VK_SUBTRACT / VK_MULTIPLY / VK_DIVIDE / VK_DECIMAL)
 		// -----------------------------------------------------------------
 		NK_Scancode_Add = NK_Scancode_Numpad_Add,	   ///< Alias: pavé numérique + (distinct de NK_Scancode_Equals)
@@ -580,10 +580,10 @@ namespace nkentseu {
 		// -----------------------------------------------------------------
 		// Touches ISO et additionnelles
 		// -----------------------------------------------------------------
-		NK_Scancode_Nonus_Backslash = 0x64, ///< Backslash ISO (entre LShift et Z — claviers européens)
+		NK_Scancode_Nonus_Backslash = 0x64, ///< Backslash ISO (entre LShift et Z : claviers européens)
 		NK_Scancode_Application = 0x65,		///< Touche Menu / Application (clic droit clavier)
 		NK_Scancode_Power = 0x66,			///< Touche Power / Mise en veille
-		NK_Scancode_Numpad_Equals = 0x67,	///< Égal du pavé numérique (=) — macOS / claviers étendus
+		NK_Scancode_Numpad_Equals = 0x67,	///< Égal du pavé numérique (=) : macOS / claviers étendus
 
 		// -----------------------------------------------------------------
 		// Touches de fonction étendues F13–F24
@@ -602,7 +602,7 @@ namespace nkentseu {
 		NK_Scancode_F24,		///< Touche de fonction F24
 
 		// -----------------------------------------------------------------
-		// Touches multimédia (Consumer Usage Page — IDs étendus)
+		// Touches multimédia (Consumer Usage Page : IDs étendus)
 		// -----------------------------------------------------------------
 		NK_Scancode_Media_Play_Pause = 0xE0CD, ///< Lecture/Pause multimédia
 		NK_Scancode_Media_Stop = 0xE0B7,	   ///< Arrêt multimédia
@@ -628,7 +628,7 @@ namespace nkentseu {
 		NK_Scancode_Volume_Down = 0x81, ///< Diminuer le volume
 
 		// -----------------------------------------------------------------
-		// Modificateurs (plage 0xE0–0xE7 — Usage IDs réservés HID)
+		// Modificateurs (plage 0xE0–0xE7 : Usage IDs réservés HID)
 		// -----------------------------------------------------------------
 		NK_Scancode_Left_Ctrl = 0xE0,	///< Control gauche
 		NK_Scancode_Left_Shift = 0xE1,	///< Shift gauche
@@ -664,7 +664,7 @@ namespace nkentseu {
 	/// @param extended Bit 24 du LPARAM (true si touche étendue, préfixe 0xE0)
 	/// @return NkScancode USB HID équivalent, ou NK_Scancode_Unknown si non mappé
 	/// @note Les touches étendues (flèches, Insert, Delete, Ctrl/Alt droits...)
-	///       ont un scancode PS/2 préfixé par 0xE0 — ce bit doit être passé séparément
+	///       ont un scancode PS/2 préfixé par 0xE0 : ce bit doit être passé séparément
 	NkScancode NkScancodeFromWin32(uint32 win32Scancode, bool extended) noexcept;
 
 	/// @brief Convertit un keycode Linux evdev vers un scancode USB HID
@@ -696,7 +696,7 @@ namespace nkentseu {
 	NkScancode NkScancodeFromDOMCode(const char *domCode) noexcept;
 
 	// =====================================================================
-	// NkModifierState — État des modificateurs clavier au moment de l'événement
+	// NkModifierState : État des modificateurs clavier au moment de l'événement
 	// =====================================================================
 
 	/**
@@ -708,10 +708,10 @@ namespace nkentseu {
 	 *
 	 * Modificateurs supportés :
 	 *   - ctrl    : LCtrl OU RCtrl enfoncé (indistinct)
-	 *   - alt     : LAlt enfoncé (hors AltGr — voir altGr séparément)
+	 *   - alt     : LAlt enfoncé (hors AltGr, voir altGr séparément)
 	 *   - shift   : LShift OU RShift enfoncé (indistinct)
 	 *   - super   : LSUPER OU RSUPER enfoncé (Win / Cmd / Meta)
-	 *   - altGr   : AltGr enfoncé (distinct de alt — claviers internationaux)
+	 *   - altGr   : AltGr enfoncé (distinct de alt, claviers internationaux)
 	 *   - numLock : Verrou numérique actif (affecte le pavé numérique)
 	 *   - capLock : Verrou majuscules actif (affecte la casse des lettres)
 	 *   - scrLock : Verrou défilement actif (rarement utilisé aujourd'hui)
@@ -735,14 +735,14 @@ namespace nkentseu {
 			bool capLock = false; ///< true si le verrou majuscules est actif
 			bool scrLock = false; ///< true si le verrou défilement est actif
 
-			/// @brief Constructeur par défaut — tous les modificateurs à false
+			/// @brief Constructeur par défaut : tous les modificateurs à false
 			NkModifierState() = default;
 
 			/// @brief Constructeur rapide pour les modificateurs principaux
 			/// @param ctrl État du modificateur Control
 			/// @param alt État du modificateur Alt (hors AltGr)
 			/// @param shift État du modificateur Shift
-			/// @param super État du modificateur Super (Win/Cmd/Meta) — false par défaut
+			/// @param super État du modificateur Super (Win/Cmd/Meta) : false par défaut
 			/// @note altGr, numLock, capLock, scrLock restent à false avec ce constructeur
 			NKENTSEU_EVENT_API_INLINE NkModifierState(bool ctrl, bool alt, bool shift, bool super = false) noexcept
 				: ctrl(ctrl), alt(alt), shift(shift), super(super) {
@@ -757,20 +757,20 @@ namespace nkentseu {
 
 			/// @brief Vérifie si aucun modificateur principal n'est actif
 			/// @return true si tous les modificateurs principaux sont false
-			/// @note Équivalent à !Any() — fourni pour lisibilité du code
+			/// @note Équivalent à !Any() : fourni pour lisibilité du code
 			NKENTSEU_EVENT_API_INLINE bool IsNone() const noexcept {
 				return !Any();
 			}
 
-			/// @brief Opérateur d'égalité — compare les modificateurs principaux uniquement
+			/// @brief Opérateur d'égalité : compare les modificateurs principaux uniquement
 			/// @param o Autre instance de NkModifierState à comparer
 			/// @return true si ctrl, alt, shift, super et altGr sont identiques
-			/// @note Ne compare pas numLock, capLock, scrLock — considérés comme états, pas modificateurs
+			/// @note Ne compare pas numLock, capLock, scrLock : considérés comme états, pas modificateurs
 			NKENTSEU_EVENT_API_INLINE bool operator==(const NkModifierState &o) const noexcept {
 				return ctrl == o.ctrl && alt == o.alt && shift == o.shift && super == o.super && altGr == o.altGr;
 			}
 
-			/// @brief Opérateur d'inégalité — inverse de operator==
+			/// @brief Opérateur d'inégalité : inverse de operator==
 			/// @param o Autre instance de NkModifierState à comparer
 			/// @return true si les modificateurs principaux diffèrent
 			NKENTSEU_EVENT_API_INLINE bool operator!=(const NkModifierState &o) const noexcept {
@@ -807,7 +807,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkKeyboardEvent — Classe de base abstraite pour événements clavier
+	// NkKeyboardEvent : Classe de base abstraite pour événements clavier
 	// =====================================================================
 
 	/**
@@ -874,7 +874,7 @@ namespace nkentseu {
 
 			/// @brief Indique si la touche est une touche étendue (préfixe E0 PS/2)
 			/// @return true si la touche est dans la plage étendue (flèches, Ctrl droit...)
-			/// @note Utilisé principalement pour le backend Win32 — ignoré sur les autres plateformes
+			/// @note Utilisé principalement pour le backend Win32 : ignoré sur les autres plateformes
 			NKENTSEU_EVENT_API_INLINE bool IsExtended() const noexcept {
 				return mExtended;
 			}
@@ -909,13 +909,13 @@ namespace nkentseu {
 
 			/// @brief Vérifie si AltGr est actif (claviers internationaux)
 			/// @return true si mModifiers.altGr == true
-			/// @note AltGr est distinct de Alt — il permet la saisie de caractères spéciaux
+			/// @note AltGr est distinct de Alt : il permet la saisie de caractères spéciaux
 			NKENTSEU_EVENT_API_INLINE bool HasAltGr() const noexcept {
 				return mModifiers.altGr;
 			}
 
 		protected:
-			/// @brief Constructeur protégé — réservé aux classes dérivées
+			/// @brief Constructeur protégé : réservé aux classes dérivées
 			/// @param key Touche logique (NkKey) associée à l'événement
 			/// @param scancode Code physique USB HID (NkScancode) de la touche
 			/// @param mods État des modificateurs au moment de l'événement
@@ -936,7 +936,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkKeyPressEvent — Touche pressée (première frappe)
+	// NkKeyPressEvent : Touche pressée (première frappe)
 	// =====================================================================
 
 	/**
@@ -1000,7 +1000,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkKeyRepeatEvent — Touche maintenue (auto-repeat généré par l'OS)
+	// NkKeyRepeatEvent : Touche maintenue (auto-repeat généré par l'OS)
 	// =====================================================================
 
 	/**
@@ -1015,7 +1015,7 @@ namespace nkentseu {
 	 *       Un appui très court (tap) ne générera que NkKeyPressEvent + NkKeyReleaseEvent.
 	 *
 	 * @note Le comportement de l'auto-repeat (délai, fréquence) dépend des
-	 *       settings utilisateur de l'OS — ne pas compter sur des valeurs exactes
+	 *       settings utilisateur de l'OS : ne pas compter sur des valeurs exactes
 	 *       pour la logique gameplay critique.
 	 *
 	 * @code
@@ -1074,7 +1074,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkKeyReleaseEvent — Touche relâchée
+	// NkKeyReleaseEvent : Touche relâchée
 	// =====================================================================
 
 	/**
@@ -1136,7 +1136,7 @@ namespace nkentseu {
 	};
 
 	// =====================================================================
-	// NkTextInputEvent — Caractère Unicode produit (après IME/layout)
+	// NkTextInputEvent : Caractère Unicode produit (après IME/layout)
 	// =====================================================================
 
 	/**
@@ -1150,7 +1150,7 @@ namespace nkentseu {
 	 *
 	 * @note Cet événement est destiné à la SAISIE DE TEXTE :
 	 *       - Champs de formulaire, éditeurs de code, chats, recherche...
-	 *       - Ne pas utiliser pour les raccourcis clavier — utiliser NkKeyPressEvent
+	 *       - Ne pas utiliser pour les raccourcis clavier : utiliser NkKeyPressEvent
 	 *
 	 * @note Le caractère est encodé en UTF-8 dans mUtf8 (null-terminated, max 4 octets)
 	 *       et le codepoint Unicode brut est disponible via GetCodepoint() (UTF-32).
@@ -1215,7 +1215,7 @@ namespace nkentseu {
 
 			/// @brief Retourne la représentation UTF-8 du caractère (null-terminated)
 			/// @return const char* pointant vers un buffer de max 5 octets (4 + null)
-			/// @note Ne pas modifier le buffer retourné — mémoire interne à l'événement
+			/// @note Ne pas modifier le buffer retourné : mémoire interne à l'événement
 			/// @note Pour les caractères ASCII, mUtf8[1] == '\0' (chaîne d'un seul octet)
 			NKENTSEU_EVENT_API_INLINE const char *GetUtf8() const noexcept {
 				return mUtf8;
@@ -1242,7 +1242,7 @@ namespace nkentseu {
 			/// @brief Encode un codepoint Unicode en UTF-8 dans le buffer mUtf8
 			/// @param cp Codepoint à encoder (0x0000–0x10FFFF)
 			/// @note Implémentation conforme à la spec UTF-8 (RFC 3629)
-			/// @note Les codepoints invalides (> 0x10FFFF) ne sont pas validés ici — responsabilité de l'appelant
+			/// @note Les codepoints invalides (> 0x10FFFF) ne sont pas validés ici : responsabilité de l'appelant
 			NKENTSEU_EVENT_API_INLINE void EncodeUtf8(uint32 cp) noexcept {
 				if (cp < 0x80) {
 					// ASCII : 1 octet, bit 7 à 0
@@ -1636,7 +1636,7 @@ namespace nkentseu {
 	1. DISTINCTION NkKeyPressEvent vs NkTextInputEvent :
 	   - NkKeyPressEvent : pour les RACCOURCIS et CONTRÔLES (position physique)
 	   - NkTextInputEvent : pour la SAISIE DE TEXTE (caractère Unicode produit)
-	   - Ne jamais utiliser NkKeyPressEvent pour insérer du texte — cela briserait
+	   - Ne jamais utiliser NkKeyPressEvent pour insérer du texte : cela briserait
 		 la saisie avec des layouts non-QWERTY ou des IME asiatiques
 
 	2. GESTION DES MODIFICATEURS :

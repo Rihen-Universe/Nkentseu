@@ -45,28 +45,22 @@ namespace nkentseu {
 	// Section : Définition des types et énumérations graphiques
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Type : NkGraphicsApi
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Alias vers le type d'API graphique défini dans le module platform.
-	//   Permet d'identifier le backend de rendu actif à l'exécution.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Alias vers le type d'API graphique défini dans le module platform.
+	 *        Permet d'identifier le backend de rendu actif à l'exécution.
+	 */
 	using NkGraphicsApi = graphics::NkGraphicsApi;
 
-	// -------------------------------------------------------------------------
-	// Fonction : NkGraphicsApiToString
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Convertit une valeur NkGraphicsApi en chaîne de caractères lisible.
-	// Paramètres :
-	//   - api : Valeur de l'énumération NkGraphicsApi à convertir.
-	// Retour :
-	//   Pointeur vers une chaîne statique décrivant l'API graphique.
-	// Notes :
-	//   - Fonction noexcept : garantie de ne pas lever d'exception.
-	//   - Retourne "None" pour toute valeur non reconnue (fallback sécurisé).
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Convertit une valeur NkGraphicsApi en chaîne de caractères lisible.
+	 *
+	 * Notes :
+	 *   - Fonction noexcept : garantie de ne pas lever d'exception.
+	 *   - Retourne "None" pour toute valeur non reconnue (fallback sécurisé).
+	 *
+	 * @param api Valeur de l'énumération NkGraphicsApi à convertir.
+	 * @return Pointeur vers une chaîne statique décrivant l'API graphique.
+	 */
 	inline const char *NkGraphicsApiToString(NkGraphicsApi api) noexcept {
 		switch (api) {
 			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
@@ -92,42 +86,32 @@ namespace nkentseu {
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// Énumération : NkGpuMemoryLevel
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Niveaux de pression mémoire GPU utilisés pour signaler l'état de la
-	//   mémoire vidéo et déclencher des stratégies de libération adaptatives.
-	// Valeurs :
-	//   - NK_GpuMemoryLevel_Normal   : Mémoire suffisante, aucun action requise.
-	//   - NK_GpuMemoryLevel_Low      : Avertissement, libérer les caches non essentiels.
-	//   - NK_GpuMemoryLevel_Critical : Urgence, libérer toutes ressources temporaires.
-	//   - NK_GpuMemoryLevel_Max      : Valeur sentinelle pour les itérations.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Niveaux de pression mémoire GPU utilisés pour signaler l'état de la
+	 *        mémoire vidéo et déclencher des stratégies de libération adaptatives.
+	 */
 	enum class NkGpuMemoryLevel : uint32 {
-		NK_GpuMemoryLevel_Normal = 0,
-		NK_GpuMemoryLevel_Low,
-		NK_GpuMemoryLevel_Critical,
-		NK_GpuMemoryLevel_Max
+		NK_GpuMemoryLevel_Normal = 0, ///< Mémoire suffisante, aucun action requise.
+		NK_GpuMemoryLevel_Low, ///< Avertissement, libérer les caches non essentiels.
+		NK_GpuMemoryLevel_Critical, ///< Urgence, libérer toutes ressources temporaires.
+		NK_GpuMemoryLevel_Max ///< Valeur sentinelle pour les itérations.
 	};
 
 	// =========================================================================
 	// Section : Hiérarchie des classes d'événements graphiques
 	// =========================================================================
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Classe de base abstraite pour tous les événements de la catégorie
-	//   graphique. Centralise la gestion de l'identifiant de fenêtre source.
-	// Héritage :
-	//   - Public : NkEvent
-	// Catégorie :
-	//   - NK_EventCategory_Graphics (via macro NK_EVENT_CATEGORY_FLAGS)
-	// Utilisation :
-	//   Ne pas instancier directement. Utiliser les classes dérivées.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Classe de base abstraite pour tous les événements de la catégorie
+	 *        graphique. Centralise la gestion de l'identifiant de fenêtre source.
+	 *
+	 * Héritage :
+	 *   - Public : NkEvent
+	 * Catégorie :
+	 *   - NK_EventCategory_Graphics (via macro NK_EVENT_CATEGORY_FLAGS)
+	 * Utilisation :
+	 *   Ne pas instancier directement. Utiliser les classes dérivées.
+	 */
 	class NkGraphicsEvent : public NkEvent {
 		public:
 			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Graphics)
@@ -137,18 +121,16 @@ namespace nkentseu {
 			}
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsContextReadyEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsque le contexte graphique est créé et opérationnel.
-	//   Signale que l'application peut charger ses ressources GPU.
-	// Déclenchement :
-	//   - Après l'initialisation réussie d'OpenGL/Vulkan/D3D/etc.
-	//   - Après une récupération suite à NkGraphicsContextLostEvent.
-	// Données transportées :
-	//   - API graphique utilisée, dimensions initiales du framebuffer.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsque le contexte graphique est créé et opérationnel.
+	 *        Signale que l'application peut charger ses ressources GPU.
+	 *
+	 * Déclenchement :
+	 *   - Après l'initialisation réussie d'OpenGL/Vulkan/D3D/etc.
+	 *   - Après une récupération suite à NkGraphicsContextLostEvent.
+	 * Données transportées :
+	 *   - API graphique utilisée, dimensions initiales du framebuffer.
+	 */
 	class NkGraphicsContextReadyEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Render)
@@ -157,22 +139,32 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mApi(api), mWidth(width), mHeight(height) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsContextReadyEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GfxContextReady({0} {1}x{2})", NkGraphicsApiToString(mApi), mWidth, mHeight);
 			}
 
+			/// @brief API graphique du contexte créé.
+			/// @return L'API (OpenGL, Vulkan, DirectX, Metal, logiciel).
 			NkGraphicsApi GetApi() const noexcept {
 				return mApi;
 			}
 
+			/// @brief Largeur de la surface de rendu.
+			/// @return La largeur en pixels.
 			uint32 GetWidth() const noexcept {
 				return mWidth;
 			}
 
+			/// @brief Hauteur de la surface de rendu.
+			/// @return La hauteur en pixels.
 			uint32 GetHeight() const noexcept {
 				return mHeight;
 			}
@@ -183,19 +175,17 @@ namespace nkentseu {
 			uint32 mHeight = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsContextLostEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lors de la perte inattendue du contexte graphique.
-	//   Nécessite la libération immédiate de toutes les ressources GPU.
-	// Causes possibles :
-	//   - Mise en veille de l'appareil, changement d'adaptateur, crash driver.
-	//   - Erreurs matérielles ou logicielles (VK_ERROR_DEVICE_LOST).
-	// Action requise :
-	//   - Libérer textures, buffers, pipelines, shaders.
-	//   - Attendre NkGraphicsContextReadyEvent pour reconstruction.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lors de la perte inattendue du contexte graphique.
+	 *        Nécessite la libération immédiate de toutes les ressources GPU.
+	 *
+	 * Causes possibles :
+	 *   - Mise en veille de l'appareil, changement d'adaptateur, crash driver.
+	 *   - Erreurs matérielles ou logicielles (VK_ERROR_DEVICE_LOST).
+	 * Action requise :
+	 *   - Libérer textures, buffers, pipelines, shaders.
+	 *   - Attendre NkGraphicsContextReadyEvent pour reconstruction.
+	 */
 	class NkGraphicsContextLostEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Close)
@@ -204,14 +194,20 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mReason(traits::NkMove(reason)) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsContextLostEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return "GfxContextLost(" + (mReason.Empty() ? "unknown" : mReason) + ")";
 			}
 
+			/// @brief Raison de la perte du contexte.
+			/// @return Le texte donné par le dorsal ; vide s'il n'en donne pas.
 			const NkString &GetReason() const noexcept {
 				return mReason;
 			}
@@ -220,17 +216,15 @@ namespace nkentseu {
 			NkString mReason;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsContextResizeEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsque les dimensions du framebuffer changent.
-	//   Déclenche la recréation des ressources dépendantes de la résolution.
-	// Cas d'usage :
-	//   - Redimensionnement de fenêtre, changement DPI, mode plein écran.
-	// Données transportées :
-	//   - Nouvelles dimensions, dimensions précédentes, ratio d'aspect calculé.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsque les dimensions du framebuffer changent.
+	 *        Déclenche la recréation des ressources dépendantes de la résolution.
+	 *
+	 * Cas d'usage :
+	 *   - Redimensionnement de fenêtre, changement DPI, mode plein écran.
+	 * Données transportées :
+	 *   - Nouvelles dimensions, dimensions précédentes, ratio d'aspect calculé.
+	 */
 	class NkGraphicsContextResizeEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Update)
@@ -240,30 +234,44 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mWidth(width), mHeight(height), mPrevWidth(prevW), mPrevHeight(prevH) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsContextResizeEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GfxContextResize({0}x{1} -> {2}x{3})", mPrevWidth, mPrevHeight, mWidth, mHeight);
 			}
 
+			/// @brief Nouvelle largeur de la surface de rendu.
+			/// @return La largeur en pixels.
 			uint32 GetWidth() const noexcept {
 				return mWidth;
 			}
 
+			/// @brief Nouvelle hauteur de la surface de rendu.
+			/// @return La hauteur en pixels.
 			uint32 GetHeight() const noexcept {
 				return mHeight;
 			}
 
+			/// @brief Largeur avant le redimensionnement.
+			/// @return La largeur en pixels.
 			uint32 GetPrevWidth() const noexcept {
 				return mPrevWidth;
 			}
 
+			/// @brief Hauteur avant le redimensionnement.
+			/// @return La hauteur en pixels.
 			uint32 GetPrevHeight() const noexcept {
 				return mPrevHeight;
 			}
 
+			/// @brief Rapport largeur sur hauteur de la nouvelle surface.
+			/// @return Le rapport ; 0 si la hauteur est nulle.
 			float GetAspectRatio() const noexcept {
 				return (mHeight > 0) ? static_cast<float>(mWidth) / static_cast<float>(mHeight) : 0.f;
 			}
@@ -275,17 +283,15 @@ namespace nkentseu {
 			uint32 mPrevHeight = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsFrameBeginEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis au début de chaque frame de rendu GPU.
-	//   Point d'entrée pour la préparation des données de frame.
-	// Utilisation typique :
-	//   - Réinitialisation des uniform buffers dynamiques.
-	//   - Synchronisation des ressources en double/triple buffering.
-	//   - Début des markers de profiling GPU/CPU.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis au début de chaque frame de rendu GPU.
+	 *        Point d'entrée pour la préparation des données de frame.
+	 *
+	 * Utilisation typique :
+	 *   - Réinitialisation des uniform buffers dynamiques.
+	 *   - Synchronisation des ressources en double/triple buffering.
+	 *   - Début des markers de profiling GPU/CPU.
+	 */
 	class NkGraphicsFrameBeginEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Tick)
@@ -294,18 +300,26 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mFrameIndex(frameIndex), mFrameInFlight(frameInFlight) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsFrameBeginEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GfxFrameBegin(frame={0} inFlight={1})", mFrameIndex, mFrameInFlight);
 			}
 
+			/// @brief Numéro de l'image qui commence.
+			/// @return Le compteur d'images depuis le démarrage.
 			uint64 GetFrameIndex() const noexcept {
 				return mFrameIndex;
 			}
 
+			/// @brief Indice de l'image parmi celles en cours de préparation.
+			/// @return L'indice de l'image en vol.
 			uint32 GetFrameInFlight() const noexcept {
 				return mFrameInFlight;
 			}
@@ -315,18 +329,16 @@ namespace nkentseu {
 			uint32 mFrameInFlight = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsFrameEndEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis après la présentation d'une frame (swapchain present).
-	//   Transporte les métriques de performance pour l'analyse et l'ajustement.
-	// Métriques fournies :
-	//   - Temps GPU effectif de rendu (ms).
-	//   - Temps CPU d'enregistrement des commandes (ms).
-	// Utilisation :
-	//   - Profiling temps réel, adaptation dynamique de la qualité graphique.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis après la présentation d'une frame (swapchain present).
+	 *        Transporte les métriques de performance pour l'analyse et l'ajustement.
+	 *
+	 * Métriques fournies :
+	 *   - Temps GPU effectif de rendu (ms).
+	 *   - Temps CPU d'enregistrement des commandes (ms).
+	 * Utilisation :
+	 *   - Profiling temps réel, adaptation dynamique de la qualité graphique.
+	 */
 	class NkGraphicsFrameEndEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Launch)
@@ -336,23 +348,33 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mFrameIndex(frameIndex), mGpuTimeMs(gpuTimeMs), mCpuTimeMs(cpuTimeMs) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsFrameEndEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GfxFrameEnd(frame={0} GPU={1:.3}ms CPU={2:.3}ms)", mFrameIndex, mGpuTimeMs,
 									 mCpuTimeMs);
 			}
 
+			/// @brief Numéro de l'image qui se termine.
+			/// @return Le compteur d'images depuis le démarrage.
 			uint64 GetFrameIndex() const noexcept {
 				return mFrameIndex;
 			}
 
+			/// @brief Temps passé par la carte graphique sur l'image.
+			/// @return La durée en millisecondes.
 			float64 GetGpuTimeMs() const noexcept {
 				return mGpuTimeMs;
 			}
 
+			/// @brief Temps passé par le processeur sur l'image.
+			/// @return La durée en millisecondes.
 			float64 GetCpuTimeMs() const noexcept {
 				return mCpuTimeMs;
 			}
@@ -363,18 +385,16 @@ namespace nkentseu {
 			float64 mCpuTimeMs = 0.0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsGpuMemoryEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis lorsque le pilote signale une pression mémoire GPU.
-	//   Critique pour les plateformes mobiles et GPU à mémoire partagée.
-	// Stratégie de réponse recommandée :
-	//   - LOW : Libérer les caches de textures, réduire les LOD.
-	//   - CRITICAL : Libérer toutes ressources non visibles, baisser la qualité.
-	// Données transportées :
-	//   - Niveau de pression, mémoire disponible/totale en Mo.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis lorsque le pilote signale une pression mémoire GPU.
+	 *        Critique pour les plateformes mobiles et GPU à mémoire partagée.
+	 *
+	 * Stratégie de réponse recommandée :
+	 *   - LOW : Libérer les caches de textures, réduire les LOD.
+	 *   - CRITICAL : Libérer toutes ressources non visibles, baisser la qualité.
+	 * Données transportées :
+	 *   - Niveau de pression, mémoire disponible/totale en Mo.
+	 */
 	class NkGraphicsGpuMemoryEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Tick)
@@ -384,28 +404,40 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mLevel(level), mAvailableMb(availableMb), mTotalMb(totalMb) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsGpuMemoryEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				const char *lvls[] = {"NORMAL", "LOW", "CRITICAL"};
 				uint32 idx = static_cast<uint32>(mLevel);
 				return NkString::Fmt("GfxGpuMemory({0} avail={1}MB)", (idx < 3 ? lvls[idx] : "?"), mAvailableMb);
 			}
 
+			/// @brief Niveau d'alerte de la mémoire vidéo.
+			/// @return Le niveau signalé.
 			NkGpuMemoryLevel GetLevel() const noexcept {
 				return mLevel;
 			}
 
+			/// @brief Mémoire vidéo encore libre.
+			/// @return La quantité en mégaoctets.
 			uint32 GetAvailableMb() const noexcept {
 				return mAvailableMb;
 			}
 
+			/// @brief Mémoire vidéo totale.
+			/// @return La quantité en mégaoctets.
 			uint32 GetTotalMb() const noexcept {
 				return mTotalMb;
 			}
 
+			/// @brief Dit si la mémoire vidéo est au niveau critique.
+			/// @return true si le niveau est NK_GpuMemoryLevel_Critical.
 			bool IsCritical() const noexcept {
 				return mLevel == NkGpuMemoryLevel::NK_GpuMemoryLevel_Critical;
 			}
@@ -416,16 +448,14 @@ namespace nkentseu {
 			uint32 mTotalMb = 0;
 	};
 
-	// -------------------------------------------------------------------------
-	// Classe : NkGraphicsVSyncEvent
-	// -------------------------------------------------------------------------
-	// Description :
-	//   Événement émis à la réception du signal VSync du moniteur.
-	//   Permet une synchronisation précise sans dépendre du timer système.
-	// Notes importantes :
-	//   - Support dépendant du backend graphique et du pilote.
-	//   - Utile pour le mode "frame-locked" ou la régulation manuelle du FPS.
-	// -------------------------------------------------------------------------
+	/**
+	 * @brief Événement émis à la réception du signal VSync du moniteur.
+	 *        Permet une synchronisation précise sans dépendre du timer système.
+	 *
+	 * Notes importantes :
+	 *   - Support dépendant du backend graphique et du pilote.
+	 *   - Utile pour le mode "frame-locked" ou la régulation manuelle du FPS.
+	 */
 	class NkGraphicsVSyncEvent final : public NkGraphicsEvent {
 		public:
 			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Render)
@@ -434,18 +464,26 @@ namespace nkentseu {
 				: NkGraphicsEvent(windowId), mDisplayIndex(displayIndex), mRefreshRateHz(refreshRateHz) {
 			}
 
+			/// @brief Copie polymorphe de l'événement, allouée par l'allocateur par défaut de NKMemory.
+			/// @return La copie ; elle se libère par ce même allocateur (NkEventPtr le fait), jamais par delete.
 			NkEvent *Clone() const override {
 				return nkentseu::memory::NkGetDefaultAllocator().New<NkGraphicsVSyncEvent>(*this);
 			}
 
+			/// @brief Texte lisible de l'événement, pour les journaux et le débogage.
+			/// @return La chaîne formatée.
 			NkString ToString() const override {
 				return NkString::Fmt("GfxVSync(display={0} {1}Hz)", mDisplayIndex, mRefreshRateHz);
 			}
 
+			/// @brief Écran concerné par la synchronisation verticale.
+			/// @return L'indice de l'écran.
 			uint32 GetDisplayIndex() const noexcept {
 				return mDisplayIndex;
 			}
 
+			/// @brief Fréquence de rafraîchissement de l'écran.
+			/// @return La fréquence en hertz.
 			uint32 GetRefreshRateHz() const noexcept {
 				return mRefreshRateHz;
 			}

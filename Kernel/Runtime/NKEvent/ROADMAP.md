@@ -1,4 +1,4 @@
-# NKEvent — Roadmap
+# NKEvent : Roadmap
 
 État actuel (mai 2026) : Système d'événements typés mature avec hiérarchie
 complète (Application, Window, Keyboard, Mouse, Touch, Gamepad, HID, Drop,
@@ -6,32 +6,39 @@ Transfer, System, Custom, Graphics) + dispatcher push/pull + ring buffer
 dual-priorité. 28 fichiers, ~3-4k LOC. Stable et utilisé par NKWindow,
 NKContext, NKUI, NKRenderer et Nkentseu/Core.
 
+Documentation du code (30/12/2026) : chaque déclaration publique des en-têtes
+porte son bloc Doxygen (`@brief`, puis `@param` et `@return` quand elle en a) ;
+le relevé du module rend 0 déclaration sans `@brief`. Reste à faire : remettre
+les accents dans les commentaires écrits sans accents, et retirer des
+commentaires les mentions datées de l'historique (elles vont dans le journal
+des changements).
+
 ---
 
 ## Synthèse
 
 | Phase / Composant | Statut | Effort | Priorité |
 |-------------------|--------|--------|----------|
-| `NkEvent` base + RTTI léger (`Is<T>`/`As<T>`) | Livré | — | — |
-| Hiérarchie `NkEventType` + `NkEventCategory` | Livré | — | — |
-| Events Application (Launch/Tick/Update/Render/Close) | Livré | — | — |
-| Events Window (Create/Close/Resize/Move/Focus/...) | Livré | — | — |
-| Events Keyboard (Press/Repeat/Release/TextInput) | Livré | — | — |
-| Events Mouse (Move/Raw/Button/Wheel/Scroll/Enter/Leave) | Livré | — | — |
-| Events Touch + Gestures (Pinch/Rotate/Pan/Swipe/Tap) | Livré | — | — |
-| Events Gamepad (Connect/Button/Axis/Stick/Rumble) | Livré | — | — |
-| Events HID générique + mapper | Livré | — | — |
-| Events Drop (File/Text/Image/Enter/Over/Leave) | Livré | — | — |
+| `NkEvent` base + RTTI léger (`Is<T>`/`As<T>`) | Livré | - | - |
+| Hiérarchie `NkEventType` + `NkEventCategory` | Livré | - | - |
+| Events Application (Launch/Tick/Update/Render/Close) | Livré | - | - |
+| Events Window (Create/Close/Resize/Move/Focus/...) | Livré | - | - |
+| Events Keyboard (Press/Repeat/Release/TextInput) | Livré | - | - |
+| Events Mouse (Move/Raw/Button/Wheel/Scroll/Enter/Leave) | Livré | - | - |
+| Events Touch + Gestures (Pinch/Rotate/Pan/Swipe/Tap) | Livré | - | - |
+| Events Gamepad (Connect/Button/Axis/Stick/Rumble) | Livré | - | - |
+| Events HID générique + mapper | Livré | - | - |
+| Events Drop (File/Text/Image/Enter/Over/Leave) | Livré | - | - |
 | Events System (Power/Locale/Display/Memory) | Partiel | M | Moyenne |
-| Events Transfer + Custom + Graphics | Livré | — | — |
-| `NkEventSystem` ring buffer dual-priorité | Livré | — | — |
-| `NkEventDispatcher` (push) + `NkInputQuery` (pull) | Livré | — | — |
-| `NkActionManager` / `NkAxisManager` (input bindings) | Livré | — | — |
-| `NkGamepadSystem` cross-platform | Livré | — | — |
-| `NkGamepadMappingPersistence` (SDL DB-like) | Livré | — | — |
-| `NkDropSystem` (façade activation backend) | Livré | — | — |
-| `NkEventState` snapshots polling | Livré | — | — |
-| `NkCallbackGuard` RAII | Livré | — | — |
+| Events Transfer + Custom + Graphics | Livré | - | - |
+| `NkEventSystem` ring buffer dual-priorité | Livré | - | - |
+| `NkEventDispatcher` (push) + `NkInputQuery` (pull) | Livré | - | - |
+| `NkActionManager` / `NkAxisManager` (input bindings) | Livré | - | - |
+| `NkGamepadSystem` cross-platform | Livré | - | - |
+| `NkGamepadMappingPersistence` (SDL DB-like) | Livré | - | - |
+| `NkDropSystem` (façade activation backend) | Livré | - | - |
+| `NkEventState` snapshots polling | Livré | - | - |
+| `NkCallbackGuard` RAII | Livré | - | - |
 | Replay / record d'événements | TODO | M | Basse |
 | Thread-safe enqueue cross-thread | Partiel | M | Moyenne |
 | Tests unitaires complets | TODO | M | Haute |
@@ -43,10 +50,10 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 
 ## Livré
 
-### Phase A — `NkEvent` core
+### Phase A `NkEvent` core
 - Classe de base polymorphe avec destructeur virtuel
   ([NkEvent.h](src/NKEvent/NkEvent.h)).
-- RTTI léger via `GetStaticType()` / `Is<T>()` / `As<T>()` — pas de
+- RTTI léger via `GetStaticType()` / `Is<T>()` / `As<T>()` pas de
   `dynamic_cast` requis, casting type-safe en O(1).
 - Macros boilerplate `NK_EVENT_TYPE_FLAGS(type)` +
   `NK_EVENT_CATEGORY_FLAGS(cat)` + `NK_EVENT_BIND_HANDLER(method)`.
@@ -57,7 +64,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - Alias callbacks : `EventObserver`, `EventObserverRef`, `EventHandler`,
   `EventHandlerRef`, `NkEventCallback` (basé `NkFunction`).
 
-### Phase B — Typologie complète
+### Phase B : Typologie complète
 - **`NkEventType`** : ~70 valeurs réparties en groupes thématiques
   (App, Window, Keyboard, Mouse, Gamepad, HID, Touch, Drop, System,
   Transfer, Custom). Sentinelle finale `NK_EVENT_COUNT`.
@@ -68,7 +75,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - Helpers : `NkCategoryHas`, `NkCategoryEmpty`, `NkCategoryFull`.
 - Conversions string ↔ enum (`ToString` / `FromString`) pour debug et logs.
 
-### Phase C — Events spécifiques
+### Phase C : Events spécifiques
 
 #### Application ([NkApplicationEvent.h](src/NKEvent/NkApplicationEvent.h))
 - `NkAppLaunchEvent` (args CLI), `NkAppTickEvent` (deltaTime),
@@ -137,7 +144,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 #### Custom ([NkCustomEvent.h](src/NKEvent/NkCustomEvent.h))
 - Type générique utilisateur avec payload `void*` + id custom.
 
-### Phase D — `NkEventSystem`
+### Phase D `NkEventSystem`
 - Owné par `NkWESystem` (NKWindow), plus de singleton autoproclamé.
 - **Ring buffer dual-priorité** ([NkEventSystem.h](src/NKEvent/NkEventSystem.h)
   ligne 137) :
@@ -145,14 +152,14 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
     gamepad connect, app close/launch.
   - NORMAL (512 slots, drop-oldest) : mouse move, touch move, axis motion.
   - Pop priorise HIGH puis NORMAL.
-- **Filtres typés par fenêtre** : `AddEventCallback<T>(cb, windowId)` —
+- **Filtres typés par fenêtre** : `AddEventCallback<T>(cb, windowId)` 
   callback ignore les events provenant d'autres fenêtres.
 - **RAII guard** : `AddEventCallbackGuard<T>` retourne un `NkCallbackGuard`
   qui désinscrit automatiquement à destruction.
 - **Polling** :
-  - `PollEvent()` — pointeur valide jusqu'au prochain appel (zero-alloc).
-  - `PollEventCopy()` — `NkEventPtr` (durée de vie contrôlée).
-  - `PollEvents()` — boucle interne avec dispatch global + per-window.
+  - `PollEvent()` pointeur valide jusqu'au prochain appel (zero-alloc).
+  - `PollEventCopy()` `NkEventPtr` (durée de vie contrôlée).
+  - `PollEvents()` boucle interne avec dispatch global + per-window.
 - **Direct dispatch** : `DispatchEvent(T&&)` immédiat (template forward).
 - **Pont public** : `EnqueuePublic(evt, winId)` pour les callbacks
   statiques platform (Wayland, Android, WASM, UIKit).
@@ -162,7 +169,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   automatiquement si activé.
 - Assertions thread ID en debug sur PollEvent / PollEvents.
 
-### Phase E — `NkEventDispatcher`
+### Phase E `NkEventDispatcher`
 ([NkEventDispatcher.h](src/NKEvent/NkEventDispatcher.h))
 - Routeur push : `dispatcher.Dispatch<T>(handler)` renvoie bool
   (true = consommé).
@@ -177,7 +184,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - Conversion 1:1 depuis l'ancien EventBroker / InputManager / ActionManager
   / AxisManager du projet précédent.
 
-### Phase F — `NkEventState`
+### Phase F `NkEventState`
 ([NkEventState.h](src/NKEvent/NkEventState.h))
 - **États sémantiques légers** : `NkWindowState`, `NkRegionState`,
   `NkConnectionState`, `NkResizeState`, `NkAxisState`, `NkAxisDirection`,
@@ -190,7 +197,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   - `NkGamepadSetState` (8 slots NK_MAX_GAMEPADS)
   - `NkEventState` (agrégat global, lecture seule applicative).
 
-### Phase G — `NkGamepadSystem`
+### Phase G `NkGamepadSystem`
 ([NkGamepadSystem.h](src/NKEvent/NkGamepadSystem.h))
 - Cross-platform via interface `NkIGamepad` PIMPL.
 - 8 backends fournis par NKWindow (XInput+DirectInput, IOKit/GCController,
@@ -206,7 +213,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   ([NkGamepadMappingPersistence.h](src/NKEvent/NkGamepadMappingPersistence.h))
   : DB de mappings type SDL game controller DB, par GUID device, JSON-able.
 
-### Phase H — `NkDropSystem`
+### Phase H `NkDropSystem`
 ([NkDropSystem.h](src/NKEvent/NkDropSystem.h))
 - Façade activation backend Drag&Drop, déléguée à NKWindow par plateforme :
   Win32 OLE, UWP DataTransfer, Cocoa registerForDraggedTypes, UIKit
@@ -215,7 +222,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 - API : `NkEnableDropTarget(nativeHandle)` / `NkDisableDropTarget`.
 - Appel automatique si `NkWindowConfig::dropEnabled == true`.
 
-### Phase I — Logging configurable
+### Phase I : Logging configurable
 - `NK_EVENTSYS_TRACE_VERBOSE` (off par défaut) pour tracer chaque step
   AddEventCallback / dispatch (utile debug Android).
 
@@ -253,7 +260,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 
 ### Documentation publique
 - Pas de `docs.md` ou `use.md` dans NKEvent (à la différence de NKWindow).
-- Les exemples sont en bas du `.h` (NkEvent.h lignes 654-980) — extraire
+- Les exemples sont en bas du `.h` (NkEvent.h lignes 654-980) : extraire
   vers un guide externe.
 
 ---
@@ -269,7 +276,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
 
 ### Observer pattern typé statique
 - Actuellement les callbacks passent par `NkFunction<void(NkEvent*)>` avec
-  cast `As<T>()` dans le wrapper — léger overhead.
+  cast `As<T>()` dans le wrapper : léger overhead.
 - Alternative : registres `NkVector<NkFunction<void(T*)>>` par type T,
   zéro cast à la dispatch. ~1-2h de refactor.
 
@@ -291,7 +298,7 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   composition pre-commit.
 
 ### Gamepad capteurs avancés
-- Touchpad gestures (DualSense, DualShock 4) — touchpad events séparés
+- Touchpad gestures (DualSense, DualShock 4) : touchpad events séparés
   des touch événements UI.
 - Adaptive triggers DualSense (resistance, vibration ciblée).
 - LED color set (DualSense, JoyCon).
@@ -314,11 +321,11 @@ Légende : Livré, Partiel, En cours, TODO, Abandonné.
   perdus si l'app n'appelle pas PollEvents au moins une fois par frame.
   Doc utilisateur : appel obligatoire chaque frame.
 - **Timestamp** : `GetCurrentTimestamp()` utilise `std::chrono` malgré la
-  contrainte zero-STL des couches de base — à migrer vers `NKTime/NkChrono`
+  contrainte zero-STL des couches de base : à migrer vers `NKTime/NkChrono`
   (déjà inclus dans le header).
 - **`NkGenericHidMapper`** : inclut encore `<algorithm>` et `<cmath>` STL
-  — à remplacer par NKMath/NkFunctions équivalents.
-- **`NkEvent.h`** : inclut `<cstdint>`, `<string>`, `<chrono>` STL — à
+  à remplacer par NKMath/NkFunctions équivalents.
+- **`NkEvent.h`** : inclut `<cstdint>`, `<string>`, `<chrono>` STL, à
   vérifier que c'est uniquement pour les exemples en commentaire.
 
 ---
