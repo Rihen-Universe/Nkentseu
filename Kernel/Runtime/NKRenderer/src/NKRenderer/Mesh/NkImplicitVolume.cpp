@@ -22,6 +22,12 @@ namespace nkentseu {
 			const float32 NK_IMPLICIT_FAR = 1.0e30f;
 			/** @brief La marque d'une case sans sommet. */
 			const uint32 NK_IMPLICIT_NO_VERTEX = 0xFFFFFFFFu;
+			/**
+			 * @brief L'amortissement du placement par erreur quadratique, par zéro de la case.
+			 * @details Une direction que les plans fixent avec un poids sous 5 % du nombre de zéros reste près du point
+			 *          moyen : les plans presque parallèles d'une surface douce ne tirent pas le sommet au loin.
+			 */
+			const float32 NK_IMPLICIT_QUADRIC_DAMPING = 0.05f;
 
 			/** @brief Les douze arêtes d'une case, par leurs coins (bit 0 : +x, bit 1 : +y, bit 2 : +z). */
 			const uint32 NK_IMPLICIT_CELL_EDGES[12][2] = {{0u, 1u}, {2u, 3u}, {4u, 5u}, {6u, 7u}, {0u, 2u}, {1u, 3u},
@@ -478,6 +484,11 @@ namespace nkentseu {
 							FartherThan(cull[i], primitive, p, -field + blend + margin, mutation)) {
 							continue;
 						}
+						// Épaississement : son poids est nul à plus d'un demi-passage hors de son volume.
+						if (operation == NkImplicitOperation::NK_ImplicitOperation_Thicken &&
+							FartherThan(cull[i], primitive, p, 0.5f * blend + margin, mutation)) {
+							continue;
+						}
 					}
 					const float32 distance = PrimitiveDistance(volume, primitive, p, mutation);
 					if (operation == NkImplicitOperation::NK_ImplicitOperation_Union) {
@@ -499,8 +510,19 @@ namespace nkentseu {
 						}
 						// Creuser, c'est intersecter avec l'extérieur du volume : max(f, -d) = -min(-f, d).
 						field = -NkImplicitSmoothUnion(-field, distance, blend);
-					} else {
+					} else if (operation == NkImplicitOperation::NK_ImplicitOperation_Intersect) {
 						field = -NkImplicitSmoothUnion(-field, -distance, blend);
+					} else {
+						if (mutation == 9u) {
+							continue;
+						}
+						// La couche : pleine à plus d'un demi-passage dedans, nulle à plus d'un demi-passage dehors.
+						float32 weight = distance < 0.f ? 1.f : 0.f;
+						if (blend > 0.f) {
+							const float32 t = Max(0.f, Min(1.f, 0.5f - distance / blend));
+							weight = t * t * (3.f - 2.f * t);
+						}
+						field -= primitive.thickness * weight;
 					}
 				}
 				if (region) {
@@ -542,6 +564,97 @@ namespace nkentseu {
 					p = Sub(p, Scale(gradient, move / math::NkSqrt(slope2)));
 				}
 				return p;
+			}
+
+			/**
+			 * @brief Le départ d'un sommet au minimum de l'erreur quadratique des plans tangents aux zéros de sa case.
+			 * @details Chaque arête traversée donne un zéro q (interpolé entre ses deux coins) et la normale n du champ
+			 *          en q. Le point cherché minimise la somme des (n . (x - q))^2, amortie vers le point moyen c des
+			 *          zéros : x = c + d avec (N + lambda I) d = r, N = somme des n n^T, r = somme des n (n . (q - c)).
+			 *          Une direction que les plans ne fixent pas (le long d'une arête vive, ou partout sur une face
+			 *          plate) garde le point moyen. Le système est symétrique défini positif (lambda > 0) : il se
+			 * résout par ses cofacteurs. Le point est ensuite ramené dans sa case (sauf contre-épreuve 8). Tout se
+			 *          calcule en unités de case, où les coins valent 0 ou 1.
+			 * @param volume La forme.
+			 * @param corners Les valeurs du champ aux huit coins (bit 0 : +x, bit 1 : +y, bit 2 : +z), de signes mêlés.
+			 * @param cellLow Le coin minimal de la case, en coordonnées monde.
+			 * @param h Le pas de la grille.
+			 * @param mutation La contre-épreuve lue (7 : normales ignorées ; 8 : pas de borne à la case).
+			 * @param cull Les bornes de l'écart des volumes lointains, ou nullptr.
+			 * @return Le départ du sommet, en coordonnées monde.
+			 */
+			NkVec3f QuadricVertex(const NkImplicitVolume &volume, const float32 *corners, const NkVec3f &cellLow,
+								  float32 h, uint32 mutation, const NkImplicitCullBound *cull) {
+				NkVec3f zeros[12];
+				uint32 count = 0u;
+				NkVec3f mass = V3(0.f, 0.f, 0.f);
+				for (uint32 edge = 0u; edge < 12u; ++edge) {
+					const uint32 from = NK_IMPLICIT_CELL_EDGES[edge][0];
+					const uint32 to = NK_IMPLICIT_CELL_EDGES[edge][1];
+					const float32 a = corners[from];
+					const float32 b = corners[to];
+					if ((a < 0.f) == (b < 0.f)) {
+						continue;
+					}
+					const float32 t = a / (a - b);
+					const NkVec3f start =
+						V3((float32)(from & 1u), (float32)((from >> 1u) & 1u), (float32)((from >> 2u) & 1u));
+					const NkVec3f end = V3((float32)(to & 1u), (float32)((to >> 1u) & 1u), (float32)((to >> 2u) & 1u));
+					zeros[count] = Add(start, Scale(Sub(end, start), t));
+					mass = Add(mass, zeros[count]);
+					++count;
+				}
+				// Des coins de signes mêlés ont toujours une arête qui change de signe ; la garde protège la division.
+				if (count == 0u) {
+					return Add(cellLow, V3(0.5f * h, 0.5f * h, 0.5f * h));
+				}
+				mass = Scale(mass, 1.f / (float32)count);
+
+				// N + lambda I, symétrique : six termes ; puis le second membre r.
+				const float32 lambda = NK_IMPLICIT_QUADRIC_DAMPING * (float32)count;
+				float32 nxx = lambda;
+				float32 nxy = 0.f;
+				float32 nxz = 0.f;
+				float32 nyy = lambda;
+				float32 nyz = 0.f;
+				float32 nzz = lambda;
+				NkVec3f r = V3(0.f, 0.f, 0.f);
+				if (mutation != 7u) {
+					const float32 gradientStep = h * 0.01f;
+					for (uint32 i = 0u; i < count; ++i) {
+						const NkVec3f world = Add(cellLow, Scale(zeros[i], h));
+						const NkVec3f n = Unit(FieldGradient(volume, world, gradientStep, mutation, cull));
+						nxx += n.x * n.x;
+						nxy += n.x * n.y;
+						nxz += n.x * n.z;
+						nyy += n.y * n.y;
+						nyz += n.y * n.z;
+						nzz += n.z * n.z;
+						r = Add(r, Scale(n, Dot(n, Sub(zeros[i], mass))));
+					}
+				}
+				const float32 cxx = nyy * nzz - nyz * nyz;
+				const float32 cxy = nxz * nyz - nxy * nzz;
+				const float32 cxz = nxy * nyz - nxz * nyy;
+				const float32 cyy = nxx * nzz - nxz * nxz;
+				const float32 cyz = nxy * nxz - nxx * nyz;
+				const float32 czz = nxx * nyy - nxy * nxy;
+				const float32 det = nxx * cxx + nxy * cxy + nxz * cxz;
+				NkVec3f x = mass;
+				// Le déterminant vaut au moins lambda^3 : la garde ne sert qu'à un gradient non fini.
+				if (det > 1e-12f) {
+					const float32 inverse = 1.f / det;
+					x.x += (cxx * r.x + cxy * r.y + cxz * r.z) * inverse;
+					x.y += (cxy * r.x + cyy * r.y + cyz * r.z) * inverse;
+					x.z += (cxz * r.x + cyz * r.y + czz * r.z) * inverse;
+				}
+				// Dans sa case : un sommet qui en sort croiserait ceux des cases voisines et replierait leurs quads.
+				if (mutation != 8u) {
+					x.x = Max(0.f, Min(1.f, x.x));
+					x.y = Max(0.f, Min(1.f, x.y));
+					x.z = Max(0.f, Min(1.f, x.z));
+				}
+				return Add(cellLow, Scale(x, h));
 			}
 
 			/** @brief Ajoute un quad, dans l'ordre donné ou à rebours. */
@@ -618,10 +731,14 @@ namespace nkentseu {
 		bool NkImplicitBounds(const NkImplicitVolume &volume, NkVec3f &boundsMin, NkVec3f &boundsMax) {
 			bool any = false;
 			float32 largestBlend = 0.f;
+			float32 largestThickness = 0.f;
 			const usize count = volume.primitives.Size();
 			for (usize i = 0u; i < count; ++i) {
 				const NkImplicitPrimitive &primitive = volume.primitives[i];
 				largestBlend = Max(largestBlend, primitive.blend);
+				if (i != 0u && primitive.operation == NkImplicitOperation::NK_ImplicitOperation_Thicken) {
+					largestThickness = Max(largestThickness, primitive.thickness);
+				}
 				if (i != 0u && primitive.operation != NkImplicitOperation::NK_ImplicitOperation_Union) {
 					continue;
 				}
@@ -681,8 +798,8 @@ namespace nkentseu {
 			if (!any) {
 				return false;
 			}
-			// Un fondu de rayon k gonfle la surface d'au plus k / 4.
-			const float32 swell = largestBlend * 0.25f;
+			// Un fondu de rayon k gonfle la surface d'au plus k / 4 ; une couche, de son épaisseur.
+			const float32 swell = largestBlend * 0.25f + largestThickness;
 			boundsMin = Sub(boundsMin, V3(swell, swell, swell));
 			boundsMax = Add(boundsMax, V3(swell, swell, swell));
 			return true;
@@ -767,9 +884,23 @@ namespace nkentseu {
 							continue;
 						}
 						cellVertex[cell] = (uint32)out.positions.Size();
-						if (mutation == 1u || !params.massPointStart) {
+						if (mutation == 1u || (!params.massPointStart && !params.quadricStart)) {
 							out.positions.PushBack(V3(low.x + h * ((float32)i + 0.5f), low.y + h * ((float32)j + 0.5f),
 													  low.z + h * ((float32)k + 0.5f)));
+							continue;
+						}
+						// Sur demande, le minimum de l'erreur quadratique des plans tangents de ses zéros : voir
+						// NkImplicitMeshParams::quadricStart.
+						if (params.quadricStart) {
+							float32 corners[8];
+							for (uint32 corner = 0u; corner < 8u; ++corner) {
+								corners[corner] =
+									values[(usize)((i + (corner & 1u)) + rowNodes * (j + ((corner >> 1u) & 1u)) +
+												   sliceNodes * (k + ((corner >> 2u) & 1u)))];
+							}
+							const NkVec3f cellLow =
+								V3(low.x + h * (float32)i, low.y + h * (float32)j, low.z + h * (float32)k);
+							out.positions.PushBack(QuadricVertex(volume, corners, cellLow, h, mutation, cull));
 							continue;
 						}
 						// Sur demande, le sommet part du point moyen des zéros interpolés sur les arêtes traversées de

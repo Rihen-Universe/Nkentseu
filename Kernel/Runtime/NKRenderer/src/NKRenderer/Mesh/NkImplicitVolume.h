@@ -11,13 +11,16 @@
  *            h = max(k - |a - b|, 0) / k ; union = min(a, b) - h * h * k / 4.
  *          La soustraction est l'intersection lisse avec l'opposé ; l'intersection lisse est l'opposé de l'union
  *          des opposés. Loi mesurée par le banc : deux sphères de rayon R dont les centres sont distants de D,
- *          fondues avec k, ont un col de rayon sqrt((R + k / 4)^2 - D^2 / 4).
+ *          fondues avec k, ont un col de rayon sqrt((R + k / 4)^2 - D^2 / 4). L'épaississement n'est pas une
+ *          combinaison de deux formes : il abaisse le champ dans un volume-région (voir
+ *          NkImplicitPrimitive::thickness), comme un vêtement posé sur le corps (maillot, pantalon, semelle).
  *
  *          Le maillage : une grille de pas h ; une case traversée par la surface porte UN sommet ; une arête de
  *          grille traversée donne UN quad entre les quatre cases qui la bordent (contour dual : 100 % de quads).
  *          Le sommet part du centre de sa case (ou, sur demande, du point moyen des zéros de ses arêtes : voir
- *          NkImplicitMeshParams::massPointStart), puis il est REPROJETÉ sur f = 0 par des pas de Newton le long du
- *          gradient ; une détente tangente régularise ensuite les quads, chaque passe suivie d'une reprojection.
+ *          NkImplicitMeshParams::massPointStart, ou du minimum de l'erreur quadratique des plans tangents de ses zéros
+ * : NkImplicitMeshParams::quadricStart), puis il est REPROJETÉ sur f = 0 par des pas de Newton le long du gradient ;
+ * une détente tangente régularise ensuite les quads, chaque passe suivie d'une reprojection.
  *
  *          Chaque sommet porte la RÉGION du volume qui fait la surface à cet endroit : le dernier volume d'ajout dont
  *          la distance passe sous le champ qu'il rejoint (un creux posé après ne la lui retire pas ; un globe posé
@@ -46,7 +49,10 @@
  *            4 = le loft ignore sa profondeur arrière (l'avant sert des deux côtés) ;
  *            5 = l'écart des volumes lointains oublie leur taille (il écarte des volumes qui comptent) ;
  *            6 = la région revient au volume le plus enfoncé (l'ancienne règle : le globe prend la région de la
- *                paupière creusée autour de lui).
+ *                paupière creusée autour de lui) ;
+ *            7 = le placement par erreur quadratique ignore les normales (le sommet reste au point moyen) ;
+ *            8 = le placement par erreur quadratique n'est plus borné à sa case (il peut partir loin de la surface) ;
+ *            9 = les épaississements sont ignorés (aucune couche n'est posée).
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -91,9 +97,10 @@ namespace nkentseu {
 
 		/** @brief Comment un volume se combine à ce qui le précède dans la liste. */
 		enum class NkImplicitOperation : uint32 {
-			NK_ImplicitOperation_Union = 0,	   ///< Ajoute de la matière.
-			NK_ImplicitOperation_Subtract = 1, ///< Creuse (une orbite, une bouche).
-			NK_ImplicitOperation_Intersect = 2 ///< Ne garde que la partie commune.
+			NK_ImplicitOperation_Union = 0,		///< Ajoute de la matière.
+			NK_ImplicitOperation_Subtract = 1,	///< Creuse (une orbite, une bouche).
+			NK_ImplicitOperation_Intersect = 2, ///< Ne garde que la partie commune.
+			NK_ImplicitOperation_Thicken = 3	///< Épaissit la forme dans le volume (un vêtement, une semelle).
 		};
 
 		/** @brief Un volume simple, sa combinaison et son fondu. */
@@ -120,8 +127,21 @@ namespace nkentseu {
 				uint32 sectionCount = 0u;
 				/** @brief Loft : l'exposant n de la superellipse des sections (2 = ellipse ; plus grand = plus carré). */
 				float32 exponent = 2.f;
-				/** @brief Le rayon de fondu k avec ce qui précède, en unités monde (0 = raccord vif). */
+				/**
+				 * @brief Le rayon de fondu k avec ce qui précède, en unités monde (0 = raccord vif).
+				 * @details Pour un épaississement, c'est la largeur du passage doux au bord du volume.
+				 */
 				float32 blend = 0.f;
+				/**
+				 * @brief Épaississement (NK_ImplicitOperation_Thicken) : la hauteur ajoutée à la forme dans ce volume,
+				 * en unités monde ; négative, la forme s'amincit.
+				 * @details Le champ devient f - thickness x s(1/2 - d / blend), d étant la distance de ce volume et s
+				 * le pas lisse t^2 (3 - 2 t) borné à [0, 1] : pleine épaisseur à plus de blend / 2 dedans, rien à plus
+				 *          de blend / 2 dehors (blend nul : un saut net au bord). C'est la couche d'un vêtement posée
+				 * sur le corps fini : elle se place après les volumes qu'elle habille. Elle ne prend la région de
+				 *          personne : la surface garde celle du volume qu'elle couvre.
+				 */
+				float32 thickness = 0.f;
 				/** @brief La région portée par les sommets que ce volume domine. */
 				uint32 region = 0u;
 		};
@@ -158,6 +178,17 @@ namespace nkentseu {
 				 *          viennent du détail sous la case, pas du départ.
 				 */
 				bool massPointStart = false;
+				/**
+				 * @brief Faire partir chaque sommet du minimum de l'erreur quadratique des plans tangents aux zéros de
+				 * sa case (placement du contour dual classique), borné à la case.
+				 * @details Chaque arête traversée donne un zéro (interpolé) et la normale du champ en ce zéro ; le
+				 * sommet est le point le plus proche de tous ces plans à la fois, amorti vers le point moyen des zéros
+				 *          (une direction que les plans ne fixent pas reste au point moyen), puis ramené dans sa case.
+				 *          Il se pose ainsi SUR une arête vive ou un coin (le bord d'une lentille, d'une paupière,
+				 * d'une fente) au lieu de l'arrondir. Prioritaire sur `massPointStart`. Faux (le défaut) tant que la
+				 *          mesure ne le donne pas gagnant partout : voir le banc de placement du harnais.
+				 */
+				bool quadricStart = false;
 		};
 
 		/** @brief Le maillage d'un champ : des positions, des quads, une région par sommet. */

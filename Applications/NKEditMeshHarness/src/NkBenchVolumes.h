@@ -26,6 +26,22 @@
 nkentseu::int32 NkBenchImplicitVolumeRun();
 
 /**
+ * @brief Lance le banc du départ des sommets (centre, point moyen, erreur quadratique), dans `--volumes-implicites`.
+ * @details Ses critères s'ajoutent aux compteurs de l'appelant ; ses mesures sans verdict s'affichent en lignes MESURE.
+ * @param checks Le compteur des critères de l'appelant (augmenté d'un par critère).
+ * @param failures Le compteur des critères rouges de l'appelant.
+ */
+void NkBenchImplicitPlacementRun(nkentseu::int32 &checks, nkentseu::int32 &failures);
+
+/**
+ * @brief Lance le banc de l'épaississement (une couche dans une région), dans `--volumes-implicites`.
+ * @details Ses critères s'ajoutent aux compteurs de l'appelant.
+ * @param checks Le compteur des critères de l'appelant (augmenté d'un par critère).
+ * @param failures Le compteur des critères rouges de l'appelant.
+ */
+void NkBenchImplicitThicknessRun(nkentseu::int32 &checks, nkentseu::int32 &failures);
+
+/**
  * @brief Lance le banc du tube d'anneaux (NkRingTube), sur des tables synthétiques.
  * @return 0 si tous les critères sont verts, 1 sinon.
  */

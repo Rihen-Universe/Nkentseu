@@ -3319,3 +3319,32 @@ une pièce sort d'une autre (épaule, hanche, cou).
 **Leçon du personnage, à l'œil** : rebâti par ce code d'après une planche mesurée (recette hors dépôt), le corps
 rejoint la référence ; ce qui reste vient des détails plus petits qu'une case (bord d'oreille, paupière, fente de
 la bouche, bout du crâne) : un pas plus fin ou un placement par arêtes vives, pas un fondu de plus.
+
+### Suite du lot P1 : le départ par erreur quadratique, l'épaississement (30/12/2026, soir)
+
+- **Le départ par erreur quadratique** (`NkImplicitMeshParams::quadricStart`, FAUX par défaut) : chaque arête
+  traversée de la case donne un zéro et la normale du champ en ce zéro ; le sommet part du point le plus proche de
+  tous ces plans, amorti vers le point moyen (`NK_IMPLICIT_QUADRIC_DAMPING`, 5 % par zéro), borné à sa case. Banc
+  `lentille/arete-vive` : sur le bord vif d'une lentille (h = 0,05), il manque le bord de 0,0021 contre 0,0067 au
+  centre et au point moyen ; `placement/depart-dans-sa-case` : 0 départ hors de sa case sur 11 872.
+  Contre-épreuves : `NK_IMPLICIT_MUTE=7` (normales ignorées) et `8` (pas de borne) rougissent chacune le sien.
+  Mesuré sans vainqueur partout, d'où le défaut gardé : sur la gélule (six calages, faces retournées), avec la
+  détente centre 5, point moyen 15, quadrique 10 ; sans détente centre 17, point moyen 10, quadrique 2 ; sur le
+  personnage (3 mm, faces retournées et arêtes non variétés) centre avec détente 30 et 12, quadrique 51 et 15 ;
+  sans détente centre 84 et 98, quadrique 51 et 17. Le quadrique répare le départ sans détente, mais le défaut
+  (centre puis détente) reste le meilleur sur le personnage.
+  Recette : `placement centre|moyen|quadrique`, `detente n`.
+- **L'épaississement** (`NK_ImplicitOperation_Thicken`, `NkImplicitPrimitive::thickness`) : dans un volume-région,
+  le champ s'abaisse de l'épaisseur, avec un passage doux de la largeur du fondu (pas lisse) ; négative, la forme
+  s'amincit. C'est la couche d'un vêtement posée sur le corps fini (maillot, pantalon, semelle) : la surface garde
+  la région du volume qu'elle couvre ; les bornes du maillage comptent l'épaisseur. Banc `epaisseur/couche` et
+  `epaisseur/amincie` (sphère, e = 3 cases) : dedans R + e et dehors R à 0 près, au bord R + e/2, surface fermée ;
+  `NK_IMPLICIT_MUTE=9` les rougit. Recette : opération `^`, fin de ligne `epaisseur e`.
+- Bancs (`NKEditMeshHarness --volumes-implicites`) : 62 critères, 0 rouge ; contre-épreuves 1 à 9 chacune rouge.
+  Sources des bancs neufs : `Applications/NKEditMeshHarness/src/NkBenchImplicitPlacement.cpp`,
+  `NkBenchImplicitThickness.cpp`. Construction : 0 erreur, 0 avertissement.
+
+**Leçon du personnage, mesurée** : le champ de la référence lu à nos sommets montrait des volumes identiques au
+centième de millimètre ; ce qui manquait (l'ourlet de la taille, le rebord des semelles) était une ÉPAISSEUR de
+vêtement, pas un volume ni une coupe. Avec les couches, l'écart moyen tombe de 1,8 mm à 0,09 mm. Restent : les
+cheveux et les sourcils en relief, les détails plus fins qu'une case (fente de bouche, coins des yeux).

@@ -839,13 +839,17 @@ namespace {
 	 *                     section t cx cy demiLargeur avant arriere      (au moins deux, t croissant)
 	 *                     fin
 	 *            plafond N                                               (nœuds de grille au plus)
-	 *          OP vaut `+` (unir), `-` (creuser) ou `&` (intersecter). `miroir` pose le volume deux fois, la seconde
-	 *          avec x opposé. Un ellipsoïde ou un loft peut finir par `repere ux uy uz vx vy vz wx wy wz` (ses trois
-	 *          axes ; par défaut ceux du monde) : pour le loft, la largeur suit u, la profondeur v (l'avant du côté
-	 *          négatif), la longueur w. L'ordre des lignes est l'ordre d'application.
+	 *            placement centre|moyen|quadrique                        (départ des sommets ; défaut : centre)
+	 *            detente n                                               (passes de détente ; défaut : 2)
+	 *          OP vaut `+` (unir), `-` (creuser), `&` (intersecter) ou `^` (épaissir : le volume est la région d'une
+	 *          couche, son fondu la largeur du passage doux, et la ligne finit par `epaisseur e`, e < 0 amincit).
+	 *          `miroir` pose le volume deux fois, la seconde avec x opposé. Un ellipsoïde ou un loft peut finir par
+	 *          `repere ux uy uz vx vy vz wx wy wz` (ses trois axes ; par défaut ceux du monde) : pour le loft, la
+	 *          largeur suit u, la profondeur v (l'avant du côté négatif), la longueur w.
+	 *          L'ordre des lignes est l'ordre d'application.
 	 * @return false avec la ligne fautive dans `why`.
 	 */
-	bool ReadRecipe(const NkString &text, NkImplicitVolume &volume, float32 &cellSize, uint32 &maxGridNodes, char *why,
+	bool ReadRecipe(const NkString &text, NkImplicitVolume &volume, NkImplicitMeshParams &params, char *why,
 					uint32 cap) {
 		const char *data = text.CStr();
 		const usize size = text.Length();
@@ -901,7 +905,7 @@ namespace {
 				continue;
 			}
 			if (WordIs(word, "pas")) {
-				if (!NextNumbers(data, lineEnd, cursor, &cellSize, 1u)) {
+				if (!NextNumbers(data, lineEnd, cursor, &params.cellSize, 1u)) {
 					NkSnprintf(why, (usize)cap, "ligne %u : `pas` attend un nombre", lineNumber);
 					return false;
 				}
@@ -913,7 +917,31 @@ namespace {
 					NkSnprintf(why, (usize)cap, "ligne %u : `plafond` attend un nombre de nœuds", lineNumber);
 					return false;
 				}
-				maxGridNodes = (uint32)nodes;
+				params.maxGridNodes = (uint32)nodes;
+				continue;
+			}
+			if (WordIs(word, "placement")) {
+				NkStringView start;
+				if (!NextWord(data, lineEnd, cursor, start)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `placement` attend centre, moyen ou quadrique", lineNumber);
+					return false;
+				}
+				params.massPointStart = WordIs(start, "moyen");
+				params.quadricStart = WordIs(start, "quadrique");
+				if (!params.massPointStart && !params.quadricStart && !WordIs(start, "centre")) {
+					NkSnprintf(why, (usize)cap, "ligne %u : placement inconnu (centre, moyen ou quadrique)",
+							   lineNumber);
+					return false;
+				}
+				continue;
+			}
+			if (WordIs(word, "detente")) {
+				float32 passes = 0.f;
+				if (!NextNumbers(data, lineEnd, cursor, &passes, 1u) || !(passes >= 0.f) || !(passes < 100.f)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `detente` attend un nombre de passes (0 à 99)", lineNumber);
+					return false;
+				}
+				params.relaxPasses = (uint32)passes;
 				continue;
 			}
 			bool mirrored = false;
@@ -934,7 +962,7 @@ namespace {
 			}
 			NkStringView operation;
 			if (!NextWord(data, lineEnd, cursor, operation) || operation.Length() != 1u) {
-				NkSnprintf(why, (usize)cap, "ligne %u : opération attendue (+, - ou &)", lineNumber);
+				NkSnprintf(why, (usize)cap, "ligne %u : opération attendue (+, -, & ou ^)", lineNumber);
 				return false;
 			}
 			if (operation.Data()[0] == '+') {
@@ -943,8 +971,10 @@ namespace {
 				primitive.operation = NkImplicitOperation::NK_ImplicitOperation_Subtract;
 			} else if (operation.Data()[0] == '&') {
 				primitive.operation = NkImplicitOperation::NK_ImplicitOperation_Intersect;
+			} else if (operation.Data()[0] == '^') {
+				primitive.operation = NkImplicitOperation::NK_ImplicitOperation_Thicken;
 			} else {
-				NkSnprintf(why, (usize)cap, "ligne %u : opération inconnue (+, - ou &)", lineNumber);
+				NkSnprintf(why, (usize)cap, "ligne %u : opération inconnue (+, -, & ou ^)", lineNumber);
 				return false;
 			}
 			float32 n[10];
@@ -974,23 +1004,36 @@ namespace {
 				primitive.blend = n[8];
 				primitive.region = (uint32)n[9];
 			}
-			// Le repère, en fin de ligne, pour un ellipsoïde tourné ou un loft couché.
+			// En fin de ligne : le repère (ellipsoïde tourné, loft couché) et l'épaisseur (couche `^`), dans l'ordre
+			// voulu.
+			bool thicknessRead = false;
 			NkStringView trailing;
-			if (NextWord(data, lineEnd, cursor, trailing) && trailing.Data()[0] != '#') {
-				float32 frame[9];
-				if (isEllipsoid || isLoft) {
-					if (!WordIs(trailing, "repere") || !NextNumbers(data, lineEnd, cursor, frame, 9u)) {
-						NkSnprintf(why, (usize)cap, "ligne %u : `repere` et 9 nombres attendus en fin de ligne",
-								   lineNumber);
+			while (NextWord(data, lineEnd, cursor, trailing) && trailing.Data()[0] != '#') {
+				if (WordIs(trailing, "epaisseur")) {
+					if (!NextNumbers(data, lineEnd, cursor, &primitive.thickness, 1u)) {
+						NkSnprintf(why, (usize)cap, "ligne %u : `epaisseur` attend un nombre", lineNumber);
 						return false;
 					}
+					thicknessRead = true;
+					continue;
+				}
+				float32 frame[9];
+				if ((isEllipsoid || isLoft) && WordIs(trailing, "repere") &&
+					NextNumbers(data, lineEnd, cursor, frame, 9u)) {
 					for (uint32 axis = 0u; axis < 3u; ++axis) {
 						primitive.axes[axis] = V3(frame[axis * 3u], frame[axis * 3u + 1u], frame[axis * 3u + 2u]);
 					}
-				} else {
-					NkSnprintf(why, (usize)cap, "ligne %u : mot de trop en fin de ligne", lineNumber);
-					return false;
+					continue;
 				}
+				NkSnprintf(why, (usize)cap,
+						   "ligne %u : en fin de ligne, `repere` et 9 nombres (ellipsoïde, loft) ou `epaisseur e`",
+						   lineNumber);
+				return false;
+			}
+			if ((primitive.operation == NkImplicitOperation::NK_ImplicitOperation_Thicken) != thicknessRead) {
+				NkSnprintf(why, (usize)cap, "ligne %u : `epaisseur e` va avec l'opération `^`, et seulement elle",
+						   lineNumber);
+				return false;
 			}
 			if (isLoft) {
 				loftOpen = true;
@@ -1025,18 +1068,21 @@ nkentseu::int32 NkBenchMannequinExport(const char *recipePath, const char *objPa
 	char detail[NK_BENCH_DETAIL_MAX];
 	char why[NK_BENCH_DETAIL_MAX] = {0};
 	NkImplicitVolume volume;
-	float32 cellSize = 0.008f;
 	NkImplicitMeshParams params;
+	// Le pas d'une recette qui n'en donne pas.
+	params.cellSize = 0.008f;
 	bool read = false;
 	if (recipePath && objPath) {
 		const NkString text = NkFile::ReadAllText(recipePath);
-		read = text.Length() > 0u && ReadRecipe(text, volume, cellSize, params.maxGridNodes, why, NK_BENCH_DETAIL_MAX);
+		read = text.Length() > 0u && ReadRecipe(text, volume, params, why, NK_BENCH_DETAIL_MAX);
 	}
-	NkSnprintf(detail, sizeof(detail), "%u volumes, %u sections de loft, pas %.4f %s", (uint32)volume.primitives.Size(),
-			   (uint32)volume.loftSections.Size(), (double)cellSize, why);
+	const float32 cellSize = params.cellSize;
+	const char *start = params.quadricStart ? "quadrique" : (params.massPointStart ? "moyen" : "centre");
+	NkSnprintf(detail, sizeof(detail), "%u volumes, %u sections de loft, pas %.4f, départ %s, détente %u %s",
+			   (uint32)volume.primitives.Size(), (uint32)volume.loftSections.Size(), (double)cellSize, start,
+			   params.relaxPasses, why);
 	Check(read && volume.primitives.Size() > 0u, "mannequin/recette-lue", detail);
 	NkImplicitMesh mesh;
-	params.cellSize = cellSize;
 	if (!read || !BuildWith("mannequin", volume, params, mesh)) {
 		NkPrintfOutput("usage : --mannequin <recette.txt> <sortie.obj>\n");
 		NkFflushAll();
@@ -1159,6 +1205,8 @@ nkentseu::int32 NkBenchImplicitVolumeRun() {
 	BenchJoint();
 	BenchSocketRegion();
 	BenchThinWall();
+	NkBenchImplicitPlacementRun(nkChecks, nkFailures);
+	NkBenchImplicitThicknessRun(nkChecks, nkFailures);
 	NkPrintfOutput("%d critères, %d rouges\n", nkChecks, nkFailures);
 	NkFflushAll();
 	return nkFailures == 0 ? 0 : 1;
