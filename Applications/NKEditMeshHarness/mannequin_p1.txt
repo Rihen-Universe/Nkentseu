@@ -4,6 +4,8 @@
 #   pas h
 #   [miroir] ellipsoide OP cx cy cz rx ry rz fondu region
 #   [miroir] capsule    OP ax ay az bx by bz rayonA rayonB fondu region
+#   [miroir] loft OP ox oy oz exposant fondu region [repere ...], puis des lignes `section t cx cy l av ar`, puis `fin`
+#   (la syntaxe entiere, `repere` et `plafond` compris : ReadRecipe dans src/NkBenchImplicitVolume.cpp)
 # OP : + unir, - creuser, & intersecter. Regions : 1 tronc, 2 tete, 3 bras, 4 jambes.
 # Usage : NKEditMeshHarness --mannequin Applications/NKEditMeshHarness/mannequin_p1.txt <sortie.obj>
 pas 0.006
@@ -22,15 +24,17 @@ ellipsoide + 0 1.698 0.082  0.050 0.009 0.016  0.022 2
 capsule    + 0 1.682 0.096  0 1.640 0.110  0.008 0.012  0.015 2
 miroir ellipsoide + 0.083 1.655 0  0.013 0.030 0.020  0.012 2
 
-# Le bras : epaule fondue large dans le tronc, coude et poignet sans bourrelet (memes rayons, fondu court).
+# Le bras : epaule fondue large dans le tronc. Au coude, deux capsules du meme rayon au point commun : un fondu k y
+# ferait un anneau de k/4 (le bourrelet du premier mannequin) ; l'union exacte (fondu 0) y est deja lisse.
 miroir ellipsoide + 0.180 1.392 0  0.046 0.046 0.050  0.08  3
 miroir capsule + 0.200 1.385 0       0.270 1.120 -0.005  0.047 0.038  0.05  3
-miroir capsule + 0.270 1.120 -0.005  0.315 0.870 0.030   0.038 0.027  0.015 3
+miroir capsule + 0.270 1.120 -0.005  0.315 0.870 0.030   0.038 0.027  0     3
 miroir ellipsoide + 0.328 0.790 0.045  0.022 0.072 0.040  0.025 3
 
-# La jambe : cuisse fondue large dans le bassin, genou sans bourrelet, mollet en arriere, pied.
+# La jambe : cuisse fondue large dans le bassin, genou sans bourrelet (fondu 0, meme raison qu'au coude), mollet
+# en arriere, pied.
 miroir capsule + 0.082 0.920 0      0.095 0.520 0.005  0.076 0.052  0.07  4
-miroir capsule + 0.095 0.520 0.005  0.098 0.100 -0.010 0.052 0.034  0.015 4
+miroir capsule + 0.095 0.520 0.005  0.098 0.100 -0.010 0.052 0.034  0     4
 miroir ellipsoide + 0.097 0.350 -0.022  0.040 0.100 0.044  0.03  4
 miroir ellipsoide + 0.100 0.040 0.060   0.044 0.040 0.118  0.035 4
 

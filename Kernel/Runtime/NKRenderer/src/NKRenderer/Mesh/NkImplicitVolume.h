@@ -1,6 +1,6 @@
 /**
  * @file NkImplicitVolume.h
- * @brief Un modeleur par volumes implicites : capsules et ellipsoïdes fondus, maillés en quads sur f = 0.
+ * @brief Un modeleur par volumes implicites : capsules, ellipsoïdes et lofts fondus, maillés en quads sur f = 0.
  * @details Lot P1 du plan « chaîne de personnage » (geste 1). Une forme se décrit par une LISTE de volumes simples,
  *          appliqués dans l'ordre : chacun s'unit à ce qui précède, s'en soustrait ou s'y intersecte, avec son propre
  *          rayon de fondu. Le champ f est négatif dedans, positif dehors, et vaut une distance (approchée) près de
@@ -15,16 +15,38 @@
  *
  *          Le maillage : une grille de pas h ; une case traversée par la surface porte UN sommet ; une arête de
  *          grille traversée donne UN quad entre les quatre cases qui la bordent (contour dual : 100 % de quads).
- *          Le sommet part du centre de sa case, puis il est REPROJETÉ sur f = 0 par des pas de Newton le long du
+ *          Le sommet part du centre de sa case (ou, sur demande, du point moyen des zéros de ses arêtes : voir
+ *          NkImplicitMeshParams::massPointStart), puis il est REPROJETÉ sur f = 0 par des pas de Newton le long du
  *          gradient ; une détente tangente régularise ensuite les quads, chaque passe suivie d'une reprojection.
  *
- *          Chaque sommet porte la RÉGION du volume qui le domine (le plus proche parmi ceux qui ajoutent de la
- *          matière) : de quoi peindre, peser ou sélectionner par pièce sans rien redessiner.
+ *          Chaque sommet porte la RÉGION du volume qui fait la surface à cet endroit : le dernier volume d'ajout dont
+ *          la distance passe sous le champ qu'il rejoint (un creux posé après ne la lui retire pas ; un globe posé
+ *          dans une fente creusée garde la sienne) : de quoi peindre, peser ou sélectionner par pièce sans rien
+ *          redessiner.
+ *
+ *          Le bourrelet d'un raccord : là où deux distances sont égales, le fondu gonfle la surface de k / 4. Deux
+ *          capsules qui se suivent (bras puis avant-bras, du même rayon au point commun) ont des distances égales tout
+ *          autour de l'articulation : un fondu k y fait un anneau de k / 4. Une articulation se pose donc avec k = 0
+ *          (l'union exacte de deux capsules d'un même bout est déjà lisse du côté convexe), ou par un loft continu.
+ *
+ *          Le loft : un tube le long du troisième axe de son repère, décrit par des SECTIONS mesurées sur les vues
+ *          (position, centre, demi-largeur, profondeur avant, profondeur arrière). Les sections se lisent par une
+ *          interpolation d'Hermite (pentes par différences centrées sur un pas irrégulier : exacte sur un profil
+ *          linéaire), et chaque section est une superellipse d'exposant n, plus profonde derrière que devant si on
+ *          le veut. C'est la forme d'une tête, d'un tronc ou d'une jambe prise sur une planche de face et de profil.
+ *
+ *          L'écart des volumes lointains : au maillage, un volume dont une borne basse de la distance dépasse
+ *          f + k ne peut pas changer le champ (l'union lisse rend alors exactement f) ; il n'est pas évalué. Le
+ *          résultat est le même au bit près, en bien moins de temps sur une forme de cent volumes.
  *
  *          Contre-épreuves (variable NK_IMPLICIT_MUTE, lue à chaque maillage ou évaluation) :
  *            1 = la reprojection est coupée (les sommets restent au centre de leur case) ;
  *            2 = tous les rayons de fondu valent 0 (les raccords deviennent des arêtes vives) ;
- *            3 = les soustractions sont ignorées (rien n'est creusé).
+ *            3 = les soustractions sont ignorées (rien n'est creusé) ;
+ *            4 = le loft ignore sa profondeur arrière (l'avant sert des deux côtés) ;
+ *            5 = l'écart des volumes lointains oublie leur taille (il écarte des volumes qui comptent) ;
+ *            6 = la région revient au volume le plus enfoncé (l'ancienne règle : le globe prend la région de la
+ *                paupière creusée autour de lui).
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -43,7 +65,28 @@ namespace nkentseu {
 		/** @brief La forme d'un volume simple. */
 		enum class NkImplicitShape : uint32 {
 			NK_ImplicitShape_Capsule = 0,  ///< Un segment épaissi, d'un rayon à chaque bout (une sphère si a = b).
-			NK_ImplicitShape_Ellipsoid = 1 ///< Un ellipsoïde de trois demi-axes, orienté par son repère.
+			NK_ImplicitShape_Ellipsoid = 1, ///< Un ellipsoïde de trois demi-axes, orienté par son repère.
+			NK_ImplicitShape_Loft = 2		///< Un tube de sections superelliptiques mesurées, le long de son repère.
+		};
+
+		/**
+		 * @brief Une section d'un loft, dans le repère de son volume.
+		 * @details Le repère du loft : son origine est `a`, sa largeur suit `axes[0]`, sa profondeur `axes[1]` (l'avant
+		 *          est du côté négatif) et sa longueur `axes[2]`.
+		 */
+		struct NkImplicitLoftSection {
+				/** @brief La position le long de `axes[2]`, depuis l'origine (croissante d'une section à la suivante). */
+				float32 position = 0.f;
+				/** @brief Le décalage du centre le long de `axes[0]`. */
+				float32 centerX = 0.f;
+				/** @brief Le décalage du centre le long de `axes[1]`. */
+				float32 centerY = 0.f;
+				/** @brief La demi-largeur, le long de `axes[0]`. */
+				float32 halfWidth = 0.1f;
+				/** @brief La demi-profondeur du côté avant (le long de `-axes[1]`). */
+				float32 frontDepth = 0.1f;
+				/** @brief La demi-profondeur du côté arrière (le long de `axes[1]`). */
+				float32 backDepth = 0.1f;
 		};
 
 		/** @brief Comment un volume se combine à ce qui le précède dans la liste. */
@@ -59,7 +102,7 @@ namespace nkentseu {
 				NkImplicitShape shape = NkImplicitShape::NK_ImplicitShape_Capsule;
 				/** @brief La combinaison avec ce qui précède (le premier volume de la liste est toujours une union). */
 				NkImplicitOperation operation = NkImplicitOperation::NK_ImplicitOperation_Union;
-				/** @brief Capsule : le premier bout. Ellipsoïde : le centre. */
+				/** @brief Capsule : le premier bout. Ellipsoïde : le centre. Loft : l'origine de son repère. */
 				NkVec3f a = {0.f, 0.f, 0.f};
 				/** @brief Capsule : le second bout. Ellipsoïde : inutilisé. */
 				NkVec3f b = {0.f, 0.f, 0.f};
@@ -67,10 +110,16 @@ namespace nkentseu {
 				float32 radiusA = 1.f;
 				/** @brief Capsule : le rayon au second bout. */
 				float32 radiusB = 1.f;
-				/** @brief Ellipsoïde : les trois axes du repère (rendus unitaires à l'évaluation). */
+				/** @brief Ellipsoïde et loft : les trois axes du repère (rendus unitaires à l'évaluation). */
 				NkVec3f axes[3] = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}};
 				/** @brief Ellipsoïde : les trois demi-axes, dans l'ordre de `axes`. */
 				NkVec3f halfAxes = {1.f, 1.f, 1.f};
+				/** @brief Loft : l'indice de sa première section dans `NkImplicitVolume::loftSections`. */
+				uint32 sectionFirst = 0u;
+				/** @brief Loft : le nombre de ses sections (au moins deux, de positions strictement croissantes). */
+				uint32 sectionCount = 0u;
+				/** @brief Loft : l'exposant n de la superellipse des sections (2 = ellipse ; plus grand = plus carré). */
+				float32 exponent = 2.f;
 				/** @brief Le rayon de fondu k avec ce qui précède, en unités monde (0 = raccord vif). */
 				float32 blend = 0.f;
 				/** @brief La région portée par les sommets que ce volume domine. */
@@ -81,6 +130,8 @@ namespace nkentseu {
 		struct NkImplicitVolume {
 				/** @brief Les volumes, appliqués du premier au dernier. */
 				NkVector<NkImplicitPrimitive> primitives;
+				/** @brief Les sections de tous les lofts ; chaque loft en désigne une suite par son premier indice. */
+				NkVector<NkImplicitLoftSection> loftSections;
 		};
 
 		/** @brief Les réglages du maillage d'un champ. */
@@ -93,6 +144,20 @@ namespace nkentseu {
 				uint32 relaxPasses = 2u;
 				/** @brief Le plafond du nombre de nœuds de la grille (un pas trop fin est refusé, pas tronqué). */
 				uint32 maxGridNodes = 16000000u;
+				/**
+				 * @brief Écarter les volumes trop loin pour changer le champ (même résultat au bit près, plus vite).
+				 * @details Faux : chaque point évalue tous les volumes (la référence des bancs).
+				 */
+				bool cullFarPrimitives = true;
+				/**
+				 * @brief Faire partir chaque sommet du point moyen des zéros interpolés sur les arêtes de sa case.
+				 * @details Faux (le défaut) : il part du centre de sa case. Mesuré sans vainqueur, d'où le défaut gardé :
+				 *          sur une gélule en loft dont les bouts se ferment sur une section minuscule (un détail plus
+				 *          petit qu'une case), le point moyen replie 12 faces là où le centre n'en replie aucune pour un
+				 *          calage de la grille, et le centre en replie 9 contre 1 pour un autre calage. Les replis
+				 *          viennent du détail sous la case, pas du départ.
+				 */
+				bool massPointStart = false;
 		};
 
 		/** @brief Le maillage d'un champ : des positions, des quads, une région par sommet. */
@@ -111,7 +176,7 @@ namespace nkentseu {
 		 * @brief Évalue le champ en un point.
 		 * @param volume La forme.
 		 * @param p Le point, en coordonnées monde.
-		 * @param region Reçoit, s'il est donné, la région du volume d'ajout le plus proche de p.
+		 * @param region Reçoit, s'il est donné, la région du dernier volume d'ajout passé sous le champ en p.
 		 * @return f(p) : négatif dedans, positif dehors ; un grand positif si la liste est vide.
 		 */
 		float32 NkImplicitEvaluate(const NkImplicitVolume &volume, const NkVec3f &p, uint32 *region = nullptr);
@@ -150,8 +215,9 @@ namespace nkentseu {
 		 * @param out Reçoit le maillage (vidé d'abord).
 		 * @param why Reçoit le refus nommé.
 		 * @param cap La capacité de `why`, en octets.
-		 * @return false avec un refus nommé : forme vide, volume dégénéré (rayon ou demi-axe nul, repère aplati), pas
-		 *         nul, grille au-delà du plafond, surface absente.
+		 * @return false avec un refus nommé : forme vide, volume dégénéré (rayon ou demi-axe nul, repère aplati), loft
+		 *         mal formé (moins de deux sections, sections hors de la table, positions non croissantes, taille nulle,
+		 *         exposant sous 1), pas nul, grille au-delà du plafond, surface absente.
 		 */
 		bool NkImplicitBuildMesh(const NkImplicitVolume &volume, const NkImplicitMeshParams &params,
 								 NkImplicitMesh &out, char *why, uint32 cap);

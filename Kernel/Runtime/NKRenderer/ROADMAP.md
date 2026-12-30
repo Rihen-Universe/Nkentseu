@@ -3286,3 +3286,36 @@ fines que le pas) n'a qu'un sommet : le pas doit rester sous l'épaisseur la plu
 **Leçon du mannequin, à l'œil** : unir deux capsules de mêmes rayons avec un fondu fait un BOURRELET au
 raccord (le fondu gonfle de k/4) ; un raccord de même section veut un fondu court. Le fondu large sert là où
 une pièce sort d'une autre (épaule, hanche, cou).
+
+### Suite du lot P1 : le loft, l'écart des volumes lointains, la région, le départ du sommet (30/12/2026)
+
+- **Le loft** (`NK_ImplicitShape_Loft`, `NkImplicitLoftSection`) : un tube le long du troisième axe de son repère,
+  décrit par des sections (position, centre, demi-largeur, profondeur avant, profondeur arrière) prises sur une vue
+  de face et une vue de profil. Interpolation d'Hermite, pentes par différences centrées sur un pas irrégulier
+  (exacte sur un profil linéaire) ; chaque section est une superellipse d'exposant n ; bouts fermés à plat. Un loft mal
+  formé est refusé par son nom : moins de deux sections, hors de la table, positions non croissantes, taille
+  nulle, exposant sous 1 ou repère aplati.
+  Recette : `loft OP ox oy oz exposant fondu region [repere ...]`, lignes `section t cx cy l av ar`, puis `fin`.
+- **L'écart des volumes lointains** (`NkImplicitMeshParams::cullFarPrimitives`, vrai par défaut) : un volume dont
+  une borne basse PROUVÉE de la distance dépasse ce qu'il pourrait changer n'est pas évalué. Banc `ecart/` : 23
+  volumes maillés avec et sans l'écart, maillages identiques au bit. Une forme d'une centaine de volumes au pas de
+  3 mm se maille en 3 minutes environ au lieu de dizaines.
+- **La région d'un sommet** : le DERNIER volume d'ajout dont la distance passe sous le champ qu'il rejoint
+  (l'ancienne règle, le volume le plus enfoncé, donnait au globe de l'œil la région de la paupière creusée autour
+  de lui). Banc `globe-orbite/regions` : 400 sommets sur 400 dans la région du globe ; contre-épreuve 6.
+- **Le raccord sans bourrelet** : banc `articulation/` : deux capsules de même rayon au point commun, k = 0 donne
+  exactement R, k = 0,2 donne R + k/4 (le bourrelet du premier mannequin). Le mannequin de contrôle pose ses
+  coudes et ses genoux avec k = 0.
+- **Le départ du sommet, mesuré sans vainqueur** : partir du point moyen des zéros des arêtes de la case au lieu
+  de son centre (`NkImplicitMeshParams::massPointStart`, FAUX par défaut). Sur une gélule en loft dont les bouts
+  se ferment sur une section minuscule (un détail plus petit qu'une case), selon le calage de la grille, le point
+  moyen replie 12 faces contre 0 au centre, ou le centre 9 contre 1. Les replis viennent du détail sous la case.
+  Remède à étudier : placer le sommet par une erreur quadratique (arêtes vives du contour dual) ou arrondir les
+  bouts de loft.
+- Bancs (`NKEditMeshHarness`) : `--volumes-implicites` 58 critères, 0 rouge ; contre-épreuves 1 à 6
+  (`NK_IMPLICIT_MUTE`) chacune rouge sur ses critères ; `--tube-anneaux` 21, 0 rouge ; `--mannequin
+  mannequin_p1.txt` 9, 0 rouge. Construction : 0 erreur, 0 avertissement.
+
+**Leçon du personnage, à l'œil** : rebâti par ce code d'après une planche mesurée (recette hors dépôt), le corps
+rejoint la référence ; ce qui reste vient des détails plus petits qu'une case (bord d'oreille, paupière, fente de
+la bouche, bout du crâne) : un pas plus fin ou un placement par arêtes vives, pas un fondu de plus.

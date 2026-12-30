@@ -23,6 +23,10 @@ namespace nkentseu {
 			/** @brief La marque d'une case sans sommet. */
 			const uint32 NK_IMPLICIT_NO_VERTEX = 0xFFFFFFFFu;
 
+			/** @brief Les douze arêtes d'une case, par leurs coins (bit 0 : +x, bit 1 : +y, bit 2 : +z). */
+			const uint32 NK_IMPLICIT_CELL_EDGES[12][2] = {{0u, 1u}, {2u, 3u}, {4u, 5u}, {6u, 7u}, {0u, 2u}, {1u, 3u},
+														   {4u, 6u}, {5u, 7u}, {0u, 4u}, {1u, 5u}, {2u, 6u}, {3u, 7u}};
+
 			NkVec3f V3(float32 x, float32 y, float32 z) {
 				NkVec3f v;
 				v.x = x;
@@ -126,29 +130,320 @@ namespace nkentseu {
 				return k0 * (k0 - 1.f) / k1;
 			}
 
-			float32 PrimitiveDistance(const NkImplicitPrimitive &primitive, const NkVec3f &p) {
+			/** @brief x à la puissance e, pour x >= 0 (0 à la puissance 0 vaut 1). */
+			float32 Power(float32 x, float32 e) {
+				if (!(x > 0.f)) {
+					return e == 0.f ? 1.f : 0.f;
+				}
+				if (e == 2.f) {
+					return x * x;
+				}
+				if (e == 1.f) {
+					return x;
+				}
+				if (e == 0.5f) {
+					return math::NkSqrt(x);
+				}
+				return math::NkExp(e * math::NkLog(x));
+			}
+
+			/** @brief La plus petite taille d'une section de loft : sous elle, une interpolation qui déborde est bornée. */
+			const float32 NK_IMPLICIT_LOFT_FLOOR = 1e-4f;
+
+			/** @brief Une grandeur d'une section : 0 centre x, 1 centre y, 2 demi-largeur, 3 avant, 4 arrière. */
+			float32 SectionValue(const NkImplicitLoftSection &section, uint32 which) {
+				if (which == 0u) {
+					return section.centerX;
+				}
+				if (which == 1u) {
+					return section.centerY;
+				}
+				if (which == 2u) {
+					return section.halfWidth;
+				}
+				if (which == 3u) {
+					return section.frontDepth;
+				}
+				return section.backDepth;
+			}
+
+			/**
+			 * @brief La pente d'une grandeur à la section i.
+			 * @details Différences centrées sur un pas irrégulier (exactes sur un profil linéaire), d'un seul côté aux
+			 *          deux bouts.
+			 */
+			float32 SectionSlope(const NkImplicitLoftSection *sections, uint32 count, uint32 i, uint32 which) {
+				if (i == 0u || i + 1u >= count) {
+					const uint32 low = i == 0u ? 0u : count - 2u;
+					const float32 span = sections[low + 1u].position - sections[low].position;
+					return (SectionValue(sections[low + 1u], which) - SectionValue(sections[low], which)) / span;
+				}
+				const float32 before = sections[i].position - sections[i - 1u].position;
+				const float32 after = sections[i + 1u].position - sections[i].position;
+				const float32 previous = SectionValue(sections[i - 1u], which);
+				const float32 current = SectionValue(sections[i], which);
+				const float32 next = SectionValue(sections[i + 1u], which);
+				return (before * before * next + (after * after - before * before) * current - after * after * previous) /
+					   (before * after * (before + after));
+			}
+
+			/** @brief Les cinq grandeurs d'un loft à la position t (bornée à ses sections), par Hermite cubique. */
+			void LoftSample(const NkImplicitLoftSection *sections, uint32 count, float32 t, float32 *values) {
+				uint32 i = 0u;
+				while (i + 2u < count && t > sections[i + 1u].position) {
+					++i;
+				}
+				const float32 t0 = sections[i].position;
+				const float32 span = sections[i + 1u].position - t0;
+				const float32 u = Max(0.f, Min(1.f, (t - t0) / span));
+				const float32 u2 = u * u;
+				const float32 u3 = u2 * u;
+				const float32 h00 = 2.f * u3 - 3.f * u2 + 1.f;
+				const float32 h10 = u3 - 2.f * u2 + u;
+				const float32 h01 = -2.f * u3 + 3.f * u2;
+				const float32 h11 = u3 - u2;
+				for (uint32 which = 0u; which < 5u; ++which) {
+					const float32 v0 = SectionValue(sections[i], which);
+					const float32 v1 = SectionValue(sections[i + 1u], which);
+					const float32 m0 = SectionSlope(sections, count, i, which);
+					const float32 m1 = SectionSlope(sections, count, i + 1u, which);
+					values[which] = h00 * v0 + h10 * span * m0 + h01 * v1 + h11 * span * m1;
+				}
+			}
+
+			/**
+			 * @brief La distance signée (approchée) à un loft.
+			 * @details Dans le plan de la section : k0 = (u^n + v^n)^(1/n) avec u = |x - cx| / largeur et v = |y - cy| /
+			 *          profondeur (avant ou arrière selon le côté), puis (k0 - 1) / |grad k0| ; le gradient est borné par
+			 *          l'inverse de la plus grande taille, comme pour l'ellipsoïde. Le long du tube : coiffé comme un
+			 *          cylindre (zéro exact, champ continu aux deux bouts).
+			 */
+			float32 LoftDistance(const NkImplicitVolume &volume, const NkImplicitPrimitive &primitive, const NkVec3f &p,
+								 uint32 mutation) {
+				const NkImplicitLoftSection *sections = &volume.loftSections[primitive.sectionFirst];
+				const uint32 count = primitive.sectionCount;
+				const NkVec3f offset = Sub(p, primitive.a);
+				const float32 x = Dot(offset, Unit(primitive.axes[0]));
+				const float32 y = Dot(offset, Unit(primitive.axes[1]));
+				const float32 z = Dot(offset, Unit(primitive.axes[2]));
+				const float32 first = sections[0].position;
+				const float32 last = sections[count - 1u].position;
+				float32 values[5];
+				LoftSample(sections, count, Max(first, Min(last, z)), values);
+				const float32 width = Max(values[2], NK_IMPLICIT_LOFT_FLOOR);
+				const float32 front = Max(values[3], NK_IMPLICIT_LOFT_FLOOR);
+				const float32 back = mutation == 4u ? front : Max(values[4], NK_IMPLICIT_LOFT_FLOOR);
+				const float32 dy = y - values[1];
+				const float32 depth = dy < 0.f ? front : back;
+				const float32 u = Abs(x - values[0]) / width;
+				const float32 v = Abs(dy) / depth;
+				const float32 n = primitive.exponent;
+				const float32 k0 = Max(Power(Power(u, n) + Power(v, n), 1.f / n), 1e-6f);
+				const float32 gu = Power(u, n - 1.f) / width;
+				const float32 gv = Power(v, n - 1.f) / depth;
+				float32 slope = math::NkSqrt(gu * gu + gv * gv) / Power(k0, n - 1.f);
+				slope = Max(slope, 1.f / Max(width, depth));
+				const float32 radial = (k0 - 1.f) / slope;
+				const float32 axial = Max(first - z, z - last);
+				const float32 outRadial = Max(radial, 0.f);
+				const float32 outAxial = Max(axial, 0.f);
+				return Min(Max(radial, axial), 0.f) + math::NkSqrt(outRadial * outRadial + outAxial * outAxial);
+			}
+
+			/**
+			 * @brief La boîte d'un loft dans son propre repère, et ses tailles extrêmes.
+			 * @details Les sections sont lues entre elles (huit pas par intervalle) : une interpolation qui déborde reste
+			 *          dans la boîte.
+			 */
+			void LoftLocalBox(const NkImplicitVolume &volume, const NkImplicitPrimitive &primitive, float32 *low,
+							  float32 *high, float32 &smallest, float32 &largest) {
+				const NkImplicitLoftSection *sections = &volume.loftSections[primitive.sectionFirst];
+				const uint32 count = primitive.sectionCount;
+				const float32 first = sections[0].position;
+				const float32 last = sections[count - 1u].position;
+				const uint32 samples = (count - 1u) * 8u;
+				for (uint32 s = 0u; s <= samples; ++s) {
+					const float32 t = first + (last - first) * (float32)s / (float32)samples;
+					float32 values[5];
+					LoftSample(sections, count, t, values);
+					const float32 width = Max(values[2], NK_IMPLICIT_LOFT_FLOOR);
+					const float32 front = Max(values[3], NK_IMPLICIT_LOFT_FLOOR);
+					const float32 back = Max(values[4], NK_IMPLICIT_LOFT_FLOOR);
+					const float32 lowX = values[0] - width;
+					const float32 highX = values[0] + width;
+					const float32 lowY = values[1] - front;
+					const float32 highY = values[1] + back;
+					const float32 small = Min(width, Min(front, back));
+					const float32 large = Max(width, Max(front, back));
+					if (s == 0u) {
+						low[0] = lowX;
+						high[0] = highX;
+						low[1] = lowY;
+						high[1] = highY;
+						smallest = small;
+						largest = large;
+					} else {
+						low[0] = Min(low[0], lowX);
+						high[0] = Max(high[0], highX);
+						low[1] = Min(low[1], lowY);
+						high[1] = Max(high[1], highY);
+						smallest = Min(smallest, small);
+						largest = Max(largest, large);
+					}
+				}
+				low[2] = first;
+				high[2] = last;
+			}
+
+			float32 PrimitiveDistance(const NkImplicitVolume &volume, const NkImplicitPrimitive &primitive, const NkVec3f &p,
+									  uint32 mutation) {
 				if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Ellipsoid) {
 					return EllipsoidDistance(primitive, p);
+				}
+				if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Loft) {
+					return LoftDistance(volume, primitive, p, mutation);
 				}
 				return CapsuleDistance(primitive, p);
 			}
 
-			/** @brief Vrai si le volume est mal formé (rayon, demi-axe ou repère nul, fondu négatif). */
-			bool IsDegenerate(const NkImplicitPrimitive &primitive) {
+			/** @brief Vrai si le repère est aplati (trois axes presque dans un même plan). */
+			bool IsFlatFrame(const NkImplicitPrimitive &primitive) {
+				const NkVec3f u = Unit(primitive.axes[0]);
+				const NkVec3f v = Unit(primitive.axes[1]);
+				const NkVec3f w = Unit(primitive.axes[2]);
+				return Abs(Dot(Cross(u, v), w)) < 1e-3f;
+			}
+
+			/** @brief Le refus d'un volume mal formé, ou nullptr s'il est bien formé. */
+			const char *DegenerateReason(const NkImplicitVolume &volume, const NkImplicitPrimitive &primitive) {
+				const char *broken = "volume dégénéré : rayon, demi-axe ou repère nul, ou fondu négatif";
 				if (primitive.blend < 0.f) {
-					return true;
+					return broken;
 				}
 				if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Ellipsoid) {
 					if (!(primitive.halfAxes.x > 0.f) || !(primitive.halfAxes.y > 0.f) ||
 						!(primitive.halfAxes.z > 0.f)) {
-						return true;
+						return broken;
 					}
-					const NkVec3f u = Unit(primitive.axes[0]);
-					const NkVec3f v = Unit(primitive.axes[1]);
-					const NkVec3f w = Unit(primitive.axes[2]);
-					return Abs(Dot(Cross(u, v), w)) < 1e-3f;
+					return IsFlatFrame(primitive) ? broken : nullptr;
 				}
-				return !(primitive.radiusA > 0.f) || !(primitive.radiusB > 0.f);
+				if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Loft) {
+					const char *loft = "loft mal formé : moins de deux sections, hors de la table, positions non "
+									   "croissantes, taille nulle, exposant sous 1 ou repère aplati";
+					const usize available = volume.loftSections.Size();
+					if (primitive.sectionCount < 2u || (usize)primitive.sectionFirst >= available ||
+						(usize)primitive.sectionCount > available - (usize)primitive.sectionFirst) {
+						return loft;
+					}
+					if (!(primitive.exponent >= 1.f) || IsFlatFrame(primitive)) {
+						return loft;
+					}
+					for (uint32 i = 0u; i < primitive.sectionCount; ++i) {
+						const NkImplicitLoftSection &section = volume.loftSections[primitive.sectionFirst + i];
+						if (!(section.halfWidth > 0.f) || !(section.frontDepth > 0.f) || !(section.backDepth > 0.f)) {
+							return loft;
+						}
+						if (i > 0u && !(section.position > volume.loftSections[primitive.sectionFirst + i - 1u].position)) {
+							return loft;
+						}
+					}
+					return nullptr;
+				}
+				return (!(primitive.radiusA > 0.f) || !(primitive.radiusB > 0.f)) ? broken : nullptr;
+			}
+
+			/**
+			 * @brief Ce qui permet d'écarter un volume d'un point sans l'évaluer : une borne basse de sa distance.
+			 * @details Sphère (capsule, ellipsoïde) : distance >= (|p - c| - R) * ratio, hors de la sphère ; la capsule
+			 *          (ratio 1) la vérifie partout, l'ellipsoïde approché avec ratio = petit / grand demi-axe.
+			 *          Boîte (loft) : au-delà d'un bout, distance >= l'excès le long du tube ; à côté de la boîte, distance
+			 *          >= écart * plus petite taille / (racine de 2 * plus grande taille).
+			 */
+			struct NkImplicitCullBound {
+					/** @brief 0 = jamais écarté (intersection), 1 = sphère, 2 = boîte de loft. */
+					uint32 kind = 0u;
+					/** @brief Sphère : le centre. */
+					NkVec3f center = {0.f, 0.f, 0.f};
+					/** @brief Sphère : le rayon englobant. */
+					float32 radius = 0.f;
+					/** @brief Le facteur de la borne basse (1 pour une distance exacte). */
+					float32 ratio = 1.f;
+					/** @brief Boîte : le coin bas dans le repère du loft. */
+					float32 low[3] = {0.f, 0.f, 0.f};
+					/** @brief Boîte : le coin haut dans le repère du loft. */
+					float32 high[3] = {0.f, 0.f, 0.f};
+			};
+
+			/** @brief Les bornes de tous les volumes d'une forme (une fois par maillage). */
+			void PrepareCulling(const NkImplicitVolume &volume, NkVector<NkImplicitCullBound> &bounds) {
+				const usize count = volume.primitives.Size();
+				bounds.Resize(count);
+				for (usize i = 0u; i < count; ++i) {
+					const NkImplicitPrimitive &primitive = volume.primitives[i];
+					NkImplicitCullBound bound;
+					if (i != 0u && primitive.operation == NkImplicitOperation::NK_ImplicitOperation_Intersect) {
+						bounds[i] = bound;
+						continue;
+					}
+					if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Capsule) {
+						bound.kind = 1u;
+						bound.center = Scale(Add(primitive.a, primitive.b), 0.5f);
+						bound.radius = Length(Sub(primitive.b, primitive.a)) * 0.5f + Max(primitive.radiusA, primitive.radiusB);
+						bound.ratio = 1.f;
+					} else if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Ellipsoid) {
+						const NkVec3f &r = primitive.halfAxes;
+						bound.kind = 1u;
+						bound.center = primitive.a;
+						bound.radius = Max(r.x, Max(r.y, r.z));
+						bound.ratio = Min(r.x, Min(r.y, r.z)) / bound.radius;
+					} else {
+						float32 smallest = 0.f;
+						float32 largest = 0.f;
+						LoftLocalBox(volume, primitive, bound.low, bound.high, smallest, largest);
+						bound.kind = 2u;
+						// 0,9 : une marge contre les arrondis de la borne, jamais un écart de trop.
+						bound.ratio = 0.9f * smallest / (1.41421356f * largest);
+					}
+					bounds[i] = bound;
+				}
+			}
+
+			/**
+			 * @brief Vrai si le volume ne peut pas descendre sous le seuil en p (sa distance dépasse `threshold`).
+			 * @details Sous la contre-épreuve 5, la taille du volume est oubliée : la borne devient la distance au centre.
+			 */
+			bool FartherThan(const NkImplicitCullBound &bound, const NkImplicitPrimitive &primitive, const NkVec3f &p,
+							 float32 threshold, uint32 mutation) {
+				if (bound.kind == 1u) {
+					const NkVec3f d = Sub(p, bound.center);
+					const float32 s2 = Dot(d, d);
+					if (mutation == 5u) {
+						return threshold < 0.f || s2 > threshold * threshold;
+					}
+					if (bound.ratio >= 1.f) {
+						// Capsule : distance >= s - R partout.
+						const float32 limit = bound.radius + threshold;
+						return limit < 0.f || s2 > limit * limit;
+					}
+					// Ellipsoïde : la borne ne vaut que hors de la sphère englobante.
+					const float32 limit = bound.radius + Max(threshold, 0.f) / bound.ratio;
+					return s2 > limit * limit;
+				}
+				if (bound.kind == 2u) {
+					const NkVec3f offset = Sub(p, primitive.a);
+					const float32 local[3] = {Dot(offset, Unit(primitive.axes[0])), Dot(offset, Unit(primitive.axes[1])),
+											  Dot(offset, Unit(primitive.axes[2]))};
+					const float32 axial = Max(bound.low[2] - local[2], local[2] - bound.high[2]);
+					const float32 aside = Max(Max(bound.low[0] - local[0], local[0] - bound.high[0]),
+											  Max(bound.low[1] - local[1], local[1] - bound.high[1]));
+					// Dans la boîte, le loft peut être négatif : aucune borne, il est évalué.
+					if (axial <= 0.f && aside <= 0.f) {
+						return false;
+					}
+					const float32 lower = Max(axial, Max(aside, 0.f) * bound.ratio);
+					return lower > threshold;
+				}
+				return false;
 			}
 
 			/**
@@ -156,26 +451,48 @@ namespace nkentseu {
 			 * @details La variable d'environnement se lit UNE fois par maillage, pas une fois par point : un maillage
 			 *          évalue le champ des millions de fois.
 			 */
-			float32 Field(const NkImplicitVolume &volume, const NkVec3f &p, uint32 *region, uint32 mutation) {
+			float32 Field(const NkImplicitVolume &volume, const NkVec3f &p, uint32 *region, uint32 mutation,
+						  const NkImplicitCullBound *cull) {
 				const bool sharp = mutation == 2u;
+				// Une marge de dix microns contre les arrondis : un volume écarté ne change jamais le champ.
+				const float32 margin = 1e-5f;
 				float32 field = NK_IMPLICIT_FAR;
 				float32 nearest = NK_IMPLICIT_FAR;
 				uint32 nearestRegion = 0u;
 				const usize count = volume.primitives.Size();
 				for (usize i = 0u; i < count; ++i) {
 					const NkImplicitPrimitive &primitive = volume.primitives[i];
-					const float32 distance = PrimitiveDistance(primitive, p);
 					const float32 blend = sharp ? 0.f : primitive.blend;
 					NkImplicitOperation operation = primitive.operation;
 					if (i == 0u) {
 						operation = NkImplicitOperation::NK_ImplicitOperation_Union;
 					}
+					if (cull && field < NK_IMPLICIT_FAR) {
+						// Union : sans effet si sa distance dépasse f + k et le plus proche ; soustraction : si elle
+						// dépasse -f + k (le creux n'atteint pas la surface).
+						if (operation == NkImplicitOperation::NK_ImplicitOperation_Union &&
+							FartherThan(cull[i], primitive, p, Max(field + blend, nearest) + margin, mutation)) {
+							continue;
+						}
+						if (operation == NkImplicitOperation::NK_ImplicitOperation_Subtract &&
+							FartherThan(cull[i], primitive, p, -field + blend + margin, mutation)) {
+							continue;
+						}
+					}
+					const float32 distance = PrimitiveDistance(volume, primitive, p, mutation);
 					if (operation == NkImplicitOperation::NK_ImplicitOperation_Union) {
-						field = NkImplicitSmoothUnion(field, distance, blend);
-						if (distance < nearest) {
-							nearest = distance;
+						// La région : le dernier volume d'ajout qui passe SOUS le champ qu'il rejoint, celui qui fait la
+						// surface à cet endroit. Un creux posé après ne la lui retire pas, et un globe posé dans une fente
+						// creusée reprend la sienne (le plus enfoncé de tous, l'ancienne règle, la laissait à la
+						// paupière). La contre-épreuve 6 remet l'ancienne règle.
+						const bool owns = mutation == 6u ? distance < nearest : distance < field;
+						if (owns) {
 							nearestRegion = primitive.region;
 						}
+						if (distance < nearest) {
+							nearest = distance;
+						}
+						field = NkImplicitSmoothUnion(field, distance, blend);
 					} else if (operation == NkImplicitOperation::NK_ImplicitOperation_Subtract) {
 						if (mutation == 3u) {
 							continue;
@@ -193,14 +510,15 @@ namespace nkentseu {
 			}
 
 			/** @brief Le gradient du champ par différences centrées, la contre-épreuve étant déjà lue. */
-			NkVec3f FieldGradient(const NkImplicitVolume &volume, const NkVec3f &p, float32 step, uint32 mutation) {
+			NkVec3f FieldGradient(const NkImplicitVolume &volume, const NkVec3f &p, float32 step, uint32 mutation,
+								  const NkImplicitCullBound *cull) {
 				const float32 e = step > 0.f ? step : 1e-3f;
-				const float32 dx = Field(volume, V3(p.x + e, p.y, p.z), nullptr, mutation) -
-								   Field(volume, V3(p.x - e, p.y, p.z), nullptr, mutation);
-				const float32 dy = Field(volume, V3(p.x, p.y + e, p.z), nullptr, mutation) -
-								   Field(volume, V3(p.x, p.y - e, p.z), nullptr, mutation);
-				const float32 dz = Field(volume, V3(p.x, p.y, p.z + e), nullptr, mutation) -
-								   Field(volume, V3(p.x, p.y, p.z - e), nullptr, mutation);
+				const float32 dx = Field(volume, V3(p.x + e, p.y, p.z), nullptr, mutation, cull) -
+								   Field(volume, V3(p.x - e, p.y, p.z), nullptr, mutation, cull);
+				const float32 dy = Field(volume, V3(p.x, p.y + e, p.z), nullptr, mutation, cull) -
+								   Field(volume, V3(p.x, p.y - e, p.z), nullptr, mutation, cull);
+				const float32 dz = Field(volume, V3(p.x, p.y, p.z + e), nullptr, mutation, cull) -
+								   Field(volume, V3(p.x, p.y, p.z - e), nullptr, mutation, cull);
 				const float32 scale = 0.5f / e;
 				return V3(dx * scale, dy * scale, dz * scale);
 			}
@@ -208,12 +526,12 @@ namespace nkentseu {
 			/** @brief Ramène un point sur f = 0 par des pas de Newton le long du gradient, bornés à un pas de grille.
 			 */
 			NkVec3f Project(const NkImplicitVolume &volume, const NkVec3f &start, uint32 steps, float32 cellSize,
-							uint32 mutation) {
+							uint32 mutation, const NkImplicitCullBound *cull) {
 				NkVec3f p = start;
 				const float32 gradientStep = cellSize * 0.01f;
 				for (uint32 s = 0u; s < steps; ++s) {
-					const float32 value = Field(volume, p, nullptr, mutation);
-					const NkVec3f gradient = FieldGradient(volume, p, gradientStep, mutation);
+					const float32 value = Field(volume, p, nullptr, mutation, cull);
+					const NkVec3f gradient = FieldGradient(volume, p, gradientStep, mutation, cull);
 					const float32 slope2 = Dot(gradient, gradient);
 					if (slope2 < 1e-12f) {
 						break;
@@ -244,7 +562,7 @@ namespace nkentseu {
 			/** @brief Une passe de détente tangente : chaque sommet glisse vers la moyenne de ses voisins, sans quitter
 			 * son plan tangent. */
 			void RelaxOnce(const NkImplicitVolume &volume, NkImplicitMesh &mesh, NkVector<NkVec3f> &sums,
-						   NkVector<uint32> &counts, uint32 mutation) {
+						   NkVector<uint32> &counts, uint32 mutation, const NkImplicitCullBound *cull) {
 				const usize vertexCount = mesh.positions.Size();
 				for (usize v = 0u; v < vertexCount; ++v) {
 					sums[v] = V3(0.f, 0.f, 0.f);
@@ -265,7 +583,7 @@ namespace nkentseu {
 						continue;
 					}
 					const NkVec3f target = Scale(sums[v], 1.f / (float32)counts[v]);
-					const NkVec3f normal = Unit(FieldGradient(volume, mesh.positions[v], gradientStep, mutation));
+					const NkVec3f normal = Unit(FieldGradient(volume, mesh.positions[v], gradientStep, mutation, cull));
 					NkVec3f slide = Sub(target, mesh.positions[v]);
 					slide = Sub(slide, Scale(normal, Dot(slide, normal)));
 					// La moitié du chemin : la détente régularise sans faire fondre les reliefs fins.
@@ -290,11 +608,11 @@ namespace nkentseu {
 		}
 
 		float32 NkImplicitEvaluate(const NkImplicitVolume &volume, const NkVec3f &p, uint32 *region) {
-			return Field(volume, p, region, Mutation());
+			return Field(volume, p, region, Mutation(), nullptr);
 		}
 
 		NkVec3f NkImplicitGradient(const NkImplicitVolume &volume, const NkVec3f &p, float32 step) {
-			return FieldGradient(volume, p, step, Mutation());
+			return FieldGradient(volume, p, step, Mutation(), nullptr);
 		}
 
 		bool NkImplicitBounds(const NkImplicitVolume &volume, NkVec3f &boundsMin, NkVec3f &boundsMax) {
@@ -314,6 +632,35 @@ namespace nkentseu {
 					const float32 r = Max(primitive.halfAxes.x, Max(primitive.halfAxes.y, primitive.halfAxes.z));
 					low = Sub(primitive.a, V3(r, r, r));
 					high = Add(primitive.a, V3(r, r, r));
+				} else if (primitive.shape == NkImplicitShape::NK_ImplicitShape_Loft) {
+					// Un loft mal formé n'a pas de boîte (le maillage le refuse avant d'en demander une).
+					if (DegenerateReason(volume, primitive)) {
+						continue;
+					}
+					// Les huit coins de sa boîte locale, portés dans le monde.
+					float32 localLow[3];
+					float32 localHigh[3];
+					float32 smallest = 0.f;
+					float32 largest = 0.f;
+					LoftLocalBox(volume, primitive, localLow, localHigh, smallest, largest);
+					const NkVec3f u = Unit(primitive.axes[0]);
+					const NkVec3f v = Unit(primitive.axes[1]);
+					const NkVec3f w = Unit(primitive.axes[2]);
+					low = primitive.a;
+					high = primitive.a;
+					for (uint32 corner = 0u; corner < 8u; ++corner) {
+						const float32 cx = (corner & 1u) ? localHigh[0] : localLow[0];
+						const float32 cy = (corner & 2u) ? localHigh[1] : localLow[1];
+						const float32 cz = (corner & 4u) ? localHigh[2] : localLow[2];
+						const NkVec3f q = Add(primitive.a, Add(Scale(u, cx), Add(Scale(v, cy), Scale(w, cz))));
+						if (corner == 0u) {
+							low = q;
+							high = q;
+						} else {
+							low = V3(Min(low.x, q.x), Min(low.y, q.y), Min(low.z, q.z));
+							high = V3(Max(high.x, q.x), Max(high.y, q.y), Max(high.z, q.z));
+						}
+					}
 				} else {
 					const float32 ra = primitive.radiusA;
 					const float32 rb = primitive.radiusB;
@@ -352,11 +699,19 @@ namespace nkentseu {
 				return Refuse(why, cap, "la forme n'a aucun volume", 0u);
 			}
 			for (uint32 i = 0u; i < primitiveCount; ++i) {
-				if (IsDegenerate(volume.primitives[i])) {
-					return Refuse(why, cap, "volume dégénéré : rayon, demi-axe ou repère nul, ou fondu négatif", i);
+				const char *reason = DegenerateReason(volume, volume.primitives[i]);
+				if (reason) {
+					return Refuse(why, cap, reason, i);
 				}
 			}
 			const uint32 mutation = Mutation();
+			// Les bornes des volumes, une fois pour tout le maillage ; sans elles, chaque point évalue tout.
+			NkVector<NkImplicitCullBound> cullBounds;
+			const NkImplicitCullBound *cull = nullptr;
+			if (params.cullFarPrimitives) {
+				PrepareCulling(volume, cullBounds);
+				cull = &cullBounds[0];
+			}
 			const float32 h = params.cellSize;
 			if (!(h > 0.f)) {
 				return Refuse(why, cap, "pas de grille nul ou négatif", 0u);
@@ -386,7 +741,7 @@ namespace nkentseu {
 				for (uint32 j = 0u; j <= ny; ++j) {
 					for (uint32 i = 0u; i <= nx; ++i) {
 						const NkVec3f p = V3(low.x + h * (float32)i, low.y + h * (float32)j, low.z + h * (float32)k);
-						values[(usize)(i + rowNodes * j + sliceNodes * k)] = Field(volume, p, nullptr, mutation);
+						values[(usize)(i + rowNodes * j + sliceNodes * k)] = Field(volume, p, nullptr, mutation, cull);
 					}
 				}
 			}
@@ -412,8 +767,40 @@ namespace nkentseu {
 							continue;
 						}
 						cellVertex[cell] = (uint32)out.positions.Size();
-						out.positions.PushBack(V3(low.x + h * ((float32)i + 0.5f), low.y + h * ((float32)j + 0.5f),
-												  low.z + h * ((float32)k + 0.5f)));
+						if (mutation == 1u || !params.massPointStart) {
+							out.positions.PushBack(V3(low.x + h * ((float32)i + 0.5f), low.y + h * ((float32)j + 0.5f),
+													  low.z + h * ((float32)k + 0.5f)));
+							continue;
+						}
+						// Sur demande, le sommet part du point moyen des zéros interpolés sur les arêtes traversées de
+						// sa case. Mesuré sans vainqueur sur les bouts de loft plus petits qu'une case : voir
+						// NkImplicitMeshParams::massPointStart.
+						float32 sumX = 0.f;
+						float32 sumY = 0.f;
+						float32 sumZ = 0.f;
+						uint32 crossings = 0u;
+						for (uint32 edge = 0u; edge < 12u; ++edge) {
+							const uint32 from = NK_IMPLICIT_CELL_EDGES[edge][0];
+							const uint32 to = NK_IMPLICIT_CELL_EDGES[edge][1];
+							const float32 a = values[(usize)((i + (from & 1u)) + rowNodes * (j + ((from >> 1u) & 1u)) +
+															 sliceNodes * (k + ((from >> 2u) & 1u)))];
+							const float32 b = values[(usize)((i + (to & 1u)) + rowNodes * (j + ((to >> 1u) & 1u)) +
+															 sliceNodes * (k + ((to >> 2u) & 1u)))];
+							if ((a < 0.f) == (b < 0.f)) {
+								continue;
+							}
+							const float32 t = a / (a - b);
+							sumX += (float32)(from & 1u) + t * ((float32)(to & 1u) - (float32)(from & 1u));
+							sumY += (float32)((from >> 1u) & 1u) +
+									t * ((float32)((to >> 1u) & 1u) - (float32)((from >> 1u) & 1u));
+							sumZ += (float32)((from >> 2u) & 1u) +
+									t * ((float32)((to >> 2u) & 1u) - (float32)((from >> 2u) & 1u));
+							++crossings;
+						}
+						const float32 share = 1.f / (float32)crossings;
+						out.positions.PushBack(V3(low.x + h * ((float32)i + sumX * share),
+												  low.y + h * ((float32)j + sumY * share),
+												  low.z + h * ((float32)k + sumZ * share)));
 					}
 				}
 			}
@@ -454,16 +841,16 @@ namespace nkentseu {
 			const usize vertexCount = out.positions.Size();
 			if (mutation != 1u) {
 				for (usize v = 0u; v < vertexCount; ++v) {
-					out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation);
+					out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation, cull);
 				}
 				NkVector<NkVec3f> sums;
 				NkVector<uint32> counts;
 				sums.Resize(vertexCount);
 				counts.Resize(vertexCount);
 				for (uint32 pass = 0u; pass < params.relaxPasses; ++pass) {
-					RelaxOnce(volume, out, sums, counts, mutation);
+					RelaxOnce(volume, out, sums, counts, mutation, cull);
 					for (usize v = 0u; v < vertexCount; ++v) {
-						out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation);
+						out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation, cull);
 					}
 				}
 			}
@@ -471,7 +858,7 @@ namespace nkentseu {
 			out.regions.Resize(vertexCount);
 			for (usize v = 0u; v < vertexCount; ++v) {
 				uint32 region = 0u;
-				Field(volume, out.positions[v], &region, mutation);
+				Field(volume, out.positions[v], &region, mutation, cull);
 				out.regions[v] = region;
 			}
 			return true;
