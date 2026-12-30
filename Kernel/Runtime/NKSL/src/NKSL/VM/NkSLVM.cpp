@@ -6,8 +6,10 @@
  */
 
 #include "NKSL/VM/NkSLVM.h"
+#include "NKMemory/NkUtils.h"
+// <cmath> reste : les fonctions de NKMath (NkSqrt, NkExp, NkPow...) n'ont pas la même sémantique aux bords
+// (racine d'un négatif, exposant borné) ; leur remplacement change le rendu logiciel : lot à part, avec banc.
 #include <cmath>
-#include <cstring>
 
 namespace nkentseu {
 
@@ -182,7 +184,7 @@ namespace nkentseu {
 					// Multi-UBO : in.c = index de bloc → blob dédié ; sinon fallback env.uniforms (bloc 0).
 					const uint8 *blob = (in.c < 8 && env.uboBlobs[in.c]) ? env.uboBlobs[in.c] : env.uniforms;
 					if (blob)
-						std::memcpy(A.v, blob + (uint32)in.imm, (size_t)in.aux * sizeof(float));
+						memory::NkMemCopy(A.v, blob + (uint32)in.imm, (nk_size)in.aux * sizeof(float));
 					break;
 				}
 				case NkSLOp::NK_SLOp_Op_Load_Vid:

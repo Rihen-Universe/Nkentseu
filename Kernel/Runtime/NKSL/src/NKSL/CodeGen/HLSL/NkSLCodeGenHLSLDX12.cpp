@@ -52,7 +52,6 @@
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Frontend/NkSLSemantic.h"
-#include <cstring>
 #include "NKPlatform/NkEnv.h" // (15/12/2026) NK_MUTATION_ATAN2, la contre-epreuve d'atan
 
 namespace nkentseu {
@@ -60,7 +59,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Table sémantique HLSL (partagée DX11/DX12)
 	// =============================================================================
-	struct HLSLSemanticRuleDX12 {
+	struct NkHLSLSemanticRuleDX12 {
 			const char *nameLower;
 			bool isPrefix;
 			const char *inputSem;
@@ -68,25 +67,26 @@ namespace nkentseu {
 			const char *fragOutSem;
 	};
 
-	static const HLSLSemanticRuleDX12 kSemRulesDX12[] = {{"position", false, "POSITION", "SV_Position", "SV_Position"},
-														 {"pos", false, "POSITION", "SV_Position", "SV_Position"},
-														 {"apos", false, "POSITION", "SV_Position", "SV_Position"},
-														 {"vpos", false, "SV_Position", "SV_Position", "SV_Position"},
-														 {"normal", false, "NORMAL", "NORMAL", "NORMAL"},
-														 {"anormal", false, "NORMAL", "NORMAL", "NORMAL"},
-														 {"vnormal", false, "NORMAL", "NORMAL", "NORMAL"},
-														 {"tangent", false, "TANGENT", "TANGENT", "TANGENT"},
-														 {"bitangent", false, "BINORMAL", "BINORMAL", "BINORMAL"},
-														 {"color", false, "COLOR", "COLOR", "SV_Target0"},
-														 {"colour", false, "COLOR", "COLOR", "SV_Target0"},
-														 {"fragcolor", true, "COLOR", "COLOR", "SV_Target0"},
-														 {"outcolor", true, "COLOR", "COLOR", "SV_Target0"},
-														 {"uv", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
-														 {"texcoord", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
-														 {"fragdepth", false, "DEPTH", "DEPTH", "SV_Depth"},
-														 {"instanceid", false, "SV_InstanceID", "SV_InstanceID", ""},
-														 {"vertexid", false, "SV_VertexID", "SV_VertexID", ""},
-														 {nullptr, false, nullptr, nullptr, nullptr}};
+	static const NkHLSLSemanticRuleDX12 kSemRulesDX12[] = {
+		{"position", false, "POSITION", "SV_Position", "SV_Position"},
+		{"pos", false, "POSITION", "SV_Position", "SV_Position"},
+		{"apos", false, "POSITION", "SV_Position", "SV_Position"},
+		{"vpos", false, "SV_Position", "SV_Position", "SV_Position"},
+		{"normal", false, "NORMAL", "NORMAL", "NORMAL"},
+		{"anormal", false, "NORMAL", "NORMAL", "NORMAL"},
+		{"vnormal", false, "NORMAL", "NORMAL", "NORMAL"},
+		{"tangent", false, "TANGENT", "TANGENT", "TANGENT"},
+		{"bitangent", false, "BINORMAL", "BINORMAL", "BINORMAL"},
+		{"color", false, "COLOR", "COLOR", "SV_Target0"},
+		{"colour", false, "COLOR", "COLOR", "SV_Target0"},
+		{"fragcolor", true, "COLOR", "COLOR", "SV_Target0"},
+		{"outcolor", true, "COLOR", "COLOR", "SV_Target0"},
+		{"uv", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
+		{"texcoord", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
+		{"fragdepth", false, "DEPTH", "DEPTH", "SV_Depth"},
+		{"instanceid", false, "SV_InstanceID", "SV_InstanceID", ""},
+		{"vertexid", false, "SV_VertexID", "SV_VertexID", ""},
+		{nullptr, false, nullptr, nullptr, nullptr}};
 
 	// =============================================================================
 	// Helpers internes
@@ -100,7 +100,7 @@ namespace nkentseu {
 	//    DX11 -> struct PS_Output { float _Depth : SV_Depth; };
 	//    DX12 -> struct NkOutput { };            <- vide, et `output._Depth` ecrit
 	// dxc et fxc refusent tous deux, pour la meme raison.
-	static bool NkSL_IsFragDepth(const NkString &n) {
+	static bool NkSLIsFragDepth(const NkString &n) {
 		NkString c(n);
 		c.ToLower();
 		// ⚠️ MESURE, ET JE LA DIS PARCE QU'ELLE M'A DETROMPE : l'insensibilite
@@ -121,7 +121,7 @@ namespace nkentseu {
 		if (node->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Assign) {
 			auto *a = static_cast<NkSLAssignNode *>(node);
 			if (a->lhs && a->lhs->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident)
-				if (NkSL_IsFragDepth(static_cast<NkSLIdentNode *>(a->lhs)->name))
+				if (NkSLIsFragDepth(static_cast<NkSLIdentNode *>(a->lhs)->name))
 					return true;
 		}
 		for (auto *c : node->children)
@@ -279,14 +279,14 @@ namespace nkentseu {
 		if (!t)
 			return "void";
 		// PAS de dimension d'array ici : HLSL veut l'array POSTFIXÉ après le nom
-		// (`float4 a[32]`, comme C++). Suffixe ajouté via DX12_ArrSuffix() aux sites.
+		// (`float4 a[32]`, comme C++). Suffixe ajouté via DX12ArrSuffix() aux sites.
 		if (t->baseType == NkSLBaseType::NK_SLBaseType_Struct)
 			return t->typeName;
 		return BaseTypeToHLSL(t->baseType);
 	}
 
 	// Suffixe d'array postfixé `[N]` (HLSL/C++), ou "" si scalaire.
-	static NkString DX12_ArrSuffix(NkSLTypeNode *t) {
+	static NkString DX12ArrSuffix(NkSLTypeNode *t) {
 		if (t && t->arraySize > 0) {
 			char buf[32];
 			nkentseu::NkSnprintf(buf, sizeof(buf), "[%u]", t->arraySize);
@@ -356,7 +356,7 @@ namespace nkentseu {
 	// =============================================================================
 	// IntrinsicToHLSL (partagé DX11/DX12 + wave SM6)
 	// =============================================================================
-	NkString NkSLCodeGenHLSL_DX12::IntrinsicToHLSL_Static(const NkString &name) {
+	NkString NkSLCodeGenHLSL_DX12::IntrinsicToHLSLStatic(const NkString &name) {
 		// Constructeurs de types GLSL → HLSL
 		if (name == "vec2")
 			return "float2";
@@ -429,7 +429,7 @@ namespace nkentseu {
 		NkString wave = WaveIntrinsicToDX12(name);
 		if (!wave.Empty())
 			return wave;
-		return IntrinsicToHLSL_Static(name);
+		return IntrinsicToHLSLStatic(name);
 	}
 
 	// =============================================================================
@@ -547,7 +547,7 @@ namespace nkentseu {
 		mCBuffers.Clear();
 		mSBuffers.Clear();
 		mMatrixNames.Clear();
-		// (15/12/2026) l'indice sur une matrice, comme DX11 (NkSL_IndexHLSL)
+		// (15/12/2026) l'indice sur une matrice, comme DX11 (NkSLIndexHLSL)
 		mIndexedMatrixNames.Clear();
 		mMatrixArrayNames.Clear();
 		mWritesDepth = false;
@@ -577,7 +577,7 @@ namespace nkentseu {
 				mSBuffers.PushBack(static_cast<NkSLBlockDeclNode *>(node));
 			} else if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
 				// (15/12/2026) les locales de type matrice, seules ou tableaux (indice), comme DX11
-				NkSL_ScanMatrixLocals(node, mIndexedMatrixNames, mMatrixArrayNames);
+				NkSLScanMatrixLocals(node, mIndexedMatrixNames, mMatrixArrayNames);
 				// ⚠️ LA DECLARATION DE `_Depth` DOIT SUIVRE LA MEME REGLE QUE SA
 				// REFERENCE. `BuiltinToHLSL` rend `output._Depth` des qu'un shader
 				// nomme `gl_FragDepth` ; si la struct de sortie, elle, ne le declare
@@ -675,7 +675,7 @@ namespace nkentseu {
 		int vtxTexIdx = 0; // index TEXCOORD courant pour les attributs VS (uv, uv2…)
 		for (auto *v : mInputVars) {
 			NkString type = TypeToHLSL(v->type);
-			NkString suf = DX12_ArrSuffix(v->type);
+			NkString suf = DX12ArrSuffix(v->type);
 			NkString sem;
 			if (mStage == NkSLStage::NK_SLStage_Vertex) {
 				// Sémantiques d'ENTRÉE VS = input layout du renderer (NkRender3D) :
@@ -724,7 +724,7 @@ namespace nkentseu {
 		autoIdx = 0;
 		for (auto *v : mOutputVars) {
 			NkString type = TypeToHLSL(v->type);
-			NkString suf = DX12_ArrSuffix(v->type);
+			NkString suf = DX12ArrSuffix(v->type);
 			bool isFOut = (mStage == NkSLStage::NK_SLStage_Fragment);
 			NkString sem = SemanticFor(v, mStage, false, isFOut, autoIdx++);
 			if (!sem.Empty())
@@ -759,7 +759,7 @@ namespace nkentseu {
 			EmitLine("{");
 			IndentPush();
 			for (auto *m : b->members) {
-				EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12_ArrSuffix(m->type) + ";");
+				EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12ArrSuffix(m->type) + ";");
 				if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 					mMatrixNames.PushBack(m->name.ToLower());
 					// (15/12/2026) seule ou tableau, pour l'indice sur une matrice
@@ -787,7 +787,7 @@ namespace nkentseu {
 		pfx.ToLower(); // ToLower MUTE → copier
 		for (auto *m : b->members) {
 			NkString mn = pfx + "_" + m->name.ToLower();
-			EmitLine(TypeToHLSL(m->type) + " " + mn + DX12_ArrSuffix(m->type) + ";");
+			EmitLine(TypeToHLSL(m->type) + " " + mn + DX12ArrSuffix(m->type) + ";");
 			if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 				mMatrixNames.PushBack(mn);
 				// (15/12/2026) seule ou tableau, pour l'indice sur une matrice
@@ -810,7 +810,7 @@ namespace nkentseu {
 		EmitLine("{");
 		IndentPush();
 		for (auto *m : b->members)
-			EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12_ArrSuffix(m->type) + ";");
+			EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12ArrSuffix(m->type) + ";");
 		IndentPop();
 		EmitLine("};");
 
@@ -837,7 +837,7 @@ namespace nkentseu {
 		EmitLine("{");
 		IndentPush();
 		for (auto *m : s->members) {
-			EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12_ArrSuffix(m->type) + ";");
+			EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12ArrSuffix(m->type) + ";");
 			if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 				// (15/12/2026) seule ou tableau, pour l'indice sur une matrice
 				(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(m->name.ToLower());
@@ -868,7 +868,7 @@ namespace nkentseu {
 			NkString line;
 			if (v->isConst)
 				line += "static const ";
-			line += TypeToHLSL(v->type) + " " + v->name.ToLower() + DX12_ArrSuffix(v->type);
+			line += TypeToHLSL(v->type) + " " + v->name.ToLower() + DX12ArrSuffix(v->type);
 			if (v->initializer)
 				line += " = " + GenExpr(v->initializer);
 			EmitLine(line + ";");
@@ -882,14 +882,14 @@ namespace nkentseu {
 		// SM5 : le qualificateur existait dans GLSL/GLSL-Vulkan/MSL et manquait aux
 		// deux générateurs HLSL, seuls.
 		if (v->storage == NkSLStorageQual::NK_SLStorageQual_Shared) {
-			EmitLine("groupshared " + TypeToHLSL(v->type) + " " + v->name.ToLower() + DX12_ArrSuffix(v->type) + ";");
+			EmitLine("groupshared " + TypeToHLSL(v->type) + " " + v->name.ToLower() + DX12ArrSuffix(v->type) + ";");
 			return;
 		}
 
 		// Constante globale (PI, F0, kCascadeFadeStart, tableaux Poisson…) : émise en
 		// static const lowercase (sinon non déclarée → X3004 dans le corps).
 		if (v->isConst && v->storage != NkSLStorageQual::NK_SLStorageQual_Uniform) {
-			NkString line = "static const " + TypeToHLSL(v->type) + " " + v->name.ToLower() + DX12_ArrSuffix(v->type);
+			NkString line = "static const " + TypeToHLSL(v->type) + " " + v->name.ToLower() + DX12ArrSuffix(v->type);
 			if (v->initializer)
 				line += " = " + GenExpr(v->initializer);
 			EmitLine(line + ";");
@@ -1436,16 +1436,15 @@ namespace nkentseu {
 			case NkSLNodeKind::NK_SLNodeKind_Expr_Index: {
 				// (15/12/2026) MEME DEFAUT QUE DX11 : M[i] est la colonne i en GLSL, la LIGNE i en
 				// HLSL (column_major ne change que le rangement). CORRIGE (arbitrage du coordinateur) par la fonction
-				// PARTAGEE avec DX11, NkSL_IndexHLSL (NkSLCodeGenHLSL.cpp) : une matrice indicee s'emet
+				// PARTAGEE avec DX11, NkSLIndexHLSL (NkSLCodeGenHLSL.cpp) : une matrice indicee s'emet
 				// transpose(M)[i]. Meme mutant NK_MUTATION_INDICE_LIGNE=1 (l'ancienne traduction), meme cas NkSLCheck
 				// sur la sortie DX12. Ancien code, garde : return GenExpr(idx->array) + "[" + GenExpr(idx->index) +
 				// "]";
 				auto *idx = static_cast<NkSLIndexNode *>(node);
-				NkSLNode *inner = NkSL_InnerIndex(idx);
+				NkSLNode *inner = NkSLInnerIndex(idx);
 				const NkString tab = GenExpr(idx->array);
 				const NkString innerArray = inner ? GenExpr(inner) : NkString();
-				return NkSL_IndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames,
-									  mMatrixArrayNames);
+				return NkSLIndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames, mMatrixArrayNames);
 			}
 			case NkSLNodeKind::NK_SLNodeKind_Expr_Cast: {
 				auto *c = static_cast<NkSLCastNode *>(node);

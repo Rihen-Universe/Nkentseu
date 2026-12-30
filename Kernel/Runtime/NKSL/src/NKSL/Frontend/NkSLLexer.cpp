@@ -7,20 +7,18 @@
 
 #include "NKSL/Frontend/NkSLLexer.h"
 #include "NKContainers/String/NkStringAlgorithms.h"
-#include <cstring>
-#include <cctype>
 
 namespace nkentseu {
 
 	// =============================================================================
 	// Table des mots-clés
 	// =============================================================================
-	struct KwEntry {
+	struct NkKwEntry {
 			const char *text;
 			NkSLTokenKind kind;
 	};
 
-	static const KwEntry kKeywords[] = {
+	static const NkKwEntry kKeywords[] = {
 		// Types scalaires
 		{"void", NkSLTokenKind::NK_SLTokenKind_Kw_Void},
 		{"bool", NkSLTokenKind::NK_SLTokenKind_Kw_Bool},
@@ -163,12 +161,12 @@ namespace nkentseu {
 	};
 
 	// Annotations (commencent par @)
-	struct AtEntry {
+	struct NkAtEntry {
 			const char *text;
 			NkSLTokenKind kind;
 	};
 
-	static const AtEntry kAnnotations[] = {
+	static const NkAtEntry kAnnotations[] = {
 		{"binding", NkSLTokenKind::NK_SLTokenKind_At_Binding},
 		{"location", NkSLTokenKind::NK_SLTokenKind_At_Location},
 		{"push_constant", NkSLTokenKind::NK_SLTokenKind_At_Push_Constant},

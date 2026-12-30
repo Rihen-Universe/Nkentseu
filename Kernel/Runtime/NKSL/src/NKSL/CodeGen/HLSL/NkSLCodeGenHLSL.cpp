@@ -30,7 +30,7 @@ namespace nkentseu {
 	//    DX11 -> struct PS_Output { float _Depth : SV_Depth; };
 	//    DX12 -> struct NkOutput { };            <- vide, et `output._Depth` ecrit
 	// dxc et fxc refusent tous deux, pour la meme raison.
-	static bool NkSL_IsFragDepth(const NkString &n) {
+	static bool NkSLIsFragDepth(const NkString &n) {
 		NkString c(n);
 		c.ToLower();
 		return c == "gl_fragdepth";
@@ -43,7 +43,7 @@ namespace nkentseu {
 			auto *a = static_cast<NkSLAssignNode *>(node);
 			if (a->lhs && a->lhs->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 				auto *id = static_cast<NkSLIdentNode *>(a->lhs);
-				if (NkSL_IsFragDepth(id->name))
+				if (NkSLIsFragDepth(id->name))
 					return true;
 			}
 		}
@@ -71,7 +71,7 @@ namespace nkentseu {
 	// (15/12/2026) Les locales de type matrice, separees en matrices SEULES et TABLEAUX de matrices
 	// (noms en minuscules, comme ScanLocalMatrices), pour l'indice sur une matrice (NK_SLNodeKind_Expr_Index).
 	// (15/12/2026) PARTAGEE avec DX12 (NkSLCodeGen.h) : ancien nom static ScanLocalMatricesIndice.
-	void NkSL_ScanMatrixLocals(NkSLNode *node, NkVector<NkString> &singles, NkVector<NkString> &arrays) {
+	void NkSLScanMatrixLocals(NkSLNode *node, NkVector<NkString> &singles, NkVector<NkString> &arrays) {
 		if (!node)
 			return;
 		if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var) {
@@ -84,12 +84,12 @@ namespace nkentseu {
 			}
 		}
 		for (auto *c : node->children)
-			NkSL_ScanMatrixLocals(c, singles, arrays);
+			NkSLScanMatrixLocals(c, singles, arrays);
 	}
 
 	// Le texte emis d'une expression nomme-t-il l'une de ces variables ? Egal, ou fini par « .nom » (membre de struct,
 	// slots[i].shadowMatrix). Sans la casse : les locales sont rangees en minuscules.
-	static bool NkSL_NamesOneOf(const NkString &text, const NkVector<NkString> &names) {
+	static bool NkSLNamesOneOf(const NkString &text, const NkVector<NkString> &names) {
 		NkString lower = text; // copies : ToLower change la chaine sur place
 		lower.ToLower();
 		for (const auto &n : names) {
@@ -102,7 +102,7 @@ namespace nkentseu {
 	}
 
 	// NK_MUTATION_INDICE_LIGNE=1 : la contre-epreuve du banc, l'ancienne traduction (l'indice recopie tel quel).
-	static bool NkSL_MutationIndexLine() {
+	static bool NkSLMutationIndexLine() {
 		static const bool sMut = [] {
 			const char *m = env::GetEnvVar("NK_MUTATION_INDICE_LIGNE");
 			return m && m[0] == '1';
@@ -112,7 +112,7 @@ namespace nkentseu {
 
 	// (15/12/2026) L'element d'un tableau de matrices (models[k], puis [i]) : le noeud du nom, sinon
 	// nullptr. Voir NkSLCodeGen.h.
-	NkSLNode *NkSL_InnerIndex(NkSLIndexNode *idx) {
+	NkSLNode *NkSLInnerIndex(NkSLIndexNode *idx) {
 		if (!idx || !idx->array || idx->array->kind != NkSLNodeKind::NK_SLNodeKind_Expr_Index)
 			return nullptr;
 		auto *inner = static_cast<NkSLIndexNode *>(idx->array);
@@ -125,15 +125,15 @@ namespace nkentseu {
 	// (15/12/2026) L'INDICE SUR UNE MATRICE, COMMUN A DX11 ET DX12 (NkSLCodeGen.h). Deplace ici,
 	// sans changement de regle, depuis NkSLCodeGenHLSL_DX11::GenExpr (le commentaire de la regle y
 	// reste).
-	NkString NkSL_IndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
-							const NkVector<NkString> &singles, const NkVector<NkString> &arrays) {
+	NkString NkSLIndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
+						   const NkVector<NkString> &singles, const NkVector<NkString> &arrays) {
 		bool isMatrix = false;
-		if (idx && idx->array && !NkSL_MutationIndexLine()) {
+		if (idx && idx->array && !NkSLMutationIndexLine()) {
 			const NkSLNodeKind k = idx->array->kind;
 			if (k == NkSLNodeKind::NK_SLNodeKind_Expr_Ident || k == NkSLNodeKind::NK_SLNodeKind_Expr_Member)
-				isMatrix = NkSL_NamesOneOf(tab, singles) && !NkSL_NamesOneOf(tab, arrays);
+				isMatrix = NkSLNamesOneOf(tab, singles) && !NkSLNamesOneOf(tab, arrays);
 			else if (k == NkSLNodeKind::NK_SLNodeKind_Expr_Index)
-				isMatrix = !innerArray.Empty() && NkSL_NamesOneOf(innerArray, arrays);
+				isMatrix = !innerArray.Empty() && NkSLNamesOneOf(innerArray, arrays);
 			else if (k == NkSLNodeKind::NK_SLNodeKind_Expr_Call) {
 				static const char *kMatFn[] = {"mat2",	 "mat3",   "mat4",		"mat2x2",  "mat2x3",
 											   "mat2x4", "mat3x2", "mat3x3",	"mat3x4",  "mat4x2",
@@ -328,7 +328,7 @@ namespace nkentseu {
 	// homonyme (ex. `_pad` dans LightsUBO et ReflFloorUBO) provoquent X3003
 	// "redefinition". Le préfixe par bloc (unique) garantit l'unicité. Le même préfixe
 	// est appliqué à la déclaration ET à la référence (uCam.time → CameraUBO_time).
-	static NkString NkSL_CBMember(const NkString &blockName, const NkString &member) {
+	static NkString NkSLCBMember(const NkString &blockName, const NkString &member) {
 		return blockName + "_" + member;
 	}
 
@@ -349,7 +349,7 @@ namespace nkentseu {
 	// =============================================================================
 	static constexpr int kNkSLSamplerPoolBase = 12; // s12..s15
 
-	static int NkSL_SamplerPoolSlot(NkSLVarDeclNode *v) {
+	static int NkSLSamplerPoolSlot(NkSLVarDeclNode *v) {
 		if (!v || !v->type)
 			return 0;
 		auto bt = v->type->baseType;
@@ -384,7 +384,7 @@ namespace nkentseu {
 
 	// Retire le suffixe `_tex` d'un nom d'objet texture pour retrouver le nom de
 	// l'uniforme sampler d'origine (les params de fonction n'ont pas ce suffixe).
-	static NkString NkSL_StripTexSuffix(const NkString &n) {
+	static NkString NkSLStripTexSuffix(const NkString &n) {
 		if (n.EndsWith("_tex") && n.Size() > 4) {
 			NkString r;
 			for (uint32 i = 0; i + 4 < (uint32)n.Size(); i++)
@@ -394,12 +394,12 @@ namespace nkentseu {
 		return n;
 	}
 
-	static NkString NkSL_PoolSamplerName(const NkVector<NkSLVarDeclNode *> &uniforms, const NkString &texObj) {
-		NkString texLow = NkSL_StripTexSuffix(texObj);
+	static NkString NkSLPoolSamplerName(const NkVector<NkSLVarDeclNode *> &uniforms, const NkString &texObj) {
+		NkString texLow = NkSLStripTexSuffix(texObj);
 		int slot = 0;
 		for (auto *v : uniforms) {
 			if (v && v->type && NkSLTypeIsSampler(v->type->baseType) && v->name.ToLower() == texLow) {
-				slot = NkSL_SamplerPoolSlot(v);
+				slot = NkSLSamplerPoolSlot(v);
 				break;
 			}
 		}
@@ -430,7 +430,7 @@ namespace nkentseu {
 	//    le generateur DX12.
 	// NK_MUTATION_BASSIN=1 : la contre-epreuve, l'ancienne traduction (le bassin partout).
 	// =============================================================================
-	static bool NkSL_MutationPool() {
+	static bool NkSLMutationPool() {
 		static const bool sMut = [] {
 			const char *m = env::GetEnvVar("NK_MUTATION_BASSIN");
 			return m && m[0] == '1';
@@ -439,10 +439,10 @@ namespace nkentseu {
 	}
 
 	bool NkSLCodeGenHLSL::HasOwnSampler(NkSLVarDeclNode *v) const {
-		if (!v || !v->type || mStage == NkSLStage::NK_SLStage_Compute || NkSL_MutationPool())
+		if (!v || !v->type || mStage == NkSLStage::NK_SLStage_Compute || NkSLMutationPool())
 			return false;
 		return v->type->baseType == NkSLBaseType::NK_SLBaseType_Sampler_2D && v->binding.HasBinding() &&
-			   v->binding.binding >= 0 && v->binding.binding < kNkSLSamplerPoolBase && NkSL_SamplerPoolSlot(v) == 0;
+			   v->binding.binding >= 0 && v->binding.binding < kNkSLSamplerPoolBase && NkSLSamplerPoolSlot(v) == 0;
 	}
 
 	NkString NkSLCodeGenHLSL::SamplerName(const NkString &texObj) const {
@@ -451,22 +451,22 @@ namespace nkentseu {
 		for (const NkString &p : mTexParams)
 			if (p == name)
 				return name + "_smp";
-		const NkString base = NkSL_StripTexSuffix(name);
+		const NkString base = NkSLStripTexSuffix(name);
 		for (auto *v : mUniforms) {
 			if (!v || !v->type || !NkSLTypeIsSampler(v->type->baseType))
 				continue;
 			NkString vn = v->name;
 			vn.ToLower();
 			if (vn == base)
-				return HasOwnSampler(v) ? base + "_smp" : NkSL_PoolSamplerName(mUniforms, texObj);
+				return HasOwnSampler(v) ? base + "_smp" : NkSLPoolSamplerName(mUniforms, texObj);
 		}
-		return NkSL_PoolSamplerName(mUniforms, texObj);
+		return NkSLPoolSamplerName(mUniforms, texObj);
 	}
 
 	// Vrai si l'argument i de l'appel va a un parametre sampler2D d'une fonction du programme (qui en attend donc
 	// deux).
 	bool NkSLCodeGenHLSL::IsTextureParameter(const NkString &function, uint32 nbArgs, uint32 i) const {
-		if (mStage == NkSLStage::NK_SLStage_Compute || NkSL_MutationPool())
+		if (mStage == NkSLStage::NK_SLStage_Compute || NkSLMutationPool())
 			return false;
 		for (auto *f : mFunctions)
 			if (f && f->name == function && (uint32)f->params.Size() == nbArgs && i < nbArgs && f->params[i] &&
@@ -679,7 +679,7 @@ namespace nkentseu {
 		// binding->slot, donc t/s/u doivent suivre la meme numerotation que le cote
 		// demo (ubo=0 -> shadow=1 -> albedo=2). Un sampler combine = UNE ressource :
 		// texture ET sampler partagent le MEME slot.
-		// Pool de samplers partagés (cf. NkSL_SamplerPoolSlot) : on n'émet PAS un sampler
+		// Pool de samplers partagés (cf. NkSLSamplerPoolSlot) : on n'émet PAS un sampler
 		// par texture (déborderait les 16 slots DX11). Les textures gardent t<binding> ;
 		// les samplers sont mutualisés dans un pool s12..s15 émis une seule fois.
 		bool poolUsed[4] = {false, false, false, false};
@@ -695,7 +695,7 @@ namespace nkentseu {
 				nkentseu::NkSnprintf(buf, sizeof(buf), "%s %s_tex : register(t%d);",
 									 BaseTypeToHLSL(v->type->baseType).CStr(), texName.CStr(), b);
 				EmitLine(NkString(buf));
-				poolUsed[NkSL_SamplerPoolSlot(v)] = true;
+				poolUsed[NkSLSamplerPoolSlot(v)] = true;
 				// (15/12/2026) l'echantillonneur du descripteur (HasOwnSampler)
 				if (HasOwnSampler(v)) {
 					nkentseu::NkSnprintf(buf, sizeof(buf), "SamplerState %s_smp : register(s%d);", texName.CStr(), b);
@@ -778,7 +778,7 @@ namespace nkentseu {
 			EmitLine("{");
 			IndentPush();
 			for (auto *m : b->members)
-				EmitLine(TypeToHLSL(m->type) + " " + NkSL_CBMember(b->blockName, m->name) + HlslArrSuffix(m->type) +
+				EmitLine(TypeToHLSL(m->type) + " " + NkSLCBMember(b->blockName, m->name) + HlslArrSuffix(m->type) +
 						 ";");
 			IndentPop();
 			EmitLine("};");
@@ -796,7 +796,7 @@ namespace nkentseu {
 		EmitLine("{");
 		IndentPush();
 		for (auto *m : b->members) {
-			EmitLine(TypeToHLSL(m->type) + " " + NkSL_CBMember(b->blockName, m->name) + HlslArrSuffix(m->type) + ";");
+			EmitLine(TypeToHLSL(m->type) + " " + NkSLCBMember(b->blockName, m->name) + HlslArrSuffix(m->type) + ";");
 		}
 		IndentPop();
 		EmitLine("};");
@@ -1132,7 +1132,7 @@ namespace nkentseu {
 					NkString idLow = id->name.ToLower();
 					for (auto *cb : mCBuffers)
 						if (!cb->instanceName.Empty() && cb->instanceName.ToLower() == idLow)
-							return NkSL_CBMember(cb->blockName, m->member); // membre global préfixé
+							return NkSLCBMember(cb->blockName, m->member); // membre global préfixé
 				}
 				return GenExpr(m->object) + "." + m->member;
 			}
@@ -1152,14 +1152,13 @@ namespace nkentseu {
 				// fonction de type matrice n'est pas connu (indice recopie). Les cinq sites reecrits en M x e_i restent
 				// justes. NK_MUTATION_INDICE_LIGNE=1 : l'ancienne traduction. Ancien code, garde : return
 				// GenExpr(idx->array) + "[" + GenExpr(idx->index) + "]"; (15/12/2026) la decision
-				// est DEPLACEE dans NkSL_IndexHLSL (plus haut dans ce fichier), partagee avec DX12 : meme regle, meme
+				// est DEPLACEE dans NkSLIndexHLSL (plus haut dans ce fichier), partagee avec DX12 : meme regle, meme
 				// mutant.
 				auto *idx = static_cast<NkSLIndexNode *>(node);
-				NkSLNode *inner = NkSL_InnerIndex(idx);
+				NkSLNode *inner = NkSLInnerIndex(idx);
 				const NkString tab = GenExpr(idx->array);
 				const NkString innerArray = inner ? GenExpr(inner) : NkString();
-				return NkSL_IndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames,
-									  mMatrixArrayNames);
+				return NkSLIndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames, mMatrixArrayNames);
 			}
 			case NkSLNodeKind::NK_SLNodeKind_Stmt_Expr:
 				return node->children.Empty() ? "" : GenExpr(node->children[0]);
@@ -1208,7 +1207,7 @@ namespace nkentseu {
 		if (name == "texture" && call->args.Size() >= 2) {
 			NkString texName = GenExpr(call->args[0]);
 			NkString coord = GenExpr(call->args[1]);
-			NkString base = NkSL_StripTexSuffix(texName); // nom d'uniforme pour lookup
+			NkString base = NkSLStripTexSuffix(texName); // nom d'uniforme pour lookup
 			// Détecter si c'est un sampler shadow (sampler2DShadow etc.)
 			bool isShadow = false;
 			for (auto *v : mUniforms) {
@@ -1296,7 +1295,7 @@ namespace nkentseu {
 		// textureLod(s, uv, lod) → s_tex.SampleLevel(poolSmp, uv, lod)  [IBL/HDR préfiltré]
 		if (name == "textureLod" && call->args.Size() >= 3) {
 			NkString t = GenExpr(call->args[0]);
-			NkString base = NkSL_StripTexSuffix(t);
+			NkString base = NkSLStripTexSuffix(t);
 			// Sampler shadow (sampler2DShadow…) : textureLod(s, vec3(uv,z), lod) est une
 			// comparaison d'ombre à LOD explicite → SampleCmpLevelZero (atlas mono-mip,
 			// le LOD est ignoré). Sinon X3013 (SampleLevel n'accepte pas un float3 sur Texture2D).
@@ -1330,7 +1329,7 @@ namespace nkentseu {
 			NkString lod = (call->args.Size() >= 3) ? GenExpr(call->args[2]) : NkString("0");
 			bool ms = false;
 			{
-				const NkString texLow = NkSL_StripTexSuffix(t);
+				const NkString texLow = NkSLStripTexSuffix(t);
 				for (auto *v : mUniforms)
 					if (v && v->type && v->type->baseType == NkSLBaseType::NK_SLBaseType_Sampler_2_Dms &&
 						v->name.ToLower() == texLow) {
@@ -1443,12 +1442,12 @@ namespace nkentseu {
 					// Nom PRÉFIXÉ (= ce que GenExpr MEMBER émet) pour que `lhs == mname` matche.
 					for (auto *m : cb->members)
 						if (m->type && NkSLTypeIsMatrix(m->type->baseType))
-							mMatrixNames.PushBack(NkSL_CBMember(cb->blockName, m->name));
+							mMatrixNames.PushBack(NkSLCBMember(cb->blockName, m->name));
 					// (15/12/2026) les memes, separees en matrices seules et tableaux (indice)
 					for (auto *m : cb->members)
 						if (m->type && NkSLTypeIsMatrix(m->type->baseType))
 							(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames)
-								.PushBack(NkSL_CBMember(cb->blockName, m->name));
+								.PushBack(NkSLCBMember(cb->blockName, m->name));
 					break;
 				}
 				case NkSLNodeKind::NK_SLNodeKind_Decl_Struct: {
@@ -1479,7 +1478,7 @@ namespace nkentseu {
 					// Scanner les variables locales matricielles dans le corps de la fonction
 					ScanLocalMatrices(child, mMatrixNames);
 					// (15/12/2026) seules ou tableaux, pour l'indice sur une matrice
-					NkSL_ScanMatrixLocals(child, mIndexedMatrixNames, mMatrixArrayNames);
+					NkSLScanMatrixLocals(child, mIndexedMatrixNames, mMatrixArrayNames);
 					// Détecter si gl_FragDepth est écrit (pour conditionnellement émettre SV_Depth)
 					if (mStage == NkSLStage::NK_SLStage_Fragment && ScanWritesDepth(child))
 						mWritesDepth = true;

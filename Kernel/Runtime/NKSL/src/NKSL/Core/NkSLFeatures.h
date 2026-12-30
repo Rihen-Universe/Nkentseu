@@ -4,7 +4,7 @@
  * @ingroup NKSL
  *
  *          NkSLFeatureCaps::ForTarget dit ce qu'une cible sait faire (maillage, lancer de rayons, sans liaison...) ;
- *          ForHLSL_DX12 le dit selon le modèle de nuanceur DX12. Les fonctions Generate... écrivent l'enveloppe HLSL ou
+ *          ForHLSLDX12 le dit selon le modèle de nuanceur DX12. Les fonctions Generate... écrivent l'enveloppe HLSL ou
  *          MSL d'un étage avancé (maillage, tessellation, lancer de rayons) autour d'un corps fourni en texte, ou un
  *          en-tête d'accès sans liaison.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -195,12 +195,12 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @fn ForHLSL_DX12
+			 * @fn ForHLSLDX12
 			 * @brief Les capacités HLSL DX12 pour un modèle de nuanceur précis.
 			 * @param shaderModel Le modèle × 10 (60 = SM 6.0, 66 = SM 6.6).
 			 * @return ForTarget(NK_SLTarget_HLSL_DX12, shaderModel).
 			 */
-			static NkSLFeatureCaps ForHLSL_DX12(uint32 shaderModel) {
+			static NkSLFeatureCaps ForHLSLDX12(uint32 shaderModel) {
 				return ForTarget(NkSLTarget::NK_SLTarget_HLSL_DX12, shaderModel);
 			}
 	};

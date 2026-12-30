@@ -1,0 +1,32 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKSL : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKSL	struct	nkentseu::ArgKV	NkArgKV	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderAnnotations.cpp	
+NKSL	struct	nkentseu::AtEntry	NkAtEntry	Kernel/Runtime/NKSL/src/NKSL/Frontend/NkSLLexer.cpp	
+NKSL	struct	nkentseu::BcReader	NkBcReader	Kernel/Runtime/NKSL/src/NKSL/VM/NkSLByteCodeIO.cpp	
+NKSL	struct	nkentseu::BcWriter	NkBcWriter	Kernel/Runtime/NKSL/src/NKSL/VM/NkSLByteCodeIO.cpp	
+NKSL	function	nkentseu::DX12_ArrSuffix	DX12ArrSuffix	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSLDX12.cpp	
+NKSL	struct	nkentseu::GlslangInit	NkGlslangInit	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp	
+NKSL	struct	nkentseu::HLSLSemanticRule	NkHLSLSemanticRule	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSLStructs.cpp	
+NKSL	struct	nkentseu::HLSLSemanticRuleDX12	NkHLSLSemanticRuleDX12	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSLDX12.cpp	
+NKSL	struct	nkentseu::KwEntry	NkKwEntry	Kernel/Runtime/NKSL/src/NKSL/Frontend/NkSLLexer.cpp	
+NKSL	method	nkentseu::NkSLCodeGenHLSL_DX11::IntrinsicToHLSL_Static	IntrinsicToHLSLStatic	Kernel/Runtime/NKSL	
+NKSL	method	nkentseu::NkSLCodeGenHLSL_DX12::IntrinsicToHLSL_Static	IntrinsicToHLSLStatic	Kernel/Runtime/NKSL	
+NKSL	method	nkentseu::NkSLCompiler::CompileToMSL_SpirvCross	CompileToMSLSpirvCross	Kernel/Runtime/NKSL	
+NKSL	method	nkentseu::NkSLCompiler::GLSLtoSPIRV_glslang	GLSLtoSPIRVGlslang	Kernel/Runtime/NKSL	
+NKSL	method	nkentseu::NkSLCompiler::GLSLtoSPIRV_shaderc	GLSLtoSPIRVShaderc	Kernel/Runtime/NKSL	
+NKSL	method	nkentseu::NkSLCompiler::MultiTargetResult::allSucceeded	AllSucceeded	Kernel/Runtime/NKSL	
+NKSL	method	nkentseu::NkSLFeatureCaps::ForHLSL_DX12	ForHLSLDX12	Kernel/Runtime/NKSL	
+NKSL	function	nkentseu::NkSL_CBMember	NkSLCBMember	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_IndexHLSL	NkSLIndexHLSL	Kernel/Runtime/NKSL	
+NKSL	function	nkentseu::NkSL_InnerIndex	NkSLInnerIndex	Kernel/Runtime/NKSL	
+NKSL	function	nkentseu::NkSL_IsFragDepth	NkSLIsFragDepth	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_IsFragDepth	NkSLIsFragDepth	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSLDX12.cpp	
+NKSL	function	nkentseu::NkSL_MutationIndexLine	NkSLMutationIndexLine	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_MutationPool	NkSLMutationPool	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_NamesOneOf	NkSLNamesOneOf	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_PoolSamplerName	NkSLPoolSamplerName	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_SamplerPoolSlot	NkSLSamplerPoolSlot	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	function	nkentseu::NkSL_ScanMatrixLocals	NkSLScanMatrixLocals	Kernel/Runtime/NKSL	
+NKSL	function	nkentseu::NkSL_StripTexSuffix	NkSLStripTexSuffix	Kernel/Runtime/NKSL/src/NKSL/CodeGen/HLSL/NkSLCodeGenHLSL.cpp	
+NKSL	field	nkentseu::NkSLCompiler::filename	mFilename	Kernel/Runtime/NKSL	

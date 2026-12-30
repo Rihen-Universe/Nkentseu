@@ -78,7 +78,7 @@ namespace nkentseu {
 		if (funcName == "imageSize" && args.Size() >= 1)
 			return "((int2)0 /* use GetDimensions */)";
 
-		NkString result = NkSLCodeGenHLSL::IntrinsicToHLSL_Static(funcName) + "(";
+		NkString result = NkSLCodeGenHLSL::IntrinsicToHLSLStatic(funcName) + "(";
 		for (uint32 i = 0; i < (uint32)args.Size(); i++) {
 			if (i > 0)
 				result += ", ";
@@ -88,9 +88,9 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// IntrinsicToHLSL_Static
+	// IntrinsicToHLSLStatic
 	// =============================================================================
-	NkString NkSLCodeGenHLSL::IntrinsicToHLSL_Static(const NkString &name) {
+	NkString NkSLCodeGenHLSL::IntrinsicToHLSLStatic(const NkString &name) {
 		if (name == "mix")
 			return "lerp";
 		if (name == "fract")
@@ -180,7 +180,7 @@ namespace nkentseu {
 			name = "float2x2";
 		}
 
-		name = IntrinsicToHLSL_Static(name);
+		name = IntrinsicToHLSLStatic(name);
 		NkString args;
 		for (uint32 i = 0; i < (uint32)strArgs.Size(); i++) {
 			if (i > 0)

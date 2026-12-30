@@ -22,12 +22,13 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h" // cache via NKFileSystem (pas de fopen CRT)
 #include "NKPlatform/NkEnv.h"	 // (13/11/2026) NK_NKSL_RQ_MUTATION, la contre-epreuve du banc rayQuery
-#include <cstdio>
-#include <cstring>
-#include <mutex> // std::call_once, std::once_flag
+#include "NKMemory/NkUtils.h"	 // NkMemCopy, NkMemCompare
 
-// glslang embarqué (standalone, sans Vulkan SDK)
+// glslang embarqué (standalone, sans Vulkan SDK). NKSL_HAS_GLSLANG n'est défini par aucun script de construction :
+// ce bloc (std::call_once, std::vector de l'API glslang) ne se compile nulle part aujourd'hui, il est noté, pas
+// réécrit.
 #ifdef NKSL_HAS_GLSLANG
+#include <mutex> // std::call_once, std::once_flag
 #include <glslang/Public/ShaderLang.h>
 #include <glslang/Public/ResourceLimits.h>
 #include <glslang/SPIRV/GlslangToSpv.h>
@@ -191,7 +192,7 @@ namespace nkentseu {
 		auto rd = [&](void *p, usize n) -> bool {
 			if (off + n > buf.Size())
 				return false;
-			memcpy(p, buf.Data() + off, n);
+			memory::NkMemCopy(p, buf.Data() + off, n);
 			off += n;
 			return true;
 		};
@@ -602,7 +603,7 @@ namespace nkentseu {
 		res.stage = stage;
 
 #ifdef NKSL_HAS_SHADERC
-		if (GLSLtoSPIRV_shaderc(glslSource, stage, opts, res.bytecode, res.errors)) {
+		if (GLSLtoSPIRVShaderc(glslSource, stage, opts, res.bytecode, res.errors)) {
 			res.success = true;
 			return res;
 		}
@@ -610,7 +611,7 @@ namespace nkentseu {
 #endif
 
 #ifdef NKSL_HAS_GLSLANG
-		if (GLSLtoSPIRV_glslang(glslSource, stage, opts, res.bytecode, res.errors)) {
+		if (GLSLtoSPIRVGlslang(glslSource, stage, opts, res.bytecode, res.errors)) {
 			res.success = true;
 			return res;
 		}
@@ -625,7 +626,7 @@ namespace nkentseu {
 			NkGLSLCompileResult gc = NkGLSLToSPIRV(stage, glslSource.CStr(), "main", opts.spirvVersion);
 			if (gc.success && gc.spirv.Size() > 0) {
 				res.bytecode.Resize((uint32)(gc.spirv.Size() * 4));
-				memcpy(res.bytecode.Data(), gc.spirv.Data(), (size_t)gc.spirv.Size() * 4);
+				memory::NkMemCopy(res.bytecode.Data(), gc.spirv.Data(), (nk_size)gc.spirv.Size() * 4);
 				res.success = true;
 				return res;
 			}
@@ -639,10 +640,10 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// CompileToMSL_SpirvCross
+	// CompileToMSLSpirvCross
 	// =============================================================================
-	NkSLCompileResult NkSLCompiler::CompileToMSL_SpirvCross(const NkString &source, NkSLStage stage,
-															const NkSLCompileOptions &opts, const NkString &filename) {
+	NkSLCompileResult NkSLCompiler::CompileToMSLSpirvCross(const NkString &source, NkSLStage stage,
+														   const NkSLCompileOptions &opts, const NkString &filename) {
 		return Compile(source, stage, NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross, opts, filename);
 	}
 
@@ -737,7 +738,7 @@ namespace nkentseu {
 				uint32 slen = cur.Size(), nlen = nm.Size();
 				uint32 i = 0;
 				while (i < slen) {
-					bool match = (i + nlen <= slen) && (memcmp(s + i, nm.CStr(), nlen) == 0);
+					bool match = (i + nlen <= slen) && (memory::NkMemCompare(s + i, nm.CStr(), nlen) == 0);
 					bool lb = (i == 0) || !isIdent(s[i - 1]);
 					bool rb = (i + nlen >= slen) || !isIdent(s[i + nlen]);
 					if (match && lb && rb) {
@@ -871,7 +872,7 @@ namespace nkentseu {
 							result += NkString(lineBuf);
 							result += Preprocess(incSrc, baseDir, errors, includedFiles);
 							nkentseu::NkSnprintf(lineBuf, sizeof(lineBuf), "#line %u \"%s\"\n", line + 1,
-												 filename.Empty() ? "shader" : filename.CStr());
+												 mFilename.Empty() ? "shader" : mFilename.CStr());
 							result += NkString(lineBuf);
 						} else {
 							if (errors)
@@ -1048,11 +1049,11 @@ namespace nkentseu {
 	// compilateur n'expose que Compile/CompileWithReflection (sorties NkSL natives).
 
 	// =============================================================================
-	// GLSLtoSPIRV_glslang
+	// GLSLtoSPIRVGlslang
 	// CORRECTION : protégé par std::call_once (thread-safe)
 	// =============================================================================
-	bool NkSLCompiler::GLSLtoSPIRV_glslang(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
-										   NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors) {
+	bool NkSLCompiler::GLSLtoSPIRVGlslang(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
+										  NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors) {
 #ifdef NKSL_HAS_GLSLANG
 		// InitializeProcess() est appelé une seule fois, même depuis plusieurs threads
 		static std::once_flag sInitFlag;
@@ -1139,10 +1140,10 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GLSLtoSPIRV_shaderc
+	// GLSLtoSPIRVShaderc
 	// =============================================================================
-	bool NkSLCompiler::GLSLtoSPIRV_shaderc(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
-										   NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors) {
+	bool NkSLCompiler::GLSLtoSPIRVShaderc(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
+										  NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors) {
 #ifdef NKSL_HAS_SHADERC
 		shaderc::Compiler compiler;
 		shaderc::CompileOptions shadercOpts;

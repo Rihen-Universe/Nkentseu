@@ -7,7 +7,7 @@
 
 #include "NKSL/VM/NkSLByteCodeIO.h"
 #include "NKFileSystem/NkFile.h"
-#include <cstring>
+#include "NKMemory/NkUtils.h"
 
 namespace nkentseu {
 
@@ -15,10 +15,10 @@ namespace nkentseu {
 	static const uint32 kVersion = 2;		 // v2 : + table uboBlocks (multi-UBO)
 
 	// ── Writer ───────────────────────────────────────────────────────────────
-	struct BcWriter {
+	struct NkBcWriter {
 			NkVector<uint8> &buf;
 
-			explicit BcWriter(NkVector<uint8> &b) : buf(b) {
+			explicit NkBcWriter(NkVector<uint8> &b) : buf(b) {
 			}
 
 			void Bytes(const void *p, usize n) {
@@ -61,13 +61,13 @@ namespace nkentseu {
 	};
 
 	// ── Reader ───────────────────────────────────────────────────────────────
-	struct BcReader {
+	struct NkBcReader {
 			const uint8 *p;
 			usize n;
 			usize off = 0;
 			bool ok = true;
 
-			BcReader(const uint8 *d, usize sz) : p(d), n(sz) {
+			NkBcReader(const uint8 *d, usize sz) : p(d), n(sz) {
 			}
 
 			bool Need(usize k) {
@@ -81,7 +81,7 @@ namespace nkentseu {
 			void Bytes(void *dst, usize k) {
 				if (!Need(k))
 					return;
-				std::memcpy(dst, p + off, k);
+				memory::NkMemCopy(dst, p + off, k);
 				off += k;
 			}
 
@@ -138,7 +138,7 @@ namespace nkentseu {
 	// =============================================================================
 	bool NkSLByteCodeSerialize(const NkSLByteProgram &prog, NkVector<uint8> &out) {
 		out.Clear();
-		BcWriter w(out);
+		NkBcWriter w(out);
 		w.U32(kMagic);
 		w.U32(kVersion);
 		w.U32((uint32)prog.stage);
@@ -190,7 +190,7 @@ namespace nkentseu {
 	}
 
 	bool NkSLByteCodeDeserialize(const uint8 *data, usize size, NkSLByteProgram &prog) {
-		BcReader r(data, size);
+		NkBcReader r(data, size);
 		if (r.U32() != kMagic)
 			return false;
 		if (r.U32() != kVersion)

@@ -6,6 +6,7 @@
  */
 
 #include "NKSL/Frontend/NkSLSymbolTable.h"
+#include "NKContainers/Iterators/NkInitializerList.h"
 
 namespace nkentseu {
 
@@ -402,7 +403,7 @@ namespace nkentseu {
 
 	void NkSLSymbolTable::RegisterBuiltinFunctions() {
 		// Helper pour enregistrer une surcharge builtin
-		auto defFunc = [&](const NkString &name, std::initializer_list<NkSLBaseType> params, NkSLBaseType ret) {
+		auto defFunc = [&](const NkString &name, NkInitializerList<NkSLBaseType> params, NkSLBaseType ret) {
 			// Construire la surcharge d'abord.
 			NkSLFunctionOverload ov;
 			ov.isBuiltin = true;

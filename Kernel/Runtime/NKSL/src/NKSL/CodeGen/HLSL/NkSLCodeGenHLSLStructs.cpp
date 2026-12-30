@@ -19,7 +19,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Table de mapping sémantique HLSL
 	// =============================================================================
-	struct HLSLSemanticRule {
+	struct NkHLSLSemanticRule {
 			const char *nameLower;
 			bool isPrefix;
 			const char *inputSem;
@@ -27,30 +27,30 @@ namespace nkentseu {
 			const char *fragOutSem;
 	};
 
-	static const HLSLSemanticRule kSemanticRules[] = {{"position", false, "POSITION", "SV_Position", "SV_Position"},
-													  {"pos", false, "POSITION", "SV_Position", "SV_Position"},
-													  {"apos", false, "POSITION", "SV_Position", "SV_Position"},
-													  {"vpos", false, "SV_Position", "SV_Position", "SV_Position"},
-													  {"normal", false, "NORMAL", "NORMAL", "NORMAL"},
-													  {"anormal", false, "NORMAL", "NORMAL", "NORMAL"},
-													  {"vnormal", false, "NORMAL", "NORMAL", "NORMAL"},
-													  {"nrm", false, "NORMAL", "NORMAL", "NORMAL"},
-													  {"tangent", false, "TANGENT", "TANGENT", "TANGENT"},
-													  {"atangent", false, "TANGENT", "TANGENT", "TANGENT"},
-													  {"bitangent", false, "BINORMAL", "BINORMAL", "BINORMAL"},
-													  {"color", false, "COLOR", "COLOR", "SV_Target0"},
-													  {"colour", false, "COLOR", "COLOR", "SV_Target0"},
-													  {"col", true, "COLOR", "COLOR", "SV_Target0"},
-													  {"fragcolor", true, "COLOR", "COLOR", "SV_Target0"},
-													  {"outcolor", true, "COLOR", "COLOR", "SV_Target0"},
-													  {"uv", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
-													  {"texcoord", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
-													  {"tex", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
-													  {"fragdepth", false, "DEPTH", "DEPTH", "SV_Depth"},
-													  {"depth", true, "DEPTH", "DEPTH", "SV_Depth"},
-													  {"instanceid", false, "SV_InstanceID", "SV_InstanceID", ""},
-													  {"vertexid", false, "SV_VertexID", "SV_VertexID", ""},
-													  {nullptr, false, nullptr, nullptr, nullptr}};
+	static const NkHLSLSemanticRule kSemanticRules[] = {{"position", false, "POSITION", "SV_Position", "SV_Position"},
+														{"pos", false, "POSITION", "SV_Position", "SV_Position"},
+														{"apos", false, "POSITION", "SV_Position", "SV_Position"},
+														{"vpos", false, "SV_Position", "SV_Position", "SV_Position"},
+														{"normal", false, "NORMAL", "NORMAL", "NORMAL"},
+														{"anormal", false, "NORMAL", "NORMAL", "NORMAL"},
+														{"vnormal", false, "NORMAL", "NORMAL", "NORMAL"},
+														{"nrm", false, "NORMAL", "NORMAL", "NORMAL"},
+														{"tangent", false, "TANGENT", "TANGENT", "TANGENT"},
+														{"atangent", false, "TANGENT", "TANGENT", "TANGENT"},
+														{"bitangent", false, "BINORMAL", "BINORMAL", "BINORMAL"},
+														{"color", false, "COLOR", "COLOR", "SV_Target0"},
+														{"colour", false, "COLOR", "COLOR", "SV_Target0"},
+														{"col", true, "COLOR", "COLOR", "SV_Target0"},
+														{"fragcolor", true, "COLOR", "COLOR", "SV_Target0"},
+														{"outcolor", true, "COLOR", "COLOR", "SV_Target0"},
+														{"uv", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
+														{"texcoord", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
+														{"tex", true, "TEXCOORD0", "TEXCOORD0", "TEXCOORD0"},
+														{"fragdepth", false, "DEPTH", "DEPTH", "SV_Depth"},
+														{"depth", true, "DEPTH", "DEPTH", "SV_Depth"},
+														{"instanceid", false, "SV_InstanceID", "SV_InstanceID", ""},
+														{"vertexid", false, "SV_VertexID", "SV_VertexID", ""},
+														{nullptr, false, nullptr, nullptr, nullptr}};
 
 	// =============================================================================
 	// GetHLSLSemantic — CORRECTION: autoIndex en paramètre, plus de static local

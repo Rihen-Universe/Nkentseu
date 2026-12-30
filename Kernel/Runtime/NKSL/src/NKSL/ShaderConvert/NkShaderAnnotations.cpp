@@ -9,9 +9,6 @@
 
 #include "NKLogger/NkLog.h"
 
-#include <cstring>
-#include <cctype>
-
 namespace nkentseu {
 
 	// =========================================================================
@@ -183,7 +180,7 @@ namespace nkentseu {
 	// Parser argument (raw "key=value" ou "value" positionnel)
 	// Supporte : strings "foo", tuples (1,2,3), nombres, identifiants, bool
 	// =========================================================================
-	struct ArgKV {
+	struct NkArgKV {
 			NkString key; // vide si positionnel
 			NkShaderAnnotationValue val;
 	};
@@ -298,7 +295,7 @@ namespace nkentseu {
 
 	// Parse arguments d'annotation : (key=val, key=val, ...) ou (val, val, ...)
 	// i pointe sur '(' au debut. A la fin, i pointe juste apres ')'.
-	static bool ParseArgList(const char *s, uint32 len, uint32 &i, NkVector<ArgKV> &out) {
+	static bool ParseArgList(const char *s, uint32 len, uint32 &i, NkVector<NkArgKV> &out) {
 		if (i >= len || s[i] != '(')
 			return true; // pas d'args = OK
 		++i;
@@ -309,7 +306,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			ArgKV arg;
+			NkArgKV arg;
 			// Detecter key=value : on regarde si on a un ident suivi de '='
 			uint32 save = i;
 			if (IsIdentStart(s[i])) {
@@ -349,9 +346,9 @@ namespace nkentseu {
 	// Application des arguments parses sur une annotation generique
 	// (positionnel : name est le premier arg si non-keyword)
 	// =========================================================================
-	static void ApplyArgs(const NkVector<ArgKV> &args, NkShaderAnnotation &a) {
+	static void ApplyArgs(const NkVector<NkArgKV> &args, NkShaderAnnotation &a) {
 		for (uint32 idx = 0; idx < args.Size(); ++idx) {
-			const ArgKV &kv = args[idx];
+			const NkArgKV &kv = args[idx];
 			// Mapping des keys nommees
 			if (kv.key == "name") {
 				if (kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String)
@@ -463,7 +460,7 @@ namespace nkentseu {
 							// Continue normal copy
 						} else {
 							SkipSpaces(s, len, j);
-							NkVector<ArgKV> args;
+							NkVector<NkArgKV> args;
 							if (j < len && s[j] == '(') {
 								if (!ParseArgList(s, len, j, args)) {
 									res.errors += "Annotation @";

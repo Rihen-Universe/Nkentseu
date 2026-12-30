@@ -10,8 +10,6 @@
 #include "NKContainers/Associative/NkUnorderedMap.h"
 #include "NKContainers/String/NkFormat.h"
 
-#include <cstring>
-
 namespace nkentseu {
 
 	NkSLSemantic::NkSLSemantic(NkSLStage stage) : mStage(stage) {

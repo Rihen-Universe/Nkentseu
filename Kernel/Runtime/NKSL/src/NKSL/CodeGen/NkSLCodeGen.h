@@ -3,8 +3,8 @@
  * @brief Les générateurs de code NkSL (version 4.0) : un par cible, et le relevé des liaisons.
  * @ingroup NKSL
  *
- *          Cibles : GLSL OpenGL, GLSL Vulkan 4.50 (layout(set, binding), GL_KHR_vulkan_glsl, subpassInput...), HLSL DX11
- *          (SM 5), HLSL DX12 (SM 6 et plus : register space, signature racine en ligne, opérations de vague, tas sans
+ *          Cibles : GLSL OpenGL, GLSL Vulkan 4.50 (layout(set, binding), GL_KHR_vulkan_glsl, subpassInput...), HLSL
+ * DX11 (SM 5), HLSL DX12 (SM 6 et plus : register space, signature racine en ligne, opérations de vague, tas sans
  *          liaison SM 6.6), MSL natif ou par SPIRV-Cross, C++ pour le rendu logiciel. NkSLCodeGenHLSL_DX11 s'appelait
  *          NkSLCodeGenHLSL : l'alias est gardé.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -405,19 +405,19 @@ namespace nkentseu {
 	// mul(M, v)), la LIGNE i. Une matrice indicee s'emet donc transpose(M)[i]. Definis dans NkSLCodeGenHLSL.cpp.
 	// =============================================================================
 	/**
-	 * @fn NkSL_InnerIndex
+	 * @fn NkSLInnerIndex
 	 * @brief Le nom sous un double indice : pour models[k][i], le nœud de models (élément d'un tableau de matrices).
 	 * @param idx L'indice extérieur.
 	 * @return Le nœud du nom (identifiant ou membre) quand idx->array est lui-même un indice sur un nom, sinon nullptr.
-	 * @note Son texte émis est passé à NkSL_IndexHLSL comme innerArray.
+	 * @note Son texte émis est passé à NkSLIndexHLSL comme innerArray.
 	 */
-	NkSLNode *NkSL_InnerIndex(NkSLIndexNode *idx);
+	NkSLNode *NkSLInnerIndex(NkSLIndexNode *idx);
 	/**
-	 * @fn NkSL_IndexHLSL
+	 * @fn NkSLIndexHLSL
 	 * @brief Le texte HLSL d'un accès indexé : transpose(M)[i] quand l'objet indexé est une matrice, sinon tab[i].
 	 * @param idx        Le nœud d'indice (sa forme dit comment reconnaître une matrice).
 	 * @param tab        Le texte émis de idx->array.
-	 * @param innerArray Le texte émis du nom rendu par NkSL_InnerIndex, ou vide.
+	 * @param innerArray Le texte émis du nom rendu par NkSLInnerIndex, ou vide.
 	 * @param index      Le texte émis de idx->index.
 	 * @param singles    Les noms des matrices seules connues du générateur (comparés sans la casse).
 	 * @param arrays     Les noms des tableaux de matrices connus du générateur (comparés sans la casse).
@@ -426,16 +426,16 @@ namespace nkentseu {
 	 *       arrays ; le résultat d'un constructeur matN, matNxM, de transpose ou de inverse.
 	 *       NK_MUTATION_INDICE_LIGNE=1 rend l'ancienne traduction (contre-épreuve des bancs).
 	 */
-	NkString NkSL_IndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
-							const NkVector<NkString> &singles, const NkVector<NkString> &arrays);
+	NkString NkSLIndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
+						   const NkVector<NkString> &singles, const NkVector<NkString> &arrays);
 	/**
-	 * @fn NkSL_ScanMatrixLocals
+	 * @fn NkSLScanMatrixLocals
 	 * @brief Relève les variables locales de type matrice d'un sous-arbre (corps de fonction).
 	 * @param node    La racine du sous-arbre ; nulle : rien.
 	 * @param singles Reçoit les noms des matrices seules, en minuscules (ajoutés, la liste n'est pas vidée).
 	 * @param arrays  Reçoit les noms des tableaux de matrices, en minuscules.
 	 */
-	void NkSL_ScanMatrixLocals(NkSLNode *node, NkVector<NkString> &singles, NkVector<NkString> &arrays);
+	void NkSLScanMatrixLocals(NkSLNode *node, NkVector<NkString> &singles, NkVector<NkString> &arrays);
 
 	// =============================================================================
 	// HLSL — DirectX 11 (SM5, fxc, register classiques)
@@ -467,12 +467,12 @@ namespace nkentseu {
 			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
-			 * @fn IntrinsicToHLSL_Static
+			 * @fn IntrinsicToHLSLStatic
 			 * @brief Le nom HLSL d'une fonction intégrée NkSL (mix devient lerp, fract devient frac...).
 			 * @param name Le nom NkSL (GLSL).
 			 * @return Le nom HLSL ; le nom reçu quand il n'a pas d'équivalent connu.
 			 */
-			static NkString IntrinsicToHLSL_Static(const NkString &name);
+			static NkString IntrinsicToHLSLStatic(const NkString &name);
 
 		private:
 			void CollectDecls(NkSLProgramNode *prog);
@@ -570,12 +570,12 @@ namespace nkentseu {
 			 */
 			NkSLCompileResult Generate(NkSLProgramNode *ast, NkSLStage stage, const NkSLCompileOptions &opts) override;
 			/**
-			 * @fn IntrinsicToHLSL_Static
+			 * @fn IntrinsicToHLSLStatic
 			 * @brief Le nom HLSL d'une fonction intégrée ou d'un constructeur NkSL (vec3 devient float3, mix lerp...).
 			 * @param name Le nom NkSL (GLSL).
 			 * @return Le nom HLSL ; le nom reçu quand il est identique en HLSL (abs, sin, pow, clamp...).
 			 */
-			static NkString IntrinsicToHLSL_Static(const NkString &name);
+			static NkString IntrinsicToHLSLStatic(const NkString &name);
 
 		private:
 			void CollectDecls(NkSLProgramNode *prog);
@@ -608,7 +608,7 @@ namespace nkentseu {
 			NkVector<NkSLVarDeclNode *> mInputVars, mOutputVars, mUniforms;
 			NkVector<NkSLBlockDeclNode *> mCBuffers, mSBuffers;
 			NkVector<NkString> mMatrixNames;
-			// (15/12/2026) L'INDICE SUR UNE MATRICE, comme DX11 (NkSL_IndexHLSL) : les matrices
+			// (15/12/2026) L'INDICE SUR UNE MATRICE, comme DX11 (NkSLIndexHLSL) : les matrices
 			// SEULES (membres de cbuffer prefixes, de push constants, de struct, locales, globales) et les TABLEAUX.
 			NkVector<NkString> mIndexedMatrixNames, mMatrixArrayNames;
 			bool mWritesDepth = false;

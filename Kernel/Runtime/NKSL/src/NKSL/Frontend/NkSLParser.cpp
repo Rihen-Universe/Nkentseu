@@ -7,7 +7,6 @@
 
 #include "NKSL/Frontend/NkSLParser.h"
 #include "NKContainers/String/NkStringAlgorithms.h"
-#include <cstring>
 
 namespace nkentseu {
 

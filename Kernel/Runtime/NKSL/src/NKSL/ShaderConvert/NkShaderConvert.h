@@ -17,6 +17,7 @@
 #define __NKENTSEU_NKSL_NKSHADERCONVERT_H__
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKSL/ShaderConvert/NkMslConventions.h"
+#include "NKMemory/NkUtils.h" // NkMemCopy
 
 namespace nkentseu {
 
@@ -103,7 +104,7 @@ namespace nkentseu {
 				if (binary.IsEmpty())
 					return words;
 				words.Resize(SpirvWordCount());
-				memcpy(words.Data(), binary.Data(), binary.Size());
+				memory::NkMemCopy(words.Data(), binary.Data(), binary.Size());
 				return words;
 			}
 	};

@@ -150,18 +150,18 @@ namespace nkentseu {
 		}
 	}
 
-	struct GlslangInit {
-			GlslangInit() {
+	struct NkGlslangInit {
+			NkGlslangInit() {
 				glslang::InitializeProcess();
 			}
 
-			~GlslangInit() {
+			~NkGlslangInit() {
 				glslang::FinalizeProcess();
 			}
 	};
 
-	static GlslangInit &GetGlslangInit() {
-		static GlslangInit s;
+	static NkGlslangInit &GetGlslangInit() {
+		static NkGlslangInit s;
 		return s;
 	}
 

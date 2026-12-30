@@ -4,8 +4,8 @@
  * @ingroup NKSL
  *
  *          Corrections de la version 4.0 : cache en table de hachage (recherche en O(1)) ; glslang initialisé une seule
- *          fois, sûr entre fils ; Preprocess avec garde d'inclusion ; NkSLShaderLibrary protégée par un mutex sur toutes
- *          ses méthodes publiques. La conversion vers NkShaderDesc (type NKRHI) vit dans NkSLIntegration, côté NKRHI :
+ *          fois, sûr entre fils ; Preprocess avec garde d'inclusion ; NkSLShaderLibrary protégée par un mutex sur
+ * toutes ses méthodes publiques. La conversion vers NkShaderDesc (type NKRHI) vit dans NkSLIntegration, côté NKRHI :
  *          NKSL ne dépend pas de NKRHI.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -223,11 +223,11 @@ namespace nkentseu {
 					NkSLReflection reflection;
 
 					/**
-					 * @fn allSucceeded
+					 * @fn AllSucceeded
 					 * @brief Indique si toutes les cibles ont réussi.
 					 * @return true si chaque résultat a success vrai (vrai aussi pour une liste vide).
 					 */
-					bool allSucceeded() const {
+					bool AllSucceeded() const {
 						for (auto &r : results)
 							if (!r.success)
 								return false;
@@ -264,7 +264,7 @@ namespace nkentseu {
 											 const NkSLCompileOptions &opts = {});
 
 			/**
-			 * @fn CompileToMSL_SpirvCross
+			 * @fn CompileToMSLSpirvCross
 			 * @brief Compile un étage NkSL en MSL par SPIRV-Cross.
 			 * @param source   Le texte NkSL.
 			 * @param stage    L'étage.
@@ -272,9 +272,9 @@ namespace nkentseu {
 			 * @param filename Le nom porté par les diagnostics.
 			 * @return Compile(source, stage, NK_SLTarget_MSL_SPIRV_Cross, opts, filename).
 			 */
-			NkSLCompileResult CompileToMSL_SpirvCross(const NkString &source, NkSLStage stage,
-													  const NkSLCompileOptions &opts = {},
-													  const NkString &filename = "shader");
+			NkSLCompileResult CompileToMSLSpirvCross(const NkString &source, NkSLStage stage,
+													 const NkSLCompileOptions &opts = {},
+													 const NkString &filename = "shader");
 
 			// NOTE : FillShaderDesc / FillShaderDescWithReflection (produisant un
 			// NkShaderDesc, type NKRHI) ont été déplacés dans NkSLIntegration (côté
@@ -373,15 +373,15 @@ namespace nkentseu {
 			uint64 HashSource(const NkString &src, NkSLStage stage, NkSLTarget target,
 							  const NkSLCompileOptions &opts) const;
 
-			bool GLSLtoSPIRV_glslang(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
-									 NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors);
+			bool GLSLtoSPIRVGlslang(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
+									NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors);
 
-			bool GLSLtoSPIRV_shaderc(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
-									 NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors);
+			bool GLSLtoSPIRVShaderc(const NkString &glsl, NkSLStage stage, const NkSLCompileOptions &opts,
+									NkVector<uint8> &spirvOut, NkVector<NkSLCompileError> &errors);
 
 			NkSLCache mCache;
 			NkString mGlslangPath;
-			NkString filename; // utilisé dans Preprocess pour les directives #line
+			NkString mFilename; // utilisé dans Preprocess pour les directives #line
 			bool mCacheEnabled = true;
 			bool mDebugMode = false;
 	};
