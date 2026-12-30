@@ -19,14 +19,14 @@
 // ── Contexte NSOpenGL 4.1 core (macOS) ──────────────────────────────────────
 // Contexte (NkOpenglAppleContext.mm) et doublures 4.2-4.5 des fonctions que ce
 // device appelle (NkOpenglCompat41.cpp) : macOS plafonne a OpenGL 4.1 core.
-#include "NkOpenglCompat41.h"			// NK_GL_41 : macOS, ou simulation NK_GL_SIMULER_41
+#include "NkOpenglCompat41.h"			// NK_GL_41 : macOS, ou simulation NK_GL_SIMULATE_41
 #include "NkOpenglEsNative.h"			// (24/12/2026) GLSL de bureau -> GL ES natif (Android, HarmonyOS)
 #include "NKWindow/Core/NkSystemPump.h" // (25/12/2026) les événements et l'image pendant le chargement (Android)
 #if defined(NKENTSEU_PLATFORM_MACOS)
 #include "NkOpenglAppleContext.h"
 #endif
 #if defined(NK_GL_41)
-#include <cstdlib> // atoi (NkGL41AdapterLigne)
+#include <cstdlib> // atoi (NkGL41AdaptLine)
 #endif
 
 // ── Contexte GLX (Linux/X11) ────────────────────────────────────────────────
@@ -129,14 +129,14 @@ static void NkWebGladPostCallback(void *, const char *name, GLADapiproc, int len
 			unsigned cap;
 	};
 
-	static NkViewInfo sVues[32];
+	static NkViewInfo sViews[32];
 	static int sNb = 0;
 	for (int i = 0; i < sNb; ++i)
-		if (sVues[i].err == err && sVues[i].cap == cap && strcmp(sVues[i].name, name) == 0)
+		if (sViews[i].err == err && sViews[i].cap == cap && strcmp(sViews[i].name, name) == 0)
 			return; // deja dite : silence
 	if (sNb >= 32)
 		return; // table pleine : borne, comme l'ancien budget
-	sVues[sNb++] = {err, name, cap};
+	sViews[sNb++] = {err, name, cap};
 	GLint prog = 0, vao = 0, fbo = 0;
 	glad_glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
 	glad_glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
@@ -417,24 +417,24 @@ namespace nkentseu {
 				bool active = false;
 				void *dpy = nullptr;
 				void *surf = nullptr;
-				void *fenetre = nullptr; // l'ANativeWindow de la surface EGL ; une autre fenetre : rien n'est pose
+				void *window = nullptr; // l'ANativeWindow de la surface EGL ; une autre fenetre : rien n'est pose
 				int intervalle = 1;		 // l'intervalle d'echange demande par le jeu, rendu a la fin du chargement
 		};
 
-		NkGlImageLoading gImageChargement;
+		NkGlImageLoading gLoadingImage;
 
-		void NkGlReposerImageChargement(void *utilisateur, void *fenetreNative, int32 /*largeur*/, int32 /*hauteur*/) {
-			NkGlImageLoading *e = static_cast<NkGlImageLoading *>(utilisateur);
-			if (e == nullptr || !e->active || e->dpy == nullptr || e->surf == nullptr || fenetreNative != e->fenetre) {
+		void NkGlRestoreLoadingImage(void *userData, void *nativeWindow, int32 /*largeur*/, int32 /*hauteur*/) {
+			NkGlImageLoading *e = static_cast<NkGlImageLoading *>(userData);
+			if (e == nullptr || !e->active || e->dpy == nullptr || e->surf == nullptr || nativeWindow != e->window) {
 				return;
 			}
-			GLint fbDessin = 0, fbLecture = 0;
-			glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbDessin);
-			glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &fbLecture);
+			GLint drawFramebuffer = 0, readFramebuffer = 0;
+			glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+			glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
 			GLboolean mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
-			GLfloat fond[4] = {0.f, 0.f, 0.f, 0.f};
+			GLfloat background[4] = {0.f, 0.f, 0.f, 0.f};
 			glGetBooleanv(GL_COLOR_WRITEMASK, mask);
-			glGetFloatv(GL_COLOR_CLEAR_VALUE, fond);
+			glGetFloatv(GL_COLOR_CLEAR_VALUE, background);
 			const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
 			glBindFramebuffer(GL_FRAMEBUFFER, 0);
 			if (ciseaux)
@@ -443,30 +443,30 @@ namespace nkentseu {
 			glClearColor(0.06f, 0.08f, 0.13f, 1.f); // le bleu nuit de la premiere image (Initialize)
 			glClear(GL_COLOR_BUFFER_BIT);
 			(void)eglSwapBuffers(reinterpret_cast<EGLDisplay>(e->dpy), reinterpret_cast<EGLSurface>(e->surf));
-			glClearColor(fond[0], fond[1], fond[2], fond[3]);
+			glClearColor(background[0], background[1], background[2], background[3]);
 			glColorMask(mask[0], mask[1], mask[2], mask[3]);
 			if (ciseaux)
 				glEnable(GL_SCISSOR_TEST);
-			glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(fbDessin));
-			glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(fbLecture));
+			glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
+			glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFramebuffer));
 		}
 
 		// La fin du chargement (premiere vraie image, ou arret) : le rappel retire, le bilan au journal.
 		// Pendant le chargement, la pompe entre deux creations de ressources : Render3D cree des milliers de tampons
 		// uniformes a la suite (mesure sur l'emulateur, arm64 traduit : 52 s sans pompe entre le debut de son
 		// initialisation et sa premiere compilation). Un booleen lu d'abord : hors chargement, rien ne coute.
-		inline void NkGlPomperChargement(const char *lieu) {
-			if (gImageChargement.active) {
+		inline void NkGlPumpLoading(const char *lieu) {
+			if (gLoadingImage.active) {
 				NkPumpSystemEvents(lieu);
 			}
 		}
 
-		void NkGlFinImageChargement() {
-			if (gImageChargement.active) {
-				gImageChargement.active = false;
+		void NkGlEndLoadingImage() {
+			if (gLoadingImage.active) {
+				gLoadingImage.active = false;
 				// L'intervalle d'echange voulu par le jeu revient avant sa premiere vraie image.
-				eglSwapInterval(reinterpret_cast<EGLDisplay>(gImageChargement.dpy),
-								static_cast<EGLint>(gImageChargement.intervalle));
+				eglSwapInterval(reinterpret_cast<EGLDisplay>(gLoadingImage.dpy),
+								static_cast<EGLint>(gLoadingImage.intervalle));
 				NkSetLoadingFrameCallback(nullptr, nullptr);
 			}
 		}
@@ -799,8 +799,8 @@ namespace nkentseu {
 			NK_GL_ERR("eglGetDisplay failed\n");
 			return false;
 		}
-		EGLint eglMaj = 0, eglMin = 0;
-		if (!eglInitialize(eglDisplay, &eglMaj, &eglMin)) {
+		EGLint eglUpdate = 0, eglMin = 0;
+		if (!eglInitialize(eglDisplay, &eglUpdate, &eglMin)) {
 			NK_GL_ERR("eglInitialize failed\n");
 			return false;
 		}
@@ -973,7 +973,7 @@ namespace nkentseu {
 		}
 #endif
 		eglSwapInterval(eglDisplay, static_cast<EGLint>(init.context.opengl.swapInterval));
-		NK_GL_LOG("EGL OK (%d.%d)\n", (int)eglMaj, (int)eglMin);
+		NK_GL_LOG("EGL OK (%d.%d)\n", (int)eglUpdate, (int)eglMin);
 		// (25/12/2026) UNE PREMIERE IMAGE TOUT DE SUITE. Le chargement d'un jeu (nuanceurs, lieu, eclairage) tient la
 		// fenetre NOIRE de longues secondes avant sa premiere image (sur l'emulateur : 17 a 30 s a chaud, 240 s juste
 		// apres son demarrage a froid) ; Rodolf (son telephone, 25/12) a vu « la page noire ». On
@@ -984,27 +984,27 @@ namespace nkentseu {
 		// une seule fois au demarrage en garde la trace. Sur un appareil qui suit le paysage, les deux tailles sont les
 		// memes.
 		{
-			bool sauterPremiere = false;
+			bool skipFirst = false;
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-			char mutationPremiere[PROP_VALUE_MAX] = {0};
-			sauterPremiere = __system_property_get("debug.nkrhi.mutation", mutationPremiere) > 0 &&
-							 ::strcmp(mutationPremiere, "sanspremiere") == 0;
+			char firstMutation[PROP_VALUE_MAX] = {0};
+			skipFirst = __system_property_get("debug.nkrhi.mutation", firstMutation) > 0 &&
+							 ::strcmp(firstMutation, "sanspremiere") == 0;
 #endif
-			if (!sauterPremiere) {
+			if (!skipFirst) {
 				glClearColor(0.06f, 0.08f, 0.13f, 1.f);
 				glClear(GL_COLOR_BUFFER_BIT);
-				const EGLBoolean premiereOk = eglSwapBuffers(eglDisplay, eglSurface);
-				NK_GL_LOG("premiere image bleu nuit posee (swap ok=%d)\n", (int)premiereOk);
+				const EGLBoolean firstOk = eglSwapBuffers(eglDisplay, eglSurface);
+				NK_GL_LOG("premiere image bleu nuit posee (swap ok=%d)\n", (int)firstOk);
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-				// (25/12/2026) et elle suit la fenetre pendant tout le chargement (voir NkGlReposerImageChargement) ;
+				// (25/12/2026) et elle suit la fenetre pendant tout le chargement (voir NkGlRestoreLoadingImage) ;
 				// la pompe du chargement veille jusqu'a la premiere vraie image (SubmitAndPresent).
-				gImageChargement.active = true;
-				gImageChargement.dpy = eglDisplay;
-				gImageChargement.surf = eglSurface;
-				gImageChargement.fenetre = nativeWindow;
-				gImageChargement.intervalle = static_cast<int>(init.context.opengl.swapInterval);
+				gLoadingImage.active = true;
+				gLoadingImage.dpy = eglDisplay;
+				gLoadingImage.surf = eglSurface;
+				gLoadingImage.window = nativeWindow;
+				gLoadingImage.intervalle = static_cast<int>(init.context.opengl.swapInterval);
 				eglSwapInterval(eglDisplay, 0); // echanges du chargement sans attente (voir NkGlImageChargement)
-				NkSetLoadingFrameCallback(&NkGlReposerImageChargement, &gImageChargement);
+				NkSetLoadingFrameCallback(&NkGlRestoreLoadingImage, &gLoadingImage);
 #endif
 			}
 		}
@@ -1079,7 +1079,7 @@ namespace nkentseu {
 				NkGLAppleDestroy(mNsglContexte, mNsglFormat);
 				return false;
 			}
-			const int doublures = NkGLCompat41Installer();
+			const int doublures = NkGLCompat41Install();
 			NK_GL_LOG("macOS : OpenGL %s (%s), %d doublures 4.2-4.5 posees\n", (const char *)glGetString(GL_VERSION),
 					  (const char *)glGetString(GL_RENDERER), doublures);
 			NK_GL_LOG("macOS : refus nommes en 4.1 core : %s\n", NkGLCompat41Refused());
@@ -1117,11 +1117,11 @@ namespace nkentseu {
 			return false;
 		}
 #endif
-#if defined(NK_GL_SIMULER_41)
+#if defined(NK_GL_SIMULATE_41)
 		// Outil de mise au point (cf. NkOpenglCompat41.h) : contexte du PC garde,
 		// pointeurs 4.2-4.5 vides, doublures posees, comme sur macOS.
-		NkGLCompat41Simuler();
-		NK_GL_LOG("simulation 4.1 : %d doublures posees ; refus nommes : %s\n", NkGLCompat41Installer(),
+		NkGLCompat41Simulate();
+		NK_GL_LOG("simulation 4.1 : %d doublures posees ; refus nommes : %s\n", NkGLCompat41Install(),
 				  NkGLCompat41Refused());
 #endif
 
@@ -1194,7 +1194,7 @@ namespace nkentseu {
 
 	void NkOpenGLDevice::Shutdown() {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		NkGlFinImageChargement(); // (25/12/2026) un arret pendant le chargement : plus de rappel vers ce peripherique
+		NkGlEndLoadingImage(); // (25/12/2026) un arret pendant le chargement : plus de rappel vers ce peripherique
 #endif
 		WaitIdle();
 		// Détruire toutes les ressources restantes

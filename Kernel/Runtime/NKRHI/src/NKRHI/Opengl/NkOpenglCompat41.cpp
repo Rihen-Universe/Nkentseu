@@ -32,14 +32,14 @@ namespace nkentseu {
 	namespace {
 
 		// ── Refus nommes : dits UNE fois chacun ─────────────────────────────────
-		void NkRefus41(bool &reported, const char *what) {
+		void NkRefusal41(bool &reported, const char *what) {
 			if (reported)
 				return;
 			reported = true;
 			logger_src.Errorf("[NkRHI_GL][4.1] refus nomme : %s (absent d'OpenGL 4.1 core)\n", what);
 		}
 
-		bool gDitCalcul = false, gDitImages = false, gDitBaseInstance = false, gDitCopie = false, gDitFormat = false,
+		bool gDitCalcul = false, gDitImages = false, gDitBaseInstance = false, gCopyReported = false, gDitFormat = false,
 			 gDitVao = false;
 
 		// ── Liaisons sauvees / restaurees ───────────────────────────────────────
@@ -70,11 +70,11 @@ namespace nkentseu {
 			}
 		}
 
-		std::vector<GLenum> gCibleTexture; // nom de texture -> cible (0 = inconnue)
+		std::vector<GLenum> gTextureTarget; // nom de texture -> cible (0 = inconnue)
 
-		GLenum NkCibleDe(GLuint tex) {
-			if (tex < gCibleTexture.size() && gCibleTexture[tex] != 0)
-				return gCibleTexture[tex];
+		GLenum NkTargetOf(GLuint tex) {
+			if (tex < gTextureTarget.size() && gTextureTarget[tex] != 0)
+				return gTextureTarget[tex];
 			return GL_TEXTURE_2D;
 		}
 
@@ -82,7 +82,7 @@ namespace nkentseu {
 				GLenum target;
 				GLint before = 0;
 
-				explicit NkBoundTexture(GLuint tex) : target(NkCibleDe(tex)) {
+				explicit NkBoundTexture(GLuint tex) : target(NkTargetOf(tex)) {
 					glGetIntegerv(NkRequeteTexture(target), &before);
 					glBindTexture(target, tex);
 				}
@@ -92,7 +92,7 @@ namespace nkentseu {
 				}
 		};
 
-		GLenum NkRequeteTampon(GLenum target) {
+		GLenum NkQueryBuffer(GLenum target) {
 			switch (target) {
 				case GL_ARRAY_BUFFER:
 					return GL_ARRAY_BUFFER_BINDING;
@@ -108,7 +108,7 @@ namespace nkentseu {
 				GLint before = 0;
 
 				NkBoundBuffer(GLenum c, GLuint b) : target(c) {
-					glGetIntegerv(NkRequeteTampon(c), &before);
+					glGetIntegerv(NkQueryBuffer(c), &before);
 					glBindBuffer(c, b);
 				}
 
@@ -321,14 +321,14 @@ namespace nkentseu {
 		}
 
 		// Octets d'un niveau compresse (blocs 4x4) ; 0 = format non compresse.
-		GLsizei NkOctetsCompresses(GLenum internal, GLsizei w, GLsizei h) {
-			GLsizei bloc = 0;
+		GLsizei NkCompressedBytes(GLenum internal, GLsizei w, GLsizei h) {
+			GLsizei block = 0;
 			switch (internal) {
 				case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
 				case GL_COMPRESSED_SRGB_S3TC_DXT1_EXT:
 				case GL_COMPRESSED_RED_RGTC1:
 				case GL_COMPRESSED_SIGNED_RED_RGTC1:
-					bloc = 8;
+					block = 8;
 					break;
 				case GL_COMPRESSED_RGBA_S3TC_DXT5_EXT:
 				case GL_COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT:
@@ -336,17 +336,17 @@ namespace nkentseu {
 				case GL_COMPRESSED_SIGNED_RG_RGTC2:
 				case GL_COMPRESSED_RGBA_BPTC_UNORM:
 				case GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM:
-					bloc = 16;
+					block = 16;
 					break;
 				default:
 					return 0;
 			}
-			return ((w + 3) / 4) * ((h + 3) / 4) * bloc;
+			return ((w + 3) / 4) * ((h + 3) / 4) * block;
 		}
 
 		// Octets d'une image w x h transferee (pas d'une face de cube), selon les
 		// parametres de (de)paquetage courants.
-		size_t NkOctetsImage(GLsizei w, GLsizei h, GLenum format, GLenum type, bool lecture) {
+		size_t NkImageBytes(GLsizei w, GLsizei h, GLenum format, GLenum type, bool readback) {
 			size_t comps = 4;
 			switch (format) {
 				case GL_RED:
@@ -391,17 +391,17 @@ namespace nkentseu {
 					pixel = 4;
 					break;
 			}
-			GLint longueur = 0, alignement = 4, hauteur = 0;
-			glGetIntegerv(lecture ? GL_PACK_ROW_LENGTH : GL_UNPACK_ROW_LENGTH, &longueur);
-			glGetIntegerv(lecture ? GL_PACK_ALIGNMENT : GL_UNPACK_ALIGNMENT, &alignement);
-			glGetIntegerv(lecture ? GL_PACK_IMAGE_HEIGHT : GL_UNPACK_IMAGE_HEIGHT, &hauteur);
-			size_t line = (size_t)(longueur > 0 ? longueur : w) * pixel;
+			GLint length = 0, alignement = 4, height = 0;
+			glGetIntegerv(readback ? GL_PACK_ROW_LENGTH : GL_UNPACK_ROW_LENGTH, &length);
+			glGetIntegerv(readback ? GL_PACK_ALIGNMENT : GL_UNPACK_ALIGNMENT, &alignement);
+			glGetIntegerv(readback ? GL_PACK_IMAGE_HEIGHT : GL_UNPACK_IMAGE_HEIGHT, &height);
+			size_t line = (size_t)(length > 0 ? length : w) * pixel;
 			if (alignement > 1)
 				line = (line + (size_t)alignement - 1) / (size_t)alignement * (size_t)alignement;
-			return line * (size_t)(hauteur > 0 ? hauteur : h);
+			return line * (size_t)(height > 0 ? height : h);
 		}
 
-		const void *NkDecale(const void *p, size_t bytes) {
+		const void *NkShifted(const void *p, size_t bytes) {
 			return p ? (const void *)((const char *)p + bytes) : p;
 		}
 
@@ -414,24 +414,24 @@ namespace nkentseu {
 		}
 
 		// `cible` est LIEE sur l'unite active.
-		void NkStockageParNiveaux(GLenum target, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h, GLsizei d) {
+		void NkStorageByLevels(GLenum target, GLsizei levels, GLenum internal, GLsizei w, GLsizei h, GLsizei d) {
 			GLenum format = GL_RGBA, type = GL_UNSIGNED_BYTE;
-			const bool brut = NkFormatEtType(internal, format, type);
-			const bool compresse = !brut && NkOctetsCompresses(internal, 4, 4) > 0;
-			if (!brut && !compresse) {
+			const bool raw = NkFormatEtType(internal, format, type);
+			const bool compresse = !raw && NkCompressedBytes(internal, 4, 4) > 0;
+			if (!raw && !compresse) {
 				logger_src.Errorf("[NkRHI_GL][4.1] format interne 0x%04X : aucune doublure glTexImage connue, "
 								  "essai en RGBA8\n",
 								  (unsigned)internal);
-				NkRefus41(gDitFormat, "stockage d'un format interne inconnu de la doublure");
+				NkRefusal41(gDitFormat, "stockage d'un format interne inconnu de la doublure");
 			}
-			for (GLsizei n = 0; n < niveaux; ++n) {
+			for (GLsizei n = 0; n < levels; ++n) {
 				const GLsizei lw = NkMax1(w >> n);
 				const GLsizei lh = (target == GL_TEXTURE_1D_ARRAY) ? h : NkMax1(h >> n);
 				const GLsizei ld = (target == GL_TEXTURE_3D) ? NkMax1(d >> n) : d;
 				switch (target) {
 					case GL_TEXTURE_1D:
 						if (compresse)
-							glCompressedTexImage1D(target, n, internal, lw, 0, NkOctetsCompresses(internal, lw, 1),
+							glCompressedTexImage1D(target, n, internal, lw, 0, NkCompressedBytes(internal, lw, 1),
 												   nullptr);
 						else
 							glTexImage1D(target, n, (GLint)internal, lw, 0, format, type, nullptr);
@@ -440,7 +440,7 @@ namespace nkentseu {
 						for (GLenum f = 0; f < 6; ++f) {
 							if (compresse)
 								glCompressedTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, n, internal, lw, lh, 0,
-													   NkOctetsCompresses(internal, lw, lh), nullptr);
+													   NkCompressedBytes(internal, lw, lh), nullptr);
 							else
 								glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, n, (GLint)internal, lw, lh, 0, format,
 											 type, nullptr);
@@ -451,13 +451,13 @@ namespace nkentseu {
 					case GL_TEXTURE_CUBE_MAP_ARRAY:
 						if (compresse)
 							glCompressedTexImage3D(target, n, internal, lw, lh, ld, 0,
-												   NkOctetsCompresses(internal, lw, lh) * ld, nullptr);
+												   NkCompressedBytes(internal, lw, lh) * ld, nullptr);
 						else
 							glTexImage3D(target, n, (GLint)internal, lw, lh, ld, 0, format, type, nullptr);
 						break;
 					default: // 2D, rectangle, 1D array
 						if (compresse)
-							glCompressedTexImage2D(target, n, internal, lw, lh, 0, NkOctetsCompresses(internal, lw, lh),
+							glCompressedTexImage2D(target, n, internal, lw, lh, 0, NkCompressedBytes(internal, lw, lh),
 												   nullptr);
 						else
 							glTexImage2D(target, n, (GLint)internal, lw, lh, 0, format, type, nullptr);
@@ -466,21 +466,21 @@ namespace nkentseu {
 			}
 			// Ce que glTexStorage garantit : une texture COMPLETE a `niveaux` niveaux.
 			glTexParameteri(target, GL_TEXTURE_BASE_LEVEL, 0);
-			glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, niveaux > 0 ? niveaux - 1 : 0);
+			glTexParameteri(target, GL_TEXTURE_MAX_LEVEL, levels > 0 ? levels - 1 : 0);
 		}
 
-		void NkStockage2D(GLenum target, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h) {
+		void NkStockage2D(GLenum target, GLsizei levels, GLenum internal, GLsizei w, GLsizei h) {
 			if (gPiloteTexStorage2D)
-				gPiloteTexStorage2D(target, niveaux, internal, w, h);
+				gPiloteTexStorage2D(target, levels, internal, w, h);
 			else
-				NkStockageParNiveaux(target, niveaux, internal, w, h, 1);
+				NkStorageByLevels(target, levels, internal, w, h, 1);
 		}
 
-		void NkStockage3D(GLenum target, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h, GLsizei d) {
+		void NkStockage3D(GLenum target, GLsizei levels, GLenum internal, GLsizei w, GLsizei h, GLsizei d) {
 			if (gPiloteTexStorage3D)
-				gPiloteTexStorage3D(target, niveaux, internal, w, h, d);
+				gPiloteTexStorage3D(target, levels, internal, w, h, d);
 			else
-				NkStockageParNiveaux(target, niveaux, internal, w, h, d);
+				NkStorageByLevels(target, levels, internal, w, h, d);
 		}
 
 		// ── Etat des VAO (vertex_attrib_binding emule) ──────────────────────────
@@ -489,30 +489,30 @@ namespace nkentseu {
 		struct NkAttrib41 {
 				GLint size = 4;
 				GLenum type = GL_FLOAT;
-				GLboolean normalise = GL_FALSE;
-				bool entier = false;
+				GLboolean normalized = GL_FALSE;
+				bool integer = false;
 				bool formatPose = false;
-				GLuint decalage = 0;
+				GLuint offset = 0;
 				GLuint binding = 0;
 		};
 
 		struct NkBinding41 {
 				GLuint buffer = 0;
-				GLintptr decalage = 0;
+				GLintptr offset = 0;
 				GLsizei pas = 0;
 				GLuint diviseur = 0;
 		};
 
 		struct NkVao41 {
 				NkAttrib41 attribs[kMax41];
-				NkBinding41 liaisons[kMax41];
+				NkBinding41 bindings[kMax41];
 		};
 
 		std::vector<NkVao41> gVaos; // nom de VAO -> etat
 
-		NkVao41 *NkEtatVao(GLuint vao) {
+		NkVao41 *NkVaoState(GLuint vao) {
 			if (vao == 0) {
-				NkRefus41(gDitVao, "attributs de sommet hors VAO (VAO 0 inexistant en core)");
+				NkRefusal41(gDitVao, "attributs de sommet hors VAO (VAO 0 inexistant en core)");
 				return nullptr;
 			}
 			if (vao >= gVaos.size())
@@ -520,85 +520,85 @@ namespace nkentseu {
 			return &gVaos[vao];
 		}
 
-		GLuint NkVaoCourant() {
+		GLuint NkCurrentVao() {
 			GLint v = 0;
 			glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &v);
 			return (GLuint)v;
 		}
 
 		// Pose le pointeur d'UN attribut (son VAO est LIE) si sa liaison a un tampon.
-		void NkPoserAttrib(const NkVao41 &e, GLuint a) {
+		void NkSetAttrib(const NkVao41 &e, GLuint a) {
 			const NkAttrib41 &at = e.attribs[a];
 			if (!at.formatPose || at.binding >= kMax41)
 				return;
-			const NkBinding41 &l = e.liaisons[at.binding];
+			const NkBinding41 &l = e.bindings[at.binding];
 			if (l.buffer == 0)
 				return;
 			NkBoundBuffer lie(GL_ARRAY_BUFFER, l.buffer);
-			const void *ptr = (const void *)(uintptr_t)(l.decalage + (GLintptr)at.decalage);
-			if (at.entier)
+			const void *ptr = (const void *)(uintptr_t)(l.offset + (GLintptr)at.offset);
+			if (at.integer)
 				glVertexAttribIPointer(a, at.size, at.type, l.pas, ptr);
 			else
-				glVertexAttribPointer(a, at.size, at.type, at.normalise, l.pas, ptr);
+				glVertexAttribPointer(a, at.size, at.type, at.normalized, l.pas, ptr);
 			glVertexAttribDivisor(a, l.diviseur);
 		}
 
-		void NkPoserLiaison(const NkVao41 &e, GLuint binding) {
+		void NkSetBinding(const NkVao41 &e, GLuint binding) {
 			for (GLuint a = 0; a < kMax41; ++a)
 				if (e.attribs[a].formatPose && e.attribs[a].binding == binding)
-					NkPoserAttrib(e, a);
+					NkSetAttrib(e, a);
 		}
 
-		void NkFormatAttrib(GLuint vao, GLuint a, GLint size, GLenum type, GLboolean norm, bool entier,
-							GLuint decalage) {
-			NkVao41 *e = NkEtatVao(vao);
+		void NkFormatAttrib(GLuint vao, GLuint a, GLint size, GLenum type, GLboolean norm, bool integer,
+							GLuint offset) {
+			NkVao41 *e = NkVaoState(vao);
 			if (!e || a >= kMax41)
 				return;
 			NkAttrib41 &at = e->attribs[a];
 			at.size = size;
 			at.type = type;
-			at.normalise = norm;
-			at.entier = entier;
-			at.decalage = decalage;
+			at.normalized = norm;
+			at.integer = integer;
+			at.offset = offset;
 			at.formatPose = true;
 			NkBoundVao lie(vao);
-			NkPoserAttrib(*e, a);
+			NkSetAttrib(*e, a);
 		}
 
-		void NkLiaisonAttrib(GLuint vao, GLuint a, GLuint binding) {
-			NkVao41 *e = NkEtatVao(vao);
+		void NkAttribBinding(GLuint vao, GLuint a, GLuint binding) {
+			NkVao41 *e = NkVaoState(vao);
 			if (!e || a >= kMax41 || binding >= kMax41)
 				return;
 			e->attribs[a].binding = binding;
 			NkBoundVao lie(vao);
-			NkPoserAttrib(*e, a);
+			NkSetAttrib(*e, a);
 		}
 
-		void NkDiviseurLiaison(GLuint vao, GLuint binding, GLuint diviseur) {
-			NkVao41 *e = NkEtatVao(vao);
+		void NkBindingDivisor(GLuint vao, GLuint binding, GLuint diviseur) {
+			NkVao41 *e = NkVaoState(vao);
 			if (!e || binding >= kMax41)
 				return;
-			e->liaisons[binding].diviseur = diviseur;
+			e->bindings[binding].diviseur = diviseur;
 			NkBoundVao lie(vao);
-			NkPoserLiaison(*e, binding);
+			NkSetBinding(*e, binding);
 		}
 
 		// ── Copie d'images : deux FBO de service + glBlitFramebuffer ────────────
 		GLuint gFboSource = 0, gFboDestination = 0;
 
-		void NkAttacher(GLenum fb, GLenum attache, GLuint tex, GLenum target, GLint niveau, GLint couche) {
+		void NkAttacher(GLenum fb, GLenum attache, GLuint tex, GLenum target, GLint level, GLint layer) {
 			switch (target) {
 				case GL_TEXTURE_1D_ARRAY:
 				case GL_TEXTURE_2D_ARRAY:
 				case GL_TEXTURE_3D:
 				case GL_TEXTURE_CUBE_MAP_ARRAY:
-					glFramebufferTextureLayer(fb, attache, tex, niveau, couche);
+					glFramebufferTextureLayer(fb, attache, tex, level, layer);
 					break;
 				case GL_TEXTURE_CUBE_MAP:
-					glFramebufferTexture2D(fb, attache, GL_TEXTURE_CUBE_MAP_POSITIVE_X + (GLenum)couche, tex, niveau);
+					glFramebufferTexture2D(fb, attache, GL_TEXTURE_CUBE_MAP_POSITIVE_X + (GLenum)layer, tex, level);
 					break;
 				default:
-					glFramebufferTexture2D(fb, attache, target, tex, niveau);
+					glFramebufferTexture2D(fb, attache, target, tex, level);
 					break;
 			}
 		}
@@ -625,9 +625,9 @@ namespace nkentseu {
 			glBufferSubData(GL_COPY_WRITE_BUFFER, off, size, data);
 		}
 
-		void *GLAD_API_PTR Emu_MapNamedBufferRange(GLuint b, GLintptr off, GLsizeiptr longueur, GLbitfield acces) {
+		void *GLAD_API_PTR Emu_MapNamedBufferRange(GLuint b, GLintptr off, GLsizeiptr length, GLbitfield access) {
 			NkBoundBuffer lie(GL_COPY_WRITE_BUFFER, b);
-			return glMapBufferRange(GL_COPY_WRITE_BUFFER, off, longueur, acces);
+			return glMapBufferRange(GL_COPY_WRITE_BUFFER, off, length, access);
 		}
 
 		GLboolean GLAD_API_PTR Emu_UnmapNamedBuffer(GLuint b) {
@@ -640,11 +640,11 @@ namespace nkentseu {
 			glGetBufferSubData(GL_COPY_READ_BUFFER, off, size, data);
 		}
 
-		void GLAD_API_PTR Emu_CopyNamedBufferSubData(GLuint lu, GLuint written, GLintptr offLu, GLintptr offEcrit,
+		void GLAD_API_PTR Emu_CopyNamedBufferSubData(GLuint lu, GLuint written, GLintptr offLu, GLintptr writtenOffset,
 													 GLsizeiptr size) {
 			NkBoundBuffer l1(GL_COPY_READ_BUFFER, lu);
 			NkBoundBuffer l2(GL_COPY_WRITE_BUFFER, written);
-			glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, offLu, offEcrit, size);
+			glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, offLu, writtenOffset, size);
 		}
 
 		// ── Textures ────────────────────────────────────────────────────────────
@@ -653,28 +653,28 @@ namespace nkentseu {
 			GLint before = 0;
 			glGetIntegerv(NkRequeteTexture(target), &before);
 			for (GLsizei i = 0; i < n; ++i) {
-				if (ids[i] >= gCibleTexture.size())
-					gCibleTexture.resize((size_t)ids[i] + 1, 0);
-				gCibleTexture[ids[i]] = target;
+				if (ids[i] >= gTextureTarget.size())
+					gTextureTarget.resize((size_t)ids[i] + 1, 0);
+				gTextureTarget[ids[i]] = target;
 				glBindTexture(target, ids[i]); // le nom devient une texture de cette cible
 			}
 			glBindTexture(target, (GLuint)before);
 		}
 
-		void GLAD_API_PTR Emu_TextureStorage1D(GLuint tex, GLsizei niveaux, GLenum internal, GLsizei w) {
+		void GLAD_API_PTR Emu_TextureStorage1D(GLuint tex, GLsizei levels, GLenum internal, GLsizei w) {
 			NkBoundTexture lie(tex);
-			NkStockageParNiveaux(lie.target, niveaux, internal, w, 1, 1);
+			NkStorageByLevels(lie.target, levels, internal, w, 1, 1);
 		}
 
-		void GLAD_API_PTR Emu_TextureStorage2D(GLuint tex, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h) {
+		void GLAD_API_PTR Emu_TextureStorage2D(GLuint tex, GLsizei levels, GLenum internal, GLsizei w, GLsizei h) {
 			NkBoundTexture lie(tex);
-			NkStockage2D(lie.target, niveaux, internal, w, h);
+			NkStockage2D(lie.target, levels, internal, w, h);
 		}
 
-		void GLAD_API_PTR Emu_TextureStorage3D(GLuint tex, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h,
+		void GLAD_API_PTR Emu_TextureStorage3D(GLuint tex, GLsizei levels, GLenum internal, GLsizei w, GLsizei h,
 											   GLsizei d) {
 			NkBoundTexture lie(tex);
-			NkStockage3D(lie.target, niveaux, internal, w, h, d);
+			NkStockage3D(lie.target, levels, internal, w, h, d);
 		}
 
 		void GLAD_API_PTR Emu_TextureStorage2DMultisample(GLuint tex, GLsizei samples, GLenum internal, GLsizei w,
@@ -683,52 +683,52 @@ namespace nkentseu {
 			glTexImage2DMultisample(lie.target, samples, internal, w, h, fixes);
 		}
 
-		void GLAD_API_PTR Emu_TexStorage2D(GLenum target, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h) {
-			NkStockageParNiveaux(target, niveaux, internal, w, h, 1);
+		void GLAD_API_PTR Emu_TexStorage2D(GLenum target, GLsizei levels, GLenum internal, GLsizei w, GLsizei h) {
+			NkStorageByLevels(target, levels, internal, w, h, 1);
 		}
 
-		void GLAD_API_PTR Emu_TexStorage3D(GLenum target, GLsizei niveaux, GLenum internal, GLsizei w, GLsizei h,
+		void GLAD_API_PTR Emu_TexStorage3D(GLenum target, GLsizei levels, GLenum internal, GLsizei w, GLsizei h,
 										   GLsizei d) {
-			NkStockageParNiveaux(target, niveaux, internal, w, h, d);
+			NkStorageByLevels(target, levels, internal, w, h, d);
 		}
 
-		void GLAD_API_PTR Emu_TextureSubImage2D(GLuint tex, GLint niveau, GLint x, GLint y, GLsizei w, GLsizei h,
+		void GLAD_API_PTR Emu_TextureSubImage2D(GLuint tex, GLint level, GLint x, GLint y, GLsizei w, GLsizei h,
 												GLenum format, GLenum type, const void *pixels) {
 			NkBoundTexture lie(tex);
-			glTexSubImage2D(lie.target, niveau, x, y, w, h, format, type, pixels);
+			glTexSubImage2D(lie.target, level, x, y, w, h, format, type, pixels);
 		}
 
-		void GLAD_API_PTR Emu_TextureSubImage3D(GLuint tex, GLint niveau, GLint x, GLint y, GLint z, GLsizei w,
+		void GLAD_API_PTR Emu_TextureSubImage3D(GLuint tex, GLint level, GLint x, GLint y, GLint z, GLsizei w,
 												GLsizei h, GLsizei d, GLenum format, GLenum type, const void *pixels) {
 			NkBoundTexture lie(tex);
 			if (lie.target == GL_TEXTURE_CUBE_MAP) {
 				// En DSA, la face d'un cube est la coordonnee z ; en 4.1, une cible.
-				const size_t face = NkOctetsImage(w, h, format, type, false);
+				const size_t face = NkImageBytes(w, h, format, type, false);
 				for (GLsizei i = 0; i < d; ++i)
-					glTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (GLenum)(z + i), niveau, x, y, w, h, format, type,
-									NkDecale(pixels, face * (size_t)i));
+					glTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (GLenum)(z + i), level, x, y, w, h, format, type,
+									NkShifted(pixels, face * (size_t)i));
 			} else {
-				glTexSubImage3D(lie.target, niveau, x, y, z, w, h, d, format, type, pixels);
+				glTexSubImage3D(lie.target, level, x, y, z, w, h, d, format, type, pixels);
 			}
 		}
 
-		void GLAD_API_PTR Emu_CompressedTextureSubImage2D(GLuint tex, GLint niveau, GLint x, GLint y, GLsizei w,
+		void GLAD_API_PTR Emu_CompressedTextureSubImage2D(GLuint tex, GLint level, GLint x, GLint y, GLsizei w,
 														  GLsizei h, GLenum format, GLsizei size, const void *data) {
 			NkBoundTexture lie(tex);
-			glCompressedTexSubImage2D(lie.target, niveau, x, y, w, h, format, size, data);
+			glCompressedTexSubImage2D(lie.target, level, x, y, w, h, format, size, data);
 		}
 
-		void GLAD_API_PTR Emu_CompressedTextureSubImage3D(GLuint tex, GLint niveau, GLint x, GLint y, GLint z,
+		void GLAD_API_PTR Emu_CompressedTextureSubImage3D(GLuint tex, GLint level, GLint x, GLint y, GLint z,
 														  GLsizei w, GLsizei h, GLsizei d, GLenum format, GLsizei size,
 														  const void *data) {
 			NkBoundTexture lie(tex);
 			if (lie.target == GL_TEXTURE_CUBE_MAP) {
 				const GLsizei face = d > 0 ? size / d : size;
 				for (GLsizei i = 0; i < d; ++i)
-					glCompressedTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (GLenum)(z + i), niveau, x, y, w, h,
-											  format, face, NkDecale(data, (size_t)face * (size_t)i));
+					glCompressedTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + (GLenum)(z + i), level, x, y, w, h,
+											  format, face, NkShifted(data, (size_t)face * (size_t)i));
 			} else {
-				glCompressedTexSubImage3D(lie.target, niveau, x, y, z, w, h, d, format, size, data);
+				glCompressedTexSubImage3D(lie.target, level, x, y, z, w, h, d, format, size, data);
 			}
 		}
 
@@ -742,10 +742,10 @@ namespace nkentseu {
 			glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
 			glActiveTexture(GL_TEXTURE0 + unite);
 			if (tex != 0) {
-				glBindTexture(NkCibleDe(tex), tex);
+				glBindTexture(NkTargetOf(tex), tex);
 			} else {
 				// DSA : 0 delie TOUTES les cibles de l'unite.
-				static const GLenum kCibles[] = {GL_TEXTURE_1D,
+				static const GLenum kTargets[] = {GL_TEXTURE_1D,
 												 GL_TEXTURE_2D,
 												 GL_TEXTURE_3D,
 												 GL_TEXTURE_1D_ARRAY,
@@ -754,67 +754,67 @@ namespace nkentseu {
 												 GL_TEXTURE_CUBE_MAP_ARRAY,
 												 GL_TEXTURE_2D_MULTISAMPLE,
 												 GL_TEXTURE_RECTANGLE};
-				for (GLenum c : kCibles)
+				for (GLenum c : kTargets)
 					glBindTexture(c, 0);
 			}
 			glActiveTexture((GLenum)active);
 		}
 
-		void GLAD_API_PTR Emu_GetTextureImage(GLuint tex, GLint niveau, GLenum format, GLenum type, GLsizei size,
+		void GLAD_API_PTR Emu_GetTextureImage(GLuint tex, GLint level, GLenum format, GLenum type, GLsizei size,
 											  void *pixels) {
 			(void)size;
 			NkBoundTexture lie(tex);
 			if (lie.target == GL_TEXTURE_CUBE_MAP) {
 				GLint w = 0, h = 0;
-				glGetTexLevelParameteriv(GL_TEXTURE_CUBE_MAP_POSITIVE_X, niveau, GL_TEXTURE_WIDTH, &w);
-				glGetTexLevelParameteriv(GL_TEXTURE_CUBE_MAP_POSITIVE_X, niveau, GL_TEXTURE_HEIGHT, &h);
-				const size_t face = NkOctetsImage(w, h, format, type, true);
+				glGetTexLevelParameteriv(GL_TEXTURE_CUBE_MAP_POSITIVE_X, level, GL_TEXTURE_WIDTH, &w);
+				glGetTexLevelParameteriv(GL_TEXTURE_CUBE_MAP_POSITIVE_X, level, GL_TEXTURE_HEIGHT, &h);
+				const size_t face = NkImageBytes(w, h, format, type, true);
 				for (GLenum f = 0; f < 6; ++f)
-					glGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, niveau, format, type,
+					glGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, level, format, type,
 								  pixels ? (void *)((char *)pixels + face * f) : pixels);
 			} else {
-				glGetTexImage(lie.target, niveau, format, type, pixels);
+				glGetTexImage(lie.target, level, format, type, pixels);
 			}
 		}
 
-		void GLAD_API_PTR Emu_CopyImageSubData(GLuint src, GLenum srcCible, GLint srcNiveau, GLint sx, GLint sy,
-											   GLint sz, GLuint dst, GLenum dstCible, GLint dstNiveau, GLint dx,
+		void GLAD_API_PTR Emu_CopyImageSubData(GLuint src, GLenum srcTarget, GLint srcLevel, GLint sx, GLint sy,
+											   GLint sz, GLuint dst, GLenum dstTarget, GLint dstLevel, GLint dx,
 											   GLint dy, GLint dz, GLsizei w, GLsizei h, GLsizei d) {
-			if (srcCible == GL_RENDERBUFFER || dstCible == GL_RENDERBUFFER) {
-				NkRefus41(gDitCopie, "glCopyImageSubData depuis/vers un renderbuffer");
+			if (srcTarget == GL_RENDERBUFFER || dstTarget == GL_RENDERBUFFER) {
+				NkRefusal41(gCopyReported, "glCopyImageSubData depuis/vers un renderbuffer");
 				return;
 			}
 			// La cible notee a la creation fait foi (le device passe GL_TEXTURE_2D).
-			if (src < gCibleTexture.size() && gCibleTexture[src])
-				srcCible = gCibleTexture[src];
-			if (dst < gCibleTexture.size() && gCibleTexture[dst])
-				dstCible = gCibleTexture[dst];
+			if (src < gTextureTarget.size() && gTextureTarget[src])
+				srcTarget = gTextureTarget[src];
+			if (dst < gTextureTarget.size() && gTextureTarget[dst])
+				dstTarget = gTextureTarget[dst];
 			if (gFboSource == 0) {
 				glGenFramebuffers(1, &gFboSource);
 				glGenFramebuffers(1, &gFboDestination);
 			}
-			GLint bitsProfondeur = 0;
+			GLint depthBits = 0;
 			{
 				NkBoundTexture lie(src);
-				glGetTexLevelParameteriv(srcCible == GL_TEXTURE_CUBE_MAP ? GL_TEXTURE_CUBE_MAP_POSITIVE_X : srcCible,
-										 srcNiveau, GL_TEXTURE_DEPTH_SIZE, &bitsProfondeur);
+				glGetTexLevelParameteriv(srcTarget == GL_TEXTURE_CUBE_MAP ? GL_TEXTURE_CUBE_MAP_POSITIVE_X : srcTarget,
+										 srcLevel, GL_TEXTURE_DEPTH_SIZE, &depthBits);
 			}
-			const bool profondeur = bitsProfondeur > 0;
-			const GLenum attache = profondeur ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0;
-			const GLbitfield mask = profondeur ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT;
+			const bool depth = depthBits > 0;
+			const GLenum attache = depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0;
+			const GLbitfield mask = depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT;
 
 			NkBoundFbo lu(GL_READ_FRAMEBUFFER, gFboSource);
 			NkBoundFbo written(GL_DRAW_FRAMEBUFFER, gFboDestination);
 			const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
 			if (ciseaux)
 				glDisable(GL_SCISSOR_TEST); // le blit est soumis au ciseau, la copie non
-			if (!profondeur) {
+			if (!depth) {
 				glReadBuffer(GL_COLOR_ATTACHMENT0);
 				glDrawBuffer(GL_COLOR_ATTACHMENT0);
 			}
 			for (GLsizei c = 0; c < d; ++c) {
-				NkAttacher(GL_READ_FRAMEBUFFER, attache, src, srcCible, srcNiveau, sz + c);
-				NkAttacher(GL_DRAW_FRAMEBUFFER, attache, dst, dstCible, dstNiveau, dz + c);
+				NkAttacher(GL_READ_FRAMEBUFFER, attache, src, srcTarget, srcLevel, sz + c);
+				NkAttacher(GL_DRAW_FRAMEBUFFER, attache, dst, dstTarget, dstLevel, dz + c);
 				glBlitFramebuffer(sx, sy, sx + w, sy + h, dx, dy, dx + w, dy + h, mask, GL_NEAREST);
 			}
 			glFramebufferTexture2D(GL_READ_FRAMEBUFFER, attache, GL_TEXTURE_2D, 0, 0);
@@ -833,7 +833,7 @@ namespace nkentseu {
 			NkBoundVao lie(0);
 			for (GLsizei i = 0; i < n; ++i) {
 				glBindVertexArray(ids[i]);
-				if (NkVao41 *e = NkEtatVao(ids[i]))
+				if (NkVao41 *e = NkVaoState(ids[i]))
 					*e = NkVao41{}; // un nom recycle repart d'un etat vierge
 			}
 		}
@@ -844,47 +844,47 @@ namespace nkentseu {
 		}
 
 		void GLAD_API_PTR Emu_VertexArrayAttribFormat(GLuint vao, GLuint a, GLint size, GLenum type, GLboolean norm,
-													  GLuint decalage) {
-			NkFormatAttrib(vao, a, size, type, norm, false, decalage);
+													  GLuint offset) {
+			NkFormatAttrib(vao, a, size, type, norm, false, offset);
 		}
 
-		void GLAD_API_PTR Emu_VertexArrayAttribIFormat(GLuint vao, GLuint a, GLint size, GLenum type, GLuint decalage) {
-			NkFormatAttrib(vao, a, size, type, GL_FALSE, true, decalage);
+		void GLAD_API_PTR Emu_VertexArrayAttribIFormat(GLuint vao, GLuint a, GLint size, GLenum type, GLuint offset) {
+			NkFormatAttrib(vao, a, size, type, GL_FALSE, true, offset);
 		}
 
 		void GLAD_API_PTR Emu_VertexArrayAttribBinding(GLuint vao, GLuint a, GLuint binding) {
-			NkLiaisonAttrib(vao, a, binding);
+			NkAttribBinding(vao, a, binding);
 		}
 
 		void GLAD_API_PTR Emu_VertexArrayBindingDivisor(GLuint vao, GLuint binding, GLuint diviseur) {
-			NkDiviseurLiaison(vao, binding, diviseur);
+			NkBindingDivisor(vao, binding, diviseur);
 		}
 
-		void GLAD_API_PTR Emu_VertexAttribFormat(GLuint a, GLint size, GLenum type, GLboolean norm, GLuint decalage) {
-			NkFormatAttrib(NkVaoCourant(), a, size, type, norm, false, decalage);
+		void GLAD_API_PTR Emu_VertexAttribFormat(GLuint a, GLint size, GLenum type, GLboolean norm, GLuint offset) {
+			NkFormatAttrib(NkCurrentVao(), a, size, type, norm, false, offset);
 		}
 
-		void GLAD_API_PTR Emu_VertexAttribIFormat(GLuint a, GLint size, GLenum type, GLuint decalage) {
-			NkFormatAttrib(NkVaoCourant(), a, size, type, GL_FALSE, true, decalage);
+		void GLAD_API_PTR Emu_VertexAttribIFormat(GLuint a, GLint size, GLenum type, GLuint offset) {
+			NkFormatAttrib(NkCurrentVao(), a, size, type, GL_FALSE, true, offset);
 		}
 
 		void GLAD_API_PTR Emu_VertexAttribBinding(GLuint a, GLuint binding) {
-			NkLiaisonAttrib(NkVaoCourant(), a, binding);
+			NkAttribBinding(NkCurrentVao(), a, binding);
 		}
 
 		void GLAD_API_PTR Emu_VertexBindingDivisor(GLuint binding, GLuint diviseur) {
-			NkDiviseurLiaison(NkVaoCourant(), binding, diviseur);
+			NkBindingDivisor(NkCurrentVao(), binding, diviseur);
 		}
 
-		void GLAD_API_PTR Emu_BindVertexBuffer(GLuint binding, GLuint buffer, GLintptr decalage, GLsizei pas) {
-			NkVao41 *e = NkEtatVao(NkVaoCourant());
+		void GLAD_API_PTR Emu_BindVertexBuffer(GLuint binding, GLuint buffer, GLintptr offset, GLsizei pas) {
+			NkVao41 *e = NkVaoState(NkCurrentVao());
 			if (!e || binding >= kMax41)
 				return;
-			NkBinding41 &l = e->liaisons[binding];
+			NkBinding41 &l = e->bindings[binding];
 			l.buffer = buffer;
-			l.decalage = decalage;
+			l.offset = offset;
 			l.pas = pas;
-			NkPoserLiaison(*e, binding);
+			NkSetBinding(*e, binding);
 		}
 
 		void GLAD_API_PTR Emu_CreateFramebuffers(GLsizei n, GLuint *ids) {
@@ -894,9 +894,9 @@ namespace nkentseu {
 				glBindFramebuffer(GL_DRAW_FRAMEBUFFER, ids[i]);
 		}
 
-		void GLAD_API_PTR Emu_NamedFramebufferTexture(GLuint fb, GLenum attache, GLuint tex, GLint niveau) {
+		void GLAD_API_PTR Emu_NamedFramebufferTexture(GLuint fb, GLenum attache, GLuint tex, GLint level) {
 			NkBoundFbo lie(GL_DRAW_FRAMEBUFFER, fb);
-			glFramebufferTexture(GL_DRAW_FRAMEBUFFER, attache, tex, niveau);
+			glFramebufferTexture(GL_DRAW_FRAMEBUFFER, attache, tex, level);
 		}
 
 		void GLAD_API_PTR Emu_NamedFramebufferDrawBuffer(GLuint fb, GLenum buffer) {
@@ -922,52 +922,52 @@ namespace nkentseu {
 
 		void GLAD_API_PTR Emu_BlitNamedFramebuffer(GLuint lu, GLuint written, GLint sx0, GLint sy0, GLint sx1,
 												   GLint sy1, GLint dx0, GLint dy0, GLint dx1, GLint dy1,
-												   GLbitfield mask, GLenum filtre) {
+												   GLbitfield mask, GLenum filter) {
 			NkBoundFbo l1(GL_READ_FRAMEBUFFER, lu);
 			NkBoundFbo l2(GL_DRAW_FRAMEBUFFER, written);
-			glBlitFramebuffer(sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filtre);
+			glBlitFramebuffer(sx0, sy0, sx1, sy1, dx0, dy0, dx1, dy1, mask, filter);
 		}
 
 		// ── Tirages ─────────────────────────────────────────────────────────────
-		void GLAD_API_PTR Emu_DrawArraysInstancedBaseInstance(GLenum mode, GLint premier, GLsizei nombre,
+		void GLAD_API_PTR Emu_DrawArraysInstancedBaseInstance(GLenum mode, GLint first, GLsizei count,
 															  GLsizei instances, GLuint baseInstance) {
 			if (baseInstance != 0)
-				NkRefus41(gDitBaseInstance, "base instance non nulle (tire depuis l'instance 0)");
-			glDrawArraysInstanced(mode, premier, nombre, instances);
+				NkRefusal41(gDitBaseInstance, "base instance non nulle (tire depuis l'instance 0)");
+			glDrawArraysInstanced(mode, first, count, instances);
 		}
 
-		void GLAD_API_PTR Emu_DrawElementsInstancedBaseVertexBaseInstance(GLenum mode, GLsizei nombre, GLenum type,
+		void GLAD_API_PTR Emu_DrawElementsInstancedBaseVertexBaseInstance(GLenum mode, GLsizei count, GLenum type,
 																		  const void *indices, GLsizei instances,
-																		  GLint baseSommet, GLuint baseInstance) {
+																		  GLint baseVertex, GLuint baseInstance) {
 			if (baseInstance != 0)
-				NkRefus41(gDitBaseInstance, "base instance non nulle (tire depuis l'instance 0)");
-			glDrawElementsInstancedBaseVertex(mode, nombre, type, indices, instances, baseSommet);
+				NkRefusal41(gDitBaseInstance, "base instance non nulle (tire depuis l'instance 0)");
+			glDrawElementsInstancedBaseVertex(mode, count, type, indices, instances, baseVertex);
 		}
 
-		void GLAD_API_PTR Emu_MultiDrawArraysIndirect(GLenum mode, const void *indirect, GLsizei nombre, GLsizei pas) {
+		void GLAD_API_PTR Emu_MultiDrawArraysIndirect(GLenum mode, const void *indirect, GLsizei count, GLsizei pas) {
 			const size_t p = pas > 0 ? (size_t)pas : 16u; // DrawArraysIndirectCommand
-			for (GLsizei i = 0; i < nombre; ++i)
+			for (GLsizei i = 0; i < count; ++i)
 				glDrawArraysIndirect(mode, (const void *)((const char *)indirect + p * (size_t)i));
 		}
 
-		void GLAD_API_PTR Emu_MultiDrawElementsIndirect(GLenum mode, GLenum type, const void *indirect, GLsizei nombre,
+		void GLAD_API_PTR Emu_MultiDrawElementsIndirect(GLenum mode, GLenum type, const void *indirect, GLsizei count,
 														GLsizei pas) {
 			const size_t p = pas > 0 ? (size_t)pas : 20u; // DrawElementsIndirectCommand
-			for (GLsizei i = 0; i < nombre; ++i)
+			for (GLsizei i = 0; i < count; ++i)
 				glDrawElementsIndirect(mode, type, (const void *)((const char *)indirect + p * (size_t)i));
 		}
 
 		// ── Refus : calcul, images ; rien a faire : barrieres, etiquettes ───────
 		void GLAD_API_PTR Emu_DispatchCompute(GLuint, GLuint, GLuint) {
-			NkRefus41(gDitCalcul, "calcul (compute shaders, GL 4.3) -- glDispatchCompute ignore");
+			NkRefusal41(gDitCalcul, "calcul (compute shaders, GL 4.3) -- glDispatchCompute ignore");
 		}
 
 		void GLAD_API_PTR Emu_DispatchComputeIndirect(GLintptr) {
-			NkRefus41(gDitCalcul, "calcul (compute shaders, GL 4.3) -- glDispatchCompute ignore");
+			NkRefusal41(gDitCalcul, "calcul (compute shaders, GL 4.3) -- glDispatchCompute ignore");
 		}
 
 		void GLAD_API_PTR Emu_BindImageTexture(GLuint, GLuint, GLint, GLboolean, GLint, GLenum, GLenum) {
-			NkRefus41(gDitImages, "images load/store (GL 4.2) -- glBindImageTexture ignore");
+			NkRefusal41(gDitImages, "images load/store (GL 4.2) -- glBindImageTexture ignore");
 		}
 
 		void GLAD_API_PTR Emu_MemoryBarrier(GLbitfield) {
@@ -989,8 +989,8 @@ namespace nkentseu {
 	} // namespace
 
 	// Toutes les doublures, une ligne chacune (X-macro) : la meme liste sert a
-	// les POSER (NkGLCompat41Installer) et, en simulation, a faire le vide que
-	// laisse un contexte 4.1 (NkGLCompat41Simuler).
+	// les POSER (NkGLCompat41Install) et, en simulation, a faire le vide que
+	// laisse un contexte 4.1 (NkGLCompat41Simulate).
 #define NK_GL41_DOUBLURES(X)                                                                                           \
 	X(CreateBuffers)                                                                                                   \
 	X(NamedBufferData)                                                                                                 \
@@ -1046,40 +1046,40 @@ namespace nkentseu {
 	X(PopDebugGroup)                                                                                                   \
 	X(DebugMessageInsert)
 
-	int NkGLCompat41Installer() {
+	int NkGLCompat41Install() {
 		// ARB_texture_storage est souvent exposee par macOS : on la garde.
 		gPiloteTexStorage2D = glad_glTexStorage2D;
 		gPiloteTexStorage3D = glad_glTexStorage3D;
-		gCibleTexture.clear();
+		gTextureTarget.clear();
 		gVaos.clear();
 		gFboSource = gFboDestination = 0;
 
 		// Pose la doublure de glXxx SEULEMENT si le pilote ne la fournit pas.
 		int poses = 0;
-#define NK_GL41_POSER(name)                                                                                            \
+#define NK_GL41_SET(name)                                                                                            \
 	if (!glad_gl##name) {                                                                                              \
 		glad_gl##name = &Emu_##name;                                                                                   \
 		++poses;                                                                                                       \
 	}
-		NK_GL41_DOUBLURES(NK_GL41_POSER)
-#undef NK_GL41_POSER
+		NK_GL41_DOUBLURES(NK_GL41_SET)
+#undef NK_GL41_SET
 		// glDebugMessageCallback/Control restent NULS : InstallGLDebugCallback le
 		// teste et se tait. glClipControl reste NUL : le device le teste et remappe
 		// la profondeur dans les vertex shaders (NkGL41AdapterGLSL).
 		return poses;
 	}
 
-#if defined(NK_GL_SIMULER_41)
-	void NkGLCompat41Simuler() {
+#if defined(NK_GL_SIMULATE_41)
+	void NkGLCompat41Simulate() {
 		// Le vide d'un contexte 4.1 core d'Apple : tout ce que ce fichier double,
 		// plus glClipControl et la sortie de debogage KHR_debug.
-#define NK_GL41_VIDER(name) glad_gl##name = nullptr;
-		NK_GL41_DOUBLURES(NK_GL41_VIDER)
-#undef NK_GL41_VIDER
+#define NK_GL41_FLUSH(name) glad_gl##name = nullptr;
+		NK_GL41_DOUBLURES(NK_GL41_FLUSH)
+#undef NK_GL41_FLUSH
 		glad_glClipControl = nullptr;
 		glad_glDebugMessageCallback = nullptr;
 		glad_glDebugMessageControl = nullptr;
-		logger_src.Errorf("[NkRHI_GL][4.1] SIMULATION du contexte macOS 4.1 core (NK_GL_SIMULER_41) : "
+		logger_src.Errorf("[NkRHI_GL][4.1] SIMULATION du contexte macOS 4.1 core (NK_GL_SIMULATE_41) : "
 						  "outil de mise au point, jamais une livraison\n");
 	}
 #endif
@@ -1094,7 +1094,7 @@ namespace nkentseu {
 #else
 
 namespace nkentseu {
-	int NkGLCompat41Installer() {
+	int NkGLCompat41Install() {
 		return 0;
 	}
 

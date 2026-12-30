@@ -194,7 +194,7 @@
 		if (!NkGLHasComputeAndSSBO())
 			mCaps.computeShaders = false;
 #endif
-#if defined(NK_GL_SIMULER_41)
+#if defined(NK_GL_SIMULATE_41)
 		// Simulation : les limites d'Apple, pas celles de la carte du PC.
 		mCaps.computeShaders = false;
 		if (mCaps.maxFragmentTextureUnits == 0 || mCaps.maxFragmentTextureUnits > 16)

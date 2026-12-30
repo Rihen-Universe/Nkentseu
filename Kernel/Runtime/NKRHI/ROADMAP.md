@@ -371,7 +371,7 @@ touche que le backend Vulkan.
   ne sont pas opérationnels — toute la couche `NkComputeContext` /
   `NkMLContext` ne fonctionne pas dessus.
 - **OpenGL : `BeginRenderPass` ne clear pas tout seul** en usage RHI direct
-  (sans RenderGraph). `GL_BeginRenderPass` ne clear que si `SetClearColor`/
+  (sans RenderGraph). `GLBeginRenderPass` ne clear que si `SetClearColor`/
   `SetClearDepth` ont armé `mClearColorPending`/`mClearDepthPending` ; DX/VK/SW
   clear inconditionnellement. Sans appel, le depth buffer GL n'est jamais remis
   à 1.0 → depth test rejette tout → écran noir. Une app RHI directe DOIT appeler

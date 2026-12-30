@@ -1,0 +1,189 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKRHI : noms, table préparée hors de l'arbre (29/12/2026)
+NKRHI	function	nkentseu::(anonymous)::NkDxcCharger	NkDxcLoad	Kernel/Runtime/NKRHI/src/NKRHI/DirectX12/NkDirectX12DeviceShaders.inl	
+NKRHI	struct	nkentseu::(anonymous)::V3b	NkV3b	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.cpp	
+NKRHI	struct	nkentseu::Gizmo3DConfig	NkGizmo3DConfig		
+NKRHI	struct	nkentseu::Gizmo3DResult	NkGizmo3DResult		
+NKRHI	enum	nkentseu::GizmoAxis	NkGizmoAxis		
+NKRHI	enum	nkentseu::GizmoMode	NkGizmoMode		
+NKRHI	enum	nkentseu::GizmoSpace	NkGizmoSpace		
+NKRHI	method	nkentseu::NkDX12ShaderStage::bc	Bc		
+NKRHI	local	nkentseu::NkDirectX11CommandBuffer::ClearBuffer()::brute	raw	Kernel/Runtime/NKRHI/src/NKRHI/DirectX11/NkDirectX11CommandBuffer.cpp	
+NKRHI	function	nkentseu::NkGLCompat41Installer	NkGLCompat41Install		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BeginRenderPass	GLBeginRenderPass		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BindComputePipeline	GLBindComputePipeline		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BindDescriptorSet	GLBindDescriptorSet		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BindForIndirect	GLBindForIndirect		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BindGraphicsPipeline	GLBindGraphicsPipeline		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BindIndexBuffer	GLBindIndexBuffer		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BindVertexBuffer	GLBindVertexBuffer		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_BlitTexture	GLBlitTexture		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_CopyBuffer	GLCopyBuffer		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_CopyBufferToTexture	GLCopyBufferToTexture		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_CopyTexture	GLCopyTexture		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_CopyTextureToBuffer	GLCopyTextureToBuffer		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_GenerateMipmaps	GLGenerateMipmaps		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_RebindVAOState	GLRebindVAOState		
+NKRHI	method	nkentseu::NkOpenGLCommandBuffer::GL_WriteTimestamp	GLWriteTimestamp		
+NKRHI	function	nkentseu::NkRhiBancAccel	NkRhiAccelBench		comme NkRhiBindingBench et NkRhiErrorBench
+NKRHI	local	nkentseu::NkRhiBancAccel()::(lambda)::operator()()::pret	ready	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.cpp	
+NKRHI	local	nkentseu::NkRhiBancAccel()::autres	others	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.cpp	
+NKRHI	local	nkentseu::NkRhiBancAccel()::clair	clear	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.cpp	
+NKRHI	local	nkentseu::NkRhiBancAccel()::sommets	vertices	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.cpp	
+NKRHI	method	nkentseu::NkVulkanDevice::VkChronoDebutCommandes	VkTimerBeginCommands		
+NKRHI	method	nkentseu::NkVulkanDevice::VkChronoEcrire	VkTimerWrite		
+NKRHI	struct	nkentseu::nksl::ShaderWithReflection	NkShaderWithReflection		
+NKRHI	struct	nkentseu::swbridge::AttrDesc	NkAttrDesc		
+NKRHI	enum	nkentseu::swbridge::AttrSemantic	NkAttrSemantic		
+NKRHI	struct	nkentseu::swraster::ClipVert	NkClipVert		
+NKRHI	struct	nkentseu::swraster::ReadyTri	NkReadyTri		
+NKRHI	struct	nkentseu::swraster::ScreenVert	NkScreenVert		
+NKRHI	struct	nkentseu::swtrace::AABB	NkAABB		
+NKRHI	struct	nkentseu::swtrace::BVH	NkBVH		
+NKRHI	struct	nkentseu::swtrace::BVHNode	NkBVHNode		
+NKRHI	struct	nkentseu::swtrace::Quality	NkQuality		
+NKRHI	struct	nkentseu::swtrace::Ray	NkRay		
+NKRHI	struct	nkentseu::swtrace::Tri	NkTri		
+NKRHI	struct	nkentseu::swtrace::V3	NkV3		
+NKRHI	token	AssurerCmdBuf	EnsureCmdBuf	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	AssurerCmdBuf	EnsureCmdBuf	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	RendreCmdBuf	ReturnCmdBuf	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	RendreCmdBuf	ReturnCmdBuf	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	AppliquerDescripteurs	ApplyDescriptors	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	AppliquerDescripteurs	ApplyDescriptors	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	mPipelineValide	mPipelineValid	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	mPipelineValide	mPipelineValid	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	kEnsembles	kSets	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	kEnsembles	kSets	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	mEnsembles	mSets	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	mEnsembles	mSets	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	mPipelineCourant	mCurrentPipeline	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.h	
+NKRHI	token	mPipelineCourant	mCurrentPipeline	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	NkMtlSurveiller	NkMtlWatch	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	nbLus	readCount	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	NkPasDeLigne	NkRowPitch	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	largeur	width	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	octetsParPixel	bytesPerPixel	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalCommandBuffer.mm	
+NKRHI	token	Variante	Variant	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalDevice.h	
+NKRHI	token	Variante	Variant	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalDevice.mm	
+NKRHI	token	deja	already	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalDevice.mm	
+NKRHI	token	trouvee	found	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalDevice.mm	
+NKRHI	token	ancienne	previous	Kernel/Runtime/NKRHI/src/NKRHI/Metal/NkMetalDevice.mm	
+NKRHI	token	NkRefus41	NkRefusal41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	gDitCopie	gCopyReported	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	gCibleTexture	gTextureTarget	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkCibleDe	NkTargetOf	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkRequeteTampon	NkQueryBuffer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkOctetsCompresses	NkCompressedBytes	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	bloc	block	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	bloc	block	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	bloc	block	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceConversions.inl	
+NKRHI	token	bloc	block	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevicePipelines.inl	
+NKRHI	token	bloc	block	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	NkOctetsImage	NkImageBytes	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	lecture	readback	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	longueur	length	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	hauteur	height	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkDecale	NkShifted	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkStockageParNiveaux	NkStorageByLevels	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	niveaux	levels	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	brut	raw	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	normalise	normalized	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	entier	integer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	decalage	offset	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	liaisons	bindings	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	liaisons	bindings	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	NkEtatVao	NkVaoState	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkVaoCourant	NkCurrentVao	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkPoserAttrib	NkSetAttrib	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkPoserLiaison	NkSetBinding	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkLiaisonAttrib	NkAttribBinding	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkDiviseurLiaison	NkBindingDivisor	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	niveau	level	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	couche	layer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	acces	access	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	offEcrit	writtenOffset	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	kCibles	kTargets	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	srcCible	srcTarget	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	srcNiveau	srcLevel	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	dstCible	dstTarget	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	dstNiveau	dstLevel	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	bitsProfondeur	depthBits	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	profondeur	depth	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	filtre	filter	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	premier	first	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	nombre	count	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	baseSommet	baseVertex	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NK_GL41_POSER	NK_GL41_SET	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NK_GL_SIMULER_41	NK_GL_SIMULATE_41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NK_GL_SIMULER_41	NK_GL_SIMULATE_41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.h	
+NKRHI	token	NK_GL_SIMULER_41	NK_GL_SIMULATE_41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NK_GL_SIMULER_41	NK_GL_SIMULATE_41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceCaps.inl	
+NKRHI	token	NK_GL_SIMULER_41	NK_GL_SIMULATE_41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	NkGLCompat41Simuler	NkGLCompat41Simulate	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	NkGLCompat41Simuler	NkGLCompat41Simulate	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.h	
+NKRHI	token	NkGLCompat41Simuler	NkGLCompat41Simulate	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NK_GL41_VIDER	NK_GL41_FLUSH	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglCompat41.cpp	
+NKRHI	token	sVues	sViews	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	fenetre	window	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	fenetre	window	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	fenetre	window	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	gImageChargement	gLoadingImage	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NkGlReposerImageChargement	NkGlRestoreLoadingImage	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	utilisateur	userData	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	utilisateur	userData	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	fenetreNative	nativeWindow	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	fbDessin	drawFramebuffer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	fbDessin	drawFramebuffer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	fbLecture	readFramebuffer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	fbLecture	readFramebuffer	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	fond	background	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	fond	background	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	NkGlPomperChargement	NkGlPumpLoading	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NkGlPomperChargement	NkGlPumpLoading	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceResources.inl	
+NKRHI	token	NkGlFinImageChargement	NkGlEndLoadingImage	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NkGlFinImageChargement	NkGlEndLoadingImage	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	eglMaj	eglUpdate	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	sauterPremiere	skipFirst	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	mutationPremiere	firstMutation	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	premiereOk	firstOk	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NkGL41Mot	NkGL41Word	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	mot	word	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	NkGL41Sous	NkGL41Under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	sous	under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	sous	under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceCaps.inl	
+NKRHI	token	sous	under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceConversions.inl	
+NKRHI	token	sous	under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevicePipelines.inl	
+NKRHI	token	sous	under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceResources.inl	
+NKRHI	token	sous	under	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	NkGL41AdapterLigne	NkGL41AdaptLine	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	NkGL41AdapterLigne	NkGL41AdaptLine	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	sommet	vertex	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	mainRenomme	mainRenamed	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	ouvre	opening	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	ouvre	opening	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	ferme	closing	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	gardes	guards	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	nGardes	guardCount	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	estLiaison	isBinding	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	estSet	isSet	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	reste	remainder	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDevice.cpp	
+NKRHI	token	reste	remainder	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceCaps.inl	
+NKRHI	token	reste	remainder	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceResources.inl	
+NKRHI	token	reste	remainder	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	reste	remainder	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	lNom	nameLength	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	crochet	bracket	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	remapperProfondeur	remapDepth	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	NkGL41ReposerLiaisons	NkGL41RestoreBindings	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	unites	units	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	liaisons41	bindings41	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	etageApresSommet	stageAfterVertex	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	sVersionEsDite	sEsVersionReported	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceShaders.inl	
+NKRHI	token	sauter	skip	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	genDemandee	requestedGen	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglDeviceSubmit.inl	
+NKRHI	token	NK_GL_SIMULER_41	NK_GL_SIMULATE_41	Kernel/Runtime/NKSL/src/NKSL/ShaderConvert/NkShaderConvert.cpp	ajout du 30/12 : macro de NKRHI testée aussi par NKSL
+NKRHI	token	V3	NkV3	Kernel/Runtime/NKRHI/src/NKRHI/Software/NkSoftwareDeviceSubmit.inl	swtrace:: dans le morceau (le compilateur ne le couvre pas, essai du 30/12)
+NKRHI	token	Tri	NkTri	Kernel/Runtime/NKRHI/src/NKRHI/Software/NkSoftwareDeviceSubmit.inl	swtrace:: dans le morceau (le compilateur ne le couvre pas, essai du 30/12)
+NKRHI	token	Quality	NkQuality	Kernel/Runtime/NKRHI/src/NKRHI/Software/NkSoftwareDeviceSubmit.inl	swtrace:: dans le morceau (le compilateur ne le couvre pas, essai du 30/12)

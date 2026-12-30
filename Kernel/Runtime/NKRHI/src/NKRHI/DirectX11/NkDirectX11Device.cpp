@@ -1906,7 +1906,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (15/12/2026, A3) LE CHRONO GPU DX11 (modele : NkVulkanDevice::VkChronoEcrire / ChronoCollect)
+	// (15/12/2026, A3) LE CHRONO GPU DX11 (modele : NkVulkanDevice::VkTimerWrite / ChronoCollect)
 	// =============================================================================
 	void NkDirectX11Device::ChronoRelease() {
 		for (uint32 f = 0; f < MAX_FRAMES; ++f) {

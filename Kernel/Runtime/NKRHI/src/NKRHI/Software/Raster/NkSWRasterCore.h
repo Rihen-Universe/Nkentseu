@@ -86,10 +86,10 @@ namespace nkentseu {
 		// Sommet en clip-space portant toutes les varyings (pour le clipping)
 		// =============================================================================
 		/**
-		 * @struct ClipVert
+		 * @struct NkClipVert
 		 * @brief Un sommet en espace de découpe (avant la division par w) avec toutes ses variables interpolées.
 		 */
-		struct ClipVert {
+		struct NkClipVert {
 				math::NkVec4 pos; // clip-space (x,y,z,w) — AVANT division
 				math::NkVec4 color;
 				math::NkVec2 uv;
@@ -103,8 +103,8 @@ namespace nkentseu {
 				 * @param v Le sommet.
 				 * @return Le sommet de découpe ; au plus 16 attributs gardés.
 				 */
-				static ClipVert From(const NkVertexSoftware &v) {
-					ClipVert c;
+				static NkClipVert From(const NkVertexSoftware &v) {
+					NkClipVert c;
 					c.pos = v.position;
 					c.color = v.color;
 					c.uv = v.uv;
@@ -142,8 +142,8 @@ namespace nkentseu {
 		 * @param t La position entre les deux.
 		 * @return Le sommet interpolé ; il garde le plus grand des deux nombres d'attributs.
 		 */
-		static inline ClipVert LerpClip(const ClipVert &a, const ClipVert &b, float32 t) {
-			ClipVert r;
+		static inline NkClipVert LerpClip(const NkClipVert &a, const NkClipVert &b, float32 t) {
+			NkClipVert r;
 			r.pos.x = a.pos.x + (b.pos.x - a.pos.x) * t;
 			r.pos.y = a.pos.y + (b.pos.y - a.pos.y) * t;
 			r.pos.z = a.pos.z + (b.pos.z - a.pos.z) * t;
@@ -174,7 +174,7 @@ namespace nkentseu {
 		 * @param v Le sommet.
 		 * @return z + w : positive ou nulle à l'intérieur (z NDC dans [-1, 1]).
 		 */
-		static inline float32 NearDist(const ClipVert &v) {
+		static inline float32 NearDist(const NkClipVert &v) {
 			return v.pos.z + v.pos.w;
 		}
 
@@ -185,12 +185,12 @@ namespace nkentseu {
 		 * @param out Reçoit le polygone convexe résultant.
 		 * @return Le nombre de sommets écrits : 0 (tout dehors), 3 ou 4.
 		 */
-		static uint32 ClipNear(const ClipVert in[3], ClipVert out[4]) {
+		static uint32 ClipNear(const NkClipVert in[3], NkClipVert out[4]) {
 			const float32 kEps = 1e-6f;
 			uint32 n = 0;
 			for (uint32 i = 0; i < 3; ++i) {
-				const ClipVert &cur = in[i];
-				const ClipVert &nxt = in[(i + 1) % 3];
+				const NkClipVert &cur = in[i];
+				const NkClipVert &nxt = in[(i + 1) % 3];
 				const float32 dCur = NearDist(cur);
 				const float32 dNxt = NearDist(nxt);
 				const bool inCur = dCur >= 0.f;
@@ -415,14 +415,14 @@ namespace nkentseu {
 		// Sommet projeté en screen-space (après division perspective)
 		// =============================================================================
 		// Auto-suffisant (varyings embarquées) → stockable dans un buffer de triangles
-		// pré-projetés, sans pointeur vers un ClipVert transitoire (cf. binning tuilé).
+		// pré-projetés, sans pointeur vers un NkClipVert transitoire (cf. binning tuilé).
 		/**
-		 * @struct ScreenVert
+		 * @struct NkScreenVert
 		 * @brief Un sommet projeté à l'écran (après la division par w), avec ses variables : il se suffit à lui-même
 		 *        et se range dans un tampon de triangles déjà projetés.
 		 * @note Champs non initialisés : passer par Project.
 		 */
-		struct ScreenVert {
+		struct NkScreenVert {
 				float32 sx, sy, sz; // screen x,y ; z ∈ [0,1] (depth buffer)
 				float32 invW;		// 1/w (pour interpolation perspective-correcte)
 				math::NkVec4 color;
@@ -453,8 +453,8 @@ namespace nkentseu {
 		 * @return Le sommet projeté : x, y en pixels, z dans [0, 1], 1/w pour l'interpolation.
 		 * @note Un w presque nul reçoit 1/w = ±1e6 (signe gardé) pour partir hors champ, au lieu du centre.
 		 */
-		static inline ScreenVert Project(const ClipVert &v, float32 W, float32 H, const NkSWViewport *vp = nullptr) {
-			ScreenVert s;
+		static inline NkScreenVert Project(const NkClipVert &v, float32 W, float32 H, const NkSWViewport *vp = nullptr) {
+			NkScreenVert s;
 			// w≈0 (sommet quasi sur le plan near / à l'infini) : NE PAS mettre invW=0 (cela
 			// projetterait au CENTRE de l'écran -> grands plans qui "rayonnent depuis le centre").
 			// On utilise un invW de grande magnitude, signe préservé, pour l'envoyer hors-champ.
@@ -611,7 +611,7 @@ namespace nkentseu {
 		 * @note Un triangle d'aire presque nulle est sauté. Sûr depuis plusieurs fils tant que leurs rectangles de
 		 *       découpe ne se recouvrent pas.
 		 */
-		static void RasterScreenTriangle(const ScreenVert &A, const ScreenVert &B, const ScreenVert &C, uint8 *colorBuf,
+		static void RasterScreenTriangle(const NkScreenVert &A, const NkScreenVert &B, const NkScreenVert &C, uint8 *colorBuf,
 										 float32 *depthBuf, uint32 W, uint32 H, int32 clipX0, int32 clipY0,
 										 int32 clipX1, int32 clipY1, const NkSWShader *shader, const void *uniformData,
 										 const void *texPtr, const NkSWTexBatch *texBatch, const NkSWRenderState &st) {
@@ -631,11 +631,11 @@ namespace nkentseu {
 			}
 
 			// Normaliser pour area>0 afin d'unifier le test barycentrique
-			const ScreenVert *v0 = &A;
-			const ScreenVert *v1 = &B;
-			const ScreenVert *v2 = &C;
+			const NkScreenVert *v0 = &A;
+			const NkScreenVert *v1 = &B;
+			const NkScreenVert *v2 = &C;
 			if (area < 0.f) {
-				const ScreenVert *t = v1;
+				const NkScreenVert *t = v1;
 				v1 = v2;
 				v2 = t;
 				area = -area;
@@ -684,9 +684,9 @@ namespace nkentseu {
 			const bool texLinear = tex ? (tex->defaultSampler.desc.magFilter == NkFilter::NK_Filter_Linear) : false;
 
 			// Varyings source (déjà multipliées par invW pour l'interpolation perspective)
-			const ScreenVert &c0 = *v0;
-			const ScreenVert &c1 = *v1;
-			const ScreenVert &c2 = *v2;
+			const NkScreenVert &c0 = *v0;
+			const NkScreenVert &c1 = *v1;
+			const NkScreenVert &c2 = *v2;
 
 			// Fonctions d'arête INCRÉMENTALES : Ei(x,y)=Ai*x+Bi*y+Ci, dEi/dx=Ai.
 			// Setup par triangle → 3 additions/pixel au lieu de recalculer 3 Orient2D (~9 mults).
@@ -809,14 +809,14 @@ namespace nkentseu {
 		// Triangle prêt à rasteriser (déjà clippé + projeté). Auto-suffisant → stockable
 		// dans un buffer pour le binning tuilé (setup fait une seule fois par frame).
 		/**
-		 * @struct ReadyTri
+		 * @struct NkReadyTri
 		 * @brief Un triangle prêt à pixelliser (découpé et projeté), rangeable pour le découpage en tuiles.
 		 */
-		struct ReadyTri {
-				ScreenVert s[3];
+		struct NkReadyTri {
+				NkScreenVert s[3];
 		};
 
-		// Clip near-plane + projection d'un triangle clip-space → 0..2 ReadyTri (fan).
+		// Clip near-plane + projection d'un triangle clip-space → 0..2 NkReadyTri (fan).
 		/**
 		 * @fn ClipProject
 		 * @brief Découpe un triangle au plan proche puis le projette, en éventail de 0 à 2 triangles.
@@ -830,13 +830,13 @@ namespace nkentseu {
 		 * @return Le nombre de triangles écrits : 0 si tout est derrière le plan proche, 1 ou 2 sinon.
 		 */
 		static inline uint32 ClipProject(const NkVertexSoftware &v0, const NkVertexSoftware &v1,
-										 const NkVertexSoftware &v2, float32 W, float32 H, ReadyTri out[2],
+										 const NkVertexSoftware &v2, float32 W, float32 H, NkReadyTri out[2],
 										 const NkSWViewport *vp = nullptr) {
-			ClipVert in[3] = {ClipVert::From(v0), ClipVert::From(v1), ClipVert::From(v2)};
+			NkClipVert in[3] = {NkClipVert::From(v0), NkClipVert::From(v1), NkClipVert::From(v2)};
 			if (NearDist(in[0]) < 0.f && NearDist(in[1]) < 0.f && NearDist(in[2]) < 0.f)
 				return 0;
 
-			ClipVert poly[4];
+			NkClipVert poly[4];
 			uint32 n = 3;
 			const bool needClip = NearDist(in[0]) < 0.f || NearDist(in[1]) < 0.f || NearDist(in[2]) < 0.f;
 			if (needClip) {
@@ -885,7 +885,7 @@ namespace nkentseu {
 								 const void *texPtr, const NkSWTexBatch *texBatch, const NkSWRenderState &st) {
 			if (W == 0 || H == 0)
 				return;
-			ReadyTri rt[2];
+			NkReadyTri rt[2];
 			const uint32 k = ClipProject(v0, v1, v2, (float32)W, (float32)H, rt);
 			for (uint32 i = 0; i < k; ++i)
 				RasterScreenTriangle(rt[i].s[0], rt[i].s[1], rt[i].s[2], colorBuf, depthBuf, W, H, clipX0, clipY0,

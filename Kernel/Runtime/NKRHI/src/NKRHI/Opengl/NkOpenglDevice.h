@@ -142,7 +142,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 	// WebGL2 (ES 3.0) : pas de modele attrib-binding (ES 3.1) — le vertex layout
 	// est applique au bind du buffer via glVertexAttrib(I)Pointer + divisor
-	// (cf. NkOpenglDevice.cpp, appele par GL_BindVertexBuffer).
+	// (cf. NkOpenglDevice.cpp, appele par GLBindVertexBuffer).
 	/**
 	 * @brief Lie un tampon de sommets sous WebGL2 en posant les attributs de la liaison (glVertexAttribPointer et
 	 *        diviseur), faute du modèle attrib-binding.

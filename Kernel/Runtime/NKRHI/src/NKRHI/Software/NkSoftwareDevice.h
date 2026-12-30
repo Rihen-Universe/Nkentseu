@@ -1615,7 +1615,7 @@ namespace nkentseu {
 			// BPR : caméra fournie par l'app + géométrie collectée des draws (en monde).
 			bool mRtHasCamera = false;
 			math::NkMat4f mRtView, mRtProj, mRtInvVP;
-			NkVector<swtrace::Tri> mRtScene;
+			NkVector<swtrace::NkTri> mRtScene;
 			uint64 mCurDescSets[kMaxCurSets]{}; // sets liés courants (replay)
 			uint64 mBindGen = 1;				// génération bindings (cache résolution)
 			NkViewport mCurViewport{};			// viewport courant (width=0 => plein RT)

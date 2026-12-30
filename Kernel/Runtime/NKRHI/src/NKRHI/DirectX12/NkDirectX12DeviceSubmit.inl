@@ -833,7 +833,7 @@
 	}
 
 	// =============================================================================
-	// (15/12/2026, A3) LE CHRONO GPU DX12 (modele : NkVulkanDevice::VkChronoEcrire / ChronoCollect)
+	// (15/12/2026, A3) LE CHRONO GPU DX12 (modele : NkVulkanDevice::VkTimerWrite / ChronoCollect)
 	// =============================================================================
 	bool NkDirectX12Device::Dx12ChronoWrite(ID3D12GraphicsCommandList *cl, uint32 idx, uint32 *slice) {
 		const uint32 k = idx >> 1;

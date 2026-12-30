@@ -394,7 +394,7 @@
 	//      ainsi le tampon de profondeur contient les MEMES valeurs qu'ailleurs
 	//      (ombres, reconstruction de position) et rien n'est coupe devant.
 	// Zero impact hors macOS : tout est sous NK_GL_41 (macOS, ou la simulation
-	// NK_GL_SIMULER_41, jamais definie par defaut -- cf. NkOpenglCompat41.h).
+	// NK_GL_SIMULATE_41, jamais definie par defaut -- cf. NkOpenglCompat41.h).
 #if defined(NK_GL_41)
 	namespace {
 
@@ -402,7 +402,7 @@
 				char name[96] = {0};
 				int binding = 0;
 				int nombre = 1;	   // > 1 : tableau d'echantillonneurs (unites consecutives)
-				bool bloc = false; // bloc UBO, sinon echantillonneur
+				bool block = false; // bloc UBO, sinon echantillonneur
 		};
 
 		inline bool NkGL41Ident(char c) {
@@ -410,10 +410,10 @@
 		}
 
 		// Mot entier `mot` dans [s,e), borne a la ligne.
-		const char *NkGL41Mot(const char *s, const char *e, const char *mot) {
-			const size_t l = strlen(mot);
+		const char *NkGL41Word(const char *s, const char *e, const char *word) {
+			const size_t l = strlen(word);
 			for (const char *p = s; p + l <= e; ++p) {
-				if (strncmp(p, mot, l) != 0)
+				if (strncmp(p, word, l) != 0)
 					continue;
 				if ((p == s || !NkGL41Ident(p[-1])) && (p + l == e || !NkGL41Ident(p[l])))
 					return p;
@@ -421,16 +421,16 @@
 			return nullptr;
 		}
 
-		const char *NkGL41Sous(const char *s, const char *e, const char *sous) {
-			const size_t l = strlen(sous);
+		const char *NkGL41Under(const char *s, const char *e, const char *under) {
+			const size_t l = strlen(under);
 			for (const char *p = s; p + l <= e; ++p)
-				if (strncmp(p, sous, l) == 0)
+				if (strncmp(p, under, l) == 0)
 					return p;
 			return nullptr;
 		}
 
-		void NkGL41AdapterLigne(const char *line, const char *end, bool sommet, NkString &out,
-								NkVector<NkGL41Binding> &liaisons, bool &mainRenomme) {
+		void NkGL41AdaptLine(const char *line, const char *end, bool vertex, NkString &out,
+								NkVector<NkGL41Binding> &bindings, bool &mainRenamed) {
 			const char *p = line;
 			while (p < end && (*p == ' ' || *p == '\t'))
 				++p;
@@ -441,13 +441,13 @@
 				return;
 			}
 			if (end - p >= 10 && strncmp(p, "#extension", 10) == 0 &&
-				NkGL41Sous(p, end, "shading_language_420pack") != nullptr)
+				NkGL41Under(p, end, "shading_language_420pack") != nullptr)
 				return; // retiree : ses bindings le sont aussi
 
 			// ── 3. main du vertex shader : renomme (le vrai main est ajoute) ────
-			if (sommet && !mainRenomme) {
-				const char *v = NkGL41Mot(p, end, "void");
-				const char *m = NkGL41Mot(p, end, "main");
+			if (vertex && !mainRenamed) {
+				const char *v = NkGL41Word(p, end, "void");
+				const char *m = NkGL41Word(p, end, "main");
 				if (v == p && m) {
 					const char *q = m + 4;
 					while (q < end && (*q == ' ' || *q == '\t'))
@@ -457,27 +457,27 @@
 						out += "nk_main_gl41";
 						out.Append(m + 4, (uint32)(end - (m + 4)));
 						out += "\n";
-						mainRenomme = true;
+						mainRenamed = true;
 						return;
 					}
 				}
 			}
 
 			// ── 2. layout(...) : binding et set retires, binding collecte ───────
-			const char *lay = NkGL41Mot(p, end, "layout");
-			const char *ouvre = nullptr;
+			const char *lay = NkGL41Word(p, end, "layout");
+			const char *opening = nullptr;
 			if (lay) {
-				ouvre = lay + 6;
-				while (ouvre < end && (*ouvre == ' ' || *ouvre == '\t'))
-					++ouvre;
-				if (ouvre >= end || *ouvre != '(')
+				opening = lay + 6;
+				while (opening < end && (*opening == ' ' || *opening == '\t'))
+					++opening;
+				if (opening >= end || *opening != '(')
 					lay = nullptr;
 			}
-			const char *ferme = ouvre;
+			const char *closing = opening;
 			if (lay) {
-				while (ferme < end && *ferme != ')')
-					++ferme;
-				if (ferme >= end)
+				while (closing < end && *closing != ')')
+					++closing;
+				if (closing >= end)
 					lay = nullptr;
 			}
 			if (!lay) {
@@ -486,12 +486,12 @@
 				return;
 			}
 
-			char gardes[160] = {0};
-			size_t nGardes = 0;
+			char guards[160] = {0};
+			size_t guardCount = 0;
 			int binding = -1;
-			for (const char *q = ouvre + 1; q < ferme;) {
+			for (const char *q = opening + 1; q < closing;) {
 				const char *qe = q;
-				while (qe < ferme && *qe != ',')
+				while (qe < closing && *qe != ',')
 					++qe;
 				const char *ts = q;
 				while (ts < qe && (*ts == ' ' || *ts == '\t'))
@@ -500,88 +500,88 @@
 				while (te > ts && (te[-1] == ' ' || te[-1] == '\t'))
 					--te;
 				const size_t tl = (size_t)(te - ts);
-				const bool estLiaison = tl >= 7 && strncmp(ts, "binding", 7) == 0 && !NkGL41Ident(ts[7]);
-				const bool estSet = tl >= 3 && strncmp(ts, "set", 3) == 0 && !NkGL41Ident(ts[3]);
-				if (estLiaison) {
+				const bool isBinding = tl >= 7 && strncmp(ts, "binding", 7) == 0 && !NkGL41Ident(ts[7]);
+				const bool isSet = tl >= 3 && strncmp(ts, "set", 3) == 0 && !NkGL41Ident(ts[3]);
+				if (isBinding) {
 					const char *v = ts + 7;
 					while (v < te && (*v == ' ' || *v == '=' || *v == '\t'))
 						++v;
 					binding = atoi(v);
-				} else if (!estSet && tl > 0 && nGardes + tl + 2 < sizeof(gardes)) {
-					if (nGardes) {
-						gardes[nGardes++] = ',';
-						gardes[nGardes++] = ' ';
+				} else if (!isSet && tl > 0 && guardCount + tl + 2 < sizeof(guards)) {
+					if (guardCount) {
+						guards[guardCount++] = ',';
+						guards[guardCount++] = ' ';
 					}
-					memcpy(gardes + nGardes, ts, tl);
-					nGardes += tl;
-					gardes[nGardes] = '\0';
+					memcpy(guards + guardCount, ts, tl);
+					guardCount += tl;
+					guards[guardCount] = '\0';
 				}
 				q = qe + 1;
 			}
 
-			const char *reste = ferme + 1;
-			if (binding >= 0 && NkGL41Mot(reste, end, "uniform") != nullptr) {
+			const char *remainder = closing + 1;
+			if (binding >= 0 && NkGL41Word(remainder, end, "uniform") != nullptr) {
 				NkGL41Binding l;
 				l.binding = binding;
 				const char *name = nullptr;
-				size_t lNom = 0;
-				if (NkGL41Sous(reste, end, "sampler") != nullptr) {
+				size_t nameLength = 0;
+				if (NkGL41Under(remainder, end, "sampler") != nullptr) {
 					// echantillonneur : dernier identifiant avant ';', [N] eventuel
-					const char *e = (const char *)memchr(reste, ';', (size_t)(end - reste));
+					const char *e = (const char *)memchr(remainder, ';', (size_t)(end - remainder));
 					if (!e)
 						e = end;
-					while (e > reste && (e[-1] == ' ' || e[-1] == '\t'))
+					while (e > remainder && (e[-1] == ' ' || e[-1] == '\t'))
 						--e;
-					if (e > reste && e[-1] == ']') {
-						const char *crochet = e - 1;
-						while (crochet > reste && *crochet != '[')
-							--crochet;
-						const int n = atoi(crochet + 1);
+					if (e > remainder && e[-1] == ']') {
+						const char *bracket = e - 1;
+						while (bracket > remainder && *bracket != '[')
+							--bracket;
+						const int n = atoi(bracket + 1);
 						l.nombre = n > 1 ? n : 1;
-						e = crochet;
-						while (e > reste && (e[-1] == ' ' || e[-1] == '\t'))
+						e = bracket;
+						while (e > remainder && (e[-1] == ' ' || e[-1] == '\t'))
 							--e;
 					}
 					const char *s = e;
-					while (s > reste && NkGL41Ident(s[-1]))
+					while (s > remainder && NkGL41Ident(s[-1]))
 						--s;
 					name = s;
-					lNom = (size_t)(e - s);
+					nameLength = (size_t)(e - s);
 				} else {
 					// bloc UBO : premier identifiant apres « uniform »
-					l.bloc = true;
-					const char *s = NkGL41Mot(reste, end, "uniform") + 7;
+					l.block = true;
+					const char *s = NkGL41Word(remainder, end, "uniform") + 7;
 					while (s < end && !NkGL41Ident(*s))
 						++s;
 					const char *e = s;
 					while (e < end && NkGL41Ident(*e))
 						++e;
 					name = s;
-					lNom = (size_t)(e - s);
+					nameLength = (size_t)(e - s);
 				}
-				if (name && lNom > 0 && lNom < sizeof(l.name)) {
-					memcpy(l.name, name, lNom);
-					l.name[lNom] = '\0';
-					liaisons.PushBack(l);
+				if (name && nameLength > 0 && nameLength < sizeof(l.name)) {
+					memcpy(l.name, name, nameLength);
+					l.name[nameLength] = '\0';
+					bindings.PushBack(l);
 				}
 			}
 
 			out.Append(line, (uint32)(lay - line));
-			if (nGardes) {
+			if (guardCount) {
 				out += "layout(";
-				out.Append(gardes, (uint32)nGardes);
+				out.Append(guards, (uint32)guardCount);
 				out += ") ";
 			}
-			while (reste < end && (*reste == ' ' || *reste == '\t'))
-				++reste;
-			out.Append(reste, (uint32)(end - reste));
+			while (remainder < end && (*remainder == ' ' || *remainder == '\t'))
+				++remainder;
+			out.Append(remainder, (uint32)(end - remainder));
 			out += "\n";
 		}
 
-		NkString NkGL41AdapterGLSL(const char *src, bool sommet, bool remapperProfondeur,
-								   NkVector<NkGL41Binding> &liaisons) {
+		NkString NkGL41AdapterGLSL(const char *src, bool vertex, bool remapDepth,
+								   NkVector<NkGL41Binding> &bindings) {
 			NkString out;
-			bool mainRenomme = false;
+			bool mainRenamed = false;
 			const char *p = src;
 			const char *end = src + strlen(src);
 			while (p < end) {
@@ -590,11 +590,11 @@
 				const char *le = end;
 				if (le > p && le[-1] == '\r')
 					--le;
-				NkGL41AdapterLigne(p, le, sommet && remapperProfondeur, out, liaisons, mainRenomme);
+				NkGL41AdaptLine(p, le, vertex && remapDepth, out, bindings, mainRenamed);
 				p = nl ? nl + 1 : end;
 			}
-			if (sommet && remapperProfondeur) {
-				if (mainRenomme) {
+			if (vertex && remapDepth) {
+				if (mainRenamed) {
 					out += "\nvoid main()\n{\n"
 						   "    nk_main_gl41();\n"
 						   "    // OpenGL 4.1 (macOS) sans glClipControl : profondeur [0,w] -> [-w,w]\n"
@@ -608,13 +608,13 @@
 		}
 
 		// Apres le link : repose PAR NOM les bindings retires du texte.
-		void NkGL41ReposerLiaisons(GLuint prog, const NkVector<NkGL41Binding> &liaisons) {
+		void NkGL41RestoreBindings(GLuint prog, const NkVector<NkGL41Binding> &bindings) {
 			GLint before = 0;
 			glGetIntegerv(GL_CURRENT_PROGRAM, &before);
 			glUseProgram(prog);
-			for (uint32 i = 0; i < liaisons.Size(); i++) {
-				const NkGL41Binding &l = liaisons[i];
-				if (l.bloc) {
+			for (uint32 i = 0; i < bindings.Size(); i++) {
+				const NkGL41Binding &l = bindings[i];
+				if (l.block) {
 					const GLuint idx = glGetUniformBlockIndex(prog, l.name);
 					if (idx != GL_INVALID_INDEX)
 						glUniformBlockBinding(prog, idx, (GLuint)l.binding);
@@ -623,11 +623,11 @@
 					if (loc < 0)
 						continue; // retire par le compilateur (inutilise) : rien a lier
 					if (l.nombre > 1) {
-						GLint unites[32];
+						GLint units[32];
 						const int n = l.nombre < 32 ? l.nombre : 32;
 						for (int k = 0; k < n; ++k)
-							unites[k] = l.binding + k;
-						glUniform1iv(loc, n, unites);
+							units[k] = l.binding + k;
+						glUniform1iv(loc, n, units);
 					} else {
 						glUniform1i(loc, l.binding);
 					}
@@ -880,16 +880,16 @@
 		// (NkGL41AdapterGLSL). Remap de profondeur dans le VS seulement s'il est
 		// le DERNIER etage avant la rasterisation : un geometry/tessellation
 		// shader le rendrait faux -- refus nomme dans ce cas.
-		NkVector<NkGL41Binding> liaisons41;
-		bool etageApresSommet = false;
+		NkVector<NkGL41Binding> bindings41;
+		bool stageAfterVertex = false;
 		for (uint32 i = 0; i < desc.stages.Size(); i++) {
 			const GLenum e = ToGLShaderStage(desc.stages[i].stage);
 			if (desc.stages[i].glslSource && desc.stages[i].glslSource[0] &&
 				(e == GL_GEOMETRY_SHADER || e == GL_TESS_EVALUATION_SHADER))
-				etageApresSommet = true;
+				stageAfterVertex = true;
 		}
-		const bool remapperProfondeur = (glad_glClipControl == nullptr) && !etageApresSommet;
-		if (glad_glClipControl == nullptr && etageApresSommet)
+		const bool remapDepth = (glad_glClipControl == nullptr) && !stageAfterVertex;
+		if (glad_glClipControl == nullptr && stageAfterVertex)
 			NK_GL_ERR("4.1 : refus nomme -- profondeur non remappee (geometry/tessellation shader present, "
 					  "pas de glClipControl)\n");
 #endif
@@ -902,9 +902,9 @@
 		glGetIntegerv(GL_MAJOR_VERSION, &esMajeur);
 		glGetIntegerv(GL_MINOR_VERSION, &esMineur);
 		const int versionEs = NkGlslEsVersionForContext((int)esMajeur, (int)esMineur);
-		static bool sVersionEsDite = false;
-		if (!sVersionEsDite) {
-			sVersionEsDite = true;
+		static bool sEsVersionReported = false;
+		if (!sEsVersionReported) {
+			sEsVersionReported = true;
 			NK_GL_LOG("GL ES %d.%d : le GLSL de bureau recoit l'en-tete \"#version %d es\" et ses precisions\n",
 					  (int)esMajeur, (int)esMineur, versionEs);
 		}
@@ -921,7 +921,7 @@
 			NkString adapted = NkWebGL2AdaptGLSL(src, glStage, webFixes);
 			src = adapted.CStr();
 #elif defined(NK_GL_41)
-			NkString adapte41 = NkGL41AdapterGLSL(src, glStage == GL_VERTEX_SHADER, remapperProfondeur, liaisons41);
+			NkString adapte41 = NkGL41AdapterGLSL(src, glStage == GL_VERTEX_SHADER, remapDepth, bindings41);
 			src = adapte41.CStr();
 #elif defined(NK_OPENGL_ES)
 			// (24/12/2026) GL ES natif : seul un source de BUREAU est reecrit (en-tete ES et
@@ -1008,8 +1008,8 @@
 		}
 
 #if defined(NK_GL_41)
-		if (!liaisons41.Empty())
-			NkGL41ReposerLiaisons(prog, liaisons41);
+		if (!bindings41.Empty())
+			NkGL41RestoreBindings(prog, bindings41);
 #endif
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		// Re-application PAR NOM des bindings retires du GLSL (WebGL2 ne permet

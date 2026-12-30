@@ -150,7 +150,7 @@
 	// image en vol ; la tranche est remise a zero par le premier tampon de commandes commence dans l'image (hors
 	// passe de rendu : vkCmdResetQueryPool l'exige), lue apres l'attente de sa barriere (BeginFrame). Une requete ne
 	// s'ecrit qu'une fois par remise a zero : un second debut du meme chrono dans la meme image est ignore.
-	void NkVulkanDevice::VkChronoDebutCommandes(VkCommandBuffer cb) {
+	void NkVulkanDevice::VkTimerBeginCommands(VkCommandBuffer cb) {
 		if (mChronoPool == VK_NULL_HANDLE || cb == VK_NULL_HANDLE || mChronoSubmitted[mFrameIndex])
 			return;
 		vkCmdResetQueryPool(cb, mChronoPool, mFrameIndex * kNkVkChronos * 2u, kNkVkChronos * 2u);
@@ -159,7 +159,7 @@
 		mChronoEnds[mFrameIndex] = 0;
 	}
 
-	void NkVulkanDevice::VkChronoEcrire(VkCommandBuffer cb, uint32 idx) {
+	void NkVulkanDevice::VkTimerWrite(VkCommandBuffer cb, uint32 idx) {
 		const uint32 k = idx >> 1;
 		if (cb == VK_NULL_HANDLE || k >= kNkVkChronos || mChronoRefuse)
 			return;

@@ -45,16 +45,16 @@
 	// Collecte un triangle (sommets en clip-space) → monde, poussé dans la scène BPR.
 	void NkSoftwareDevice::RtAddTriangle(const NkVertexSoftware &a, const NkVertexSoftware &b,
 										 const NkVertexSoftware &c) {
-		auto toWorld = [&](const NkVertexSoftware &v) -> swtrace::V3 {
+		auto toWorld = [&](const NkVertexSoftware &v) -> swtrace::NkV3 {
 			const math::NkVec4 wh = mRtInvVP * v.position; // clip → monde (homogène)
 			const float iw = (std::fabs(wh.w) > 1e-8f) ? 1.f / wh.w : 0.f;
-			return swtrace::V3(wh.x * iw, wh.y * iw, wh.z * iw);
+			return swtrace::NkV3(wh.x * iw, wh.y * iw, wh.z * iw);
 		};
-		swtrace::Tri t;
+		swtrace::NkTri t;
 		t.v0 = toWorld(a);
 		t.v1 = toWorld(b);
 		t.v2 = toWorld(c);
-		t.color = swtrace::V3(a.color.x, a.color.y, a.color.z); // albedo = couleur du sommet
+		t.color = swtrace::NkV3(a.color.x, a.color.y, a.color.z); // albedo = couleur du sommet
 		t.reflect = 0.f;
 		mRtScene.PushBack(t);
 	}
@@ -62,9 +62,9 @@
 	// Rend la scène BPR dans buf : géométrie de l'app si collectée, sinon scène built-in animée.
 	void NkSoftwareDevice::RtRenderInto(uint8 *buf, int w, int h, bool bgra) {
 		if (mRtHasCamera && !mRtScene.Empty()) {
-			const swtrace::V3 ld = swtrace::Normalize(swtrace::V3(-0.6f, -1.f, -0.4f));
+			const swtrace::NkV3 ld = swtrace::Normalize(swtrace::NkV3(-0.6f, -1.f, -0.4f));
 			swtrace::RenderScene(buf, w, h, mRtView, mRtProj, mRtScene.Data(), (int)mRtScene.Size(), ld,
-								 swtrace::V3(0.55f, 0.75f, 0.95f), swtrace::Quality::Live(), bgra);
+								 swtrace::NkV3(0.55f, 0.75f, 0.95f), swtrace::NkQuality::Live(), bgra);
 		} else {
 			swtrace::RenderLive(buf, w, h, (uint32)mFrameNumber, bgra);
 		}

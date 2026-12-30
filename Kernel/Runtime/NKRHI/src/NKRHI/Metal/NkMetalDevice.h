@@ -147,12 +147,12 @@ namespace nkentseu {
 			uint64 baseSig = 0;
 			NkVector<uint32> ressources; // copie de NkMetalShader::ressources
 
-			struct Variante {
+			struct Variant {
 					uint64 sig = 0;
 					void *rpso = nullptr;
 			};
 
-			NkVector<Variante> variants;
+			NkVector<Variant> variants;
 	};
 
 	struct NkMetalRenderPass {

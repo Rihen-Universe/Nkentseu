@@ -14,7 +14,7 @@
 	// =============================================================================
 	NkBufferHandle NkOpenGLDevice::CreateBuffer(const NkBufferDesc &desc) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		NkGlPomperChargement("gl : creation d'un tampon"); // (25/12/2026) voir NkGlPomperChargement
+		NkGlPumpLoading("gl : creation d'un tampon"); // (25/12/2026) voir NkGlPumpLoading
 #endif
 		if (desc.sizeBytes == 0)
 			return {};
@@ -106,7 +106,7 @@
 
 	bool NkOpenGLDevice::WriteBuffer(NkBufferHandle buf, const void *data, uint64 size, uint64 offset) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		NkGlPomperChargement("gl : ecriture d'un tampon"); // (25/12/2026) avant le verrou du peripherique
+		NkGlPumpLoading("gl : ecriture d'un tampon"); // (25/12/2026) avant le verrou du peripherique
 #endif
 		threading::NkScopedLockMutex lock(mMutex);
 		GLBuffer *buffer = mBuffers.Find(buf.id);
@@ -276,7 +276,7 @@
 	// =============================================================================
 	NkTextureHandle NkOpenGLDevice::CreateTexture(const NkTextureDesc &desc) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		NkGlPomperChargement("gl : creation d'une texture"); // (25/12/2026) avant le verrou du peripherique
+		NkGlPumpLoading("gl : creation d'une texture"); // (25/12/2026) avant le verrou du peripherique
 #endif
 		threading::NkScopedLockMutex lock(mMutex);
 		GLuint id = 0;
@@ -444,7 +444,7 @@
 	bool NkOpenGLDevice::WriteTextureRegion(NkTextureHandle t, const void *pixels, uint32 x, uint32 y, uint32 z,
 											uint32 w, uint32 h, uint32 d2, uint32 mip, uint32 layer, uint32 rowPitch) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-		NkGlPomperChargement("gl : ecriture d'une texture"); // (25/12/2026) voir NkGlPomperChargement
+		NkGlPumpLoading("gl : ecriture d'une texture"); // (25/12/2026) voir NkGlPumpLoading
 #endif
 		GLTexture *texture = mTextures.Find(t.id);
 		if (!texture || !pixels)

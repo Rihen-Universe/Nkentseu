@@ -131,7 +131,7 @@
 			// null function, constate sous Chrome headless). Sur Web, le format des
 			// attributs est donc applique AU MOMENT DU BIND du vertex buffer, via
 			// glVertexAttrib(I)Pointer classiques + glVertexAttribDivisor (tous ES 3.0),
-			// dans NkOpenglWebBindVertexBuffer (appelee par GL_BindVertexBuffer).
+			// dans NkOpenglWebBindVertexBuffer (appelee par GLBindVertexBuffer).
 			// Ici on a seulement active l'attribut dans le VAO du pipeline.
 			(void)compCount;
 			(void)compType;

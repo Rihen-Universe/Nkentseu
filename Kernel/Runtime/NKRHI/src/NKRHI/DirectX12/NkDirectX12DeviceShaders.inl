@@ -40,7 +40,7 @@
 		// NkDirectX12Device::Initialize refuse TOT le device sans elle (NkDxcAvailable) : le premier jet laissait FXC
 		// tenter chaque nuanceur, 4 minutes avant l'echec (banc dx12_refus.sh, 03 h 11). Rend DxcCreateInstance, ou
 		// nullptr.
-		static NkDxcCreateInstanceFn NkDxcCharger() {
+		static NkDxcCreateInstanceFn NkDxcLoad() {
 			static NkDxcCreateInstanceFn createInstance = nullptr;
 			static bool tried = false;
 			if (!tried) {
@@ -97,7 +97,7 @@
 
 		// vrai si la DXC a cote de l'executable se charge (le message DXC INTROUVABLE, sinon, une fois)
 		bool NkDxcAvailable() {
-			return NkDxcCharger() != nullptr;
+			return NkDxcLoad() != nullptr;
 		}
 
 		// (02/12/2026, 03 h 45) LE CACHE EMPOISONNE. Le repli FXC rangeait son DXBC (Shader Model 5.1) sous la
@@ -129,7 +129,7 @@
 				errOut = "dxc desactive (NK_DISABLE_DXC)";
 				return false;
 			}
-			const NkDxcCreateInstanceFn createInstance = NkDxcCharger();
+			const NkDxcCreateInstanceFn createInstance = NkDxcLoad();
 			if (!createInstance) {
 				errOut = "dxcompiler.dll indisponible (voir DXC INTROUVABLE)";
 				return false;

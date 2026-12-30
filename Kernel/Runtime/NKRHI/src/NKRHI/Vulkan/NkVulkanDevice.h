@@ -367,7 +367,7 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @fn VkChronoEcrire
+			 * @fn VkTimerWrite
 			 * @brief Écrit l'horodatage `idx` (chrono idx >> 1, début si pair, fin si impair) ; appelé par
 			 *        NkVulkanCommandBuffer::WriteTimestamp.
 			 * @param cb Le tampon de commandes qui enregistre (nul : rien).
@@ -375,14 +375,14 @@ namespace nkentseu {
 			 * @note La première demande crée la réserve de requêtes et n'écrit rien : la mesure commence aux images
 			 *       suivantes. Carte sans horodatage : refusé une fois pour toutes, journalisé.
 			 */
-			void VkChronoEcrire(VkCommandBuffer cb, uint32 idx);
+			void VkTimerWrite(VkCommandBuffer cb, uint32 idx);
 			/**
-			 * @fn VkChronoDebutCommandes
+			 * @fn VkTimerBeginCommands
 			 * @brief Remet à zéro la tranche de requêtes de l'image courante ; appelé par NkVulkanCommandBuffer::Begin.
 			 * @param cb Le tampon de commandes qui commence.
 			 * @note Ne fait rien sans réserve de requêtes, ou si la tranche est déjà remise pour cette image.
 			 */
-			void VkChronoDebutCommandes(VkCommandBuffer cb);
+			void VkTimerBeginCommands(VkCommandBuffer cb);
 
 			void *GetNativeDevice() const override {
 				return mDevice;

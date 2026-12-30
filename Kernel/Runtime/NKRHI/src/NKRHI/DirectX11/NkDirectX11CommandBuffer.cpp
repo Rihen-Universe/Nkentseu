@@ -94,14 +94,14 @@ namespace nkentseu {
 		buf->GetDesc(&bd);
 		const uint64 total = (uint64)bd.ByteWidth;
 		const uint64 bytes = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
-		const bool brute = (bd.BindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0 &&
+		const bool raw = (bd.BindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0 &&
 						   (bd.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS) != 0;
-		if ((offset % 4) != 0 || (bytes % 4) != 0 || bytes == 0 || offset > total || bytes > total - offset || !brute) {
+		if ((offset % 4) != 0 || (bytes % 4) != 0 || bytes == 0 || offset > total || bytes > total - offset || !raw) {
 			logger.Warnf(
 				"[NkRHI_DX11] ClearBuffer REFUSE : offset=%llu size=%llu (tampon de %llu octets%s) ; il faut des "
 				"multiples de 4 dans le tampon, et un tampon de stockage (UAV). RIEN n'a ete efface.",
 				(unsigned long long)offset, (unsigned long long)bytes, (unsigned long long)total,
-				brute ? "" : ", SANS UAV");
+				raw ? "" : ", SANS UAV");
 			return;
 		}
 		if (mClearViewCount >= kMaxClearViews) {

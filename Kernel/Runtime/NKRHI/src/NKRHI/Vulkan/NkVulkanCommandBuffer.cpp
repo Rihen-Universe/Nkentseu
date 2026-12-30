@@ -56,14 +56,14 @@ namespace nkentseu {
 		mRejectedSets = 0; //
 		mPassRejected = false;
 		if (mDev) // (18/11/2026) le chrono GPU : la remise a zero de la tranche de l'image, hors passe de rendu
-			mDev->VkChronoDebutCommandes(mCmdBuf);
+			mDev->VkTimerBeginCommands(mCmdBuf);
 		return true;
 	}
 
 	// (18/11/2026) le chrono GPU : pair = debut du chrono idx / 2, impair = sa fin
 	void NkVulkanCommandBuffer::WriteTimestamp(uint32 idx) {
 		if (mDev && mRecording)
-			mDev->VkChronoEcrire(mCmdBuf, idx);
+			mDev->VkTimerWrite(mCmdBuf, idx);
 	}
 
 	void NkVulkanCommandBuffer::End() {

@@ -96,13 +96,13 @@
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psd{};
 		psd.pRootSignature = rootSig;
-		psd.VS = sh.vs.bc();
+		psd.VS = sh.vs.Bc();
 		if (!sh.gs.bytecode.empty())
-			psd.GS = sh.gs.bc();
+			psd.GS = sh.gs.Bc();
 		if (!sh.hs.bytecode.empty())
-			psd.HS = sh.hs.bc();
+			psd.HS = sh.hs.Bc();
 		if (!sh.ds.bytecode.empty())
-			psd.DS = sh.ds.bc();
+			psd.DS = sh.ds.Bc();
 
 		psd.InputLayout = {elems.Data(), (UINT)elems.size()};
 		psd.PrimitiveTopologyType = ToDX12TopologyType(d.topology);
@@ -176,7 +176,7 @@
 		// Ne l'attacher que si numRT>0 exécutait la passe shadow SANS le discard →
 		// ombre pleine sur les casters masked (bug DX12 « trous absents »).
 		if (!sh.ps.bytecode.empty())
-			psd.PS = sh.ps.bc();
+			psd.PS = sh.ps.Bc();
 
 		ComPtr<ID3D12PipelineState> pso;
 		HRESULT hr = mDevice->CreateGraphicsPipelineState(&psd, IID_PPV_ARGS(&pso));
@@ -313,7 +313,7 @@
 
 		D3D12_COMPUTE_PIPELINE_STATE_DESC cpd{};
 		cpd.pRootSignature = rootSig.Get();
-		cpd.CS = sh.cs.bc();
+		cpd.CS = sh.cs.Bc();
 
 		ComPtr<ID3D12PipelineState> pso;
 		HRESULT hr = mDevice->CreateComputePipelineState(&cpd, IID_PPV_ARGS(&pso));

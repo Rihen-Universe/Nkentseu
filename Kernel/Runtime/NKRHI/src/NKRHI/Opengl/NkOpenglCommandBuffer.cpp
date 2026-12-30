@@ -26,7 +26,7 @@ namespace nkentseu {
 	// =============================================================================
 	// Marqueur d'horodatage rejoue avec les commandes (2026-09-04) : pair = debut du
 	// chrono idx/2, impair = fin. C'est ici que le GPU dessine, donc ici qu'on mesure.
-	void NkOpenGLCommandBuffer::GL_WriteTimestamp(uint32 idx) {
+	void NkOpenGLCommandBuffer::GLWriteTimestamp(uint32 idx) {
 		if (!mDev)
 			return;
 		if (idx & 1u)
@@ -42,7 +42,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb,
+	void NkOpenGLCommandBuffer::GLBeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb,
 												   const NkRect2D &area) {
 		GLuint fboId = NkOpenglGetFBOID(mDev, fb.id);
 		glBindFramebuffer(GL_FRAMEBUFFER, fboId);
@@ -118,7 +118,7 @@ namespace nkentseu {
 	//
 	// ⚠️ LE REFUS SE DIT UNE FOIS. Chemin le plus chaud du moteur : une ligne par
 	// tirage noierait le journal qu'on vient justement de rendre lisible.
-	void NkOpenGLCommandBuffer::GL_BindGraphicsPipeline(NkPipelineHandle p) {
+	void NkOpenGLCommandBuffer::GLBindGraphicsPipeline(NkPipelineHandle p) {
 		const uint32 prog = NkOpenglGetProgramID(mDev, p.id);
 		if (prog == 0) {
 			static bool reported = false;
@@ -146,7 +146,7 @@ namespace nkentseu {
 		// un VAO vide -- et avec des indices non lies, il ne dessine pas : il tombe.
 		// Le raisonnement complet et la mesure sont dans NkOpenglCommandBuffer.h,
 		// bloc « Ce que le VAO emporte ».
-		GL_RebindVAOState();
+		GLRebindVAOState();
 
 		NkOpenglApplyRenderState(mDev, p.id);
 	}
@@ -154,17 +154,17 @@ namespace nkentseu {
 	// =============================================================================
 	// Repose sur le VAO courant l'etat que l'appelant avait demande et que la
 	// bascule de VAO vient d'emporter. Appele UNIQUEMENT depuis
-	// GL_BindGraphicsPipeline, juste apres glBindVertexArray.
+	// GLBindGraphicsPipeline, juste apres glBindVertexArray.
 	//
 	// Idempotent par construction : si l'appelant relie ses tampons juste apres
 	// (l'ordre habituel pipeline-puis-maillage), il ecrase ces valeurs par les
 	// memes ou par les siennes. Rien n'est repose tant que rien n'a ete demande.
-	void NkOpenGLCommandBuffer::GL_RebindVAOState() {
+	void NkOpenGLCommandBuffer::GLRebindVAOState() {
 		for (uint32 b = 0; b < kMaxVertexBindings; ++b) {
 			const VertexBindingState &vb = mVertexBindings[b];
 			if (!vb.set || vb.buf.id == 0)
 				continue;
-			GL_BindVertexBuffer(b, vb.buf, vb.off);
+			GLBindVertexBuffer(b, vb.buf, vb.off);
 		}
 
 		if (mIndexBufferSet && mIndexBuffer.id != 0)
@@ -172,14 +172,14 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BindComputePipeline(NkPipelineHandle p) {
+	void NkOpenGLCommandBuffer::GLBindComputePipeline(NkPipelineHandle p) {
 		mCurrentProgram = NkOpenglGetProgramID(mDev, p.id);
 		mIsCompute = true;
 		glUseProgram(mCurrentProgram);
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BindDescriptorSet(NkDescSetHandle set, uint32 idx, const NkVector<uint32> &dynOff) {
+	void NkOpenGLCommandBuffer::GLBindDescriptorSet(NkDescSetHandle set, uint32 idx, const NkVector<uint32> &dynOff) {
 		(void)idx;
 		NkOpenglApplyDescSet(mDev, set.id, dynOff);
 	}
@@ -196,8 +196,8 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 off) {
-		// Retenu pour etre repose apres une bascule de VAO (cf. GL_RebindVAOState).
+	void NkOpenGLCommandBuffer::GLBindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 off) {
+		// Retenu pour etre repose apres une bascule de VAO (cf. GLRebindVAOState).
 		if (binding < kMaxVertexBindings) {
 			mVertexBindings[binding].buf = buf;
 			mVertexBindings[binding].off = off;
@@ -225,13 +225,13 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off) {
+	void NkOpenGLCommandBuffer::GLBindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off) {
 		mIndexFormat = fmt;
 		mIndexOffset = off;
 
 		// Retenu pour etre repose apres une bascule de VAO. C'est CE liage-la que la
 		// bascule emportait, et son absence ne donnait pas un dessin faux mais un
-		// plantage (cf. GL_RebindVAOState et le bloc du .h).
+		// plantage (cf. GLRebindVAOState et le bloc du .h).
 		mIndexBuffer = buf;
 		mIndexBufferSet = true;
 
@@ -245,13 +245,13 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BindForIndirect(NkBufferHandle buf) {
+	void NkOpenGLCommandBuffer::GLBindForIndirect(NkBufferHandle buf) {
 		GLuint bufId = NkOpenglGetBufferID(mDev, buf.id);
 		glBindBuffer(GL_DRAW_INDIRECT_BUFFER, bufId);
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r) {
+	void NkOpenGLCommandBuffer::GLCopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r) {
 		GLuint s = NkOpenglGetBufferID(mDev, src.id);
 		GLuint d = NkOpenglGetBufferID(mDev, dst.id);
 #if defined(NK_OPENGL_ES)
@@ -267,7 +267,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_CopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst,
+	void NkOpenGLCommandBuffer::GLCopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst,
 													   const NkBufferTextureCopyRegion &r) {
 		GLuint bufId = NkOpenglGetBufferID(mDev, src.id);
 		GLuint texId = NkOpenglGetTextureID(mDev, dst.id);
@@ -285,7 +285,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_CopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst,
+	void NkOpenGLCommandBuffer::GLCopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst,
 													   const NkBufferTextureCopyRegion &r) {
 		GLuint texId = NkOpenglGetTextureID(mDev, src.id);
 		GLuint bufId = NkOpenglGetBufferID(mDev, dst.id);
@@ -329,7 +329,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) {
+	void NkOpenGLCommandBuffer::GLCopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) {
 		GLuint s = NkOpenglGetTextureID(mDev, src.id);
 		GLuint d = NkOpenglGetTextureID(mDev, dst.id);
 #if defined(NK_OPENGL_ES)
@@ -356,7 +356,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_BlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r,
+	void NkOpenGLCommandBuffer::GLBlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r,
 											   NkFilter filter) {
 		GLuint srcFBO = 0, dstFBO = 0;
 		glGenFramebuffers(1, &srcFBO);
@@ -389,7 +389,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	void NkOpenGLCommandBuffer::GL_GenerateMipmaps(NkTextureHandle tex) {
+	void NkOpenGLCommandBuffer::GLGenerateMipmaps(NkTextureHandle tex) {
 		GLuint id = NkOpenglGetTextureID(mDev, tex.id);
 #if defined(NK_OPENGL_ES)
 		glBindTexture(GL_TEXTURE_2D, id);

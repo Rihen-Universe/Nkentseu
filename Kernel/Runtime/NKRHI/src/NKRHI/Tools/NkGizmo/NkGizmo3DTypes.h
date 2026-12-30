@@ -19,11 +19,11 @@ namespace nkentseu {
 
 	// Espace de manipulation
 	/**
-	 * @enum GizmoSpace
+	 * @enum NkGizmoSpace
 	 * @brief L'espace des axes du gizmo : local à l'objet, du monde, d'Euler (rotation seule) ou normal à la
 	 *        face (déplacement).
 	 */
-	enum class GizmoSpace : uint8 {
+	enum class NkGizmoSpace : uint8 {
 		NK_GizmoSpace_Local,  // axes locaux de l'objet
 		NK_GizmoSpace_World,  // axes mondiaux
 		NK_GizmoSpace_Gimbal, // axes d'Euler (rotation uniquement)
@@ -32,17 +32,17 @@ namespace nkentseu {
 
 	// Mode de transformation
 	/**
-	 * @enum GizmoMode
+	 * @enum NkGizmoMode
 	 * @brief La transformation que fait le gizmo : déplacer, tourner ou mettre à l'échelle.
 	 */
-	enum class GizmoMode : uint8 { NK_GizmoMode_Translate, NK_GizmoMode_Rotate, NK_GizmoMode_Scale };
+	enum class NkGizmoMode : uint8 { NK_GizmoMode_Translate, NK_GizmoMode_Rotate, NK_GizmoMode_Scale };
 
 	// Axe ou combinaison d'axes
 	/**
-	 * @enum GizmoAxis
+	 * @enum NkGizmoAxis
 	 * @brief Un axe ou une combinaison d'axes, en drapeaux (X = 1, Y = 2, Z = 4).
 	 */
-	enum class GizmoAxis : uint8 {
+	enum class NkGizmoAxis : uint8 {
 		NK_GizmoAxis_None = 0,
 		NK_GizmoAxis_X = 1 << 0,
 		NK_GizmoAxis_Y = 1 << 1,
@@ -60,8 +60,8 @@ namespace nkentseu {
 	 * @param b Le second jeu.
 	 * @return Les axes de a et de b.
 	 */
-	inline GizmoAxis operator|(GizmoAxis a, GizmoAxis b) {
-		return (GizmoAxis)((uint8)a | (uint8)b);
+	inline NkGizmoAxis operator|(NkGizmoAxis a, NkGizmoAxis b) {
+		return (NkGizmoAxis)((uint8)a | (uint8)b);
 	}
 
 	/**
@@ -71,34 +71,34 @@ namespace nkentseu {
 	 * @param f Les axes cherchés.
 	 * @return Vrai si au moins un axe de f est dans a (pas tous).
 	 */
-	inline bool HasFlag(GizmoAxis a, GizmoAxis f) {
+	inline bool HasFlag(NkGizmoAxis a, NkGizmoAxis f) {
 		return ((uint8)a & (uint8)f) != 0;
 	}
 
 	// Résultat d'une manipulation
 	/**
-	 * @struct Gizmo3DResult
+	 * @struct NkGizmo3DResult
 	 * @brief Ce qu'une manipulation a changé : écarts de position, de rotation (degrés, Euler) et d'échelle, et
 	 *        l'axe saisi.
 	 */
-	struct Gizmo3DResult {
+	struct NkGizmo3DResult {
 			bool changed = false;
 			math::NkVec3 deltaPosition = {0, 0, 0};
 			math::NkVec3 deltaRotation = {0, 0, 0}; // degrés (Euler)
 			math::NkVec3 deltaScale = {0, 0, 0};
-			GizmoAxis activeAxis = GizmoAxis::NK_GizmoAxis_None;
+			NkGizmoAxis activeAxis = NkGizmoAxis::NK_GizmoAxis_None;
 	};
 
 	// Configuration
 	/**
-	 * @struct Gizmo3DConfig
+	 * @struct NkGizmo3DConfig
 	 * @brief Les réglages du gizmo : mode, espace, axes visibles, tailles en unités du monde, aimantation
 	 *        (pas de déplacement, d'angle en degrés, d'échelle) et couleurs (RGBA de 0 à 255).
 	 */
-	struct Gizmo3DConfig {
-			GizmoMode mode = GizmoMode::NK_GizmoMode_Translate;
-			GizmoSpace space = GizmoSpace::NK_GizmoSpace_World;
-			GizmoAxis visibleAxes = GizmoAxis::NK_GizmoAxis_XYZ; // axes affichés
+	struct NkGizmo3DConfig {
+			NkGizmoMode mode = NkGizmoMode::NK_GizmoMode_Translate;
+			NkGizmoSpace space = NkGizmoSpace::NK_GizmoSpace_World;
+			NkGizmoAxis visibleAxes = NkGizmoAxis::NK_GizmoAxis_XYZ; // axes affichés
 			float axisLength = 1.2f;
 			float arrowHeadSize = 0.1f;
 			float lineWidth = 3.0f;

@@ -240,7 +240,7 @@ force le mono-thread. **Mesure A/B `NkRHIDemoFull -bsw` (Release)** : MT ≈ 54 
 (**+20 %**) ; en Debug le MT est plus lent (overhead pool). Gain limité car : setup par-tuile
 **redondant**, barrière `Join()` **par draw call**, present non-parallèle (Amdahl).
 **Optimisation appliquée (2026-07-04)** : cache des triangles **pré-projetés/clippés** par draw
-(`swraster::ReadyTri`/`ClipProject`, `ScreenVert` auto-suffisant, buffer thread-local réutilisé) →
+(`swraster::NkReadyTri`/`ClipProject`, `NkScreenVert` auto-suffisant, buffer thread-local réutilisé) →
 fin de la re-projection redondante par tuile. **Nouvelle mesure Release** : MT ≈ **81 FPS** vs mono
 ≈ 44 FPS (**×1,84**, contre ×1,2 avant). Bilan global : ~13 FPS (Debug mono) → 81 FPS (Release MT) ≈ **×6**.
 **Prochaine optimisation (P2)** : binning **cross-draw** (accumuler les triangles de toute la render

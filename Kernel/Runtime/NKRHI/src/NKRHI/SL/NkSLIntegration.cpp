@@ -64,10 +64,10 @@ namespace nkentseu {
 		// =============================================================================
 		// CreateShaderWithReflection — recommandé
 		// =============================================================================
-		ShaderWithReflection CreateShaderWithReflection(NkIDevice *device, const NkString &source,
+		NkShaderWithReflection CreateShaderWithReflection(NkIDevice *device, const NkString &source,
 														const NkVector<NkSLStage> &stages, const NkString &name,
 														const NkSLCompileOptions &opts) {
-			ShaderWithReflection out;
+			NkShaderWithReflection out;
 			if (!device) {
 				NKSL_ERR("CreateShaderWithReflection: device is null\n");
 				return out;
@@ -171,7 +171,7 @@ namespace nkentseu {
 			return CreateShaderFromSource(device, source, stages, filePath, opts);
 		}
 
-		ShaderWithReflection CreateShaderFromFileWithReflection(NkIDevice *device, const NkString &filePath,
+		NkShaderWithReflection CreateShaderFromFileWithReflection(NkIDevice *device, const NkString &filePath,
 																const NkVector<NkSLStage> &stages,
 																const NkSLCompileOptions &opts) {
 			NkString source = ReadFile(filePath);

@@ -719,10 +719,10 @@ namespace nkentseu {
 			swraster::NkSWViewport vpLocal{r.vpX, r.vpY, r.vpW, r.vpH, r.vpFlipY};
 			const swraster::NkSWViewport *vpPtr = (r.vpW > 0.f) ? &vpLocal : nullptr;
 
-			static thread_local NkVector<swraster::ReadyTri> tl_ready;
+			static thread_local NkVector<swraster::NkReadyTri> tl_ready;
 			tl_ready.Clear();
 			{
-				swraster::ReadyTri tmp[2];
+				swraster::NkReadyTri tmp[2];
 #define NK_SW_PUSH(a, b, c)                                                                                            \
 	do {                                                                                                               \
 		uint32 _k = swraster::ClipProject((a), (b), (c), (float32)r.W, (float32)r.H, tmp, vpPtr);                      \
@@ -753,7 +753,7 @@ namespace nkentseu {
 			const uint32 triCount = (uint32)tl_ready.Size();
 			if (triCount == 0)
 				return;
-			const swraster::ReadyTri *triangles = tl_ready.Data();
+			const swraster::NkReadyTri *triangles = tl_ready.Data();
 
 			// ── Étape 2 : rasterise les triangles pré-projetés dans un clip rect (= une tuile).
 			// Chaque tuile possède ses pixels de façon exclusive → aucune écriture concurrente,

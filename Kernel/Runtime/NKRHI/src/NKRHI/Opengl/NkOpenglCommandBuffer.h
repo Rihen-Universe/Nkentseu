@@ -85,7 +85,7 @@ namespace nkentseu {
 					return false;
 				Push([=] {
 					// Rejouée à la soumission de la liste.
-					GL_BeginRenderPass(rp, fb, area);
+					GLBeginRenderPass(rp, fb, area);
 				});
 				return true;
 			}
@@ -142,7 +142,7 @@ namespace nkentseu {
 				});
 			}
 
-			// Clear dynamique — stocké comme état du CB, lu dans GL_BeginRenderPass.
+			// Clear dynamique — stocké comme état du CB, lu dans GLBeginRenderPass.
 			// Ces appels marquent aussi qu'un clear est demande pour le prochain
 			// BeginRenderPass (mClearColorPending / mClearDepthPending). RenderGraph
 			// les appelle uniquement si loadOp==CLEAR, donc l'absence d'appel signifie
@@ -172,7 +172,7 @@ namespace nkentseu {
 				mBoundPipeline = p;
 				Push([this, p] {
 					// Rejouée à la soumission de la liste.
-					GL_BindGraphicsPipeline(p);
+					GLBindGraphicsPipeline(p);
 				});
 			}
 
@@ -180,7 +180,7 @@ namespace nkentseu {
 				mBoundPipeline = p;
 				Push([this, p] {
 					// Rejouée à la soumission de la liste.
-					GL_BindComputePipeline(p);
+					GLBindComputePipeline(p);
 				});
 			}
 
@@ -188,7 +188,7 @@ namespace nkentseu {
 				NkVector<uint32> offs = CopyArray(dynOff, dynCount);
 				Push([this, set, idx, offs = traits::NkMove(offs)] {
 					// Rejouée à la soumission de la liste.
-					GL_BindDescriptorSet(set, idx, offs);
+					GLBindDescriptorSet(set, idx, offs);
 				});
 			}
 
@@ -229,7 +229,7 @@ namespace nkentseu {
 			void BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 offset) override {
 				Push([this, binding, buf, offset] {
 					// Rejouée à la soumission de la liste.
-					GL_BindVertexBuffer(binding, buf, offset);
+					GLBindVertexBuffer(binding, buf, offset);
 				});
 			}
 
@@ -241,14 +241,14 @@ namespace nkentseu {
 				NkVector<uint64> ov = CopyArray(offs, count);
 				Push([this, first, bv = traits::NkMove(bv), ov = traits::NkMove(ov)] {
 					for (uint32 i = 0; i < (uint32)bv.size(); i++)
-						GL_BindVertexBuffer(first + i, bv[i], ov[i]);
+						GLBindVertexBuffer(first + i, bv[i], ov[i]);
 				});
 			}
 
 			void BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 offset) override {
 				Push([this, buf, fmt, offset] {
 					// Rejouée à la soumission de la liste.
-					GL_BindIndexBuffer(buf, fmt, offset);
+					GLBindIndexBuffer(buf, fmt, offset);
 				});
 			}
 
@@ -377,7 +377,7 @@ namespace nkentseu {
 
 			void DrawIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override {
 				Push([this, buf, off, cnt, stride] {
-					GL_BindForIndirect(buf);
+					GLBindForIndirect(buf);
 #if defined(NK_OPENGL_ES)
 					for (uint32 i = 0; i < cnt; ++i) {
 						glDrawArraysIndirect(mPrimitive, (const void *)(off + i * stride));
@@ -393,7 +393,7 @@ namespace nkentseu {
 
 			void DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) override {
 				Push([this, buf, off, cnt, stride] {
-					GL_BindForIndirect(buf);
+					GLBindForIndirect(buf);
 					GLenum fmt =
 						mIndexFormat == NkIndexFormat::NK_IndexFormat_Uint16 ? GL_UNSIGNED_SHORT : GL_UNSIGNED_INT;
 #if defined(NK_OPENGL_ES)
@@ -421,7 +421,7 @@ namespace nkentseu {
 
 			void DispatchIndirect(NkBufferHandle buf, uint64 off) override {
 				Push([this, buf, off] {
-					GL_BindForIndirect(buf);
+					GLBindForIndirect(buf);
 					glDispatchComputeIndirect((GLintptr)off);
 				});
 			}
@@ -432,7 +432,7 @@ namespace nkentseu {
 			void CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r) override {
 				Push([this, src, dst, r] {
 					// Rejouée à la soumission de la liste.
-					GL_CopyBuffer(src, dst, r);
+					GLCopyBuffer(src, dst, r);
 				});
 			}
 
@@ -440,7 +440,7 @@ namespace nkentseu {
 									 const NkBufferTextureCopyRegion &r) override {
 				Push([this, src, dst, r] {
 					// Rejouée à la soumission de la liste.
-					GL_CopyBufferToTexture(src, dst, r);
+					GLCopyBufferToTexture(src, dst, r);
 				});
 			}
 
@@ -448,14 +448,14 @@ namespace nkentseu {
 									 const NkBufferTextureCopyRegion &r) override {
 				Push([this, src, dst, r] {
 					// Rejouée à la soumission de la liste.
-					GL_CopyTextureToBuffer(src, dst, r);
+					GLCopyTextureToBuffer(src, dst, r);
 				});
 			}
 
 			void CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) override {
 				Push([this, src, dst, r] {
 					// Rejouée à la soumission de la liste.
-					GL_CopyTexture(src, dst, r);
+					GLCopyTexture(src, dst, r);
 				});
 			}
 
@@ -463,7 +463,7 @@ namespace nkentseu {
 							 NkFilter filter) override {
 				Push([this, src, dst, r, filter] {
 					// Rejouée à la soumission de la liste.
-					GL_BlitTexture(src, dst, r, filter);
+					GLBlitTexture(src, dst, r, filter);
 				});
 			}
 
@@ -518,7 +518,7 @@ namespace nkentseu {
 			void GenerateMipmaps(NkTextureHandle tex, NkFilter) override {
 				Push([this, tex] {
 					// Rejouée à la soumission de la liste.
-					GL_GenerateMipmaps(tex);
+					GLGenerateMipmaps(tex);
 				});
 			}
 
@@ -567,7 +567,7 @@ namespace nkentseu {
 #else
 				Push([this, idx] {
 					// Rejouée à la soumission de la liste.
-					GL_WriteTimestamp(idx);
+					GLWriteTimestamp(idx);
 				}); // corps dans le .cpp : le device n'est que declare ici
 #endif
 			}
@@ -615,22 +615,22 @@ namespace nkentseu {
 			}
 
 			// ── Implémentations GL appelées depuis Execute ────────────────────────────
-			void GL_BeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area);
-			void GL_WriteTimestamp(uint32 idx);
-			void GL_BindGraphicsPipeline(NkPipelineHandle p);
-			void GL_BindComputePipeline(NkPipelineHandle p);
-			void GL_BindDescriptorSet(NkDescSetHandle set, uint32 idx, const NkVector<uint32> &dynOff);
-			void GL_BindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 off);
-			void GL_BindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off);
-			void GL_RebindVAOState();
-			void GL_BindForIndirect(NkBufferHandle buf);
-			void GL_CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r);
-			void GL_CopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst, const NkBufferTextureCopyRegion &r);
-			void GL_CopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst, const NkBufferTextureCopyRegion &r);
-			void GL_CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r);
-			void GL_BlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r,
+			void GLBeginRenderPass(NkRenderPassHandle rp, NkFramebufferHandle fb, const NkRect2D &area);
+			void GLWriteTimestamp(uint32 idx);
+			void GLBindGraphicsPipeline(NkPipelineHandle p);
+			void GLBindComputePipeline(NkPipelineHandle p);
+			void GLBindDescriptorSet(NkDescSetHandle set, uint32 idx, const NkVector<uint32> &dynOff);
+			void GLBindVertexBuffer(uint32 binding, NkBufferHandle buf, uint64 off);
+			void GLBindIndexBuffer(NkBufferHandle buf, NkIndexFormat fmt, uint64 off);
+			void GLRebindVAOState();
+			void GLBindForIndirect(NkBufferHandle buf);
+			void GLCopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r);
+			void GLCopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst, const NkBufferTextureCopyRegion &r);
+			void GLCopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst, const NkBufferTextureCopyRegion &r);
+			void GLCopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r);
+			void GLBlitTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r,
 								NkFilter filter);
-			void GL_GenerateMipmaps(NkTextureHandle tex);
+			void GLGenerateMipmaps(NkTextureHandle tex);
 
 			NkOpenGLDevice *mDev = nullptr;
 			NkCommandBufferType mType;
@@ -657,7 +657,7 @@ namespace nkentseu {
 			// En OpenGL, le liage du tampon d'indices ET des tampons de sommets est un
 			// etat DU VAO, pas un etat global (NkOpenglDevice.cpp:1343 l'ecrit deja
 			// pour les indices). Or chaque pipeline porte son propre VAO -- le format
-			// des sommets y est grave a la creation -- et GL_BindGraphicsPipeline fait
+			// des sommets y est grave a la creation -- et GLBindGraphicsPipeline fait
 			// glBindVertexArray(). Donc tout changement de pipeline APRES un
 			// BindIndexBuffer basculait vers un VAO ou plus rien n'etait lie.
 			// glDrawElements recevait alors ELEMENT_ARRAY_BUFFER = 0 avec une adresse

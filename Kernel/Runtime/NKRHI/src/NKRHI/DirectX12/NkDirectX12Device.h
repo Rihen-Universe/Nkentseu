@@ -232,7 +232,7 @@ namespace nkentseu {
 			 * @brief La vue D3D12 du code de l'étage, pour remplir une description de PSO.
 			 * @return Pointeur et taille de `bytecode` (non copiés : valables tant que l'étage vit).
 			 */
-			D3D12_SHADER_BYTECODE bc() const {
+			D3D12_SHADER_BYTECODE Bc() const {
 				return {bytecode.Data(), static_cast<SIZE_T>(bytecode.Size())};
 			}
 	};

@@ -1845,7 +1845,7 @@ int nkmain(const NkEntryState &state) {
 		if (hasShadowMap && hShadowFBO.IsValid() && hShadowRP.IsValid()) {
 			NkRect2D sa{0, 0, (int32)kShadowSize, (int32)kShadowSize};
 			// IMPORTANT : armer le clear depth AVANT BeginRenderPass. En OpenGL/
-			// Software, GL_BeginRenderPass ne clear QUE si SetClearDepth/Color a ete
+			// Software, GLBeginRenderPass ne clear QUE si SetClearDepth/Color a ete
 			// appele en amont (les autres backends clear inconditionnellement). Sans
 			// ca, le depth buffer n'est jamais reset -> le depth test (LESS) rejette
 			// toute la geometrie -> ecran noir.

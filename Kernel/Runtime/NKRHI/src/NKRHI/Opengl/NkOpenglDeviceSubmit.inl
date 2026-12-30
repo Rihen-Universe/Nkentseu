@@ -45,7 +45,7 @@
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 		// (25/12/2026) la premiere vraie image : fin du chargement, l'image bleu nuit ne se repose plus (le rejeu qui
 		// suit dessine dans le tampon par defaut) ; la boucle sert desormais les evenements a chaque image.
-		NkGlFinImageChargement();
+		NkGlEndLoadingImage();
 #endif
 		Submit(&cb, 1, {});
 		if (mInit.presentCallback) {
@@ -79,15 +79,15 @@
 				// au centre, avant et apres. Contre-epreuve sur l'appareil : `setprop debug.nkrhi.mutation alphalibre`
 				// saute ce geste.
 				{
-					bool sauter = false;
+					bool skip = false;
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 					char mutation[PROP_VALUE_MAX] = {0};
-					sauter = __system_property_get("debug.nkrhi.mutation", mutation) > 0 &&
+					skip = __system_property_get("debug.nkrhi.mutation", mutation) > 0 &&
 							 ::strcmp(mutation, "alphalibre") == 0;
 #endif
-					GLint fbDessin = 0, fbLecture = 0;
-					glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbDessin);
-					glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &fbLecture);
+					GLint drawFramebuffer = 0, readFramebuffer = 0;
+					glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFramebuffer);
+					glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFramebuffer);
 					glBindFramebuffer(GL_FRAMEBUFFER, 0);
 					static int sAlphaLog = 0;
 					const bool journal = sAlphaLog < 8;
@@ -98,11 +98,11 @@
 						eglQuerySurface(dpy, surf, EGL_HEIGHT, &lh);
 						glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, before);
 					}
-					if (!sauter) {
+					if (!skip) {
 						GLboolean mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
-						GLfloat fond[4] = {0.f, 0.f, 0.f, 0.f};
+						GLfloat background[4] = {0.f, 0.f, 0.f, 0.f};
 						glGetBooleanv(GL_COLOR_WRITEMASK, mask);
-						glGetFloatv(GL_COLOR_CLEAR_VALUE, fond);
+						glGetFloatv(GL_COLOR_CLEAR_VALUE, background);
 						const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
 						if (ciseaux)
 							glDisable(GL_SCISSOR_TEST);
@@ -110,7 +110,7 @@
 						glClearColor(0.f, 0.f, 0.f, 1.f);
 						glClear(GL_COLOR_BUFFER_BIT);
 						glColorMask(mask[0], mask[1], mask[2], mask[3]);
-						glClearColor(fond[0], fond[1], fond[2], fond[3]);
+						glClearColor(background[0], background[1], background[2], background[3]);
 						if (ciseaux)
 							glEnable(GL_SCISSOR_TEST);
 					}
@@ -121,10 +121,10 @@
 						logger.Infof("[NkRHI_GL][ES] alpha du tampon arriere au centre (%dx%d) : avant=%u apres=%u "
 									 "(rvb %u,%u,%u)%s\n",
 									 (int)lw, (int)lh, (unsigned)before[3], (unsigned)after[3], (unsigned)after[0],
-									 (unsigned)after[1], (unsigned)after[2], sauter ? " [mutation alphalibre]" : "");
+									 (unsigned)after[1], (unsigned)after[2], skip ? " [mutation alphalibre]" : "");
 					}
-					glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(fbDessin));
-					glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(fbLecture));
+					glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFramebuffer));
+					glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFramebuffer));
 				}
 				EGLBoolean swapOk = eglSwapBuffers(dpy, surf);
 				static int sSwapLog = 0;
@@ -198,7 +198,7 @@
 		// creation ; les autres plateformes laissent 0 et ne changent donc pas
 		// de comportement.
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
-		const uint32 genDemandee = surf.ohSurfaceGeneration;
+		const uint32 requestedGen = surf.ohSurfaceGeneration;
 #else
 		// Le champ n'existe QUE dans la branche HarmonyOS de NkSurfaceDesc :
 		// le lire ailleurs ne compile pas. Zero est exactement ce que le
@@ -209,9 +209,9 @@
 		// Android-arm64 : « no member named 'ohSurfaceGeneration' in
 		// 'nkentseu::NkSurfaceDesc' ». C'etait la seule erreur bloquant toute
 		// la pile 3D sur Android.
-		const uint32 genDemandee = 0u;
+		const uint32 requestedGen = 0u;
 #endif
-		if (newWin == mEglNativeWindow && mEglSurface && genDemandee == mEglSurfaceGeneration) {
+		if (newWin == mEglNativeWindow && mEglSurface && requestedGen == mEglSurfaceGeneration) {
 			return true; // meme fenetre ET meme surface -> rien a faire
 		}
 		logger.Infof("[NkRHI_GL][ES] RecreateSurface : ANativeWindow %p -> %p\n", mEglNativeWindow, newWin);
@@ -249,7 +249,7 @@
 		}
 		mEglSurface = newSurf;
 		mEglNativeWindow = newWin;
-		mEglSurfaceGeneration = genDemandee;
+		mEglSurfaceGeneration = requestedGen;
 		// Taille de la nouvelle surface -> swapchain virtuelle.
 		EGLint sw = 0, sh = 0;
 		eglQuerySurface(dpy, newSurf, EGL_WIDTH, &sw);

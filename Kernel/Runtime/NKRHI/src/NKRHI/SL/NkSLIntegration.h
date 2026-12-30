@@ -146,10 +146,10 @@ namespace nkentseu {
 											  const NkSLCompileOptions &opts = {});
 
 		/**
-		 * @struct ShaderWithReflection
+		 * @struct NkShaderWithReflection
 		 * @brief Un nuanceur créé, la réflexion de son premier étage, et la réussite.
 		 */
-		struct ShaderWithReflection {
+		struct NkShaderWithReflection {
 				NkShaderHandle handle;
 				NkSLReflection reflection;
 				bool success = false;
@@ -167,7 +167,7 @@ namespace nkentseu {
 		 * @note Sous Vulkan, le binaire n'est copié que si le résultat EST du SPIR-V. Voir la note du fichier
 		 *       (pointeur pendant).
 		 */
-		ShaderWithReflection CreateShaderWithReflection(NkIDevice *device, const NkString &source,
+		NkShaderWithReflection CreateShaderWithReflection(NkIDevice *device, const NkString &source,
 														const NkVector<NkSLStage> &stages,
 														const NkString &name = "shader",
 														const NkSLCompileOptions &opts = {});
@@ -196,7 +196,7 @@ namespace nkentseu {
 		 * @param opts Les options de compilation.
 		 * @return Le résultat ; `success` faux si le fichier est absent ou vide.
 		 */
-		ShaderWithReflection CreateShaderFromFileWithReflection(NkIDevice *device, const NkString &filePath,
+		NkShaderWithReflection CreateShaderFromFileWithReflection(NkIDevice *device, const NkString &filePath,
 																const NkVector<NkSLStage> &stages,
 																const NkSLCompileOptions &opts = {});
 

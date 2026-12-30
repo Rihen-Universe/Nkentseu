@@ -76,19 +76,19 @@ namespace nkentseu {
 									 "    O.o[i] = vec4(1.0, 0.0, 0.0, 1.0);\n"
 									 "}\n";
 
-		struct V3b {
+		struct NkV3b {
 				float64 x, y, z;
 		};
 
-		V3b Subtract(V3b a, V3b b) {
+		NkV3b Subtract(NkV3b a, NkV3b b) {
 			return {a.x - b.x, a.y - b.y, a.z - b.z};
 		}
 
-		V3b Vect(V3b a, V3b b) {
+		NkV3b Vect(NkV3b a, NkV3b b) {
 			return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
 		}
 
-		float64 Scal(V3b a, V3b b) {
+		float64 Scal(NkV3b a, NkV3b b) {
 			return a.x * b.x + a.y * b.y + a.z * b.z;
 		}
 
@@ -97,16 +97,16 @@ namespace nkentseu {
 		}
 
 		// Moller-Trumbore en double : t (ou -1), et `bord` vrai si le rayon passe a moins de 1e-4 d'une arete
-		float64 Intersect(V3b o, V3b d, V3b a, V3b b, V3b c, bool &edge) {
-			const V3b e1 = Subtract(b, a), e2 = Subtract(c, a);
-			const V3b p = Vect(d, e2);
+		float64 Intersect(NkV3b o, NkV3b d, NkV3b a, NkV3b b, NkV3b c, bool &edge) {
+			const NkV3b e1 = Subtract(b, a), e2 = Subtract(c, a);
+			const NkV3b p = Vect(d, e2);
 			const float64 det = Scal(e1, p);
 			if (Abs64(det) < 1e-12)
 				return -1.0;
 			const float64 inv = 1.0 / det;
-			const V3b s = Subtract(o, a);
+			const NkV3b s = Subtract(o, a);
 			const float64 u = Scal(s, p) * inv;
-			const V3b q = Vect(s, e1);
+			const NkV3b q = Vect(s, e1);
 			const float64 v = Scal(d, q) * inv;
 			const float64 t = Scal(e2, q) * inv;
 			if (t <= 0.0)
@@ -118,7 +118,7 @@ namespace nkentseu {
 			return m >= 0.0 ? t : -1.0;
 		}
 
-		V3b Transformer(const float32 *M, const float32 *v) {
+		NkV3b Transformer(const float32 *M, const float32 *v) {
 			return {(float64)M[0] * v[0] + (float64)M[1] * v[1] + (float64)M[2] * v[2] + (float64)M[3],
 					(float64)M[4] * v[0] + (float64)M[5] * v[1] + (float64)M[6] * v[2] + (float64)M[7],
 					(float64)M[8] * v[0] + (float64)M[9] * v[1] + (float64)M[10] * v[2] + (float64)M[11]};
@@ -133,7 +133,7 @@ namespace nkentseu {
 		}
 	} // namespace
 
-	int32 NkRhiBancAccel() {
+	int32 NkRhiAccelBench() {
 		int32 failures = 0;
 		auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
 			NkPrintfOutput("[rtx-banc] %-60s mesure %.6g attendu %.6g : %s\n", what, mesure, expected,
@@ -185,7 +185,7 @@ namespace nkentseu {
 					"NkSL -> SPIR-V : version 1.4 ou plus, capacite RayQueryKHR",
 					(float64)((version >> 8) & 0xFFu) / 10.0 + (float64)((version >> 16) & 0xFFu), 1.4);
 			// les autres cibles : un refus qui dit « non pris en charge »
-			const NkSLTarget autres[7] = {NkSLTarget::NK_SLTarget_GLSL,
+			const NkSLTarget others[7] = {NkSLTarget::NK_SLTarget_GLSL,
 										  NkSLTarget::NK_SLTarget_HLSL_DX11,
 										  NkSLTarget::NK_SLTarget_HLSL_DX12,
 										  NkSLTarget::NK_SLTarget_MSL,
@@ -194,13 +194,13 @@ namespace nkentseu {
 										  NkSLTarget::NK_SLTarget_Bytecode};
 			int32 refusal = 0;
 			for (int32 t = 0; t < 7; ++t) {
-				const NkSLCompileResult r = slc.Compile(src, NkSLStage::NK_SLStage_Compute, autres[t]);
-				const bool clair =
+				const NkSLCompileResult r = slc.Compile(src, NkSLStage::NK_SLStage_Compute, others[t]);
+				const bool clear =
 					!r.success && !r.errors.Empty() && r.errors[0].message.Contains("non pris en charge");
-				NkPrintfOutput("[rtx-banc]   %-16s : %s\n", NkSLTargetName(autres[t]),
-							   clair ? r.errors[0].message.CStr()
+				NkPrintfOutput("[rtx-banc]   %-16s : %s\n", NkSLTargetName(others[t]),
+							   clear ? r.errors[0].message.CStr()
 									 : (r.success ? "ACCEPTE (aucun refus)" : "refus SANS le message attendu"));
-				if (clair)
+				if (clear)
 					++refusal;
 			}
 			verdict(refusal == 7, "les 7 autres cibles refusent : « non pris en charge »", (float64)refusal, 7.0);
@@ -214,7 +214,7 @@ namespace nkentseu {
 		}
 
 		// la geometrie : un carre unite (deux triangles) dans le plan z = 0 ; trois instances
-		const float32 sommets[12] = {-0.5f, -0.5f, 0.f, 0.5f, -0.5f, 0.f, 0.5f, 0.5f, 0.f, -0.5f, 0.5f, 0.f};
+		const float32 vertices[12] = {-0.5f, -0.5f, 0.f, 0.5f, -0.5f, 0.f, 0.5f, 0.5f, 0.f, -0.5f, 0.5f, 0.f};
 		const uint32 indices[6] = {0, 1, 2, 0, 2, 3};
 		NkTlasInstance inst[3];
 		{
@@ -236,7 +236,7 @@ namespace nkentseu {
 		const int32 NX = 96, NY = 48, N = NX * NY;
 		const float64 dl = Scal({0.07, -0.04, -1.0}, {0.07, -0.04, -1.0});
 		const float64 nd = math::NkSqrt(dl);
-		const V3b dir = {0.07 / nd, -0.04 / nd, -1.0 / nd};
+		const NkV3b dir = {0.07 / nd, -0.04 / nd, -1.0 / nd};
 		NkVector<float32> rays;
 		rays.Resize((usize)N * 8u);
 		NkVector<int32> expectedId;
@@ -249,21 +249,21 @@ namespace nkentseu {
 		for (int32 j = 0; j < NY; ++j)
 			for (int32 i = 0; i < NX; ++i) {
 				const int32 k = j * NX + i;
-				const V3b o = {-3.5 + ((float64)i + 0.37) * (7.0 / NX), -1.5 + ((float64)j + 0.61) * (3.0 / NY), 1.0};
+				const NkV3b o = {-3.5 + ((float64)i + 0.37) * (7.0 / NX), -1.5 + ((float64)j + 0.61) * (3.0 / NY), 1.0};
 				const float32 r8[8] = {(float32)o.x,   (float32)o.y,   (float32)o.z,   0.f,
 									   (float32)dir.x, (float32)dir.y, (float32)dir.z, 0.f};
 				for (int32 q = 0; q < 8; ++q)
 					rays[(usize)k * 8u + (usize)q] = r8[q];
-				const V3b of = {(float64)r8[0], (float64)r8[1], (float64)r8[2]};
-				const V3b df = {(float64)r8[4], (float64)r8[5], (float64)r8[6]};
+				const NkV3b of = {(float64)r8[0], (float64)r8[1], (float64)r8[2]};
+				const NkV3b df = {(float64)r8[4], (float64)r8[5], (float64)r8[6]};
 				float64 tmin = 1e30;
 				int32 id = -1;
 				bool edge = false;
 				for (int32 n = 0; n < 3; ++n)
 					for (int32 t = 0; t < 2; ++t) {
-						const V3b A = Transformer(inst[n].transform, sommets + indices[t * 3] * 3);
-						const V3b B = Transformer(inst[n].transform, sommets + indices[t * 3 + 1] * 3);
-						const V3b C = Transformer(inst[n].transform, sommets + indices[t * 3 + 2] * 3);
+						const NkV3b A = Transformer(inst[n].transform, vertices + indices[t * 3] * 3);
+						const NkV3b B = Transformer(inst[n].transform, vertices + indices[t * 3 + 1] * 3);
+						const NkV3b C = Transformer(inst[n].transform, vertices + indices[t * 3 + 2] * 3);
 						const float64 tt = Intersect(of, df, A, B, C, edge);
 						if (tt > 0.0 && tt < tmin) {
 							tmin = tt;
@@ -297,7 +297,7 @@ namespace nkentseu {
 		verdict(rq, "Vulkan, structures demandees : caps.rayQuery", rq ? 1.0 : 0.0, 1.0);
 		if (rq) {
 			NkBlasDesc bd;
-			bd.positions = sommets;
+			bd.positions = vertices;
 			bd.vertexCount = 4;
 			bd.indices = indices;
 			bd.indexCount = 6;
@@ -368,10 +368,10 @@ namespace nkentseu {
 					w[2].bufferRange = (uint64)N * 16u;
 					dev->UpdateDescriptorSets(w, 3);
 				}
-				const bool pret = sh.IsValid() && pipe.IsValid() && bR.IsValid() && bO.IsValid() && set.IsValid();
-				NkPrintfOutput("[rtx-banc] --- passe %s : pipeline %s\n", name, pret ? "pret" : "REFUSE");
-				verdict(pret, "pipeline de calcul rayQuery et tampons", pret ? 1.0 : 0.0, 1.0);
-				if (pret) {
+				const bool ready = sh.IsValid() && pipe.IsValid() && bR.IsValid() && bO.IsValid() && set.IsValid();
+				NkPrintfOutput("[rtx-banc] --- passe %s : pipeline %s\n", name, ready ? "pret" : "REFUSE");
+				verdict(ready, "pipeline de calcul rayQuery et tampons", ready ? 1.0 : 0.0, 1.0);
+				if (ready) {
 					NkICommandBuffer *cmd = dev->CreateCommandBuffer(NkCommandBufferType::NK_CommandBufferType_Compute);
 					cmd->Begin();
 					cmd->BindComputePipeline(pipe);
@@ -470,7 +470,7 @@ namespace nkentseu {
 				return;
 			}
 			NkBlasDesc bd;
-			bd.positions = sommets;
+			bd.positions = vertices;
 			bd.vertexCount = 4;
 			bd.indices = indices;
 			bd.indexCount = 6;

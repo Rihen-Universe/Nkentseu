@@ -782,10 +782,10 @@ namespace nkentseu {
 					unsigned ens = 0, bnd = 0;
 					if (sscanf(p, "// nk_rsrc %u %u", &ens, &bnd) == 2) {
 						const uint32 key = (ens << 16) | (bnd & 0xFFFFu);
-						bool deja = false;
+						bool already = false;
 						for (uint32 k = 0; k < sh.ressources.Size(); ++k)
-							deja = deja || sh.ressources[k] == key;
-						if (!deja)
+							already = already || sh.ressources[k] == key;
+						if (!already)
 							sh.ressources.PushBack(key);
 					}
 					p += 11;
@@ -807,19 +807,19 @@ namespace nkentseu {
 					wanted = MTLFunctionTypeFragment;
 				else if (s.stage == NkShaderStage::NK_SLStage_Compute)
 					wanted = MTLFunctionTypeKernel;
-				id<MTLFunction> trouvee = nil;
+				id<MTLFunction> found = nil;
 				uint32 candidates = 0;
 				for (NSString *name in lib.functionNames) {
 					id<MTLFunction> f = [lib newFunctionWithName:name];
 					if (f && f.functionType == wanted) {
 						++candidates;
-						trouvee = f;
+						found = f;
 					}
 				}
 				if (candidates == 1) {
-					func = trouvee;
+					func = found;
 					NK_MTL_LOG("Fonction '%s' absente : etage trouve sous le nom '%s'\n", entry,
-							   [trouvee.name UTF8String]);
+							   [found.name UTF8String]);
 				}
 			}
 			if (!func) {
@@ -1071,7 +1071,7 @@ namespace nkentseu {
 		for (uint32 i = 0; i < pipe->variants.Size(); ++i)
 			if (pipe->variants[i].sig == sig)
 				return pipe->variants[i].rpso; // nullptr si la construction a echoue : ne pas reessayer
-		NkMetalPipeline::Variante v;
+		NkMetalPipeline::Variant v;
 		v.sig = sig;
 		v.rpso = pipe->vert ? BuildRenderPipeline(pipe->desc, pipe->vert, pipe->frag, f) : nullptr;
 		pipe->variants.PushBack(v);
@@ -1311,9 +1311,9 @@ namespace nkentseu {
 			mSwapColorId = NextId();
 		const uint64 colorId = mSwapColorId;
 		{
-			auto *ancienne = mTextures.Find(colorId);
-			if (ancienne && ancienne->tex)
-				CFRelease(ancienne->tex);
+			auto *previous = mTextures.Find(colorId);
+			if (previous && previous->tex)
+				CFRelease(previous->tex);
 		}
 		NkMetalTexture swt{};
 		swt.tex = (__bridge_retained void *)mCurrentDrawable.texture;

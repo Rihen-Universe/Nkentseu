@@ -55,9 +55,9 @@
 //
 //   // Option 2 : mapping explicite
 //   swbridge::NkSWVertexMapping map;
-//   map.Set(0, swbridge::AttrSemantic::NK_AttrSemantic_Position);
-//   map.Set(1, swbridge::AttrSemantic::NK_AttrSemantic_UV);
-//   map.Set(2, swbridge::AttrSemantic::NK_AttrSemantic_Color);
+//   map.Set(0, swbridge::NkAttrSemantic::NK_AttrSemantic_Position);
+//   map.Set(1, swbridge::NkAttrSemantic::NK_AttrSemantic_UV);
+//   map.Set(2, swbridge::NkAttrSemantic::NK_AttrSemantic_Color);
 //   auto res = swbridge::NkCompileFiles("vert.sw.sksl", "frag.sw.sksl", &map);
 // =============================================================================
 
@@ -80,10 +80,10 @@ namespace nkentseu {
 		// Sémantique d'un attribut vertex
 		// =============================================================================
 		/**
-		 * @enum AttrSemantic
+		 * @enum NkAttrSemantic
 		 * @brief Ce que représente un attribut de sommet ; AUTO laisse le pont le deviner par type et emplacement.
 		 */
-		enum class AttrSemantic : uint8 {
+		enum class NkAttrSemantic : uint8 {
 			NK_AttrSemantic_Position = 0, // vec2/vec3/vec4 — coordonnées spatiales
 			NK_AttrSemantic_Color,		  // vec3/vec4/uvec4 — couleur RGBA ou RGB
 			NK_AttrSemantic_UV,			  // vec2 — coordonnées de texture
@@ -104,12 +104,12 @@ namespace nkentseu {
 		struct NkSWVertexMapping {
 				static constexpr uint32 kMaxLocations = 16;
 
-				AttrSemantic semantics[kMaxLocations];
+				NkAttrSemantic semantics[kMaxLocations];
 				bool isSet[kMaxLocations];
 
 				NkSWVertexMapping() {
 					for (uint32 i = 0; i < kMaxLocations; ++i) {
-						semantics[i] = AttrSemantic::NK_AttrSemantic_Auto;
+						semantics[i] = NkAttrSemantic::NK_AttrSemantic_Auto;
 						isSet[i] = false;
 					}
 				}
@@ -120,7 +120,7 @@ namespace nkentseu {
 				 * @param location L'emplacement (location) ; 16 ou plus : ignoré.
 				 * @param sem La sémantique.
 				 */
-				void Set(uint32 location, AttrSemantic sem) {
+				void Set(uint32 location, NkAttrSemantic sem) {
 					if (location < kMaxLocations) {
 						semantics[location] = sem;
 						isSet[location] = true;
@@ -133,9 +133,9 @@ namespace nkentseu {
 				 * @param location L'emplacement.
 				 * @return Celle imposée, AUTO si aucune, GENERIC pour un emplacement de 16 ou plus.
 				 */
-				AttrSemantic Get(uint32 location) const {
+				NkAttrSemantic Get(uint32 location) const {
 					if (location >= kMaxLocations)
-						return AttrSemantic::NK_AttrSemantic_Generic;
+						return NkAttrSemantic::NK_AttrSemantic_Generic;
 					return semantics[location];
 				}
 		};
@@ -144,15 +144,15 @@ namespace nkentseu {
 		// Description d'un attribut résolu
 		// =============================================================================
 		/**
-		 * @struct AttrDesc
+		 * @struct NkAttrDesc
 		 * @brief Un attribut résolu : emplacement, décalage en octets, type, taille, sémantique, case générique.
 		 */
-		struct AttrDesc {
+		struct NkAttrDesc {
 				uint32 location = 0;
 				uint32 offset = 0;
 				NkSLBaseType type = NkSLBaseType::NK_SLBaseType_Float;
 				uint32 bytes = 4;
-				AttrSemantic semantic = AttrSemantic::NK_AttrSemantic_Generic;
+				NkAttrSemantic semantic = NkAttrSemantic::NK_AttrSemantic_Generic;
 				uint32 genericSlot = 0; // index dans attrs[] pour GENERIC
 		};
 
@@ -212,36 +212,36 @@ namespace nkentseu {
 		 * @param hasNorm Une normale est déjà attribuée.
 		 * @return La sémantique ; GENERIC pour l'emplacement 4 et au-delà, ou quand rien ne convient.
 		 */
-		static AttrSemantic AutoSemantic(uint32 location, NkSLBaseType type, bool hasPos, bool hasCol, bool hasUV,
+		static NkAttrSemantic AutoSemantic(uint32 location, NkSLBaseType type, bool hasPos, bool hasCol, bool hasUV,
 										 bool hasNorm) {
 			if (location == 0)
-				return AttrSemantic::NK_AttrSemantic_Position;
+				return NkAttrSemantic::NK_AttrSemantic_Position;
 
 			if (location == 1) {
 				if (type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::NK_AttrSemantic_UV;
+					return NkAttrSemantic::NK_AttrSemantic_UV;
 				if (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4 ||
 					type == NkSLBaseType::NK_SLBaseType_Uvec4)
-					return AttrSemantic::NK_AttrSemantic_Color;
+					return NkAttrSemantic::NK_AttrSemantic_Color;
 			}
 
 			if (location == 2) {
 				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::NK_AttrSemantic_UV;
+					return NkAttrSemantic::NK_AttrSemantic_UV;
 				if (!hasCol && (type == NkSLBaseType::NK_SLBaseType_Vec3 || type == NkSLBaseType::NK_SLBaseType_Vec4))
-					return AttrSemantic::NK_AttrSemantic_Color;
+					return NkAttrSemantic::NK_AttrSemantic_Color;
 				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
-					return AttrSemantic::NK_AttrSemantic_Normal;
+					return NkAttrSemantic::NK_AttrSemantic_Normal;
 			}
 
 			if (location == 3) {
 				if (!hasNorm && type == NkSLBaseType::NK_SLBaseType_Vec3)
-					return AttrSemantic::NK_AttrSemantic_Normal;
+					return NkAttrSemantic::NK_AttrSemantic_Normal;
 				if (!hasUV && type == NkSLBaseType::NK_SLBaseType_Vec2)
-					return AttrSemantic::NK_AttrSemantic_UV;
+					return NkAttrSemantic::NK_AttrSemantic_UV;
 			}
 
-			return AttrSemantic::NK_AttrSemantic_Generic;
+			return NkAttrSemantic::NK_AttrSemantic_Generic;
 		}
 
 		// =============================================================================
@@ -253,10 +253,10 @@ namespace nkentseu {
 		 * @param vertRefl La réflexion de l'étage de sommets.
 		 * @param outStride Reçoit le pas d'un sommet, en octets (attributs serrés, sans alignement).
 		 * @param mapping Les sémantiques imposées (facultatif) ; sinon AutoSemantic.
-		 * @return Un AttrDesc par entrée de sommet.
+		 * @return Un NkAttrDesc par entrée de sommet.
 		 * @note Défaut connu : avec un mapping, un emplacement de 16 ou plus est lu hors de ses tableaux.
 		 */
-		static NkVector<AttrDesc> BuildLayout(const NkSLReflection &vertRefl, uint32 &outStride,
+		static NkVector<NkAttrDesc> BuildLayout(const NkSLReflection &vertRefl, uint32 &outStride,
 											  const NkSWVertexMapping *mapping = nullptr) {
 			// Trier par location
 			NkVector<const NkSLVertexInput *> sorted;
@@ -270,13 +270,13 @@ namespace nkentseu {
 						sorted[j] = t;
 					}
 
-			NkVector<AttrDesc> attrs;
+			NkVector<NkAttrDesc> attrs;
 			uint32 off = 0;
 			uint32 genericIdx = 0;
 			bool hasPos = false, hasCol = false, hasUV = false, hasNorm = false;
 
 			for (uint32 i = 0; i < (uint32)sorted.Size(); ++i) {
-				AttrDesc a;
+				NkAttrDesc a;
 				a.location = sorted[i]->location;
 				a.type = sorted[i]->baseType;
 				a.bytes = ByteSize(a.type);
@@ -285,22 +285,22 @@ namespace nkentseu {
 
 				// Déterminer la sémantique
 				if (mapping && mapping->isSet[a.location] &&
-					mapping->semantics[a.location] != AttrSemantic::NK_AttrSemantic_Auto) {
+					mapping->semantics[a.location] != NkAttrSemantic::NK_AttrSemantic_Auto) {
 					a.semantic = mapping->semantics[a.location];
 				} else {
 					a.semantic = AutoSemantic(a.location, a.type, hasPos, hasCol, hasUV, hasNorm);
 				}
 
-				if (a.semantic == AttrSemantic::NK_AttrSemantic_Generic) {
+				if (a.semantic == NkAttrSemantic::NK_AttrSemantic_Generic) {
 					a.genericSlot = genericIdx++;
 				}
-				if (a.semantic == AttrSemantic::NK_AttrSemantic_Position)
+				if (a.semantic == NkAttrSemantic::NK_AttrSemantic_Position)
 					hasPos = true;
-				if (a.semantic == AttrSemantic::NK_AttrSemantic_Color)
+				if (a.semantic == NkAttrSemantic::NK_AttrSemantic_Color)
 					hasCol = true;
-				if (a.semantic == AttrSemantic::NK_AttrSemantic_UV)
+				if (a.semantic == NkAttrSemantic::NK_AttrSemantic_UV)
 					hasUV = true;
-				if (a.semantic == AttrSemantic::NK_AttrSemantic_Normal)
+				if (a.semantic == NkAttrSemantic::NK_AttrSemantic_Normal)
 					hasNorm = true;
 
 				attrs.PushBack(a);
@@ -335,7 +335,7 @@ namespace nkentseu {
 		 * @param z Reçoit la 3e composante (0 si absente).
 		 * @param w Reçoit la 4e composante (1 si absente).
 		 */
-		static inline void ReadAttr(const uint8 *src, const AttrDesc &a, float &x, float &y, float &z, float &w) {
+		static inline void ReadAttr(const uint8 *src, const NkAttrDesc &a, float &x, float &y, float &z, float &w) {
 			x = y = z = 0.f;
 			w = 1.f;
 			switch (a.type) {
@@ -490,29 +490,29 @@ namespace nkentseu {
 		 *         rendue telle quelle avec w = 1.
 		 * @note Journalise la disposition à chaque appel (niveau info).
 		 */
-		static NkVertexShaderSoftware MakeVertexFn(const NkVector<AttrDesc> &attrs, uint32 stride, bool hasProj) {
+		static NkVertexShaderSoftware MakeVertexFn(const NkVector<NkAttrDesc> &attrs, uint32 stride, bool hasProj) {
 			// Log de débogage (une seule fois)
 			NKSW_LOG("MakeVertexFn: stride=%u, %u attrs, proj=%s", stride, (uint32)attrs.Size(),
 					 hasProj ? "yes" : "no");
 			for (uint32 i = 0; i < (uint32)attrs.Size(); ++i) {
 				const char *semStr = "?";
 				switch (attrs[i].semantic) {
-					case AttrSemantic::NK_AttrSemantic_Position:
+					case NkAttrSemantic::NK_AttrSemantic_Position:
 						semStr = "POSITION";
 						break;
-					case AttrSemantic::NK_AttrSemantic_Color:
+					case NkAttrSemantic::NK_AttrSemantic_Color:
 						semStr = "COLOR";
 						break;
-					case AttrSemantic::NK_AttrSemantic_UV:
+					case NkAttrSemantic::NK_AttrSemantic_UV:
 						semStr = "UV";
 						break;
-					case AttrSemantic::NK_AttrSemantic_Normal:
+					case NkAttrSemantic::NK_AttrSemantic_Normal:
 						semStr = "NORMAL";
 						break;
-					case AttrSemantic::NK_AttrSemantic_Tangent:
+					case NkAttrSemantic::NK_AttrSemantic_Tangent:
 						semStr = "TANGENT";
 						break;
-					case AttrSemantic::NK_AttrSemantic_Generic:
+					case NkAttrSemantic::NK_AttrSemantic_Generic:
 						semStr = "GENERIC";
 						break;
 					default:
@@ -537,12 +537,12 @@ namespace nkentseu {
 					ReadAttr(src, attrs[i], x, y, z, w);
 
 					switch (attrs[i].semantic) {
-						case AttrSemantic::NK_AttrSemantic_Position:
+						case NkAttrSemantic::NK_AttrSemantic_Position:
 							px = x;
 							py = y;
 							pz = z;
 							break;
-						case AttrSemantic::NK_AttrSemantic_Color:
+						case NkAttrSemantic::NK_AttrSemantic_Color:
 							cr = x;
 							cg = y;
 							cb = z;
@@ -551,21 +551,21 @@ namespace nkentseu {
 									 ? w
 									 : 1.f;
 							break;
-						case AttrSemantic::NK_AttrSemantic_UV:
+						case NkAttrSemantic::NK_AttrSemantic_UV:
 							pu = x;
 							pv = y;
 							break;
-						case AttrSemantic::NK_AttrSemantic_Normal:
+						case NkAttrSemantic::NK_AttrSemantic_Normal:
 							nx = x;
 							ny = y;
 							nz = z;
 							break;
-						case AttrSemantic::NK_AttrSemantic_Tangent:
+						case NkAttrSemantic::NK_AttrSemantic_Tangent:
 							tx = x;
 							ty_ = y;
 							tz = z;
 							break;
-						case AttrSemantic::NK_AttrSemantic_Generic: {
+						case NkAttrSemantic::NK_AttrSemantic_Generic: {
 							// Stocker dans attrs[] — max 16 floats
 							uint32 slot = attrs[i].genericSlot * 4;
 							if (slot + 3 < 16) {
@@ -757,7 +757,7 @@ namespace nkentseu {
 			res.uboCount = uboCount;
 
 			// ── Layout vertex ─────────────────────────────────────────────────────────
-			NkVector<AttrDesc> attrs = BuildLayout(res.vertRefl, res.stride, mapping);
+			NkVector<NkAttrDesc> attrs = BuildLayout(res.vertRefl, res.stride, mapping);
 
 			if (attrs.Empty()) {
 				res.error = "Aucun vertex input dans " + vertName;

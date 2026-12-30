@@ -30,10 +30,10 @@ namespace nkentseu {
 
 	NkMetalCommandBuffer::~NkMetalCommandBuffer() {
 		EndCurrentEncoder();
-		RendreCmdBuf();
+		ReturnCmdBuf();
 	}
 
-	bool NkMetalCommandBuffer::AssurerCmdBuf() {
+	bool NkMetalCommandBuffer::EnsureCmdBuf() {
 		if (mCmdBuf)
 			return true;
 		id<MTLCommandBuffer> cmd = [mDev->MtlQueue() commandBuffer];
@@ -43,7 +43,7 @@ namespace nkentseu {
 		return true;
 	}
 
-	void NkMetalCommandBuffer::RendreCmdBuf() {
+	void NkMetalCommandBuffer::ReturnCmdBuf() {
 		if (mCmdBuf) {
 			CFRelease(mCmdBuf);
 			mCmdBuf = nullptr;
@@ -52,9 +52,9 @@ namespace nkentseu {
 
 	bool NkMetalCommandBuffer::Begin() {
 		EndCurrentEncoder();
-		RendreCmdBuf();
-		mPipelineValide = false;
-		return AssurerCmdBuf();
+		ReturnCmdBuf();
+		mPipelineValid = false;
+		return EnsureCmdBuf();
 	}
 
 	void NkMetalCommandBuffer::End() {
@@ -63,12 +63,12 @@ namespace nkentseu {
 
 	void NkMetalCommandBuffer::Reset() {
 		EndCurrentEncoder();
-		RendreCmdBuf();
+		ReturnCmdBuf();
 	}
 
 	// Une erreur GPU (faute d'adresse, delai depasse) ne se voyait nulle part :
 	// les premieres sont journalisees, avec le nom de l'erreur Metal.
-	static void NkMtlSurveiller(id<MTLCommandBuffer> cb) {
+	static void NkMtlWatch(id<MTLCommandBuffer> cb) {
 		static int sJournalisees = 0;
 		[cb addCompletedHandler:^(id<MTLCommandBuffer> finished) {
 		  if (finished.error && sJournalisees < 8) {
@@ -101,23 +101,23 @@ namespace nkentseu {
 		EndCurrentEncoder();
 		if (!mCmdBuf)
 			return; // rien d'enregistre
-		NkMtlSurveiller(CMD_BUF);
+		NkMtlWatch(CMD_BUF);
 		[CMD_BUF commit];
 		[CMD_BUF waitUntilCompleted];
-		RendreCmdBuf();
+		ReturnCmdBuf();
 	}
 
 	void NkMetalCommandBuffer::CommitAndPresent(void *drawable) {
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
 		if (drawable) {
 			id<CAMetalDrawable> d = (__bridge id<CAMetalDrawable>)drawable;
 			[CMD_BUF presentDrawable:d];
 		}
-		NkMtlSurveiller(CMD_BUF);
+		NkMtlWatch(CMD_BUF);
 		[CMD_BUF commit];
-		RendreCmdBuf(); // Metal garde le command buffer soumis jusqu'a la fin
+		ReturnCmdBuf(); // Metal garde le command buffer soumis jusqu'a la fin
 	}
 
 	// =============================================================================
@@ -146,7 +146,7 @@ namespace nkentseu {
 	// les couleurs d'effacement, de SetClearColor/SetClearDepth (comme Vulkan).
 	bool NkMetalCommandBuffer::BeginRenderPass(NkRenderPassHandle rpH, NkFramebufferHandle fbH,
 											   const NkRect2D & /*area*/) {
-		if (!fbH.IsValid() || !AssurerCmdBuf())
+		if (!fbH.IsValid() || !EnsureCmdBuf())
 			return false;
 		EndCurrentEncoder();
 
@@ -160,7 +160,7 @@ namespace nkentseu {
 		mPassW = 0;
 		mPassH = 0;
 		mFormats = NkMetalPassFormats{};
-		mPipelineValide = false;
+		mPipelineValid = false;
 
 		for (uint32 i = 0; i < fb->colorCount; i++) {
 			id<MTLTexture> tex = (__bridge id<MTLTexture>)mDev->GetMTLTexture(fb->colorAttachments[i].id);
@@ -294,8 +294,8 @@ namespace nkentseu {
 		if (!mRenderEncoder)
 			return;
 		auto *pipe = mDev->GetPipeline(p.id);
-		mPipelineValide = false;
-		mPipelineCourant = p.id;
+		mPipelineValid = false;
+		mCurrentPipeline = p.id;
 		mDescripteursSales = true;
 		if (!pipe)
 			return;
@@ -303,7 +303,7 @@ namespace nkentseu {
 		void *rpso = mDev->ResolveRenderPipeline(p.id, mFormats);
 		if (!rpso)
 			return; // les dessins suivants sont sautes plutot que refuses par Metal
-		mPipelineValide = true;
+		mPipelineValid = true;
 		[RENDER_ENC setRenderPipelineState:(__bridge id<MTLRenderPipelineState>)rpso];
 		if (pipe->dss)
 			[RENDER_ENC setDepthStencilState:(__bridge id<MTLDepthStencilState>)pipe->dss];
@@ -320,9 +320,9 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::BindComputePipeline(NkPipelineHandle p) {
 		EndCurrentEncoder();
 		auto *pipe = mDev->GetPipeline(p.id);
-		mPipelineCourant = p.id;
+		mCurrentPipeline = p.id;
 		mDescripteursSales = true;
-		if (!pipe || !pipe->cpso || !AssurerCmdBuf())
+		if (!pipe || !pipe->cpso || !EnsureCmdBuf())
 			return;
 		id<MTLComputeCommandEncoder> enc = [CMD_BUF computeCommandEncoder];
 		[enc setComputePipelineState:(__bridge id<MTLComputePipelineState>)pipe->cpso];
@@ -344,29 +344,29 @@ namespace nkentseu {
 	// pipeline lit (« // nk_rsrc » du MSL). Pipeline sans liste (MSL a la main) :
 	// tout est lie, comme avant.
 	void NkMetalCommandBuffer::BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 * /*off*/, uint32 /*cnt*/) {
-		if (idx >= kEnsembles)
+		if (idx >= kSets)
 			return;
-		mEnsembles[idx] = set.id;
+		mSets[idx] = set.id;
 		mDescripteursSales = true;
 	}
 
-	void NkMetalCommandBuffer::AppliquerDescripteurs() {
+	void NkMetalCommandBuffer::ApplyDescriptors() {
 		if (!mDescripteursSales)
 			return;
 		mDescripteursSales = false;
-		const NkMetalPipeline *pipe = mPipelineCourant ? mDev->GetPipeline(mPipelineCourant) : nullptr;
-		const uint32 nbLus = pipe ? pipe->ressources.Size() : 0;
-		for (uint32 e = 0; e < kEnsembles; ++e) {
-			if (!mEnsembles[e])
+		const NkMetalPipeline *pipe = mCurrentPipeline ? mDev->GetPipeline(mCurrentPipeline) : nullptr;
+		const uint32 readCount = pipe ? pipe->ressources.Size() : 0;
+		for (uint32 e = 0; e < kSets; ++e) {
+			if (!mSets[e])
 				continue;
-			const NkMetalDescSet *ds = mDev->GetDescSet(mEnsembles[e]);
+			const NkMetalDescSet *ds = mDev->GetDescSet(mSets[e]);
 			if (!ds)
 				continue;
 			for (auto &b : ds->bindings) {
-				if (nbLus > 0) {
+				if (readCount > 0) {
 					const uint32 key = (e << 16) | (b.slot & 0xFFFFu);
 					bool lu = false;
-					for (uint32 k = 0; k < nbLus && !lu; ++k)
+					for (uint32 k = 0; k < readCount && !lu; ++k)
 						lu = pipe->ressources[k] == key;
 					if (!lu)
 						continue;
@@ -457,9 +457,9 @@ namespace nkentseu {
 	// Draw
 	// =============================================================================
 	void NkMetalCommandBuffer::DrawImpl(uint32 vtx, uint32 inst, uint32 firstVtx, uint32 firstInst) {
-		if (!mRenderEncoder || !mPipelineValide)
+		if (!mRenderEncoder || !mPipelineValid)
 			return;
-		AppliquerDescripteurs();
+		ApplyDescriptors();
 		[RENDER_ENC drawPrimitives:mPrimitive
 					   vertexStart:firstVtx
 					   vertexCount:vtx
@@ -469,9 +469,9 @@ namespace nkentseu {
 
 	void NkMetalCommandBuffer::DrawIndexedImpl(uint32 idx, uint32 inst, uint32 firstIdx, int32 vtxOff,
 											   uint32 firstInst) {
-		if (!mRenderEncoder || !mCurrentIndexBuffer || !mPipelineValide)
+		if (!mRenderEncoder || !mCurrentIndexBuffer || !mPipelineValid)
 			return;
-		AppliquerDescripteurs();
+		ApplyDescriptors();
 		id<MTLBuffer> ib = (__bridge id<MTLBuffer>)mCurrentIndexBuffer;
 		MTLIndexType it = mIndexUint32 ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
 		NSUInteger stride = mIndexUint32 ? 4 : 2;
@@ -490,7 +490,7 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::DrawIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) {
 		if (!mRenderEncoder)
 			return;
-		AppliquerDescripteurs();
+		ApplyDescriptors();
 		id<MTLBuffer> b = (__bridge id<MTLBuffer>)mDev->GetMTLBuffer(buf.id);
 		for (uint32 i = 0; i < cnt; i++)
 			[RENDER_ENC drawPrimitives:mPrimitive indirectBuffer:b indirectBufferOffset:off + i * stride];
@@ -499,7 +499,7 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) {
 		if (!mRenderEncoder || !mCurrentIndexBuffer)
 			return;
-		AppliquerDescripteurs();
+		ApplyDescriptors();
 		id<MTLBuffer> ib = (__bridge id<MTLBuffer>)mCurrentIndexBuffer;
 		id<MTLBuffer> ab = (__bridge id<MTLBuffer>)mDev->GetMTLBuffer(buf.id);
 		MTLIndexType it = mIndexUint32 ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
@@ -518,7 +518,7 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::Dispatch(uint32 gx, uint32 gy, uint32 gz) {
 		if (!mComputeEncoder)
 			return;
-		AppliquerDescripteurs();
+		ApplyDescriptors();
 		auto *enc = (__bridge id<MTLComputeCommandEncoder>)mComputeEncoder;
 		[enc dispatchThreadgroups:MTLSizeMake(gx, gy, gz) threadsPerThreadgroup:MTLSizeMake(mTgX, mTgY, mTgZ)];
 	}
@@ -526,7 +526,7 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::DispatchIndirect(NkBufferHandle buf, uint64 off) {
 		if (!mComputeEncoder)
 			return;
-		AppliquerDescripteurs();
+		ApplyDescriptors();
 		auto *enc = (__bridge id<MTLComputeCommandEncoder>)mComputeEncoder;
 		id<MTLBuffer> b = (__bridge id<MTLBuffer>)mDev->GetMTLBuffer(buf.id);
 		[enc dispatchThreadgroupsWithIndirectBuffer:b
@@ -549,7 +549,7 @@ namespace nkentseu {
 		}
 		// Tampon prive : copie dans le flux de commandes, a sa place.
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
 		id<MTLBuffer> stage = [DEV_MTL newBufferWithBytes:data
 												   length:(NSUInteger)size
@@ -564,7 +564,7 @@ namespace nkentseu {
 	// =============================================================================
 	void NkMetalCommandBuffer::CopyBuffer(NkBufferHandle src, NkBufferHandle dst, const NkBufferCopyRegion &r) {
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
 		id<MTLBlitCommandEncoder> blit = [CMD_BUF blitCommandEncoder];
 		[blit copyFromBuffer:(__bridge id<MTLBuffer>)mDev->GetMTLBuffer(src.id)
@@ -578,16 +578,16 @@ namespace nkentseu {
 	// bufferRowPitch = 0 veut dire « lignes jointives » (Vulkan, DX, NkOffscreenTarget) ;
 	// Metal exige la vraie valeur : 0 donnait une copie invalide (la capture hors
 	// ecran lisait du vide).
-	static uint64 NkPasDeLigne(uint64 pas, uint32 largeur, uint32 octetsParPixel) {
-		return pas > 0 ? pas : (uint64)largeur * octetsParPixel;
+	static uint64 NkRowPitch(uint64 pas, uint32 width, uint32 bytesPerPixel) {
+		return pas > 0 ? pas : (uint64)width * bytesPerPixel;
 	}
 
 	void NkMetalCommandBuffer::CopyBufferToTexture(NkBufferHandle src, NkTextureHandle dst,
 												   const NkBufferTextureCopyRegion &r) {
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
-		const uint64 pas = NkPasDeLigne(r.bufferRowPitch, r.width, mDev->GetTextureBytesPerPixel(dst.id));
+		const uint64 pas = NkRowPitch(r.bufferRowPitch, r.width, mDev->GetTextureBytesPerPixel(dst.id));
 		id<MTLBlitCommandEncoder> blit = [CMD_BUF blitCommandEncoder];
 		[blit copyFromBuffer:(__bridge id<MTLBuffer>)mDev->GetMTLBuffer(src.id)
 				   sourceOffset:r.bufferOffset
@@ -604,9 +604,9 @@ namespace nkentseu {
 	void NkMetalCommandBuffer::CopyTextureToBuffer(NkTextureHandle src, NkBufferHandle dst,
 												   const NkBufferTextureCopyRegion &r) {
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
-		const uint64 pas = NkPasDeLigne(r.bufferRowPitch, r.width, mDev->GetTextureBytesPerPixel(src.id));
+		const uint64 pas = NkRowPitch(r.bufferRowPitch, r.width, mDev->GetTextureBytesPerPixel(src.id));
 		id<MTLBlitCommandEncoder> blit = [CMD_BUF blitCommandEncoder];
 		[blit copyFromTexture:(__bridge id<MTLTexture>)mDev->GetMTLTexture(src.id)
 						 sourceSlice:r.arrayLayer
@@ -622,7 +622,7 @@ namespace nkentseu {
 
 	void NkMetalCommandBuffer::CopyTexture(NkTextureHandle src, NkTextureHandle dst, const NkTextureCopyRegion &r) {
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
 		id<MTLBlitCommandEncoder> blit = [CMD_BUF blitCommandEncoder];
 		[blit copyFromTexture:(__bridge id<MTLTexture>)mDev->GetMTLTexture(src.id)
@@ -647,7 +647,7 @@ namespace nkentseu {
 	// =============================================================================
 	void NkMetalCommandBuffer::GenerateMipmaps(NkTextureHandle tex, NkFilter /*f*/) {
 		EndCurrentEncoder();
-		if (!AssurerCmdBuf())
+		if (!EnsureCmdBuf())
 			return;
 		id<MTLBlitCommandEncoder> blit = [CMD_BUF blitCommandEncoder];
 		[blit generateMipmapsForTexture:(__bridge id<MTLTexture>)mDev->GetMTLTexture(tex.id)];
