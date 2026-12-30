@@ -32,6 +32,10 @@ with project("NKImage"):
     files([
         # Core
         "src/NKImage/Core/NkImage.cpp",
+        # (30/12/2026, découpage de NkImage.cpp) le tampon des codecs, inflate/deflate, les opérations géométriques
+        "src/NKImage/Core/NkImageStream.cpp",
+        "src/NKImage/Core/NkDeflate.cpp",
+        "src/NKImage/Core/NkImageResample.cpp",
         "src/NKImage/Core/NkXMLParser.cpp",
         "src/NKImage/Core/NkImagePalette.cpp",
         # Codecs image natifs
