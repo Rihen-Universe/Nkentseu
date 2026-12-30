@@ -3,7 +3,7 @@ classe: NkFontEmbedded
 ---
 # NkFontEmbedded
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

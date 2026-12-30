@@ -1,10 +1,10 @@
-Deux questions distinctes — on répond aux deux.
+Deux questions distinctes : on répond aux deux.
 
 ---
 
 ## 1. Intégration NKFont avec OpenGL / Vulkan / D3D
 
-L'atlas GPU-ready de NKFont produit un `uint8*` Gray8. Le branchement sur chaque API est minimal — NKFont ne connaît pas le GPU, c'est voulu.Voici d'abord le pipeline d'intégration GPU, puis l'architecture de la bibliothèque image.### OpenGL — code complet
+L'atlas GPU-ready de NKFont produit un `uint8*` Gray8. Le branchement sur chaque API est minimal : NKFont ne connaît pas le GPU, c'est voulu.Voici d'abord le pipeline d'intégration GPU, puis l'architecture de la bibliothèque image.### OpenGL, code complet
 
 ```cpp
 // NkFontGL.h — couche d'intégration OpenGL (à mettre dans votre moteur)
@@ -193,7 +193,7 @@ void GameLoop() {
 }
 ```
 
-### Vulkan — les points clés
+### Vulkan : les points clés
 
 ```cpp
 // NkFontVK.h — points d'intégration Vulkan
@@ -283,7 +283,7 @@ private:
 };
 ```
 
-### Direct3D 11 — les points clés
+### Direct3D 11 : les points clés
 
 ```cpp
 void NkFontD3D11::CreateAtlasTexture(ID3D11Device* device, int w, int h) {
@@ -344,7 +344,7 @@ Voici l'architecture complète avant de coder :La bibliothèque s'appellera **NK
 | GIF                 | oui     | non       | LZW, frames multiples                                       |
 | ICO/CUR             | oui     | non       | Multi-résolution Windows                                   |
 
-**API publique prévue — identique en esprit à stb\_image :**
+**API publique prévue : identique en esprit à stb\_image :**
 
 ```cpp
 // Chargement — détection auto du format
@@ -404,4 +404,4 @@ NKImage/
     ... (un .cpp par codec)
 ```
 
-On lance la construction ? On peut aussi paralléliser les deux questions — NKImage est un projet distinct de NKFont, totalement indépendant.
+On lance la construction ? On peut aussi paralléliser les deux questions : NKImage est un projet distinct de NKFont, totalement indépendant.

@@ -1,11 +1,11 @@
 /**
  * @file NkFontAtlas.cpp
- * @brief NkFontAtlas + NkFont — Pipeline de construction de l'atlas.
+ * @brief NkFontAtlas + NkFont : Pipeline de construction de l'atlas.
  * @details CORRECTIONS V2.1 :
- *          #A1 CRITIQUE — advanceX et les UV étaient calculés sans corriger l'oversample.
- *          #A2 — Les UV u0/u1 pointaient vers un glyphe 2× trop large dans l'atlas.
- *          #SDF — Mode SDF optionnel.
- *          #OUTLINE — Exposition des contours vectoriels via GetGlyphOutline.
+ *          #A1 CRITIQUE : advanceX et les UV étaient calculés sans corriger l'oversample.
+ *          #A2 : Les UV u0/u1 pointaient vers un glyphe 2× trop large dans l'atlas.
+ *          #SDF : Mode SDF optionnel.
+ *          #OUTLINE : Exposition des contours vectoriels via GetGlyphOutline.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -240,7 +240,7 @@ namespace nkentseu {
 
 		// Les polices FUSIONNÉES (mergeMode) partagent le MÊME NkFont* que leur police de
 		// base (cf. AddFontFromMemoryOwned) : fonts[] contient donc des pointeurs DUPLIQUÉS.
-		// Il faut ne détruire chaque pointeur unique QU'UNE fois — sinon double-free / tas
+		// Il faut ne détruire chaque pointeur unique QU'UNE fois : sinon double-free / tas
 		// corrompu au rechargement (crash zoom). On annule tous les slots partageant le
 		// pointeur avant de le libérer.
 		for (nkft_uint32 i = 0; i < fontCount; ++i) {
@@ -436,7 +436,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// Build() — avec stockage du NkFontFaceInfo dans NkFont
+	// Build() : avec stockage du NkFontFaceInfo dans NkFont
 	// ============================================================
 
 	bool NkFontAtlas::Build() {
@@ -875,7 +875,7 @@ namespace nkentseu {
 		//
 		// Les deux ne disent pas la meme chose : sur HarmonyOS, l'atlas ressort
 		// entierement a zero alors que la rasterisation annonce son travail fait.
-		// Un atlas vide rend tout le texte invisible — une interface complete se
+		// Un atlas vide rend tout le texte invisible : une interface complete se
 		// reduit alors a des silhouettes sur fond sombre, sans qu'aucune erreur
 		// ne soit signalee nulle part.
 		{
@@ -1256,7 +1256,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// GetGlyphOutline — IMPLÉMENTATION COMPLÈTE ET ROBUSTE
+	// GetGlyphOutline : IMPLÉMENTATION COMPLÈTE ET ROBUSTE
 	// ============================================================
 	bool NkFont::GetGlyphOutlinePoints(NkFontCodepoint cp, NkVector<NkFontOutlineVertex> &outVertices) const {
 		outVertices.Clear();

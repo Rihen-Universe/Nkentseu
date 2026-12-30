@@ -3,9 +3,9 @@
  * @brief Rastériseur scanline pour contours de glyphes.
  * @details Implémente un algorithme de remplissage par scanline avec deux
  *            buffers flottants (contribution locale et déversement "fill").
- *            Aucune dépendance externe — utilise les types nkft_.
+ *            Aucune dépendance externe : utilise les types nkft_.
  *
- *          ALGORITHME DE RASTÉRISATION PAR SCANLINE — VERSION À DEUX BUFFERS
+ *          ALGORITHME DE RASTÉRISATION PAR SCANLINE : VERSION À DEUX BUFFERS
  *
  *          Le rastériseur utilise DEUX buffers flottants par scanline :
  *

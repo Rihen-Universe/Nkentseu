@@ -1,7 +1,7 @@
 /**
  * @file TestAtlasSdf.cpp
  * @brief L'ATLAS SDF : CHAQUE GLYPHE PORTE LE SDF DE SA PROPRE IMAGE.
- * @details POURQUOI CE FICHIER EXISTE (14/10/2026) — L'ATLAS SDF CORROMPU
+ * @details POURQUOI CE FICHIER EXISTE (14/10/2026) : L'ATLAS SDF CORROMPU
  *
  *          Signale par un apprenant (exercice « Le SDF, mesure », sprint 5), transmis par
  *          la session du site : avec `atlas.sdfMode = true`, l'atlas sort corrompu.

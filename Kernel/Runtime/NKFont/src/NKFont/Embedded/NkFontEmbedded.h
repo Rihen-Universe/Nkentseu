@@ -49,7 +49,7 @@
 namespace nkentseu {
 
 	// ============================================================
-	// NkEmbeddedFontId — identifiants des polices intégrées
+	// NkEmbeddedFontId : identifiants des polices intégrées
 	// ============================================================
 
 	/**
@@ -59,9 +59,9 @@ namespace nkentseu {
 	 */
 	enum class NkEmbeddedFontId : nkft_uint32 {
 		// ── Polices bitmap ────────────────────────────────────────────────────
-		/** @brief Bitmap monospace 13px — idéal pour debug/console. */
+		/** @brief Bitmap monospace 13px : idéal pour debug/console. */
 		NK_EmbeddedFontId_Proggy_Clean = 0,
-		/** @brief Bitmap monospace 10px — très petite. */
+		/** @brief Bitmap monospace 10px : très petite. */
 		NK_EmbeddedFontId_Proggy_Tiny = 1,
 
 		// ── Polices vectorielles sans-serif ───────────────────────────────────
@@ -87,7 +87,7 @@ namespace nkentseu {
 		NK_EmbeddedFontId_DejaVu_Sans_Mono = 8,
 
 		// ── Interface (proportionnelle, moderne) ──────────────────────────────
-		/** @brief Sans-serif d'interface (OFL) — proche de Segoe UI. */
+		/** @brief Sans-serif d'interface (OFL) : proche de Segoe UI. */
 		NK_EmbeddedFontId_Inter = 9,
 
 		/** @brief Nombre de polices (pas une police). */
@@ -97,7 +97,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkEmbeddedFontData — données compressées d'une police
+	// NkEmbeddedFontData : données compressées d'une police
 	// ============================================================
 
 	/**
@@ -123,7 +123,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontEmbedded — gestionnaire des polices intégrées
+	// NkFontEmbedded : gestionnaire des polices intégrées
 	// ============================================================
 
 	/**
@@ -215,7 +215,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontEmbedder — outil de création d'une police embarquée
+	// NkFontEmbedder : outil de création d'une police embarquée
 	// (usage développeur uniquement, pas en production)
 	// ============================================================
 

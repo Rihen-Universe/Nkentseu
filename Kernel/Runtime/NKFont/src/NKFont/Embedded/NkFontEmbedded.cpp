@@ -1,6 +1,6 @@
 /**
  * @file NkFontEmbedded.cpp
- * @brief Gestion des polices embarquées — décompression et chargement.
+ * @brief Gestion des polices embarquées : décompression et chargement.
  * @details Algorithme de décompression :
  *            On utilise une implémentation deflate minimale (tinfl) extraite de
  *            miniz (Rich Geldreich, public domain). Elle est <500 lignes et ne
@@ -29,7 +29,7 @@
 #include <stdio.h>
 
 // ============================================================
-// TINFL — Décompresseur deflate minimal (public domain, miniz)
+// TINFL : Décompresseur deflate minimal (public domain, miniz)
 // Réduit à l'essentiel pour NKFont.
 // ============================================================
 
@@ -224,7 +224,7 @@ namespace nkentseu {
 #include "NKFont/Embedded/Inter_data.h"             // donnees Inter (interface proportionnelle, OFL)
 
     static const NkEmbeddedFontData sRegistry[(nkft_uint32)NkEmbeddedFontId::NK_EmbeddedFontId_Count] = {
-        // ProggyClean — bitmap 13px
+        // ProggyClean : bitmap 13px
         {
             "ProggyClean",
             sProggyCleanCompressedData,
@@ -311,7 +311,7 @@ namespace nkentseu {
             12.f,
             "Apache 2.0"
         },
-        // DejaVuSansMono — monospace, large couverture Unicode (box-drawing, grec,
+        // DejaVuSansMono : monospace, large couverture Unicode (box-drawing, grec,
         // cyrillique...), licence libre (Bitstream Vera + domaine public).
         {
             "DejaVuSansMono",
@@ -322,7 +322,7 @@ namespace nkentseu {
             0.f,
             "Bitstream Vera / Public Domain"
         },
-        // Inter — sans-serif d'interface moderne (proche Segoe UI), licence OFL.
+        // Inter : sans-serif d'interface moderne (proche Segoe UI), licence OFL.
         {
             "Inter",
             sInterCompressedData,
@@ -335,7 +335,7 @@ namespace nkentseu {
     };
 
     // ============================================================
-    // NkFontEmbedded — implémentation
+    // NkFontEmbedded : implémentation
     // ============================================================
 
     bool NkFontEmbedded::IsAvailable(NkEmbeddedFontId id) {
@@ -449,7 +449,7 @@ namespace nkentseu {
     }
 
     // ============================================================
-    // NkFontEmbedder — génération de fichiers _data.h
+    // NkFontEmbedder : génération de fichiers _data.h
     // ============================================================
 
     nkft_uint8* NkFontEmbedder::Compress(const nkft_uint8* data, nkft_size size, nkft_uint32* outCompressedSize)

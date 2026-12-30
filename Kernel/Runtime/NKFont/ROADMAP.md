@@ -1,13 +1,18 @@
-# NKFont V2 — Feuille de route et formats supportés
+# NKFont V2 : Feuille de route et formats supportés
+
+Documentation du code (30/12/2026) : chaque déclaration publique des en-têtes
+porte son bloc Doxygen ; le relevé du module rend 0 déclaration sans `@brief`
+(les constantes des polices embarquées comprises). Reste à faire : remettre les
+accents dans les commentaires écrits sans accents.
 
 ## État actuel des formats
 
 | Format | État | Notes |
 |--------|------|-------|
-| TTF (TrueType) | ✅ Complet | — |
-| OTF avec glyf | ✅ Complet | — |
-| TTC | ✅ via faceIndex | — |
-| **OTF/CFF** | 🔶 Implémenté, limitation connue | Interpréteur Type 2 charstrings intégré directement dans `NkFontParser.cpp` (pas de fichiers séparés `NkFontCFF.h/cpp`). Voir « CFF — état réel » ci-dessous. |
+| TTF (TrueType) | ✅ Complet | - |
+| OTF avec glyf | ✅ Complet | - |
+| TTC | ✅ via faceIndex | - |
+| **OTF/CFF** | 🔶 Implémenté, limitation connue | Interpréteur Type 2 charstrings intégré directement dans `NkFontParser.cpp` (pas de fichiers séparés `NkFontCFF.h/cpp`). Voir « CFF : état réel » ci-dessous. |
 | **WOFF** | ✅ Complet | Décompresseur zlib/deflate (tinfl) intégré dans `NkFontParser.cpp`, branché dans `NkInitFontFace()`. |
 | WOFF2 | ❌ Non supporté | Nécessite Brotli, dépendance externe |
 | Type 1 | ❌ Non supporté | Abandon |
@@ -15,7 +20,7 @@
 
 ---
 
-## CFF — état réel de l'implémentation
+## CFF : état réel de l'implémentation
 
 Le support OTF/CFF **est branché et fonctionnel dans le chemin normal** :
 
@@ -39,14 +44,14 @@ l'API publique passe bien par cet interpréteur et produit des contours
 (voir l'appel dans `DecodeGlyphCFF`, `NkFontParser.cpp:1601`). Résultat :
 
 - Les opérateurs `callsubr` (10) et `callgsubr` (29) ont leur corps gardé par
-  `if (ctx.stackTop > 0 && lsubrs)` / `&& gsubrs` — toujours faux — donc **ils
+  `if (ctx.stackTop > 0 && lsubrs)` / `&& gsubrs` toujours faux : donc **ils
   ne font rien** : ni saut dans une subroutine, ni même dépilement de l'index
   (`NkFontParser.cpp:883-891`).
 - Le Private DICT n'est jamais localisé (l'opérateur Top DICT 18 `Private`
   n'est pas traité dans la boucle de parsing du Top DICT), donc les INDEX de
   **subroutines locales** ne sont jamais lus, et `nominalWidthX`/
-  `defaultWidthX` — bien que lus dans la mauvaise boucle (Top DICT au lieu de
-  Private DICT) — n'ont en pratique aucune valeur correcte.
+  `defaultWidthX` bien que lus dans la mauvaise boucle (Top DICT au lieu de
+  Private DICT) : n'ont en pratique aucune valeur correcte.
 - `seac` (accents composés) n'est pas géré.
 
 **Conséquence pratique** : les glyphes de polices OTF/CFF qui n'utilisent que
@@ -69,7 +74,7 @@ glyphes concernés, sans erreur signalée (retour `true` silencieux).
 
 ---
 
-## WOFF — état réel de l'implémentation
+## WOFF : état réel de l'implémentation
 
 Le WOFF est décompressé automatiquement et **branché dans le chemin normal** :
 
@@ -106,7 +111,7 @@ targetSize = 18px → scale = 18/64 = 0.28
 
 ---
 
-## SDF — Signed Distance Fields
+## SDF : Signed Distance Fields
 
 **Déjà implémenté et branché**, pas seulement planifié : `NkMakeSDFFromBitmap()`
 (`NkFontParser.cpp:1948`) génère la texture SDF à partir d'un bitmap alpha, et
@@ -131,15 +136,15 @@ float outline = smoothstep(0.4, 0.5, dist) * (1.0 - smoothstep(0.5, 0.6, dist));
 
 **Avantages :**
 - Qualité parfaite de 6px à 200px avec un seul atlas
-- Outline, ombre portée, glow — tout en shader, sans CPU
+- Outline, ombre portée, glow : tout en shader, sans CPU
 - Atlas plus petit (une seule taille de référence)
 
 **Reste à faire :** MSDF (Multi-channel SDF, pour des coins plus nets) n'est
-pas confirmé branché par cet audit — à vérifier séparément si nécessaire.
+pas confirmé branché par cet audit : à vérifier séparément si nécessaire.
 
 ---
 
-## Polices embarquées — comment ajouter
+## Polices embarquées : comment ajouter
 
 ```bash
 # 1. Téléchargez le TTF (ex: DroidSans, Apache 2.0)
@@ -158,7 +163,7 @@ DroidSans = 2,
 ```
 
 **Polices recommandées (open source, petites) :**
-- DroidSans.ttf — 190 Ko → ~50 Ko compressé (Apache 2.0)
-- Cousine-Regular.ttf — 200 Ko → ~55 Ko compressé (Apache 2.0)
-- Karla-Regular.ttf — 180 Ko → ~48 Ko compressé (OFL 1.1)
-- ProggyClean.ttf — 41 Ko → ~9 Ko compressé (MIT)
+- DroidSans.ttf : 190 Ko → ~50 Ko compressé (Apache 2.0)
+- Cousine-Regular.ttf : 200 Ko → ~55 Ko compressé (Apache 2.0)
+- Karla-Regular.ttf : 180 Ko → ~48 Ko compressé (OFL 1.1)
+- ProggyClean.ttf : 41 Ko → ~9 Ko compressé (MIT)

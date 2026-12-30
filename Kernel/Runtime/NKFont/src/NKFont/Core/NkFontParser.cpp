@@ -2,18 +2,18 @@
  * @file NkFontParser.cpp
  * @brief Parser TTF/OTF + rastériseur scanline.
  * @details CORRECTIONS V2.1 :
- *          #R1 — Rastériseur : règle even-odd winding correcte (clamp abs à [0,1]).
+ *          #R1 : Rastériseur : règle even-odd winding correcte (clamp abs à [0,1]).
  *                L'ancienne accumulation pouvait dépasser 1.0 sur des glyphes larges,
  *                créant des bandes horizontales alternées (lignes parasites).
- *          #R2 — Rastériseur : initialisation du pool active[] corrigée pour
+ *          #R2 : Rastériseur : initialisation du pool active[] corrigée pour
  *                les tableaux statiques (réinitialisation explicite à chaque appel).
- *          #A1 — Atlas Build() : l'advanceX était calculé sans tenir compte de
+ *          #A1 : Atlas Build() : l'advanceX était calculé sans tenir compte de
  *                l'oversampleH. Le quad bitmap fait bw pixels, mais la largeur
  *                réelle du glyphe est bw/oversampleH. Corrigé dans NkFontAtlas.cpp.
- *          #SDF — Nouveau : génération de texture SDF (Signed Distance Field)
+ *          #SDF : Nouveau : génération de texture SDF (Signed Distance Field)
  *                 pour rendu net à toute taille avec un seul atlas.
- *          #WOFF — Nouveau : décompression WOFF (zlib) avant parsing TTF.
- *          #CFF  — Nouveau : interpréteur Type 2 charstrings pour OTF/CFF.
+ *          #WOFF : Nouveau : décompression WOFF (zlib) avant parsing TTF.
+ *          #CFF : Nouveau : interpréteur Type 2 charstrings pour OTF/CFF.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -908,7 +908,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// GetGlyphShape — TTF + CFF
+		// GetGlyphShape : TTF + CFF
 		// ============================================================
 
 		namespace {
@@ -1207,7 +1207,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// RASTÉRISEUR SCANLINE — VERSION CORRIGÉE
+		// RASTÉRISEUR SCANLINE : VERSION CORRIGÉE
 		//
 		// CORRECTION #R1 : La règle non-zero winding génère des valeurs
 		// dans ]-∞, +∞[. La valeur absolue tronquée à [0,1] est correcte.
@@ -1532,7 +1532,7 @@ namespace nkentseu {
 		}
 
 		// ============================================================
-		// SDF — Signed Distance Field Generation
+		// SDF : Signed Distance Field Generation
 		// ============================================================
 
 		void NkMakeSDFFromBitmap(const nkft_uint8 *alpha, nkft_int32 w, nkft_int32 h, nkft_uint8 *sdfOut,

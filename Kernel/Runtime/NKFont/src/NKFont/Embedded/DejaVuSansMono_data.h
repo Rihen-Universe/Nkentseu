@@ -1,7 +1,7 @@
 /**
  * @file DejaVuSansMono_data.h
  * @brief Les octets compressés (deflate) de la police DejaVuSansMono (monospace à large couverture Unicode, licence Bitstream Vera), lus par NkFontEmbedded.cpp seul.
- * @details Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
+ * @details Auto-généré par Tools/EmbedFont.py : NE PAS ÉDITER
  *          Source  : DejaVuSansMono.ttf
  *          Taille  : 335,068 octets (original), 197,962 (zlib)
  *          Compression : 40.9%
@@ -23,10 +23,13 @@
 // DONNÉES COMPRESSÉES (zlib/deflate)
 // ============================================================
 
+/// @brief Taille en octets de la police DejaVuSansMono une fois décompressée (le fichier de police d'origine).
 static const nkft_uint32 sDejaVuSansMonoOriginalSize    = 335068u;
+/// @brief Taille en octets des données compressées de la police DejaVuSansMono (longueur du tableau ci-dessous).
 static const nkft_uint32 sDejaVuSansMonoCompressedSize  = 197962u;
 
 // Tableau de bytes compressés (hex) :
+/// @brief Police DejaVuSansMono compressée (zlib/deflate), embarquée dans l'exécutable ; à décompresser avant lecture.
 static const nkft_uint8  sDejaVuSansMonoCompressedData[197962] = {
 #include "NKFont/Embedded/Data/DejaVuSansMono_data_01.inl"
 #include "NKFont/Embedded/Data/DejaVuSansMono_data_02.inl"

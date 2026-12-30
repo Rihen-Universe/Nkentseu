@@ -13,10 +13,13 @@
 #ifndef NK_NKFONT_EMBEDDED_KARLAREGULAR_DATA_H
 #define NK_NKFONT_EMBEDDED_KARLAREGULAR_DATA_H
 
+    /// @brief Taille en octets de la police KarlaRegular une fois décompressée (le fichier de police d'origine).
     static const nkft_uint32 sKarlaRegularOriginalSize    = 16848u;
+    /// @brief Taille en octets des données compressées de la police KarlaRegular (longueur du tableau ci-dessous).
     static const nkft_uint32 sKarlaRegularCompressedSize  = 10012u;
 
     // Tableau de bytes compressés (hex) :
+    /// @brief Police KarlaRegular compressée (zlib/deflate), embarquée dans l'exécutable ; à décompresser avant lecture.
     static const nkft_uint8  sKarlaRegularCompressedData[10012] = {
 #include "NKFont/Embedded/Data/KarlaRegular_data_01.inl"
     };

@@ -180,7 +180,7 @@ namespace nkentseu {
 	// NkFontAtlas
 	// ============================================================
 	//
-	// DOCTRINE — NkFontAtlas / NkFont n'implementent PAS NkIResource (NKStream/NkIResource.h) : le texte
+	// DOCTRINE : NkFontAtlas / NkFont n'implementent PAS NkIResource (NKStream/NkIResource.h) : le texte
 	// (decision du 29/05/2026) est dans Docs/reference/fr/NKFont/NkFontAtlas.md, « Pourquoi l'atlas n'est
 	// pas une NkIResource ».
 	//
@@ -438,7 +438,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontGlyph3DVertex — Vertex pour mesh 3D extrudé
+	// NkFontGlyph3DVertex : Vertex pour mesh 3D extrudé
 	// ============================================================
 
 	/**
@@ -462,7 +462,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontGlyphMesh3D — Mesh complet pour un glyphe extrudé
+	// NkFontGlyphMesh3D : Mesh complet pour un glyphe extrudé
 	// ============================================================
 
 	/**

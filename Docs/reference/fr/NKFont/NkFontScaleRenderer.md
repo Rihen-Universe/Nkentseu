@@ -3,7 +3,7 @@ classe: NkFontScaleRenderer
 ---
 # NkFontScaleRenderer
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 
@@ -18,7 +18,7 @@ le shader `kNkFontFragSDF`).
 
 ### Textes d'origine, gardés
 
-L'en-tête disait : « Pour un rendu parfait à toute taille, il faudrait implémenter SDF (Signed Distance Fields) — voir
+L'en-tête disait : « Pour un rendu parfait à toute taille, il faudrait implémenter SDF (Signed Distance Fields), voir
 NkFontSdf.h (futur). » Le mode SDF existe depuis (dans NkFontAtlas ; NkFontSdf.h n'a pas été créé).
 
 Il portait aussi cet exemple, qui cite `atlas.GetFont` et `NkFontScaleRenderer::DrawText2D`, qui n'existent pas :

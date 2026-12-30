@@ -13,10 +13,13 @@
 #ifndef NK_NKFONT_EMBEDDED_DROIDSERIF_DATA_H
 #define NK_NKFONT_EMBEDDED_DROIDSERIF_DATA_H
 
+    /// @brief Taille en octets de la police DroidSerif une fois décompressée (le fichier de police d'origine).
     static const nkft_uint32 sDroidSerifOriginalSize    = 43648u;
+    /// @brief Taille en octets des données compressées de la police DroidSerif (longueur du tableau ci-dessous).
     static const nkft_uint32 sDroidSerifCompressedSize  = 27785u;
 
     // Tableau de bytes compressés (hex) :
+    /// @brief Police DroidSerif compressée (zlib/deflate), embarquée dans l'exécutable ; à décompresser avant lecture.
     static const nkft_uint8  sDroidSerifCompressedData[27785] = {
 #include "NKFont/Embedded/Data/DroidSerif_data_01.inl"
 #include "NKFont/Embedded/Data/DroidSerif_data_02.inl"

@@ -51,7 +51,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// HELPERS — VERSION COLUMN-MAJOR (standard NkMat4f)
+	// HELPERS : VERSION COLUMN-MAJOR (standard NkMat4f)
 	// ============================================================
 
 	static NkVec3f WorldTransform(const NkMat4f &m, float x, float y, float z) {
@@ -78,7 +78,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// GÉNÉRATION CORE — IMPLEMENTATION INTERNE
+	// GÉNÉRATION CORE : IMPLEMENTATION INTERNE
 	// ============================================================
 
 	static void GenerateGlyphMesh3DInternal(const NkFont *font, NkFontCodepoint cp, float scale, float extrusionDepth,
@@ -323,7 +323,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// API PUBLIQUE — IMPLEMENTATION
+	// API PUBLIQUE : IMPLEMENTATION
 	// ============================================================
 
 	NkFontGlyphMesh3D NkFont::GenerateGlyphMesh3D(NkFontCodepoint cp, float scale, float extrusionDepth,

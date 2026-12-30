@@ -2,7 +2,7 @@
  * @file NkFontSizeCache.h
  * @brief Une police à plusieurs tailles dans un atlas (NkFontSizeCache), ou une seule taille mise à l'échelle
  *        (NkFontScaleRenderer).
- * @details Cache de tailles de fontes — permet de changer la taille
+ * @details Cache de tailles de fontes : permet de changer la taille
  *            dynamiquement sans recréer l'atlas entier.
  *
  *          Stratégie :
@@ -38,7 +38,7 @@ namespace nkentseu {
 	struct NkFont;
 
 	// ============================================================
-	// NkFontSizeEntry — une entrée du cache
+	// NkFontSizeEntry : une entrée du cache
 	// ============================================================
 
 	/**
@@ -208,7 +208,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontScaleRenderer — affichage à taille variable sans rebuild
+	// NkFontScaleRenderer : affichage à taille variable sans rebuild
 	// ============================================================
 
 	/**

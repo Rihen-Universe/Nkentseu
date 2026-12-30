@@ -37,7 +37,7 @@
 namespace nkentseu {
 
 	// =========================================================================
-	// NkFontGlyphSource — une source de glyphes servie par les polices EMBARQUEES
+	// NkFontGlyphSource : une source de glyphes servie par les polices EMBARQUEES
 	// -------------------------------------------------------------------------
 	// Les fontes sont ouvertes A LA DEMANDE et gardees : ouvrir coute une
 	// decompression et un parsing de tables, et un document en redemande la meme

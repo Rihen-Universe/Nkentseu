@@ -3,7 +3,7 @@ classe: NkFontDetector
 ---
 # NkFontDetector
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 
@@ -35,4 +35,4 @@ NkFont* font = atlas.AddFontFromFile("myfont.ttf", 18.f, &cfg);
 `NkFontKind::NK_FontKind_Vector_CFF` portait cette limite, qui n'est plus vraie depuis le 06/10/2026 (NkFontCff.h exécute les
 subroutines) : « Police vectorielle OTF/CFF Type 2 (contours décodés via l'interpréteur charstring de
 NkFontParser.cpp). Limitation connue : callsubr/callgsubr ne sont pas exécutés (subroutines locales/globales non
-résolues) — voir NKFont/ROADMAP.md, section « CFF — état réel ». »
+résolues) : voir NKFont/ROADMAP.md, section « CFF, état réel ». »

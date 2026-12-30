@@ -7,9 +7,9 @@
  *            ✅ TTF SimpleGlyph + CompositeGlyph
  *            ✅ TTC (TrueType Collection) via faceIndex
  *            ✅ OTF avec table glyf (contours TrueType)
- *            ✅ OTF/CFF (Type 2 charstrings — interpréteur intégré)
+ *            ✅ OTF/CFF (Type 2 charstrings : interpréteur intégré)
  *            ✅ WOFF (décompresseur zlib intégré)
- *            ⚠  WOFF2 (Brotli — non supporté, dépendance externe requise)
+ *            ⚠  WOFF2 (Brotli : non supporté, dépendance externe requise)
  *            ✅ cmap format 4 (BMP) et format 12 (full Unicode)
  *            ✅ kern table format 0
  *            ✅ SDF generation (Signed Distance Field)
@@ -612,7 +612,7 @@ namespace nkentseu {
 									  nkft_float32 shy, NkGlyphId glyph, const NkVerticalSnapping *c);
 
 		// ============================================================
-		// SDF — Signed Distance Field
+		// SDF : Signed Distance Field
 		// ============================================================
 
 		/**

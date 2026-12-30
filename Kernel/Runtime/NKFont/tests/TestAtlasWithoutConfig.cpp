@@ -1,7 +1,7 @@
 /**
  * @file TestAtlasWithoutConfig.cpp
  * @brief UNE POLICE AJOUTEE SANS CONFIGURATION DOIT SE DESSINER.
- * @details POURQUOI CE FICHIER EXISTE (13/10/2026) — L'ATLAS ENTIEREMENT TRANSPARENT
+ * @details POURQUOI CE FICHIER EXISTE (13/10/2026) : L'ATLAS ENTIEREMENT TRANSPARENT
  *
  *          Un etudiant ecrit ce que l'en-tete lui propose :
  *

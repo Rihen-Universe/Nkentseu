@@ -66,7 +66,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// EvictLRU — supprime la moins récemment utilisée
+	// EvictLRU : supprime la moins récemment utilisée
 	// ============================================================
 
 	void NkFontSizeCache::EvictLRU() {

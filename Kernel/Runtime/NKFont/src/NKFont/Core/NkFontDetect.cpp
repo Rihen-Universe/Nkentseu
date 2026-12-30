@@ -40,7 +40,7 @@ namespace nkentseu {
 		(nkft_int32)(sizeof(mDefaultTestCodepoints) / sizeof(mDefaultTestCodepoints[0]));
 
 	// ============================================================
-	// GlyphHasCurves — analyse les vertices d'un glyphe
+	// GlyphHasCurves : analyse les vertices d'un glyphe
 	// ============================================================
 
 	bool NkFontDetector::GlyphHasCurves(const nkfont::NkFontFaceInfo *info, NkGlyphId glyph) {
@@ -59,7 +59,7 @@ namespace nkentseu {
 	}
 
 	// ============================================================
-	// DetectNativeSize — taille native d'une police bitmap
+	// DetectNativeSize : taille native d'une police bitmap
 	// ============================================================
 
 	nkft_float32 NkFontDetector::DetectNativeSize(const nkfont::NkFontFaceInfo *info) {
@@ -117,7 +117,7 @@ namespace nkentseu {
 		}
 
 		// ── Détection table de bitmaps embarqués ─────────────────────────────
-		// (EBDT/EBLC ou CBDT/CBLC — tables de glyphes bitmap dans les TTF)
+		// (EBDT/EBLC ou CBDT/CBLC : tables de glyphes bitmap dans les TTF)
 		// Note: on ne les lit pas, mais leur présence indique une police mixte.
 		// Pour simplifier on se base sur l'analyse des contours.
 

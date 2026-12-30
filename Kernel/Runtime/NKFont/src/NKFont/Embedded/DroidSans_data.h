@@ -13,10 +13,13 @@
 #ifndef NK_NKFONT_EMBEDDED_DROIDSANS_DATA_H
 #define NK_NKFONT_EMBEDDED_DROIDSANS_DATA_H
 
+    /// @brief Taille en octets de la police DroidSans une fois décompressée (le fichier de police d'origine).
     static const nkft_uint32 sDroidSansOriginalSize    = 190044u;
+    /// @brief Taille en octets des données compressées de la police DroidSans (longueur du tableau ci-dessous).
     static const nkft_uint32 sDroidSansCompressedSize  = 101781u;
 
     // Tableau de bytes compressés (hex) :
+    /// @brief Police DroidSans compressée (zlib/deflate), embarquée dans l'exécutable ; à décompresser avant lecture.
     static const nkft_uint8  sDroidSansCompressedData[101781] = {
 #include "NKFont/Embedded/Data/DroidSans_data_01.inl"
 #include "NKFont/Embedded/Data/DroidSans_data_02.inl"

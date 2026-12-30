@@ -31,7 +31,7 @@
 namespace nkentseu {
 
 	// ============================================================
-	// NkFontKind — Classification du type de fonte
+	// NkFontKind : Classification du type de fonte
 	// ============================================================
 
 	/**
@@ -57,7 +57,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontProfile — Profil détecté d'une fonte
+	// NkFontProfile : Profil détecté d'une fonte
 	// ============================================================
 
 	/**
@@ -108,7 +108,7 @@ namespace nkentseu {
 	};
 
 	// ============================================================
-	// NkFontDetector — Analyse automatique d'une fonte
+	// NkFontDetector : Analyse automatique d'une fonte
 	// ============================================================
 
 	/**
