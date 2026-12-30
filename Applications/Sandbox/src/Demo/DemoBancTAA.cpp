@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoBancTAA.cpp
  * @brief (17/11/2026, temps-reel-realiste) LE BANC DU TAA : `renderdemo --demo=BancTAA`.
@@ -25,9 +28,9 @@
  *            NK_BANC_TAA_W, _H   taille de RENDU (SetRenderSizeOverride + cible de cette taille) ; defaut : la fenetre
  *            NK_BANC_TAA_LUMIERE <image> : le soleil passe de 3 a 3,9 a cette image (le retard de l'historique)
  *            NK_BANC_TAA_CAMFIXE 1 : la camera ne bouge jamais, la boite glisse seule des la 48e image (le fantome)
- *            NK_BANC_TAA_VERTICAL 1 : (18/11/2026) la camera MONTE de 1 cm par image au lieu de glisser (le signe Y des vecteurs)
- *            NK_BANC_EXPO_LOCALE <force> : (18/11/2026, trr7) l'exposition AUTOMATIQUE allumee et l'exposition locale a cette
- *                                 force (0 : eteinte) : le chrono de son cout en vraie taille (avec NK_BANC_TAA_W/H et _CHRONO)
+ *            NK_BANC_TAA_VERTICAL 1 : (18/11/2026) la camera MONTE de 1 cm par image au lieu de glisser (le signe Y des
+ * vecteurs) NK_BANC_EXPO_LOCALE <force> : (18/11/2026, trr7) l'exposition AUTOMATIQUE allumee et l'exposition locale a
+ * cette force (0 : eteinte) : le chrono de son cout en vraie taille (avec NK_BANC_TAA_W/H et _CHRONO)
  *            NK_BANC_TAA_VARIANTES <bits> : (02/12/2026, trr21) les variantes du TAA posees par la CONFIGURATION
  *                                 (NkPostConfig::taaVariants) ; NK_TAA_VARIANTE, la variable de mesure, l'emporte
  *          La version du TAA (v2 ou v1) vient du moteur : NK_TAA_V1=1 (NkTAAVersion.h), la contre-epreuve.
@@ -91,9 +94,10 @@ namespace nkentseu {
 					// 3840x1421 obtenu le 17/11, cadrage different) ; la reference se rend donc par
 					// SetRenderSizeOverride dans une cible de cette taille, la fenetre n'y est pour rien
 					uint32 rw = 0, rh = 0;
-					uint32 lumiere = 0; ///< NK_BANC_TAA_LUMIERE : l'image ou le soleil change (0 = jamais)
-					uint32 camFixe = 0; ///< NK_BANC_TAA_CAMFIXE=1 : la camera ne bouge jamais, la boite glisse seule
-					uint32 vertical = 0; ///< NK_BANC_TAA_VERTICAL=1 (18/11/2026) : la camera monte de 1 cm par image au lieu de glisser
+					uint32 lumiere = 0;	 ///< NK_BANC_TAA_LUMIERE : l'image ou le soleil change (0 = jamais)
+					uint32 camFixe = 0;	 ///< NK_BANC_TAA_CAMFIXE=1 : la camera ne bouge jamais, la boite glisse seule
+					uint32 vertical = 0; ///< NK_BANC_TAA_VERTICAL=1 (18/11/2026) : la camera monte de 1 cm par image au
+										 ///< lieu de glisser
 					bool surtaille = false;
 					uint32 chrono = 0, nChrono = 0, nGpu = 0;
 					float64 sommeMs = 0.0, maxMs = 0.0, sommeGpu = 0.0; // GPU : horodatages du moteur (OpenGL seul)
@@ -140,7 +144,8 @@ namespace nkentseu {
 			c.postProcess.taa = !(aa && aa[0]) || Egal(aa, "taa");
 			c.postProcess.fxaa = Egal(aa, "fxaa");
 			// (02/12/2026, trr21) NK_BANC_TAA_VARIANTES <bits> : les variantes posees par la CONFIGURATION
-			// (NkPostConfig::taaVariants, la demande D1 du rendu de Noge) : le banc de la configuration contre NK_TAA_VARIANTE
+			// (NkPostConfig::taaVariants, la demande D1 du rendu de Noge) : le banc de la configuration contre
+			// NK_TAA_VARIANTE
 			const uint32 variantes = BancEntier("NK_BANC_TAA_VARIANTES", 0xFFFFFFFFu);
 			if (variantes != 0xFFFFFFFFu)
 				c.postProcess.taaVariants = (int32)variantes;
@@ -203,7 +208,8 @@ namespace nkentseu {
 				}
 				if (st->surtaille) {
 					ctx.renderer->SetRenderSizeOverride(st->rw, st->rh);
-					logger.Infof("[BancTAA] taille de rendu %ux%u (fenetre %ux%u)\n", st->rw, st->rh, ctx.width, ctx.height);
+					logger.Infof("[BancTAA] taille de rendu %ux%u (fenetre %ux%u)\n", st->rw, st->rh, ctx.width,
+								 ctx.height);
 				}
 				renderer::NkOffscreenDesc od;
 				od.width = st->rw;
@@ -214,7 +220,8 @@ namespace nkentseu {
 				od.name = "BancTAA";
 				st->cibleOk = st->cible.Init(ctx.renderer->GetDevice(), ctx.renderer->GetTextures(), od);
 				if (st->cibleOk)
-					ctx.renderer->SetFinalColorTarget(ctx.renderer->GetTextures()->GetRHIHandle(st->cible.GetColorResult()));
+					ctx.renderer->SetFinalColorTarget(
+						ctx.renderer->GetTextures()->GetRHIHandle(st->cible.GetColorResult()));
 				else
 					logger.Errorf("[BancTAA] REFUS : cible hors ecran refusee, aucune capture\n");
 			}
@@ -288,17 +295,18 @@ namespace nkentseu {
 			}
 			// la palissade proche (barreaux de 2,5 cm : ~2 pixels) et la lointaine (2 cm a 12 m : sous le pixel)
 			for (int32 i = 0; i < 40; ++i)
-				Pave(r3d, cube, {-3.9f + 0.2f * (float32)i, 0.7f, -1.f}, {0.025f, 1.4f, 0.025f}, 0.f, {0.85f, 0.85f, 0.82f},
-					 0.6f, 0.f);
+				Pave(r3d, cube, {-3.9f + 0.2f * (float32)i, 0.7f, -1.f}, {0.025f, 1.4f, 0.025f}, 0.f,
+					 {0.85f, 0.85f, 0.82f}, 0.6f, 0.f);
 			for (int32 i = 0; i < 60; ++i)
-				Pave(r3d, cube, {-6.f + 0.2f * (float32)i, 0.9f, -6.f}, {0.02f, 1.8f, 0.02f}, 0.f, {0.15f, 0.15f, 0.16f},
-					 0.5f, 0.f);
+				Pave(r3d, cube, {-6.f + 0.2f * (float32)i, 0.9f, -6.f}, {0.02f, 1.8f, 0.02f}, 0.f,
+					 {0.15f, 0.15f, 0.16f}, 0.5f, 0.f);
 			// deux lisses presque horizontales (penchees de 2 degres : l'escalier de pixels le plus long)
 			for (int32 k = 0; k < 2; ++k) {
 				NkDrawCall3D dc;
 				dc.mesh = cube;
 				const NkVec3f c = {0.f, 0.4f + 0.8f * (float32)k, -0.95f};
-				dc.transform = NkMat4f::Translate(c) * NkMat4f::RotationZ(NkAngle::FromRad(math::NkRadiansFromDegrees(2.f))) *
+				dc.transform = NkMat4f::Translate(c) *
+							   NkMat4f::RotationZ(NkAngle::FromRad(math::NkRadiansFromDegrees(2.f))) *
 							   NkMat4f::Scale({8.f, 0.02f, 0.02f});
 				dc.aabb = Boite(c, {4.1f, 0.2f, 0.05f});
 				dc.tint = {0.9f, 0.88f, 0.8f};
@@ -327,9 +335,10 @@ namespace nkentseu {
 				NkDrawCall3D dc;
 				dc.mesh = cube;
 				const NkVec3f c = {0.f, 3.0f + 0.35f * (float32)k, -4.f};
-				dc.transform = NkMat4f::Translate(c) *
-							   NkMat4f::RotationZ(NkAngle::FromRad(math::NkRadiansFromDegrees(3.f + 2.f * (float32)k))) *
-							   NkMat4f::Scale({12.f, 0.015f, 0.015f});
+				dc.transform =
+					NkMat4f::Translate(c) *
+					NkMat4f::RotationZ(NkAngle::FromRad(math::NkRadiansFromDegrees(3.f + 2.f * (float32)k))) *
+					NkMat4f::Scale({12.f, 0.015f, 0.015f});
 				dc.aabb = Boite(c, {6.1f, 0.7f, 0.05f});
 				dc.tint = {0.05f, 0.05f, 0.05f};
 				dc.roughness = 0.6f;

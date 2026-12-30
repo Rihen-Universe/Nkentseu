@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /*
  * NKUI_MAINTENANCE_GUIDE
@@ -236,7 +238,8 @@ float4 PSMain(PSIn i) : SV_Target {
 				shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx12, "PSMain");
 			} else if (mApi == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				NkShaderConvertResult vert = CompileVkSpirv(kVertVk, NkSLStage::NK_SLStage_Vertex, "NkUIBackend.vert");
-				NkShaderConvertResult frag = CompileVkSpirv(kFragVk, NkSLStage::NK_SLStage_Fragment, "NkUIBackend.frag");
+				NkShaderConvertResult frag =
+					CompileVkSpirv(kFragVk, NkSLStage::NK_SLStage_Fragment, "NkUIBackend.frag");
 				if (!vert.success || !frag.success) {
 					logger.Errorf("[NkUINKRHIBackend] Vulkan shader compilation failed\n");
 					return false;
@@ -257,7 +260,8 @@ float4 PSMain(PSIn i) : SV_Target {
 				.AddBinding(0, sizeof(NkUIVertex));
 
 			NkDescriptorSetLayoutDesc descLayout;
-			descLayout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+			descLayout.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+						   NkShaderStage::NK_SLStage_Fragment);
 			descLayout.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Vertex);
 			mLayout = mDevice->CreateDescriptorSetLayout(descLayout);
 			if (!mLayout.IsValid()) {

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Demo5_Materials.cpp
  * @brief Demo 5 : evolutions M.2+ par dessus Demo4
@@ -824,7 +827,7 @@ namespace nkentseu {
 			// immediatement le mecanisme N-couches.
 			static const NkMaterialType kTypes[5] = {
 				NkMaterialType::NK_MaterialType_PBR_Metallic, NkMaterialType::NK_MaterialType_PBR_Metallic,
-				NkMaterialType::NK_MaterialType_Toon,		 NkMaterialType::NK_MaterialType_Anime,
+				NkMaterialType::NK_MaterialType_Toon,		  NkMaterialType::NK_MaterialType_Anime,
 				NkMaterialType::NK_MaterialType_Layered, // remplace NK_UNLIT pour M.1 demo
 			};
 

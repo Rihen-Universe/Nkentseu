@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoIKChar.cpp
  * @brief NkAnima M0 (d / d-bis) : IK FABRIK sur un VRAI personnage glTF
@@ -651,7 +654,10 @@ namespace nkentseu {
 			// ── Squelette debug-lines (toujours utile : montre la chaine IK) ──────
 			// Sans mesh : squelette complet. Avec mesh : seulement la chaine IK + la
 			// cible (le reste serait noyé dans le mesh opaque).
-			auto WP = [&](uint32 j) -> NkVec3f { return JointPos(st->world[j]); };
+			auto WP = [&](uint32 j) -> NkVec3f {
+				// Corps de la fonction locale.
+				return JointPos(st->world[j]);
+			};
 			const float32 jr = st->reach * 0.04f;
 			if (!meshSubmitted) {
 				for (uint32 j = 0; j < jc; ++j) {

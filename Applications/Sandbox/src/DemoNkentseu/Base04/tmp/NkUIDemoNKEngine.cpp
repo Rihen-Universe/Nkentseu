@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKWindow/NKMain.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -232,7 +234,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkClock clock;
 	NkEventSystem &events = NkEvents();
 
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {
 		W = static_cast<uint32>(e->GetWidth());
 		H = static_cast<uint32>(e->GetHeight());
@@ -282,7 +287,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		if (key != nkui::NkKey::NK_Key_Unknown)
 			input.SetKey(key, false);
 	});
-	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) { AddUtf8ToInput(input, e->GetUtf8()); });
+	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) {
+		// Corps de la fonction locale.
+		AddUtf8ToInput(input, e->GetUtf8());
+	});
 
 	while (running) {
 		input.BeginFrame();

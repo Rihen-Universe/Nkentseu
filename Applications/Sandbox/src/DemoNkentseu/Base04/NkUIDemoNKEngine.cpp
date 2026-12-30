@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkUIDemoNKEngine.cpp
  * @brief DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
@@ -227,7 +230,8 @@ static void LoadFonts(NkUIFontManager &mgr) {
 	}
 
 	if (loaded == 0) {
-		int32 fontIdx = mgr.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 18.0f, "ProggyCleanEmbedded");
+		int32 fontIdx =
+			mgr.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, 18.0f, "ProggyCleanEmbedded");
 		++loaded;
 	}
 
@@ -394,7 +398,10 @@ int nkmain(const NkEntryState &state) {
 	NkEventSystem &events = NkEvents();
 
 	// ── Callbacks événements ──────────────────────────────────────────────────
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {
 		W = static_cast<uint32>(e->GetWidth());
 		H = static_cast<uint32>(e->GetHeight());
@@ -444,7 +451,10 @@ int nkmain(const NkEntryState &state) {
 		if (key != NkKey::NK_Key_Unknown)
 			input.SetKey(key, false);
 	});
-	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) { AddUtf8ToInput(input, e->GetUtf8()); });
+	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) {
+		// Corps de la fonction locale.
+		AddUtf8ToInput(input, e->GetUtf8());
+	});
 
 	logger.Infof("[nkmain] Boucle principale...\n");
 

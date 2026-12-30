@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Nkfontgltest.cpp
  * @brief Test NKFont SANS NKRHI — OpenGL 3.3 direct via GLAD.
@@ -732,7 +735,8 @@ int nkmain(const NkEntryState &state) {
 	desc.opengl.majorVersion = 4;
 	desc.opengl.minorVersion = 6;
 	desc.opengl.profile = NkGLProfile::NK_GLProfile_Core;
-	desc.opengl.contextFlags = NkGLContextFlags::NK_GLContextFlags_Forward_Compat | NkGLContextFlags::NK_GLContextFlags_Debug;
+	desc.opengl.contextFlags =
+		NkGLContextFlags::NK_GLContextFlags_Forward_Compat | NkGLContextFlags::NK_GLContextFlags_Debug;
 	desc.opengl.runtime.installDebugCallback = true;
 	desc.opengl.msaaSamples = 4;
 	desc.opengl.srgbFramebuffer = true;
@@ -779,7 +783,10 @@ int nkmain(const NkEntryState &state) {
 	bool running = true;
 
 	auto &ev = NkEvents();
-	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;

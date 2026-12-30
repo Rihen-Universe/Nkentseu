@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file main.cpp
  * @brief Renderdemo entry point (NkRenderer v5.0)
@@ -46,10 +49,10 @@
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h" // NK_CAPTURE (validation headless)
 #include "NKRenderer/Tools/Offscreen/NkFrameCapture.h"	  // NK_RECORD (capture async -> video)
 #include "NKMedia/Video/NkVideoRecorder.h"
-#include "NKThreading/NkThread.h" // NK_RECORD : finalisation MP4 asynchrone (fix freeze F9)
+#include "NKThreading/NkThread.h"					// NK_RECORD : finalisation MP4 asynchrone (fix freeze F9)
 #include "NKRenderer/Streaming/NkStreamingSystem.h" // NK_STREAM_TEST : self-test streaming reel
 #include "NKMemory/NkAllocator.h" // NK_RECORD : recorder alloue (possede par le thread de finalisation)				  // NK_RECORD (encodage MP4/H.264 threade)
-#include "NKFileSystem/NkFile.h"  // Android : SetAndroidAssetSubFolder (shaders lus depuis assets/ de l'APK)
+#include "NKFileSystem/NkFile.h" // Android : SetAndroidAssetSubFolder (shaders lus depuis assets/ de l'APK)
 
 namespace nkentseu {
 	struct NkEntryState;
@@ -434,11 +437,11 @@ namespace nkentseu {
 					// l'ombre est eteint — sinon le banc mesurerait la somme de
 					// deux causes et n'en separerait aucune.
 					auto c = NkRendererConfig::ForGame(api, w, h);
-					c.shadow.cascadeCount = 1; // une seule cascade : pas de transition qui scintille
+					c.shadow.cascadeCount = 1;	// une seule cascade : pas de transition qui scintille
 					c.postProcess.ssao = false; // l'occlusion ambiante a son propre grain
 					c.postProcess.ssr = false;
 					c.postProcess.bloom = false; // un bloom etalerait le sel et le ferait fondre
-					c.postProcess.fxaa = false; // ⚠️ un anticrenelage EFFACERAIT ce qu'on vient mesurer
+					c.postProcess.fxaa = false;	 // ⚠️ un anticrenelage EFFACERAIT ce qu'on vient mesurer
 					// ⚠️ VRAI, ET C'EST OBLIGATOIRE. Je l'avais mis a FAUX en pensant
 					// que `SetSkyboxEnabled(true)` de la demo suffirait. Mesure :
 					// le ciel sortait en APLAT gris uniforme (214/213/212 sur tout
@@ -495,7 +498,7 @@ int nkmain(const NkEntryState &state) {
 	// Want d'`aa start` et la relayer ArkTS -> NAPI — exige de generer
 	// EntryAbility.ets nous-memes : chantier « tout depuis Jenga », a venir.
 #ifndef NK_DEFAULT_DEMO
-	#define NK_DEFAULT_DEMO 0
+#define NK_DEFAULT_DEMO 0
 #endif
 	// Dorsal : un mot inconnu est REFUSE EN LE NOMMANT, avant toute fenetre (cf.
 	// ParseBackend, DemoCommon.h). Il retombait en silence sur OpenGL.
@@ -646,42 +649,42 @@ int nkmain(const NkEntryState &state) {
 	// `--demo=<nom>` existe pour empecher. Un nom designe une entree de la table ;
 	// il n'a rien a faire dans une correspondance ecrite pour des numeros.
 	if (demoArgName.Empty()) {
-	if (demoIx == 4)
-		demoIx = 3;
-	if (demoIx == 5)
-		demoIx = 4;
-	if (demoIx == 6)
-		demoIx = 5;
-	if (demoIx == 7)
-		demoIx = 6;
-	if (demoIx == 8)
-		demoIx = 7;
-	if (demoIx == 9)
-		demoIx = 8;
-	if (demoIx == 10)
-		demoIx = 9; // Demo10 PhaseNv1 -> kDemos[9]
-	if (demoIx == 11)
-		demoIx = 10; // Demo11 FPSArena -> kDemos[10]
-	if (demoIx == 12)
-		demoIx = 11; // DemoGLTF       -> kDemos[11]
-	if (demoIx == 13)
-		demoIx = 12; // DemoSkin       -> kDemos[12]
-	if (demoIx == 14)
-		demoIx = 13; // DemoIK         -> kDemos[13]
-	if (demoIx == 15)
-		demoIx = 14; // DemoIKChar     -> kDemos[14]
-	if (demoIx == 16)
-		demoIx = 15; // DemoAnim       -> kDemos[15]
-	if (demoIx == 17)
-		demoIx = 16; // DemoAnimIK     -> kDemos[16]
-	if (demoIx == 18)
-		demoIx = 17; // DemoNKGen      -> kDemos[17]
-	if (demoIx == 19)
-		demoIx = 18; // DemoStream     -> kDemos[18]
-	if (demoIx == 20)
-		demoIx = 19; // DemoTexturesPBR -> kDemos[19]
-	if (demoIx == 21)
-		demoIx = 20; // DemoBancOmbre   -> kDemos[20]
+		if (demoIx == 4)
+			demoIx = 3;
+		if (demoIx == 5)
+			demoIx = 4;
+		if (demoIx == 6)
+			demoIx = 5;
+		if (demoIx == 7)
+			demoIx = 6;
+		if (demoIx == 8)
+			demoIx = 7;
+		if (demoIx == 9)
+			demoIx = 8;
+		if (demoIx == 10)
+			demoIx = 9; // Demo10 PhaseNv1 -> kDemos[9]
+		if (demoIx == 11)
+			demoIx = 10; // Demo11 FPSArena -> kDemos[10]
+		if (demoIx == 12)
+			demoIx = 11; // DemoGLTF       -> kDemos[11]
+		if (demoIx == 13)
+			demoIx = 12; // DemoSkin       -> kDemos[12]
+		if (demoIx == 14)
+			demoIx = 13; // DemoIK         -> kDemos[13]
+		if (demoIx == 15)
+			demoIx = 14; // DemoIKChar     -> kDemos[14]
+		if (demoIx == 16)
+			demoIx = 15; // DemoAnim       -> kDemos[15]
+		if (demoIx == 17)
+			demoIx = 16; // DemoAnimIK     -> kDemos[16]
+		if (demoIx == 18)
+			demoIx = 17; // DemoNKGen      -> kDemos[17]
+		if (demoIx == 19)
+			demoIx = 18; // DemoStream     -> kDemos[18]
+		if (demoIx == 20)
+			demoIx = 19; // DemoTexturesPBR -> kDemos[19]
+		if (demoIx == 21)
+			demoIx = 20; // DemoBancOmbre   -> kDemos[20]
 	} // fin du bloc d'alias : ignore quand la demo a ete designee par son NOM
 	if (demoIx < 0 || (uint32)demoIx >= kDemoCount)
 		demoIx = 0;
@@ -719,13 +722,16 @@ int nkmain(const NkEntryState &state) {
 	if (const char *tag = getenv("NK_WINDOW_TAG"); tag && tag[0])
 		wcfg.title = NkFormat("{0} -- {1}", tag, wcfg.title);
 	else if (const char *vp = getenv("NK_VEHICLE_PROBE"); vp && vp[0] == '1')
-		wcfg.title = NkFormat("*** SONDE DE MESURE - CETTE FENETRE N'EST PAS LE PRODUIT *** -- {0}",
-							  wcfg.title);
+		wcfg.title = NkFormat("*** SONDE DE MESURE - CETTE FENETRE N'EST PAS LE PRODUIT *** -- {0}", wcfg.title);
 	wcfg.width = 1280;
 	wcfg.height = 720;
 	// NK_WIN_W / NK_WIN_H : fenetre petite pour une sonde (2026-09-04)
-	if (const char *e = getenv("NK_WIN_W")) if (atoi(e) >= 320) wcfg.width = (uint32)atoi(e);
-	if (const char *e = getenv("NK_WIN_H")) if (atoi(e) >= 200) wcfg.height = (uint32)atoi(e);
+	if (const char *e = getenv("NK_WIN_W"))
+		if (atoi(e) >= 320)
+			wcfg.width = (uint32)atoi(e);
+	if (const char *e = getenv("NK_WIN_H"))
+		if (atoi(e) >= 200)
+			wcfg.height = (uint32)atoi(e);
 	wcfg.centered = true;
 	wcfg.resizable = true;
 	// (17/11/2026) NK_FENETRE_CACHEE=1 : fenetre invisible pendant les bancs (regle de la machine, meme variable que
@@ -797,7 +803,7 @@ int nkmain(const NkEntryState &state) {
 		if (const char *sonde = getenv("NK_SONDE"); sonde && sonde[0] && sonde[0] != '0')
 			titre += "*** SONDE DE MESURE - CETTE FENETRE N'EST PAS LE PRODUIT *** ";
 		titre += NkFormat("NkRenderer demo : {0} — {1}", demo.name, NkGraphicsApiName(device->GetApi()));
-		static const char *const kLeviers[] = {"NK_BANC_POST",		"NK_BANC_RESIZE",	  "NK_BANC_SURTAILLE",
+		static const char *const kLeviers[] = {"NK_BANC_POST",		"NK_BANC_RESIZE",	 "NK_BANC_SURTAILLE",
 											   "NK_BANC_HORSECRAN", "NK_AGENT_ONRESIZE", "NK_DEFERRED"};
 		NkString leviers;
 		for (const char *nom : kLeviers) {
@@ -949,9 +955,9 @@ int nkmain(const NkEntryState &state) {
 			const bool okFail = stream.GetFailedCount() == 1;
 			logger.Infof("[main] STREAM self-test : it=%u resident=%u (handles=%u) evicted=%u failed=%u "
 						 "used=%.2fMiB -> res=%d evict=%d budget=%d fail=%d\n",
-						 it, stream.GetResidentCount(), validHandles, stream.GetEvictedCount(),
-						 stream.GetFailedCount(), (float64)stream.GetUsedBytes() / (1024.0 * 1024.0), okRes ? 1 : 0,
-						 okEvict ? 1 : 0, okBudget ? 1 : 0, okFail ? 1 : 0);
+						 it, stream.GetResidentCount(), validHandles, stream.GetEvictedCount(), stream.GetFailedCount(),
+						 (float64)stream.GetUsedBytes() / (1024.0 * 1024.0), okRes ? 1 : 0, okEvict ? 1 : 0,
+						 okBudget ? 1 : 0, okFail ? 1 : 0);
 			stream.Shutdown();
 		}
 	}
@@ -979,7 +985,10 @@ int nkmain(const NkEntryState &state) {
 	bool recordTogglePending = false; // INSER (declare avant le callback clavier qui le capture)
 	NkEventSystem &events = NkEvents();
 
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
@@ -991,8 +1000,7 @@ int nkmain(const NkEntryState &state) {
 			// Touche INSER : les F1-F12 sont toutes prises par les demos
 			// (conflit constate : F9 = softness ombres / modificateur en demo 2).
 			recordTogglePending = true;
-		}
-		else if (e->GetKey() == NkKey::NK_Key_F1 && renderer) {
+		} else if (e->GetKey() == NkKey::NK_Key_F1 && renderer) {
 			const float32 cur = renderer->GetFrameRateCap();
 			static float32 sLast = 120.f;
 			if (cur > 0.f) {
@@ -1089,7 +1097,7 @@ int nkmain(const NkEntryState &state) {
 	if (recEnv && recEnv[0])
 		snprintf(recordPath, sizeof(recordPath), "%s", recEnv);
 	bool recording = recordPath[0] != 0;
-	uint32 recordSeq = 0;			  // noms auto nk_record_NNN.mp4 (toggle INSER)
+	uint32 recordSeq = 0; // noms auto nk_record_NNN.mp4 (toggle INSER)
 	renderer::NkOffscreenTarget recordTarget;
 	renderer::NkFrameCapture recordCapture;
 	media::NkVideoRecorder *recorder = nullptr; // alloue au demarrage d'un enregistrement
@@ -1149,9 +1157,8 @@ int nkmain(const NkEntryState &state) {
 		recordCapture.Shutdown();
 		recordTarget.Shutdown();
 		if (recorder)
-			logger.Infof("[main] NK_RECORD stats : file=%d, droppees=%llu, encodage=%.1f fps\n",
-						 recorder->QueueDepth(), (unsigned long long)recorder->DroppedFrames(),
-						 recorder->EncodeFps());
+			logger.Infof("[main] NK_RECORD stats : file=%d, droppees=%llu, encodage=%.1f fps\n", recorder->QueueDepth(),
+						 (unsigned long long)recorder->DroppedFrames(), recorder->EncodeFps());
 		// ... et FINALISE le MP4 sur un THREAD DEDIE : recorder->End() draine
 		// toute la file d'encodage (potentiellement des secondes) — sur le
 		// thread de rendu ca FIGEAIT l'application (bug F9 constate par Rihen).
@@ -1255,7 +1262,8 @@ int nkmain(const NkEntryState &state) {
 						  recordCapture.Init(device, fd) &&
 						  recorder->Begin(recordPath, (int32)vw, (int32)vh, recordFps, 1, recordQp,
 										  /*maxQueuedFrames*/ 32,
-										  recordMjpeg ? media::NkRecorderCodec::NK_RecorderCodec_MJPEG : media::NkRecorderCodec::NK_RecorderCodec_H264,
+										  recordMjpeg ? media::NkRecorderCodec::NK_RecorderCodec_MJPEG
+													  : media::NkRecorderCodec::NK_RecorderCodec_H264,
 										  recordMjpegQ);
 				if (ok && recOutW)
 					renderer->SetRenderSizeOverride(rw, rh); // rendu interne a la taille d'export
@@ -1322,7 +1330,8 @@ int nkmain(const NkEntryState &state) {
 				od.readback = true;
 				od.name = "nk_capture";
 				if (captureTarget.Init(device, renderer->GetTextures(), od)) {
-					renderer->SetFinalColorTarget(renderer->GetTextures()->GetRHIHandle(captureTarget.GetColorResult()));
+					renderer->SetFinalColorTarget(
+						renderer->GetTextures()->GetRHIHandle(captureTarget.GetColorResult()));
 					captureArmed = true;
 				} else {
 					logger.Warnf("[main] NK_CAPTURE: offscreen init KO, capture annulee\n");
@@ -1331,8 +1340,8 @@ int nkmain(const NkEntryState &state) {
 			} else if (captureArmed && ctx.frame > captureFrame) {
 				device->WaitIdle();
 				const bool ok = captureTarget.Capture(capturePath);
-				logger.Infof("[main] NK_CAPTURE frame %llu -> %s (%s)\n",
-							 (unsigned long long)ctx.frame, capturePath, ok ? "OK" : "ECHEC");
+				logger.Infof("[main] NK_CAPTURE frame %llu -> %s (%s)\n", (unsigned long long)ctx.frame, capturePath,
+							 ok ? "OK" : "ECHEC");
 				renderer->SetFinalColorTarget(NkTextureHandle{});
 				captureTarget.Shutdown();
 				captureFrame = 0; // one-shot

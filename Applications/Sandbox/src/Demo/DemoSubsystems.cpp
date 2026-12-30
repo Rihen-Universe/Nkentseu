@@ -1,10 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoSubsystems.cpp
  * @brief Demo 0
  * @details Demontre l'API runtime EnableSubsystem / DisableSubsystem / IsSubsystemActive.
  *
  *          Scenario :
- *            - Demarre avec NK_SubsystemFlags_Render_2D + NK_SubsystemFlags_Text + NK_SubsystemFlags_Overlay (config minimaliste)
+ *            - Demarre avec NK_SubsystemFlags_Render_2D + NK_SubsystemFlags_Text + NK_SubsystemFlags_Overlay (config
+ * minimaliste)
  *            - Toutes les 2 secondes, active ou desactive un sous-systeme et logue l'etat
  *            - Le rendu 2D affiche en continu un fond colore + texte avec l'etat courant
  *
@@ -49,12 +53,12 @@ namespace nkentseu {
 			if (st->toggleTimer >= 2.0f) {
 				st->toggleTimer = 0.f;
 				const NkSubsystemFlags rotate[] = {
-					NK_SubsystemFlags_Render_3D,		// active 3D
+					NK_SubsystemFlags_Render_3D,	// active 3D
 					NK_SubsystemFlags_Shadow,		// ajoute shadows
 					NK_SubsystemFlags_Post_Process, // ajoute post-process
 					NK_SubsystemFlags_VFX,			// ajoute VFX
 					NK_SubsystemFlags_Animation,	// ajoute animation
-					NK_SubsystemFlags_Render_3D,		// desactive 3D (cascade : ferme aussi shadow/anim)
+					NK_SubsystemFlags_Render_3D,	// desactive 3D (cascade : ferme aussi shadow/anim)
 				};
 				const uint32 N = (uint32)(sizeof(rotate) / sizeof(rotate[0]));
 				NkSubsystemFlags target = rotate[st->toggleStep % N];
@@ -65,7 +69,7 @@ namespace nkentseu {
 										 : target == NK_SubsystemFlags_Post_Process ? "POST_PROCESS"
 										 : target == NK_SubsystemFlags_VFX			? "VFX"
 										 : target == NK_SubsystemFlags_Animation	? "ANIMATION"
-																		: "?";
+																					: "?";
 
 				if (ctx.renderer->IsSubsystemActive(target)) {
 					ctx.renderer->DisableSubsystem(target);

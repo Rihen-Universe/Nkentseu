@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file main5.cpp
  * @brief ex04_pattern_c_callbacks.cpp
@@ -210,14 +213,20 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 		logger.Info("[CB:WindowMgr] Resize -> {0}x{1}", ev->GetWidth(), ev->GetHeight());
 	});
 
-	es.AddEventCallback<NkWindowFocusGainedEvent>(
-		[](NkWindowFocusGainedEvent * /*ev*/) { logger.Info("[CB:WindowMgr] Focus gained"); });
+	es.AddEventCallback<NkWindowFocusGainedEvent>([](NkWindowFocusGainedEvent * /*ev*/) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:WindowMgr] Focus gained");
+	});
 
-	es.AddEventCallback<NkWindowFocusLostEvent>(
-		[](NkWindowFocusLostEvent * /*ev*/) { logger.Info("[CB:WindowMgr] Focus lost"); });
+	es.AddEventCallback<NkWindowFocusLostEvent>([](NkWindowFocusLostEvent * /*ev*/) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:WindowMgr] Focus lost");
+	});
 
-	es.AddEventCallback<NkWindowMoveEvent>(
-		[](NkWindowMoveEvent *ev) { logger.Info("[CB:WindowMgr] Moved ({0},{1})", ev->GetX(), ev->GetY()); });
+	es.AddEventCallback<NkWindowMoveEvent>([](NkWindowMoveEvent *ev) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:WindowMgr] Moved ({0},{1})", ev->GetX(), ev->GetY());
+	});
 
 	// -- Sous-systAme "Input/Keyboard" ----------------------------------------
 
@@ -245,11 +254,15 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 		}
 	});
 
-	es.AddEventCallback<NkKeyReleaseEvent>(
-		[](NkKeyReleaseEvent *ev) { logger.Info("[CB:Input] Key released key={0}", (int)ev->GetKey()); });
+	es.AddEventCallback<NkKeyReleaseEvent>([](NkKeyReleaseEvent *ev) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:Input] Key released key={0}", (int)ev->GetKey());
+	});
 
-	es.AddEventCallback<NkTextInputEvent>(
-		[](NkTextInputEvent *ev) { logger.Info("[CB:Input] Typed codepoint=U+{0}", ev->GetCodepoint()); });
+	es.AddEventCallback<NkTextInputEvent>([](NkTextInputEvent *ev) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:Input] Typed codepoint=U+{0}", ev->GetCodepoint());
+	});
 
 	// -- Sous-systAme "Mouse" -------------------------------------------------
 
@@ -272,9 +285,15 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 		logger.Info("[CB:Mouse] Press btn={0} at ({1},{2})", (int)ev->GetButton(), ev->GetX(), ev->GetY());
 	});
 
-	es.AddEventCallback<NkMouseEnterEvent>([](NkMouseEnterEvent * /*ev*/) { logger.Info("[CB:Mouse] Enter window"); });
+	es.AddEventCallback<NkMouseEnterEvent>([](NkMouseEnterEvent * /*ev*/) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:Mouse] Enter window");
+	});
 
-	es.AddEventCallback<NkMouseLeaveEvent>([](NkMouseLeaveEvent * /*ev*/) { logger.Info("[CB:Mouse] Leave window"); });
+	es.AddEventCallback<NkMouseLeaveEvent>([](NkMouseLeaveEvent * /*ev*/) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:Mouse] Leave window");
+	});
 
 	// -- Sous-systAme "Drag & Drop" --------------------------------------------
 
@@ -283,7 +302,10 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 					ev->data.hasText ? "yes" : "no");
 	});
 
-	es.AddEventCallback<NkDropLeaveEvent>([](NkDropLeaveEvent * /*ev*/) { logger.Info("[CB:DnD] Leave"); });
+	es.AddEventCallback<NkDropLeaveEvent>([](NkDropLeaveEvent * /*ev*/) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:DnD] Leave");
+	});
 
 	es.AddEventCallback<NkDropFileEvent>([&state](NkDropFileEvent *ev) {
 		++state.dropCount;
@@ -308,8 +330,10 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 	});
 
 	// AvAnement de connexion (NkGamepadConnectEvent)
-	es.AddEventCallback<NkGamepadConnectEvent>(
-		[](NkGamepadConnectEvent *ev) { logger.Info("[CB:Gamepad] ConnectEvent idx={0}", ev->GetGamepadIndex()); });
+	es.AddEventCallback<NkGamepadConnectEvent>([](NkGamepadConnectEvent *ev) {
+		// Corps de la fonction locale.
+		logger.Info("[CB:Gamepad] ConnectEvent idx={0}", ev->GetGamepadIndex());
+	});
 
 	// AvAnement de dAconnexion (NkGamepadDisconnectEvent)
 	es.AddEventCallback<NkGamepadDisconnectEvent>([](NkGamepadDisconnectEvent *ev) {

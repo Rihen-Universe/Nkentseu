@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRHIDemoText.cpp
  * @brief NkRHIDemoText2.cpp  — VERSION CORRIGÉE
@@ -460,8 +463,14 @@ class NkTextRenderer {
 
 			NkRasterizeParams rp = NkRasterizeParams::ForBitmap();
 
-			auto ndcX = [sw](float px) { return (px / sw) * 2.f - 1.f; };
-			auto ndcY = [sh](float py) { return 1.f - (py / sh) * 2.f; };
+			auto ndcX = [sw](float px) {
+				// Corps de la fonction locale.
+				return (px / sw) * 2.f - 1.f;
+			};
+			auto ndcY = [sh](float py) {
+				// Corps de la fonction locale.
+				return 1.f - (py / sh) * 2.f;
+			};
 
 			const float cr = color.x, cg = color.y, cb = color.z, ca = color.w;
 
@@ -777,7 +786,8 @@ class NkTextRenderer {
 		bool buildLayouts() {
 			{
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 				ld.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Fragment);
 				mDsl2D = mDevice->CreateDescriptorSetLayout(ld);
 				if (!mDsl2D.IsValid())
@@ -785,7 +795,8 @@ class NkTextRenderer {
 			}
 			{
 				NkDescriptorSetLayoutDesc ld;
-				ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				ld.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 				ld.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 				ld.Add(2, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Fragment);
 				mDsl3D = mDevice->CreateDescriptorSetLayout(ld);
@@ -1176,7 +1187,10 @@ int nkmain(const NkEntryState &state) {
 	bool running = true;
 
 	auto &eventSystem = NkEvents();
-	eventSystem.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	eventSystem.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	eventSystem.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;

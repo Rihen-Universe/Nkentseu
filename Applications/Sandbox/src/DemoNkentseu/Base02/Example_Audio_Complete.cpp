@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Example_Audio_Complete.cpp
  * @brief example_audio_complete.cpp
@@ -275,7 +278,10 @@ int nk::nk_main(int argc, char **argv) {
 	auto &eventSystem = nk::EventSystem::instance();
 	bool running = true;
 
-	eventSystem.setEventCallback<nk::WindowCloseEvent>([&](auto *e) { running = false; });
+	eventSystem.setEventCallback<nk::WindowCloseEvent>([&](auto *e) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 
 	eventSystem.setEventCallback<nk::KeyPressedEvent>([&](auto *e) {
 		if (e->getKey() == nk::Key::Escape)

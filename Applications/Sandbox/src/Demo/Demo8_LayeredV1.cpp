@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Demo8_LayeredV1.cpp
  * @brief M.1 v1 : Material Layering N=8 layers
@@ -55,9 +58,9 @@ namespace nkentseu {
 				// Décalage courant du mur (touches fléchées) : le GI le SUIT, ce qui
 				// est la démonstration que l'indirect est dynamique et non pré-calculé.
 				NkVec3f wallOffset = {0.f, 0.f, 0.f};
-				bool giOn = true;	   // G : A/B de l'indirect
-				bool giAuto = false;   // espace : va-et-vient automatique du mur
-				bool giDirty = true;   // recalcul du GI demandé (mur déplacé, A/B…)
+				bool giOn = true;	 // G : A/B de l'indirect
+				bool giAuto = false; // espace : va-et-vient automatique du mur
+				bool giDirty = true; // recalcul du GI demandé (mur déplacé, A/B…)
 				float32 giIntensity = 1.f;
 				float32 giPhase = 0.f; // horloge du va-et-vient automatique
 				float32 lastBuildMs = 0.f;
@@ -97,12 +100,12 @@ namespace nkentseu {
 			p.layers[7] = MakeLayer({1.00f, 1.00f, 1.00f, 1.f}, 0.0f, 0.2f); // blanc
 
 			// maskSources : layer 0 ignore (base), 1..7 cf. entete
-			p.maskSources0[1] = (int32)NK_LayerMaskSource_UV_X;	   // layer 1 rouge
-			p.maskSources0[2] = (int32)NK_LayerMaskSource_UV_Y;	   // layer 2 vert
+			p.maskSources0[1] = (int32)NK_LayerMaskSource_UV_X;		// layer 1 rouge
+			p.maskSources0[2] = (int32)NK_LayerMaskSource_UV_Y;		// layer 2 vert
 			p.maskSources0[3] = (int32)NK_LayerMaskSource_Vcolor_R; // layer 3 bleu
 			p.maskSources1[0] = (int32)NK_LayerMaskSource_Constant; // layer 4 jaune (idx 0 dans masks1)
-			p.maskSources1[1] = (int32)NK_LayerMaskSource_UV_X;	   // layer 5 magenta
-			p.maskSources1[2] = (int32)NK_LayerMaskSource_UV_Y;	   // layer 6 cyan
+			p.maskSources1[1] = (int32)NK_LayerMaskSource_UV_X;		// layer 5 magenta
+			p.maskSources1[2] = (int32)NK_LayerMaskSource_UV_Y;		// layer 6 cyan
 			p.maskSources1[3] = (int32)NK_LayerMaskSource_Constant; // layer 7 blanc highlight
 
 			// maskConstants : useful quand source == CONSTANT
@@ -166,8 +169,8 @@ namespace nkentseu {
 					state->giOn = !state->giOn;
 					state->giDirty = true;
 					logger.Info("[Demo8] GI {0}\n", state->giOn ? "ON" : "OFF");
-				} else if (state->giTest && (k == NkKey::NK_Key_Left || k == NkKey::NK_Key_Right || k == NkKey::NK_Key_Up ||
-											 k == NkKey::NK_Key_Down)) {
+				} else if (state->giTest && (k == NkKey::NK_Key_Left || k == NkKey::NK_Key_Right ||
+											 k == NkKey::NK_Key_Up || k == NkKey::NK_Key_Down)) {
 					const float32 step = 0.3f;
 					if (k == NkKey::NK_Key_Left)
 						state->wallOffset.x -= step;

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRHIDemoFull.cpp
  * @brief Démo RHI complète utilisant la couche NkIDevice (NKRenderer)
@@ -572,7 +575,8 @@ static bool HasArg(const nkentseu::NkVector<nkentseu::NkString> &args, const cha
 static void AddSpirvOrFallback(NkShaderDesc &sd, NkShaderStage stage, const char *glsl, const char *dbgName,
 							   const uint32 *fallbackSpv, uint64 fallbackBytes) {
 	if (NkShaderConverter::CanGlslToSpirv()) {
-		NkSLStage sl = (stage == NkShaderStage::NK_SLStage_Vertex) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
+		NkSLStage sl =
+			(stage == NkShaderStage::NK_SLStage_Vertex) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
 		uint64 key = NkShaderCache::ComputeKey(NkString(glsl), sl, "spirv");
 		NkShaderConvertResult res = NkShaderCache::Global().Load(key);
 		if (!res.success)
@@ -607,8 +611,8 @@ static NkShaderDesc MakeShaderDesc(NkGraphicsApi api) {
 			// Fallback automatique sur le SPIRV précompilé si glslang non dispo.
 			AddSpirvOrFallback(sd, NkShaderStage::NK_SLStage_Vertex, kGLSL_Vert, "Phong3D.vert", kVkRHIFullDemoVertSpv,
 							   (uint64)kVkRHIFullDemoVertSpvWordCount * sizeof(uint32));
-			AddSpirvOrFallback(sd, NkShaderStage::NK_SLStage_Fragment, kGLSL_Frag, "Phong3D.frag", kVkRHIFullDemoFragSpv,
-							   (uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
+			AddSpirvOrFallback(sd, NkShaderStage::NK_SLStage_Fragment, kGLSL_Frag, "Phong3D.frag",
+							   kVkRHIFullDemoFragSpv, (uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
 			break;
 		default:
 			// OpenGL, Software : GLSL
@@ -632,7 +636,8 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 			// Shadow pass MSL non implémenté (Metal sans ombres)
 			break;
 		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
-			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkShadowVertSpv, (uint64)kVkShadowVertSpvWordCount * sizeof(uint32));
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkShadowVertSpv,
+						(uint64)kVkShadowVertSpvWordCount * sizeof(uint32));
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkShadowFragSpv,
 						(uint64)kVkShadowFragSpvWordCount * sizeof(uint32));
 			break;
@@ -756,7 +761,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkDescriptorSetLayoutDesc layoutDesc;
 	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (shaderNeedsShadowSampler)
-		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 	logger.Info("[RHIFullDemo] Init step: create descriptor set layout begin\n");
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 	logger.Info("[RHIFullDemo] Init step: create descriptor set layout done valid={0}\n", hLayout.IsValid() ? 1 : 0);
@@ -841,8 +847,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// ── Ressources shadow ─────────────────────────────────────────────────────
 	if (wantsShadowResources) {
 		logger.Info("[RHIFullDemo] Shadow init begin ({0})\n", apiName);
-		NkTextureDesc shadowTexDesc =
-			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
+		NkTextureDesc shadowTexDesc = NkTextureDesc::DepthStencil(
+			kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
 		shadowTexDesc.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource;
 		logger.Info("[RHIFullDemo] Shadow create texture begin\n");
 		hShadowTex = device->CreateTexture(shadowTexDesc);
@@ -1199,7 +1205,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkEventSystem &events = NkEvents();
 
 	// ── Callbacks événements ──────────────────────────────────────────────────
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;

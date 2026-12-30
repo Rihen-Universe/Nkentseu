@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRenderer2DDemo.cpp
  * @brief Démo NKRenderer v4.0 — rendu 2D fonctionnel
@@ -75,12 +78,13 @@ int nkmain(const NkEntryState &state) {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 	NkIDevice *device = NkDeviceFactory::CreateWithFallback(
-		devInfo, {NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_DX12,
-				  NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_Software});
-#else
-	NkIDevice *device = NkDeviceFactory::CreateWithFallback(
 		devInfo,
-		{NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
+		{NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_DX12,
+		 NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_Software});
+#else
+	NkIDevice *device = NkDeviceFactory::CreateWithFallback(devInfo, {NkGraphicsApi::NK_GraphicsApi_Vulkan,
+																	  NkGraphicsApi::NK_GraphicsApi_OpenGL,
+																	  NkGraphicsApi::NK_GraphicsApi_Software});
 #endif
 
 	if (!device || !device->IsValid()) {
@@ -112,7 +116,10 @@ int nkmain(const NkEntryState &state) {
 	float mouseX = 0.f, mouseY = 0.f;
 	auto &events = NkEvents();
 
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;

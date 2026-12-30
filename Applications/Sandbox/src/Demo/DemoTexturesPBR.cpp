@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoTexturesPBR.cpp
  * @brief LA SCENE QUI CHARGE VRAIMENT DES TEXTURES
@@ -195,8 +198,7 @@ namespace nkentseu {
 				overlay->DrawText({20.f, 35.f}, "DemoTexturesPBR — 10 cartes reelles  |  API : %s",
 								  NkGraphicsApiName(ctx.api));
 				overlay->DrawText({20.f, 55.f}, "cache : %s   demande : %s",
-								  st->cacheActif ? "ACTIF" : "COUPE (NK_TEX_CACHE=0)",
-								  st->bc1 ? "BC1 force" : "AUTO");
+								  st->cacheActif ? "ACTIF" : "COUPE (NK_TEX_CACHE=0)", st->bc1 ? "BC1 force" : "AUTO");
 				overlay->DrawText({20.f, 75.f}, "CHARGEMENT : %.1f ms  (%d/%d cartes)", st->msChargement, st->chargees,
 								  kNbCartes);
 				// LE RESUME, a l'ecran : c'est lui qui dit si le cache a servi.

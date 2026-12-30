@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // DemoNKGen.cpp — EXEMPLE : rendre un maillage GÉNÉRÉ par l'IA (NKGen) dans le
 // renderdemo (NKRenderer v5.0). Fidèle à Demo3D.cpp.

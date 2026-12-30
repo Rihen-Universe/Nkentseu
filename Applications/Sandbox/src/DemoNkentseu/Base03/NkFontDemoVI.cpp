@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkFontDemoVI.cpp
  * @brief FICHIER: NkFontDemo.cpp
@@ -203,7 +206,8 @@ class NkFontRenderer {
 				atlas.GetTexDataAsRGBA32(&px, &W, &H);
 				if (!px || !W || !H)
 					return false;
-				NkTextureDesc td = NkTextureDesc::Tex2D((nkft_uint32)W, (nkft_uint32)H, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+				NkTextureDesc td =
+					NkTextureDesc::Tex2D((nkft_uint32)W, (nkft_uint32)H, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 				td.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 				td.mipLevels = 1u;
 				td.debugName = "NkFontAtlasV2";
@@ -263,8 +267,14 @@ class NkFontRenderer {
 			if (!mEnabled || !fnt || !text)
 				return;
 
-			auto NX = [sw](float x) { return x / sw * 2.f - 1.f; };
-			auto NY = [sh](float y) { return 1.f - y / sh * 2.f; };
+			auto NX = [sw](float x) {
+				// Corps de la fonction locale.
+				return x / sw * 2.f - 1.f;
+			};
+			auto NY = [sh](float y) {
+				// Corps de la fonction locale.
+				return 1.f - y / sh * 2.f;
+			};
 
 			const char *p = text;
 			float curX = px;
@@ -482,14 +492,16 @@ class NkFontRenderer {
 		bool BuildLayouts() {
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				l.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					  NkShaderStage::NK_SLStage_Fragment);
 				mDsl2D = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl2D.IsValid())
 					return false;
 			}
 			{
 				NkDescriptorSetLayoutDesc l;
-				l.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+				l.Add(0, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					  NkShaderStage::NK_SLStage_Fragment);
 				l.Add(1, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_Vertex);
 				mDsl3D = mDevice->CreateDescriptorSetLayout(l);
 				if (!mDsl3D.IsValid())
@@ -727,7 +739,10 @@ int nkmain(const NkEntryState &state) {
 		textScale = targetSize / fr->fontRef->fontSize;
 	}
 
-	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		auto k = e->GetKey();
 		if (k == NkKey::NK_Key_Escape)

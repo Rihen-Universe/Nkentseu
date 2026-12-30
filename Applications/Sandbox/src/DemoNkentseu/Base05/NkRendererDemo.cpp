@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRendererDemo.cpp
  * @brief Exemple d'utilisation complet du NKRenderer.
@@ -112,16 +115,18 @@ static NkIDevice *CreateDeviceWithBackendFallback(const NkDeviceInitInfo &info, 
 	}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-	return NkDeviceFactory::CreateWithFallback(info, {NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_DX12,
-													  NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_Vulkan,
-													  NkGraphicsApi::NK_GraphicsApi_Software});
-#elif defined(NKENTSEU_PLATFORM_MACOS)
-	return NkDeviceFactory::CreateWithFallback(info,
-											   {NkGraphicsApi::NK_GraphicsApi_Metal, NkGraphicsApi::NK_GraphicsApi_Vulkan,
-												NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
-#else
 	return NkDeviceFactory::CreateWithFallback(
-		info, {NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
+		info,
+		{NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_DX12, NkGraphicsApi::NK_GraphicsApi_DX11,
+		 NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_Software});
+#elif defined(NKENTSEU_PLATFORM_MACOS)
+	return NkDeviceFactory::CreateWithFallback(
+		info, {NkGraphicsApi::NK_GraphicsApi_Metal, NkGraphicsApi::NK_GraphicsApi_Vulkan,
+			   NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
+#else
+	return NkDeviceFactory::CreateWithFallback(info, {NkGraphicsApi::NK_GraphicsApi_Vulkan,
+													  NkGraphicsApi::NK_GraphicsApi_OpenGL,
+													  NkGraphicsApi::NK_GraphicsApi_Software});
 #endif
 }
 
@@ -451,7 +456,10 @@ int nkmain(const NkEntryState &state) {
 	int currentMode = 0;
 
 	// ── Events ────────────────────────────────────────────────────────────────
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { app.running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		app.running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		auto k = (uint32)e->GetKey();
 		if (k < 512)

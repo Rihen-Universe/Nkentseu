@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRHIDemoFull.cpp
  * @brief Démo RHI complète utilisant la couche NkIDevice (NKRenderer)
@@ -762,7 +765,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkDescriptorSetLayoutDesc layoutDesc;
 	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (hasShadowMap)
-		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
 	// ── Pipeline principal ────────────────────────────────────────────────────
@@ -834,8 +838,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		// Texture depth dédiée pour la shadow map
 		// IMPORTANT : bindFlags doit inclure NK_BindFlags_Shader_Resource pour pouvoir la
 		// lire en shader dans la passe principale
-		NkTextureDesc shadowTexDesc =
-			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
+		NkTextureDesc shadowTexDesc = NkTextureDesc::DepthStencil(
+			kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
 		// S'assurer que la texture peut aussi être lue comme texture de shader
 		shadowTexDesc.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource;
 		hShadowTex = device->CreateTexture(shadowTexDesc);
@@ -1074,7 +1078,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkEventSystem &events = NkEvents();
 
 	// ── Callbacks événements ──────────────────────────────────────────────────
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;

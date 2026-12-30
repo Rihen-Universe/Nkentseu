@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkUICanvasOptimizedDemo.cpp
  * @brief DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
@@ -352,7 +355,10 @@ int nkmain(const NkEntryState &state) {
 	NkUIInputState input;
 	NkClock clock;
 	auto &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkMouseMoveEvent>([&](NkMouseMoveEvent *e) {
 		input.SetMousePos(static_cast<float32>(e->GetX()), static_cast<float32>(e->GetY()));
 	});

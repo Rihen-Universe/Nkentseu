@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoStream.cpp
  * @brief Streaming REEL visible (NkStreamingSystem)
@@ -104,6 +107,7 @@ namespace nkentseu {
 				{"Resources/NKRenderer/Textures/Defaults/test_pattern.png", "pattern"},
 				{"Resources/NKRenderer/Textures/Vracs/block.png", "block"},
 			};
+
 			const uint32 nPanels = (uint32)(sizeof(kSrc) / sizeof(kSrc[0]));
 			for (uint32 i = 0; i < nPanels; i++) {
 				StreamPanel p;
@@ -288,7 +292,9 @@ namespace nkentseu {
 			if (auto *overlay = ctx.renderer->GetOverlay()) {
 				overlay->BeginOverlay(ctx.renderer->GetCmd(), ctx.width, ctx.height);
 				overlay->DrawText({20.f, 35.f}, "DemoStream : streaming REEL  |  API : %s", NkGraphicsApiName(ctx.api));
-				overlay->DrawText({20.f, 55.f}, "GRIS=unloaded  ORANGE=pending  JAUNE=loading  FLOU=basse res (loin)  NET=pleine res (pres)");
+				overlay->DrawText(
+					{20.f, 55.f},
+					"GRIS=unloaded  ORANGE=pending  JAUNE=loading  FLOU=basse res (loin)  NET=pleine res (pres)");
 				overlay->DrawText({20.f, 75.f}, "resident:%u  pending:%u  loading:%u  evicted:%u  failed:%u",
 								  st->stream.GetResidentCount(), st->stream.GetPendingCount(),
 								  st->stream.GetLoadingCount(), st->stream.GetEvictedCount(),

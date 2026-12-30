@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoCommon.h
  * @brief Shared utilities for the renderdemo entry point.
@@ -67,6 +70,7 @@ namespace nkentseu {
 		inline const char *NkDemoBackendChoices() {
 			return "opengl|vulkan|dx11|dx12|metal|sw  (ou -bgl -bvk -bdx11 -bdx12 -bmtl -bsw)";
 		}
+
 		inline bool NkDemoBackendFromName(const NkString &mot, NkGraphicsApi &out) {
 			char m[16];
 			const usize n = mot.Size();
@@ -77,7 +81,12 @@ namespace nkentseu {
 				m[k] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
 			}
 			m[n] = 0;
-			struct Entree { const char *nom; NkGraphicsApi api; };
+
+			struct Entree {
+					const char *nom;
+					NkGraphicsApi api;
+			};
+
 			static const Entree kTable[] = {
 				{"opengl", NkGraphicsApi::NK_GraphicsApi_OpenGL}, {"-bgl", NkGraphicsApi::NK_GraphicsApi_OpenGL},
 				{"vulkan", NkGraphicsApi::NK_GraphicsApi_Vulkan}, {"-bvk", NkGraphicsApi::NK_GraphicsApi_Vulkan},
@@ -88,11 +97,18 @@ namespace nkentseu {
 			};
 			for (const Entree &e : kTable) {
 				const char *a = m, *b = e.nom;
-				while (*a && *a == *b) { ++a; ++b; }
-				if (*a == 0 && *b == 0) { out = e.api; return true; }
+				while (*a && *a == *b) {
+					++a;
+					++b;
+				}
+				if (*a == 0 && *b == 0) {
+					out = e.api;
+					return true;
+				}
 			}
 			return false;
 		}
+
 		inline bool ParseBackend(const NkVector<NkString> &args, NkGraphicsApi &out, NkString &outBad) {
 			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			for (usize i = 1; i < args.Size(); i++) {

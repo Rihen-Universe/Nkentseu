@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoGLTF.cpp
  * @brief Demo glTF : chargement + affichage 3D d'un modele glTF
@@ -219,11 +222,10 @@ namespace nkentseu {
 							st->morphWeights[i] = s > 0.f ? s : 0.f;
 						}
 					}
-					if (ApplyGLTFMorphCPU(*st->morphData, st->morphWeights.Data(),
-										  (uint32)st->morphWeights.Size(), st->morphScratch) &&
+					if (ApplyGLTFMorphCPU(*st->morphData, st->morphWeights.Data(), (uint32)st->morphWeights.Size(),
+										  st->morphScratch) &&
 						meshSys) {
-						meshSys->UpdateVertices(st->mesh, st->morphScratch.Data(),
-												(uint32)st->morphScratch.Size());
+						meshSys->UpdateVertices(st->mesh, st->morphScratch.Data(), (uint32)st->morphScratch.Size());
 					}
 				}
 			}

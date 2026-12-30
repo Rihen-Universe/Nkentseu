@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkDrawableDemo.cpp
  * @brief Classe dessinable CUSTOM (style SFML)
@@ -152,7 +155,10 @@ int nkmain(const NkEntryState &state) {
 
 	bool running = true;
 	auto &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 
 	NkClock clock;
 	uint32 lastW = 0, lastH = 0;

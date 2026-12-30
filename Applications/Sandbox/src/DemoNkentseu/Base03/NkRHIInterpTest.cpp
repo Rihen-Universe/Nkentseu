@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRHIInterpTest.cpp
  * @brief Test minimal INCREMENTAL de l'interpolation des varyings via NKRHI, sur les 4
@@ -793,7 +796,10 @@ int nkmain(const NkEntryState &state) {
 	bool running = true;
 	bool readbackDone = false;
 	int frameCount = 0;
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 
 	while (running) {
 		events.PollEvents();

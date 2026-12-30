@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoCamera.h
  * @brief Adapter input -> NkOrbitCameraController3D pour les demos.
@@ -53,10 +56,14 @@ namespace nkentseu {
 						return;
 					mInstalled = true;
 
-					NkEvents().AddEventCallback<NkKeyPressEvent>(
-						[this](NkKeyPressEvent *e) { OnKey(e->GetKey(), true); });
-					NkEvents().AddEventCallback<NkKeyReleaseEvent>(
-						[this](NkKeyReleaseEvent *e) { OnKey(e->GetKey(), false); });
+					NkEvents().AddEventCallback<NkKeyPressEvent>([this](NkKeyPressEvent *e) {
+						// Corps de la fonction locale.
+						OnKey(e->GetKey(), true);
+					});
+					NkEvents().AddEventCallback<NkKeyReleaseEvent>([this](NkKeyReleaseEvent *e) {
+						// Corps de la fonction locale.
+						OnKey(e->GetKey(), false);
+					});
 					NkEvents().AddEventCallback<NkMouseButtonPressEvent>([this](NkMouseButtonPressEvent *e) {
 						if (e->IsLeft())
 							mLeftDown = true;
@@ -73,10 +80,14 @@ namespace nkentseu {
 						if (e->IsRight())
 							mRightDown = false;
 					});
-					NkEvents().AddEventCallback<NkMouseMoveEvent>(
-						[this](NkMouseMoveEvent *e) { OnMouseMove(e->GetDeltaX(), e->GetDeltaY()); });
-					NkEvents().AddEventCallback<NkMouseWheelVerticalEvent>(
-						[this](NkMouseWheelVerticalEvent *e) { mCtrl.Zoom((float32)e->GetDeltaY()); });
+					NkEvents().AddEventCallback<NkMouseMoveEvent>([this](NkMouseMoveEvent *e) {
+						// Corps de la fonction locale.
+						OnMouseMove(e->GetDeltaX(), e->GetDeltaY());
+					});
+					NkEvents().AddEventCallback<NkMouseWheelVerticalEvent>([this](NkMouseWheelVerticalEvent *e) {
+						// Corps de la fonction locale.
+						mCtrl.Zoom((float32)e->GetDeltaY());
+					});
 				}
 
 				void Update(float32 dt) {

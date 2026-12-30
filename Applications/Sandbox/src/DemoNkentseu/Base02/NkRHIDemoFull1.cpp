@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRHIDemoFull1.cpp
  * @brief NkRHIDemoFull.cpp
@@ -513,7 +516,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkDescriptorSetLayoutDesc layoutDesc;
 	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (hasShadowMap)
-		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 
@@ -622,7 +626,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 		// Pipeline shadow (position seule, front cull + depth bias)
 		NkVertexLayout shadowLayout;
-		shadowLayout.AddAttribute(0, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0).AddBinding(0, sizeof(Vtx3D));
+		shadowLayout.AddAttribute(0, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+			.AddBinding(0, sizeof(Vtx3D));
 		NkGraphicsPipelineDesc shadowPD;
 		shadowPD.shader = hShadowShader;
 		shadowPD.vertexLayout = shadowLayout;
@@ -722,7 +727,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 				if (sp < 0.f)
 					sp = 0.f;
 				float spec = NkPow(sp, 32.f);
-				auto sat = [](float v) { return v < 0.f ? 0.f : (v > 1.f ? 1.f : v); };
+				auto sat = [](float v) {
+					// Corps de la fonction locale.
+					return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
+				};
 				return {sat(0.15f * frag.color.r + diff * frag.color.r + spec * 0.4f),
 						sat(0.15f * frag.color.g + diff * frag.color.g + spec * 0.4f),
 						sat(0.15f * frag.color.b + diff * frag.color.b + spec * 0.4f), 1.f};
@@ -755,7 +763,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkEventSystem &events = NkEvents();
 
 	// ── Enregistrement des événements ─────────────────────────────────────────
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;

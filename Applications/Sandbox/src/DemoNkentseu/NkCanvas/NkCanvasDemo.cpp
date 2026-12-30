@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCanvasDemo.cpp
  * @brief Demo NKCanvas SEUL (style SFML / SDL)
@@ -85,7 +88,10 @@ int nkmain(const NkEntryState &state) {
 	// ── 3. Etat de la scene ─────────────────────────────────────────────────────
 	bool running = true;
 	auto &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 
 	NkClock clock;
 	uint32 lastW = 0, lastH = 0;

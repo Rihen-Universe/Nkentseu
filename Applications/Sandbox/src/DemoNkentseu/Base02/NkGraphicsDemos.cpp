@@ -1,4 +1,7 @@
-﻿/**
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+/**
  * @file NkGraphicsDemos.cpp
  * @brief Démos NkEngine Graphics
  *        Version avec gestion complète des événements de focus
@@ -2012,12 +2015,13 @@ static void DemoAutoAPI(const NkEntryState &) {
 
 	const NkGraphicsApi fallbackOrder[] = {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		NkGraphicsApi::NK_GraphicsApi_DX12,	  NkGraphicsApi::NK_GraphicsApi_DX11,
+		NkGraphicsApi::NK_GraphicsApi_DX12,		NkGraphicsApi::NK_GraphicsApi_DX11,
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS)
 		NkGraphicsApi::NK_GraphicsApi_Metal,
 #endif
-		NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software,
+		NkGraphicsApi::NK_GraphicsApi_Vulkan,	NkGraphicsApi::NK_GraphicsApi_OpenGL,
+		NkGraphicsApi::NK_GraphicsApi_Software,
 	};
 	NkIGraphicsContext *ctx = NkContextFactory::CreateWithFallback(
 		win, fallbackOrder, (uint32)(sizeof(fallbackOrder) / sizeof(fallbackOrder[0])));

@@ -1,4 +1,7 @@
-﻿/**
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+/**
  * @file NkRHIDemoFullImage.cpp
  * @brief NkRHIDemoFull.cpp
  *        DÃ©mo RHI complÃ¨te utilisant la couche NkIDevice (NKRenderer)
@@ -588,7 +591,10 @@ static bool IsSupportedImageExtension(const std::string &extLower) {
 }
 
 static std::string ToLowerCopy(std::string s) {
-	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+	std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
+		// Corps de la fonction locale.
+		return (char)std::tolower(c);
+	});
 	return s;
 }
 
@@ -687,7 +693,10 @@ static std::string FindTextureInResources() {
 			if (!it->is_regular_file())
 				continue;
 			std::string ext = it->path().extension().string();
-			std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+			std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) {
+				// Corps de la fonction locale.
+				return (char)std::tolower(c);
+			});
 			if (IsSupportedImageExtension(ext)) {
 				Candidate c;
 				std::error_code absEc;
@@ -754,7 +763,8 @@ static bool SaveSoftwareScene(NkSoftwareDevice *swDev, const std::filesystem::pa
 		return false;
 
 	// Vue NON-OWNING sur le backbuffer : `wrapped` ne libere jamais `pixels`.
-	NkImage wrapped = NkImage::Wrap(const_cast<uint8 *>(pixels), (int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
+	NkImage wrapped =
+		NkImage::Wrap(const_cast<uint8 *>(pixels), (int32)w, (int32)h, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 	if (!wrapped.IsValid()) {
 		return false;
 	}
@@ -766,7 +776,8 @@ static bool SaveSoftwareScene(NkSoftwareDevice *swDev, const std::filesystem::pa
 static void AddSpirvOrFallback(NkShaderDesc &sd, NkShaderStage stage, const char *glsl, const char *dbgName,
 							   const uint32 *fallbackSpv, uint64 fallbackBytes) {
 	if (NkShaderConverter::CanGlslToSpirv()) {
-		NkSLStage sl = (stage == NkShaderStage::NK_SLStage_Vertex) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
+		NkSLStage sl =
+			(stage == NkShaderStage::NK_SLStage_Vertex) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
 		uint64 key = NkShaderCache::ComputeKey(NkString(glsl), sl, "spirv");
 		NkShaderConvertResult res = NkShaderCache::Global().Load(key);
 		if (!res.success)
@@ -826,7 +837,8 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 			// Shadow pass MSL non implÃ©mentÃ© (Metal sans ombres)
 			break;
 		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
-			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkShadowVertSpv, (uint64)kVkShadowVertSpvWordCount * sizeof(uint32));
+			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkShadowVertSpv,
+						(uint64)kVkShadowVertSpvWordCount * sizeof(uint32));
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkShadowFragSpv,
 						(uint64)kVkShadowFragSpvWordCount * sizeof(uint32));
 			break;
@@ -951,9 +963,11 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkDescriptorSetLayoutDesc layoutDesc;
 	layoutDesc.Add(0, NkDescriptorType::NK_DescriptorType_Uniform_Buffer, NkShaderStage::NK_SLStage_All_Graphics);
 	if (shaderNeedsShadowSampler)
-		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(1, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 	if (shaderNeedsAlbedoSampler)
-		layoutDesc.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, NkShaderStage::NK_SLStage_Fragment);
+		layoutDesc.Add(2, NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler,
+					   NkShaderStage::NK_SLStage_Fragment);
 	logger.Info("[RHIFullDemo] Init step: create descriptor set layout begin\n");
 	NkDescSetHandle hLayout = device->CreateDescriptorSetLayout(layoutDesc);
 	logger.Info("[RHIFullDemo] Init step: create descriptor set layout done valid={0}\n", hLayout.IsValid() ? 1 : 0);
@@ -1043,8 +1057,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	if (wantsShadowResources) {
 		logger.Info("[RHIFullDemo] Shadow init begin ({0})\n", apiName);
-		NkTextureDesc shadowTexDesc =
-			NkTextureDesc::DepthStencil(kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
+		NkTextureDesc shadowTexDesc = NkTextureDesc::DepthStencil(
+			kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_D32_Float, NkSampleCount::NK_SampleCount_S1);
 		shadowTexDesc.bindFlags = NkBindFlags::NK_BindFlags_Depth_Stencil | NkBindFlags::NK_BindFlags_Shader_Resource;
 		shadowTexDesc.debugName = "ShadowDepthTex";
 		logger.Info("[RHIFullDemo] Shadow create texture begin\n");
@@ -1223,8 +1237,9 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		}
 	}
 	if (loadedTextureImage.IsValid()) {
-		NkTextureDesc albedoDesc = NkTextureDesc::Tex2D(
-			(uint32)loadedTextureImage.Width(), (uint32)loadedTextureImage.Height(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
+		NkTextureDesc albedoDesc =
+			NkTextureDesc::Tex2D((uint32)loadedTextureImage.Width(), (uint32)loadedTextureImage.Height(),
+								 NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1);
 		albedoDesc.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 		hAlbedoTex = device->CreateTexture(albedoDesc);
 		if (hAlbedoTex.IsValid()) {
@@ -1459,7 +1474,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 	// â”€â”€ Callbacks Ã©vÃ©nements
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;

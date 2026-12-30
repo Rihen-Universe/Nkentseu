@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoAnim.cpp
  * @brief NkAnima M1 : pipeline d'animation (clip + .nkanim + player)
@@ -214,8 +217,7 @@ namespace nkentseu {
 						bt2.SetParameter({0.f, 0.f}); // hit exact clip 0
 						bt2.Update(0.016f);
 						const bool ok2d2 = !bt2.GetState().boneMatrices.Empty();
-						logger.Info("[DemoAnim] BLEND2D self-test : mix={0} exact={1}\n", ok2d1 ? 1 : 0,
-									ok2d2 ? 1 : 0);
+						logger.Info("[DemoAnim] BLEND2D self-test : mix={0} exact={1}\n", ok2d1 ? 1 : 0, ok2d2 ? 1 : 0);
 					}
 				}
 			}

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkFontDemo01.cpp
  * @brief NkFontDemo.cpp
@@ -324,7 +327,10 @@ static NkVertexSoftwareShader MakeBgVertSW() {
 }
 
 static NkSWPixelShader MakeBgFragSW() {
-	return [](const NkVertexSoftware &v, const void *, const void *) -> NkSWColor { return v.color; };
+	return [](const NkVertexSoftware &v, const void *, const void *) -> NkSWColor {
+		// Corps de la fonction locale.
+		return v.color;
+	};
 }
 
 static NkVertexSoftwareShader MakeTextVertSW() {
@@ -684,7 +690,10 @@ int nkmain(const NkEntryState &state) {
 
 	bool running = true;
 	NkEventSystem &events = NkEvents();
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;

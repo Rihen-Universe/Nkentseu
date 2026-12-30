@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Demo4_Materials.cpp
  * @brief Demo 4 : systeme de materiaux + Planar Reflection
@@ -232,7 +235,7 @@ namespace nkentseu {
 			// immediatement le mecanisme N-couches.
 			static const NkMaterialType kTypes[5] = {
 				NkMaterialType::NK_MaterialType_PBR_Metallic, NkMaterialType::NK_MaterialType_PBR_Metallic,
-				NkMaterialType::NK_MaterialType_Toon,		 NkMaterialType::NK_MaterialType_Anime,
+				NkMaterialType::NK_MaterialType_Toon,		  NkMaterialType::NK_MaterialType_Anime,
 				NkMaterialType::NK_MaterialType_Unlit, // 5e sphere Unlit (Layered pas encore migre en NkSL -> DX KO)
 			};
 
@@ -272,17 +275,17 @@ namespace nkentseu {
 				st->floorMat = NkMaterial::Create(matSys, NkMaterialType::NK_MaterialType_Refl_Floor);
 				if (st->floorMat && st->floorMat->IsValid()) {
 					st->floorMat->SetAlbedo({0.55f, 0.55f, 0.60f})->SetRoughness(0.05f);
-				// NK_REFL_MODEL=<0-3> : force le modele de reflexion au demarrage
-				// (validation headless ; equivalent de la touche P).
-				if (const char *rm = getenv("NK_REFL_MODEL")) {
-					const float32 kBlendEnv[4] = {1.f, 0.35f, 0.f, -1.f};
-					int32 m = rm[0] - '0';
-					if (m >= 0 && m <= 3) {
-						st->reflModel = m;
-						st->floorMat->SetReflFloorBlend(kBlendEnv[m]);
-						logger.Info("[Demo4] NK_REFL_MODEL={0}\n", m);
+					// NK_REFL_MODEL=<0-3> : force le modele de reflexion au demarrage
+					// (validation headless ; equivalent de la touche P).
+					if (const char *rm = getenv("NK_REFL_MODEL")) {
+						const float32 kBlendEnv[4] = {1.f, 0.35f, 0.f, -1.f};
+						int32 m = rm[0] - '0';
+						if (m >= 0 && m <= 3) {
+							st->reflModel = m;
+							st->floorMat->SetReflFloorBlend(kBlendEnv[m]);
+							logger.Info("[Demo4] NK_REFL_MODEL={0}\n", m);
+						}
 					}
-				}
 				}
 
 				// Enregistre le plan Y=0 dans le systeme : le renderer fera la passe
@@ -464,7 +467,9 @@ namespace nkentseu {
 						const float32 kBlend[4] = {1.f, 0.35f, 0.f, -1.f};
 						if (st->floorMat && st->floorMat->IsValid())
 							st->floorMat->SetReflFloorBlend(kBlend[st->reflModel]);
-						logger.Info("[Demo4] Reflexion sol : mode {0} (0=voile plein 1=voile reduit 2=pur 3=physique)\n", st->reflModel);
+						logger.Info(
+							"[Demo4] Reflexion sol : mode {0} (0=voile plein 1=voile reduit 2=pur 3=physique)\n",
+							st->reflModel);
 						break;
 					}
 					// Toggle planar reflection
@@ -721,7 +726,8 @@ namespace nkentseu {
 				overlay->DrawText({20.f, 55.f}, "%s : %.2f   metallic : %.0f   outline : %.1f px", paramName, paramVal,
 								  p.metallic, p.outlineW);
 				overlay->DrawText({20.f, 75.f}, "couleur #%d   FPS : %.0f", p.colorIdx, dt > 1e-5f ? 1.f / dt : 0.f);
-				overlay->DrawText({20.f, 95.f}, "1-5:sel  +/-:%s  M:metal  C:color  O:outline  P:reflet(%d)", paramName, st->reflModel);
+				overlay->DrawText({20.f, 95.f}, "1-5:sel  +/-:%s  M:metal  C:color  O:outline  P:reflet(%d)", paramName,
+								  st->reflModel);
 
 				overlay->EndOverlay();
 			}

@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 #include "NKUI/NkUI.h"
@@ -849,7 +851,8 @@ namespace nkentseu {
 				NkUIWindow::SetNextWindowPos({1274.f, 710.f});
 				NkUIWindow::SetNextWindowSize({320.f, 160.f});
 			}
-			if (NkUIWindow::Begin(ctx, wm, dl, *mFont, ls, "About", &mShowAbout, NkUIWindowFlags::NK_UIWindowFlags_No_Resize)) {
+			if (NkUIWindow::Begin(ctx, wm, dl, *mFont, ls, "About", &mShowAbout,
+								  NkUIWindowFlags::NK_UIWindowFlags_No_Resize)) {
 				NkUI::Text(ctx, ls, dl, *mFont, "NkUI Demo Test Lab");
 				NkUI::Text(ctx, ls, dl, *mFont, "Goal: validate widgets, scroll, input,");
 				NkUI::Text(ctx, ls, dl, *mFont, "textures, unicode and window behavior.");
@@ -1143,12 +1146,15 @@ namespace nkentseu {
 			//     NkUISliderValueOptions rootValueOpts{};
 			//     switch (rootValuePlacement) {
 			//         default:
-			//         case 0: rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb; break;
-			//         case 1: rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Below_Thumb; break;
-			//         case 2: rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Left_Of_Slider; break;
-			//         case 3: rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Right_Of_Slider; break;
-			//         case 4: rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_In_Label; break;
-			//         case 5: rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Hidden; break;
+			//         case 0: rootValueOpts.placement =
+			//         NkUISliderValuePlacement::NK_UISliderValuePlacement_Above_Thumb; break; case 1:
+			//         rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Below_Thumb; break;
+			//         case 2: rootValueOpts.placement =
+			//         NkUISliderValuePlacement::NK_UISliderValuePlacement_Left_Of_Slider; break; case 3:
+			//         rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Right_Of_Slider;
+			//         break; case 4: rootValueOpts.placement =
+			//         NkUISliderValuePlacement::NK_UISliderValuePlacement_In_Label; break; case 5:
+			//         rootValueOpts.placement = NkUISliderValuePlacement::NK_UISliderValuePlacement_Hidden; break;
 			//     }
 			//     rootValueOpts.followThumb = true;
 			//     rootValueOpts.gap = 4.f;
@@ -1248,7 +1254,10 @@ namespace nkentseu {
 			pushTask(TaskId::Scene3D, "3D Scene", mShowScene3D);
 			pushTask(TaskId::SceneVp3D, "3D Scene VP", mShowSceneViewport3D);
 
-			std::sort(tasks, tasks + taskCount, [](const Task &a, const Task &b) { return a.order < b.order; });
+			std::sort(tasks, tasks + taskCount, [](const Task &a, const Task &b) {
+				// Critère d'ordre du tri.
+				return a.order < b.order;
+			});
 
 			for (int32 i = 0; i < taskCount; ++i) {
 				switch (tasks[i].id) {

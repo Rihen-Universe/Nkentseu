@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRHIDemoFullSL.cpp
  * @brief NkRHIDemoFull.cpp — v4 final
@@ -763,7 +766,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		hShadowFBO = device->CreateFramebuffer(fd);
 
 		NkVertexLayout svl;
-		svl.AddAttribute(0, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0).AddBinding(0, (uint32)sizeof(Vtx3D));
+		svl.AddAttribute(0, 0, NkGpuFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+			.AddBinding(0, (uint32)sizeof(Vtx3D));
 
 		NkGraphicsPipelineDesc spd{};
 		spd.shader = hShadowShader;
@@ -839,7 +843,10 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkClock clock;
 	NkEventSystem &events = NkEvents();
 
-	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;

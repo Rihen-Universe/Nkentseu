@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file main8.cpp
  * @brief Validation manette: layout type PlayStation 3 en rectangles.
@@ -255,7 +258,10 @@ namespace {
 
 	static void MapXboxLikeLogicalButtons(uint32 padIndex) {
 		auto &gp = NkGamepads();
-		auto mapBtn = [&](NkGamepadButton btn) { gp.SetButtonMapByIndex(padIndex, static_cast<uint32>(btn), btn); };
+		auto mapBtn = [&](NkGamepadButton btn) {
+			// Corps de la fonction locale.
+			gp.SetButtonMapByIndex(padIndex, static_cast<uint32>(btn), btn);
+		};
 
 		mapBtn(NkGamepadButton::NK_GamepadButton_South);
 		mapBtn(NkGamepadButton::NK_GamepadButton_East);
@@ -459,20 +465,28 @@ namespace {
 			{NkGamepadButton::NK_GamepadButton_DPad_Right, -222.f, 15.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
 
 			// Face buttons (PS style)
-			{NkGamepadButton::NK_GamepadButton_North, 270.f, -28.f, 44.f, 34.f, idle, NkColor(90, 220, 90, 255)}, // Triangle
-			{NkGamepadButton::NK_GamepadButton_South, 270.f, 58.f, 44.f, 34.f, idle, NkColor(80, 150, 255, 255)}, // Cross
-			{NkGamepadButton::NK_GamepadButton_West, 222.f, 15.f, 44.f, 34.f, idle, NkColor(240, 120, 220, 255)}, // Square
-			{NkGamepadButton::NK_GamepadButton_East, 318.f, 15.f, 44.f, 34.f, idle, NkColor(255, 110, 110, 255)}, // Circle
+			{NkGamepadButton::NK_GamepadButton_North, 270.f, -28.f, 44.f, 34.f, idle,
+			 NkColor(90, 220, 90, 255)}, // Triangle
+			{NkGamepadButton::NK_GamepadButton_South, 270.f, 58.f, 44.f, 34.f, idle,
+			 NkColor(80, 150, 255, 255)}, // Cross
+			{NkGamepadButton::NK_GamepadButton_West, 222.f, 15.f, 44.f, 34.f, idle,
+			 NkColor(240, 120, 220, 255)}, // Square
+			{NkGamepadButton::NK_GamepadButton_East, 318.f, 15.f, 44.f, 34.f, idle,
+			 NkColor(255, 110, 110, 255)}, // Circle
 
 			// Shoulders / triggers
 			{NkGamepadButton::NK_GamepadButton_LB, -230.f, -166.f, 120.f, 32.f, idle, NkColor(255, 180, 80, 255)},
-			{NkGamepadButton::NK_GamepadButton_LT_Digital, -230.f, -210.f, 120.f, 32.f, idle, NkColor(255, 140, 60, 255)},
+			{NkGamepadButton::NK_GamepadButton_LT_Digital, -230.f, -210.f, 120.f, 32.f, idle,
+			 NkColor(255, 140, 60, 255)},
 			{NkGamepadButton::NK_GamepadButton_RB, 230.f, -166.f, 120.f, 32.f, idle, NkColor(255, 180, 80, 255)},
-			{NkGamepadButton::NK_GamepadButton_RT_Digital, 230.f, -210.f, 120.f, 32.f, idle, NkColor(255, 140, 60, 255)},
+			{NkGamepadButton::NK_GamepadButton_RT_Digital, 230.f, -210.f, 120.f, 32.f, idle,
+			 NkColor(255, 140, 60, 255)},
 
 			// Center buttons
-			{NkGamepadButton::NK_GamepadButton_Back, -72.f, 12.f, 84.f, 30.f, idle, NkColor(180, 180, 180, 255)}, // Select
-			{NkGamepadButton::NK_GamepadButton_Start, 72.f, 12.f, 84.f, 30.f, idle, NkColor(180, 180, 180, 255)}, // Start
+			{NkGamepadButton::NK_GamepadButton_Back, -72.f, 12.f, 84.f, 30.f, idle,
+			 NkColor(180, 180, 180, 255)}, // Select
+			{NkGamepadButton::NK_GamepadButton_Start, 72.f, 12.f, 84.f, 30.f, idle,
+			 NkColor(180, 180, 180, 255)}, // Start
 			{NkGamepadButton::NK_GamepadButton_Guide, 0.f, -26.f, 72.f, 30.f, idle, NkColor(120, 255, 140, 255)}, // PS
 		};
 

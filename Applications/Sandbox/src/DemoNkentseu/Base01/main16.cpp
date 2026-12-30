@@ -1,4 +1,7 @@
-﻿/**
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+/**
  * @file main16.cpp
  * @brief Sandbox/src/main9.cpp
  *        Example: NkContext API alternative (GLFW/SDL-like) with per-backend setup.

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file DemoBancOmbre.cpp
  * @brief BANC D'OMBRE ET DE CIEL, entierement pilote par
@@ -140,7 +143,7 @@ namespace nkentseu {
 		struct BancOmbreState {
 				NkMaterial *matOccultant = nullptr;
 				NkMaterial *matMiroir = nullptr; // vue 5 : le sol reflechissant
-				NkMaterial *matSol = nullptr; // vue 3 : le MEME plan, mais par instance de materiau
+				NkMaterial *matSol = nullptr;	 // vue 3 : le MEME plan, mais par instance de materiau
 				renderer::NkPlanarReflectionHandle reflHandle{};
 				// TEMOIN HORS ECRAN : rtA recoit la 3D, rtB recoit rtA ECHANTILLONNEE.
 				renderer::NkOffscreenTarget rtA;
@@ -523,16 +526,18 @@ namespace nkentseu {
 						auto veut = [&](const char *nom, bool &champ) {
 							char plus[16] = {'+', 0};
 							std::strncat(plus, nom, sizeof(plus) - 2);
-							if (std::strstr(pv, plus)) champ = true;
-							else if (tout || std::strstr(pv, nom)) champ = false;
+							if (std::strstr(pv, plus))
+								champ = true;
+							else if (tout || std::strstr(pv, nom))
+								champ = false;
 						};
 						veut("tonemap", c.toneMapping);
 						veut("bloom", c.bloom);
 						veut("ssao", c.ssao);
 						veut("fxaa", c.fxaa);
 						ctx.renderer->SetPostConfig(c);
-						logger.Infof("[BancOmbre] NK_BANC_POST=%s : tonemap=%d bloom=%d ssao=%d fxaa=%d\n",
-									 pv, c.toneMapping ? 1 : 0, c.bloom ? 1 : 0, c.ssao ? 1 : 0, c.fxaa ? 1 : 0);
+						logger.Infof("[BancOmbre] NK_BANC_POST=%s : tonemap=%d bloom=%d ssao=%d fxaa=%d\n", pv,
+									 c.toneMapping ? 1 : 0, c.bloom ? 1 : 0, c.ssao ? 1 : 0, c.fxaa ? 1 : 0);
 					}
 				}
 			}
@@ -553,7 +558,8 @@ namespace nkentseu {
 						int32 rw = 0, rh = 0;
 						if (std::sscanf(rv, "%dx%d", &rw, &rh) == 2 && rw > 0 && rh > 0) {
 							ctx.renderer->OnResize((uint32)rw, (uint32)rh);
-							std::printf("[BancOmbre] OnResize(%d, %d) a la trame %u, sans override\n", rw, rh, ctx.frame);
+							std::printf("[BancOmbre] OnResize(%d, %d) a la trame %u, sans override\n", rw, rh,
+										ctx.frame);
 							std::fflush(stdout);
 						}
 					}
@@ -576,8 +582,9 @@ namespace nkentseu {
 						int32 sw = 0, sh = 0;
 						if (std::sscanf(sv, "%dx%d", &sw, &sh) == 2 && sw > 0 && sh > 0) {
 							ctx.renderer->SetRenderSizeOverride((uint32)sw, (uint32)sh);
-							logger.Infof("[BancOmbre] SetRenderSizeOverride(%d, %d) pose" 
-										 " (fenetre %ux%u)\n", sw, sh, ctx.width, ctx.height);
+							logger.Infof("[BancOmbre] SetRenderSizeOverride(%d, %d) pose"
+										 " (fenetre %ux%u)\n",
+										 sw, sh, ctx.width, ctx.height);
 						}
 					}
 				}
@@ -623,8 +630,8 @@ namespace nkentseu {
 				// ⚠️ REFUS PLUTOT QU'UNE MESURE A COTE : sans les deux cibles, le
 				// temoin mesurerait le rendu direct en se croyant hors ecran.
 				if (!okA || !okB) {
-					logger.Errorf("[BancHorsEcran] REFUS : cible hors ecran refusee (A=%d B=%d)\n",
-								  okA ? 1 : 0, okB ? 1 : 0);
+					logger.Errorf("[BancHorsEcran] REFUS : cible hors ecran refusee (A=%d B=%d)\n", okA ? 1 : 0,
+								  okB ? 1 : 0);
 					ctx.renderer->Present();
 					ctx.renderer->EndFrame();
 					return;
@@ -778,31 +785,31 @@ namespace nkentseu {
 				r3d->SetSkyboxEnabled(false);
 				r3d->BeginScene(sctx);
 			} else {
-			NkLightDesc soleil;
-			soleil.type = NkLightType::NK_LightType_Directional;
-			soleil.direction = dirSoleil;
-			soleil.color = {1.f, 0.97f, 0.92f};
-			soleil.intensity = 3.0f;
-			soleil.castShadow = true;
-			sctx.lights.PushBack(soleil);
-			// Ambiante BASSE et non nulle : a zero, l'interieur de l'ombre serait
-			// noir pur et un ecart-type local y vaudrait zero quoi qu'il arrive —
-			// l'instrument serait aveugle exactement la ou on veut voir.
-			sctx.ambientIntensity = 0.12f;
+				NkLightDesc soleil;
+				soleil.type = NkLightType::NK_LightType_Directional;
+				soleil.direction = dirSoleil;
+				soleil.color = {1.f, 0.97f, 0.92f};
+				soleil.intensity = 3.0f;
+				soleil.castShadow = true;
+				sctx.lights.PushBack(soleil);
+				// Ambiante BASSE et non nulle : a zero, l'interieur de l'ombre serait
+				// noir pur et un ecart-type local y vaudrait zero quoi qu'il arrive —
+				// l'instrument serait aveugle exactement la ou on veut voir.
+				sctx.ambientIntensity = 0.12f;
 
-			// ── LE CIEL ─────────────────────────────────────────────────────────
-			r3d->SetSkyboxEnabled(true);
-			NkSkyParams sky;
-			sky.model = (NkSkyModel)st->modeleCiel;
-			sky.sunDirection = dirSoleil; // MEME valeur que la lumiere : un seul soleil
-			sky.turbidity = 2.5f;
-			sky.sunDisc = true;
-			sky.sunIntensity = st->intensiteSoleil;
-			sky.clouds = false;
-			sky.starIntensity = 0.f;
-			r3d->SetSkyParams(sky);
+				// ── LE CIEL ─────────────────────────────────────────────────────────
+				r3d->SetSkyboxEnabled(true);
+				NkSkyParams sky;
+				sky.model = (NkSkyModel)st->modeleCiel;
+				sky.sunDirection = dirSoleil; // MEME valeur que la lumiere : un seul soleil
+				sky.turbidity = 2.5f;
+				sky.sunDisc = true;
+				sky.sunIntensity = st->intensiteSoleil;
+				sky.clouds = false;
+				sky.starIntensity = 0.f;
+				r3d->SetSkyParams(sky);
 
-			r3d->BeginScene(sctx);
+				r3d->BeginScene(sctx);
 			}
 
 			// ── VUE 3 : LE TEMOIN DE LUMIERE ────────────────────────────────────
@@ -996,8 +1003,8 @@ namespace nkentseu {
 				static bool sSourceDite = false;
 				if (!sSourceDite) {
 					sSourceDite = true;
-					std::printf("[BancHalo] source teinte=%.3f taille=%.3f pos=(%.2f,%.2f,%.2f) lum=%.3f\n",
-								teinte, taille, px, py, pz, BancFloat("NK_BANC_SOURCE_LUM", 3.f));
+					std::printf("[BancHalo] source teinte=%.3f taille=%.3f pos=(%.2f,%.2f,%.2f) lum=%.3f\n", teinte,
+								taille, px, py, pz, BancFloat("NK_BANC_SOURCE_LUM", 3.f));
 					std::fflush(stdout);
 				}
 			}

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Demo3D.cpp
  * @brief Demo 2
@@ -13,21 +16,21 @@
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKRenderer/Tools/VFX/NkVFXSystem.h" // sonde VFX
-#include "NKRenderer/Tools/VFX/NkSPHSolver.h" // sonde fluide SPH (2026-09-04)
+#include "NKRenderer/Tools/VFX/NkVFXSystem.h"		  // sonde VFX
+#include "NKRenderer/Tools/VFX/NkSPHSolver.h"		  // sonde fluide SPH (2026-09-04)
 #include "NKRenderer/Tools/VFX/NkFluidGrid.h"		  // sonde FEU sur grille (NK_FIRE_PROBE=1, 2026-09-13)
 #include "NKRenderer/Tools/VFX/NkFluidGridRaymarch.h" // idem : la marche de rayon CPU
-#include "NKPhysics/NkVehicle.h"          // sonde VEHICULE (NK_VEHICLE_PROBE=1)
-#include "NKPhysics/NkRoadSurface.h"      // NK_ROUTE_USEE=1 : la route usee sous la voiture (2026-11-16)
-#include "NKPlatform/NkEnv.h"             // idem : ses reglages, sans la bibliotheque standard
-#include "NKLogger/NkLog.h"               // idem : son journal
-#include "Noge/Physics/NkVehicleTuningIO.h" // NK_VEHICLE_CONFIG (2026-09-14)
-#include "NKRenderer/Mesh/NkFBXLoader.h"   // le VRAI corps de la voiture (2026-09-13)
-#include "NKPhysics/NkCloth.h"            // sonde TISSU XPBD (NK_CLOTH_PROBE=1, 2026-09-05)
-#include "NKVFX/NkWaterMeshBuilder.h"     // sonde OCEAN (NK_OCEAN_PROBE=1, 2026-09-13)
-#include "NKMath/NkWaterDisturbance.h"    // COUPLAGE corps <-> eau (2026-09-14)
-#include "NKMath/NkBuoyancy.h"            // Archimede : l eau agit sur le corps
-#include "Demo3DMannequin.h"              // sonde VETEMENTS SUR MANNEQUIN (NK_MANNEQUIN_PROBE=1, 2026-09-05)
+#include "NKPhysics/NkVehicle.h"					  // sonde VEHICULE (NK_VEHICLE_PROBE=1)
+#include "NKPhysics/NkRoadSurface.h"				  // NK_ROUTE_USEE=1 : la route usee sous la voiture (2026-11-16)
+#include "NKPlatform/NkEnv.h"						  // idem : ses reglages, sans la bibliotheque standard
+#include "NKLogger/NkLog.h"							  // idem : son journal
+#include "Noge/Physics/NkVehicleTuningIO.h"			  // NK_VEHICLE_CONFIG (2026-09-14)
+#include "NKRenderer/Mesh/NkFBXLoader.h"			  // le VRAI corps de la voiture (2026-09-13)
+#include "NKPhysics/NkCloth.h"						  // sonde TISSU XPBD (NK_CLOTH_PROBE=1, 2026-09-05)
+#include "NKVFX/NkWaterMeshBuilder.h"				  // sonde OCEAN (NK_OCEAN_PROBE=1, 2026-09-13)
+#include "NKMath/NkWaterDisturbance.h"				  // COUPLAGE corps <-> eau (2026-09-14)
+#include "NKMath/NkBuoyancy.h"						  // Archimede : l eau agit sur le corps
+#include "Demo3DMannequin.h" // sonde VETEMENTS SUR MANNEQUIN (NK_MANNEQUIN_PROBE=1, 2026-09-05)
 #include <cstdlib>
 #include <cstring>
 #include <cmath> // camera de poursuite (lissage independant de la cadence), 2026-09-13
@@ -41,16 +44,16 @@
 #include "NKEvent/NkEventDispatcher.h" // NkInput (IsMouseDown / MouseDeltaX/Y / IsKeyDown)
 #include "NKRenderer/Tools/Shadow/NkShadowSystem.h"
 #include "NKRenderer/Tools/Shadow/NkVirtualShadowMaps.h"
-#include "NKRenderer/Core/NkCameraController.h" // NkOrbitCameraController3D / NkFlyCameraController3D
-#include "NKRenderer/Core/NkGizmo.h"			// NkGizmo3D (gizmo éditeur réutilisable)
-#include "NKRenderer/Materials/NkMatcapLibrary.h" // noms des 30 matcaps (source unique)
-#include "NKRenderer/Core/NkLightGizmo.h"   // widgets des lumieres (facon Blender)
-#include "NKImage/NKImage.h"					// Phase H : test ecriture PNG procedural
-#include "NKContainers/Associative/NkHashMap.h" // dedup arêtes Edit Mode
-#include "NKRenderer/Mesh/NkEditMesh.h"			// structure demi-arête n-gon
-#include "NKRenderer/Mesh/NkEditOverlayStyle.h" // L'APPARENCE : une seule autorite
-#include "NKFileSystem/NkFile.h"				// save/load session d'édition (journal de commandes)
-#include "NKTime/NkChrono.h"					// mesure du coût des aperçus modaux (NK_MODAL_PERF)
+#include "NKRenderer/Core/NkCameraController.h"		  // NkOrbitCameraController3D / NkFlyCameraController3D
+#include "NKRenderer/Core/NkGizmo.h"				  // NkGizmo3D (gizmo éditeur réutilisable)
+#include "NKRenderer/Materials/NkMatcapLibrary.h"	  // noms des 30 matcaps (source unique)
+#include "NKRenderer/Core/NkLightGizmo.h"			  // widgets des lumieres (facon Blender)
+#include "NKImage/NKImage.h"						  // Phase H : test ecriture PNG procedural
+#include "NKContainers/Associative/NkHashMap.h"		  // dedup arêtes Edit Mode
+#include "NKRenderer/Mesh/NkEditMesh.h"				  // structure demi-arête n-gon
+#include "NKRenderer/Mesh/NkEditOverlayStyle.h"		  // L'APPARENCE : une seule autorite
+#include "NKFileSystem/NkFile.h"					  // save/load session d'édition (journal de commandes)
+#include "NKTime/NkChrono.h"						  // mesure du coût des aperçus modaux (NK_MODAL_PERF)
 #include "NKRenderer/Tools/VoxelAO/NkVoxelAOSystem.h" // NK_GI_TEST : GI à un rebond
 #include <cstdio>
 #include <cstdlib> // getenv (override NK_GI_TEST)
@@ -59,10 +62,19 @@ namespace nkentseu {
 	namespace demo {
 
 		struct Demo3DState {
-	NkSPHSolver *sphSolver = nullptr; // sonde SPH (2026-09-04)
-	uint32 sphCount = 0; uint32 sphScene = 0; float32 sphH0 = 0.f, sphX0 = 0.f, sphTime = 0.f; float32 sphN2 = 1.f; // n^2 = hauteur/largeur de la colonne (M&M)
-	float32 sphRhoSum = 0.f; uint32 sphRhoN = 0; float32 sphVmaxAll = 0.f; bool sphNaN = false;
-	float32 sphMMSum = 0.f, sphMMSumD = 0.f, sphMMMax = 0.f; uint32 sphMMN = 0; bool sphMMDone = false; float32 sphCSum = 0.f, sphCMax = 0.f; // critere Martin & Moyce + cible Cebron
+				NkSPHSolver *sphSolver = nullptr; // sonde SPH (2026-09-04)
+				uint32 sphCount = 0;
+				uint32 sphScene = 0;
+				float32 sphH0 = 0.f, sphX0 = 0.f, sphTime = 0.f;
+				float32 sphN2 = 1.f; // n^2 = hauteur/largeur de la colonne (M&M)
+				float32 sphRhoSum = 0.f;
+				uint32 sphRhoN = 0;
+				float32 sphVmaxAll = 0.f;
+				bool sphNaN = false;
+				float32 sphMMSum = 0.f, sphMMSumD = 0.f, sphMMMax = 0.f;
+				uint32 sphMMN = 0;
+				bool sphMMDone = false;
+				float32 sphCSum = 0.f, sphCMax = 0.f; // critere Martin & Moyce + cible Cebron
 				NkMeshHandle meshSphere;
 				NkMeshHandle meshPlane;
 				NkMeshHandle meshCube;
@@ -79,9 +91,9 @@ namespace nkentseu {
 				// couples temps/commande) sous NK_VEHICLE_SCENARIO=1. Aucune touche
 				// n'est jamais simulee : le scenario appelle SetInput directement,
 				// comme le banc NkSystemsRevivalTest.
-				bool vehDrive = true;									   // conduite : la camera suit, les fleches pilotent
+				bool vehDrive = true; // conduite : la camera suit, les fleches pilotent
 				float32 vehSteer = 0.f, vehThrottle = 0.f, vehBrake = 0.f; // derniere consigne ENVOYEE
-				float32 vehSpin[4] = {0.f, 0.f, 0.f, 0.f};				   // angle de roulement, rad (DERIVE de la vitesse)
+				float32 vehSpin[4] = {0.f, 0.f, 0.f, 0.f}; // angle de roulement, rad (DERIVE de la vitesse)
 				// Camera de poursuite + de quoi MESURER qu'elle suit et ne tremble pas.
 				bool vehCamInit = false;
 				bool vehCamFollow = true; // NK_VEHICLE_CAM=0 -> figee (volet negatif de v2)
@@ -111,7 +123,7 @@ namespace nkentseu {
 				float64 vehDistSum = 0.0;
 				float32 vehDtPrec = 0.f, vehCamSecDtPrec = 0.f;
 				// Le vrai corps : maillages CUITS (transforms de noeud FBX appliquees).
-				bool vehModel = false; // faux -> cube + spheres, et le journal le DIT
+				bool vehModel = false;	// faux -> cube + spheres, et le journal le DIT
 				NkMatInstHandle vehMat; // materiau de la voiture (couleur + normales du FBX)
 				NkMeshHandle vehBodyMesh;
 				NkMeshHandle vehWheelMesh[4];
@@ -156,7 +168,7 @@ namespace nkentseu {
 				// une position est un integrale, elle ne dit pas si le couple est
 				// constant (croissance lineaire du lacet) ou amplifie (exponentielle).
 				float32 vehLacetPrec = 0.f, vehLacetT = 0.f;
-				float32 vehRatioMax = 0.f;   // pire |slipLat / slipLatPre| du balayage
+				float32 vehRatioMax = 0.f;			  // pire |slipLat / slipLatPre| du balayage
 				uint32 vehRatioN = 0, vehDepasse = 0; // echantillons, et ceux qui ont DEPASSE
 				float32 vehKick = 0.f;
 				// ── BANC 4 : LA TENUE EN COURBE (2026-09-13) ────────────────────────
@@ -166,7 +178,7 @@ namespace nkentseu {
 				// NKPhysics pour repondre.
 				float32 vehCible = 8.f, vehSteerFixe = 0.30f;
 				float64 vehOmSum = 0.0, vehVirVSum = 0.0, vehALatSum = 0.0;
-				float64 vehNextSum = 0.0, vehNintSum = 0.0;   // charges exterieure / interieure
+				float64 vehNextSum = 0.0, vehNintSum = 0.0; // charges exterieure / interieure
 				float64 vehSlipAVSum = 0.0, vehSlipARSum = 0.0;
 				uint32 vehVirN = 0;
 				float32 vehOmMax = 0.f;
@@ -174,8 +186,8 @@ namespace nkentseu {
 				float64 vehRoulisSum = 0.0; // dette de Q6 : l'angle de roulis, mesure et non suppose
 				float32 vehRoulisMax = 0.f;
 				// ── BANC 5 : LES PENTES (2026-09-13) ────────────────────────────────
-				float32 vehPente = 0.f;       // radians, > 0 = ca monte vers +Z
-				float32 vehDemiSol = 0.f;     // demi-taille du sol REELLEMENT posee
+				float32 vehPente = 0.f;	  // radians, > 0 = ca monte vers +Z
+				float32 vehDemiSol = 0.f; // demi-taille du sol REELLEMENT posee
 				float32 vehPz0 = 0.f, vehPv0 = 0.f, vehPt0 = 0.f;
 				uint32 vehPhaseP = 0;
 				// ── BANC 6 : LE FREIN TIENT-IL EN PENTE ? (2026-09-13) ──────────────
@@ -259,7 +271,7 @@ namespace nkentseu {
 				NkMatInstHandle oceanMat;
 				bool oceanShaderDemande = false;
 				float32 oceanTime = 0.f;
-				uint32 oceanSlotCentre = 0u;  // (rows/2)(cols+1) + cols/2 : le sommet suivi image par image
+				uint32 oceanSlotCentre = 0u;	// (rows/2)(cols+1) + cols/2 : le sommet suivi image par image
 				float32 oceanAmpDemandee = 0.f; // somme des amplitudes des trains, pour juger l'amplitude mesuree
 				// Rugosite PBR de la surface (NK_OCEAN_ROUGH). 0,5 et pas 0,18 : MESURE du
 				// 13/09, deux captures a la meme pose -- a 0,18 le speculaire d'une surface
@@ -290,11 +302,11 @@ namespace nkentseu {
 				// surface analytique AU BIT).
 				bool oceanCorps = true;
 				math::NkWaterDisturbance oceanChamp;
-				math::NkWaterWake oceanSillage;	  // le CUBE qui glisse
+				math::NkWaterWake oceanSillage; // le CUBE qui glisse
 				math::NkWaterWakeParams oceanWake;
 				NkVec3f oceanCubePos = {0.f, 0.f, 0.f};
-				float32 oceanCubeDemi = 0.7f;	  // demi-cote du cube
-				float32 oceanCubeVol = 1.4f;	  // m3 deplaces (choix : ~la moitie du cube)
+				float32 oceanCubeDemi = 0.7f; // demi-cote du cube
+				float32 oceanCubeVol = 1.4f;  // m3 deplaces (choix : ~la moitie du cube)
 				static const uint32 kOceanFlot = 3u;
 				NkVec3f oceanFlotP[3];
 				NkVec3f oceanFlotV[3];
@@ -305,7 +317,7 @@ namespace nkentseu {
 				// Mesures du couplage, imprimees au Shutdown.
 				float32 oceanCreuxMax = 0.f;	 // |perturbation| la plus grande vue
 				float32 oceanFlotEcartMax = 0.f; // |y_corps - (surface + equilibre)| max
-                uint32 oceanRidesTotal = 0u;
+				uint32 oceanRidesTotal = 0u;
 				// sonde VETEMENTS SUR MANNEQUIN (NK_MANNEQUIN_PROBE=1, 2026-09-05) : Demo3DMannequin.cpp
 				Demo3DMannequinProbe *mannequin = nullptr;
 				NkMeshHandle meshCylinderHat;
@@ -332,7 +344,7 @@ namespace nkentseu {
 				// NkVSM v2 : panneau "feuillage" alpha-teste (validation ombre trouee).
 				NkMaterial *maskedMat = nullptr;
 				NkTexHandle maskedTex;
-				float32 angle = 0.f;	  // orbite camera
+				float32 angle = 0.f; // orbite camera
 				// Mode d'affichage viewport (touche Z, façon Blender) : 0=RENDERED (PBR éclairé),
 				// 1=SOLID (unlit, phare caméra), 2=WIREFRAME (unlit + fil de fer).
 				int32 shadingMode = 0;
@@ -364,7 +376,7 @@ namespace nkentseu {
 				bool useSimCam = false;	  // F = bascule éditeur/simulation
 				float64 wheelAccum = 0.0; // molette accumulée (callback -> frame)
 				// ── Sélection + gizmo (composant moteur réutilisable NkGizmo3D) ──
-				bool pickPending = false;	// front montant du clic gauche (callback)
+				bool pickPending = false; // front montant du clic gauche (callback)
 				// DIAGNOSTIC DE SELECTION (NK_PICK_DIAG=1) : journalise, a chaque clic, le nombre
 				// de candidats sommet/arete sous le curseur, l'arbitrage gizmo/maillage et l'element
 				// elu -> permet de PROUVER (et non deviner) pourquoi un element visible n'etait pas
@@ -391,7 +403,7 @@ namespace nkentseu {
 				renderer::NkGizmo3D gizmo; // sélection multiple + translate/rotate/scale/combiné
 				// Mesh ÉDITÉ propre à un objet (persiste l'édition) : si valide, l'objet est
 				// rendu avec CE mesh au lieu de sa primitive partagée. Rempli à la SORTIE d'edit.
-					// ── LUMIERES PERSISTANTES (L1 etape 1) ──────────────────────────────
+				// ── LUMIERES PERSISTANTES (L1 etape 1) ──────────────────────────────
 				// VERROU LEVE ICI. Les 4 lumieres etaient reconstruites EN DUR a chaque
 				// frame dans Demo3D_Frame : tout deplacement au gizmo aurait ete ecrase a
 				// l'image suivante. Coder le pick avant cette etape aurait donne une
@@ -425,18 +437,18 @@ namespace nkentseu {
 				// + quadify + aretes uniques) puis re-emises, transformees, pour chacune de ses
 				// instances. Le buffer GPU n'est reecrit que pour les objets dont la transform a
 				// change (ici : le cube central anime) -> cout par frame quasi nul.
-				NkMat4f objXform[kNumObj];        // transform MONDE capturee a la soumission
-				NkVector<NkVec3f> wireSphere;     // aretes LOCALES de la primitive sphere (partagees)
-				NkVector<NkVec3f> wireCube;       // aretes LOCALES de la primitive cube (partagees)
+				NkMat4f objXform[kNumObj];			   // transform MONDE capturee a la soumission
+				NkVector<NkVec3f> wireSphere;		   // aretes LOCALES de la primitive sphere (partagees)
+				NkVector<NkVec3f> wireCube;			   // aretes LOCALES de la primitive cube (partagees)
 				NkVector<NkVec3f> wireCustom[kNumObj]; // aretes d'un objet au maillage EDITE
-				NkVector<float32> wireVerts;      // batch MONDE : 7 float par vertex
-				uint32 wireOff[kNumObj] = {};     // tranche de chaque objet (en vertices)
+				NkVector<float32> wireVerts;		   // batch MONDE : 7 float par vertex
+				uint32 wireOff[kNumObj] = {};		   // tranche de chaque objet (en vertices)
 				uint32 wireCnt[kNumObj] = {};
-				NkMat4f wireXform[kNumObj];       // transform utilisee lors du dernier remplissage
+				NkMat4f wireXform[kNumObj]; // transform utilisee lors du dernier remplissage
 				uint32 wireTotalV = 0;
-				bool wireDirty = true;            // reconstruire toute la table
-				bool wireDiag = false;            // NK_WIRE_DIAG=1 : compare topologie exacte / re-devinee
-				int32 wireStamp = -12345;         // signature topologique (objets edites)
+				bool wireDirty = true;	  // reconstruire toute la table
+				bool wireDiag = false;	  // NK_WIRE_DIAG=1 : compare topologie exacte / re-devinee
+				int32 wireStamp = -12345; // signature topologique (objets edites)
 				// ── Volet 2 : EDIT MODE mesh (édition façon Blender, sur l'OBJET SÉLECTIONNÉ) ──
 				// TAB entre en édition de l'objet actif (gizmo.ActiveIndex). On CLONE ses
 				// données CPU (modèle Blender : le CPU est l'autorité) en un mesh dynamique
@@ -464,21 +476,21 @@ namespace nkentseu {
 				// plus (il ouvre une liste). On cycle donc le type avec F8/F9 et on
 				// l'ajoute avec F7 — F8/F9 gardent ainsi un role voisin de l'ancien.
 				int32 editModTypePick = 0;
-				bool editClearModPending = false;		 // F10 : vider la pile de modificateurs
-				int32 editActiveMod = -1;				 // index du modificateur en cours de réglage
+				bool editClearModPending = false; // F10 : vider la pile de modificateurs
+				int32 editActiveMod = -1;		  // index du modificateur en cours de réglage
 				// PARAMÈTRE courant du modificateur actif. Le réglage ne passe plus par un
 				// `if (type == Mirror) … else if (type == Array) …` : il parcourt la TABLE
 				// publiée par le modificateur. Ajouter un type de modificateur n'oblige donc
 				// plus à revenir modifier la démo — et c'est la même table qu'un éditeur de
 				// courbes utilisera pour proposer « quoi animer ».
 				int32 editActiveParam = 0;
-				int32 editModStackOp = 0;   // 1=monter 2=descendre 3=activer/désactiver
-											// 4=dupliquer 5=retirer 6=appliquer
+				int32 editModStackOp = 0; // 1=monter 2=descendre 3=activer/désactiver
+										  // 4=dupliquer 5=retirer 6=appliquer
 				bool editModParamCyclePending = false;
-				int32 editModAdjustPending = 0;			 // [ / ] : ajuster (-1 / +1) le param principal
-				bool editModCyclePending = false;		 // \ : changer de modificateur actif
-				NkVector<renderer::NkEmId> editTriFace;	 // map triangle de rendu -> face n-gon (pick)
-				NkVector<uint8> vertSel;				 // 1 = vertex sélectionné (taille = nb vertices)
+				int32 editModAdjustPending = 0;			  // [ / ] : ajuster (-1 / +1) le param principal
+				bool editModCyclePending = false;		  // \ : changer de modificateur actif
+				NkVector<renderer::NkEmId> editTriFace;	  // map triangle de rendu -> face n-gon (pick)
+				NkVector<uint8> vertSel;				  // 1 = vertex sélectionné (taille = nb vertices)
 				NkMat4f editAnchor = NkMat4f::Identity(); // transform monde de l'objet
 				NkMat4f editAnchorInv = NkMat4f::Identity();
 				// AABB LOCALE du mesh de RENDU édité (inclut le résultat des modificateurs).
@@ -490,8 +502,8 @@ namespace nkentseu {
 				NkVec3f editObjTint = {0.75f, 0.78f, 0.85f}; // matériau capturé de l'objet
 				float32 editObjMetallic = 0.f;
 				float32 editObjRoughness = 0.7f;
-				int32 editSelMask = 1;			  // bits : 1=VERTEX 2=EDGE 4=FACE (touches 1/2/3 ; Shift+ = combiner)
-				int32 editActiveVert = -1;		  // sommet ACTIF (dernier sélectionné) = rendu BLANC façon Blender
+				int32 editSelMask = 1;	   // bits : 1=VERTEX 2=EDGE 4=FACE (touches 1/2/3 ; Shift+ = combiner)
+				int32 editActiveVert = -1; // sommet ACTIF (dernier sélectionné) = rendu BLANC façon Blender
 				// ── ÉLÉMENT ACTIF EN ARÊTE ET EN FACE ───────────────────────────────
 				// Blender distingue TROIS états, pas deux : non sélectionné (noir),
 				// sélectionné (orange) et ACTIF (blanc). L'actif n'est pas cosmétique :
@@ -503,7 +515,7 @@ namespace nkentseu {
 				// `editEdges` : ce tableau est reconstruit à chaque changement de
 				// topologie, un indice y deviendrait silencieusement faux.
 				int32 editActiveEdgeA = -1, editActiveEdgeB = -1;
-				int32 editActiveFace = -1; // identifiant de face n-gon (demi-arêtes)
+				int32 editActiveFace = -1;		  // identifiant de face n-gon (demi-arêtes)
 				bool editXray = false;			  // Alt+Z : voir/sélectionner à travers (façon Blender)
 				bool editMode = false;			  // TAB : bascule objet <-> édition
 				bool editTogglePending = false;	  // TAB traité côté frame (accès meshSys)
@@ -515,7 +527,7 @@ namespace nkentseu {
 				bool editMakeFacePending = false; // F : crée une face (n-gon) depuis la sélection
 				bool editSubdivPending = false;	  // W : subdivise les faces sélectionnées
 				bool editLoopCutPending = false;  // Ctrl+R : boucle d'arêtes (loop cut)
-			int32 loopCuts = 1;				  // Ctrl+Shift+R : nb de boucles insérées (1..5)
+				int32 loopCuts = 1;				  // Ctrl+Shift+R : nb de boucles insérées (1..5)
 				// ── BEVEL / CHANFREIN (façon Blender) ───────────────────────────
 				// Ctrl+B = bevel d'ARÊTE · Ctrl+Shift+B = bevel de SOMMET.
 				// Alt+B = cycle les SEGMENTS (1/2/3/4/6) · Alt+Shift+B = cycle la LARGEUR.
@@ -551,7 +563,7 @@ namespace nkentseu {
 				// selTool : 0=aucun · 1=RECTANGLE (armé par B) · 2=LASSO (Ctrl+glisser) ·
 				// 3=CERCLE (C, modal : on « peint » en maintenant le clic).
 				int32 selTool = 0;
-				bool selDragging = false;		  // tracé en cours
+				bool selDragging = false; // tracé en cours
 				// Front montant du clic gauche en MODE OBJET. Le mode édition a son propre
 				// détecteur ; en mode objet il n'y en avait pas, faute d'outil qui en ait eu
 				// besoin jusqu'ici (le gizmo gère son clic lui-même).
@@ -587,22 +599,22 @@ namespace nkentseu {
 				//   modalOp : 0=aucune · 1=BEVEL ARETE · 2=BEVEL SOMMET · 3=INSET · 4=LOOP CUT ·
 				//             5=SPIN · 6=EXTRUDE
 				int32 modalOp = 0;
-				int32 modalStartPending = 0;      // demande de lancement (callback clavier -> frame)
-				bool modalCancelPending = false;  // Echap / clic droit
-				renderer::NkEditMesh modalSnap;   // etat AVANT l'operation (source de tout apercu)
-				NkVector<uint8> modalSelSnap;     // selection AVANT l'operation
-				float32 modalVal = 0.f;           // parametre CONTINU pilote a la SOURIS
-				float32 modalBase = 0.f;          // valeur au moment du lancement (ancre du drag)
-				int32 modalSeg = 1;               // parametre ENTIER pilote a la MOLETTE
-				float32 modalStartX = 0.f;        // position souris au lancement (pixels)
-				float32 modalScale = 0.01f;       // conversion pixels -> unites du parametre
-				bool modalDirty = true;           // les parametres ont change -> re-appliquer
+				int32 modalStartPending = 0;			// demande de lancement (callback clavier -> frame)
+				bool modalCancelPending = false;		// Echap / clic droit
+				renderer::NkEditMesh modalSnap;			// etat AVANT l'operation (source de tout apercu)
+				NkVector<uint8> modalSelSnap;			// selection AVANT l'operation
+				float32 modalVal = 0.f;					// parametre CONTINU pilote a la SOURIS
+				float32 modalBase = 0.f;				// valeur au moment du lancement (ancre du drag)
+				int32 modalSeg = 1;						// parametre ENTIER pilote a la MOLETTE
+				float32 modalStartX = 0.f;				// position souris au lancement (pixels)
+				float32 modalScale = 0.01f;				// conversion pixels -> unites du parametre
+				bool modalDirty = true;					// les parametres ont change -> re-appliquer
 				int32 modalLoopA = -1, modalLoopB = -1; // LOOP CUT : arete survolee (apercu de l'anneau)
-				NkVector<uint32> modalSnapEdges; // aretes UNIQUES du snapshot (survol du loop cut)
+				NkVector<uint32> modalSnapEdges;		// aretes UNIQUES du snapshot (survol du loop cut)
 				// TO SPHERE : centre (espace MAILLAGE) fige au lancement = pivot courant.
 				NkVec3f modalCenterLocal = {0.f, 0.f, 0.f};
-				int32 modalFrames = 0;           // frames ecoulees depuis le lancement
-				bool modalEnvConfirm = false;    // NK_MODAL_CONFIRM=1 : confirme automatiquement
+				int32 modalFrames = 0;		  // frames ecoulees depuis le lancement
+				bool modalEnvConfirm = false; // NK_MODAL_CONFIRM=1 : confirme automatiquement
 				// Pilote headless : NK_MODAL_OP / NK_MODAL_VAL / NK_MODAL_SEG forcent les
 				// parametres au lancement (les ops modales n'ont pas de souris en capture).
 				bool modalEnvHasVal = false, modalEnvHasSeg = false;
@@ -635,7 +647,7 @@ namespace nkentseu {
 				bool modalForceFull = false; // NK_MODAL_FORCEFULL=1 : desactive le chemin allege
 				int32 modalPvFull = 0, modalPvPos = 0;
 				float64 modalPvFullMs = 0.0, modalPvPosMs = 0.0;
-				renderer::NkGizmo3D editGizmo;	// 1 seule cible = PIVOT courant de la sélection
+				renderer::NkGizmo3D editGizmo; // 1 seule cible = PIVOT courant de la sélection
 				// ── OMBRAGE FLAT / SMOOTH (façon Blender « Shade Flat / Shade Smooth ») ──
 				// Shift+F = FLAT · Shift+S = SMOOTH. S'applique aux FACES SÉLECTIONNÉES si
 				// la sélection en contient (mixte autorisé, comme Blender), sinon à TOUT le
@@ -653,7 +665,7 @@ namespace nkentseu {
 				// Lumieres soumises cette frame (copie) : sert a dessiner leurs widgets
 				// APRES le rendu de scene, et a les rendre selectionnables plus tard.
 				NkVector<NkLightDesc> frameLights;
-				int32 lightSel = -1;   // index de lumiere selectionnee (-1 = aucune)
+				int32 lightSel = -1; // index de lumiere selectionnee (-1 = aucune)
 				bool showLightGizmos = true;
 				// GIZMO DEDIE AUX LUMIERES — un second NkGizmo3D plutot qu'un partage
 				// avec celui des objets : les deux ensembles n'ont ni les memes indices,
@@ -715,9 +727,10 @@ namespace nkentseu {
 				const NkVec3f c{(Demo3DState::kGIWallMin[0] + Demo3DState::kGIWallMax[0]) * 0.5f,
 								(Demo3DState::kGIWallMin[1] + Demo3DState::kGIWallMax[1]) * 0.5f,
 								(Demo3DState::kGIWallMin[2] + Demo3DState::kGIWallMax[2]) * 0.5f};
-				return NkMat4f::Translate(c) * NkMat4f::Scale({Demo3DState::kGIWallMax[0] - Demo3DState::kGIWallMin[0],
-															   Demo3DState::kGIWallMax[1] - Demo3DState::kGIWallMin[1],
-															   Demo3DState::kGIWallMax[2] - Demo3DState::kGIWallMin[2]});
+				return NkMat4f::Translate(c) *
+					   NkMat4f::Scale({Demo3DState::kGIWallMax[0] - Demo3DState::kGIWallMin[0],
+									   Demo3DState::kGIWallMax[1] - Demo3DState::kGIWallMin[1],
+									   Demo3DState::kGIWallMax[2] - Demo3DState::kGIWallMin[2]});
 			}
 			return NkMat4f::Identity();
 		}
@@ -793,7 +806,7 @@ namespace nkentseu {
 				out.PushBack(em.verts[eu[k + 1]].pos);
 			}
 		}
-		
+
 		// Aretes n-gon EXACTES d'une structure demi-arete (aucune heuristique) : c'est la
 		// topologie d'edition elle-meme, donc une face a N cotes donne N aretes, jamais la
 		// diagonale de sa triangulation.
@@ -838,7 +851,7 @@ namespace nkentseu {
 			}
 			return (i < 16) ? &st->wireSphere : &st->wireCube;
 		}
-		
+
 		// ── Couleur du fil de fer (mode d'affichage WIREFRAME), PARAMÉTRABLE ──────
 		// Défaut calé sur Blender : en mode objet, le fil de fer y est un gris
 		// SOMBRE, pas un blanc cassé. L'ancienne valeur {0.82,0.85,0.92} faisait
@@ -890,7 +903,7 @@ namespace nkentseu {
 				dst[k * 7 + 6] = col.w;
 			}
 		}
-		
+
 		// Synchronise le batch d'aretes n-gon avec la scene. Reconstruction COMPLETE
 		// seulement quand la topologie change (un objet adopte un maillage edite, ou on
 		// entre/sort d'edition) ; sinon on ne reecrit que les tranches des objets qui ont
@@ -932,8 +945,8 @@ namespace nkentseu {
 				}
 				r3d->SetNgonWireLines(st->wireVerts.Data(), off);
 				st->wireDirty = false;
-				logger.Info("[Demo3D] Wireframe n-gon : batch de {0} aretes ({1} vertices) pour {2} objets\n",
-							off / 2, off, (int32)Demo3DState::kNumObj);
+				logger.Info("[Demo3D] Wireframe n-gon : batch de {0} aretes ({1} vertices) pour {2} objets\n", off / 2,
+							off, (int32)Demo3DState::kNumObj);
 				return;
 			}
 			for (int32 i = 0; i < Demo3DState::kNumObj; i++) {
@@ -945,7 +958,7 @@ namespace nkentseu {
 										 st->wireCnt[i]);
 			}
 		}
-		
+
 		// ── Outils d'édition de topologie (Phase C) ──────────────────────────────────
 		// Recalcule les normales par vertex = moyenne (pondérée par l'aire) des normales
 		// de face. À appeler après toute déformation / changement de topologie.
@@ -1058,8 +1071,7 @@ namespace nkentseu {
 				}
 				logger.Info("[WireDiag] editHE apres sync : {0} tri / {1} quad / {2} n-gon | {3} aretes uniques "
 							"(cage/fil de fer) | {4} triangles de rendu\n",
-							nTri, nQuad, nNgon, (uint32)(st->editEdges.Size() / 2),
-							(uint32)(st->editIdx.Size() / 3));
+							nTri, nQuad, nNgon, (uint32)(st->editEdges.Size() / 2), (uint32)(st->editIdx.Size() / 3));
 			}
 		}
 
@@ -1171,8 +1183,14 @@ namespace nkentseu {
 		static void Demo3D_UpdateEditNormalFrame(Demo3DState *st) {
 			auto &M = st->editHE;
 			const NkVec3f org = st->editAnchor * NkVec3f{0.f, 0.f, 0.f};
-			auto dirW = [&](NkVec3f d) { return (st->editAnchor * d) - org; };
-			auto vsel = [&](uint32 i) { return i < (uint32)st->vertSel.Size() && st->vertSel[i] != 0; };
+			auto dirW = [&](NkVec3f d) {
+				// Corps de la fonction locale.
+				return (st->editAnchor * d) - org;
+			};
+			auto vsel = [&](uint32 i) {
+				// Corps de la fonction locale.
+				return i < (uint32)st->vertSel.Size() && st->vertSel[i] != 0;
+			};
 			NkVec3f n{0.f, 0.f, 0.f}, t{0.f, 0.f, 0.f};
 			bool haveT = false;
 			NkVector<renderer::NkEmId> fvn;
@@ -1320,12 +1338,15 @@ namespace nkentseu {
 			const float32 k = ax.Len();
 			if (k > 1e-4f) {
 				switch (LG::ScaleMeaning(L.type)) {
-					case renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range: L.range *= k; break;
+					case renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range:
+						L.range *= k;
+						break;
 					case renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions:
 						L.areaWidth *= k;
 						L.areaHeight *= k;
 						break;
-					default: break; // None : la directionnelle n'a rien a redimensionner
+					default:
+						break; // None : la directionnelle n'a rien a redimensionner
 				}
 			}
 			return L;
@@ -1419,7 +1440,10 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nv; i++)
 					st->vertSel[i] = 0;
 			const NkVec3f orgW = st->editAnchor * NkVec3f{0.f, 0.f, 0.f};
-			auto wpos = [&](uint32 i) { return st->editAnchor * st->editRest[i].pos; };
+			auto wpos = [&](uint32 i) {
+				// Corps de la fonction locale.
+				return st->editAnchor * st->editRest[i].pos;
+			};
 			// FILTRE « DOS-CAMERA » ASSOUPLI : un element de SILHOUETTE a une normale
 			// ~perpendiculaire a la vue (produit scalaire NORMALISE ~= 0) ; avec le test
 			// strict `> 0` il basculait au hasard du bruit numerique et disparaissait des
@@ -1684,7 +1708,7 @@ namespace nkentseu {
 			renderer::NkMeshEditCommand c;
 			c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Spin;
 			c.spin.center = st->cursor3D;
-			c.spin.axis = (st->spinAxis == 0)   ? NkVec3f{1.f, 0.f, 0.f}
+			c.spin.axis = (st->spinAxis == 0)	? NkVec3f{1.f, 0.f, 0.f}
 						  : (st->spinAxis == 2) ? NkVec3f{0.f, 0.f, 1.f}
 												: NkVec3f{0.f, 1.f, 0.f};
 			c.spin.angle = st->spinAngleDeg * 0.01745329f;
@@ -1729,7 +1753,7 @@ namespace nkentseu {
 			}
 			return "-";
 		}
-		
+
 		// L'operation a-t-elle un effet avec les parametres courants ? (un bevel/inset de
 		// largeur nulle ne doit RIEN faire : la commande interpreterait 0 comme « AUTO ».)
 		static bool Demo3D_ModalHasEffect(const Demo3DState *st) {
@@ -1739,7 +1763,7 @@ namespace nkentseu {
 				return fabsf(st->modalVal) > 1e-6f; // deplacement SIGNE (gonfler / retrecir)
 			return st->modalOp != 0;
 		}
-		
+
 		// Construit la COMMANDE correspondant a l'etat modal courant. Point unique :
 		// l'apercu et la confirmation utilisent exactement la meme commande.
 		static renderer::NkMeshEditCommand Demo3D_ModalCmd(Demo3DState *st) {
@@ -1768,9 +1792,9 @@ namespace nkentseu {
 				case 5:
 					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Spin;
 					c.spin.center = st->cursor3D;
-					c.spin.axis = (st->spinAxis == 0)   ? NkVec3f{1.f, 0.f, 0.f}
-								: (st->spinAxis == 2) ? NkVec3f{0.f, 0.f, 1.f}
-													: NkVec3f{0.f, 1.f, 0.f};
+					c.spin.axis = (st->spinAxis == 0)	? NkVec3f{1.f, 0.f, 0.f}
+								  : (st->spinAxis == 2) ? NkVec3f{0.f, 0.f, 1.f}
+														: NkVec3f{0.f, 1.f, 0.f};
 					c.spin.angle = st->modalVal * 0.01745329f;
 					c.spin.steps = st->modalSeg;
 					c.spin.duplicate = st->spinDuplicate;
@@ -1778,8 +1802,8 @@ namespace nkentseu {
 					break;
 				case 6:
 					c.op = (st->editSelMask & 4)   ? renderer::NkMeshEditOp::NK_MeshEditOp_Extrude
-							 : (st->editSelMask & 2) ? renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Edges
-													 : renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Verts;
+						   : (st->editSelMask & 2) ? renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Edges
+												   : renderer::NkMeshEditOp::NK_MeshEditOp_Extrude_Verts;
 					c.extrude.individual = st->extrudeIndividual;
 					c.extrude.offset = st->modalVal;
 					break;
@@ -1790,8 +1814,7 @@ namespace nkentseu {
 					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_To_Sphere;
 					c.tosphere.center = st->modalCenterLocal;
 					c.tosphere.factor = st->modalVal;
-					c.tosphere.individual =
-						(st->editGizmo.PivotMode() == renderer::NkGizmo3D::PIVOT_INDIVIDUAL);
+					c.tosphere.individual = (st->editGizmo.PivotMode() == renderer::NkGizmo3D::PIVOT_INDIVIDUAL);
 					break;
 				case 8:
 					c.op = renderer::NkMeshEditOp::NK_MeshEditOp_Shrink_Fatten;
@@ -1800,7 +1823,7 @@ namespace nkentseu {
 			}
 			return c;
 		}
-		
+
 		// Restaure le snapshot + la selection de depart. LOOP CUT : la selection est
 		// remplacee par l'ARETE SURVOLEE -> l'anneau previsualise suit la souris, comme
 		// le trait jaune de Blender avant confirmation.
@@ -1816,7 +1839,7 @@ namespace nkentseu {
 					st->vertSel[st->modalLoopB] = 1;
 			}
 		}
-		
+
 		// L'op modale ne fait-elle QUE bouger des sommets (topologie inchangee) ? Si oui,
 		// l'apercu peut emprunter le chemin allege « positions seules » (aucune
 		// reconstruction du mesh GPU). Vrai pour To Sphere et Shrink/Fatten a topologie
@@ -1882,10 +1905,10 @@ namespace nkentseu {
 							usedPos ? "POSITIONS" : "COMPLET", (float32)ms2, st->modalVal, st->modalSeg);
 			}
 			logger.Info("[Demo3D] MODAL {0} APERCU {1} (valeur={2} segments={3}) -> {4} sommets / {5} faces\n",
-					Demo3D_ModalName(st->modalOp), usedPos ? "[positions]" : "[complet]", st->modalVal,
-					st->modalSeg, (int32)st->editHE.VertCount(), (int32)st->editHE.FaceCount());
+						Demo3D_ModalName(st->modalOp), usedPos ? "[positions]" : "[complet]", st->modalVal,
+						st->modalSeg, (int32)st->editHE.VertCount(), (int32)st->editHE.FaceCount());
 		}
-		
+
 		// CONFIRMATION (clic gauche) : on repart du snapshot et on rejoue l'operation par
 		// le chemin NORMAL (Demo3D_ApplyCmd) -> UN SEUL undo et UNE SEULE commande
 		// journalisee pour toute la manipulation modale.
@@ -1916,7 +1939,7 @@ namespace nkentseu {
 							(float32)(st->modalPvPos ? st->modalPvPosMs / st->modalPvPos : 0.0));
 			}
 		}
-		
+
 		// ANNULATION (Echap / clic droit) : retour EXACT a l'etat initial.
 		static void Demo3D_ModalCancel(Demo3DState *st, renderer::NkMeshSystem *ms) {
 			if (st->modalOp == 0)
@@ -1936,8 +1959,7 @@ namespace nkentseu {
 						"(avant l'op : {3} / {4}) -> {5}\n",
 						Demo3D_ModalName(op), (int32)nvAfter, (int32)nfAfter, (int32)st->modalSnapVerts,
 						(int32)st->modalSnapFaces,
-						(nvAfter == st->modalSnapVerts && nfAfter == st->modalSnapFaces) ? "IDENTIQUE"
-																						 : "DIFFERENT !");
+						(nvAfter == st->modalSnapVerts && nfAfter == st->modalSnapFaces) ? "IDENTIQUE" : "DIFFERENT !");
 			if (st->modalPerf) {
 				logger.Info("[ModalPerf] bilan : {0} apercus COMPLETS ({1} ms total, {2} ms/apercu) · {3} "
 							"apercus POSITIONS ({4} ms total, {5} ms/apercu)\n",
@@ -1947,7 +1969,7 @@ namespace nkentseu {
 							(float32)(st->modalPvPos ? st->modalPvPosMs / st->modalPvPos : 0.0));
 			}
 		}
-		
+
 		// LANCEMENT : capture le snapshot, initialise les parametres et l'ancre souris.
 		static void Demo3D_ModalStart(Demo3DState *st, int32 op, renderer::NkMeshSystem *ms) {
 			if (st->modalOp != 0)
@@ -2015,12 +2037,12 @@ namespace nkentseu {
 					st->modalScale = diag / 400.f;
 					break;
 				case 7:
-					st->modalVal = 0.f;   // facteur 0 = inchange ; 1 = sphere parfaite
+					st->modalVal = 0.f; // facteur 0 = inchange ; 1 = sphere parfaite
 					st->modalSeg = 1;
 					st->modalScale = 1.f / 300.f; // 300 px de course = facteur 1
 					break;
 				case 8:
-					st->modalVal = 0.f;   // deplacement SIGNE le long des normales
+					st->modalVal = 0.f; // deplacement SIGNE le long des normales
 					st->modalSeg = 1;
 					st->modalScale = diag / 400.f;
 					break;
@@ -2037,7 +2059,7 @@ namespace nkentseu {
 						"Echap/clic droit=annuler (valeur={1} segments={2})\n",
 						Demo3D_ModalName(op), st->modalVal, st->modalSeg);
 		}
-		
+
 		// REJEU (P) : reconstruit editHE depuis le maillage de BASE (capturé à l'entrée) et
 		// rejoue TOUTES les commandes enregistrées. Preuve que la couche de commandes est
 		// scriptable (fondation modificateurs non-destructifs + données d'imitation IA).
@@ -2195,7 +2217,9 @@ namespace nkentseu {
 					if (ok)
 						st->editActiveMod++;
 					break;
-				case 3: ok = st->editModifiers.SetEnabled(i, !st->editModifiers.modifiers[i].enabled); break;
+				case 3:
+					ok = st->editModifiers.SetEnabled(i, !st->editModifiers.modifiers[i].enabled);
+					break;
 				case 4:
 					ok = st->editModifiers.Duplicate(i);
 					if (ok)
@@ -2221,7 +2245,8 @@ namespace nkentseu {
 						st->editActiveMod = (int32)st->editModifiers.Count() - 1;
 					break;
 				}
-				default: break;
+				default:
+					break;
 			}
 			if (!ok) {
 				logger.Info("[Demo3D] Operation de pile sans effet (bord de pile ?).\n");
@@ -2233,9 +2258,8 @@ namespace nkentseu {
 			// vérifier l'ordre sans capture d'écran.
 			for (uint32 k = 0; k < st->editModifiers.Count(); ++k) {
 				const renderer::NkMeshModifier &mm = st->editModifiers.modifiers[k];
-				logger.Info("[Demo3D][PILE] [{0}] {1} id={2} {3}{4}\n", k, renderer::NkModifierTypeName(mm.type),
-							mm.id, mm.enabled ? "actif" : "ETEINT",
-							((int32)k == st->editActiveMod) ? "  <- selectionne" : "");
+				logger.Info("[Demo3D][PILE] [{0}] {1} id={2} {3}{4}\n", k, renderer::NkModifierTypeName(mm.type), mm.id,
+							mm.enabled ? "actif" : "ETEINT", ((int32)k == st->editActiveMod) ? "  <- selectionne" : "");
 			}
 		}
 
@@ -2269,12 +2293,13 @@ namespace nkentseu {
 		// E.6b : cubemap procedurale 128x128x6 pour point light.
 		// Chaque face = pattern "X" : 2 bandes diagonales lumineuses sur fond noir.
 		// Tres contraste pour etre clairement visible meme avec autres lumieres.
-				static const char *NkFormatMs(float32 ms) {
+		static const char *NkFormatMs(float32 ms) {
 			static char b[32];
 			std::snprintf(b, sizeof(b), "%.3f", ms);
 			return b;
 		}
-static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *dev) {
+
+		static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *dev) {
 			const uint32 S = 128;
 			NkTextureCreateDesc d;
 			d.width = S;
@@ -2485,11 +2510,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			*steer = 0.f;
 			*thr = 0.f;
 			*brk = 0.f;
-			if (m & kToucheGauche) *steer += kSteerGauche;
-			if (m & kToucheDroite) *steer += kSteerDroite;
-			if (m & kToucheHaut) *thr += 1.f;
-			if (m & kToucheBas) *thr -= 1.f;
-			if (m & kToucheEspace) *brk = 1.f;
+			if (m & kToucheGauche)
+				*steer += kSteerGauche;
+			if (m & kToucheDroite)
+				*steer += kSteerDroite;
+			if (m & kToucheHaut)
+				*thr += 1.f;
+			if (m & kToucheBas)
+				*thr -= 1.f;
+			if (m & kToucheEspace)
+				*brk = 1.f;
 		}
 
 		// ═══════════════════════════════════════════════════════════════════
@@ -2516,17 +2546,25 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				const float32 l = std::sqrt(v.Dot(v));
 				return (l > 1e-8f) ? v * (1.f / l) : NkVec3f{0.f, 0.f, 1.f};
 			};
-			const NkVec3f eZ = norme(steerFwd);			  // avant de la roue = celui de la physique
-			const NkVec3f eX = norme(up.Cross(eZ));		  // essieu (le maillage a son axe sur X)
-			const NkVec3f eY = norme(eZ.Cross(eX));		  // re-orthonormalise
+			const NkVec3f eZ = norme(steerFwd);		// avant de la roue = celui de la physique
+			const NkVec3f eX = norme(up.Cross(eZ)); // essieu (le maillage a son axe sur X)
+			const NkVec3f eY = norme(eZ.Cross(eX)); // re-orthonormalise
 			const float32 cs = std::cos(roulement), sn = std::sin(roulement);
-			const NkVec3f cY = eY * cs + eZ * sn;		  // roulement AUTOUR DE L'ESSIEU
+			const NkVec3f cY = eY * cs + eZ * sn; // roulement AUTOUR DE L'ESSIEU
 			const NkVec3f cZ = eZ * cs - eY * sn;
 			NkMat4f M = NkMat4f::Identity();
-			M[0][0] = eX.x; M[0][1] = eX.y; M[0][2] = eX.z;
-			M[1][0] = cY.x; M[1][1] = cY.y; M[1][2] = cY.z;
-			M[2][0] = cZ.x; M[2][1] = cZ.y; M[2][2] = cZ.z;
-			M[3][0] = centre.x; M[3][1] = centre.y; M[3][2] = centre.z;
+			M[0][0] = eX.x;
+			M[0][1] = eX.y;
+			M[0][2] = eX.z;
+			M[1][0] = cY.x;
+			M[1][1] = cY.y;
+			M[1][2] = cY.z;
+			M[2][0] = cZ.x;
+			M[2][1] = cZ.y;
+			M[2][2] = cZ.z;
+			M[3][0] = centre.x;
+			M[3][1] = centre.y;
+			M[3][2] = centre.z;
 			return M;
 		}
 
@@ -2571,68 +2609,75 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// reveille le defaut -- et, si oui, lequel de ses ingredients.
 				// Meme sol, meme pente, aucune image : tout ici.
 				for (uint32 gg = 0; gg < 2u; ++gg)
-				for (uint32 ia = 0; ia < 4u; ++ia) {
-					for (uint32 it = 0; it < 5u; ++it) {
-						const float32 th = kAngles[ia] / 57.29578f, S = kTailles[it];
-						NkPhysicsWorld w;
-						w.SetGravity({0.f, -9.81f, 0.f});
-						NkBodyDef g;
-						g.type = NkBodyType::NK_BodyType_Static;
-						const float32 c = std::cos(th), sn = std::sin(th);
-						g.orientation = NkQuatf(NkAngle::FromRad(-th), NkVec3f{1.f, 0.f, 0.f});
-						g.position = {0.f, -0.5f * c, 0.5f * sn};
-						collision::NkShape fg = collision::NkShape::Box3D(g.position, {S, 0.5f, S});
-						fg.orientation = g.orientation;
-						w.CreateBody(g, fg);
-						// DEUX GEOMETRIES. Celle du repli (caisse cubique, ancres au BAS de
-						// la caisse, rayon 0,35) laisse 58 cm entre le bas du chassis et le
-						// sol. Celle que le FBX DERIVE n'en laisse que **6,8 cm** : ses
-						// ancres sont a -0,026, pres du CENTRE de la caisse, et son rayon
-						// vaut 0,476. Si seule la seconde casse, le coupable est le contact
-						// CHASSIS/sol, ni la roue ni la taille du sol.
-						const bool geoFbx = (gg == 1u);
-						NkVehicle veh(w);
-						if (geoFbx) {
-							veh.SetChassisBox({0.f, 1.f, 0.f}, {1.020f, 0.667f, 2.200f}, 1200.f);
-							veh.AddWheel({0.990f, -0.026f, -1.608f}, NkWheel::kPowered);
-							veh.AddWheel({-0.990f, -0.026f, -1.608f}, NkWheel::kPowered);
-							veh.AddWheel({0.840f, -0.026f, 1.618f}, NkWheel::kSteered);
-							veh.AddWheel({-0.840f, -0.026f, 1.618f}, NkWheel::kSteered);
-							veh.Tuning().wheelRadius = 0.476f;
-						} else {
-							veh.SetChassisBox({0.f, 1.f, 0.f}, {0.9f, 0.5f, 2.2f}, 1200.f);
-							veh.AddWheel({-0.8f, -0.5f, 1.3f}, NkWheel::kSteered);
-							veh.AddWheel({0.8f, -0.5f, 1.3f}, NkWheel::kSteered);
-							veh.AddWheel({-0.8f, -0.5f, -1.3f}, NkWheel::kPowered);
-							veh.AddWheel({0.8f, -0.5f, -1.3f}, NkWheel::kPowered);
+					for (uint32 ia = 0; ia < 4u; ++ia) {
+						for (uint32 it = 0; it < 5u; ++it) {
+							const float32 th = kAngles[ia] / 57.29578f, S = kTailles[it];
+							NkPhysicsWorld w;
+							w.SetGravity({0.f, -9.81f, 0.f});
+							NkBodyDef g;
+							g.type = NkBodyType::NK_BodyType_Static;
+							const float32 c = std::cos(th), sn = std::sin(th);
+							g.orientation = NkQuatf(NkAngle::FromRad(-th), NkVec3f{1.f, 0.f, 0.f});
+							g.position = {0.f, -0.5f * c, 0.5f * sn};
+							collision::NkShape fg = collision::NkShape::Box3D(g.position, {S, 0.5f, S});
+							fg.orientation = g.orientation;
+							w.CreateBody(g, fg);
+							// DEUX GEOMETRIES. Celle du repli (caisse cubique, ancres au BAS de
+							// la caisse, rayon 0,35) laisse 58 cm entre le bas du chassis et le
+							// sol. Celle que le FBX DERIVE n'en laisse que **6,8 cm** : ses
+							// ancres sont a -0,026, pres du CENTRE de la caisse, et son rayon
+							// vaut 0,476. Si seule la seconde casse, le coupable est le contact
+							// CHASSIS/sol, ni la roue ni la taille du sol.
+							const bool geoFbx = (gg == 1u);
+							NkVehicle veh(w);
+							if (geoFbx) {
+								veh.SetChassisBox({0.f, 1.f, 0.f}, {1.020f, 0.667f, 2.200f}, 1200.f);
+								veh.AddWheel({0.990f, -0.026f, -1.608f}, NkWheel::kPowered);
+								veh.AddWheel({-0.990f, -0.026f, -1.608f}, NkWheel::kPowered);
+								veh.AddWheel({0.840f, -0.026f, 1.618f}, NkWheel::kSteered);
+								veh.AddWheel({-0.840f, -0.026f, 1.618f}, NkWheel::kSteered);
+								veh.Tuning().wheelRadius = 0.476f;
+							} else {
+								veh.SetChassisBox({0.f, 1.f, 0.f}, {0.9f, 0.5f, 2.2f}, 1200.f);
+								veh.AddWheel({-0.8f, -0.5f, 1.3f}, NkWheel::kSteered);
+								veh.AddWheel({0.8f, -0.5f, 1.3f}, NkWheel::kSteered);
+								veh.AddWheel({-0.8f, -0.5f, -1.3f}, NkWheel::kPowered);
+								veh.AddWheel({0.8f, -0.5f, -1.3f}, NkWheel::kPowered);
+							}
+							if (auto *bb2 = w.GetBody(veh.Chassis()))
+								bb2->orientation = g.orientation;
+							// PLEIN GAZ : c'est ce que le banc 5 fait quand il explose, et c'est
+							// le dernier ingredient que cette sonde isolee n'avait pas.
+							veh.SetInput(0.f, 1.f, 0.f);
+							uint32 pasFou = 0;
+							NkVec3f avant{}, apres{};
+							for (uint32 k = 0; k < 600u; ++k) {
+								const NkVec3f p0v = w.GetBody(veh.Chassis())->position;
+								w.Step(1.f / 60.f);
+								const NkVec3f p1v = w.GetBody(veh.Chassis())->position;
+								const NkVec3f dd = p1v - p0v;
+								if (!pasFou && std::sqrt(dd.Dot(dd)) > 10.f) {
+									pasFou = k + 1u;
+									avant = p0v;
+									apres = p1v;
+								}
+							}
+							const NkVec3f fin = w.GetBody(veh.Chassis())->position;
+							if (pasFou)
+								std::fprintf(
+									stderr,
+									"[OBB VEHIC] geo %s, pente %+6.1f deg, demi-sol %6.0f m : EJECTE au pas %u -- "
+									"(%.2f, %.2f, %.2f) -> (%.2f, %.2f, %.2f) ; dx/demi-taille = %+.5f\n",
+									geoFbx ? "FBX " : "cube", kAngles[ia], S, pasFou, avant.x, avant.y, avant.z,
+									apres.x, apres.y, apres.z, apres.x / S);
+							else
+								std::fprintf(
+									stderr,
+									"[OBB VEHIC] geo %s, pente %+6.1f deg, demi-sol %6.0f m : SAIN -- position finale "
+									"(%.3f, %.3f, %.3f)\n",
+									geoFbx ? "FBX " : "cube", kAngles[ia], S, fin.x, fin.y, fin.z);
 						}
-						if (auto *bb2 = w.GetBody(veh.Chassis())) bb2->orientation = g.orientation;
-						// PLEIN GAZ : c'est ce que le banc 5 fait quand il explose, et c'est
-						// le dernier ingredient que cette sonde isolee n'avait pas.
-						veh.SetInput(0.f, 1.f, 0.f);
-						uint32 pasFou = 0;
-						NkVec3f avant{}, apres{};
-						for (uint32 k = 0; k < 600u; ++k) {
-							const NkVec3f p0v = w.GetBody(veh.Chassis())->position;
-							w.Step(1.f / 60.f);
-							const NkVec3f p1v = w.GetBody(veh.Chassis())->position;
-							const NkVec3f dd = p1v - p0v;
-							if (!pasFou && std::sqrt(dd.Dot(dd)) > 10.f) { pasFou = k + 1u; avant = p0v; apres = p1v; }
-						}
-						const NkVec3f fin = w.GetBody(veh.Chassis())->position;
-						if (pasFou)
-							std::fprintf(stderr,
-										 "[OBB VEHIC] geo %s, pente %+6.1f deg, demi-sol %6.0f m : EJECTE au pas %u -- "
-										 "(%.2f, %.2f, %.2f) -> (%.2f, %.2f, %.2f) ; dx/demi-taille = %+.5f\n",
-										 geoFbx ? "FBX " : "cube", kAngles[ia], S, pasFou, avant.x, avant.y, avant.z,
-										 apres.x, apres.y, apres.z, apres.x / S);
-						else
-							std::fprintf(stderr,
-										 "[OBB VEHIC] geo %s, pente %+6.1f deg, demi-sol %6.0f m : SAIN -- position finale "
-										 "(%.3f, %.3f, %.3f)\n",
-										 geoFbx ? "FBX " : "cube", kAngles[ia], S, fin.x, fin.y, fin.z);
 					}
-				}
 				for (uint32 ia = 0; ia < 4u; ++ia) {
 					for (uint32 it = 0; it < 5u; ++it) {
 						const float32 th = kAngles[ia] / 57.29578f, S = kTailles[it];
@@ -2714,7 +2759,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				NkPhysicsConfig cfgVeh;
 				if (const char *hz = std::getenv("NK_VEHICLE_HZ"); hz && hz[0]) {
 					const float32 f = NkEnvFloat("NK_VEHICLE_HZ", 60.f);
-					if (f > 1.f) cfgVeh.fixedTimeStep = 1.f / f;
+					if (f > 1.f)
+						cfgVeh.fixedTimeStep = 1.f / f;
 					cfgVeh.maxSubSteps = 64; // sinon un pas plus fin est tronque par le garde-fou
 				}
 				// NK_VEHICLE_SUBSTEPS=<n> : sous-pas INTERNES par Step. Le vehicule ne voit
@@ -2723,7 +2769,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// d Advance ou le PAS vu par le vehicule.
 				if (const char *ss = std::getenv("NK_VEHICLE_SUBSTEPS"); ss && ss[0]) {
 					const int32 n = (int32)std::atoi(ss);
-					if (n > 1) cfgVeh.subSteps = n;
+					if (n > 1)
+						cfgVeh.subSteps = n;
 				}
 				st->vehWorld = new NkPhysicsWorld(cfgVeh);
 				st->vehWorld->SetGravity({0.f, -9.81f, 0.f});
@@ -2748,7 +2795,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// un banc NEUF : la taille du sol suit le BANC, pas l'habitude.
 					// NK_VEHICLE_SOL=<demi-taille> : pour demander si un OBB GEANT est en
 					// cause quand la voiture est projetee a 15 km au premier contact.
-					if (const char *so = std::getenv("NK_VEHICLE_SOL"); so && so[0]) return NkEnvFloat("NK_VEHICLE_SOL", 200.f);
+					if (const char *so = std::getenv("NK_VEHICLE_SOL"); so && so[0])
+						return NkEnvFloat("NK_VEHICLE_SOL", 200.f);
 					// ⚠️ MEME CORRECTION : ce test lisait lui aussi e[0]. « LA TAILLE DU
 					// SOL SUIT LE BANC » -- encore faut-il que le banc soit lu en entier.
 					// Les bancs de LIGNE DROITE (2 pointe, 5 pentes, 10 poussee) ont besoin
@@ -2787,8 +2835,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// Cree ICI, depuis la demo, par CreateBody : NKPhysics et NKCollision
 				// ne sont pas touches. NK_VEHICLE_MUR=<z> (0 = pas de mur, c'est le
 				// volet negatif), NK_VEHICLE_MUREP=<demi-epaisseur>.
-				if (const char *mz = std::getenv("NK_VEHICLE_MUR"); mz && mz[0]) st->vehMurZ = NkEnvFloat("NK_VEHICLE_MUR", 0.f);
-				if (const char *me = std::getenv("NK_VEHICLE_MUREP"); me && me[0]) st->vehMurEp = NkEnvFloat("NK_VEHICLE_MUREP", 0.5f);
+				if (const char *mz = std::getenv("NK_VEHICLE_MUR"); mz && mz[0])
+					st->vehMurZ = NkEnvFloat("NK_VEHICLE_MUR", 0.f);
+				if (const char *me = std::getenv("NK_VEHICLE_MUREP"); me && me[0])
+					st->vehMurEp = NkEnvFloat("NK_VEHICLE_MUREP", 0.5f);
 				if (st->vehMurZ != 0.f) {
 					NkBodyDef mur;
 					mur.type = NkBodyType::NK_BodyType_Static;
@@ -2866,8 +2916,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// ═══════════════════════════════════════════════════════════════
 				const NkVec3f startPos = {-4.f, 1.15f, -3.f};
 				bool poseDepuisModele = false;
-				NkVec3f halfEx = {0.9f, 0.5f, 2.2f};	 // repli : la caisse cubique d'avant
-				NkVec3f ancre[4] = {{-0.8f, -0.5f, 1.3f}, {0.8f, -0.5f, 1.3f}, {-0.8f, -0.5f, -1.3f}, {0.8f, -0.5f, -1.3f}};
+				NkVec3f halfEx = {0.9f, 0.5f, 2.2f}; // repli : la caisse cubique d'avant
+				NkVec3f ancre[4] = {
+					{-0.8f, -0.5f, 1.3f}, {0.8f, -0.5f, 1.3f}, {-0.8f, -0.5f, -1.3f}, {0.8f, -0.5f, -1.3f}};
 				bool steered[4] = {true, true, false, false};
 				{
 					static const char *kChemins[] = {"Resources/Models/Futuristic_Car_2.1_fbx.fbx",
@@ -2884,12 +2935,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// de charger le modele, et le repli (cube + 4 spheres) doit se voir ET
 					// se DIRE. Un repli silencieux donnerait une voiture invisible qu'on
 					// prendrait pour un defaut de rendu. Meme idiome que NK_SPH_NOPRESSURE.
-					const bool sansModele = [] { const char *e = std::getenv("NK_VEHICLE_NOMODEL"); return e && e[0] == '1'; }();
+					const bool sansModele = [] {
+						const char *e = std::getenv("NK_VEHICLE_NOMODEL");
+						return e && e[0] == '1';
+					}();
 					for (uint32 c = 0; c < 2u && !charge && !sansModele; ++c)
 						charge = renderer::LoadFBX(NkString(kChemins[c]), fbx);
 					if (!charge || fbx.subMeshes.Empty()) {
 						std::fprintf(stderr, "[VEHICULE MODELE] ECHEC (%s) -> on RETOMBE sur le cube + 4 spheres\n",
-									 sansModele ? "NK_VEHICLE_NOMODEL=1, mutation demandee" : "FBX introuvable ou vide");
+									 sansModele ? "NK_VEHICLE_NOMODEL=1, mutation demandee"
+												: "FBX introuvable ou vide");
 					} else {
 						// (a) transforms MONDE de chaque noeud (le chargeur ne les applique pas)
 						const uint32 nn = (uint32)fbx.nodes.Size();
@@ -2897,25 +2952,31 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						NkVector<int32> parent;
 						gm.Resize(nn);
 						parent.Resize(nn);
-						for (uint32 i = 0; i < nn; ++i) parent[i] = -1;
+						for (uint32 i = 0; i < nn; ++i)
+							parent[i] = -1;
 						for (uint32 i = 0; i < nn; ++i)
 							for (uint32 c = 0; c < (uint32)fbx.nodes[i].children.Size(); ++c) {
 								const int32 ch = fbx.nodes[i].children[c];
-								if (ch >= 0 && ch < (int32)nn) parent[(uint32)ch] = (int32)i;
+								if (ch >= 0 && ch < (int32)nn)
+									parent[(uint32)ch] = (int32)i;
 							}
 						NkVector<uint8> fait;
 						fait.Resize(nn);
-						for (uint32 i = 0; i < nn; ++i) fait[i] = 0u;
+						for (uint32 i = 0; i < nn; ++i)
+							fait[i] = 0u;
 						for (uint32 pass = 0; pass < nn + 1u; ++pass)
 							for (uint32 i = 0; i < nn; ++i) {
-								if (fait[i]) continue;
+								if (fait[i])
+									continue;
 								const int32 p = parent[i];
-								if (p >= 0 && !fait[(uint32)p]) continue;
+								if (p >= 0 && !fait[(uint32)p])
+									continue;
 								const renderer::NkGLTFNode &nd = fbx.nodes[i];
 								const NkMat4f loc = nd.hasMatrix ? nd.matrix
-															 : NkMat4f::TRS(nd.translation,
-																			NkQuatf(nd.rotation.x, nd.rotation.y, nd.rotation.z, nd.rotation.w),
-																			nd.scale);
+																 : NkMat4f::TRS(nd.translation,
+																				NkQuatf(nd.rotation.x, nd.rotation.y,
+																						nd.rotation.z, nd.rotation.w),
+																				nd.scale);
 								gm[i] = (p >= 0) ? (gm[(uint32)p] * loc) : loc;
 								fait[i] = 1u;
 							}
@@ -2923,7 +2984,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						NkVector<renderer::NkVertex3D> gv[5];
 						NkVector<uint32> gi[5];
 						NkVec3f bmin[5], bmax[5];
-						for (uint32 g = 0; g < 5u; ++g) { bmin[g] = {1e30f, 1e30f, 1e30f}; bmax[g] = {-1e30f, -1e30f, -1e30f}; }
+						for (uint32 g = 0; g < 5u; ++g) {
+							bmin[g] = {1e30f, 1e30f, 1e30f};
+							bmax[g] = {-1e30f, -1e30f, -1e30f};
+						}
 						uint32 ignores = 0;
 						uint32 triDirect = 0, triMiroir = 0; // sens des ilots UV (det du jacobien)
 						// L'etendue UV : on ne CONCLUT pas « c'est le rendu » sans avoir
@@ -2946,7 +3010,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								const char *mn = fbx.materials[(uint32)mi].name.CStr();
 								uint32 k = 0;
 								char net[32] = {0};
-								while (mn && mn[k] && (unsigned char)mn[k] >= 0x20u && k < 31u) { net[k] = mn[k]; ++k; }
+								while (mn && mn[k] && (unsigned char)mn[k] >= 0x20u && k < 31u) {
+									net[k] = mn[k];
+									++k;
+								}
 								proxyDeRig = (std::strcmp(net, "box") == 0);
 							}
 							if (proxyDeRig) {
@@ -2955,14 +3022,19 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							}
 							uint32 grp = 0;
 							for (uint32 w = 0; w < 4u; ++w)
-								if (sm.name == NkString(kRoues[w])) grp = w + 1u;
+								if (sm.name == NkString(kRoues[w]))
+									grp = w + 1u;
 							int32 ni = -1;
 							for (uint32 i = 0; i < nn; ++i)
-								if (fbx.nodes[i].name == sm.name) { ni = (int32)i; break; }
+								if (fbx.nodes[i].name == sm.name) {
+									ni = (int32)i;
+									break;
+								}
 							const NkMat4f M = (ni >= 0) ? gm[(uint32)ni] : NkMat4f::Identity();
 							for (uint32 ii = 0; ii < sm.indexCount; ++ii) {
 								const uint32 vi = fbx.indices[sm.firstIndex + ii] + sm.baseVertex;
-								if (vi >= (uint32)fbx.vertices.Size()) continue;
+								if (vi >= (uint32)fbx.vertices.Size())
+									continue;
 								renderer::NkVertex3D v = fbx.vertices[vi];
 								const NkVec3f p0 = M.TransformPoint(v.pos);
 								// ⚠️ NkMat4T::TransformVector NE COMPILE PAS (NkMat.h:994 : elle
@@ -2976,24 +3048,30 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								const float32 ln = std::sqrt(n.Dot(n));
 								v.pos = p0;
 								v.normal = (ln > 1e-8f) ? n * (1.f / ln) : NkVec3f{0.f, 1.f, 0.f};
-								if (v.uv.x == 0.f && v.uv.y == 0.f) ++uvNuls;
+								if (v.uv.x == 0.f && v.uv.y == 0.f)
+									++uvNuls;
 								uvMin = {v.uv.x < uvMin.x ? v.uv.x : uvMin.x, v.uv.y < uvMin.y ? v.uv.y : uvMin.y};
 								uvMax = {v.uv.x > uvMax.x ? v.uv.x : uvMax.x, v.uv.y > uvMax.y ? v.uv.y : uvMax.y};
 								gi[grp].PushBack((uint32)gv[grp].Size());
 								gv[grp].PushBack(v);
-								bmin[grp] = {v.pos.x < bmin[grp].x ? v.pos.x : bmin[grp].x, v.pos.y < bmin[grp].y ? v.pos.y : bmin[grp].y,
+								bmin[grp] = {v.pos.x < bmin[grp].x ? v.pos.x : bmin[grp].x,
+											 v.pos.y < bmin[grp].y ? v.pos.y : bmin[grp].y,
 											 v.pos.z < bmin[grp].z ? v.pos.z : bmin[grp].z};
-								bmax[grp] = {v.pos.x > bmax[grp].x ? v.pos.x : bmax[grp].x, v.pos.y > bmax[grp].y ? v.pos.y : bmax[grp].y,
+								bmax[grp] = {v.pos.x > bmax[grp].x ? v.pos.x : bmax[grp].x,
+											 v.pos.y > bmax[grp].y ? v.pos.y : bmax[grp].y,
 											 v.pos.z > bmax[grp].z ? v.pos.z : bmax[grp].z};
 							}
 						}
 						bool complet = !gv[0].Empty();
 						for (uint32 g = 1; g < 5u; ++g)
-							if (gv[g].Empty()) complet = false;
+							if (gv[g].Empty())
+								complet = false;
 						if (!complet) {
-							std::fprintf(stderr, "[VEHICULE MODELE] ECHEC : caisse=%u sommets, roues=%u/%u/%u/%u -> on RETOMBE sur le cube + 4 spheres\n",
-										 (unsigned)gv[0].Size(), (unsigned)gv[1].Size(), (unsigned)gv[2].Size(), (unsigned)gv[3].Size(),
-										 (unsigned)gv[4].Size());
+							std::fprintf(stderr,
+										 "[VEHICULE MODELE] ECHEC : caisse=%u sommets, roues=%u/%u/%u/%u -> on RETOMBE "
+										 "sur le cube + 4 spheres\n",
+										 (unsigned)gv[0].Size(), (unsigned)gv[1].Size(), (unsigned)gv[2].Size(),
+										 (unsigned)gv[3].Size(), (unsigned)gv[4].Size());
 						} else {
 							// (c) l'ECHELLE, mesuree : on ramene la LONGUEUR de la caisse a 4,4 m
 							//     (la longueur du chassis d'origine). Le fichier dit
@@ -3028,7 +3106,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// physique). Au repos le centre de roue pend de 2/3 de la course.
 							const float32 kRest = 0.35f; // NkVehicleTuning::restLength, valeur par defaut
 							float32 yMoy = 0.f;
-							for (uint32 w = 0; w < 4u; ++w) yMoy += cw[w].y;
+							for (uint32 w = 0; w < 4u; ++w)
+								yMoy += cw[w].y;
 							yMoy *= 0.25f;
 							for (uint32 w = 0; w < 4u; ++w) {
 								ancre[w] = {cw[w].x, yMoy + (2.f / 3.f) * kRest, cw[w].z};
@@ -3062,10 +3141,12 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									const float32 du1 = b3.uv.x - a3.uv.x, dv1 = b3.uv.y - a3.uv.y;
 									const float32 du2 = c3.uv.x - a3.uv.x, dv2 = c3.uv.y - a3.uv.y;
 									const float32 det = du1 * dv2 - du2 * dv1;
-									if (det > 0.f) ++triDirect;
-									else if (det < 0.f) ++triMiroir;
+									if (det > 0.f)
+										++triDirect;
+									else if (det < 0.f)
+										++triMiroir;
 									NkVec3f T = (std::fabs(det) > 1e-12f) ? (e1 * dv2 - e2 * dv1) * (1.f / det)
-																		 : NkVec3f{1.f, 0.f, 0.f};
+																		  : NkVec3f{1.f, 0.f, 0.f};
 									renderer::NkVertex3D *tri[3] = {&a3, &b3, &c3};
 									for (uint32 k3 = 0; k3 < 3u; ++k3) {
 										// Gram-Schmidt contre la normale du sommet : la tangente
@@ -3077,15 +3158,18 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									}
 								}
 								renderer::NkMeshDesc md = renderer::NkMeshDesc::Simple(
-									renderer::NkVertexLayout::Default3D(), gv[g].Data(), (uint32)gv[g].Size(), gi[g].Data(),
-									(uint32)gi[g].Size());
+									renderer::NkVertexLayout::Default3D(), gv[g].Data(), (uint32)gv[g].Size(),
+									gi[g].Data(), (uint32)gi[g].Size());
 								md.debugName = (g == 0) ? "Vehicule_Caisse" : "Vehicule_Roue";
-								if (g == 0) st->vehBodyMesh = meshSys->Create(md);
-								else st->vehWheelMesh[g - 1] = meshSys->Create(md);
+								if (g == 0)
+									st->vehBodyMesh = meshSys->Create(md);
+								else
+									st->vehWheelMesh[g - 1] = meshSys->Create(md);
 							}
 							st->vehModel = st->vehBodyMesh.IsValid();
 							for (uint32 w = 0; w < 4u; ++w)
-								if (!st->vehWheelMesh[w].IsValid()) st->vehModel = false;
+								if (!st->vehWheelMesh[w].IsValid())
+									st->vehModel = false;
 							poseDepuisModele = st->vehModel;
 							// ═══════════════════════════════════════════════════════
 							//  LA COULEUR (2026-09-13) — MESURER avant de conclure.
@@ -3098,19 +3182,21 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							//  Si le modele n'avait AUCUNE texture, on poserait des
 							//  materiaux credibles EN LE DISANT -- jamais en silence.
 							// ═══════════════════════════════════════════════════════
-							std::fprintf(stderr,
-										 "[VEHICULE COULEUR] le chargeur rapporte : %u materiau(x), %u image(s), UV des sommets "
-										 "cuits u[%.3f, %.3f] v[%.3f, %.3f], %u sommets a UV (0,0)\n",
-										 (unsigned)fbx.materials.Size(), (unsigned)fbx.images.Size(), uvMin.x, uvMax.x,
-										 uvMin.y, uvMax.y, (unsigned)uvNuls);
+							std::fprintf(
+								stderr,
+								"[VEHICULE COULEUR] le chargeur rapporte : %u materiau(x), %u image(s), UV des sommets "
+								"cuits u[%.3f, %.3f] v[%.3f, %.3f], %u sommets a UV (0,0)\n",
+								(unsigned)fbx.materials.Size(), (unsigned)fbx.images.Size(), uvMin.x, uvMax.x, uvMin.y,
+								uvMax.y, (unsigned)uvNuls);
 							for (uint32 mi2 = 0; mi2 < (uint32)fbx.materials.Size(); ++mi2) {
 								const renderer::NkGLTFMaterial &gm = fbx.materials[mi2];
-								std::fprintf(stderr,
-											 "[VEHICULE COULEUR]   materiau %u : couleur de base (%.2f, %.2f, %.2f, %.2f), "
-											 "metal %.2f, rugosite %.2f, images couleur=%d normales=%d emission=%d\n",
-											 mi2, gm.baseColorFactor.x, gm.baseColorFactor.y, gm.baseColorFactor.z,
-											 gm.baseColorFactor.w, gm.metallicFactor, gm.roughnessFactor, gm.baseColorImage,
-											 gm.normalImage, gm.emissiveImage);
+								std::fprintf(
+									stderr,
+									"[VEHICULE COULEUR]   materiau %u : couleur de base (%.2f, %.2f, %.2f, %.2f), "
+									"metal %.2f, rugosite %.2f, images couleur=%d normales=%d emission=%d\n",
+									mi2, gm.baseColorFactor.x, gm.baseColorFactor.y, gm.baseColorFactor.z,
+									gm.baseColorFactor.w, gm.metallicFactor, gm.roughnessFactor, gm.baseColorImage,
+									gm.normalImage, gm.emissiveImage);
 							}
 							for (uint32 ii2 = 0; ii2 < (uint32)fbx.images.Size(); ++ii2) {
 								const renderer::NkGLTFImage &gi2 = fbx.images[ii2];
@@ -3124,7 +3210,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// bout en bout, et pas seulement que les JPEG existent sur le disque.
 							auto televerse = [&](int32 img, bool srgb, const char *nom) -> NkTexHandle {
 								NkTexHandle h;
-								if (img < 0 || img >= (int32)fbx.images.Size() || !fbx.images[(uint32)img].valid) return h;
+								if (img < 0 || img >= (int32)fbx.images.Size() || !fbx.images[(uint32)img].valid)
+									return h;
 								NkImage &src = fbx.images[(uint32)img].decoded;
 								renderer::NkTextureCreateDesc td;
 								td.pixels = src.Pixels();
@@ -3135,7 +3222,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								td.srgb = srgb;
 								td.genMips = true;
 								td.debugName = nom;
-								if (auto *tl = ctx.renderer->GetTextures()) h = tl->Create(td);
+								if (auto *tl = ctx.renderer->GetTextures())
+									h = tl->Create(td);
 								return h;
 							};
 							// Quel materiau porte la carrosserie ? celui du plus gros sous-mesh
@@ -3143,8 +3231,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							int32 matCarross = -1;
 							uint32 meilleur = 0;
 							for (uint32 s2 = 0; s2 < (uint32)fbx.subMeshes.Size(); ++s2) {
-								const int32 m2 = (s2 < (uint32)fbx.subMeshMaterial.Size()) ? fbx.subMeshMaterial[s2] : -1;
-								if (m2 < 0) continue;
+								const int32 m2 =
+									(s2 < (uint32)fbx.subMeshMaterial.Size()) ? fbx.subMeshMaterial[s2] : -1;
+								if (m2 < 0)
+									continue;
 								if (fbx.subMeshes[s2].indexCount > meilleur) {
 									meilleur = fbx.subMeshes[s2].indexCount;
 									matCarross = m2;
@@ -3152,12 +3242,15 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							}
 							NkTexHandle texC, texN;
 							if (matCarross >= 0) {
-								texC = televerse(fbx.materials[(uint32)matCarross].baseColorImage, true, "Voiture_Couleur");
-								texN = televerse(fbx.materials[(uint32)matCarross].normalImage, false, "Voiture_Normales");
+								texC = televerse(fbx.materials[(uint32)matCarross].baseColorImage, true,
+												 "Voiture_Couleur");
+								texN =
+									televerse(fbx.materials[(uint32)matCarross].normalImage, false, "Voiture_Normales");
 							}
 							if (auto *mats = ctx.renderer->GetMaterials()) {
 								if (renderer::NkMaterialInstance *inst = mats->CreateInstance(mats->DefaultPBR())) {
-									if (texC.IsValid()) inst->SetAlbedoMap(texC);
+									if (texC.IsValid())
+										inst->SetAlbedoMap(texC);
 									// ⚠️ LA CARTE DE NORMALES EST OPT-IN, ET VOICI POURQUOI.
 									// Mesure du 13/09 : avec elle, la carrosserie se couvre de
 									// marbrures ; sans elle (meme texture de couleur, memes
@@ -3179,7 +3272,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 										const char *e = std::getenv("NK_VEHICLE_NORMALMAP");
 										return e && e[0] == '1';
 									}();
-									if (texN.IsValid() && avecNormales) inst->SetNormalMap(texN, 1.f);
+									if (texN.IsValid() && avecNormales)
+										inst->SetNormalMap(texN, 1.f);
 									// ⚠️ CE QUE LE FICHIER NE DIT PAS, et que je pose en le disant :
 									// le FBX porte du PHONG, pas du PBR. Il n'y a AUCUNE metalite
 									// dedans -- Phong n'en a pas la notion. Je pose donc metal = 0
@@ -3192,31 +3286,43 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									st->vehMat = inst->GetHandle();
 								}
 							}
-							std::fprintf(stderr,
-										 "[VEHICULE COULEUR] carrosserie = materiau %d ; texture couleur valide=%d, normales "
-										 "valide=%d ; materiau d'instance valide=%d\n"
-										 "[VEHICULE COULEUR] POSE (le FBX est du Phong, il n'a pas de metalite) : metal 0,000 "
-										 "choisi, rugosite 0,415 DERIVEE de l'exposant de brillance 9,6078 par sqrt(2/(n+2))\n"
-										 "[VEHICULE COULEUR] ilots UV : %u triangles DIRECTS, %u MIROIR (%.1f %%) -> NkVertex3D n'a "
-										 "aucun signe de bitangente, donc la carte de normales marbre ces %.1f %% ; elle est "
-										 "OPT-IN (NK_VEHICLE_NORMALMAP=1), la couleur reste posee\n",
-										 matCarross, (int)texC.IsValid(), (int)texN.IsValid(), (int)st->vehMat.IsValid(),
-										 (unsigned)triDirect, (unsigned)triMiroir,
-										 (triDirect + triMiroir) ? 100.f * (float32)triMiroir / (float32)(triDirect + triMiroir) : 0.f,
-										 (triDirect + triMiroir) ? 100.f * (float32)triMiroir / (float32)(triDirect + triMiroir) : 0.f);
-							std::fprintf(stderr,
-										 "[VEHICULE MODELE] %s : %u sous-mesh, %u ignores (materiau « box » = proxy de rig)\n"
-										 "[VEHICULE MODELE] boite ASSEMBLEE de la caisse (unites fichier) = %.3f x %.3f x %.3f, centre (%.3f, %.3f, %.3f)\n"
-										 "[VEHICULE MODELE] axe haut = Y APRES les transforms de noeud (racine Car_Con_Box : Lcl Rotation X = -90 deg ; geometrie Z-up)\n"
-										 "[VEHICULE MODELE] echelle = %.4f (longueur %.3f -> %.2f m) ; lacet 180 deg cuit (avant du modele en -Z, avant physique en +Z)\n"
-										 "[VEHICULE MODELE] demi-tailles chassis = (%.3f, %.3f, %.3f) m ; rayon PHYSIQUE = %.3f m (un seul), rayons VISUELS = %.3f/%.3f/%.3f/%.3f m\n"
-										 "[VEHICULE MODELE] ancres (repere chassis) : (%.3f,%.3f,%.3f)%s (%.3f,%.3f,%.3f)%s (%.3f,%.3f,%.3f)%s (%.3f,%.3f,%.3f)%s\n",
-										 kChemins[0], (unsigned)fbx.subMeshes.Size(), (unsigned)ignores, tailleA.x, tailleA.y, tailleA.z,
-										 centreA.x, centreA.y, centreA.z, s, tailleA.z, kLongueurCible, halfEx.x, halfEx.y, halfEx.z,
-										 st->vehPhysR, st->vehWheelVisR[0], st->vehWheelVisR[1], st->vehWheelVisR[2], st->vehWheelVisR[3],
-										 ancre[0].x, ancre[0].y, ancre[0].z, steered[0] ? " AV" : " AR", ancre[1].x, ancre[1].y, ancre[1].z,
-										 steered[1] ? " AV" : " AR", ancre[2].x, ancre[2].y, ancre[2].z, steered[2] ? " AV" : " AR",
-										 ancre[3].x, ancre[3].y, ancre[3].z, steered[3] ? " AV" : " AR");
+							std::fprintf(
+								stderr,
+								"[VEHICULE COULEUR] carrosserie = materiau %d ; texture couleur valide=%d, normales "
+								"valide=%d ; materiau d'instance valide=%d\n"
+								"[VEHICULE COULEUR] POSE (le FBX est du Phong, il n'a pas de metalite) : metal 0,000 "
+								"choisi, rugosite 0,415 DERIVEE de l'exposant de brillance 9,6078 par sqrt(2/(n+2))\n"
+								"[VEHICULE COULEUR] ilots UV : %u triangles DIRECTS, %u MIROIR (%.1f %%) -> NkVertex3D "
+								"n'a "
+								"aucun signe de bitangente, donc la carte de normales marbre ces %.1f %% ; elle est "
+								"OPT-IN (NK_VEHICLE_NORMALMAP=1), la couleur reste posee\n",
+								matCarross, (int)texC.IsValid(), (int)texN.IsValid(), (int)st->vehMat.IsValid(),
+								(unsigned)triDirect, (unsigned)triMiroir,
+								(triDirect + triMiroir) ? 100.f * (float32)triMiroir / (float32)(triDirect + triMiroir)
+														: 0.f,
+								(triDirect + triMiroir) ? 100.f * (float32)triMiroir / (float32)(triDirect + triMiroir)
+														: 0.f);
+							std::fprintf(
+								stderr,
+								"[VEHICULE MODELE] %s : %u sous-mesh, %u ignores (materiau « box » = proxy de rig)\n"
+								"[VEHICULE MODELE] boite ASSEMBLEE de la caisse (unites fichier) = %.3f x %.3f x %.3f, "
+								"centre (%.3f, %.3f, %.3f)\n"
+								"[VEHICULE MODELE] axe haut = Y APRES les transforms de noeud (racine Car_Con_Box : "
+								"Lcl Rotation X = -90 deg ; geometrie Z-up)\n"
+								"[VEHICULE MODELE] echelle = %.4f (longueur %.3f -> %.2f m) ; lacet 180 deg cuit "
+								"(avant du modele en -Z, avant physique en +Z)\n"
+								"[VEHICULE MODELE] demi-tailles chassis = (%.3f, %.3f, %.3f) m ; rayon PHYSIQUE = %.3f "
+								"m (un seul), rayons VISUELS = %.3f/%.3f/%.3f/%.3f m\n"
+								"[VEHICULE MODELE] ancres (repere chassis) : (%.3f,%.3f,%.3f)%s (%.3f,%.3f,%.3f)%s "
+								"(%.3f,%.3f,%.3f)%s (%.3f,%.3f,%.3f)%s\n",
+								kChemins[0], (unsigned)fbx.subMeshes.Size(), (unsigned)ignores, tailleA.x, tailleA.y,
+								tailleA.z, centreA.x, centreA.y, centreA.z, s, tailleA.z, kLongueurCible, halfEx.x,
+								halfEx.y, halfEx.z, st->vehPhysR, st->vehWheelVisR[0], st->vehWheelVisR[1],
+								st->vehWheelVisR[2], st->vehWheelVisR[3], ancre[0].x, ancre[0].y, ancre[0].z,
+								steered[0] ? " AV" : " AR", ancre[1].x, ancre[1].y, ancre[1].z,
+								steered[1] ? " AV" : " AR", ancre[2].x, ancre[2].y, ancre[2].z,
+								steered[2] ? " AV" : " AR", ancre[3].x, ancre[3].y, ancre[3].z,
+								steered[3] ? " AV" : " AR");
 						}
 					}
 				}
@@ -3229,7 +3335,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// NK_VEHICLE_MIRROR=1 inverse l'ordre SANS toucher aux positions : si la
 				// derive change de SIGNE, c'est le balayage. Aucune autre cause ne peut
 				// produire cette signature-la.
-				const bool symForcee = [] { const char *e = std::getenv("NK_VEHICLE_SYM"); return e && e[0] == '1'; }();
+				const bool symForcee = [] {
+					const char *e = std::getenv("NK_VEHICLE_SYM");
+					return e && e[0] == '1';
+				}();
 				if (symForcee) {
 					const float32 xAR = 0.5f * (std::fabs(ancre[0].x) + std::fabs(ancre[1].x));
 					const float32 xAV = 0.5f * (std::fabs(ancre[2].x) + std::fabs(ancre[3].x));
@@ -3239,18 +3348,25 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					ancre[2] = {xAV, ancre[2].y, zAV};
 					ancre[3] = {-xAV, ancre[3].y, zAV};
 				}
-				const bool ordreMiroir = [] { const char *e = std::getenv("NK_VEHICLE_MIRROR"); return e && e[0] == '1'; }();
+				const bool ordreMiroir = [] {
+					const char *e = std::getenv("NK_VEHICLE_MIRROR");
+					return e && e[0] == '1';
+				}();
 				// NK_VEHICLE_GEOMIRROR=1 : la CONTRE-EPREUVE. On miroite la GEOMETRIE
 				// (negation des x) en gardant l'ordre. Si la derive s'inverse aussi
 				// la-dedans, alors ce n'est pas l'ordre qui commande.
-				const bool geoMiroir = [] { const char *e = std::getenv("NK_VEHICLE_GEOMIRROR"); return e && e[0] == '1'; }();
+				const bool geoMiroir = [] {
+					const char *e = std::getenv("NK_VEHICLE_GEOMIRROR");
+					return e && e[0] == '1';
+				}();
 				static const uint32 kOrdreDroite[4] = {0u, 1u, 2u, 3u};
 				static const uint32 kOrdreGauche[4] = {1u, 0u, 3u, 2u};
 				const uint32 *ordre = ordreMiroir ? kOrdreGauche : kOrdreDroite;
 				for (uint32 k = 0; k < 4u; ++k) {
 					const uint32 w = ordre[k];
 					NkVec3f a = ancre[w];
-					if (geoMiroir) a.x = -a.x;
+					if (geoMiroir)
+						a.x = -a.x;
 					st->veh->AddWheel(a, steered[w] ? NkWheel::kSteered : NkWheel::kPowered);
 				}
 				// LES ANCRES EN PLEINE PRECISION. A trois decimales elles paraissent
@@ -3340,9 +3456,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					std::fprintf(stderr,
 								 "[VEHICULE CONFIG] « %s » : %s ; apres chargement mu = %.4f, linearDamping = %.6f, "
 								 "aire frontale = %.4f, engineForce = %.1f\n",
-								 cfg, okCfg ? "CHARGE" : "**NON CHARGE** (introuvable ou illisible) -- defauts conserves",
-								 st->veh->Tuning().mu, st->veh->Tuning().linearDamping,
-								 st->veh->Tuning().frontalArea, st->veh->Tuning().engineForce);
+								 cfg,
+								 okCfg ? "CHARGE" : "**NON CHARGE** (introuvable ou illisible) -- defauts conserves",
+								 st->veh->Tuning().mu, st->veh->Tuning().linearDamping, st->veh->Tuning().frontalArea,
+								 st->veh->Tuning().engineForce);
 				}
 				// ⚠️ LE FICHIER SE CHARGE **AVANT** CE QUE LA DEMO DERIVE DU MODELE.
 				// Mesure du 14/09 : charge APRES, le fichier « jeu » -- qui ne contient
@@ -3363,7 +3480,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// exactement l'ancien comportement (la seule deceleration redevient le
 				// linearDamping du corps, v(3 s) = v0 * exp(-0,02 * 3)). Si la mutation ne
 				// rend pas l'ancien chiffre, le code ajoute fait autre chose en plus.
-				st->vehNoCoast = [] { const char *e = std::getenv("NK_VEHICLE_NOCOAST"); return e && e[0] == '1'; }();
+				st->vehNoCoast = [] {
+					const char *e = std::getenv("NK_VEHICLE_NOCOAST");
+					return e && e[0] == '1';
+				}();
 				if (st->vehNoCoast) {
 					st->veh->Tuning().rollingResistance = 0.f;
 					st->veh->Tuning().engineBrake = 0.f;
@@ -3374,14 +3494,26 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// d'avant le 13/09. Les deux mutations ne changent QUE le reglage : le
 				// code ajoute reste sur le chemin, donc s'il faisait autre chose en plus
 				// la mutation ne rendrait pas l'ancien chiffre.
-				const bool sansTrainee = [] { const char *e = std::getenv("NK_VEHICLE_NODRAG"); return e && e[0] == '1'; }();
-				const bool sansAckermann = [] { const char *e = std::getenv("NK_VEHICLE_NOACKERMANN"); return e && e[0] == '1'; }();
-				if (sansTrainee) st->veh->Tuning().dragCd = 0.f;
-				if (sansAckermann) st->veh->Tuning().ackermann = 0.f;
+				const bool sansTrainee = [] {
+					const char *e = std::getenv("NK_VEHICLE_NODRAG");
+					return e && e[0] == '1';
+				}();
+				const bool sansAckermann = [] {
+					const char *e = std::getenv("NK_VEHICLE_NOACKERMANN");
+					return e && e[0] == '1';
+				}();
+				if (sansTrainee)
+					st->veh->Tuning().dragCd = 0.f;
+				if (sansAckermann)
+					st->veh->Tuning().ackermann = 0.f;
 				// NK_VEHICLE_NOALT=1 : la mutation du balayage alterne -- on doit RETROUVER
 				// la derive d'avant (cap +7,854 deg, lacet +0,004234 rad/s a t = 40 s).
-				const bool sansAlternance = [] { const char *e = std::getenv("NK_VEHICLE_NOALT"); return e && e[0] == '1'; }();
-				if (sansAlternance) st->veh->Tuning().alternateSweep = false;
+				const bool sansAlternance = [] {
+					const char *e = std::getenv("NK_VEHICLE_NOALT");
+					return e && e[0] == '1';
+				}();
+				if (sansAlternance)
+					st->veh->Tuning().alternateSweep = false;
 				// NK_VEHICLE_NOSTATIC=1 : la mutation du frottement statique -- la retenue
 				// revise la vitesse du DEBUT du pas, comme avant le correctif.
 				if (const char *ns = std::getenv("NK_VEHICLE_NOSTATIC"); ns && ns[0] == '1')
@@ -3408,12 +3540,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					st->veh->Tuning().tyreFriction = NkEnvFloat("NK_VEHICLE_PNEU", 0.90f);
 				if (const char *mu = std::getenv("NK_VEHICLE_MU"); mu && mu[0])
 					st->veh->Tuning().mu = NkEnvFloat("NK_VEHICLE_MU", 0.f);
-				if (const char *kk = std::getenv("NK_VEHICLE_KICK"); kk && kk[0]) st->vehKick = NkEnvFloat("NK_VEHICLE_KICK", 0.f);
-				if (const char *vc = std::getenv("NK_VEHICLE_VCIBLE"); vc && vc[0]) { st->vehCible = NkEnvFloat("NK_VEHICLE_VCIBLE", 8.f); st->vehCibleDonnee = true; }
+				if (const char *kk = std::getenv("NK_VEHICLE_KICK"); kk && kk[0])
+					st->vehKick = NkEnvFloat("NK_VEHICLE_KICK", 0.f);
+				if (const char *vc = std::getenv("NK_VEHICLE_VCIBLE"); vc && vc[0]) {
+					st->vehCible = NkEnvFloat("NK_VEHICLE_VCIBLE", 8.f);
+					st->vehCibleDonnee = true;
+				}
 				if (const char *tc = std::getenv("NK_VEHICLE_TOUCHE"); tc && tc[0])
-					// 'n' = NEUTRE : le volet negatif de (g1). Aucune consigne, donc aucun
-					// lacet et aucun deplacement lateral -- sinon le banc mesurerait la
-					// derive residuelle en croyant mesurer une touche.
+				// 'n' = NEUTRE : le volet negatif de (g1). Aucune consigne, donc aucun
+				// lacet et aucun deplacement lateral -- sinon le banc mesurerait la
+				// derive residuelle en croyant mesurer une touche.
 				{
 					// La touche NOMMEE -> le MASQUE. Le banc n'ecrit plus de consigne
 					// signee : il ecrit une touche, et c'est la table partagee qui la
@@ -3429,39 +3565,54 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					Demo3D_ToucheVersConsigne(st->vehGMask, &s9, &t9, &f9);
 					st->vehGSteer = s9;
 				}
-				if (const char *sf = std::getenv("NK_VEHICLE_STEER"); sf && sf[0]) st->vehSteerFixe = NkEnvFloat("NK_VEHICLE_STEER", 0.30f);
+				if (const char *sf = std::getenv("NK_VEHICLE_STEER"); sf && sf[0])
+					st->vehSteerFixe = NkEnvFloat("NK_VEHICLE_STEER", 0.30f);
 				// NK_VEHICLE_SYM=1 : ancres forcees EXACTEMENT symetriques (meme |x| par
 				// essieu, signes opposes). Isole les 1,5 um d'asymetrie que la cuisson du
 				// FBX laisse, TOUT LE RESTE identique -- ce que NK_VEHICLE_NOMODEL ne fait
 				// pas, puisqu'il change aussi la caisse, les rayons et l'empattement.
-				std::fprintf(stderr,
-							 "[VEHICULE RELACHEMENT] resistance au roulement C_rr = %.4f, frein moteur = %.3f x engineForce "
-							 "par roue motrice%s\n"
-							 "[VEHICULE AIR] Cd = %.3f, rho = %.3f kg/m3, aire frontale = %.4f m2 (0 = derivee : "
-							 "4 x demiX x demiY = %.4f m2, le rectangle englobant -- il SURESTIME d'environ 15 %%)%s\n"
-							 "[VEHICULE DIRECTION] ackermann = %.2f (0 = roues paralleles, 1 = geometrie exacte)%s\n",
-							 st->veh->Tuning().rollingResistance, st->veh->Tuning().engineBrake,
-							 st->vehNoCoast ? " -- NK_VEHICLE_NOCOAST=1, MUTATION : les deux a zero" : "",
-							 st->veh->Tuning().dragCd, st->veh->Tuning().airDensity, st->veh->Tuning().frontalArea,
-							 4.f * halfEx.x * halfEx.y, sansTrainee ? " -- NK_VEHICLE_NODRAG=1, MUTATION : Cd a zero" : "",
-							 st->veh->Tuning().ackermann,
-							 sansAckermann ? " -- NK_VEHICLE_NOACKERMANN=1, MUTATION : roues paralleles" : "");
+				std::fprintf(
+					stderr,
+					"[VEHICULE RELACHEMENT] resistance au roulement C_rr = %.4f, frein moteur = %.3f x engineForce "
+					"par roue motrice%s\n"
+					"[VEHICULE AIR] Cd = %.3f, rho = %.3f kg/m3, aire frontale = %.4f m2 (0 = derivee : "
+					"4 x demiX x demiY = %.4f m2, le rectangle englobant -- il SURESTIME d'environ 15 %%)%s\n"
+					"[VEHICULE DIRECTION] ackermann = %.2f (0 = roues paralleles, 1 = geometrie exacte)%s\n",
+					st->veh->Tuning().rollingResistance, st->veh->Tuning().engineBrake,
+					st->vehNoCoast ? " -- NK_VEHICLE_NOCOAST=1, MUTATION : les deux a zero" : "",
+					st->veh->Tuning().dragCd, st->veh->Tuning().airDensity, st->veh->Tuning().frontalArea,
+					4.f * halfEx.x * halfEx.y, sansTrainee ? " -- NK_VEHICLE_NODRAG=1, MUTATION : Cd a zero" : "",
+					st->veh->Tuning().ackermann,
+					sansAckermann ? " -- NK_VEHICLE_NOACKERMANN=1, MUTATION : roues paralleles" : "");
 				std::fprintf(stderr,
 							 "[VEHICULE PROBE] voiture creee (chassis id=%u) ; corps = %s ; pilotage = %s\n"
-							 "[VEHICULE PROBE] CLAVIER : Haut = accelerer, Bas = marche arriere, Gauche/Droite = braquer, Espace = frein, H = conduite/editeur\n",
-							 (unsigned)st->veh->Chassis(), poseDepuisModele ? "Futuristic_Car_2.1_fbx.fbx" : "CUBE + 4 SPHERES (repli)",
+							 "[VEHICULE PROBE] CLAVIER : Haut = accelerer, Bas = marche arriere, Gauche/Droite = "
+							 "braquer, Espace = frein, H = conduite/editeur\n",
+							 (unsigned)st->veh->Chassis(),
+							 poseDepuisModele ? "Futuristic_Car_2.1_fbx.fbx" : "CUBE + 4 SPHERES (repli)",
 							 st->vehScenario ? "SCENARIO ECRIT (NK_VEHICLE_SCENARIO=1, aucune touche lue)" : "clavier");
 			}
 			// LE VENT (2026-09-05) : NK_VFX_WIND / NK_SPH_WIND = uniform|vortex|turb|curl:strength[:frequence]
 			auto parseWind = [](const char *s, NkForceField &f) {
-				if (!s || !s[0]) return;
-				if (s[0] == 'u') f.type = NkForceFieldType::NK_ForceFieldType_Uniform;
-				else if (s[0] == 'v') f.type = NkForceFieldType::NK_ForceFieldType_Vortex;
-				else if (s[0] == 't') f.type = NkForceFieldType::NK_ForceFieldType_Turbulence;
-				else if (s[0] == 'c') f.type = NkForceFieldType::NK_ForceFieldType_Curl;
+				if (!s || !s[0])
+					return;
+				if (s[0] == 'u')
+					f.type = NkForceFieldType::NK_ForceFieldType_Uniform;
+				else if (s[0] == 'v')
+					f.type = NkForceFieldType::NK_ForceFieldType_Vortex;
+				else if (s[0] == 't')
+					f.type = NkForceFieldType::NK_ForceFieldType_Turbulence;
+				else if (s[0] == 'c')
+					f.type = NkForceFieldType::NK_ForceFieldType_Curl;
 				const char *c1 = std::strchr(s, ':');
-				if (c1) { f.strength = (float32)std::atof(c1 + 1); const char *c2 = std::strchr(c1 + 1, ':'); if (c2) f.frequency = (float32)std::atof(c2 + 1); }
-				f.direction = (f.type == NkForceFieldType::NK_ForceFieldType_Vortex) ? NkVec3f{0.f, 1.5f, 0.f} : NkVec3f{1.f, 0.f, 0.f};
+				if (c1) {
+					f.strength = (float32)std::atof(c1 + 1);
+					const char *c2 = std::strchr(c1 + 1, ':');
+					if (c2)
+						f.frequency = (float32)std::atof(c2 + 1);
+				}
+				f.direction = (f.type == NkForceFieldType::NK_ForceFieldType_Vortex) ? NkVec3f{0.f, 1.5f, 0.f}
+																					 : NkVec3f{1.f, 0.f, 0.f};
 				f.axis = {0.f, 1.f, 0.f};
 				f.radius = 0.5f;
 			};
@@ -3471,35 +3622,57 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				for (int mut = 0; mut < 2; ++mut) {
 					const NkGpuAtomicResult r = NkGpuAtomicWitness(ctx.renderer->GetDevice(), N, mut == 1);
 					if (!r.ran)
-						std::fprintf(stderr, "[ATOMIQUE TEMOIN] %s : n'a pas tourne (%s)\n", mut ? "mutation (+=)" : "atomicAdd", r.why);
+						std::fprintf(stderr, "[ATOMIQUE TEMOIN] %s : n'a pas tourne (%s)\n",
+									 mut ? "mutation (+=)" : "atomicAdd", r.why);
 					else if (mut == 0)
-						std::fprintf(stderr, "[ATOMIQUE TEMOIN] atomicAdd depuis %u invocations : %u ; atomicMax : %u -> %s\n", N, r.add, r.max,
-									 (r.add == N && r.max == N - 1) ? "OK (compte exact)" : "ECHEC");
+						std::fprintf(stderr,
+									 "[ATOMIQUE TEMOIN] atomicAdd depuis %u invocations : %u ; atomicMax : %u -> %s\n",
+									 N, r.add, r.max, (r.add == N && r.max == N - 1) ? "OK (compte exact)" : "ECHEC");
 					else
-						std::fprintf(stderr, "[ATOMIQUE TEMOIN] mutation (+= ordinaire) depuis %u invocations : %u ; max %u -> %s\n", N, r.add, r.max,
-									 (r.add != N) ? "ROUGE comme attendu (le banc discrimine)" : "ECHEC DU BANC : le compte est juste sans atomique");
+						std::fprintf(
+							stderr,
+							"[ATOMIQUE TEMOIN] mutation (+= ordinaire) depuis %u invocations : %u ; max %u -> %s\n", N,
+							r.add, r.max,
+							(r.add != N) ? "ROUGE comme attendu (le banc discrimine)"
+										 : "ECHEC DU BANC : le compte est juste sans atomique");
 				}
 			}
 			// NK_WIND_TEST=1 : la divergence discrete du bruit de curl contre celle de la turbulence (controle negatif)
 			if (const char *wt = std::getenv("NK_WIND_TEST"); wt && wt[0] == '1') {
 				for (int kind = 0; kind < 2; ++kind) {
 					NkForceField f;
-					f.type = kind == 0 ? NkForceFieldType::NK_ForceFieldType_Curl : NkForceFieldType::NK_ForceFieldType_Turbulence;
-					f.strength = 1.f; f.frequency = 2.f; f.seed = 3.f;
-					double sumDiv = 0.0, sumA = 0.0; const float32 e = 0.002f; uint32 nsamp = 0;
-					for (int i = 0; i < 10; ++i) for (int j = 0; j < 10; ++j) for (int k = 0; k < 10; ++k) {
-						const NkVec3f p = {-2.f + 0.4f * i + 0.137f, -2.f + 0.4f * j + 0.071f, -2.f + 0.4f * k + 0.211f};
-						const NkVec3f ax1 = NkEvalForceField(f, {p.x + e, p.y, p.z}, 0.f), ax0 = NkEvalForceField(f, {p.x - e, p.y, p.z}, 0.f);
-						const NkVec3f ay1 = NkEvalForceField(f, {p.x, p.y + e, p.z}, 0.f), ay0 = NkEvalForceField(f, {p.x, p.y - e, p.z}, 0.f);
-						const NkVec3f az1 = NkEvalForceField(f, {p.x, p.y, p.z + e}, 0.f), az0 = NkEvalForceField(f, {p.x, p.y, p.z - e}, 0.f);
-						const float32 div = ((ax1.x - ax0.x) + (ay1.y - ay0.y) + (az1.z - az0.z)) / (2.f * e);
-						const NkVec3f a = NkEvalForceField(f, p, 0.f);
-						sumDiv += fabs(div); sumA += sqrt(a.x * a.x + a.y * a.y + a.z * a.z); ++nsamp;
-					}
+					f.type = kind == 0 ? NkForceFieldType::NK_ForceFieldType_Curl
+									   : NkForceFieldType::NK_ForceFieldType_Turbulence;
+					f.strength = 1.f;
+					f.frequency = 2.f;
+					f.seed = 3.f;
+					double sumDiv = 0.0, sumA = 0.0;
+					const float32 e = 0.002f;
+					uint32 nsamp = 0;
+					for (int i = 0; i < 10; ++i)
+						for (int j = 0; j < 10; ++j)
+							for (int k = 0; k < 10; ++k) {
+								const NkVec3f p = {-2.f + 0.4f * i + 0.137f, -2.f + 0.4f * j + 0.071f,
+												   -2.f + 0.4f * k + 0.211f};
+								const NkVec3f ax1 = NkEvalForceField(f, {p.x + e, p.y, p.z}, 0.f),
+											  ax0 = NkEvalForceField(f, {p.x - e, p.y, p.z}, 0.f);
+								const NkVec3f ay1 = NkEvalForceField(f, {p.x, p.y + e, p.z}, 0.f),
+											  ay0 = NkEvalForceField(f, {p.x, p.y - e, p.z}, 0.f);
+								const NkVec3f az1 = NkEvalForceField(f, {p.x, p.y, p.z + e}, 0.f),
+											  az0 = NkEvalForceField(f, {p.x, p.y, p.z - e}, 0.f);
+								const float32 div = ((ax1.x - ax0.x) + (ay1.y - ay0.y) + (az1.z - az0.z)) / (2.f * e);
+								const NkVec3f a = NkEvalForceField(f, p, 0.f);
+								sumDiv += fabs(div);
+								sumA += sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+								++nsamp;
+							}
 					const double divMoy = sumDiv / nsamp, aMoy = sumA / nsamp;
-					std::fprintf(stderr, "[VENT TEMOIN] %s : |div| moyen %.4f / (|a| moyen %.4f x frequence %g) = %.4f -> %s\n",
-								 kind == 0 ? "bruit de curl" : "turbulence (controle)", divMoy, aMoy, f.frequency, divMoy / (aMoy * f.frequency),
-								 kind == 0 ? (divMoy / (aMoy * f.frequency) < 0.05 ? "OK (< 5 %, divergence nulle)" : "ECHEC") : "(attendu : de l'ordre de 1)");
+					std::fprintf(
+						stderr, "[VENT TEMOIN] %s : |div| moyen %.4f / (|a| moyen %.4f x frequence %g) = %.4f -> %s\n",
+						kind == 0 ? "bruit de curl" : "turbulence (controle)", divMoy, aMoy, f.frequency,
+						divMoy / (aMoy * f.frequency),
+						kind == 0 ? (divMoy / (aMoy * f.frequency) < 0.05 ? "OK (< 5 %, divergence nulle)" : "ECHEC")
+								  : "(attendu : de l'ordre de 1)");
 				}
 			}
 			// ── SONDE FLUIDE SPH (2026-09-04), sous NK_SPH_PROBE=1 seulement ─────────────
@@ -3514,29 +3687,47 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					const bool repos = scene && scene[0] == 'r';
 					const bool conserve = scene && scene[0] == 'c';
 					uint32 cote = 20;
-					if (const char *n = std::getenv("NK_SPH_N"); n && n[0]) cote = (uint32)std::atoi(n);
-					if (cote < 2) cote = 2;
+					if (const char *n = std::getenv("NK_SPH_N"); n && n[0])
+						cote = (uint32)std::atoi(n);
+					if (cote < 2)
+						cote = 2;
 					sSph.params.h = 0.1f;
-					if (const char *hh = std::getenv("NK_SPH_H"); hh && hh[0]) sSph.params.h = (float32)std::atof(hh); // resolution (instrument, pas scene) : d = h/2
-					if (const char *sm = std::getenv("NK_SPH_SURF"); sm && sm[0]) sSph.params.surfaceMode = (uint32)std::atoi(sm); // 1 dure, 0 aucune, 2 douce
-					if (const char *av = std::getenv("NK_SPH_ALPHA"); av && av[0]) sSph.params.artViscosity = (float32)std::atof(av); // Monaghan
-					if (const char *wf = std::getenv("NK_SPH_WALL"); wf && wf[0]) sSph.params.wallFriction = (float32)std::atof(wf); // 0 glisse, 1 non-glissement partiel
-					if (const char *nu = std::getenv("NK_SPH_NU"); nu && nu[0]) sSph.params.kinematicViscosity = (float32)std::atof(nu); // Morris, m2/s
-					if (const char *ws = std::getenv("NK_SPH_WARM"); ws && ws[0]) sSph.params.warmStart = (ws[0] == '1'); // demarrage a chaud des kappa
-					if (const char *wsc = std::getenv("NK_SPH_WARMSCALE"); wsc && wsc[0]) sSph.params.warmStartScale = (float32)std::atof(wsc); // amortissement de la poussee a chaud
-					sSph.params.maxSpeed = 8.f; // filet de securite, dit s'il mord
-					if (const char *mv = std::getenv("NK_SPH_MAXSPEED"); mv && mv[0]) sSph.params.maxSpeed = (float32)std::atof(mv); // instrument : vmax reel sans le filet
-					// NK_SPH_N2=<n^2> : hauteur/largeur de la colonne (defaut 1 = carree, la scene) ; 2 = la geometrie de
-					// Martin & Moyce dont la table est ecrite plus bas (canal 3D, parois laterales = fantomes des six faces).
+					if (const char *hh = std::getenv("NK_SPH_H"); hh && hh[0])
+						sSph.params.h = (float32)std::atof(hh); // resolution (instrument, pas scene) : d = h/2
+					if (const char *sm = std::getenv("NK_SPH_SURF"); sm && sm[0])
+						sSph.params.surfaceMode = (uint32)std::atoi(sm); // 1 dure, 0 aucune, 2 douce
+					if (const char *av = std::getenv("NK_SPH_ALPHA"); av && av[0])
+						sSph.params.artViscosity = (float32)std::atof(av); // Monaghan
+					if (const char *wf = std::getenv("NK_SPH_WALL"); wf && wf[0])
+						sSph.params.wallFriction = (float32)std::atof(wf); // 0 glisse, 1 non-glissement partiel
+					if (const char *nu = std::getenv("NK_SPH_NU"); nu && nu[0])
+						sSph.params.kinematicViscosity = (float32)std::atof(nu); // Morris, m2/s
+					if (const char *ws = std::getenv("NK_SPH_WARM"); ws && ws[0])
+						sSph.params.warmStart = (ws[0] == '1'); // demarrage a chaud des kappa
+					if (const char *wsc = std::getenv("NK_SPH_WARMSCALE"); wsc && wsc[0])
+						sSph.params.warmStartScale = (float32)std::atof(wsc); // amortissement de la poussee a chaud
+					sSph.params.maxSpeed = 8.f;								  // filet de securite, dit s'il mord
+					if (const char *mv = std::getenv("NK_SPH_MAXSPEED"); mv && mv[0])
+						sSph.params.maxSpeed = (float32)std::atof(mv); // instrument : vmax reel sans le filet
+					// NK_SPH_N2=<n^2> : hauteur/largeur de la colonne (defaut 1 = carree, la scene) ; 2 = la geometrie
+					// de Martin & Moyce dont la table est ecrite plus bas (canal 3D, parois laterales = fantomes des
+					// six faces).
 					float32 n2 = 1.f;
-					if (const char *nn = std::getenv("NK_SPH_N2"); nn && nn[0]) n2 = (float32)std::atof(nn);
-					if (n2 < 0.25f) n2 = 0.25f;
-					if (const char *np = std::getenv("NK_SPH_NOPRESSURE"); np && np[0] == '1') sSph.pressureEnabled = false;
-					if (const char *kk = std::getenv("NK_SPH_K"); kk && kk[0]) sSph.params.stiffness = (float32)std::atof(kk); // raideur de l'equation d'etat (c = sqrt(k))
-					if (const char *mu = std::getenv("NK_SPH_MU"); mu && mu[0]) sSph.params.viscosity = (float32)std::atof(mu);
-					if (const char *ms = std::getenv("NK_SPH_MAXSUB"); ms && ms[0]) sSph.params.maxSubSteps = (uint32)std::atoi(ms);
-					if (const char *g0 = std::getenv("NK_SPH_G0"); g0 && g0[0] == '1') sSph.params.gravity = {0.f, 0.f, 0.f}; // reseau parfait sans gravite : rien ne doit bouger
-					const float32 d = sSph.params.h * 0.5f; // espacement du reseau
+					if (const char *nn = std::getenv("NK_SPH_N2"); nn && nn[0])
+						n2 = (float32)std::atof(nn);
+					if (n2 < 0.25f)
+						n2 = 0.25f;
+					if (const char *np = std::getenv("NK_SPH_NOPRESSURE"); np && np[0] == '1')
+						sSph.pressureEnabled = false;
+					if (const char *kk = std::getenv("NK_SPH_K"); kk && kk[0])
+						sSph.params.stiffness = (float32)std::atof(kk); // raideur de l'equation d'etat (c = sqrt(k))
+					if (const char *mu = std::getenv("NK_SPH_MU"); mu && mu[0])
+						sSph.params.viscosity = (float32)std::atof(mu);
+					if (const char *ms = std::getenv("NK_SPH_MAXSUB"); ms && ms[0])
+						sSph.params.maxSubSteps = (uint32)std::atoi(ms);
+					if (const char *g0 = std::getenv("NK_SPH_G0"); g0 && g0[0] == '1')
+						sSph.params.gravity = {0.f, 0.f, 0.f}; // reseau parfait sans gravite : rien ne doit bouger
+					const float32 d = sSph.params.h * 0.5f;	   // espacement du reseau
 					NkVec3f bmin, bmax, blockMin, blockMax;
 					if (repos || conserve) {
 						// boite de la largeur du bloc : la surface libre reste plate, la densite doit revenir a rho0
@@ -3574,12 +3765,19 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					parseWind(std::getenv("NK_SPH_WIND"), fd.field);
 					// NK_SPH_TARGET=cpu|gpu : la cible du fluide (defaut AUTO = GPU si compute, 2026-09-05)
 					if (const char *tg = std::getenv("NK_SPH_TARGET"); tg && tg[0])
-						fd.simTarget = (tg[0] == 'g') ? NkSimTarget::NK_SimTarget_GPU : (tg[0] == 'c') ? NkSimTarget::NK_SimTarget_CPU : NkSimTarget::NK_SimTarget_Auto;
+						fd.simTarget = (tg[0] == 'g')	? NkSimTarget::NK_SimTarget_GPU
+									   : (tg[0] == 'c') ? NkSimTarget::NK_SimTarget_CPU
+														: NkSimTarget::NK_SimTarget_Auto;
 					NkEmitterId fid = vfx->CreateEmitter(fd);
 					vfx->SpawnBirths(fid, births.Data(), (uint32)births.Size());
-					std::fprintf(stderr, "[SPH PROBE] scene=%s particules=%u h=%g d=%g masse=%g rho0=%g k=%g mu=%g nu=%g chaud=%d (s=%g) n2=%g vmaxfilet=%g pression=%d boite=[%g,%g,%g]-[%g,%g,%g]\n",
-								 repos ? "repos" : (conserve ? "conserve" : "dam"), nb, sSph.params.h, d, sSph.params.Mass(), sSph.params.restDensity,
-								 sSph.params.stiffness, sSph.params.viscosity, sSph.params.kinematicViscosity, (int)sSph.params.warmStart, sSph.params.warmStartScale, n2, sSph.params.maxSpeed, (int)sSph.pressureEnabled, bmin.x, bmin.y, bmin.z, bmax.x, bmax.y, bmax.z);
+					std::fprintf(stderr,
+								 "[SPH PROBE] scene=%s particules=%u h=%g d=%g masse=%g rho0=%g k=%g mu=%g nu=%g "
+								 "chaud=%d (s=%g) n2=%g vmaxfilet=%g pression=%d boite=[%g,%g,%g]-[%g,%g,%g]\n",
+								 repos ? "repos" : (conserve ? "conserve" : "dam"), nb, sSph.params.h, d,
+								 sSph.params.Mass(), sSph.params.restDensity, sSph.params.stiffness,
+								 sSph.params.viscosity, sSph.params.kinematicViscosity, (int)sSph.params.warmStart,
+								 sSph.params.warmStartScale, n2, sSph.params.maxSpeed, (int)sSph.pressureEnabled,
+								 bmin.x, bmin.y, bmin.z, bmax.x, bmax.y, bmax.z);
 					st->sphSolver = &sSph;
 					st->sphCount = nb;
 					st->sphH0 = blockMax.y - blockMin.y;
@@ -3598,31 +3796,42 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			if (const char *cp = std::getenv("NK_CLOTH_PROBE"); cp && cp[0] == '1') {
 				using namespace nkentseu::physics;
 				uint32 n = 32;
-				if (const char *e = std::getenv("NK_CLOTH_N"); e && e[0]) n = (uint32)std::atoi(e);
-				if (n < 2) n = 2;
+				if (const char *e = std::getenv("NK_CLOTH_N"); e && e[0])
+					n = (uint32)std::atoi(e);
+				if (n < 2)
+					n = 2;
 				auto *cl = new NkCloth();
 				// nappe de 2,4 m sur une sphere R = 0,8 m : a 1 m / 0,35 m la scene tenait dans un
 				// vingtieme du cadre (mesure sur la premiere capture). La physique ne change pas
 				// d'echelle (memes temoins dans NKPhysics_Tests, a 1 m).
 				const float32 side = 2.4f, sp = side / (float32)(n - 1);
 				st->clothSphereR = 0.8f;
-				st->clothSphereC = {0.f, 1.9f, 0.f}; // EN L AIR : au sol, la scene est cachee DANS le cube central de la demo (mesure : capture vide)
-				cl->BuildGrid(n, n, {-0.5f * side, st->clothSphereC.y + st->clothSphereR + 0.2f, -0.5f * side}, {sp, 0.f, 0.f},
-							  {0.f, 0.f, sp}, 0.2f * side * side);
+				st->clothSphereC = {0.f, 1.9f, 0.f}; // EN L AIR : au sol, la scene est cachee DANS le cube central de
+													 // la demo (mesure : capture vide)
+				cl->BuildGrid(n, n, {-0.5f * side, st->clothSphereC.y + st->clothSphereR + 0.2f, -0.5f * side},
+							  {sp, 0.f, 0.f}, {0.f, 0.f, sp}, 0.2f * side * side);
 				cl->params.thickness = 0.4f * sp;
 				cl->params.friction = 0.3f;
 				cl->params.damping = 1.f;
 				cl->params.selfCollision = true;
-				if (const char *sc = std::getenv("NK_CLOTH_SELF"); sc && sc[0] == '0') cl->params.selfCollision = false;
-				if (const char *mk = std::getenv("NK_CLOTH_MARGINK"); mk && mk[0]) cl->params.selfMarginK = (float32)std::atof(mk); // instrument : marge k vmax dt
-				if (const char *e = std::getenv("NK_CLOTH_SUB"); e && e[0]) cl->params.substeps = (uint32)std::atoi(e);		// instrument : sous-pas
-				if (const char *e = std::getenv("NK_CLOTH_IT"); e && e[0]) cl->params.iterations = (uint32)std::atoi(e);	// instrument : iterations
-				if (const char *e = std::getenv("NK_CLOTH_SELFIT"); e && e[0] == '0') cl->params.selfEveryIteration = false; // paires : une fois par sous-pas
-				cl->params.clock = [] { return NkChrono::Now().seconds; }; // le profil par phase (NKPhysics n'a pas d'horloge)
+				if (const char *sc = std::getenv("NK_CLOTH_SELF"); sc && sc[0] == '0')
+					cl->params.selfCollision = false;
+				if (const char *mk = std::getenv("NK_CLOTH_MARGINK"); mk && mk[0])
+					cl->params.selfMarginK = (float32)std::atof(mk); // instrument : marge k vmax dt
+				if (const char *e = std::getenv("NK_CLOTH_SUB"); e && e[0])
+					cl->params.substeps = (uint32)std::atoi(e); // instrument : sous-pas
+				if (const char *e = std::getenv("NK_CLOTH_IT"); e && e[0])
+					cl->params.iterations = (uint32)std::atoi(e); // instrument : iterations
+				if (const char *e = std::getenv("NK_CLOTH_SELFIT"); e && e[0] == '0')
+					cl->params.selfEveryIteration = false; // paires : une fois par sous-pas
+				cl->params.clock = [] {
+					return NkChrono::Now().seconds;
+				}; // le profil par phase (NKPhysics n'a pas d'horloge)
 				cl->params.forceOnNormal = true; // une voile : le vent ne pousse que de face
 				const float32 mP = 0.2f * side * side / (float32)(n * n);
 				float32 wind = 0.4f * mP * 9.81f;
-				if (const char *w = std::getenv("NK_CLOTH_WIND"); w && w[0]) wind = (float32)std::atof(w);
+				if (const char *w = std::getenv("NK_CLOTH_WIND"); w && w[0])
+					wind = (float32)std::atof(w);
 				st->clothWind.force = {wind, 0.f, 0.f};
 				cl->forceField = &st->clothWind;
 				cl->colliders.PushBack(collision::NkShape::Sphere(st->clothSphereC, st->clothSphereR));
@@ -3638,15 +3847,20 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					v.uv2 = v.uv;
 					v.color = 0xFFFFFFFFu;
 				}
-				renderer::NkMeshDesc md = renderer::NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), st->clothVerts.Data(),
-																	  n * n, st->clothIdx.Data(), (uint32)st->clothIdx.Size());
+				renderer::NkMeshDesc md =
+					renderer::NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), st->clothVerts.Data(), n * n,
+												 st->clothIdx.Data(), (uint32)st->clothIdx.Size());
 				md.dynamic = true;
 				md.debugName = "Demo3D_Tissu";
 				st->clothMesh = meshSys->Create(md);
 				st->cloth = cl;
-				std::fprintf(stderr, "[TISSU PROBE] nappe %ux%u (%u particules, %u triangles) epaisseur %.1f mm, vent %.4g N/particule (m g = %.4g), sphere R=%.2f, auto-collision=%d, sous-pas %u x %u, mesh valide=%d\n",
-							 n, n, n * n, (uint32)st->clothIdx.Size() / 3u, 1000.f * cl->params.thickness, wind, mP * 9.81f, st->clothSphereR,
-							 (int)cl->params.selfCollision, cl->params.substeps, cl->params.iterations, (int)st->clothMesh.IsValid());
+				std::fprintf(
+					stderr,
+					"[TISSU PROBE] nappe %ux%u (%u particules, %u triangles) epaisseur %.1f mm, vent %.4g N/particule "
+					"(m g = %.4g), sphere R=%.2f, auto-collision=%d, sous-pas %u x %u, mesh valide=%d\n",
+					n, n, n * n, (uint32)st->clothIdx.Size() / 3u, 1000.f * cl->params.thickness, wind, mP * 9.81f,
+					st->clothSphereR, (int)cl->params.selfCollision, cl->params.substeps, cl->params.iterations,
+					(int)st->clothMesh.IsValid());
 			}
 			// ── SONDE OCEAN (2026-09-13), sous NK_OCEAN_PROBE=1 seulement ─────────────────
 			// LA PREMIERE IMAGE DE L'OCEAN. La chaine est minimale et n'invente rien :
@@ -3670,8 +3884,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				st->ocean = true;
 				math::NkProjectedGridParams &g = st->oceanP.grid;
 				uint32 n = 64u;
-				if (const char *e = std::getenv("NK_OCEAN_N"); e && e[0]) n = (uint32)std::atoi(e);
-				if (n < 1u) n = 1u;
+				if (const char *e = std::getenv("NK_OCEAN_N"); e && e[0])
+					n = (uint32)std::atoi(e);
+				if (n < 1u)
+					n = 1u;
 				g.cols = n;
 				g.rows = n;
 				// 0,6 m et pas 0,25 : le sol opaque de la demo est a y = 0, et les creux
@@ -3679,31 +3895,48 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// les creux -- mesure faite, capture a l'appui : des plaques grises au
 				// milieu de l'eau, qu'on prendrait pour un defaut de maillage.
 				g.baseY = 0.6f;
-				if (const char *e = std::getenv("NK_OCEAN_BASEY"); e && e[0]) g.baseY = (float32)std::atof(e);
+				if (const char *e = std::getenv("NK_OCEAN_BASEY"); e && e[0])
+					g.baseY = (float32)std::atof(e);
 				g.displacementMax = 1.f; // MAJORE la somme des amplitudes ci-dessous (0,52 m)
-				if (const char *e = std::getenv("NK_OCEAN_DISP"); e && e[0]) g.displacementMax = (float32)std::atof(e);
-				if (const char *e = std::getenv("NK_OCEAN_RANGECAM"); e && e[0] == '0') g.rangeCamera = false;
+				if (const char *e = std::getenv("NK_OCEAN_DISP"); e && e[0])
+					g.displacementMax = (float32)std::atof(e);
+				if (const char *e = std::getenv("NK_OCEAN_RANGECAM"); e && e[0] == '0')
+					g.rangeCamera = false;
 				float32 ampK = 1.f, steepK = 1.f;
-				if (const char *e = std::getenv("NK_OCEAN_AMP"); e && e[0]) ampK = (float32)std::atof(e);
-				if (const char *e = std::getenv("NK_OCEAN_STEEP"); e && e[0]) steepK = (float32)std::atof(e);
-				if (const char *e = std::getenv("NK_OCEAN_ROUGH"); e && e[0]) st->oceanRough = (float32)std::atof(e);
+				if (const char *e = std::getenv("NK_OCEAN_AMP"); e && e[0])
+					ampK = (float32)std::atof(e);
+				if (const char *e = std::getenv("NK_OCEAN_STEEP"); e && e[0])
+					steepK = (float32)std::atof(e);
+				if (const char *e = std::getenv("NK_OCEAN_ROUGH"); e && e[0])
+					st->oceanRough = (float32)std::atof(e);
 				// ── LA COULEUR PAR SOMMET (2026-09-13) : NkWaterShade + NkWaterFoam ──
 				// Les deux fonctions existent depuis le 06/09 SANS UN SEUL APPELANT.
 				// NK_OCEAN_SHADE=0 rend exactement l'image de Q18 (couleur constante
 				// blanche x teinte petrole) : c'est le bras « sans couleur » de (c3).
-				if (const char *e = std::getenv("NK_OCEAN_SHADE"); e && e[0] == '0') st->oceanShade = false;
+				if (const char *e = std::getenv("NK_OCEAN_SHADE"); e && e[0] == '0')
+					st->oceanShade = false;
 				st->oceanP.shade = st->oceanShade;
-				if (const char *e = std::getenv("NK_OCEAN_DEPTH"); e && e[0]) st->oceanP.bottomDepth = (float32)std::atof(e);
+				if (const char *e = std::getenv("NK_OCEAN_DEPTH"); e && e[0])
+					st->oceanP.bottomDepth = (float32)std::atof(e);
 				// Trois trains de Gerstner : une houle longue, une mer de vent, une ride.
 				math::NkWaterParams &w = st->oceanP.waves;
 				w.waveCount = 3u;
 				w.depth = 0.f; // eau profonde : c = sqrt(g / k)
-				w.waves[0].amplitude = 0.30f * ampK; w.waves[0].wavelength = 12.0f;
-				w.waves[0].direction = {1.f, 0.f};        w.waves[0].steepness = 0.55f * steepK; w.waves[0].phase = 0.f;
-				w.waves[1].amplitude = 0.15f * ampK; w.waves[1].wavelength = 5.0f;
-				w.waves[1].direction = {0.7071f, 0.7071f}; w.waves[1].steepness = 0.50f * steepK; w.waves[1].phase = 1.3f;
-				w.waves[2].amplitude = 0.07f * ampK; w.waves[2].wavelength = 2.2f;
-				w.waves[2].direction = {-0.4061f, 0.9138f}; w.waves[2].steepness = 0.40f * steepK; w.waves[2].phase = 2.6f;
+				w.waves[0].amplitude = 0.30f * ampK;
+				w.waves[0].wavelength = 12.0f;
+				w.waves[0].direction = {1.f, 0.f};
+				w.waves[0].steepness = 0.55f * steepK;
+				w.waves[0].phase = 0.f;
+				w.waves[1].amplitude = 0.15f * ampK;
+				w.waves[1].wavelength = 5.0f;
+				w.waves[1].direction = {0.7071f, 0.7071f};
+				w.waves[1].steepness = 0.50f * steepK;
+				w.waves[1].phase = 1.3f;
+				w.waves[2].amplitude = 0.07f * ampK;
+				w.waves[2].wavelength = 2.2f;
+				w.waves[2].direction = {-0.4061f, 0.9138f};
+				w.waves[2].steepness = 0.40f * steepK;
+				w.waves[2].phase = 2.6f;
 				st->oceanAmpDemandee = w.waves[0].amplitude + w.waves[1].amplitude + w.waves[2].amplitude;
 				st->oceanP.color = 0xFFFFFFFFu;
 				st->oceanSlotCentre = (g.rows / 2u) * (g.cols + 1u) + g.cols / 2u;
@@ -3735,15 +3968,19 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					v.uv2 = v.uv;
 					v.color = 0xFFFFFFFFu;
 				}
-				renderer::NkMeshDesc md = renderer::NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), st->oceanVerts.Data(),
-																	   nv, st->oceanIdx.Data(), ecritsI);
+				renderer::NkMeshDesc md = renderer::NkMeshDesc::Simple(
+					renderer::NkVertexLayout::Default3D(), st->oceanVerts.Data(), nv, st->oceanIdx.Data(), ecritsI);
 				md.dynamic = true;
 				md.debugName = "Demo3D_Ocean";
 				st->oceanMesh = meshSys->Create(md);
-				std::fprintf(stderr, "[OCEAN PROBE] grille %ux%u : sommets %u (attendu a la main %u), indices %u (attendu a la main %u, ecrits %u) | plan y=%.3f, tranche +-%.2f m, cameraPortee=%d | 3 trains, amplitudes %.3f+%.3f+%.3f = %.3f m, cambrures %.3f/%.3f/%.3f | mesh valide=%d\n",
-							 g.cols, g.rows, nv, attenduV, ni, attenduI, ecritsI, g.baseY, g.displacementMax, (int)g.rangeCamera,
-							 w.waves[0].amplitude, w.waves[1].amplitude, w.waves[2].amplitude, st->oceanAmpDemandee,
-							 w.waves[0].steepness, w.waves[1].steepness, w.waves[2].steepness, (int)st->oceanMesh.IsValid());
+				std::fprintf(stderr,
+							 "[OCEAN PROBE] grille %ux%u : sommets %u (attendu a la main %u), indices %u (attendu a la "
+							 "main %u, ecrits %u) | plan y=%.3f, tranche +-%.2f m, cameraPortee=%d | 3 trains, "
+							 "amplitudes %.3f+%.3f+%.3f = %.3f m, cambrures %.3f/%.3f/%.3f | mesh valide=%d\n",
+							 g.cols, g.rows, nv, attenduV, ni, attenduI, ecritsI, g.baseY, g.displacementMax,
+							 (int)g.rangeCamera, w.waves[0].amplitude, w.waves[1].amplitude, w.waves[2].amplitude,
+							 st->oceanAmpDemandee, w.waves[0].steepness, w.waves[1].steepness, w.waves[2].steepness,
+							 (int)st->oceanMesh.IsValid());
 				// ── NK_OCEAN_SHADER=1 : LE NUANCEUR D'EAU SE COMPILE-T-IL ENCORE ? ──
 				// Resources/NKRenderer/Shaders/Water/ existe depuis NKRenderer v4.0 et
 				// n'a AUCUN appelant. Avant de rever de le brancher, on MESURE : on
@@ -3758,7 +3995,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						std::fprintf(stderr, "[OCEAN NUANCEUR] LoadOrCompileVF(\"Water\") -> valide=%d (id=%llu)\n",
 									 (int)hw.IsValid(), (unsigned long long)hw.id);
 					} else {
-						std::fprintf(stderr, "[OCEAN NUANCEUR] ce renderer n'expose aucune bibliotheque de nuanceurs\n");
+						std::fprintf(stderr,
+									 "[OCEAN NUANCEUR] ce renderer n'expose aucune bibliotheque de nuanceurs\n");
 					}
 					// ── LE BRANCHEMENT, PAR LE CHEMIN QUI EXISTE DEJA ────────────────
 					// `NkRender3D` choisit son pipeline ainsi : si le drawcall porte un
@@ -3793,10 +4031,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// nuanceur d'eau qui peint.
 						const NkPipelineHandle pipeEau = mats->GetPipeline(tpl);
 						const NkPipelineHandle pipePBR = mats->GetPipeline(mats->DefaultPBR());
-						std::fprintf(stderr, "[OCEAN NUANCEUR] gabarit 'Ocean_Water' (hint dossier=Water) : gabarit valide=%d, instance valide=%d | pipeline eau valide=%d (id=%llu), pipeline PBR valide=%d (id=%llu), IDENTIQUES=%d\n",
+						std::fprintf(stderr,
+									 "[OCEAN NUANCEUR] gabarit 'Ocean_Water' (hint dossier=Water) : gabarit valide=%d, "
+									 "instance valide=%d | pipeline eau valide=%d (id=%llu), pipeline PBR valide=%d "
+									 "(id=%llu), IDENTIQUES=%d\n",
 									 (int)tpl.IsValid(), (int)st->oceanMat.IsValid(), (int)pipeEau.IsValid(),
-									 (unsigned long long)pipeEau.id, (int)pipePBR.IsValid(), (unsigned long long)pipePBR.id,
-									 (int)(pipeEau.id == pipePBR.id));
+									 (unsigned long long)pipeEau.id, (int)pipePBR.IsValid(),
+									 (unsigned long long)pipePBR.id, (int)(pipeEau.id == pipePBR.id));
 					}
 				}
 				// ── COUPLAGE CORPS <-> EAU (2026-09-14) ──────────────────────────
@@ -3850,20 +4091,23 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								 "N.s/m (zeta 0,25 sur la plus grosse) | sillage : gain %.2f, "
 								 "amortissement %.2f /s, etalement %.2f m/s, un lacher tous les "
 								 "%.2f m\n",
-								 st->oceanCubeDemi, st->oceanCubeVol, st->oceanFlotR[0],
-								 st->oceanFlotR[1], st->oceanFlotR[2], rhoCorps[0], rhoCorps[1],
-								 rhoCorps[2], st->oceanBuoy.linearDamping, st->oceanWake.gain,
-								 st->oceanWake.damping, st->oceanWake.spread,
+								 st->oceanCubeDemi, st->oceanCubeVol, st->oceanFlotR[0], st->oceanFlotR[1],
+								 st->oceanFlotR[2], rhoCorps[0], rhoCorps[1], rhoCorps[2], st->oceanBuoy.linearDamping,
+								 st->oceanWake.gain, st->oceanWake.damping, st->oceanWake.spread,
 								 st->oceanWake.stepDistance);
 				} else {
 					std::fprintf(stderr, "[OCEAN CORPS] couplage ETEINT (NK_OCEAN_CORPS=0) : la "
 										 "surface vaut la valeur analytique AU BIT\n");
 				}
 				const math::NkWaterOptics &o = st->oceanP.optics;
-				std::fprintf(stderr, "[OCEAN COULEUR] shade=%d | FOND PLAT INVENTE (le producteur n'a pas de terrain) : %.2f m sous le plan, albedo (%.2f %.2f %.2f) | absorption (%.3f %.3f %.3f) m^-1, couleur profonde (%.2f %.2f %.2f) | ecume : rivage < %.2f m, cretes > %.2f m, deferlement J < %.2f\n",
-							 (int)st->oceanP.shade, st->oceanP.bottomDepth, st->oceanP.bottomColor.x, st->oceanP.bottomColor.y,
-							 st->oceanP.bottomColor.z, o.absorption.x, o.absorption.y, o.absorption.z, o.deepColor.x, o.deepColor.y,
-							 o.deepColor.z, o.shoreDepth, o.crestHeight, o.breakJacobian);
+				std::fprintf(
+					stderr,
+					"[OCEAN COULEUR] shade=%d | FOND PLAT INVENTE (le producteur n'a pas de terrain) : %.2f m sous le "
+					"plan, albedo (%.2f %.2f %.2f) | absorption (%.3f %.3f %.3f) m^-1, couleur profonde (%.2f %.2f "
+					"%.2f) | ecume : rivage < %.2f m, cretes > %.2f m, deferlement J < %.2f\n",
+					(int)st->oceanP.shade, st->oceanP.bottomDepth, st->oceanP.bottomColor.x, st->oceanP.bottomColor.y,
+					st->oceanP.bottomColor.z, o.absorption.x, o.absorption.y, o.absorption.z, o.deepColor.x,
+					o.deepColor.y, o.deepColor.z, o.shoreDepth, o.crestHeight, o.breakJacobian);
 			}
 			// ── SONDE VETEMENTS SUR MANNEQUIN (2026-09-05), sous NK_MANNEQUIN_PROBE=1 seulement ─────
 			// Le corps (glTF / FBX skinne), ses capsules, ses vetements : Demo3DMannequin.cpp.
@@ -3875,9 +4119,12 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					NkEmitterDesc d;
 					d.position = {0.f, 1.5f, 0.f};
 					d.ratePerSec = 400.f;
-					d.lifeMin = 1.f; d.lifeMax = 2.f;
-					d.speedMin = 1.5f; d.speedMax = 3.f;
-					d.sizeStart = 0.25f; d.sizeEnd = 0.f;
+					d.lifeMin = 1.f;
+					d.lifeMax = 2.f;
+					d.speedMin = 1.5f;
+					d.speedMax = 3.f;
+					d.sizeStart = 0.25f;
+					d.sizeEnd = 0.f;
 					d.colorStart = {1.f, 0.6f, 0.1f, 1.f};
 					d.colorEnd = {1.f, 0.1f, 0.f, 0.f};
 					d.gravity = {0.f, 0.8f, 0.f};
@@ -3885,12 +4132,17 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					d.velocityRand = 0.6f;
 					d.maxParticles = 1000;
 					parseWind(std::getenv("NK_VFX_WIND"), d.field);
-					if (const char *pm = std::getenv("NK_VFX_MASS"); pm && pm[0]) d.particleMass = (float32)std::atof(pm); // kg : le vent (newtons) / masse
-					// NK_VFX_TARGET=cpu|gpu : la cible de simulation demandee (defaut AUTO = GPU si compute) (2026-09-05).
+					if (const char *pm = std::getenv("NK_VFX_MASS"); pm && pm[0])
+						d.particleMass = (float32)std::atof(pm); // kg : le vent (newtons) / masse
+					// NK_VFX_TARGET=cpu|gpu : la cible de simulation demandee (defaut AUTO = GPU si compute)
+					// (2026-09-05).
 					if (const char *tg = std::getenv("NK_VFX_TARGET"); tg && tg[0])
-						d.simTarget = (tg[0] == 'g') ? NkSimTarget::NK_SimTarget_GPU : (tg[0] == 'c') ? NkSimTarget::NK_SimTarget_CPU : NkSimTarget::NK_SimTarget_Auto;
-					// NK_VFX_DETERMINISTE=1 : fontaine SANS hasard (direction fixe, vitesse fixe, vie fixe ; la rotation
-					// reste tiree mais le disque de repli est symetrique) -- deux cibles doivent donner la meme image (2026-09-05).
+						d.simTarget = (tg[0] == 'g')   ? NkSimTarget::NK_SimTarget_GPU
+									  : (tg[0] == 'c') ? NkSimTarget::NK_SimTarget_CPU
+													   : NkSimTarget::NK_SimTarget_Auto;
+					// NK_VFX_DETERMINISTE=1 : fontaine SANS hasard (direction fixe, vitesse fixe, vie fixe ; la
+					// rotation reste tiree mais le disque de repli est symetrique) -- deux cibles doivent donner la
+					// meme image (2026-09-05).
 					if (const char *dm = std::getenv("NK_VFX_DETERMINISTE"); dm && dm[0] == '1') {
 						d.velocityRand = 0.f;
 						d.velocityDir = {0.35f, 1.f, 0.f};
@@ -3938,8 +4190,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						}
 					}
 					if (const char *one = std::getenv("NK_VFX_ONE"); one && one[0] == '1') {
-						d.ratePerSec = 60.f; // nait des la premiere image ; maxParticles = 1 borne a UNE
-						d.position = {-1.3f, 0.9f, 0.f}; // a gauche et bas : hors du panneau HUD translucide qui recouvrait le quadrant haut-droit
+						d.ratePerSec = 60.f;			 // nait des la premiere image ; maxParticles = 1 borne a UNE
+						d.position = {-1.3f, 0.9f, 0.f}; // a gauche et bas : hors du panneau HUD translucide qui
+														 // recouvrait le quadrant haut-droit
 						d.lifeMin = d.lifeMax = 1000.f;
 						d.speedMin = d.speedMax = 0.f;
 						d.sizeStart = d.sizeEnd = 1.5f;
@@ -3952,7 +4205,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const uint32 n = (uint32)std::atoi(cnt);
 						d.maxParticles = n;
 						d.ratePerSec = (float32)n; // n vivantes en ~1 s, vie 1-2 s : regime etabli ~ n
-						if (const char *sz = std::getenv("NK_VFX_SIZE"); sz && sz[0]) { // taille bornee : mesurer sans surdessin
+						if (const char *sz = std::getenv("NK_VFX_SIZE");
+							sz && sz[0]) { // taille bornee : mesurer sans surdessin
 							d.sizeStart = (float32)std::atof(sz);
 							d.sizeEnd = d.sizeStart;
 						}
@@ -3960,7 +4214,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						d.lifeMax = 2.f;
 					}
 					NkEmitterId eid = vfx->CreateEmitter(d);
-					std::fprintf(stderr, "[VFX PROBE] emetteur cree id=%llu (vfx=%p)\n", (unsigned long long)eid.id, (void *)vfx);
+					std::fprintf(stderr, "[VFX PROBE] emetteur cree id=%llu (vfx=%p)\n", (unsigned long long)eid.id,
+								 (void *)vfx);
 				} else {
 					std::fprintf(stderr, "[VFX PROBE] GetVFX() == nullptr : sous-systeme VFX non alloue\n");
 				}
@@ -4031,7 +4286,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				st->maskedTex = texLib->Create(td);
 				// NB : le template PBR est enregistre sous "Default_PBR" — on passe
 				// par l'overload TYPE (pas de nom en dur qui casse silencieusement).
-				st->maskedMat = NkMaterial::Create(ctx.renderer->GetMaterials(), NkMaterialType::NK_MaterialType_PBR_Metallic);
+				st->maskedMat =
+					NkMaterial::Create(ctx.renderer->GetMaterials(), NkMaterialType::NK_MaterialType_PBR_Metallic);
 				if (!st->maskedMat)
 					logger.Errorf("[Demo3D] Creation material panneau masked KO\n");
 				if (st->maskedMat && st->maskedTex.IsValid())
@@ -4096,8 +4352,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			auto *shadowSys = ctx.renderer->GetShadow();
 			auto *renderer = ctx.renderer;
 			// Molette souris -> zoom caméra (accumulée ici, appliquée dans Demo3D_Frame).
-			NkEvents().AddEventCallback<NkMouseWheelVerticalEvent>(
-				[st](NkMouseWheelVerticalEvent *e) { st->wheelAccum += e->GetDeltaY(); });
+			NkEvents().AddEventCallback<NkMouseWheelVerticalEvent>([st](NkMouseWheelVerticalEvent *e) {
+				// Corps de la fonction locale.
+				st->wheelAccum += e->GetDeltaY();
+			});
 			// Clic GAUCHE -> demande de sélection (ray-pick, traité dans Demo3D_Frame).
 			NkEvents().AddEventCallback<NkMouseButtonPressEvent>([st](NkMouseButtonPressEvent *e) {
 				if (e->GetButton() == NkMouseButton::NK_MouseButton_Left) {
@@ -4138,8 +4396,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					st->vehDrive = !st->vehDrive;
 					st->vehCamInit = false; // la caméra se replace sans glisser depuis l'ancienne pose
 					logger.Info("[Demo3D] Vehicule = {0}\n",
-								st->vehDrive ? "CONDUITE (fleches = braquer/accelerer, Bas = marche arriere, Espace = frein)"
-											 : "EDITEUR (la voiture continue sur son erre)");
+								st->vehDrive
+									? "CONDUITE (fleches = braquer/accelerer, Bas = marche arriere, Espace = frein)"
+									: "EDITEUR (la voiture continue sur son erre)");
 				}
 			});
 			// Pavé numérique façon Blender : 1=FRONT (Ctrl=BACK) · 3=RIGHT (Ctrl=LEFT) ·
@@ -4149,7 +4408,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				const NkVec3f t = c.GetTarget();
 				const float32 d = c.GetDistance();
 				const float32 P = 1.55f; // ~90° (clamp pitch)
-				const bool ctrl = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+				const bool ctrl =
+					NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 				const NkKey k = e->GetKey();
 				bool axisView = false;
 				if (k == NkKey::NK_Key_Numpad_1) {
@@ -4224,8 +4484,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Z (hors drag, SANS Alt) = cycle mode d'affichage façon Blender :
 					// RENDERED -> SOLID -> WIREFRAME. (En drag, Z = verrou d'axe ;
 					// Alt+Z = toggle X-ray en Edit Mode, géré dans le keymap.)
-					const bool altHeld = NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
-					const bool ctrlHeld = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+					const bool altHeld =
+						NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
+					const bool ctrlHeld =
+						NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 					// !ctrl : Ctrl+Z est réservé à l'UNDO en edit mode (ne pas cycler l'affichage).
 					if (k == NkKey::NK_Key_Z && !altHeld && !ctrlHeld && !st->gizmo.IsDragging() &&
 						!st->editGizmo.IsDragging()) {
@@ -4250,9 +4512,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						r3d->SetMatcap(r3d->Matcap() + 1);
 						// Nom lu dans NkMatcapLibrary : source unique, pas de liste dupliquee
 						// ici qui se desynchroniserait du contenu reel de l'atlas.
-						logger.Info("[Demo3D] MatCap = {0} ({1}/{2})\n",
-									renderer::NkMatcapLibrary::Name(r3d->Matcap()), r3d->Matcap() + 1,
-									(int32)renderer::NkRender3D::kMatcapCount);
+						logger.Info("[Demo3D] MatCap = {0} ({1}/{2})\n", renderer::NkMatcapLibrary::Name(r3d->Matcap()),
+									r3d->Matcap() + 1, (int32)renderer::NkRender3D::kMatcapCount);
 					}
 					auto &g = r3d->GetInfiniteGridParams();
 					if (k == NkKey::NK_Key_F1) {
@@ -4293,7 +4554,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			//   (pendant un drag : X/Y/Z = verrou d'axe, Ctrl = snap)
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st](NkKeyPressEvent *e) {
 				const NkKey k = e->GetKey();
-				const bool alt = NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
+				const bool alt =
+					NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
 				const char *mn[4] = {"TRANSLATE", "ROTATE", "SCALE", "COMBINE (T+R+S)"};
 				using GZ = renderer::NkGizmo3D;
 				// SHIFT+TAB : bascule l'AIMANTATION, comme Blender — et comme lui, Ctrl
@@ -4305,9 +4567,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					const bool on = !st->gizmo.IsSnapEnabled();
 					st->gizmo.SetSnapEnabled(on);
 					st->editGizmo.SetSnapEnabled(on);
-					logger.Info("[Demo3D] Aimantation = {0} (pas {1}, grille {2}) — Ctrl inverse\n",
-								on ? "ON" : "off", st->gizmo.SnapTranslate(),
-								st->gizmo.IsSnapAbsolute() ? "ABSOLUE" : "increment");
+					logger.Info("[Demo3D] Aimantation = {0} (pas {1}, grille {2}) — Ctrl inverse\n", on ? "ON" : "off",
+								st->gizmo.SnapTranslate(), st->gizmo.IsSnapAbsolute() ? "ABSOLUE" : "increment");
 					return;
 				}
 				// TAB : bascule OBJET <-> EDIT MODE. Traité côté frame (accès meshSys pour
@@ -4316,7 +4577,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					st->editTogglePending = true;
 					return;
 				}
-				const bool shiftG = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+				const bool shiftG =
+					NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
 				// ── OMBRAGE FLAT / SMOOTH (Blender : menu Object > Shade Flat/Smooth, ou
 				//    Mesh > Shading en Edit Mode). Blender n'a PAS de raccourci direct : on
 				//    prend Shift+S = SMOOTH et Shift+F = FLAT (S et F seules restent l'échelle
@@ -4356,11 +4618,12 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// 1/2/3 = mode SEUL (vertex/arête/face) ; Shift+1/2/3 = COMBINER (toggle),
 					// façon Blender (on peut avoir plusieurs modes actifs à la fois).
 					{
-						const bool shiftK = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
-						int32 bit = (k == NkKey::NK_Key_Num_1)	? 1
+						const bool shiftK =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						int32 bit = (k == NkKey::NK_Key_Num_1)	 ? 1
 									: (k == NkKey::NK_Key_Num_2) ? 2
 									: (k == NkKey::NK_Key_Num_3) ? 4
-															: 0;
+																 : 0;
 						if (bit) {
 							if (shiftK)
 								st->editSelMask ^= bit;
@@ -4380,8 +4643,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// AVANT elle, et on ajoute Alt+B / Alt+Shift+B pour régler les propriétés
 					// de l'outil (segments / largeur), à la place de la molette modale.
 					if (k == NkKey::NK_Key_B) {
-						const bool shiftB = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
-						const bool ctrlB = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+						const bool shiftB =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						const bool ctrlB =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 						if (ctrlB) {
 							// MODAL (façon Blender) : lance l'operation en APERCU ; la souris regle la
 							// largeur, la molette les segments, clic gauche confirme, Echap/clic droit annule.
@@ -4420,7 +4685,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					if (k == NkKey::NK_Key_B) {
 						st->selTool = (st->selTool == 1) ? 0 : 1;
 						st->selDragging = false;
-						logger.Info("[Demo3D] Selection RECTANGLE : {0}\n", st->selTool == 1 ? "ARMEE (glisser)" : "off");
+						logger.Info("[Demo3D] Selection RECTANGLE : {0}\n",
+									st->selTool == 1 ? "ARMEE (glisser)" : "off");
 						return;
 					}
 					if (k == NkKey::NK_Key_C) {
@@ -4452,8 +4718,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Ctrl+Z = ANNULER · Ctrl+Shift+Z / Ctrl+Y = RÉTABLIR (historique d'édition).
 					// Traité côté frame (accès meshSys pour resync). Façon Blender.
 					{
-						const bool ctrlZ = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
-						const bool shiftZ = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						const bool ctrlZ =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+						const bool shiftZ =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
 						if (ctrlZ && k == NkKey::NK_Key_Z) {
 							if (shiftZ)
 								st->editRedoPending = true;
@@ -4564,8 +4832,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Outils topologie (hors drag). Shift+touche = règle la PROPRIÉTÉ de l'outil
 					// (façon Blender) ; touche seule = applique.
 					if (!st->editGizmo.IsDragging()) {
-						const bool shiftK = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
-						const bool ctrlK = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+						const bool shiftK =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						const bool ctrlK =
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 						// Ctrl+R = LOOP CUT (boucle d'arêtes) depuis l'arête sélectionnée.
 						// Ctrl+Shift+R = règle le NOMBRE de coupes (1..5), façon molette Blender.
 						if (k == NkKey::NK_Key_R && ctrlK) {
@@ -4573,7 +4843,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->loopCuts = (st->loopCuts % 5) + 1;
 								logger.Info("[Demo3D] Loop cut : {0} coupe(s)\n", st->loopCuts);
 							} else
-								st->modalStartPending = 4; // MODAL : anneau previsualise au survol, molette = nb de coupes
+								st->modalStartPending =
+									4; // MODAL : anneau previsualise au survol, molette = nb de coupes
 							return;
 						}
 						if (k == NkKey::NK_Key_E) {
@@ -4698,10 +4969,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// Une lumiere selectionnee capte G/R/S exactement comme un objet — c'est
 				// le modele Blender, ou une lampe EST un objet de la scene. Mais toutes
 				// les manipulations n'ont pas d'effet sur elle, d'ou le filtre ci-dessous.
-				const bool lightActive =
-					(!st->editMode && st->lightSel >= 0 && st->lightSel < Demo3DState::kNumLights);
-				renderer::NkGizmo3D &G =
-					st->editMode ? st->editGizmo : (lightActive ? st->lightGizmo : st->gizmo);
+				const bool lightActive = (!st->editMode && st->lightSel >= 0 && st->lightSel < Demo3DState::kNumLights);
+				renderer::NkGizmo3D &G = st->editMode ? st->editGizmo : (lightActive ? st->lightGizmo : st->gizmo);
 				if (G.IsDragging())
 					return; // en plein drag : X/Y/Z = verrou (pas de switch)
 				// G/R/S NE SONT JAMAIS REFUSES sur une lumiere. Comme dans Blender, une
@@ -4728,9 +4997,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					if (k == NkKey::NK_Key_S) {
 						const renderer::NkLightScaleMeaning sm = LGZ::ScaleMeaning(SL.type);
 						logger.Info("[Demo3D][LUMIERE] echelle -> {0}\n",
-									sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range		  ? "portee"
-									: sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions ? "dimensions"
-																				  : "aucun parametre (directionnelle)");
+									sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range ? "portee"
+									: sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Dimensions
+										? "dimensions"
+										: "aucun parametre (directionnelle)");
 					}
 				}
 				if (k == NkKey::NK_Key_G) {
@@ -4976,8 +5246,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 		// Elle remplit l'etat d'edition COURANT. L'etape suivante consistera a la
 		// faire ecrire dans un EMPLACEMENT (Demo3DEditSlot) plutot que directement
 		// dans st, puis a garder un emplacement par objet edite.
-		static void Demo3D_EnterEditOnObject(Demo3DState *st, renderer::NkMeshSystem *ms,
-											 renderer::NkRender3D *r3d, int32 sel) {
+		static void Demo3D_EnterEditOnObject(Demo3DState *st, renderer::NkMeshSystem *ms, renderer::NkRender3D *r3d,
+											 int32 sel) {
 			(void)r3d;
 			if (sel < 0) {
 				logger.Info("[Demo3D] Sélectionne un objet (clic) avant TAB.\n");
@@ -5551,8 +5821,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						int32 ea = -1, eb = -1;
 						for (uint32 e = 0; e + 1 < (uint32)st->editEdges.Size() && ea < 0; e += 2) {
 							const uint32 a2 = st->editEdges[e], b2 = st->editEdges[e + 1];
-							if (a2 < (uint32)st->vertSel.Size() && b2 < (uint32)st->vertSel.Size() &&
-								st->vertSel[a2] && st->vertSel[b2]) {
+							if (a2 < (uint32)st->vertSel.Size() && b2 < (uint32)st->vertSel.Size() && st->vertSel[a2] &&
+								st->vertSel[b2]) {
 								ea = (int32)a2;
 								eb = (int32)b2;
 							}
@@ -5771,15 +6041,17 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					float32 steer = 0.f, thr = 0.f, brk = 0.f;
 					if (st->vehDtN == 30u) { // apres plusieurs sous-pas fixes : Autotune a tourne
 						const auto &tA = st->veh->Tuning();
-						std::fprintf(stderr,
-									 "[VEHICULE AUTOTUNE] mu = %.4f (PNEU ; tyreFriction = %.4f), engineForce = %.1f N/roue motrice, brakeForce = %.1f "
-									 "N/roue, raideur = %.1f N/m, amortissement = %.1f N.s/m\n"
-									 "[VEHICULE AUTOTUNE] traction MAXIMALE = mu x somme(Fsusp des motrices) = %.4f x %.1f "
-									 "= %.1f N, contre 2 x engineForce = %.1f N demandes -> la voiture est %s\n",
-									 tA.mu, tA.tyreFriction, tA.engineForce, tA.brakeForce, tA.stiffness, tA.damping, tA.mu, 1200.f * 9.81f * 0.5f,
-									 tA.mu * 1200.f * 9.81f * 0.5f, 2.f * tA.engineForce,
-									 (tA.mu * 1200.f * 9.81f * 0.5f < 2.f * tA.engineForce) ? "LIMITEE PAR L'ADHERENCE"
-																							: "limitee par le moteur");
+						std::fprintf(
+							stderr,
+							"[VEHICULE AUTOTUNE] mu = %.4f (PNEU ; tyreFriction = %.4f), engineForce = %.1f N/roue "
+							"motrice, brakeForce = %.1f "
+							"N/roue, raideur = %.1f N/m, amortissement = %.1f N.s/m\n"
+							"[VEHICULE AUTOTUNE] traction MAXIMALE = mu x somme(Fsusp des motrices) = %.4f x %.1f "
+							"= %.1f N, contre 2 x engineForce = %.1f N demandes -> la voiture est %s\n",
+							tA.mu, tA.tyreFriction, tA.engineForce, tA.brakeForce, tA.stiffness, tA.damping, tA.mu,
+							1200.f * 9.81f * 0.5f, tA.mu * 1200.f * 9.81f * 0.5f, 2.f * tA.engineForce,
+							(tA.mu * 1200.f * 9.81f * 0.5f < 2.f * tA.engineForce) ? "LIMITEE PAR L'ADHERENCE"
+																				   : "limitee par le moteur");
 					}
 					if (st->vehScenario && st->vehDtN == 1u) {
 						st->vehMarkPos = b0->position; // sinon la 1re « derive » se mesure depuis (0,0,0)
@@ -5799,10 +6071,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						{
 							uint32 auSol = 0u, masque = 0u;
 							for (uint32 w6 = 0; w6 < st->veh->WheelCount(); ++w6)
-								if (st->veh->Wheel(w6).grounded) { ++auSol; masque |= (1u << w6); }
+								if (st->veh->Wheel(w6).grounded) {
+									++auSol;
+									masque |= (1u << w6);
+								}
 							const float32 vf = st->veh->ForwardSpeed();
 							if (auSol == 4u) {
-								if (vf > st->vehVmaxSol) { st->vehVmaxSol = vf; st->vehVmaxSolT = st->vehClock; }
+								if (vf > st->vehVmaxSol) {
+									st->vehVmaxSol = vf;
+									st->vehVmaxSolT = st->vehClock;
+								}
 							} else if (st->vehPerteT < 0.f && st->vehClock > 1.f) {
 								st->vehPerteT = st->vehClock;
 								st->vehPerteV = vf;
@@ -5834,9 +6112,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 										 "[VEHICULE DERIVE] t=%6.1f s : cap %+8.3f deg, lacet %+.6f rad/s, "
 										 "x = %+10.3f m, z = %+10.3f m\n",
 										 st->vehClock, cap, b0->angularVelocity.y, b0->position.x, b0->position.z);
-							std::fprintf(stderr,
-										 "[VEHICULE POINTE] t=%6.1f s : v = %7.3f m/s (%6.1f km/h), dv/dt = %+.4f m/s2\n",
-										 st->vehClock, v, v * 3.6f, (v - st->vehVprec) / dtp);
+							std::fprintf(
+								stderr,
+								"[VEHICULE POINTE] t=%6.1f s : v = %7.3f m/s (%6.1f km/h), dv/dt = %+.4f m/s2\n",
+								st->vehClock, v, v * 3.6f, (v - st->vehVprec) / dtp);
 							st->vehVprec = v;
 							st->vehTprec = st->vehClock;
 						}
@@ -5874,13 +6153,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// verite, et c'est la faute -- pas un signe a inverser.
 							for (uint32 wq2 = 0; wq2 < st->veh->WheelCount(); ++wq2) {
 								const auto &wd3 = st->veh->Wheel(wq2);
-								if (!(wd3.flags & nkentseu::physics::NkWheel::kSteered)) continue;
+								if (!(wd3.flags & nkentseu::physics::NkWheel::kSteered))
+									continue;
 								// Le banc lit LA MEME fonction que le dessin, et en extrait la
 								// colonne 2 (l'avant de la roue). S'il recopiait la construction,
 								// il redeviendrait une seconde verite -- celle qu'on vient de
 								// supprimer.
-								const NkMat4f Mv = Demo3D_TransfoRoue(wd3.worldPos, wd3.steerFwd,
-																	  b0->orientation.Up(), 0.f);
+								const NkMat4f Mv =
+									Demo3D_TransfoRoue(wd3.worldPos, wd3.steerFwd, b0->orientation.Up(), 0.f);
 								const NkVec3f vuFwd = {Mv[2][0], Mv[2][1], Mv[2][2]};
 								std::fprintf(stderr,
 											 "[VEHICULE ROUE] roue %u : angle %+.2f deg ; physique steerFwd "
@@ -5901,19 +6181,19 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							//  - l'axe « droit » du CHASSIS (NkQuatf::Right)
 							//  - l'axe « droit » de la CAMERA (cross(forward, up)) : c'est
 							//    CELUI-LA qui dit ce que Rodolf voit.
-							std::fprintf(stderr,
-										 "[VEHICULE TOUCHE] %s -> consigne %+.2f : lacet %+.6f rad/s\n"
-										 "[VEHICULE TOUCHE]   deplacement (%.4f, %.4f, %.4f) en 2 s\n"
-										 "[VEHICULE TOUCHE]   projete sur Right() du CHASSIS  = %+.4f m\n"
-										 "[VEHICULE TOUCHE]   projete sur GetRight() CAMERA   = %+.4f m  <- ce que Rodolf VOIT\n"
-										 "[VEHICULE TOUCHE]   axes : chassis Right (%.3f, %.3f, %.3f) | camera Right "
-										 "(%.3f, %.3f, %.3f) | produit scalaire %+.4f\n",
-										 st->vehGSteer < 0.f ? "GAUCHE" : (st->vehGSteer > 0.f ? "DROITE" : "NEUTRE"),
-										 st->vehGSteer,
-										 b0->angularVelocity.y, d.x, d.y, d.z, d.Dot(st->vehGRight),
-										 d.Dot(st->vehGCamRight), st->vehGRight.x, st->vehGRight.y, st->vehGRight.z,
-										 st->vehGCamRight.x, st->vehGCamRight.y, st->vehGCamRight.z,
-										 st->vehGRight.Dot(st->vehGCamRight));
+							std::fprintf(
+								stderr,
+								"[VEHICULE TOUCHE] %s -> consigne %+.2f : lacet %+.6f rad/s\n"
+								"[VEHICULE TOUCHE]   deplacement (%.4f, %.4f, %.4f) en 2 s\n"
+								"[VEHICULE TOUCHE]   projete sur Right() du CHASSIS  = %+.4f m\n"
+								"[VEHICULE TOUCHE]   projete sur GetRight() CAMERA   = %+.4f m  <- ce que Rodolf VOIT\n"
+								"[VEHICULE TOUCHE]   axes : chassis Right (%.3f, %.3f, %.3f) | camera Right "
+								"(%.3f, %.3f, %.3f) | produit scalaire %+.4f\n",
+								st->vehGSteer < 0.f ? "GAUCHE" : (st->vehGSteer > 0.f ? "DROITE" : "NEUTRE"),
+								st->vehGSteer, b0->angularVelocity.y, d.x, d.y, d.z, d.Dot(st->vehGRight),
+								d.Dot(st->vehGCamRight), st->vehGRight.x, st->vehGRight.y, st->vehGRight.z,
+								st->vehGCamRight.x, st->vehGCamRight.y, st->vehGCamRight.z,
+								st->vehGRight.Dot(st->vehGCamRight));
 						}
 					} else if (st->vehBanc == 10u) {
 						// ══ BANC 10 : LE MAILLON QUE PERSONNE NE SURVEILLAIT ══════
@@ -5954,12 +6234,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							st->vehTlanceT = st->vehClock;
 							st->vehTlanceV = vB;
 							st->vehTdist = 0.f;
-							std::fprintf(stderr, "[VEHICULE FIL LANCE] v = %.4f m/s (%.1f km/h) atteinte a t=%.2f s -> "
-												 "on passe a la touche etudiee\n", vB, vB * 3.6f, st->vehClock);
+							std::fprintf(stderr,
+										 "[VEHICULE FIL LANCE] v = %.4f m/s (%.1f km/h) atteinte a t=%.2f s -> "
+										 "on passe a la touche etudiee\n",
+										 vB, vB * 3.6f, st->vehClock);
 						}
-						const uint32 mB = (st->vehClock < 2.f)								 ? 0u
-										  : (st->vehCibleDonnee && !st->vehTlance)			 ? kToucheHaut
-																							 : st->vehGMask;
+						const uint32 mB = (st->vehClock < 2.f)					   ? 0u
+										  : (st->vehCibleDonnee && !st->vehTlance) ? kToucheHaut
+																				   : st->vehGMask;
 						Demo3D_ToucheVersConsigne(mB, &steer, &thr, &brk);
 						if (st->vehTlance) {
 							st->vehTdist += std::fabs(vB) * dt;
@@ -5969,7 +6251,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->vehTfreinDit = true;
 								const float32 dtf = st->vehClock - st->vehTlanceT;
 								float32 sFsT = 0.f;
-								for (uint32 wf = 0; wf < st->veh->WheelCount(); ++wf) sFsT += st->veh->Wheel(wf).suspForce;
+								for (uint32 wf = 0; wf < st->veh->WheelCount(); ++wf)
+									sFsT += st->veh->Wheel(wf).suspForce;
 								const auto &tF = st->veh->Tuning();
 								std::fprintf(stderr,
 											 "[VEHICULE FREIN] sur %.3f s : %.4f -> %.4f m/s, deceleration MESUREE "
@@ -5992,8 +6275,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								std::fprintf(stderr,
 											 "[VEHICULE FREIN] ARRET a t=%.2f s : %.3f s et %.2f m depuis %.3f m/s "
 											 "(%.1f km/h)\n",
-											 st->vehClock, st->vehClock - st->vehTlanceT, st->vehTdist,
-											 st->vehTlanceV, st->vehTlanceV * 3.6f);
+											 st->vehClock, st->vehClock - st->vehTlanceT, st->vehTdist, st->vehTlanceV,
+											 st->vehTlanceV * 3.6f);
 							}
 						}
 						// (a1)(a2) volet NEGATIF : aucune touche -> zero au bit.
@@ -6055,33 +6338,35 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								for (uint32 wa = 0; wa < st->veh->WheelCount(); ++wa) {
 									const auto &wA = st->veh->Wheel(wa);
 									sFsTot += wA.suspForce;
-									if (wA.flags & nkentseu::physics::NkWheel::kPowered) sFsMot += wA.suspForce;
-									if (wA.grounded) ++auSolA;
+									if (wA.flags & nkentseu::physics::NkWheel::kPowered)
+										sFsMot += wA.suspForce;
+									if (wA.grounded)
+										++auSolA;
 								}
 								const auto &tA2 = st->veh->Tuning();
 								const float32 aire2 = tA2.frontalArea > 0.f ? tA2.frontalArea : 4.f * 1.020f * 0.667f;
 								const float32 Fa = 0.5f * tA2.airDensity * tA2.dragCd * aire2 * vB * vB;
 								const float32 Fr = tA2.rollingResistance * sFsTot;
 								const float32 Fd = 0.02f * 1200.f * vB;
-								const float32 Fdispo = tA2.mu * sFsMot;	  // ce que la GOMME peut passer
+								const float32 Fdispo = tA2.mu * sFsMot;		// ce que la GOMME peut passer
 								const float32 Fdem = 2.f * tA2.engineForce; // ce que le MOTEUR demande
-								std::fprintf(stderr,
-											 "[VEHICULE POUSSEE] a v = %.3f m/s (%.1f km/h) : acceleration MESUREE "
-											 "%+.4f m/s2 sur %.3f s ; %u/4 roues au sol\n"
-											 "[VEHICULE POUSSEE]   demande MOTEUR %.1f N (%.3f g) ; adherence DISPONIBLE "
-											 "sur les motrices mu x %.1f = %.1f N (%.3f g) -> facteur %.2f\n"
-											 "[VEHICULE POUSSEE]   pertes : aero %.1f N + roulement %.1f N + "
-											 "amortissement %.1f N = %.1f N (%.4f m/s2)\n"
-											 "[VEHICULE POUSSEE]   -> attendu [%.1f - %.1f]/1200 = %+.4f m/s2 ; "
-											 "ecart mesure/attendu %+.1f %%\n",
-											 vB, vB * 3.6f, aM, dtA, (unsigned)auSolA, Fdem, Fdem / (1200.f * 9.81f),
-											 sFsMot, Fdispo, Fdispo / (1200.f * 9.81f),
-											 Fdispo > 1e-3f ? Fdem / Fdispo : 0.f, Fa, Fr, Fd, Fa + Fr + Fd,
-											 (Fa + Fr + Fd) / 1200.f, Fdispo, Fa + Fr + Fd,
-											 (Fdispo - (Fa + Fr + Fd)) / 1200.f,
-											 std::fabs(Fdispo - (Fa + Fr + Fd)) > 1e-3f
-												 ? 100.f * (aM / ((Fdispo - (Fa + Fr + Fd)) / 1200.f) - 1.f)
-												 : 0.f);
+								std::fprintf(
+									stderr,
+									"[VEHICULE POUSSEE] a v = %.3f m/s (%.1f km/h) : acceleration MESUREE "
+									"%+.4f m/s2 sur %.3f s ; %u/4 roues au sol\n"
+									"[VEHICULE POUSSEE]   demande MOTEUR %.1f N (%.3f g) ; adherence DISPONIBLE "
+									"sur les motrices mu x %.1f = %.1f N (%.3f g) -> facteur %.2f\n"
+									"[VEHICULE POUSSEE]   pertes : aero %.1f N + roulement %.1f N + "
+									"amortissement %.1f N = %.1f N (%.4f m/s2)\n"
+									"[VEHICULE POUSSEE]   -> attendu [%.1f - %.1f]/1200 = %+.4f m/s2 ; "
+									"ecart mesure/attendu %+.1f %%\n",
+									vB, vB * 3.6f, aM, dtA, (unsigned)auSolA, Fdem, Fdem / (1200.f * 9.81f), sFsMot,
+									Fdispo, Fdispo / (1200.f * 9.81f), Fdispo > 1e-3f ? Fdem / Fdispo : 0.f, Fa, Fr, Fd,
+									Fa + Fr + Fd, (Fa + Fr + Fd) / 1200.f, Fdispo, Fa + Fr + Fd,
+									(Fdispo - (Fa + Fr + Fd)) / 1200.f,
+									std::fabs(Fdispo - (Fa + Fr + Fd)) > 1e-3f
+										? 100.f * (aM / ((Fdispo - (Fa + Fr + Fd)) / 1200.f) - 1.f)
+										: 0.f);
 								st->vehAccFait[ic] = true;
 								st->vehAccIdx = -1;
 							}
@@ -6100,7 +6385,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							thr = 0.f;
 							brk = 0.f;
 							steer = st->vehSteerFixe;
-							if (!st->vehTvArme) { st->vehTvArme = true; st->vehTvV0 = v; }
+							if (!st->vehTvArme) {
+								st->vehTvArme = true;
+								st->vehTvV0 = v;
+							}
 							const float32 om = std::fabs(b0->angularVelocity.y);
 							st->vehTvALat += (float64)(v * om);
 							for (uint32 wt = 0; wt < st->veh->WheelCount(); ++wt) {
@@ -6116,18 +6404,19 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							++st->vehTvN;
 							if (!st->vehTvDit && st->vehClock >= 14.f) {
 								st->vehTvDit = true;
-								std::fprintf(stderr,
-											 "[VEHICULE TRAINEE] braquage %.2f : v %.4f -> %.4f m/s en 4 s, "
-											 "deceleration **%.5f m/s2** ; a_lat moyenne %.4f m/s2 ; glissement "
-											 "lateral moyen par roue %.6f m/s\n"
-											 "[VEHICULE TRAINEE] trainee induite MESUREE : somme(F_drag)/m = **%.5f m/s2** ; "
-											 "loi a l'echelle du vehicule c*a_lat^2/g = %.5f (BORNE INFERIEURE, cf. code)\n",
-											 st->vehSteerFixe, st->vehTvV0, v, (st->vehTvV0 - v) / 4.f,
-											 (float32)(st->vehTvALat / (float64)st->vehTvN),
-											 (float32)(st->vehTvSlip / (float64)(st->vehTvN * 4u)),
-											 (float32)(st->vehTvDrag / (float64)st->vehTvN) / 1200.f,
-											 0.083f * (float32)(st->vehTvALat / (float64)st->vehTvN) *
-												 (float32)(st->vehTvALat / (float64)st->vehTvN) / 9.81f);
+								std::fprintf(
+									stderr,
+									"[VEHICULE TRAINEE] braquage %.2f : v %.4f -> %.4f m/s en 4 s, "
+									"deceleration **%.5f m/s2** ; a_lat moyenne %.4f m/s2 ; glissement "
+									"lateral moyen par roue %.6f m/s\n"
+									"[VEHICULE TRAINEE] trainee induite MESUREE : somme(F_drag)/m = **%.5f m/s2** ; "
+									"loi a l'echelle du vehicule c*a_lat^2/g = %.5f (BORNE INFERIEURE, cf. code)\n",
+									st->vehSteerFixe, st->vehTvV0, v, (st->vehTvV0 - v) / 4.f,
+									(float32)(st->vehTvALat / (float64)st->vehTvN),
+									(float32)(st->vehTvSlip / (float64)(st->vehTvN * 4u)),
+									(float32)(st->vehTvDrag / (float64)st->vehTvN) / 1200.f,
+									0.083f * (float32)(st->vehTvALat / (float64)st->vehTvN) *
+										(float32)(st->vehTvALat / (float64)st->vehTvN) / 9.81f);
 							}
 						}
 					} else if (st->vehBanc == 7u) {
@@ -6143,8 +6432,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// Une seconde de roue libre, donc une distance egale a la vitesse.
 						const bool approche = (st->vehMurZ != 0.f) && (reste < (v > 3.f ? v : 3.f));
 						steer = 0.f;
-						if (approche) { thr = 0.f; brk = 0.f; }
-						else {
+						if (approche) {
+							thr = 0.f;
+							brk = 0.f;
+						} else {
 							const float32 err = st->vehCible - v;
 							thr = err > 0.f ? (err * 0.5f > 1.f ? 1.f : err * 0.5f) : 0.f;
 							brk = 0.f;
@@ -6157,15 +6448,19 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							st->vehChocV = v;
 						}
 						if (st->vehChocVu) {
-							if (penet > st->vehPenMax) st->vehPenMax = penet;
+							if (penet > st->vehPenMax)
+								st->vehPenMax = penet;
 							st->vehHMin = b0->position.y < st->vehHMin ? b0->position.y : st->vehHMin;
 							st->vehHMax = b0->position.y > st->vehHMax ? b0->position.y : st->vehHMax;
 							const float32 om = std::sqrt(b0->angularVelocity.Dot(b0->angularVelocity));
-							if (om > st->vehOmChoc) st->vehOmChoc = om;
+							if (om > st->vehOmChoc)
+								st->vehOmChoc = om;
 							uint32 au = 0;
 							for (uint32 wc = 0; wc < st->veh->WheelCount(); ++wc)
-								if (st->veh->Wheel(wc).grounded) ++au;
-							if (au < 4u) ++st->vehSolPerdu;
+								if (st->veh->Wheel(wc).grounded)
+									++au;
+							if (au < 4u)
+								++st->vehSolPerdu;
 							if (!st->vehChocDit && (st->vehClock - st->vehChocT) >= 2.f) {
 								st->vehChocDit = true;
 								std::fprintf(stderr,
@@ -6208,8 +6503,12 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							uint32 auSolH = 0;
 							NkVec3f nH = {0.f, 0.f, 0.f};
 							for (uint32 wh = 0; wh < st->veh->WheelCount(); ++wh)
-								if (st->veh->Wheel(wh).grounded) { nH = nH + st->veh->Wheel(wh).contactNormal; ++auSolH; }
-							if (auSolH) nH = nH * (1.f / (float32)auSolH);
+								if (st->veh->Wheel(wh).grounded) {
+									nH = nH + st->veh->Wheel(wh).contactNormal;
+									++auSolH;
+								}
+							if (auSolH)
+								nH = nH * (1.f / (float32)auSolH);
 							std::fprintf(stderr,
 										 "[VEHICULE FREIN] pente consigne %.3f deg / LUE %.3f deg ; demi-sol %.0f m ; "
 										 "%u roues au sol\n"
@@ -6228,8 +6527,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// Quatre phases : la 3e existe pour que la 2e RENDE son verdict, et
 						// pour mesurer le recul DEPUIS L ARRET (le seul qui compte pour un
 						// demarrage en cote) plutot que depuis une vitesse residuelle.
-						uint32 ph = st->vehClock < 15.f ? 0u
-									: (st->vehClock < 25.f ? 1u : (st->vehClock < 35.f ? 2u : 3u));
+						uint32 ph =
+							st->vehClock < 15.f ? 0u : (st->vehClock < 25.f ? 1u : (st->vehClock < 35.f ? 2u : 3u));
 						steer = 0.f;
 						thr = (ph == 0u) ? 1.f : 0.f;
 						brk = (ph == 2u) ? 1.f : 0.f;
@@ -6237,13 +6536,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							static const char *kNom[4] = {"PLEIN GAZ", "RIEN (roue libre)", "FREIN A FOND",
 														  "RIEN, DEPUIS L ARRET"};
 							const float32 dz = b0->position.z - st->vehPz0;
-							std::fprintf(stderr,
-										 "[VEHICULE PENTE] fin de « %s » a t=%.2f s : v=%+.4f m/s, deplacement le long de "
-										 "la pente %+.4f m, vitesse moyenne %+.4f m/s\n",
-										 kNom[st->vehPhaseP], st->vehClock, v, dz / std::cos(st->vehPente),
-										 (st->vehClock - st->vehPt0) > 0.01f
-											 ? (dz / std::cos(st->vehPente)) / (st->vehClock - st->vehPt0)
-											 : 0.f);
+							std::fprintf(
+								stderr,
+								"[VEHICULE PENTE] fin de « %s » a t=%.2f s : v=%+.4f m/s, deplacement le long de "
+								"la pente %+.4f m, vitesse moyenne %+.4f m/s\n",
+								kNom[st->vehPhaseP], st->vehClock, v, dz / std::cos(st->vehPente),
+								(st->vehClock - st->vehPt0) > 0.01f
+									? (dz / std::cos(st->vehPente)) / (st->vehClock - st->vehPt0)
+									: 0.f);
 							st->vehPhaseP = ph;
 							st->vehPz0 = b0->position.z;
 							st->vehPv0 = v;
@@ -6260,12 +6560,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 										nMoy = nMoy + st->veh->Wheel(wp).contactNormal;
 										++auSolP;
 									}
-								if (auSolP) nMoy = nMoy * (1.f / (float32)auSolP);
+								if (auSolP)
+									nMoy = nMoy * (1.f / (float32)auSolP);
 								std::fprintf(stderr,
 											 "[VEHICULE PENTE] controle : %u roues au sol, normale de contact "
 											 "(%.4f, %.4f, %.4f) -> pente LUE %.3f deg, consigne %.3f deg\n",
-											 auSolP, nMoy.x, nMoy.y, nMoy.z,
-											 std::atan2(-nMoy.z, nMoy.y) * 57.29578f, st->vehPente * 57.29578f);
+											 auSolP, nMoy.x, nMoy.y, nMoy.z, std::atan2(-nMoy.z, nMoy.y) * 57.29578f,
+											 st->vehPente * 57.29578f);
 							}
 							std::fprintf(stderr, "[VEHICULE PENTE] debut de « %s »\n", kNom[ph]);
 						}
@@ -6285,7 +6586,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							st->vehOmSum += (float64)std::fabs(om);
 							st->vehVirVSum += (float64)v;
 							st->vehALatSum += (float64)(v * std::fabs(om)); // a_lat = v * omega
-							if (std::fabs(om) > st->vehOmMax) st->vehOmMax = std::fabs(om);
+							if (std::fabs(om) > st->vehOmMax)
+								st->vehOmMax = std::fabs(om);
 							// ⚠️ ETIQUETTE CORRIGEE LE 14/09, ET C EST LE BANC QUI ETAIT FAUX,
 							// PAS LA MESURE. Avant la correction de repere, braquage > 0
 							// tournait vers +X, que la camera rend a GAUCHE : j'avais donc
@@ -6302,11 +6604,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								// n'y a plus de signe a retourner si la convention change.
 								const NkVec3f rLoc4 = b0->orientation.Conjugate() * b0->orientation.Right();
 								const bool exterieur = (wq.localPos.Dot(rLoc4) * st->vehSteerFixe) < 0.f;
-								if (exterieur) st->vehNextSum += (float64)wq.suspForce;
-								else st->vehNintSum += (float64)wq.suspForce;
+								if (exterieur)
+									st->vehNextSum += (float64)wq.suspForce;
+								else
+									st->vehNintSum += (float64)wq.suspForce;
 								if (wq.flags & nkentseu::physics::NkWheel::kSteered)
 									st->vehSlipAVSum += (float64)std::fabs(wq.slipLat);
-								else st->vehSlipARSum += (float64)std::fabs(wq.slipLat);
+								else
+									st->vehSlipARSum += (float64)std::fabs(wq.slipLat);
 							}
 							const NkVec3f pv = b0->position;
 							st->vehVx0 = pv.x < st->vehVx0 ? pv.x : st->vehVx0;
@@ -6316,12 +6621,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// LE ROULIS (dette de Q6). L'angle de roulis est l'inclinaison
 							// de l'axe DROIT du chassis par rapport a l'horizontale : si la
 							// caisse penche vers l'exterieur, cet axe pique. asin(right.y).
-							const float32 roulis = std::asin(b0->orientation.Right().y < -1.f
-																 ? -1.f
-																 : (b0->orientation.Right().y > 1.f ? 1.f
-																								   : b0->orientation.Right().y));
+							const float32 roulis =
+								std::asin(b0->orientation.Right().y < -1.f
+											  ? -1.f
+											  : (b0->orientation.Right().y > 1.f ? 1.f : b0->orientation.Right().y));
 							st->vehRoulisSum += (float64)std::fabs(roulis);
-							if (std::fabs(roulis) > st->vehRoulisMax) st->vehRoulisMax = std::fabs(roulis);
+							if (std::fabs(roulis) > st->vehRoulisMax)
+								st->vehRoulisMax = std::fabs(roulis);
 							++st->vehVirN;
 						}
 					} else if (st->vehBanc == 3u) {
@@ -6352,7 +6658,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								float32 aG = 0.f, aD = 0.f;
 								for (uint32 w4 = 0; w4 < st->veh->WheelCount(); ++w4) {
 									const auto &wd = st->veh->Wheel(w4);
-									if (!(wd.flags & nkentseu::physics::NkWheel::kSteered)) continue;
+									if (!(wd.flags & nkentseu::physics::NkWheel::kSteered))
+										continue;
 									// ⚠️ LIBELLE CORRIGE LE 14/09. Ce test disait « localPos.x > 0
 									// donc DROITE » : vrai tant que Right() rendait +X. La
 									// contradiction retiree a sa source, le cote +X est la GAUCHE,
@@ -6361,41 +6668,51 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									// local : aucun signe ecrit, et la ligne suit si la convention
 									// rebouge. (Les NOMBRES etaient bons ; seuls les MOTS mentaient.)
 									const NkVec3f rLoc = b0->orientation.Conjugate() * b0->orientation.Right();
-									if (wd.localPos.Dot(rLoc) > 0.f) aD = wd.steerAngle;
-									else aG = wd.steerAngle;
+									if (wd.localPos.Dot(rLoc) > 0.f)
+										aD = wd.steerAngle;
+									else
+										aG = wd.steerAngle;
 								}
-								std::fprintf(stderr,
-											 "[VEHICULE SERRE] angles installes a fond : roue DROITE %+.2f deg, roue GAUCHE "
-											 "%+.2f deg (ecart %.2f deg) ; consigne maxSteerDeg = %.1f deg\n",
-											 aD * 57.29578f, aG * 57.29578f, std::fabs(aD - aG) * 57.29578f,
-											 st->veh->Tuning().maxSteerDeg);
+								std::fprintf(
+									stderr,
+									"[VEHICULE SERRE] angles installes a fond : roue DROITE %+.2f deg, roue GAUCHE "
+									"%+.2f deg (ecart %.2f deg) ; consigne maxSteerDeg = %.1f deg\n",
+									aD * 57.29578f, aG * 57.29578f, std::fabs(aD - aG) * 57.29578f,
+									st->veh->Tuning().maxSteerDeg);
 							}
 						}
 					} else if (st->vehScenario) {
 						// LE SCENARIO ECRIT — six phases, chacune avec ce qu'elle prouve.
 						// (t de debut, braquage, accelerateur, frein, ce qu'on y mesure)
-						struct Phase { float32 t0; float32 s, a, f; const char *quoi; };
+						struct Phase {
+								float32 t0;
+								float32 s, a, f;
+								const char *quoi;
+						};
+
 						static const Phase kScn[] = {
-							{0.0f,  0.f, 0.f, 0.f, "repos : la voiture se pose"},
-							{1.5f,  0.f, 1.f, 0.f, "ACCELERATEUR : ForwardSpeed doit CROITRE"},
-							{4.5f,  0.f, 0.f, 0.f, "RIEN : volet negatif -- sans touche la vitesse doit TENDRE VERS 0"},
-							{7.5f,  0.f, 1.f, 0.f, "ACCELERATEUR : on reprend de la vitesse pour braquer"},
+							{0.0f, 0.f, 0.f, 0.f, "repos : la voiture se pose"},
+							{1.5f, 0.f, 1.f, 0.f, "ACCELERATEUR : ForwardSpeed doit CROITRE"},
+							{4.5f, 0.f, 0.f, 0.f, "RIEN : volet negatif -- sans touche la vitesse doit TENDRE VERS 0"},
+							{7.5f, 0.f, 1.f, 0.f, "ACCELERATEUR : on reprend de la vitesse pour braquer"},
 							{10.5f, 1.f, 1.f, 0.f, "BRAQUAGE : la trajectoire doit DEVIER (position laterale)"},
 							{14.5f, 0.f, 0.f, 1.f, "FREIN : ForwardSpeed doit DECROITRE jusqu'a l'arret"},
 							{17.5f, 0.f, 0.f, 0.f, "fin"}};
 						const uint32 kN = (uint32)(sizeof(kScn) / sizeof(kScn[0]));
 						uint32 p = 0;
-						while (p + 1u < kN && st->vehClock >= kScn[p + 1u].t0) ++p;
+						while (p + 1u < kN && st->vehClock >= kScn[p + 1u].t0)
+							++p;
 						if (p != st->vehPhase) {
 							// FRONTIERE DE PHASE : on releve, et pour le braquage on
 							// mesure la DERIVE LATERALE (projection sur l'axe droit du
 							// repere pris au debut de la phase), pas une impression.
 							const NkVec3f d = b0->position - st->vehMarkPos;
-							std::fprintf(stderr,
-										 "[VEHICULE SCENARIO] t=%.2fs fin de « %s » : v=%+.3f m/s, pos=(%.3f, %.3f, %.3f), "
-										 "deplacement depuis le debut de la phase = %.3f m, DERIVE LATERALE = %+.3f m\n",
-										 st->vehClock, kScn[st->vehPhase].quoi, st->veh->ForwardSpeed(), b0->position.x,
-										 b0->position.y, b0->position.z, (float32)std::sqrt(d.Dot(d)), d.Dot(st->vehMarkRight));
+							std::fprintf(
+								stderr,
+								"[VEHICULE SCENARIO] t=%.2fs fin de « %s » : v=%+.3f m/s, pos=(%.3f, %.3f, %.3f), "
+								"deplacement depuis le debut de la phase = %.3f m, DERIVE LATERALE = %+.3f m\n",
+								st->vehClock, kScn[st->vehPhase].quoi, st->veh->ForwardSpeed(), b0->position.x,
+								b0->position.y, b0->position.z, (float32)std::sqrt(d.Dot(d)), d.Dot(st->vehMarkRight));
 							st->vehPhase = p;
 							st->vehMarkPos = b0->position;
 							st->vehMarkRight = b0->orientation.Right();
@@ -6404,7 +6721,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->vehCoastT0 = st->vehClock;
 								st->vehCoastDit = false;
 							}
-							std::fprintf(stderr, "[VEHICULE SCENARIO] t=%.2fs debut de « %s » -> SetInput(%.1f, %.1f, %.1f)\n",
+							std::fprintf(stderr,
+										 "[VEHICULE SCENARIO] t=%.2fs debut de « %s » -> SetInput(%.1f, %.1f, %.1f)\n",
 										 st->vehClock, kScn[p].quoi, kScn[p].s, kScn[p].a, kScn[p].f);
 						}
 						steer = kScn[p].s;
@@ -6416,11 +6734,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// Il ASSEMBLE le masque et appelle la table ; il ne traduit plus
 						// rien lui-meme, sinon le banc 10 mesurerait un second exemplaire.
 						uint32 mT = 0u;
-						if (NkInput.IsKeyDown(NkKey::NK_Key_Left)) mT |= kToucheGauche;
-						if (NkInput.IsKeyDown(NkKey::NK_Key_Right)) mT |= kToucheDroite;
-						if (NkInput.IsKeyDown(NkKey::NK_Key_Up)) mT |= kToucheHaut;
-						if (NkInput.IsKeyDown(NkKey::NK_Key_Down)) mT |= kToucheBas;
-						if (NkInput.IsKeyDown(NkKey::NK_Key_Space)) mT |= kToucheEspace;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Left))
+							mT |= kToucheGauche;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Right))
+							mT |= kToucheDroite;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Up))
+							mT |= kToucheHaut;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Down))
+							mT |= kToucheBas;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Space))
+							mT |= kToucheEspace;
 						Demo3D_ToucheVersConsigne(mT, &steer, &thr, &brk);
 					}
 					// a(v0) : difference finie sur 0,25 s apres le relachement. Le chiffre
@@ -6433,12 +6756,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const float32 v1 = st->veh->ForwardSpeed();
 						const float32 eF = st->veh->Tuning().engineForce;
 						const float32 aPredite = st->veh->Tuning().rollingResistance * 9.81f +
-												 2.f * st->veh->Tuning().engineBrake * eF / 1200.f + 0.02f * st->vehCoastV0;
-						std::fprintf(stderr,
-									 "[VEHICULE RELACHEMENT] a(v0) mesuree sur %.3f s : (%.4f - %.4f) / %.3f = %.4f m/s2 ; "
-									 "predite %.4f m/s2 ; ecart %+.1f %%\n",
-									 dtc, st->vehCoastV0, v1, dtc, (st->vehCoastV0 - v1) / dtc, aPredite,
-									 aPredite > 1e-6f ? 100.f * (((st->vehCoastV0 - v1) / dtc) / aPredite - 1.f) : 0.f);
+												 2.f * st->veh->Tuning().engineBrake * eF / 1200.f +
+												 0.02f * st->vehCoastV0;
+						std::fprintf(
+							stderr,
+							"[VEHICULE RELACHEMENT] a(v0) mesuree sur %.3f s : (%.4f - %.4f) / %.3f = %.4f m/s2 ; "
+							"predite %.4f m/s2 ; ecart %+.1f %%\n",
+							dtc, st->vehCoastV0, v1, dtc, (st->vehCoastV0 - v1) / dtc, aPredite,
+							aPredite > 1e-6f ? 100.f * (((st->vehCoastV0 - v1) / dtc) / aPredite - 1.f) : 0.f);
 					}
 					// ── LE COUP DE POUCE (NK_VEHICLE_KICK) ────────────────────────
 					// Un lacet CONNU, injecte UNE FOIS a t = 20,0 s. C est la seule facon
@@ -6458,11 +6783,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// sinon le gel du residuel fausserait le rapport.
 					for (uint32 wr = 0; wr < st->veh->WheelCount(); ++wr) {
 						const auto &wd2 = st->veh->Wheel(wr);
-						if (!wd2.grounded || std::fabs(wd2.slipLatPre) <= 0.05f) continue;
+						if (!wd2.grounded || std::fabs(wd2.slipLatPre) <= 0.05f)
+							continue;
 						const float32 r = wd2.slipLat / wd2.slipLatPre;
 						++st->vehRatioN;
-						if (r < 0.f) ++st->vehDepasse;
-						if (std::fabs(r) > st->vehRatioMax) st->vehRatioMax = std::fabs(r);
+						if (r < 0.f)
+							++st->vehDepasse;
+						if (std::fabs(r) > st->vehRatioMax)
+							st->vehRatioMax = std::fabs(r);
 					}
 					st->vehSteer = steer;
 					st->vehThrottle = thr;
@@ -6477,7 +6805,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const float32 v = st->veh->ForwardSpeed();
 						for (uint32 w = 0; w < 4u && w < st->veh->WheelCount(); ++w) {
 							const float32 r = st->vehWheelVisR[w] > 1e-3f ? st->vehWheelVisR[w] : st->vehPhysR;
-							if (r > 1e-3f) st->vehSpin[w] += (v / r) * dt;
+							if (r > 1e-3f)
+								st->vehSpin[w] += (v / r) * dt;
 						}
 					}
 					if ((ctx.frame % 60u) == 0u) {
@@ -6490,12 +6819,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							if (std::fabs(st->veh->Wheel(w).steerAngle) > std::fabs(braquageReel))
 								braquageReel = st->veh->Wheel(w).steerAngle;
 						std::fprintf(stderr,
-									 "[VEHICULE PROBE] frame %u t=%.2fs : pos=(%.2f, %.2f, %.2f) v=%.2f m/s roues au sol=%d%d%d%d "
+									 "[VEHICULE PROBE] frame %u t=%.2fs : pos=(%.2f, %.2f, %.2f) v=%.2f m/s roues au "
+									 "sol=%d%d%d%d "
 									 "consigne=(braquage %+.2f, gaz %+.2f, frein %.2f) braquage reel=%+.1f deg\n",
-									 (unsigned)ctx.frame, st->vehClock, b->position.x, b->position.y, b->position.z, st->veh->ForwardSpeed(),
-									 (int)st->veh->Wheel(0).grounded, (int)st->veh->Wheel(1).grounded,
-									 (int)st->veh->Wheel(2).grounded, (int)st->veh->Wheel(3).grounded, st->vehSteer, st->vehThrottle,
-									 st->vehBrake, braquageReel * 57.29578f);
+									 (unsigned)ctx.frame, st->vehClock, b->position.x, b->position.y, b->position.z,
+									 st->veh->ForwardSpeed(), (int)st->veh->Wheel(0).grounded,
+									 (int)st->veh->Wheel(1).grounded, (int)st->veh->Wheel(2).grounded,
+									 (int)st->veh->Wheel(3).grounded, st->vehSteer, st->vehThrottle, st->vehBrake,
+									 braquageReel * 57.29578f);
 					}
 					// ── LE VERDICT, a la derniere image (NK_MAXFRAMES) ────────────
 					// Un chiffre porte sa configuration : on redit la cadence sous
@@ -6517,7 +6848,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							uint32 auSol = 0;
 							for (uint32 w5 = 0; w5 < st->veh->WheelCount(); ++w5) {
 								sumFs += st->veh->Wheel(w5).suspForce;
-								if (st->veh->Wheel(w5).grounded) ++auSol;
+								if (st->veh->Wheel(w5).grounded)
+									++auSol;
 							}
 							const auto &tg = st->veh->Tuning();
 							const float32 aire = tg.frontalArea > 0.f ? tg.frontalArea : 4.f * 1.020f * 0.667f;
@@ -6527,42 +6859,51 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							std::fprintf(stderr,
 										 "[VEHICULE POINTE] VERDICT apres %.1f s : v = %.3f m/s (%.1f km/h), "
 										 "dv/dt sur les 5 dernieres secondes = %+.5f m/s2\n"
-										 "[VEHICULE POINTE] BILAN : |v| = %.3f m/s contre ForwardSpeed %.3f m/s (ecart %+.2f %%) ; "
+										 "[VEHICULE POINTE] BILAN : |v| = %.3f m/s contre ForwardSpeed %.3f m/s (ecart "
+										 "%+.2f %%) ; "
 										 "roues au sol %u/4 ; somme Fsusp = %.1f N (poids = %.1f N)\n"
 										 "[VEHICULE POINTE] FORCES a l'equilibre : trainee %.1f N + roulement %.1f N + "
 										 "amortissement %.1f N = %.1f N -> force motrice REELLEMENT delivree ; "
 										 "2 x engineForce = %.1f N (ecart %+.1f %%)\n",
 										 st->vehClock, v, v * 3.6f, (v - st->vehVprec) / (st->vehClock - st->vehTprec),
 										 vnorm, v, v > 1e-3f ? 100.f * (vnorm / v - 1.f) : 0.f, (unsigned)auSol, sumFs,
-										 1200.f * 9.81f, Faero, Froul, Famort, Faero + Froul + Famort, 2.f * tg.engineForce,
-										 tg.engineForce > 1e-3f ? 100.f * ((Faero + Froul + Famort) / (2.f * tg.engineForce) - 1.f) : 0.f);
+										 1200.f * 9.81f, Faero, Froul, Famort, Faero + Froul + Famort,
+										 2.f * tg.engineForce,
+										 tg.engineForce > 1e-3f
+											 ? 100.f * ((Faero + Froul + Famort) / (2.f * tg.engineForce) - 1.f)
+											 : 0.f);
 							{
 								const NkVec3f fw = bb->orientation.Forward();
-								std::fprintf(stderr,
-											 "[VEHICULE DERIVE] VERDICT : cap final %+.4f deg, lacet final %+.6f rad/s, "
-											 "position (%.3f, %.3f) -> ecart lateral %.3f m pour %.3f m parcourus "
-											 "(%.4f %%)\n",
-											 std::atan2(fw.x, fw.z) * 57.29578f, bb->angularVelocity.y, bb->position.x,
-											 bb->position.z, bb->position.x + 4.f, bb->position.z + 3.f,
-											 bb->position.z > 1.f ? 100.f * (bb->position.x + 4.f) / (bb->position.z + 3.f) : 0.f);
+								std::fprintf(
+									stderr,
+									"[VEHICULE DERIVE] VERDICT : cap final %+.4f deg, lacet final %+.6f rad/s, "
+									"position (%.3f, %.3f) -> ecart lateral %.3f m pour %.3f m parcourus "
+									"(%.4f %%)\n",
+									std::atan2(fw.x, fw.z) * 57.29578f, bb->angularVelocity.y, bb->position.x,
+									bb->position.z, bb->position.x + 4.f, bb->position.z + 3.f,
+									bb->position.z > 1.f ? 100.f * (bb->position.x + 4.f) / (bb->position.z + 3.f)
+														 : 0.f);
 							}
 							{
 								const auto &cfgv = st->vehWorld->Config();
-								const float32 hVeh = cfgv.fixedTimeStep / (float32)(cfgv.subSteps > 1 ? cfgv.subSteps : 1);
-								std::fprintf(stderr,
-											 "[VEHICULE BALAYAGE] pas fixe %.5f s / %d sous-pas -> h vu par le vehicule "
-											 "%.5f s (%.1f Hz) ; rapport |residuel / entrant| MAX %.4f sur %u echantillons ; "
-											 "depassements (signe inverse) %u (%.2f %%)\n",
-											 cfgv.fixedTimeStep, cfgv.subSteps, hVeh, hVeh > 1e-9f ? 1.f / hVeh : 0.f,
-											 st->vehRatioMax, (unsigned)st->vehRatioN, (unsigned)st->vehDepasse,
-											 st->vehRatioN ? 100.f * (float32)st->vehDepasse / (float32)st->vehRatioN : 0.f);
+								const float32 hVeh =
+									cfgv.fixedTimeStep / (float32)(cfgv.subSteps > 1 ? cfgv.subSteps : 1);
+								std::fprintf(
+									stderr,
+									"[VEHICULE BALAYAGE] pas fixe %.5f s / %d sous-pas -> h vu par le vehicule "
+									"%.5f s (%.1f Hz) ; rapport |residuel / entrant| MAX %.4f sur %u echantillons ; "
+									"depassements (signe inverse) %u (%.2f %%)\n",
+									cfgv.fixedTimeStep, cfgv.subSteps, hVeh, hVeh > 1e-9f ? 1.f / hVeh : 0.f,
+									st->vehRatioMax, (unsigned)st->vehRatioN, (unsigned)st->vehDepasse,
+									st->vehRatioN ? 100.f * (float32)st->vehDepasse / (float32)st->vehRatioN : 0.f);
 							}
-							std::fprintf(stderr,
-										 "[VEHICULE DECOLLAGE] VERDICT : premiere perte de contact t=%.2f s v=%.3f m/s ; "
-										 "contact nul t=%.2f s v=%.3f m/s ; VITESSE MAX LES QUATRE ROUES AU SOL = %.3f m/s "
-										 "(%.1f km/h) atteinte a t=%.2f s\n",
-										 st->vehPerteT, st->vehPerteV, st->vehDecolT, st->vehDecolV, st->vehVmaxSol,
-										 st->vehVmaxSol * 3.6f, st->vehVmaxSolT);
+							std::fprintf(
+								stderr,
+								"[VEHICULE DECOLLAGE] VERDICT : premiere perte de contact t=%.2f s v=%.3f m/s ; "
+								"contact nul t=%.2f s v=%.3f m/s ; VITESSE MAX LES QUATRE ROUES AU SOL = %.3f m/s "
+								"(%.1f km/h) atteinte a t=%.2f s\n",
+								st->vehPerteT, st->vehPerteV, st->vehDecolT, st->vehDecolV, st->vehVmaxSol,
+								st->vehVmaxSol * 3.6f, st->vehVmaxSolT);
 						}
 						if (st->vehBanc == 4u && st->vehVirN) {
 							const float32 n = (float32)st->vehVirN;
@@ -6578,40 +6919,43 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							const float32 next = (float32)(st->vehNextSum / (float64)st->vehVirN) * 0.5f; // 2 roues
 							const float32 nint = (float32)(st->vehNintSum / (float64)st->vehVirN) * 0.5f;
 							const float32 dTheo = 1200.f * aLat * 0.735f / 1.830f;
-							std::fprintf(stderr,
-										 "[VEHICULE VIRAGE] consigne : braquage %.2f (delta %.2f deg), vitesse cible %.2f m/s ; "
-										 "%u releves\n"
-										 "[VEHICULE VIRAGE] vitesse tenue %.3f m/s ; lacet moyen %.5f rad/s (max %.5f)\n"
-										 "[VEHICULE VIRAGE] RAYON : v/omega = %.3f m | boite = %.3f m | geometrique = %.3f m "
-										 "-> mesure/geometrique = %.4f (les deux estimations different de %.2f %%)\n"
-										 "[VEHICULE VIRAGE] ACCELERATION LATERALE %.4f m/s2 pour un plafond mu*g = %.4f m/s2 "
-										 "-> %.1f %% du budget ; vitesse limite sqrt(mu*g*R) = %.3f m/s\n"
-										 "[VEHICULE VIRAGE] CHARGES : exterieur %.1f N / interieur %.1f N -> ecart %.1f N, "
-										 "theorie m*a*h/voie = %.1f N (ecart %+.1f %%)\n"
-										 "[VEHICULE VIRAGE] GLISSEMENT RESIDUEL : avant %.5f m/s, arriere %.5f m/s -> %s\n",
-										 st->vehSteerFixe, delta * 57.29578f, st->vehCible, (unsigned)st->vehVirN, vm, om,
-										 st->vehOmMax, rOm, rBoite, rGeo, rGeo > 1e-3f ? rOm / rGeo : 0.f,
-										 rOm > 1e-3f ? 100.f * std::fabs(rBoite - rOm) / rOm : 0.f, aLat, aMax,
-										 aMax > 1e-6f ? 100.f * aLat / aMax : 0.f, std::sqrt(aMax * rOm), next, nint,
-										 next - nint, dTheo, dTheo > 1e-3f ? 100.f * ((next - nint) / dTheo - 1.f) : 0.f,
-										 (float32)(st->vehSlipAVSum / (float64)(st->vehVirN * 2u)),
-										 (float32)(st->vehSlipARSum / (float64)(st->vehVirN * 2u)),
-										 (st->vehSlipAVSum > st->vehSlipARSum * 1.2) ? "SOUS-VIRAGE"
-										 : (st->vehSlipARSum > st->vehSlipAVSum * 1.2) ? "SURVIRAGE" : "neutre");
+							std::fprintf(
+								stderr,
+								"[VEHICULE VIRAGE] consigne : braquage %.2f (delta %.2f deg), vitesse cible %.2f m/s ; "
+								"%u releves\n"
+								"[VEHICULE VIRAGE] vitesse tenue %.3f m/s ; lacet moyen %.5f rad/s (max %.5f)\n"
+								"[VEHICULE VIRAGE] RAYON : v/omega = %.3f m | boite = %.3f m | geometrique = %.3f m "
+								"-> mesure/geometrique = %.4f (les deux estimations different de %.2f %%)\n"
+								"[VEHICULE VIRAGE] ACCELERATION LATERALE %.4f m/s2 pour un plafond mu*g = %.4f m/s2 "
+								"-> %.1f %% du budget ; vitesse limite sqrt(mu*g*R) = %.3f m/s\n"
+								"[VEHICULE VIRAGE] CHARGES : exterieur %.1f N / interieur %.1f N -> ecart %.1f N, "
+								"theorie m*a*h/voie = %.1f N (ecart %+.1f %%)\n"
+								"[VEHICULE VIRAGE] GLISSEMENT RESIDUEL : avant %.5f m/s, arriere %.5f m/s -> %s\n",
+								st->vehSteerFixe, delta * 57.29578f, st->vehCible, (unsigned)st->vehVirN, vm, om,
+								st->vehOmMax, rOm, rBoite, rGeo, rGeo > 1e-3f ? rOm / rGeo : 0.f,
+								rOm > 1e-3f ? 100.f * std::fabs(rBoite - rOm) / rOm : 0.f, aLat, aMax,
+								aMax > 1e-6f ? 100.f * aLat / aMax : 0.f, std::sqrt(aMax * rOm), next, nint,
+								next - nint, dTheo, dTheo > 1e-3f ? 100.f * ((next - nint) / dTheo - 1.f) : 0.f,
+								(float32)(st->vehSlipAVSum / (float64)(st->vehVirN * 2u)),
+								(float32)(st->vehSlipARSum / (float64)(st->vehVirN * 2u)),
+								(st->vehSlipAVSum > st->vehSlipARSum * 1.2)	  ? "SOUS-VIRAGE"
+								: (st->vehSlipARSum > st->vehSlipAVSum * 1.2) ? "SURVIRAGE"
+																			  : "neutre");
 							// LE ROULIS : la dette de Q6. Le deport du centre de masse vaut
 							// h_cg * sin(roulis) ; le surcroit de transfert qu'il explique
 							// vaut m*g*deport/voie. On le compare a l'ecart observe.
 							const float32 roulisMoy = (float32)(st->vehRoulisSum / (float64)st->vehVirN);
 							const float32 deport = 0.735f * std::sin(roulisMoy);
 							const float32 dRoulis = 1200.f * 9.81f * deport / 1.830f;
-							std::fprintf(stderr,
-										 "[VEHICULE VIRAGE] ROULIS : %.4f deg moyen (max %.4f) -> deport du centre de masse "
-										 "%.5f m -> transfert supplementaire explique %.1f N, contre %.1f N d'ecart "
-										 "observe (%.0f %% de l'ecart)\n",
-										 roulisMoy * 57.29578f, st->vehRoulisMax * 57.29578f, deport, dRoulis,
-										 (next - nint) - dTheo,
-										 std::fabs((next - nint) - dTheo) > 1e-3f ? 100.f * dRoulis / ((next - nint) - dTheo)
-																				 : 0.f);
+							std::fprintf(
+								stderr,
+								"[VEHICULE VIRAGE] ROULIS : %.4f deg moyen (max %.4f) -> deport du centre de masse "
+								"%.5f m -> transfert supplementaire explique %.1f N, contre %.1f N d'ecart "
+								"observe (%.0f %% de l'ecart)\n",
+								roulisMoy * 57.29578f, st->vehRoulisMax * 57.29578f, deport, dRoulis,
+								(next - nint) - dTheo,
+								std::fabs((next - nint) - dTheo) > 1e-3f ? 100.f * dRoulis / ((next - nint) - dTheo)
+																		 : 0.f);
 						}
 						if (st->vehBanc == 3u) {
 							const float32 dx = st->vehCx1 - st->vehCx0, dz = st->vehCz1 - st->vehCz0;
@@ -6619,33 +6963,40 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 										 "[VEHICULE SERRE] VERDICT : boite du cercle %.3f x %.3f m -> rayon %.3f m ; "
 										 "vitesse moyenne %.3f m/s ; glissement lateral RESIDUEL moyen des roues "
 										 "directrices %.5f m/s (%u releves)\n",
-										 dx, dz, 0.25f * (dx + dz), st->vehVN ? (float32)(st->vehVSum / (float64)st->vehVN) : 0.f,
+										 dx, dz, 0.25f * (dx + dz),
+										 st->vehVN ? (float32)(st->vehVSum / (float64)st->vehVN) : 0.f,
 										 st->vehSlipN ? (float32)(st->vehSlipSum / (float64)st->vehSlipN) : 0.f,
 										 (unsigned)st->vehSlipN);
 						}
 						const float32 dtMoy = st->vehDtN ? (float32)(st->vehDtSum / (float64)st->vehDtN) : 0.f;
-						const float32 jitMoy = st->vehCamJitN ? (float32)(st->vehCamJitSum / (float64)st->vehCamJitN) : 0.f;
-						std::fprintf(stderr,
-									 "[VEHICULE VERDICT] %u images, dt moyen %.4f s (%.1f images/s), dt max %.4f s ; corps = %s\n"
-									 "[VEHICULE VERDICT] CADRAGE : %u/%u images CADREES = %.1f %% (rectangle central %u, tronc de "
-									 "vue %u, distance <= 20 m) ; pire ecart au centre %.3f ; distance min/moy/max %.1f/%.1f/%.1f m ; "
-									 "camera %s\n"
-									 "[VEHICULE VERDICT] SUIVI : deplacement de la camera entre deux images -- moyen %.4f m, "
-									 "max %.4f m (soit %.2f m/s au pire : c'est la VITESSE de la voiture, pas un tremblement)\n"
-									 "[VEHICULE VERDICT] STABILITE : variation de ce deplacement (difference SECONDE, le vrai "
-									 "tremblement) -- moyenne %.5f m, max %.5f m, ce max entre une image de %.4f s et la precedente "
-									 "de %.4f s (dt moyen %.4f s)\n",
-									 (unsigned)st->vehDtN, dtMoy, dtMoy > 1e-6f ? 1.f / dtMoy : 0.f, st->vehDtMax,
-									 st->vehModel ? "Futuristic_Car_2.1_fbx.fbx" : "CUBE + 4 SPHERES (repli)",
-									 (unsigned)st->vehFramesIn, (unsigned)st->vehFramesTot,
-									 st->vehFramesTot ? 100.f * (float32)st->vehFramesIn / (float32)st->vehFramesTot : 0.f,
-									 (unsigned)st->vehFramesNdc, (unsigned)st->vehFramesVu, st->vehNdcMax,
-									 st->vehFramesTot ? st->vehDistMin : 0.f,
-									 st->vehFramesTot ? (float32)(st->vehDistSum / (float64)st->vehFramesTot) : 0.f, st->vehDistMax,
-									 st->vehCamFollow ? "QUI SUIT" : "FIGEE (volet negatif)", jitMoy,
-									 st->vehCamJitMax, dtMoy > 1e-6f ? st->vehCamJitMax / dtMoy : 0.f,
-									 st->vehCamSecN ? (float32)(st->vehCamSecSum / (float64)st->vehCamSecN) : 0.f, st->vehCamSecMax,
-									 st->vehCamSecDt, st->vehCamSecDtPrec, dtMoy);
+						const float32 jitMoy =
+							st->vehCamJitN ? (float32)(st->vehCamJitSum / (float64)st->vehCamJitN) : 0.f;
+						std::fprintf(
+							stderr,
+							"[VEHICULE VERDICT] %u images, dt moyen %.4f s (%.1f images/s), dt max %.4f s ; corps = "
+							"%s\n"
+							"[VEHICULE VERDICT] CADRAGE : %u/%u images CADREES = %.1f %% (rectangle central %u, tronc "
+							"de "
+							"vue %u, distance <= 20 m) ; pire ecart au centre %.3f ; distance min/moy/max "
+							"%.1f/%.1f/%.1f m ; "
+							"camera %s\n"
+							"[VEHICULE VERDICT] SUIVI : deplacement de la camera entre deux images -- moyen %.4f m, "
+							"max %.4f m (soit %.2f m/s au pire : c'est la VITESSE de la voiture, pas un tremblement)\n"
+							"[VEHICULE VERDICT] STABILITE : variation de ce deplacement (difference SECONDE, le vrai "
+							"tremblement) -- moyenne %.5f m, max %.5f m, ce max entre une image de %.4f s et la "
+							"precedente "
+							"de %.4f s (dt moyen %.4f s)\n",
+							(unsigned)st->vehDtN, dtMoy, dtMoy > 1e-6f ? 1.f / dtMoy : 0.f, st->vehDtMax,
+							st->vehModel ? "Futuristic_Car_2.1_fbx.fbx" : "CUBE + 4 SPHERES (repli)",
+							(unsigned)st->vehFramesIn, (unsigned)st->vehFramesTot,
+							st->vehFramesTot ? 100.f * (float32)st->vehFramesIn / (float32)st->vehFramesTot : 0.f,
+							(unsigned)st->vehFramesNdc, (unsigned)st->vehFramesVu, st->vehNdcMax,
+							st->vehFramesTot ? st->vehDistMin : 0.f,
+							st->vehFramesTot ? (float32)(st->vehDistSum / (float64)st->vehFramesTot) : 0.f,
+							st->vehDistMax, st->vehCamFollow ? "QUI SUIT" : "FIGEE (volet negatif)", jitMoy,
+							st->vehCamJitMax, dtMoy > 1e-6f ? st->vehCamJitMax / dtMoy : 0.f,
+							st->vehCamSecN ? (float32)(st->vehCamSecSum / (float64)st->vehCamSecN) : 0.f,
+							st->vehCamSecMax, st->vehCamSecDt, st->vehCamSecDtPrec, dtMoy);
 					}
 				}
 				// sonde TISSU : pas FIXE 1/60, cout du pas mesure, sommets renvoyes au maillage
@@ -6671,15 +7022,26 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						ms3->UpdateVertices(st->clothMesh, V, cn);
 					if ((ctx.frame % 60u) == 0u) {
 						const auto &cs = st->cloth->Stats();
-						std::fprintf(stderr, "[TISSU PROBE] image %u t=%.2f s : %u particules, pas %.2f ms (moyenne %.2f ms sur %u images), etirement max %.2f %%, penetration %.3f mm, contacts %u, auto-contacts %u (paires %u, listes %.2f/image en moyenne, k=%.2f), dmin %.1f mm, vmax %.2f m/s, sous-pas %u x %u\n",
-									 (unsigned)ctx.frame, st->clothTime, cs.particles, (float32)ms, (float32)(st->clothMsSum / (float64)st->clothMsN),
-									 st->clothMsN, 100.f * cs.maxStretch, 1000.f * cs.maxPenetration, cs.contacts, cs.selfContacts, cs.selfPairs,
-									 (float32)st->clothBuildsSum / (float32)st->clothMsN, st->cloth->params.selfMarginK, 1000.f * cs.minSelfDistance,
-									 cs.maxSpeed, cs.substeps, cs.iterations);
+						std::fprintf(stderr,
+									 "[TISSU PROBE] image %u t=%.2f s : %u particules, pas %.2f ms (moyenne %.2f ms "
+									 "sur %u images), etirement max %.2f %%, penetration %.3f mm, contacts %u, "
+									 "auto-contacts %u (paires %u, listes %.2f/image en moyenne, k=%.2f), dmin %.1f "
+									 "mm, vmax %.2f m/s, sous-pas %u x %u\n",
+									 (unsigned)ctx.frame, st->clothTime, cs.particles, (float32)ms,
+									 (float32)(st->clothMsSum / (float64)st->clothMsN), st->clothMsN,
+									 100.f * cs.maxStretch, 1000.f * cs.maxPenetration, cs.contacts, cs.selfContacts,
+									 cs.selfPairs, (float32)st->clothBuildsSum / (float32)st->clothMsN,
+									 st->cloth->params.selfMarginK, 1000.f * cs.minSelfDistance, cs.maxSpeed,
+									 cs.substeps, cs.iterations);
 						const auto &pf = st->cloth->Profile();
-						std::fprintf(stderr, "[TISSU PROFIL] total %.2f ms = prediction %.2f | structurelles %.2f | cisaillement %.2f | flexion %.2f | colliders %.2f | auto : listes %.2f + resolution %.2f | vitesses %.2f | mesure %.2f (flexion %.3g m/N, paires par iteration=%d)\n",
-									 pf.total, pf.predict, pf.structural, pf.shear, pf.bend, pf.colliders, pf.selfBuild, pf.selfSolve, pf.velocities,
-									 pf.measure, st->cloth->params.bendCompliance, (int)st->cloth->params.selfEveryIteration);
+						std::fprintf(
+							stderr,
+							"[TISSU PROFIL] total %.2f ms = prediction %.2f | structurelles %.2f | cisaillement %.2f | "
+							"flexion %.2f | colliders %.2f | auto : listes %.2f + resolution %.2f | vitesses %.2f | "
+							"mesure %.2f (flexion %.3g m/N, paires par iteration=%d)\n",
+							pf.total, pf.predict, pf.structural, pf.shear, pf.bend, pf.colliders, pf.selfBuild,
+							pf.selfSolve, pf.velocities, pf.measure, st->cloth->params.bendCompliance,
+							(int)st->cloth->params.selfEveryIteration);
 						st->clothMsSum = 0.0;
 						st->clothMsN = 0;
 						st->clothBuildsSum = 0;
@@ -6696,25 +7058,48 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							vfx->Update(fdt, camData);
 						st->sphTime += fdt;
 						const NkSPHStats &ss = st->sphSolver->Stats();
-						if (ss.densityMean != ss.densityMean || ss.maxSpeed != ss.maxSpeed) st->sphNaN = true;
-						if (ss.maxSpeed > st->sphVmaxAll) st->sphVmaxAll = ss.maxSpeed;
-						if (st->sphTime > 2.f) { st->sphRhoSum += ss.densityMean; ++st->sphRhoN; }
+						if (ss.densityMean != ss.densityMean || ss.maxSpeed != ss.maxSpeed)
+							st->sphNaN = true;
+						if (ss.maxSpeed > st->sphVmaxAll)
+							st->sphVmaxAll = ss.maxSpeed;
+						if (st->sphTime > 2.f) {
+							st->sphRhoSum += ss.densityMean;
+							++st->sphRhoN;
+						}
 						const float32 rho0 = st->sphSolver->params.restDensity;
-						if ((ctx.frame % 30u) == 0u || ctx.frame < 8u) // les premieres images une a une : c'est la qu'un demarrage a chaud se juge
-							std::fprintf(stderr, "[SPH PROBE] frame %u t=%.2fs : vivantes %u  rho/rho0 moy %.3f (min %.3f max %.3f)  vmax %.2f m/s  bornees %u  sous-pas %u (visq %u)  front x=%.3f  y[%.3f..%.3f]  sol rho/rho0 %.3f  fantomes %u  agglutinees %u  iter dens %.1f / div %.1f  resid dens %.3f %% / div %.3f %%  bornes-iter %u  chaud %u (resid brut avant %.2f %% apres %.2f %%, min %.3f)  sync %u  %.2f ms\n",
-										 (unsigned)ctx.frame, st->sphTime, ss.alive, ss.densityMean / rho0, ss.densityMin / rho0, ss.densityMax / rho0, ss.maxSpeed,
-										 ss.speedClamped, ss.subSteps, ss.subStepsViscous, ss.maxX, ss.minY, ss.maxY, ss.densityFloorMean / rho0, ss.boundary, ss.clumped, ss.iterDensity, ss.iterDivergence, ss.residualDensity * 100.f, ss.residualDivergence * 100.f, ss.iterCapHits, ss.warmStarts, ss.warmResidualBefore * 100.f, ss.warmResidualAfter * 100.f, ss.warmMinRatio, ss.syncs, ss.ms);
-						// PROFIL GPU PAR PASSE (NK_SPH_PROFILE=1) : ms GPU par sorte de noyau, attente CPU des relectures a part.
+						if ((ctx.frame % 30u) == 0u ||
+							ctx.frame < 8u) // les premieres images une a une : c'est la qu'un demarrage a chaud se juge
+							std::fprintf(stderr,
+										 "[SPH PROBE] frame %u t=%.2fs : vivantes %u  rho/rho0 moy %.3f (min %.3f max "
+										 "%.3f)  vmax %.2f m/s  bornees %u  sous-pas %u (visq %u)  front x=%.3f  "
+										 "y[%.3f..%.3f]  sol rho/rho0 %.3f  fantomes %u  agglutinees %u  iter dens "
+										 "%.1f / div %.1f  resid dens %.3f %% / div %.3f %%  bornes-iter %u  chaud %u "
+										 "(resid brut avant %.2f %% apres %.2f %%, min %.3f)  sync %u  %.2f ms\n",
+										 (unsigned)ctx.frame, st->sphTime, ss.alive, ss.densityMean / rho0,
+										 ss.densityMin / rho0, ss.densityMax / rho0, ss.maxSpeed, ss.speedClamped,
+										 ss.subSteps, ss.subStepsViscous, ss.maxX, ss.minY, ss.maxY,
+										 ss.densityFloorMean / rho0, ss.boundary, ss.clumped, ss.iterDensity,
+										 ss.iterDivergence, ss.residualDensity * 100.f, ss.residualDivergence * 100.f,
+										 ss.iterCapHits, ss.warmStarts, ss.warmResidualBefore * 100.f,
+										 ss.warmResidualAfter * 100.f, ss.warmMinRatio, ss.syncs, ss.ms);
+						// PROFIL GPU PAR PASSE (NK_SPH_PROFILE=1) : ms GPU par sorte de noyau, attente CPU des
+						// relectures a part.
 						if (ss.gpuProfile && (ctx.frame % 30u) == 0u) {
-							static const char *kPass[16] = {"naiss", "count", "fill", "scatter", "dens", "kappa", "correct", "chaud", "memo", "nonp", "apply", "reduce", "integ", "stats", "voisin", "?"};
+							static const char *kPass[16] = {"naiss",   "count", "fill",	  "scatter", "dens",  "kappa",
+															"correct", "chaud", "memo",	  "nonp",	 "apply", "reduce",
+															"integ",   "stats", "voisin", "?"};
 							float32 tot = 0.f;
 							std::fprintf(stderr, "[SPH PROFIL] frame %u :", (unsigned)ctx.frame);
 							for (uint32 k = 0; k < 15u; ++k) {
-								if (ss.gpuPassN[k] == 0) continue;
+								if (ss.gpuPassN[k] == 0)
+									continue;
 								tot += ss.gpuPassMs[k];
 								std::fprintf(stderr, " %s %.2f (%u)", kPass[k], ss.gpuPassMs[k], ss.gpuPassN[k]);
 							}
-							std::fprintf(stderr, " | GPU total %.2f ms | attente CPU des relectures %.2f ms | image CPU %.2f ms\n", tot, ss.cpuWaitMs, ss.ms);
+							std::fprintf(
+								stderr,
+								" | GPU total %.2f ms | attente CPU des relectures %.2f ms | image CPU %.2f ms\n", tot,
+								ss.cpuWaitMs, ss.ms);
 						}
 						// RUPTURE DE BARRAGE -- critere adimensionnel de Martin & Moyce (1952), Part IV,
 						// Phil. Trans. R. Soc. A 244(882) 312-324. Table telle que reproduite dans Lethe
@@ -6729,53 +7114,101 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// Le front mesure est le front DENSE (rho >= 0,5 rho0), pas l'eclat isole devant.
 						// Ritter (2 sqrt(g h0) t, vitesse asymptotique, lit sec) etait un faux critere.
 						if (st->sphScene == 0) {
-							static const float32 kT[14] = {0.f, 0.41f, 0.84f, 1.19f, 1.43f, 1.63f, 1.82f, 1.97f, 2.2f, 2.32f, 2.5f, 2.64f, 2.82f, 2.96f};
-							static const float32 kZ[14] = {1.f, 1.11f, 1.23f, 1.44f, 1.67f, 1.89f, 2.11f, 2.33f, 2.56f, 2.78f, 3.f, 3.22f, 3.44f, 3.67f};
-							// CIBLE SPH 2D (Cébron & Sigrist, arXiv:1002.3213, fig. 4, colonne CARRÉE, T = t sqrt(g/H)) :
-							// courbe « Numerical [9] » (Colagrossi & Landrini 2003) / SPHYSICS2, LUE À L'ŒIL sur la figure
-							// (± 0,05 sur Z) -- pas une table : le dire. C'est la cible à 15 % pour un SPH de même famille.
+							static const float32 kT[14] = {0.f,	  0.41f, 0.84f, 1.19f, 1.43f, 1.63f, 1.82f,
+														   1.97f, 2.2f,	 2.32f, 2.5f,  2.64f, 2.82f, 2.96f};
+							static const float32 kZ[14] = {1.f,	  1.11f, 1.23f, 1.44f, 1.67f, 1.89f, 2.11f,
+														   2.33f, 2.56f, 2.78f, 3.f,   3.22f, 3.44f, 3.67f};
+							// CIBLE SPH 2D (Cébron & Sigrist, arXiv:1002.3213, fig. 4, colonne CARRÉE, T = t sqrt(g/H))
+							// : courbe « Numerical [9] » (Colagrossi & Landrini 2003) / SPHYSICS2, LUE À L'ŒIL sur la
+							// figure (± 0,05 sur Z) -- pas une table : le dire. C'est la cible à 15 % pour un SPH de
+							// même famille.
 							static const float32 kTc[6] = {0.f, 0.5f, 1.0f, 1.5f, 2.0f, 2.3f};
 							static const float32 kZc[6] = {1.f, 1.15f, 1.55f, 2.2f, 2.95f, 3.5f};
 							auto zCebron = [&](float32 Tq) -> float32 {
-								if (Tq < 0.f || Tq > kTc[5]) return -1.f;
+								if (Tq < 0.f || Tq > kTc[5])
+									return -1.f;
 								for (int q = 1; q < 6; ++q)
-									if (Tq <= kTc[q]) return kZc[q - 1] + (kZc[q] - kZc[q - 1]) * (Tq - kTc[q - 1]) / (kTc[q] - kTc[q - 1]);
+									if (Tq <= kTc[q])
+										return kZc[q - 1] +
+											   (kZc[q] - kZc[q - 1]) * (Tq - kTc[q - 1]) / (kTc[q] - kTc[q - 1]);
 								return kZc[5];
 							};
 							auto zTable = [&](float32 Tq) -> float32 { // interpolation lineaire, -1 hors table
-								if (Tq < 0.f || Tq > kT[13]) return -1.f;
+								if (Tq < 0.f || Tq > kT[13])
+									return -1.f;
 								for (int q = 1; q < 14; ++q)
-									if (Tq <= kT[q]) return kZ[q - 1] + (kZ[q] - kZ[q - 1]) * (Tq - kT[q - 1]) / (kT[q] - kT[q - 1]);
+									if (Tq <= kT[q])
+										return kZ[q - 1] + (kZ[q] - kZ[q - 1]) * (Tq - kT[q - 1]) / (kT[q] - kT[q - 1]);
 								return kZ[13];
 							};
-							const float32 n2 = st->sphN2;		   // hauteur / largeur de la colonne (1 = scene carree ; 2 = geometrie de la table)
+							const float32 n2 = st->sphN2;	  // hauteur / largeur de la colonne (1 = scene carree ; 2 =
+															  // geometrie de la table)
 							const float32 a = st->sphH0 / n2; // largeur de la colonne
 							const float32 Tad = st->sphTime * sqrtf(n2 * 9.8f / a);
 							const float32 Zmes = 1.f + (ss.frontDenseX - st->sphX0) / a;
 							const float32 Zexp = zTable(Tad), ZexpD = zTable(Tad + 0.175f);
-							const bool wall = ss.frontDenseX >= st->sphSolver->params.boundsMax.x - 0.5f * st->sphSolver->params.h;
+							const bool wall =
+								ss.frontDenseX >= st->sphSolver->params.boundsMax.x - 0.5f * st->sphSolver->params.h;
 							if ((ctx.frame % 3u) == 0u && Zexp > 0.f && !wall && !st->sphMMDone) {
-								const float32 Zc = (n2 == 1.f) ? zCebron(Tad) : -1.f; // n^2 = 1 seulement : T = t sqrt(g/a), comme la figure
-								const float32 ec = Zc > 0.f ? fabsf((Zmes - 1.f) - (Zc - 1.f)) / (Zc - 1.f > 1e-3f ? Zc - 1.f : 1e-3f) : -1.f;
-								const float32 e0 = fabsf((Zmes - 1.f) - (Zexp - 1.f)) / (Zexp - 1.f > 1e-3f ? Zexp - 1.f : 1e-3f);
-								const float32 e1 = ZexpD > 0.f ? fabsf((Zmes - 1.f) - (ZexpD - 1.f)) / (ZexpD - 1.f) : -1.f;
-								std::fprintf(stderr, "[SPH TEMOIN] dam break M&M t=%.3fs T=%.2f : Z mesure %.3f (front dense %.3f m, eclat %.3f m) | table Z=%.3f ecart %.0f %% | avec +0,175 : Z=%.3f ecart %.0f %% | Cebron 2D Z=%.3f ecart %.0f %%\n",
-											 st->sphTime, Tad, Zmes, ss.frontDenseX - st->sphX0, ss.maxX - st->sphX0, Zexp, e0 * 100.f, ZexpD, e1 * 100.f, Zc, ec * 100.f);
-								if (Tad >= 0.6f) { // en dessous, (Zexp - 1) est trop petit pour qu'un ecart relatif ait un sens
-									st->sphMMSum += e0; st->sphMMSumD += (e1 >= 0.f ? e1 : e0); ++st->sphMMN; if (ec >= 0.f) { st->sphCSum += ec; if (ec > st->sphCMax) st->sphCMax = ec; }
-									if (e0 > st->sphMMMax) st->sphMMMax = e0;
+								const float32 Zc = (n2 == 1.f)
+													   ? zCebron(Tad)
+													   : -1.f; // n^2 = 1 seulement : T = t sqrt(g/a), comme la figure
+								const float32 ec =
+									Zc > 0.f ? fabsf((Zmes - 1.f) - (Zc - 1.f)) / (Zc - 1.f > 1e-3f ? Zc - 1.f : 1e-3f)
+											 : -1.f;
+								const float32 e0 =
+									fabsf((Zmes - 1.f) - (Zexp - 1.f)) / (Zexp - 1.f > 1e-3f ? Zexp - 1.f : 1e-3f);
+								const float32 e1 =
+									ZexpD > 0.f ? fabsf((Zmes - 1.f) - (ZexpD - 1.f)) / (ZexpD - 1.f) : -1.f;
+								std::fprintf(stderr,
+											 "[SPH TEMOIN] dam break M&M t=%.3fs T=%.2f : Z mesure %.3f (front dense "
+											 "%.3f m, eclat %.3f m) | table Z=%.3f ecart %.0f %% | avec +0,175 : "
+											 "Z=%.3f ecart %.0f %% | Cebron 2D Z=%.3f ecart %.0f %%\n",
+											 st->sphTime, Tad, Zmes, ss.frontDenseX - st->sphX0, ss.maxX - st->sphX0,
+											 Zexp, e0 * 100.f, ZexpD, e1 * 100.f, Zc, ec * 100.f);
+								if (Tad >= 0.6f) { // en dessous, (Zexp - 1) est trop petit pour qu'un ecart relatif ait
+												   // un sens
+									st->sphMMSum += e0;
+									st->sphMMSumD += (e1 >= 0.f ? e1 : e0);
+									++st->sphMMN;
+									if (ec >= 0.f) {
+										st->sphCSum += ec;
+										if (ec > st->sphCMax)
+											st->sphCMax = ec;
+									}
+									if (e0 > st->sphMMMax)
+										st->sphMMMax = e0;
 								}
 							}
 							if ((wall || Zexp < 0.f) && !st->sphMMDone && st->sphMMN > 0) {
 								st->sphMMDone = true;
-								const float32 moy = st->sphMMSum / (float32)st->sphMMN, moyD = st->sphMMSumD / (float32)st->sphMMN;
-								std::fprintf(stderr, "[SPH TEMOIN] dam break M&M (n2=%g%s), verdict sur %u points (T >= 0,6, jusqu'au mur) : ecart moyen %.0f %% (max %.0f %%) ; avec +0,175 : %.0f %% -> %s\n",
-											 n2, n2 == 2.f ? ", la geometrie de la table" : ", table n2=2 appliquee sous l'adimensionnement de M&M", st->sphMMN, moy * 100.f, st->sphMMMax * 100.f, moyD * 100.f, (moy <= 0.30f || moyD <= 0.30f) ? "OK (+-30 %, experience 3D avec frottement : tolerance dite)" : "ECHEC (>30 %)"); // 30 % (lot du 04/09) : M&M est une EXPERIENCE 3D avec frottement ; la comparaison n'est legitime que sur sa geometrie (NK_SPH_N2=2, mesure : 9 % brut)
-											const float32 moyC = st->sphCSum / (float32)st->sphMMN;
-											if (n2 == 1.f)
-												std::fprintf(stderr, "[SPH TEMOIN] dam break Cebron 2D (cible SPH, lue fig. 4) : ecart moyen %.0f %% (max %.0f %%) sur Z-1 -> %s\n", moyC * 100.f, st->sphCMax * 100.f, moyC <= 0.15f ? "OK (+-15 %)" : "ECHEC (>15 %)");
-											else
-												std::fprintf(stderr, "[SPH TEMOIN] dam break Cebron 2D : non compare (la figure est une colonne carree, n2=%g ici)\n", n2);
+								const float32 moy = st->sphMMSum / (float32)st->sphMMN,
+											  moyD = st->sphMMSumD / (float32)st->sphMMN;
+								std::fprintf(
+									stderr,
+									"[SPH TEMOIN] dam break M&M (n2=%g%s), verdict sur %u points (T >= 0,6, jusqu'au "
+									"mur) : ecart moyen %.0f %% (max %.0f %%) ; avec +0,175 : %.0f %% -> %s\n",
+									n2,
+									n2 == 2.f ? ", la geometrie de la table"
+											  : ", table n2=2 appliquee sous l'adimensionnement de M&M",
+									st->sphMMN, moy * 100.f, st->sphMMMax * 100.f, moyD * 100.f,
+									(moy <= 0.30f || moyD <= 0.30f)
+										? "OK (+-30 %, experience 3D avec frottement : tolerance dite)"
+										: "ECHEC (>30 %)"); // 30 % (lot du 04/09) : M&M est une EXPERIENCE 3D avec
+															// frottement ; la comparaison n'est legitime que sur sa
+															// geometrie (NK_SPH_N2=2, mesure : 9 % brut)
+								const float32 moyC = st->sphCSum / (float32)st->sphMMN;
+								if (n2 == 1.f)
+									std::fprintf(stderr,
+												 "[SPH TEMOIN] dam break Cebron 2D (cible SPH, lue fig. 4) : ecart "
+												 "moyen %.0f %% (max %.0f %%) sur Z-1 -> %s\n",
+												 moyC * 100.f, st->sphCMax * 100.f,
+												 moyC <= 0.15f ? "OK (+-15 %)" : "ECHEC (>15 %)");
+								else
+									std::fprintf(stderr,
+												 "[SPH TEMOIN] dam break Cebron 2D : non compare (la figure est une "
+												 "colonne carree, n2=%g ici)\n",
+												 n2);
 							}
 						}
 						if (maxFramesProbe && ctx.frame + 1 == maxFramesProbe) {
@@ -6783,23 +7216,31 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							const bool okN = ss.alive == st->sphCount;
 							const bool okRho = fabsf(rhoMoy / rho0 - 1.f) <= 0.05f;
 							const bool okStab = !st->sphNaN && st->sphVmaxAll < st->sphSolver->params.maxSpeed;
-							std::fprintf(stderr, "[SPH TEMOIN] conservation : vivantes %u / %u, masse %.4f kg -> %s\n", ss.alive, st->sphCount,
-										 ss.alive * st->sphSolver->params.Mass(), okN ? "OK" : "ECHEC");
+							std::fprintf(stderr, "[SPH TEMOIN] conservation : vivantes %u / %u, masse %.4f kg -> %s\n",
+										 ss.alive, st->sphCount, ss.alive * st->sphSolver->params.Mass(),
+										 okN ? "OK" : "ECHEC");
 							if (st->sphScene == 1) {
-								std::fprintf(stderr, "[SPH TEMOIN] repos : rho/rho0 moyen apres 2 s = %.3f (surface y=%.3f) -> %s\n", rhoMoy / rho0, ss.maxY,
-											 okRho ? "OK (+-5 %)" : "ECHEC (hors +-5 %)");
+								std::fprintf(
+									stderr,
+									"[SPH TEMOIN] repos : rho/rho0 moyen apres 2 s = %.3f (surface y=%.3f) -> %s\n",
+									rhoMoy / rho0, ss.maxY, okRho ? "OK (+-5 %)" : "ECHEC (hors +-5 %)");
 								const bool okSol = fabsf(ss.densityFloorMean / rho0 - 1.f) <= 0.05f;
-								std::fprintf(stderr, "[SPH TEMOIN] repos, couche du sol : rho/rho0 = %.3f -> %s\n", ss.densityFloorMean / rho0, okSol ? "OK (+-5 %)" : "ECHEC (hors +-5 %)");
-								std::fprintf(stderr, "[SPH TEMOIN] repos calme : vmax a la fin = %.3f m/s -> %s\n", ss.maxSpeed, ss.maxSpeed < 0.1f ? "OK (< 0,1)" : "ECHEC (>= 0,1)");
+								std::fprintf(stderr, "[SPH TEMOIN] repos, couche du sol : rho/rho0 = %.3f -> %s\n",
+											 ss.densityFloorMean / rho0, okSol ? "OK (+-5 %)" : "ECHEC (hors +-5 %)");
+								std::fprintf(stderr, "[SPH TEMOIN] repos calme : vmax a la fin = %.3f m/s -> %s\n",
+											 ss.maxSpeed, ss.maxSpeed < 0.1f ? "OK (< 0,1)" : "ECHEC (>= 0,1)");
 							}
-							std::fprintf(stderr, "[SPH TEMOIN] stabilite : %.2f s simulees, vmax global %.2f m/s, NaN=%d -> %s\n", st->sphTime, st->sphVmaxAll,
-										 (int)st->sphNaN, okStab ? "OK" : "ECHEC");
+							std::fprintf(
+								stderr,
+								"[SPH TEMOIN] stabilite : %.2f s simulees, vmax global %.2f m/s, NaN=%d -> %s\n",
+								st->sphTime, st->sphVmaxAll, (int)st->sphNaN, okStab ? "OK" : "ECHEC");
 						}
 					}
 				if (kProbe)
 					if (NkVFXSystem *vfx = ctx.renderer->GetVFX()) {
 						// NK_FIXED_DT=1 : pas fixe 1/60 s (2026-09-05) -- deux cibles CPU/GPU comparees au MEME instant
-						// physique ; au dt reel, deux courses ne sont jamais a la meme image (mesure : 225 contre 144 i/s).
+						// physique ; au dt reel, deux courses ne sont jamais a la meme image (mesure : 225 contre 144
+						// i/s).
 						static const bool kFixedDt = [] {
 							const char *e = std::getenv("NK_FIXED_DT");
 							return e && e[0] == '1';
@@ -6807,21 +7248,30 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						vfx->Update(kFixedDt ? (1.f / 60.f) : dt, camData);
 						// sonde VFX : compte -- toutes les 30 images
 						if ((ctx.frame % 30u) == 0u)
-							std::fprintf(stderr, "[VFX PROBE] frame %u : dt=%g total particules vivantes=%u  cam=(%g,%g,%g)->(%g,%g,%g)\n",
+							std::fprintf(stderr,
+										 "[VFX PROBE] frame %u : dt=%g total particules vivantes=%u  "
+										 "cam=(%g,%g,%g)->(%g,%g,%g)\n",
 										 (unsigned)ctx.frame, dt, (unsigned)vfx->GetActiveParticleCount(),
-										 camData.position.x, camData.position.y, camData.position.z,
-										 camData.target.x, camData.target.y, camData.target.z);
+										 camData.position.x, camData.position.y, camData.position.z, camData.target.x,
+										 camData.target.y, camData.target.z);
 						if ((ctx.frame % 30u) == 0u)
-							std::fprintf(stderr, "[VFX PROBE] frame %u : GPU %s ms  CPU %.3f ms  (chrono GPU %s)\n", (unsigned)ctx.frame,
-										ctx.renderer->GetStats().gpuTimeValid ? NkFormatMs(ctx.renderer->GetStats().gpuTimeMs) : "--", ctx.renderer->GetStats().cpuTimeMs,
-										ctx.renderer->GetStats().gpuTimeValid ? "mesure" : "ABSENT");
+							std::fprintf(stderr, "[VFX PROBE] frame %u : GPU %s ms  CPU %.3f ms  (chrono GPU %s)\n",
+										 (unsigned)ctx.frame,
+										 ctx.renderer->GetStats().gpuTimeValid
+											 ? NkFormatMs(ctx.renderer->GetStats().gpuTimeMs)
+											 : "--",
+										 ctx.renderer->GetStats().cpuTimeMs,
+										 ctx.renderer->GetStats().gpuTimeValid ? "mesure" : "ABSENT");
 						if ((ctx.frame % 30u) == 0u) {
 							const NkVFXSystem::NkVFXProfile &pr = vfx->Profile();
 							const NkRendererStats &st = ctx.renderer->GetStats();
-							std::fprintf(stderr,
-										 "[VFX PROFILE] frame %u : CPU naissance %.3f  integration %.3f  sommets %.3f  envoi %.3f (%u Ko)  commandes %.3f ms | GPU passe VFX %s ms | vivantes %u, nees %u\n",
-										 (unsigned)ctx.frame, pr.spawnMs, pr.simMs, pr.buildMs, pr.uploadMs, pr.uploadBytes / 1024u, pr.drawMs,
-										 st.gpuVfxValid ? NkFormatMs(st.gpuVfxMs) : "--", pr.alive, pr.spawned);
+							std::fprintf(
+								stderr,
+								"[VFX PROFILE] frame %u : CPU naissance %.3f  integration %.3f  sommets %.3f  envoi "
+								"%.3f (%u Ko)  commandes %.3f ms | GPU passe VFX %s ms | vivantes %u, nees %u\n",
+								(unsigned)ctx.frame, pr.spawnMs, pr.simMs, pr.buildMs, pr.uploadMs,
+								pr.uploadBytes / 1024u, pr.drawMs, st.gpuVfxValid ? NkFormatMs(st.gpuVfxMs) : "--",
+								pr.alive, pr.spawned);
 						}
 					}
 			}
@@ -6902,7 +7352,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						st->simCam.Move(wheel * 0.6f, 0.f, 0.f); // molette = avancer
 					st->simCam.Apply(cam);
 				} else {
-					const bool ctrl = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+					const bool ctrl =
+						NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 					// FIX 2 : pivot d'orbite = CENTROÏDE de la sélection (façon Blender
 					// « orbit around selection »). Le centroïde vient du gizmo actif (objet
 					// hors édit mode, vertices en édit mode) — barycentre calculé au dernier
@@ -6990,8 +7441,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						st->vehCamPrev = veutP;
 						st->vehCamInit = true;
 					} else if (st->vehCamFollow) {
-						const float32 aP = 1.f - std::exp(-6.f * dt);  // position : souple
-						const float32 aT = 1.f - std::exp(-12.f * dt); // visee : plus vive, sinon on perd la voiture en virage
+						const float32 aP = 1.f - std::exp(-6.f * dt); // position : souple
+						const float32 aT =
+							1.f - std::exp(-12.f * dt); // visee : plus vive, sinon on perd la voiture en virage
 						st->vehCamPos = st->vehCamPos + (veutP - st->vehCamPos) * aP;
 						st->vehCamTgt = st->vehCamTgt + (veutT - st->vehCamTgt) * aT;
 					}
@@ -7013,19 +7465,26 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					const bool vue = cam.IsSphereVisible(b->position, 2.5f); // rayon englobant de la voiture
 					const bool cadree = dansRect && vue && dist <= 20.f;
 					++st->vehFramesTot;
-					if (dansRect) ++st->vehFramesNdc;
-					if (vue) ++st->vehFramesVu;
-					if (cadree) ++st->vehFramesIn;
-					if (pire > st->vehNdcMax) st->vehNdcMax = pire;
+					if (dansRect)
+						++st->vehFramesNdc;
+					if (vue)
+						++st->vehFramesVu;
+					if (cadree)
+						++st->vehFramesIn;
+					if (pire > st->vehNdcMax)
+						st->vehNdcMax = pire;
 					st->vehDistSum += (float64)dist;
-					if (dist < st->vehDistMin) st->vehDistMin = dist;
-					if (dist > st->vehDistMax) st->vehDistMax = dist;
+					if (dist < st->vehDistMin)
+						st->vehDistMin = dist;
+					if (dist > st->vehDistMax)
+						st->vehDistMax = dist;
 					const NkVec3f dcam = st->vehCamPos - st->vehCamPrev;
 					const float32 jit = std::sqrt(dcam.Dot(dcam));
 					if (st->vehFramesTot > 1u) {
 						st->vehCamJitSum += (float64)jit;
 						++st->vehCamJitN;
-						if (jit > st->vehCamJitMax) st->vehCamJitMax = jit;
+						if (jit > st->vehCamJitMax)
+							st->vehCamJitMax = jit;
 						if (st->vehFramesTot > 2u) {
 							const NkVec3f sec = dcam - st->vehCamDeltaPrev;
 							const float32 ls = std::sqrt(sec.Dot(sec));
@@ -7045,8 +7504,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						std::fprintf(stderr,
 									 "[VEHICULE CAMERA] frame %u t=%.2fs %s : voiture a (%.3f, %.3f) en NDC, a %.1f m "
 									 "-> %s ; %u/%u images cadrees\n",
-									 (unsigned)ctx.frame, st->vehClock, st->vehCamFollow ? "SUIT" : "FIGEE (volet negatif)", ndc.x,
-									 ndc.y, dist, cadree ? "CADREE" : (vue ? "hors cadre" : "HORS DU TRONC DE VUE"),
+									 (unsigned)ctx.frame, st->vehClock,
+									 st->vehCamFollow ? "SUIT" : "FIGEE (volet negatif)", ndc.x, ndc.y, dist,
+									 cadree ? "CADREE" : (vue ? "hors cadre" : "HORS DU TRONC DE VUE"),
 									 (unsigned)st->vehFramesIn, (unsigned)st->vehFramesTot);
 				}
 			}
@@ -7138,9 +7598,6 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			// l'image — le widget bougerait, l'eclairage non.
 			for (int32 li = 0; li < Demo3DState::kNumLights; li++)
 				sctx.lights.PushBack(Demo3D_LightEffective(st, li));
-
-
-
 
 			sctx.ambientIntensity = 0.15f;
 
@@ -7288,7 +7745,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 												: NkMat4f::TRS(b->position, b->orientation, {1.8f, 1.0f, 4.4f});
 					vc.aabb = {b->position - NkVec3f{4.f, 4.f, 4.f}, b->position + NkVec3f{4.f, 4.f, 4.f}};
 					vc.tint = st->vehModel ? NkVec3f{1.f, 1.f, 1.f} : NkVec3f{0.85f, 0.15f, 0.1f};
-					if (st->vehModel && st->vehMat.IsValid()) vc.material = st->vehMat;
+					if (st->vehModel && st->vehMat.IsValid())
+						vc.material = st->vehMat;
 					vc.metallic = 0.6f;
 					vc.roughness = 0.35f;
 					r3d->Submit(vc);
@@ -7316,9 +7774,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// modele, le vitrage (Cube.013, « _glass », opacite 0,135) : il est
 							// cuit dans le groupe caisse, donc il recoit lui aussi la couleur de
 							// carrosserie, et sa transparence n'est PAS cablee. C'est dit.
-							if (st->vehMat.IsValid()) wc.material = st->vehMat;
+							if (st->vehMat.IsValid())
+								wc.material = st->vehMat;
 						} else {
-							wc.transform = NkMat4f::TRS(w.worldPos, b->orientation, {rPhys * 2.f, rPhys * 2.f, rPhys * 2.f});
+							wc.transform =
+								NkMat4f::TRS(w.worldPos, b->orientation, {rPhys * 2.f, rPhys * 2.f, rPhys * 2.f});
 							wc.aabb = {w.worldPos - NkVec3f{1.5f, 1.5f, 1.5f}, w.worldPos + NkVec3f{1.5f, 1.5f, 1.5f}};
 							wc.tint = w.grounded ? NkVec3f{0.1f, 0.1f, 0.1f} : NkVec3f{0.9f, 0.9f, 0.1f};
 						}
@@ -7361,9 +7821,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						else
 							x = demiCourse - vitesse * (u - 2.f * quart);
 						st->oceanCubePos = {x, baseY + st->oceanCubeDemi * 0.35f, 0.f};
-						st->oceanRidesTotal += st->oceanSillage.Update(
-							st->oceanChamp, 1u, NkVec2f{x, 0.f}, 2.2f * st->oceanCubeDemi,
-							st->oceanCubeVol, st->oceanTime, st->oceanWake);
+						st->oceanRidesTotal +=
+							st->oceanSillage.Update(st->oceanChamp, 1u, NkVec2f{x, 0.f}, 2.2f * st->oceanCubeDemi,
+													st->oceanCubeVol, st->oceanTime, st->oceanWake);
 					}
 					// LES SPHERES : Archimede + poids, integration semi-implicite au pas
 					// FIXE de l'image. Chacune est EXCLUE de sa propre perturbation
@@ -7373,9 +7833,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					for (uint32 i = 0; i < Demo3DState::kOceanFlot; ++i) {
 						const uint32 owner = 2u + i;
 						const float32 r = st->oceanFlotR[i];
-						const math::NkBuoyancyResult br = math::NkBuoyancySphere(
-							st->oceanBuoy, st->oceanP.waves, st->oceanFlotP[i], r,
-							st->oceanFlotV[i], st->oceanTime, &st->oceanChamp, baseY, owner);
+						const math::NkBuoyancyResult br =
+							math::NkBuoyancySphere(st->oceanBuoy, st->oceanP.waves, st->oceanFlotP[i], r,
+												   st->oceanFlotV[i], st->oceanTime, &st->oceanChamp, baseY, owner);
 						const NkVec3f poids = {0.f, -st->oceanFlotM[i] * st->oceanBuoy.gravity, 0.f};
 						const NkVec3f acc = (br.force + poids) * (1.f / st->oceanFlotM[i]);
 						st->oceanFlotV[i] = st->oceanFlotV[i] + acc * fdt;
@@ -7386,8 +7846,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const float32 aFlot = math::NkSphereWaterlineRadius(r, cote);
 						if (br.immersedVolume > 0.f && aFlot > 1e-3f) {
 							st->oceanFlotSillage[i].Update(
-								st->oceanChamp, owner,
-								NkVec2f{st->oceanFlotP[i].x, st->oceanFlotP[i].z}, 3.f * aFlot,
+								st->oceanChamp, owner, NkVec2f{st->oceanFlotP[i].x, st->oceanFlotP[i].z}, 3.f * aFlot,
 								br.immersedVolume, st->oceanTime, st->oceanWake);
 						} else {
 							st->oceanChamp.RemoveHull(owner); // sortie de l'eau : plus de carene
@@ -7406,8 +7865,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				NkChrono chrono;
 				uint32 manquants = 0u;
 				const uint32 nv = vfx::NkWaterBuildVertices(cam.GetProj(), cam.GetView(), cam.GetPosition(), st->oceanP,
-															st->oceanVerts.Data(), (uint32)st->oceanVerts.Size(), &manquants,
-															st->oceanJac.Data());
+															st->oceanVerts.Data(), (uint32)st->oceanVerts.Size(),
+															&manquants, st->oceanJac.Data());
 				const float64 msO = chrono.Elapsed().milliseconds;
 				st->oceanMsSum += msO;
 				++st->oceanMsN;
@@ -7420,16 +7879,22 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// portee) ou elle a des TROUS -- `manquants` tranche.
 					++st->oceanRefus;
 					if (st->oceanRefus == 1u)
-						std::fprintf(stderr, "[OCEAN PROBE] image %u : la grille REFUSE (sommets manquants %u) -- rien n'est dessine\n",
-									 (unsigned)ctx.frame, manquants);
+						std::fprintf(
+							stderr,
+							"[OCEAN PROBE] image %u : la grille REFUSE (sommets manquants %u) -- rien n'est dessine\n",
+							(unsigned)ctx.frame, manquants);
 				} else {
 					++st->oceanFrames;
 					NkVec3f omin{1e30f, 1e30f, 1e30f}, omax{-1e30f, -1e30f, -1e30f};
 					float32 ecartImage = 0.f;
 					for (uint32 i = 0; i < nv; ++i) {
 						const NkVec3f &p = st->oceanVerts[i].pos;
-						omin.x = NkMin(omin.x, p.x); omin.y = NkMin(omin.y, p.y); omin.z = NkMin(omin.z, p.z);
-						omax.x = NkMax(omax.x, p.x); omax.y = NkMax(omax.y, p.y); omax.z = NkMax(omax.z, p.z);
+						omin.x = NkMin(omin.x, p.x);
+						omin.y = NkMin(omin.y, p.y);
+						omin.z = NkMin(omin.z, p.z);
+						omax.x = NkMax(omax.x, p.x);
+						omax.y = NkMax(omax.y, p.y);
+						omax.z = NkMax(omax.z, p.z);
 						const float32 d = p.y - st->oceanP.grid.baseY;
 						const float32 ad = d < 0.f ? -d : d;
 						if (ad > ecartImage)
@@ -7437,7 +7902,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					}
 					if (ecartImage > st->oceanEcartMax)
 						st->oceanEcartMax = ecartImage;
-					const float64 yc = (float64)st->oceanVerts[st->oceanSlotCentre < nv ? st->oceanSlotCentre : 0u].pos.y;
+					const float64 yc =
+						(float64)st->oceanVerts[st->oceanSlotCentre < nv ? st->oceanSlotCentre : 0u].pos.y;
 					st->oceanYSum += yc;
 					st->oceanYSum2 += yc * yc;
 					if (auto *ms3 = ctx.renderer->GetMeshSystem())
@@ -7466,10 +7932,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						NkDrawCall3D cc;
 						cc.mesh = st->meshCube;
 						const float32 d = st->oceanCubeDemi;
-						cc.transform = NkMat4f::TRS(st->oceanCubePos, NkQuatf::Identity(),
-													{2.f * d, 2.f * d, 2.f * d});
-						cc.aabb = {st->oceanCubePos - NkVec3f{d, d, d},
-								   st->oceanCubePos + NkVec3f{d, d, d}};
+						cc.transform = NkMat4f::TRS(st->oceanCubePos, NkQuatf::Identity(), {2.f * d, 2.f * d, 2.f * d});
+						cc.aabb = {st->oceanCubePos - NkVec3f{d, d, d}, st->oceanCubePos + NkVec3f{d, d, d}};
 						cc.tint = {0.97f, 0.60f, 0.16f}; // orange Rihen : le corps ACTIF
 						cc.metallic = 0.f;
 						cc.roughness = 0.5f;
@@ -7478,10 +7942,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							NkDrawCall3D fc;
 							fc.mesh = st->meshSphere;
 							const float32 r = st->oceanFlotR[i];
-							fc.transform = NkMat4f::TRS(st->oceanFlotP[i], NkQuatf::Identity(),
-														{2.f * r, 2.f * r, 2.f * r});
-							fc.aabb = {st->oceanFlotP[i] - NkVec3f{r, r, r},
-									   st->oceanFlotP[i] + NkVec3f{r, r, r}};
+							fc.transform =
+								NkMat4f::TRS(st->oceanFlotP[i], NkQuatf::Identity(), {2.f * r, 2.f * r, 2.f * r});
+							fc.aabb = {st->oceanFlotP[i] - NkVec3f{r, r, r}, st->oceanFlotP[i] + NkVec3f{r, r, r}};
 							fc.tint = {0.04f, 0.33f, 0.37f}; // petrole Rihen : les FLOTTEURS
 							fc.metallic = 0.f;
 							fc.roughness = 0.4f;
@@ -7506,8 +7969,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const float32 baseY = st->oceanP.grid.baseY;
 						const uint32 c0 = st->oceanVerts[0].color;
 						uint32 differents = 0u, ecumeux = 0u, ecumeuxJ = 0u, desaccords = 0u;
-						float64 sL = 0.0, sL2 = 0.0, sY = 0.0, sY2 = 0.0, sLY = 0.0;	  // (c1b) couleur FINALE
-						float64 sS = 0.0, sS2 = 0.0, sSY = 0.0;						  // (c1a) Beer-Lambert SEUL
+						float64 sL = 0.0, sL2 = 0.0, sY = 0.0, sY2 = 0.0, sLY = 0.0; // (c1b) couleur FINALE
+						float64 sS = 0.0, sS2 = 0.0, sSY = 0.0;						 // (c1a) Beer-Lambert SEUL
 						float64 hEcume = 0.0, hAutres = 0.0;
 						float32 lMin = 1e30f, lMax = -1e30f, jMin = 1e30f, jMax = -1e30f, fMax = 0.f;
 						for (uint32 i = 0; i < nv; ++i) {
@@ -7530,7 +7993,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// CONTROLE DE COHERENCE : la couleur que je MESURE est-elle
 							// celle qui est PEINTE ? Tolerance 2/255, le quantum de
 							// l'empaquetage.
-							const uint32 attendu = vfx::NkWaterPackColor(vfx::NkWaterSurfaceColor(st->oceanP, waveY, jac));
+							const uint32 attendu =
+								vfx::NkWaterPackColor(vfx::NkWaterSurfaceColor(st->oceanP, waveY, jac));
 							if (st->oceanShade) {
 								const int32 dr = (int32)(attendu & 0xFFu) - (int32)(col & 0xFFu);
 								const int32 dg = (int32)((attendu >> 8) & 0xFFu) - (int32)((col >> 8) & 0xFFu);
@@ -7538,17 +8002,30 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								if (dr > 2 || dr < -2 || dg > 2 || dg < -2 || db > 2 || db < -2)
 									++desaccords;
 							}
-							if (f > 0.f) { ++ecumeux; hEcume += waveY; } else { hAutres += waveY; }
+							if (f > 0.f) {
+								++ecumeux;
+								hEcume += waveY;
+							} else {
+								hAutres += waveY;
+							}
 							if (fJ > 0.f)
 								++ecumeuxJ;
-							if (f > fMax) fMax = f;
-							if (lum < lMin) lMin = lum;
-							if (lum > lMax) lMax = lum;
-							if (jac < jMin) jMin = jac;
-							if (jac > jMax) jMax = jac;
-							sL += lum; sL2 += (float64)lum * lum;
-							sS += lumShade; sS2 += (float64)lumShade * lumShade;
-							sY += waveY; sY2 += (float64)waveY * waveY;
+							if (f > fMax)
+								fMax = f;
+							if (lum < lMin)
+								lMin = lum;
+							if (lum > lMax)
+								lMax = lum;
+							if (jac < jMin)
+								jMin = jac;
+							if (jac > jMax)
+								jMax = jac;
+							sL += lum;
+							sL2 += (float64)lum * lum;
+							sS += lumShade;
+							sS2 += (float64)lumShade * lumShade;
+							sY += waveY;
+							sY2 += (float64)waveY * waveY;
 							sLY += (float64)lum * waveY;
 							sSY += (float64)lumShade * waveY;
 						}
@@ -7561,18 +8038,31 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							return (sab / n - (sa / n) * (sb / n)) / NkSqrt((float32)(va * vb));
 						};
 						const float64 ecartL = NkSqrt((float32)NkMax(0.0, sL2 / n - (sL / n) * (sL / n)));
-						std::fprintf(stderr, "[OCEAN COULEUR] image 60, %u sommets | couleurs differentes du sommet 0 : %u | clarte moyenne %.4f, ecart-type %.6f, min %.4f max %.4f | desaccords peinture/mesure : %u\n",
-									 nv, differents, (float32)(sL / n), (float32)ecartL, lMin, lMax, desaccords);
-						std::fprintf(stderr, "[OCEAN COULEUR] (c1a) correlation (y - plan) x clarte de Beer-Lambert SEUL : %+.4f | (c1b) meme correlation sur la couleur FINALE (ecume comprise) : %+.4f\n",
+						std::fprintf(
+							stderr,
+							"[OCEAN COULEUR] image 60, %u sommets | couleurs differentes du sommet 0 : %u | clarte "
+							"moyenne %.4f, ecart-type %.6f, min %.4f max %.4f | desaccords peinture/mesure : %u\n",
+							nv, differents, (float32)(sL / n), (float32)ecartL, lMin, lMax, desaccords);
+						std::fprintf(stderr,
+									 "[OCEAN COULEUR] (c1a) correlation (y - plan) x clarte de Beer-Lambert SEUL : "
+									 "%+.4f | (c1b) meme correlation sur la couleur FINALE (ecume comprise) : %+.4f\n",
 									 (float32)correl(sY, sY2, sS, sS2, sSY), (float32)correl(sY, sY2, sL, sL2, sLY));
-						std::fprintf(stderr, "[OCEAN COULEUR] (c2) ecume : %u sommets ecumeux sur %u (max %.3f) | hauteur moyenne des ecumeux %+.4f m contre %+.4f m pour les autres | source DEFERLEMENT seule : %u sommets | jacobien [%.4f, %.4f]\n",
+						std::fprintf(stderr,
+									 "[OCEAN COULEUR] (c2) ecume : %u sommets ecumeux sur %u (max %.3f) | hauteur "
+									 "moyenne des ecumeux %+.4f m contre %+.4f m pour les autres | source DEFERLEMENT "
+									 "seule : %u sommets | jacobien [%.4f, %.4f]\n",
 									 ecumeux, nv, fMax, (float32)(ecumeux ? hEcume / (float64)ecumeux : 0.0),
-									 (float32)((nv - ecumeux) ? hAutres / (float64)(nv - ecumeux) : 0.0), ecumeuxJ, jMin, jMax);
+									 (float32)((nv - ecumeux) ? hAutres / (float64)(nv - ecumeux) : 0.0), ecumeuxJ,
+									 jMin, jMax);
 					}
 					if ((ctx.frame % 30u) == 0u)
-						std::fprintf(stderr, "[OCEAN PROBE] image %u t=%.2f s : %u sommets, ecart max au plan %.4f m (amplitudes demandees %.3f m), grille %.3f ms/image (moyenne %.3f sur %u), empreinte [%.1f %.1f]x[%.1f %.1f] m\n",
-									 (unsigned)ctx.frame, st->oceanTime, nv, ecartImage, st->oceanAmpDemandee, (float32)msO,
-									 (float32)(st->oceanMsSum / (float64)st->oceanMsN), st->oceanMsN, omin.x, omax.x, omin.z, omax.z);
+						std::fprintf(stderr,
+									 "[OCEAN PROBE] image %u t=%.2f s : %u sommets, ecart max au plan %.4f m "
+									 "(amplitudes demandees %.3f m), grille %.3f ms/image (moyenne %.3f sur %u), "
+									 "empreinte [%.1f %.1f]x[%.1f %.1f] m\n",
+									 (unsigned)ctx.frame, st->oceanTime, nv, ecartImage, st->oceanAmpDemandee,
+									 (float32)msO, (float32)(st->oceanMsSum / (float64)st->oceanMsN), st->oceanMsN,
+									 omin.x, omax.x, omin.z, omax.z);
 				}
 			}
 
@@ -7581,8 +8071,12 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				const NkVec3f *X = st->cloth->Positions();
 				NkVec3f amin{1e30f, 1e30f, 1e30f}, amax{-1e30f, -1e30f, -1e30f};
 				for (uint32 i = 0; i < st->cloth->ParticleCount(); ++i) {
-					amin.x = NkMin(amin.x, X[i].x); amin.y = NkMin(amin.y, X[i].y); amin.z = NkMin(amin.z, X[i].z);
-					amax.x = NkMax(amax.x, X[i].x); amax.y = NkMax(amax.y, X[i].y); amax.z = NkMax(amax.z, X[i].z);
+					amin.x = NkMin(amin.x, X[i].x);
+					amin.y = NkMin(amin.y, X[i].y);
+					amin.z = NkMin(amin.z, X[i].z);
+					amax.x = NkMax(amax.x, X[i].x);
+					amax.y = NkMax(amax.y, X[i].y);
+					amax.z = NkMax(amax.z, X[i].z);
 				}
 				NkDrawCall3D tc;
 				tc.mesh = st->clothMesh;
@@ -7603,8 +8097,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				static bool sDit = false;
 				if (!sDit) {
 					sDit = true;
-					std::fprintf(stderr, "[TISSU PROBE] dessin soumis : nappe aabb [%.2f %.2f %.2f]-[%.2f %.2f %.2f], sphere en (%.2f %.2f %.2f)\n",
-								 amin.x, amin.y, amin.z, amax.x, amax.y, amax.z, st->clothSphereC.x, st->clothSphereC.y, st->clothSphereC.z);
+					std::fprintf(stderr,
+								 "[TISSU PROBE] dessin soumis : nappe aabb [%.2f %.2f %.2f]-[%.2f %.2f %.2f], sphere "
+								 "en (%.2f %.2f %.2f)\n",
+								 amin.x, amin.y, amin.z, amax.x, amax.y, amax.z, st->clothSphereC.x, st->clothSphereC.y,
+								 st->clothSphereC.z);
 				}
 			}
 
@@ -7617,8 +8114,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			// offset) : la lumière rebondit exactement sur le mur qu'on voit.
 			if (st->giTest && !(st->editMode && st->editObjIdx == Demo3DState::kIdxGIWall)) {
 				// EXACTEMENT la transform qui a servi à l'occluder (clavier + gizmo).
-				const NkMat4f wm =
-					userXform(Demo3DState::kIdxGIWall, Demo3D_ObjBaseFull(st, Demo3DState::kIdxGIWall));
+				const NkMat4f wm = userXform(Demo3DState::kIdxGIWall, Demo3D_ObjBaseFull(st, Demo3DState::kIdxGIWall));
 				NkVec3f mn, mx;
 				Demo3D_XformAABB(wm, mn, mx);
 				NkDrawCall3D dc;
@@ -7803,29 +8299,29 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						Demo3D_LoadSession(st, meshSysT);
 					}
 					// NK_MOD_ADD="t[,t…]" : empile ces types UNE FOIS au demarrage. Sans ce
-				// levier, une pile de modificateurs ne serait verifiable qu'a la main —
-				// donc pas en capture, donc pas de facon reproductible.
-				static bool modAddDone = false;
-				if (!modAddDone && st->editMode) {
-					if (const char *ma = getenv("NK_MOD_ADD")) {
-						modAddDone = true;
-						const char *p = ma;
-						while (*p) {
-							renderer::NkMeshModifier mod;
-							mod.type = (renderer::NkModifierType)atoi(p);
-							const uint32 id = st->editModifiers.Add(mod);
-							logger.Info("[Demo3D][PILE] NK_MOD_ADD -> {0} (id={1})\n",
-										renderer::NkModifierTypeName(mod.type), id);
-							while (*p && *p != ',')
-								p++;
-							if (*p == ',')
-								p++;
+					// levier, une pile de modificateurs ne serait verifiable qu'a la main —
+					// donc pas en capture, donc pas de facon reproductible.
+					static bool modAddDone = false;
+					if (!modAddDone && st->editMode) {
+						if (const char *ma = getenv("NK_MOD_ADD")) {
+							modAddDone = true;
+							const char *p = ma;
+							while (*p) {
+								renderer::NkMeshModifier mod;
+								mod.type = (renderer::NkModifierType)atoi(p);
+								const uint32 id = st->editModifiers.Add(mod);
+								logger.Info("[Demo3D][PILE] NK_MOD_ADD -> {0} (id={1})\n",
+											renderer::NkModifierTypeName(mod.type), id);
+								while (*p && *p != ',')
+									p++;
+								if (*p == ',')
+									p++;
+							}
+							st->editActiveMod = (int32)st->editModifiers.Count() - 1;
+							Demo3D_SyncFromHE(st, meshSysT);
 						}
-						st->editActiveMod = (int32)st->editModifiers.Count() - 1;
-						Demo3D_SyncFromHE(st, meshSysT);
 					}
-				}
-				// Modificateurs (F7 ajouter le type courant, F8/F9 changer de type, F10 vider).
+					// Modificateurs (F7 ajouter le type courant, F8/F9 changer de type, F10 vider).
 					if (st->editAddModPending >= 0) {
 						renderer::NkMeshModifier mod;
 						mod.type = (renderer::NkModifierType)st->editAddModPending;
@@ -7923,7 +8419,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const int32 v0 = (int32)st->editHE.VertCount(), f0 = (int32)st->editHE.FaceCount();
 						NkVector<uint32> e0;
 						st->editHE.GetUniqueEdges(e0);
-						const char *dm = (st->editSelMask & 4) ? "FACES" : ((st->editSelMask & 2) ? "ARETES" : "SOMMETS");
+						const char *dm =
+							(st->editSelMask & 4) ? "FACES" : ((st->editSelMask & 2) ? "ARETES" : "SOMMETS");
 						Demo3D_DissolveHE(st, meshSysT);
 						NkVector<uint32> e1;
 						st->editHE.GetUniqueEdges(e1);
@@ -7940,16 +8437,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						logger.Info("[Demo3D] Spin (axe={0} angle={1}deg pas={2} {3}) : {4} sommets/{5} faces "
 									"-> {6} sommets/{7} faces\n",
 									axn[st->spinAxis % 3], st->spinAngleDeg, st->spinSteps,
-									st->spinDuplicate ? "duplique" : "relie", v0, f0,
-									(int32)st->editHE.VertCount(), (int32)st->editHE.FaceCount());
+									st->spinDuplicate ? "duplique" : "relie", v0, f0, (int32)st->editHE.VertCount(),
+									(int32)st->editHE.FaceCount());
 					}
 					if (st->editSplitPending) {
 						st->editSplitPending = false;
 						const int32 v0 = (int32)st->editHE.VertCount(), f0 = (int32)st->editHE.FaceCount();
 						Demo3D_EdgeSplitHE(st, meshSysT);
-						logger.Info("[Demo3D] Edge split (ecart={0}) : {1} sommets/{2} faces -> {3} sommets/{4} faces\n",
-									st->splitGap, v0, f0, (int32)st->editHE.VertCount(),
-									(int32)st->editHE.FaceCount());
+						logger.Info(
+							"[Demo3D] Edge split (ecart={0}) : {1} sommets/{2} faces -> {3} sommets/{4} faces\n",
+							st->splitGap, v0, f0, (int32)st->editHE.VertCount(), (int32)st->editHE.FaceCount());
 					}
 					if (st->editInsetPending) {
 						st->editInsetPending = false;
@@ -8021,7 +8518,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					py = (0.5f - ny * 0.5f) * VH;
 					return true;
 				};
-				auto worldV = [&](int32 i) { return st->editAnchor * st->editRest[i].pos; };
+				auto worldV = [&](int32 i) {
+					// Corps de la fonction locale.
+					return st->editAnchor * st->editRest[i].pos;
+				};
 				// ── AUDIT DE SELECTABILITE (NK_PICK_SCAN=1) ──────────────────────────
 				// PREUVE INSTRUMENTEE, independante de toute coordonnee souris : pour CHAQUE
 				// sommet du maillage on simule un clic PILE DESSUS (rayon curseur passant par sa
@@ -8235,8 +8735,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							float32 tt = (l2 > 1e-6f) ? ((gin.mouseX - ax) * dx + (gin.mouseY - ay) * dy) / l2 : 0.f;
 							tt = tt < 0.f ? 0.f : (tt > 1.f ? 1.f : tt);
 							const float32 qx = ax + tt * dx, qy = ay + tt * dy;
-							const float32 d = sqrtf((gin.mouseX - qx) * (gin.mouseX - qx) +
-													(gin.mouseY - qy) * (gin.mouseY - qy));
+							const float32 d =
+								sqrtf((gin.mouseX - qx) * (gin.mouseX - qx) + (gin.mouseY - qy) * (gin.mouseY - qy));
 							if (d < 12.f && d < meshPx)
 								meshPx = d;
 						}
@@ -8281,8 +8781,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					if (st->modalInjWheel != 0 && !st->modalInjWheelDone && st->modalFrames >= 2) {
 						st->modalInjWheelDone = true;
 						wheelNotches += st->modalInjWheel;
-						logger.Info("[Demo3D] NK_MODAL_WHEEL -> {0} cran(s) de molette injectes\n",
-									st->modalInjWheel);
+						logger.Info("[Demo3D] NK_MODAL_WHEEL -> {0} cran(s) de molette injectes\n", st->modalInjWheel);
 					}
 					if (wheelNotches != 0) {
 						const int32 lo = (st->modalOp == 5) ? 3 : 1;
@@ -8398,8 +8897,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					gin.leftDown = false;
 					nv = (int32)st->editRest.Size(); // la topologie vient peut-etre de changer
 				}
-				gin.shiftDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
-				gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+				gin.shiftDown =
+					NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+				gin.ctrlDown =
+					NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 				gin.lockAxis = -1;
 				if (st->editGizmo.IsDragging()) {
 					if (NkInput.IsKeyDown(NkKey::NK_Key_X))
@@ -8443,7 +8944,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// Traités AVANT le pick ponctuel : tant qu'un outil est actif, il consomme
 				// le clic. Modificateurs façon Blender : Shift = ajouter, Ctrl = retirer.
 				bool zoneToolConsumed = false;
-				const bool altDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
+				const bool altDown =
+					NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
 				if (st->selTool == 3) { // CERCLE modal : on peint tant que le bouton est tenu
 					st->selX1 = gin.mouseX;
 					st->selY1 = gin.mouseY;
@@ -8455,9 +8957,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const float32 cx = gin.mouseX, cy = gin.mouseY, r2 = st->selCircleR * st->selCircleR;
 						Demo3D_SelectInZone(
 							st, gin.ctrlDown ? 2 : 1, camPos,
-							[&](float32 px, float32 py) {
-								return (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r2;
-							},
+							[&](float32 px, float32 py) { return (px - cx) * (px - cx) + (py - cy) * (py - cy) <= r2; },
 							project);
 					}
 					zoneToolConsumed = true;
@@ -8471,8 +8971,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					st->selLasso.Clear();
 					st->selLasso.PushBack(NkVec2f{gin.mouseX, gin.mouseY});
 					// Rectangle : Shift=ajouter, Ctrl=retirer. Lasso (déjà Ctrl) : Shift=retirer.
-					st->selMode = (st->selTool == 1) ? (gin.shiftDown ? 1 : (gin.ctrlDown ? 2 : 0))
-													 : (gin.shiftDown ? 2 : 1);
+					st->selMode =
+						(st->selTool == 1) ? (gin.shiftDown ? 1 : (gin.ctrlDown ? 2 : 0)) : (gin.shiftDown ? 2 : 1);
 					zoneToolConsumed = true;
 				}
 				if (st->selDragging) {
@@ -8518,7 +9018,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// DÉSÉLECTIONNE (au lieu de le re-sélectionner). Shift+clic = toggle sans
 					// vider le reste de la sélection.
 					NkVector<uint8> prevSel = st->vertSel;
-					auto wasSel = [&](uint32 i) { return i < (uint32)prevSel.Size() && prevSel[i] != 0; };
+					auto wasSel = [&](uint32 i) {
+						// Corps de la fonction locale.
+						return i < (uint32)prevSel.Size() && prevSel[i] != 0;
+					};
 					if (!gin.shiftDown)
 						for (int32 i = 0; i < nv; i++)
 							st->vertSel[i] = 0;
@@ -8558,7 +9061,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					int32 nearestTri = -1;
 					for (uint32 t = 0; t + 2 < (uint32)st->editIdx.Size(); t += 3) {
 						const NkVec3f v0 = worldV(st->editIdx[t]), v1 = worldV(st->editIdx[t + 1]),
-										v2 = worldV(st->editIdx[t + 2]);
+									  v2 = worldV(st->editIdx[t + 2]);
 						NkVec3f e1 = v1 - v0, e2 = v2 - v0, h = rDir.Cross(e2);
 						float32 aa = e1.Dot(h);
 						if (fabsf(aa) < 1e-7f)
@@ -8696,19 +9199,22 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const float32 depthMid = (tNear < 1e29f) ? 0.5f * (tNear + tFar) : 1e30f;
 						if (bestV >= 0) {
 							const float32 dep = (worldV(bestV) - camPos).Len();
-							logger.Info("[PickDiag] sommet elu #{0} : profondeur={1} · plan median ancien={2} -> ANCIENNE REGLE = {3}\n",
-									bestV, dep, depthMid, (dep < depthMid + 1e-3f) ? "gardait" : "REJETAIT (bug)");
+							logger.Info("[PickDiag] sommet elu #{0} : profondeur={1} · plan median ancien={2} -> "
+										"ANCIENNE REGLE = {3}\n",
+										bestV, dep, depthMid, (dep < depthMid + 1e-3f) ? "gardait" : "REJETAIT (bug)");
 						}
 						if (bestEa >= 0) {
 							const NkVec3f midw = (worldV(bestEa) + worldV(bestEb)) * 0.5f;
 							const float32 dep = (midw - camPos).Len();
-							logger.Info("[PickDiag] arete elue ({0},{1}) : profondeur milieu={2} · plan median ancien={3} -> ANCIENNE REGLE = {4}\n",
-									bestEa, bestEb, dep, depthMid, (dep < depthMid + 1e-3f) ? "gardait" : "REJETAIT (bug)");
+							logger.Info("[PickDiag] arete elue ({0},{1}) : profondeur milieu={2} · plan median "
+										"ancien={3} -> ANCIENNE REGLE = {4}\n",
+										bestEa, bestEb, dep, depthMid,
+										(dep < depthMid + 1e-3f) ? "gardait" : "REJETAIT (bug)");
 						}
 					}
 					if (st->pickDiag)
-						logger.Info("[PickDiag] clic ({0},{1}) -> vertex={2} arete=({3},{4}) face(tri)={5}\n", mx,
-									my, bestV, bestEa, bestEb, bestFt);
+						logger.Info("[PickDiag] clic ({0},{1}) -> vertex={2} arete=({3},{4}) face(tri)={5}\n", mx, my,
+									bestV, bestEa, bestEb, bestFt);
 					// Élection PAR PRIORITÉ façon Blender : vertex (près d'un sommet) > arête
 					// (près d'une arête) > face (rayon). Chacun n'est retenu que dans son seuil.
 					// ── ALT+CLIC : BOUCLE (edge loop / face loop) façon Blender ──────
@@ -8972,8 +9478,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					};
 					const NkVec3f lmn = st->editLocalMin, lmx = st->editLocalMax;
 					for (int32 c = 0; c < 8; c++)
-						growW(st->editAnchor * NkVec3f{(c & 1) ? lmx.x : lmn.x, (c & 2) ? lmx.y : lmn.y,
-													   (c & 4) ? lmx.z : lmn.z});
+						growW(st->editAnchor *
+							  NkVec3f{(c & 1) ? lmx.x : lmn.x, (c & 2) ? lmx.y : lmn.y, (c & 4) ? lmx.z : lmn.z});
 					for (int32 i = 0; i < nv; i++)
 						growW(st->editAnchor * st->editLive[i].pos);
 					dc.aabb = {amin, amax};
@@ -8990,7 +9496,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// le long de la NORMALE (indépendant caméra) pour vaincre le z-fighting.
 				if (st->editOverlayDirty) {
 					st->editOverlayDirty = false;
-					auto liveW = [&](int32 i) { return st->editAnchor * st->editLive[i].pos; };
+					auto liveW = [&](int32 i) {
+						// Corps de la fonction locale.
+						return st->editAnchor * st->editLive[i].pos;
+					};
 					auto normW = [&](int32 i) -> NkVec3f {
 						NkVec3f nW = (st->editAnchor * (st->editLive[i].pos + st->editLive[i].normal)) - liveW(i);
 						float32 l = nW.Len();
@@ -9024,9 +9533,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						A.PushBack(c.w);
 					};
 					// Palette Blender Edit Mode : cage NOIRE fine, sélection JAUNE-ORANGE VIF.
-					const NkVec4f cageCol = nkentseu::renderer::NkEditOverlayStyle::Arete();	   // arête non sélectionnée
-					const NkVec4f selEdgeCol = nkentseu::renderer::NkEditOverlayStyle::AreteSel(); // arête sélectionnée (vif)
-					const NkVec4f actVertCol = nkentseu::renderer::NkEditOverlayStyle::Active();	   // extrémité = sommet ACTIF
+					const NkVec4f cageCol = nkentseu::renderer::NkEditOverlayStyle::Arete(); // arête non sélectionnée
+					const NkVec4f selEdgeCol =
+						nkentseu::renderer::NkEditOverlayStyle::AreteSel(); // arête sélectionnée (vif)
+					const NkVec4f actVertCol =
+						nkentseu::renderer::NkEditOverlayStyle::Active(); // extrémité = sommet ACTIF
 					// ── P0 — CAGE = ARÊTES RÉELLES DU N-GON ──────────────────────────────
 					// st->editEdges vient de NkEditMesh::GetUniqueEdges (topologie demi-arête,
 					// chaque arête UNE SEULE FOIS, arêtes internes dissoutes par Quadify
@@ -9043,7 +9554,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// passes overlay (« DebugLine » / « DebugTriFill » : depthBiasConst = depthBiasSlope
 					// = -1.5). Cage, marqueurs et fill sont maintenant STRICTEMENT coplanaires à la
 					// surface -> tout COLLE au modèle, exactement comme dans Blender.
-					auto liftW = [&](int32 i) { return liveW(i); };
+					auto liftW = [&](int32 i) {
+						// Corps de la fonction locale.
+						return liveW(i);
+					};
 					(void)normW;
 					NkVector<float> L;
 					L.Reserve((uint32)st->editEdges.Size() * 7);
@@ -9070,10 +9584,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							// l'extrémité. Un dégradé n'aurait pas dit « cette arête est la
 							// référence » mais « cette extrémité est le sommet actif » — deux
 							// informations différentes qu'il ne faut pas confondre.
-							const bool actE =
-								(st->editActiveEdgeA >= 0 &&
-								 (((int32)a == st->editActiveEdgeA && (int32)b == st->editActiveEdgeB) ||
-								  ((int32)a == st->editActiveEdgeB && (int32)b == st->editActiveEdgeA)));
+							const bool actE = (st->editActiveEdgeA >= 0 &&
+											   (((int32)a == st->editActiveEdgeA && (int32)b == st->editActiveEdgeB) ||
+												((int32)a == st->editActiveEdgeB && (int32)b == st->editActiveEdgeA)));
 							auto vcol = [&](uint32 v, bool s) {
 								if (actE)
 									return actVertCol; // arête ACTIVE -> blanche entièrement
@@ -9147,7 +9660,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// Une face est sélectionnée si TOUS ses sommets le sont (convention Blender) :
 				// le fill apparaît donc aussi en mode VERTEX/EDGE, comme dans Blender.
 				{
-					auto liveWf = [&](int32 i) { return st->editAnchor * st->editLive[i].pos; };
+					auto liveWf = [&](int32 i) {
+						// Corps de la fonction locale.
+						return st->editAnchor * st->editLive[i].pos;
+					};
 					const NkVec4f faceFill = nkentseu::renderer::NkEditOverlayStyle::FaceRemplissage();
 					const uint32 fcntF = (uint32)st->editHE.faces.Size();
 					NkVector<renderer::NkEmId> fvf;
@@ -9171,8 +9687,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const NkVec3f p0 = liveWf((int32)fvf[0]);
 						for (uint32 k = 1; k + 1 < fn; k++) { // éventail sur la boucle n-gon
 							diagTri("facefill", p0, liveWf((int32)fvf[k]), liveWf((int32)fvf[k + 1]), faceFill);
-							r3d->DrawDebugTriangle(p0, liveWf((int32)fvf[k]), liveWf((int32)fvf[k + 1]), faceFill,
-												   0.f, st->editXray);
+							r3d->DrawDebugTriangle(p0, liveWf((int32)fvf[k]), liveWf((int32)fvf[k + 1]), faceFill, 0.f,
+												   st->editXray);
 						}
 					}
 				}
@@ -9195,7 +9711,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				static uint32 nkMarqFrame = 0u;
 				uint32 nkMarqTri = 0u, nkMarqCull = 0u, nkMarqPts = 0u, nkGizmoTri = 0u;
 				{
-					auto liveWv = [&](int32 i) { return st->editAnchor * st->editLive[i].pos; };
+					auto liveWv = [&](int32 i) {
+						// Corps de la fonction locale.
+						return st->editAnchor * st->editLive[i].pos;
+					};
 					// ── L'ADRESSE ECRAN DE CHAQUE MARQUEUR TRACE ────────────────────
 					// ⚠️ C'EST LA MESURE QUI MANQUAIT, ET ELLE REMPLACE UN RAPPORT DE
 					//    PIXELS BRUITE. Compter des pixels de marqueur dans une boite
@@ -9220,8 +9739,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							return;
 						const float32 sx = (0.5f + (vv.Dot(rgt) / (zc * thX)) * 0.5f) * VW + (0.f);
 						const float32 sy = (0.5f - (vv.Dot(upv) / (zc * thY)) * 0.5f) * VH + (0.f);
-						logger.Info("[MARQPOS] i={0} etat={1} x={2} y={3} demi={4}\n", i, etat,
-									(int32)(sx + 0.5f), (int32)(sy + 0.5f), demiPx);
+						logger.Info("[MARQPOS] i={0} etat={1} x={2} y={3} demi={4}\n", i, etat, (int32)(sx + 0.5f),
+									(int32)(sy + 0.5f), demiPx);
 					};
 					// Les marqueurs sont tracés SANS depth-test (fiabilité DX12) : sans filtre,
 					// on verrait aussi ceux du DOS du modèle « à travers ». Blender ne les montre
@@ -9265,7 +9784,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							const NkVec3f vers = camPos - w;
 							const float32 l2 = vers.Dot(vers);
 							if (l2 > 1e-12f)
-								w = w + vers * ((nkentseu::renderer::NkEditOverlayStyle::kShiftTowardCamera * h) / sqrtf(l2));
+								w = w + vers * ((nkentseu::renderer::NkEditOverlayStyle::kShiftTowardCamera * h) /
+												sqrtf(l2));
 						}
 						const NkVec3f rx = rgt * h, uy = upv * h;
 						const NkVec3f c00 = w - rx - uy, c10 = w + rx - uy, c11 = w + rx + uy, c01 = w - rx + uy;
@@ -9288,8 +9808,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						//    compteur `triangles(marqueurs)` sur lequel la sonde s'appuie.
 						//    Blender n'en dessine pas (mesure du 18/09) : on n'en dessine plus.
 						if (nkentseu::renderer::NkEditOverlayStyle::kLisereSupp > 0.f)
-							fillQuad(w, core + nkentseu::renderer::NkEditOverlayStyle::kLisereSupp, rim); // liseré sombre (dessous)
-						fillQuad(w, core, col);		   // coeur PLEIN (dessus)
+							fillQuad(w, core + nkentseu::renderer::NkEditOverlayStyle::kLisereSupp,
+									 rim);		// liseré sombre (dessous)
+						fillQuad(w, core, col); // coeur PLEIN (dessus)
 					};
 					// VERTICES (mode VERTEX) : ~3 px de côté (half ~1.5), discret.
 					// Code couleur Blender : NOIR = non sélectionné, ORANGE = sélectionné,
@@ -9309,13 +9830,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							//    « expected expression », deux lignes plus bas.
 							if (i == st->editActiveVert) {
 								marqTrace(i, 2, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexActive);
-								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexActive, nkentseu::renderer::NkEditOverlayStyle::Active()); // actif = BLANC
+								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexActive,
+									nkentseu::renderer::NkEditOverlayStyle::Active()); // actif = BLANC
 							} else if (i < (int32)st->vertSel.Size() && st->vertSel[i]) {
 								marqTrace(i, 1, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel);
-								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel, nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // sél. = ORANGE
+								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel,
+									nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // sél. = ORANGE
 							} else {
 								marqTrace(i, 0, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex);
-								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex, nkentseu::renderer::NkEditOverlayStyle::Sommet()); // non sél. = NOIR
+								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex,
+									nkentseu::renderer::NkEditOverlayStyle::Sommet()); // non sél. = NOIR
 							}
 						}
 					}
@@ -9348,7 +9872,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								// central ne suffisait pas — sur un n-gon large, un point de
 								// 4 px au barycentre ne dit pas QUELLE face est active quand
 								// plusieurs se touchent. Le contour lève l'ambiguïté.
-								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceActive, nkentseu::renderer::NkEditOverlayStyle::Active());
+								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceActive,
+									nkentseu::renderer::NkEditOverlayStyle::Active());
 								for (uint32 k = 0; k < fn; k++) {
 									const uint32 v0 = fvd[k], v1 = fvd[(k + 1) % fn];
 									if (v0 >= (uint32)st->editLive.Size() || v1 >= (uint32)st->editLive.Size())
@@ -9357,9 +9882,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 													   NkVec4f{1.f, 1.f, 1.f, 1.f}, 0.f, st->editXray);
 								}
 							} else if (allSel)
-								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceSel, nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // face sél. = ORANGE
+								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceSel,
+									nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // face sél. = ORANGE
 							else
-								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFace, nkentseu::renderer::NkEditOverlayStyle::Sommet()); // face = point NOIR
+								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFace,
+									nkentseu::renderer::NkEditOverlayStyle::Sommet()); // face = point NOIR
 						}
 					}
 				}
@@ -9368,20 +9895,18 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// (drawLine pour tiges/liserés fins + drawTri pour formes PLEINES : cônes/cubes/
 				// rubans). Le 2e callback active la surcharge Draw(drawLine, drawTri) du gizmo —
 				// mêmes couleurs d'axe (X rouge, Y vert, Z bleu) et mêmes formes que l'objet.
-				st->editGizmo.Draw(
-					[&](NkVec3f a, NkVec3f b, NkVec4f c) { r3d->DrawDebugLine(a, b, c, 0.f, true); },
-					[&](NkVec3f a, NkVec3f b, NkVec3f c, NkVec4f col) {
-						diagTri("gizmo", a, b, c, col);
-						++nkGizmoTri;
-						r3d->DrawDebugTriangle(a, b, c, col, 0.f, true);
-					});
+				st->editGizmo.Draw([&](NkVec3f a, NkVec3f b, NkVec4f c) { r3d->DrawDebugLine(a, b, c, 0.f, true); },
+								   [&](NkVec3f a, NkVec3f b, NkVec3f c, NkVec4f col) {
+									   diagTri("gizmo", a, b, c, col);
+									   ++nkGizmoTri;
+									   r3d->DrawDebugTriangle(a, b, c, col, 0.f, true);
+								   });
 				if (nkMarqProbe && nkMarqFrame < 40u) {
 					logger.Info("[MARQ] n={0} selMask={1} xray={2} sommets(traces)={3} sommets(rejetes "
 								"par l'orientation)={4} triangles(marqueurs)={5} triangles(gizmo)={6} "
 								"overlay(marqueurs)={7}\n",
-								(int32)nkMarqFrame, (int32)st->editSelMask, st->editXray ? 1 : 0,
-								(int32)nkMarqPts, (int32)nkMarqCull, (int32)nkMarqTri, (int32)nkGizmoTri,
-								st->editXray ? 1 : 0);
+								(int32)nkMarqFrame, (int32)st->editSelMask, st->editXray ? 1 : 0, (int32)nkMarqPts,
+								(int32)nkMarqCull, (int32)nkMarqTri, (int32)nkGizmoTri, st->editXray ? 1 : 0);
 					++nkMarqFrame;
 				}
 			}
@@ -9483,12 +10008,12 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// impossible avec une sphère de pick.
 				// Chaque cible reçoit SA primitive : le sol est un PLAN, son marqueur est
 				// donc plat et posé dessus, pas une boîte qui l'enveloppe.
-				targets[n++] =
-					fitTargetMesh(Demo3DState::kIdxFloor, Demo3D_ObjBaseFull(st, Demo3DState::kIdxFloor), 0.5f, st->meshPlane);
-				targets[n++] = fitTargetMesh(Demo3DState::kIdxFoliage, Demo3D_ObjBaseFull(st, Demo3DState::kIdxFoliage), 1.2f,
-											 st->meshCube);
-				targets[n++] = fitTargetMesh(Demo3DState::kIdxGIWall,
-											 Demo3D_ObjBaseFull(st, Demo3DState::kIdxGIWall), 1.4f, st->meshCube);
+				targets[n++] = fitTargetMesh(Demo3DState::kIdxFloor, Demo3D_ObjBaseFull(st, Demo3DState::kIdxFloor),
+											 0.5f, st->meshPlane);
+				targets[n++] = fitTargetMesh(Demo3DState::kIdxFoliage, Demo3D_ObjBaseFull(st, Demo3DState::kIdxFoliage),
+											 1.2f, st->meshCube);
+				targets[n++] = fitTargetMesh(Demo3DState::kIdxGIWall, Demo3D_ObjBaseFull(st, Demo3DState::kIdxGIWall),
+											 1.4f, st->meshCube);
 
 				// Gizmo OBJET actif UNIQUEMENT hors Edit Mode (sinon c'est le gizmo vertices).
 				if (!st->editMode) {
@@ -9540,8 +10065,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								tobj = atoi(go);
 							st->gizmo.Select(tobj);
 							st->gizmo.SetSelectedTransform({1.4f, 0.6f, 0.f},
-														   NkMat4f::RotationY(NkAngle::FromRad(0.9f)),
-														   {0.f, 0.f, 0.f});
+														   NkMat4f::RotationY(NkAngle::FromRad(0.9f)), {0.f, 0.f, 0.f});
 						}
 						// NK_GIZMO_OBB=0 : masque la cage OBB de sélection (gizmo SEUL, épuré).
 						if (const char *ob = getenv("NK_GIZMO_OBB"))
@@ -9585,8 +10109,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					gin.leftPressed = st->pickPending;
 					st->pickPending = false;
 					gin.leftDown = NkInput.IsMouseDown(NkMouseButton::NK_MouseButton_Left);
-					gin.shiftDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
-					gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl); // SNAP
+					gin.shiftDown =
+						NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+					gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) ||
+								   NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl); // SNAP
 					gin.lockAxis = -1;
 					if (st->gizmo.IsDragging()) {
 						if (NkInput.IsKeyDown(NkKey::NK_Key_X))
@@ -9817,8 +10343,8 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Blender les propose dans les deux modes : seule la CIBLE change
 					// (sommets/arêtes/faces en édition, objets ici).
 					{
-						const Demo3D_ScreenProj proj = Demo3D_ScreenProj::Make(
-							cam.GetPosition(), cam.GetTarget(), 60.f, (float32)ctx.width, (float32)ctx.height);
+						const Demo3D_ScreenProj proj = Demo3D_ScreenProj::Make(cam.GetPosition(), cam.GetTarget(), 60.f,
+																			   (float32)ctx.width, (float32)ctx.height);
 						// NK_OBJ_ZONE="x0,y0,x1,y1" : applique UNE FOIS un rectangle de
 						// sélection en mode objet, sans souris. Sans ce levier, la sélection
 						// par zone ne serait vérifiable qu'à la main — donc pas en capture,
@@ -9881,8 +10407,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									},
 									proj);
 							}
-						} else if (clickNowObj && !gizmoBusy && !altDownObj &&
-								   (st->selTool == 1 || gin.ctrlDown)) {
+						} else if (clickNowObj && !gizmoBusy && !altDownObj && (st->selTool == 1 || gin.ctrlDown)) {
 							st->selDragging = true;
 							st->selTool = (st->selTool == 1) ? 1 : 2; // 1=rectangle, 2=lasso
 							st->selX0 = st->selX1 = gin.mouseX;
@@ -9986,11 +10511,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						outlineOnly = (v && v[0] && v[0] != '0') ? 1 : 0;
 					}
 					if (!outlineOnly)
-						st->gizmo.Draw(
-							[&](NkVec3f a, NkVec3f b, NkVec4f c) { r3d->DrawDebugLine(a, b, c, 0.f, true); },
-							[&](NkVec3f a, NkVec3f b, NkVec3f c, NkVec4f col) {
-								r3d->DrawDebugTriangle(a, b, c, col, 0.f, true);
-							});
+						st->gizmo.Draw([&](NkVec3f a, NkVec3f b, NkVec4f c) { r3d->DrawDebugLine(a, b, c, 0.f, true); },
+									   [&](NkVec3f a, NkVec3f b, NkVec3f c, NkVec4f col) {
+										   r3d->DrawDebugTriangle(a, b, c, col, 0.f, true);
+									   });
 				}
 			}
 
@@ -10409,19 +10933,17 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// OPERATION MODALE EN COURS : bandeau facon Blender (op + valeurs + sortie).
 					if (st->modalOp != 0) {
 						overlay->DrawText({20.f, 208.f},
-											"[MODAL] %s  |  SOURIS CAPTUREE (ni camera, ni selection, ni gizmo)  |  "
-											"%s(souris): %.4f  |  %s(molette): %d%s  |  clic gauche=CONFIRMER  ·  "
-											"Echap/clic droit=ANNULER",
-											Demo3D_ModalName(st->modalOp),
-											(st->modalOp == 4) ? "slide" : "valeur", st->modalVal,
-											(st->modalOp == 4) ? "coupes" : "segments", st->modalSeg,
-											(st->modalOp == 4) ? "  |  anneau: survol souris (occlusion testee)" : "");
+										  "[MODAL] %s  |  SOURIS CAPTUREE (ni camera, ni selection, ni gizmo)  |  "
+										  "%s(souris): %.4f  |  %s(molette): %d%s  |  clic gauche=CONFIRMER  ·  "
+										  "Echap/clic droit=ANNULER",
+										  Demo3D_ModalName(st->modalOp), (st->modalOp == 4) ? "slide" : "valeur",
+										  st->modalVal, (st->modalOp == 4) ? "coupes" : "segments", st->modalSeg,
+										  (st->modalOp == 4) ? "  |  anneau: survol souris (occlusion testee)" : "");
 					}
 					overlay->DrawText({20.f, 154.f},
 									  "Ombrage(Shift+S/Shift+F): %s  |  Pivot(.): %s  |  Curseur 3D: "
 									  "Shift+clic droit (Alt+. = origine)",
-									  allSm ? "SMOOTH" : (anySm ? "MIXTE" : "FLAT"),
-									  st->editGizmo.PivotName());
+									  allSm ? "SMOOTH" : (anySm ? "MIXTE" : "FLAT"), st->editGizmo.PivotName());
 				} else {
 					overlay->DrawText(
 						{20.f, 100.f},
@@ -10510,9 +11032,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				const float64 nF = (float64)(sto->oceanFrames ? sto->oceanFrames : 1u);
 				const float64 moy = sto->oceanYSum / nF;
 				const float64 var = sto->oceanYSum2 / nF - moy * moy;
-				std::fprintf(stderr, "[OCEAN PROBE] BILAN : %u images dessinees, %u refus, pire manquants %u | ecart max |y - plan| = %.9f m (amplitudes demandees %.3f m) | sommet central : moyenne %.6f m, variance verticale %.9e m2 | %.3f ms/image sur %u images\n",
-							 sto->oceanFrames, sto->oceanRefus, sto->oceanManquants, sto->oceanEcartMax, sto->oceanAmpDemandee,
-							 moy, var, (float32)(sto->oceanMsN ? sto->oceanMsSum / (float64)sto->oceanMsN : 0.0), sto->oceanMsN);
+				std::fprintf(stderr,
+							 "[OCEAN PROBE] BILAN : %u images dessinees, %u refus, pire manquants %u | ecart max |y - "
+							 "plan| = %.9f m (amplitudes demandees %.3f m) | sommet central : moyenne %.6f m, variance "
+							 "verticale %.9e m2 | %.3f ms/image sur %u images\n",
+							 sto->oceanFrames, sto->oceanRefus, sto->oceanManquants, sto->oceanEcartMax,
+							 sto->oceanAmpDemandee, moy, var,
+							 (float32)(sto->oceanMsN ? sto->oceanMsSum / (float64)sto->oceanMsN : 0.0), sto->oceanMsN);
 			}
 			auto *st = (Demo3DState *)ctx.userData;
 			if (st && st->maskedMat)

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file Demo3DMannequin.cpp
  * @brief sonde « vêtements sur un mannequin en mouvement » (en-tête).
@@ -34,9 +37,9 @@ namespace nkentseu {
 				uint32 insideMax = 0, insideSum = 0, degenerate = 0;
 				uint32 insideNearestMax = 0, insideNearestSum = 0;
 				float32 insideDepthMax = 0.f;
-				NkVector<NkVec3f> freePos; // positions des particules LIBRES (les epinglees sont hors mesure)
-				NkBodySDF sdf, sdfPrev;	  // champ PROPRE au vêtement (boîte de ses particules)
-			NkBodyProximity prox, proxPrev; // ou la distance EXACTE (aucune grille de champ)
+				NkVector<NkVec3f> freePos;		// positions des particules LIBRES (les epinglees sont hors mesure)
+				NkBodySDF sdf, sdfPrev;			// champ PROPRE au vêtement (boîte de ses particules)
+				NkBodyProximity prox, proxPrev; // ou la distance EXACTE (aucune grille de champ)
 				float64 msSdfSum = 0.0;
 				float32 msSdfMax = 0.f, cellSize = 0.f;
 				uint32 sdfCells = 0, sdfSkipped = 0;
@@ -53,14 +56,22 @@ namespace nkentseu {
 
 		NkVec3f Tint(NkGarmentKind k) {
 			switch (k) {
-				case NK_GarmentKind_Cape: return {0.97f, 0.60f, 0.16f};	 // orange Rihen
-				case NK_GarmentKind_Scarf: return {0.85f, 0.18f, 0.18f};
-				case NK_GarmentKind_Skirt: return {0.90f, 0.90f, 0.95f};
-				case NK_GarmentKind_Tshirt: return {0.95f, 0.95f, 0.95f};
-				case NK_GarmentKind_Shirt: return {0.60f, 0.75f, 0.95f};
-				case NK_GarmentKind_Dress: return {0.55f, 0.20f, 0.50f};
-				case NK_GarmentKind_Trousers: return {0.20f, 0.25f, 0.40f};
-				default: return {1.f, 1.f, 1.f};
+				case NK_GarmentKind_Cape:
+					return {0.97f, 0.60f, 0.16f}; // orange Rihen
+				case NK_GarmentKind_Scarf:
+					return {0.85f, 0.18f, 0.18f};
+				case NK_GarmentKind_Skirt:
+					return {0.90f, 0.90f, 0.95f};
+				case NK_GarmentKind_Tshirt:
+					return {0.95f, 0.95f, 0.95f};
+				case NK_GarmentKind_Shirt:
+					return {0.60f, 0.75f, 0.95f};
+				case NK_GarmentKind_Dress:
+					return {0.55f, 0.20f, 0.50f};
+				case NK_GarmentKind_Trousers:
+					return {0.20f, 0.25f, 0.40f};
+				default:
+					return {1.f, 1.f, 1.f};
 			}
 		}
 
@@ -70,8 +81,10 @@ namespace nkentseu {
 				return false;
 			for (size_t i = 0; i < m; ++i) {
 				char a = s[n - m + i], b = suffix[i];
-				if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
-				if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+				if (a >= 'A' && a <= 'Z')
+					a = (char)(a - 'A' + 'a');
+				if (b >= 'A' && b <= 'Z')
+					b = (char)(b - 'A' + 'a');
 				if (a != b)
 					return false;
 			}
@@ -114,14 +127,14 @@ namespace nkentseu {
 			NkVector<NkVec3f> bodyPos;
 			NkMeshHandle bodyMesh;
 			NkMeshInsideTester inside, restInside;
-			NkBodySDF sdf, sdfPrev;	  // le corps vu comme un champ de distance : pose de fin, pose de début
+			NkBodySDF sdf, sdfPrev; // le corps vu comme un champ de distance : pose de fin, pose de début
 			bool useSdf = true;
 			bool sdfPerGarment = false; // NK_MANNEQUIN_SDF_BOX=1 : un champ par vêtement, sur SA boîte
 			bool useProx = false;		// NK_MANNEQUIN_PROX=1 : la distance exacte, par particule
 			NkBodyProximity prox, proxPrev;
 			float64 msProxSum = 0.0;
 			float32 msProxMax = 0.f;
-			uint32 sdfEvery = 1;	  // reconstruction toutes les N images (mesure du compromis)
+			uint32 sdfEvery = 1; // reconstruction toutes les N images (mesure du compromis)
 			float64 msSdfSum = 0.0;
 			float32 msSdfMax = 0.f;
 			float32 sdfCalib = 0.f;
@@ -160,36 +173,49 @@ namespace nkentseu {
 			modelPath = "Resources/Models/CesiumMan/CesiumMan.glb";
 		NkChrono loadClock;
 		if (!LoadModel(modelPath, p->model) || !p->model.isSkinned || p->model.skinJoints.Empty()) {
-			std::fprintf(stderr, "[MANNEQUIN PROBE] ECHEC : %s -- charge=%d skinne=%d joints=%u sommets=%u animations=%u (mesure : ce chemin ne donne pas un corps skinne)\n",
-						 modelPath, (int)p->model.IsValid(), (int)p->model.isSkinned, (uint32)p->model.skinJoints.Size(),
-						 (uint32)p->model.vertices.Size(), (uint32)p->model.animations.Size());
+			std::fprintf(stderr,
+						 "[MANNEQUIN PROBE] ECHEC : %s -- charge=%d skinne=%d joints=%u sommets=%u animations=%u "
+						 "(mesure : ce chemin ne donne pas un corps skinne)\n",
+						 modelPath, (int)p->model.IsValid(), (int)p->model.isSkinned,
+						 (uint32)p->model.skinJoints.Size(), (uint32)p->model.vertices.Size(),
+						 (uint32)p->model.animations.Size());
 			delete p;
 			return nullptr;
 		}
 		const float64 msLoad = loadClock.Elapsed().milliseconds;
 		const uint32 nj = (uint32)p->model.skinJoints.Size();
-		std::fprintf(stderr, "[MANNEQUIN PROBE] modele %s : %u sommets, %u triangles, %u joints, %u animation(s), charge en %.0f ms\n",
-					 modelPath, (uint32)p->model.vertices.Size(), (uint32)p->model.indices.Size() / 3u, nj,
-					 (uint32)p->model.animations.Size(), msLoad);
+		std::fprintf(
+			stderr,
+			"[MANNEQUIN PROBE] modele %s : %u sommets, %u triangles, %u joints, %u animation(s), charge en %.0f ms\n",
+			modelPath, (uint32)p->model.vertices.Size(), (uint32)p->model.indices.Size() / 3u, nj,
+			(uint32)p->model.animations.Size(), msLoad);
 		for (uint32 a = 0; a < (uint32)p->model.animations.Size(); ++a)
-			std::fprintf(stderr, "[MANNEQUIN PROBE]   animation %u : '%s', %.2f s, %u canaux\n", a, p->model.animations[a].name.CStr(),
-						 p->model.animations[a].duration, (uint32)p->model.animations[a].channels.Size());
+			std::fprintf(stderr, "[MANNEQUIN PROBE]   animation %u : '%s', %.2f s, %u canaux\n", a,
+						 p->model.animations[a].name.CStr(), p->model.animations[a].duration,
+						 (uint32)p->model.animations[a].channels.Size());
 		// fichier d'animation à part (Mixamo « sans peau ») : MESURÉ, pas encore consommé
 		if (const char *ap = std::getenv("NK_MANNEQUIN_ANIM"); ap && ap[0]) {
 			const bool ok = LoadModel(ap, p->animFile);
-			std::fprintf(stderr, "[MANNEQUIN PROBE] fichier d'animation %s : charge=%d skinne=%d joints=%u nodes=%u sommets=%u animations=%u",
-						 ap, (int)ok, (int)p->animFile.isSkinned, (uint32)p->animFile.skinJoints.Size(), (uint32)p->animFile.nodes.Size(),
-						 (uint32)p->animFile.vertices.Size(), (uint32)p->animFile.animations.Size());
+			std::fprintf(stderr,
+						 "[MANNEQUIN PROBE] fichier d'animation %s : charge=%d skinne=%d joints=%u nodes=%u sommets=%u "
+						 "animations=%u",
+						 ap, (int)ok, (int)p->animFile.isSkinned, (uint32)p->animFile.skinJoints.Size(),
+						 (uint32)p->animFile.nodes.Size(), (uint32)p->animFile.vertices.Size(),
+						 (uint32)p->animFile.animations.Size());
 			for (uint32 a = 0; a < (uint32)p->animFile.animations.Size(); ++a)
 				std::fprintf(stderr, " | anim %u '%s' %.2f s %u canaux", a, p->animFile.animations[a].name.CStr(),
 							 p->animFile.animations[a].duration, (uint32)p->animFile.animations[a].channels.Size());
 			std::fprintf(stderr, "\n");
 			if (ok && p->animFile.isSkinned && !p->animFile.animations.Empty() && p->model.animations.Empty()) {
 				// le fichier d'animation porte AUSSI la peau (export Mixamo « with skin ») : il devient le corps
-				std::fprintf(stderr, "[MANNEQUIN PROBE]   -> il porte la peau et un clip : c'est lui qui sert de corps anime\n");
+				std::fprintf(
+					stderr, "[MANNEQUIN PROBE]   -> il porte la peau et un clip : c'est lui qui sert de corps anime\n");
 				p->animFromFile = true;
 			} else if (ok && !p->animFile.isSkinned) {
-				std::fprintf(stderr, "[MANNEQUIN PROBE]   -> clip SANS peau : aucun chemin d'evaluation ici (EvaluateGLTFWorldJoints exige isSkinned) ; reciblage NkAnima par noms = chantier nomme, non fait\n");
+				std::fprintf(
+					stderr,
+					"[MANNEQUIN PROBE]   -> clip SANS peau : aucun chemin d'evaluation ici (EvaluateGLTFWorldJoints "
+					"exige isSkinned) ; reciblage NkAnima par noms = chantier nomme, non fait\n");
 			}
 		}
 		NkGLTFMeshData &M = p->animFromFile ? p->animFile : p->model;
@@ -244,25 +270,37 @@ namespace nkentseu {
 					if (sv.boneWeight[k] > 0.f && (b < 0 || (uint32)b >= njm))
 						++badIdx;
 				}
-				if (wsum < wMin) wMin = wsum;
-				if (wsum > wMax) wMax = wsum;
-				if (wsum <= 1e-6f) ++zeroW;
+				if (wsum < wMin)
+					wMin = wsum;
+				if (wsum > wMax)
+					wMax = wsum;
+				if (wsum <= 1e-6f)
+					++zeroW;
 				const float32 d = (p->samples[v].pos - M.vertices[v].pos).Len();
-				if (d > restMax) { restMax = d; worstV = v; }
+				if (d > restMax) {
+					restMax = d;
+					worstV = v;
+				}
 			}
 			uint32 topoBad = 0;
 			for (uint32 j = 0; j < njm; ++j)
 				if (p->parent[j] >= 0 && (uint32)p->parent[j] >= j)
 					++topoBad;
-			std::fprintf(stderr, "[SKINNING TEMOIN] (1) pose de repos contre maillage brut : ecart max %.4f m (sommet %u) -- attendu < 1e-4 | (2) somme des poids [%.4f, %.4f], %u sommets a poids nul | (3) %u indices d'os hors bornes (0..%u) | (4) %u os declares AVANT leur parent (ordre topologique %s)\n",
+			std::fprintf(stderr,
+						 "[SKINNING TEMOIN] (1) pose de repos contre maillage brut : ecart max %.4f m (sommet %u) -- "
+						 "attendu < 1e-4 | (2) somme des poids [%.4f, %.4f], %u sommets a poids nul | (3) %u indices "
+						 "d'os hors bornes (0..%u) | (4) %u os declares AVANT leur parent (ordre topologique %s)\n",
 						 restMax, worstV, wMin, wMax, zeroW, badIdx, njm - 1, topoBad, topoBad ? "ROUGE" : "vert");
 			if (restMax > 1e-4f) {
 				const NkVertexSkinned &sv = M.skinnedVertices[worstV];
-				std::fprintf(stderr, "[SKINNING TEMOIN]   sommet %u : brut (%.3f %.3f %.3f) -> repos skinne (%.3f %.3f %.3f) | os %d/%d/%d/%d poids %.3f/%.3f/%.3f/%.3f\n",
+				std::fprintf(stderr,
+							 "[SKINNING TEMOIN]   sommet %u : brut (%.3f %.3f %.3f) -> repos skinne (%.3f %.3f %.3f) | "
+							 "os %d/%d/%d/%d poids %.3f/%.3f/%.3f/%.3f\n",
 							 worstV, M.vertices[worstV].pos.x, M.vertices[worstV].pos.y, M.vertices[worstV].pos.z,
 							 p->samples[worstV].pos.x, p->samples[worstV].pos.y, p->samples[worstV].pos.z,
 							 (int)(sv.boneIdx[0] + 0.5f), (int)(sv.boneIdx[1] + 0.5f), (int)(sv.boneIdx[2] + 0.5f),
-							 (int)(sv.boneIdx[3] + 0.5f), sv.boneWeight[0], sv.boneWeight[1], sv.boneWeight[2], sv.boneWeight[3]);
+							 (int)(sv.boneIdx[3] + 0.5f), sv.boneWeight[0], sv.boneWeight[1], sv.boneWeight[2],
+							 sv.boneWeight[3]);
 			}
 		}
 		// rôles, capsules, mesures
@@ -272,25 +310,32 @@ namespace nkentseu {
 		p->mannequin.Build(p->skel, p->samples.Data(), nv, &p->map);
 		uint32 estimated = 0;
 		NkMeasureBody(p->mannequin, p->map, p->skel, p->measures, &estimated);
-		std::fprintf(stderr, "[MANNEQUIN PROBE] roles : %u / %u trouves (resolu=%d) --", p->map.Found(), (uint32)NK_HumanBone_Count, (int)resolved);
+		std::fprintf(stderr, "[MANNEQUIN PROBE] roles : %u / %u trouves (resolu=%d) --", p->map.Found(),
+					 (uint32)NK_HumanBone_Count, (int)resolved);
 		for (uint32 r = 0; r < NK_HumanBone_Count; ++r)
 			if (p->map.joint[r] >= 0)
-				std::fprintf(stderr, " %s=%s", NkHumanoidMap::RoleName((NkHumanBone)r), p->names[(uint32)p->map.joint[r]].CStr());
+				std::fprintf(stderr, " %s=%s", NkHumanoidMap::RoleName((NkHumanBone)r),
+							 p->names[(uint32)p->map.joint[r]].CStr());
 		std::fprintf(stderr, "\n");
 		const NkBodyMeasures &m = p->measures;
-		std::fprintf(stderr, "[MANNEQUIN PROBE] capsules %u (quantile %.2f) | mesures : taille %.2f m, epaules %.2f m, hanches %.2f m, jambe %.2f m, bras %.2f m | rayons (mm) taille %.0f poitrine %.0f cou %.0f tete %.0f bassin %.0f cuisse %.0f mollet %.0f bras %.0f avant-bras %.0f (%u estimes) | avant (%.2f %.2f %.2f)\n",
-					 p->mannequin.CapsuleCount(), p->mannequin.params.quantile, m.height, m.shoulderWidth, m.hipWidth, m.legLength, m.armLength,
-					 1000.f * m.waistRadius, 1000.f * m.chestRadius, 1000.f * m.neckRadius, 1000.f * m.headRadius, 1000.f * m.pelvisRadius,
-					 1000.f * m.thighRadius, 1000.f * m.calfRadius, 1000.f * m.upperArmRadius, 1000.f * m.forearmRadius, estimated,
-					 m.forward.x, m.forward.y, m.forward.z);
+		std::fprintf(
+			stderr,
+			"[MANNEQUIN PROBE] capsules %u (quantile %.2f) | mesures : taille %.2f m, epaules %.2f m, hanches %.2f m, "
+			"jambe %.2f m, bras %.2f m | rayons (mm) taille %.0f poitrine %.0f cou %.0f tete %.0f bassin %.0f cuisse "
+			"%.0f mollet %.0f bras %.0f avant-bras %.0f (%u estimes) | avant (%.2f %.2f %.2f)\n",
+			p->mannequin.CapsuleCount(), p->mannequin.params.quantile, m.height, m.shoulderWidth, m.hipWidth,
+			m.legLength, m.armLength, 1000.f * m.waistRadius, 1000.f * m.chestRadius, 1000.f * m.neckRadius,
+			1000.f * m.headRadius, 1000.f * m.pelvisRadius, 1000.f * m.thighRadius, 1000.f * m.calfRadius,
+			1000.f * m.upperArmRadius, 1000.f * m.forearmRadius, estimated, m.forward.x, m.forward.y, m.forward.z);
 		for (uint32 c = 0; c < p->mannequin.CapsuleCount(); ++c) {
 			const NkMannequinCapsule &cap = p->mannequin.Capsule(c);
 			std::fprintf(stderr, "[MANNEQUIN PROBE]   capsule %2u : %s -> %s rayon %.0f mm (%u sommets)\n", c,
-						 p->names[(uint32)cap.owner].CStr(), cap.joint >= 0 ? p->names[(uint32)cap.joint].CStr() : "?", 1000.f * cap.radius,
-						 cap.samples);
+						 p->names[(uint32)cap.owner].CStr(), cap.joint >= 0 ? p->names[(uint32)cap.joint].CStr() : "?",
+						 1000.f * cap.radius, cap.samples);
 		}
 		if (!m.valid) {
-			std::fprintf(stderr, "[MANNEQUIN PROBE] ECHEC : mesures impossibles (roles manquants) -- pas de vetement\n");
+			std::fprintf(stderr,
+						 "[MANNEQUIN PROBE] ECHEC : mesures impossibles (roles manquants) -- pas de vetement\n");
 		}
 		// clip et mouvement de racine
 		p->anim = M.animations.Empty() ? -1 : 0;
@@ -311,15 +356,19 @@ namespace nkentseu {
 			}
 			p->rootMotion = maxD > 0.05f;
 			p->rootRef = h0;
-			std::fprintf(stderr, "[MANNEQUIN PROBE] clip '%s' %.2f s : deplacement horizontal max des hanches sur le clip %.3f m -> %s\n",
+			std::fprintf(stderr,
+						 "[MANNEQUIN PROBE] clip '%s' %.2f s : deplacement horizontal max des hanches sur le clip %.3f "
+						 "m -> %s\n",
 						 M.animations[0].name.CStr(), p->duration, maxD,
-						 p->rootMotion ? "MOUVEMENT DE RACINE, verrouille (in place impose par la sonde)" : "in place (rien a verrouiller)");
+						 p->rootMotion ? "MOUVEMENT DE RACINE, verrouille (in place impose par la sonde)"
+									   : "in place (rien a verrouiller)");
 		}
 		// locaux de repos (pour la marche synthetisee) : local = inverse(monde du parent) x monde
 		p->localBind.Resize(njm);
 		for (uint32 j = 0; j < njm; ++j) {
 			const int32 par = p->parent[j];
-			p->localBind[j] = (par >= 0 && (uint32)par < njm) ? p->bind[(uint32)par].Inverse() * p->bind[j] : p->bind[j];
+			p->localBind[j] =
+				(par >= 0 && (uint32)par < njm) ? p->bind[(uint32)par].Inverse() * p->bind[j] : p->bind[j];
 		}
 		// marche synthetisee si le clip ne marche pas (duree < 0,5 s) ; NK_MANNEQUIN_WALK=0/1 force
 		p->synthWalk = p->duration < 0.5f;
@@ -330,7 +379,8 @@ namespace nkentseu {
 		if (const char *i = std::getenv("NK_MANNEQUIN_INSIDE"); i && i[0] == '0')
 			p->testInside = false;
 		std::fprintf(stderr, "[MANNEQUIN PROBE] marche : %s (clip %.2f s, amplitude %.0f deg, %.1f pas/s)\n",
-					 p->synthWalk ? "SYNTHETISEE par la sonde (aucun clip de marche lisible : XBot.glb 0,07 s, XBot.fbx 0,03 s, Walking.fbx 0 animation)"
+					 p->synthWalk ? "SYNTHETISEE par la sonde (aucun clip de marche lisible : XBot.glb 0,07 s, "
+									"XBot.fbx 0,03 s, Walking.fbx 0 animation)"
 								  : "le clip du modele",
 					 p->duration, p->walkAmp, p->walkFreq);
 		if (const char *s = std::getenv("NK_MANNEQUIN_SPEED"); s && s[0])
@@ -366,8 +416,8 @@ namespace nkentseu {
 		// le corps AU REPOS : c'est contre CE maillage que les patrons sont ajustés
 		p->restInside.Build(p->bodyPosRest.Data(), nv, M.indices.Data(), (uint32)M.indices.Size() / 3u);
 		{
-			NkMeshDesc md = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), p->bodyVerts.Data(), nv, M.indices.Data(),
-											   (uint32)M.indices.Size());
+			NkMeshDesc md = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), p->bodyVerts.Data(), nv,
+											   M.indices.Data(), (uint32)M.indices.Size());
 			md.dynamic = true;
 			md.debugName = "Demo3D_Mannequin";
 			p->bodyMesh = meshSys->Create(md);
@@ -398,14 +448,19 @@ namespace nkentseu {
 			const float64 msB = sc.Elapsed().milliseconds;
 			uint32 okA = 0, totA = 0, neg = 0, totNeg = 0;
 			bool centerIn = false;
-			p->sdfCalib = p->sdf.Calibrate(p->bodyPosRest.Data(), M.indices.Data(), (uint32)M.indices.Size() / 3u, 0.01f,
-										   &okA, &totA, &neg, &totNeg, &centerIn);
+			p->sdfCalib = p->sdf.Calibrate(p->bodyPosRest.Data(), M.indices.Data(), (uint32)M.indices.Size() / 3u,
+										   0.01f, &okA, &totA, &neg, &totNeg, &centerIn);
 			const NkBodySDFStats &st = p->sdf.Stats();
-			std::fprintf(stderr, "[SDF] grille %ux%ux%u = %u cellules de %.1f mm (bande %u), construit en %.1f ms | valeurs [%.3f ; %.3f] m, %u cellules dedans (%.1f %%)\n",
-						 st.nx, st.ny, st.nz, st.cells, 1000.f * st.cellSize, st.bandCells, msB, st.minValue, st.maxValue,
-						 st.negativeCells, 100.f * (float32)st.negativeCells / (float32)st.cells);
-			std::fprintf(stderr, "[SDF CALIBRATION] positif : %u / %u centres de triangles rentres de 1 cm dits DEDANS (%.1f %%, 100 attendu) | negatif : %u / %u points lointains dits dedans (0 attendu) | centre du corps dedans : %s\n",
-						 okA, totA, 100.f * p->sdfCalib, neg, totNeg, centerIn ? "OUI" : "NON (ROUGE)");
+			std::fprintf(stderr,
+						 "[SDF] grille %ux%ux%u = %u cellules de %.1f mm (bande %u), construit en %.1f ms | valeurs "
+						 "[%.3f ; %.3f] m, %u cellules dedans (%.1f %%)\n",
+						 st.nx, st.ny, st.nz, st.cells, 1000.f * st.cellSize, st.bandCells, msB, st.minValue,
+						 st.maxValue, st.negativeCells, 100.f * (float32)st.negativeCells / (float32)st.cells);
+			std::fprintf(
+				stderr,
+				"[SDF CALIBRATION] positif : %u / %u centres de triangles rentres de 1 cm dits DEDANS (%.1f %%, 100 "
+				"attendu) | negatif : %u / %u points lointains dits dedans (0 attendu) | centre du corps dedans : %s\n",
+				okA, totA, 100.f * p->sdfCalib, neg, totNeg, centerIn ? "OUI" : "NON (ROUGE)");
 			// MUTATION : signe inversé -> la calibration doit rougir (un champ qui ne sait pas
 			// rougir ne prouve rien). Restauré par une reconstruction, pas par une négation.
 			{
@@ -414,10 +469,13 @@ namespace nkentseu {
 				mut.Build(p->bodyPosRest.Data(), nv, M.indices.Data(), (uint32)M.indices.Size() / 3u);
 				mut.MutateFlipSign();
 				uint32 mOk = 0, mTot = 0;
-				const float32 taux = mut.Calibrate(p->bodyPosRest.Data(), M.indices.Data(), (uint32)M.indices.Size() / 3u,
-												   0.01f, &mOk, &mTot, nullptr, nullptr, nullptr);
-				std::fprintf(stderr, "[SDF MUTATION] signe inverse : le positif tombe a %.1f %% (%u / %u) -- le temoin sait rougir\n",
-							 100.f * taux, mOk, mTot);
+				const float32 taux =
+					mut.Calibrate(p->bodyPosRest.Data(), M.indices.Data(), (uint32)M.indices.Size() / 3u, 0.01f, &mOk,
+								  &mTot, nullptr, nullptr, nullptr);
+				std::fprintf(
+					stderr,
+					"[SDF MUTATION] signe inverse : le positif tombe a %.1f %% (%u / %u) -- le temoin sait rougir\n",
+					100.f * taux, mOk, mTot);
 			}
 		}
 		// ── CONTRÔLE du test point-dans-maillage, sur CE corps (avant tout verdict) ─────────
@@ -429,13 +487,18 @@ namespace nkentseu {
 			NkVec3f mn = p->bodyPosRest[0], mx = p->bodyPosRest[0];
 			for (uint32 v = 1; v < nv; ++v) {
 				const NkVec3f &q = p->bodyPosRest[v];
-				mn.x = math::NkMin(mn.x, q.x); mn.y = math::NkMin(mn.y, q.y); mn.z = math::NkMin(mn.z, q.z);
-				mx.x = math::NkMax(mx.x, q.x); mx.y = math::NkMax(mx.y, q.y); mx.z = math::NkMax(mx.z, q.z);
+				mn.x = math::NkMin(mn.x, q.x);
+				mn.y = math::NkMin(mn.y, q.y);
+				mn.z = math::NkMin(mn.z, q.z);
+				mx.x = math::NkMax(mx.x, q.x);
+				mx.y = math::NkMax(mx.y, q.y);
+				mx.z = math::NkMax(mx.z, q.z);
 			}
 			const NkVec3f c = (mn + mx) * 0.5f;
 			for (uint32 k = 0; k < 512; ++k) {
 				const float32 a = 6.2831853f * (float32)k / 512.f, e = 3.14159265f * (float32)(k % 17) / 17.f;
-				outPts.PushBack(c + NkVec3f{3.f * math::NkSin(e) * math::NkCos(a), 3.f * math::NkCos(e), 3.f * math::NkSin(e) * math::NkSin(a)});
+				outPts.PushBack(c + NkVec3f{3.f * math::NkSin(e) * math::NkCos(a), 3.f * math::NkCos(e),
+											3.f * math::NkSin(e) * math::NkSin(a)});
 			}
 			const uint32 nt = (uint32)M.indices.Size() / 3u;
 			for (uint32 t = 0; t < nt; t += 37) {
@@ -452,15 +515,19 @@ namespace nkentseu {
 			const uint32 vrai = p->restInside.CountInside(inPts.Data(), (uint32)inPts.Size(), nullptr);
 			const uint32 fauxN = p->restInside.CountInsideNearest(outPts.Data(), (uint32)outPts.Size(), nullptr);
 			const uint32 vraiN = p->restInside.CountInsideNearest(inPts.Data(), (uint32)inPts.Size(), nullptr);
-			std::fprintf(stderr, "[DEDANS CONTROLE] PARITE  -- negatif : %u / %u points a 3 m dits DEDANS (0 attendu) | positif : %u / %u centres de triangles rentres de 1 cm (%.1f %%, 100 attendu si la surface est FERMEE)\n",
-						 faux, (uint32)outPts.Size(), vrai, (uint32)inPts.Size(), 100.f * (float32)vrai / (float32)inPts.Size());
+			std::fprintf(
+				stderr,
+				"[DEDANS CONTROLE] PARITE  -- negatif : %u / %u points a 3 m dits DEDANS (0 attendu) | positif : %u / "
+				"%u centres de triangles rentres de 1 cm (%.1f %%, 100 attendu si la surface est FERMEE)\n",
+				faux, (uint32)outPts.Size(), vrai, (uint32)inPts.Size(), 100.f * (float32)vrai / (float32)inPts.Size());
 			// LE SENS DES FACES : la normale geometrique (b-a)x(c-a) contre la normale du FICHIER.
 			// Si une part des triangles est retournee, aucun test de signe ne peut marcher.
 			{
 				uint32 nt2 = (uint32)M.indices.Size() / 3u, opposees = 0, comptees = 0;
 				for (uint32 t = 0; t < nt2; ++t) {
 					const uint32 ia = M.indices[t * 3], ib = M.indices[t * 3 + 1], ic = M.indices[t * 3 + 2];
-					NkVec3f n = (p->bodyPosRest[ib] - p->bodyPosRest[ia]).Cross(p->bodyPosRest[ic] - p->bodyPosRest[ia]);
+					NkVec3f n =
+						(p->bodyPosRest[ib] - p->bodyPosRest[ia]).Cross(p->bodyPosRest[ic] - p->bodyPosRest[ia]);
 					const float32 l = n.Len();
 					if (l < 1e-12f)
 						continue;
@@ -472,11 +539,16 @@ namespace nkentseu {
 					if (n.Dot(nf) < 0.f)
 						++opposees;
 				}
-				std::fprintf(stderr, "[DEDANS CONTROLE] SENS DES FACES : %u / %u triangles dont la normale geometrique est OPPOSEE a la normale du fichier (%.1f %%)\n",
+				std::fprintf(stderr,
+							 "[DEDANS CONTROLE] SENS DES FACES : %u / %u triangles dont la normale geometrique est "
+							 "OPPOSEE a la normale du fichier (%.1f %%)\n",
 							 opposees, comptees, 100.f * (float32)opposees / (float32)(comptees ? comptees : 1u));
 			}
-			std::fprintf(stderr, "[DEDANS CONTROLE] PLUS PROCHE TRIANGLE -- negatif : %u / %u (0 attendu) | positif : %u / %u (%.1f %%, 100 attendu ; ne suppose AUCUNE surface fermee)\n",
-						 fauxN, (uint32)outPts.Size(), vraiN, (uint32)inPts.Size(), 100.f * (float32)vraiN / (float32)inPts.Size());
+			std::fprintf(stderr,
+						 "[DEDANS CONTROLE] PLUS PROCHE TRIANGLE -- negatif : %u / %u (0 attendu) | positif : %u / %u "
+						 "(%.1f %%, 100 attendu ; ne suppose AUCUNE surface fermee)\n",
+						 fauxN, (uint32)outPts.Size(), vraiN, (uint32)inPts.Size(),
+						 100.f * (float32)vraiN / (float32)inPts.Size());
 		}
 		// les vêtements
 		NkGarmentParams gp;
@@ -496,8 +568,9 @@ namespace nkentseu {
 			NkGarmentKind kind;
 			if (std::strcmp(tok, "chapeau") == 0) {
 				p->hasHat = p->hat.Build(m, p->map, p->skel);
-				std::fprintf(stderr, "[MANNEQUIN PROBE] chapeau : %s (rayon %.0f mm, hauteur %.0f mm, os %s)\n", p->hasHat ? "attache a la tete" : "ECHEC",
-							 1000.f * p->hat.radius, 1000.f * p->hat.height, p->hasHat ? p->names[(uint32)p->hat.bone].CStr() : "?");
+				std::fprintf(stderr, "[MANNEQUIN PROBE] chapeau : %s (rayon %.0f mm, hauteur %.0f mm, os %s)\n",
+							 p->hasHat ? "attache a la tete" : "ECHEC", 1000.f * p->hat.radius, 1000.f * p->hat.height,
+							 p->hasHat ? p->names[(uint32)p->hat.bone].CStr() : "?");
 			} else if (NkGarmentFromName(tok, kind)) {
 				auto *g = new GarmentSlot();
 				NkChrono bc;
@@ -528,19 +601,26 @@ namespace nkentseu {
 					if (g->garment.collision == NkGarmentCollision::NK_GarmentCollision_Auto)
 						g->garment.collision = NkGarmentAutoCollision(g->clearance);
 					if (const char *e = std::getenv("NK_GARMENT_COLLISION"); e && e[0])
-						g->garment.collision = (e[0] == 'f') ? NkGarmentCollision::NK_GarmentCollision_Field : NkGarmentCollision::NK_GarmentCollision_Exact;
-					std::fprintf(stderr, "[MANNEQUIN PROBE] vetement %-8s : serrage moyen au repos %.1f mm -> methode %s%s\n",
-								 NkGarmentName(kind), 1000.f * g->clearance,
-								 NkGarmentCollisionName(g->garment.collision),
-								 NkGarmentDefaultCollision(kind) == NkGarmentCollision::NK_GarmentCollision_Auto ? " (decide par le serrage)" : " (defaut de la piece)");
+						g->garment.collision = (e[0] == 'f') ? NkGarmentCollision::NK_GarmentCollision_Field
+															 : NkGarmentCollision::NK_GarmentCollision_Exact;
+					std::fprintf(
+						stderr, "[MANNEQUIN PROBE] vetement %-8s : serrage moyen au repos %.1f mm -> methode %s%s\n",
+						NkGarmentName(kind), 1000.f * g->clearance, NkGarmentCollisionName(g->garment.collision),
+						NkGarmentDefaultCollision(kind) == NkGarmentCollision::NK_GarmentCollision_Auto
+							? " (decide par le serrage)"
+							: " (defaut de la piece)");
 				}
-				g->garment.cloth.params.clock = [] { return NkChrono::Now().seconds; };
-					// plus aucun reglage devine ici : le rythme est ADAPTATIF (NkClothParams::adaptiveColliders),
+				g->garment.cloth.params.clock = [] {
+					// Corps de la fonction locale.
+					return NkChrono::Now().seconds;
+				};
+				// plus aucun reglage devine ici : le rythme est ADAPTATIF (NkClothParams::adaptiveColliders),
 				// il suit le taux de contact que le solveur mesure a chaque image
 				if (const char *e = std::getenv("NK_GARMENT_ITER"); e && e[0])
 					g->garment.cloth.params.collidersEveryIteration = e[0] != '0'; // instrument : forcer le rythme
 				if (const char *e = std::getenv("NK_GARMENT_PINBLEND"); e && e[0])
-					g->garment.cloth.params.sdfPinBlendRings = (uint32)std::atoi(e); // balayage de la zone de transition
+					g->garment.cloth.params.sdfPinBlendRings =
+						(uint32)std::atoi(e); // balayage de la zone de transition
 				g->tint = Tint(kind);
 				g->garment.cloth.Triangles(g->idx);
 				g->idxFlip.Resize((uint32)g->idx.Size());
@@ -560,26 +640,33 @@ namespace nkentseu {
 					v.uv2 = v.uv;
 					v.color = 0xFFFFFFFFu;
 				}
-				NkMeshDesc md = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), g->verts.Data(), n, g->idx.Data(), (uint32)g->idx.Size());
+				NkMeshDesc md = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), g->verts.Data(), n,
+												   g->idx.Data(), (uint32)g->idx.Size());
 				md.dynamic = true;
 				md.debugName = "Demo3D_Vetement";
 				g->mesh = meshSys->Create(md);
-				NkMeshDesc mf = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), g->verts.Data(), n, g->idxFlip.Data(), (uint32)g->idxFlip.Size());
+				NkMeshDesc mf = NkMeshDesc::Simple(renderer::NkVertexLayout::Default3D(), g->verts.Data(), n,
+												   g->idxFlip.Data(), (uint32)g->idxFlip.Size());
 				mf.dynamic = true;
 				mf.debugName = "Demo3D_Vetement_envers";
 				g->meshFlip = meshSys->Create(mf);
 				const NkClothStats &st = g->garment.cloth.Stats();
 				(void)st;
-				std::fprintf(stderr, "[MANNEQUIN PROBE] vetement %-8s : %s, %u particules, %u contraintes, %u panneaux, %u coutures, %u epingles, %.3f kg, construit en %.1f ms, %u x %u\n",
-							 NkGarmentName(kind), ok ? "ok" : "ECHEC", n, g->garment.cloth.ConstraintCount(), g->garment.pieces, g->garment.seams,
-							 (uint32)g->garment.pins.Size(), g->garment.mass, msB, gp.substeps, gp.iterations);
+				std::fprintf(stderr,
+							 "[MANNEQUIN PROBE] vetement %-8s : %s, %u particules, %u contraintes, %u panneaux, %u "
+							 "coutures, %u epingles, %.3f kg, construit en %.1f ms, %u x %u\n",
+							 NkGarmentName(kind), ok ? "ok" : "ECHEC", n, g->garment.cloth.ConstraintCount(),
+							 g->garment.pieces, g->garment.seams, (uint32)g->garment.pins.Size(), g->garment.mass, msB,
+							 gp.substeps, gp.iterations);
 				p->garments.PushBack(g);
 			} else {
 				std::fprintf(stderr, "[MANNEQUIN PROBE] vetement inconnu : '%s'\n", tok);
 			}
 			tok = std::strtok(nullptr, ",; ");
 		}
-		std::fprintf(stderr, "[MANNEQUIN PROBE] avance %.2f m/s, demi-tour a %.1f s (0 = jamais), depart (%.2f %.2f %.2f), retourne les triangles=%d\n",
+		std::fprintf(stderr,
+					 "[MANNEQUIN PROBE] avance %.2f m/s, demi-tour a %.1f s (0 = jamais), depart (%.2f %.2f %.2f), "
+					 "retourne les triangles=%d\n",
 					 p->speed, p->turnAt, p->pos.x, p->pos.y, p->pos.z, (int)p->flip);
 		return p;
 	}
@@ -616,12 +703,18 @@ namespace nkentseu {
 				NkMat4f local = p->localBind[j];
 				float32 ang = 0.f;
 				const int32 jj = (int32)j;
-				if (jj == J[NK_HumanBone_L_Upper_Leg]) ang = legA;
-				else if (jj == J[NK_HumanBone_R_Upper_Leg]) ang = -legA;
-				else if (jj == J[NK_HumanBone_L_Upper_ARM]) ang = -armA;
-				else if (jj == J[NK_HumanBone_R_Upper_ARM]) ang = armA;
-				else if (jj == J[NK_HumanBone_L_Lower_Leg]) ang = -0.6f * (legA < 0.f ? legA : 0.f);
-				else if (jj == J[NK_HumanBone_R_Lower_Leg]) ang = 0.6f * (legA > 0.f ? legA : 0.f);
+				if (jj == J[NK_HumanBone_L_Upper_Leg])
+					ang = legA;
+				else if (jj == J[NK_HumanBone_R_Upper_Leg])
+					ang = -legA;
+				else if (jj == J[NK_HumanBone_L_Upper_ARM])
+					ang = -armA;
+				else if (jj == J[NK_HumanBone_R_Upper_ARM])
+					ang = armA;
+				else if (jj == J[NK_HumanBone_L_Lower_Leg])
+					ang = -0.6f * (legA < 0.f ? legA : 0.f);
+				else if (jj == J[NK_HumanBone_R_Lower_Leg])
+					ang = 0.6f * (legA > 0.f ? legA : 0.f);
 				if (ang != 0.f) {
 					// rotation autour de l'axe DROITE du corps, exprimee dans le repere du parent
 					const int32 par = p->parent[j];
@@ -709,17 +802,21 @@ namespace nkentseu {
 				return best;
 			};
 			const int32 da = dom(wa), db = dom(wb);
-			std::fprintf(stderr, "[SKINNING TEMOIN] image %llu : allongement max d'arete x%.2f (sommets %u/%u, os dominants %s / %s), %u aretes au-dela de x2 sur %u -- attendu x1,00 et 0\n",
+			std::fprintf(stderr,
+						 "[SKINNING TEMOIN] image %llu : allongement max d'arete x%.2f (sommets %u/%u, os dominants %s "
+						 "/ %s), %u aretes au-dela de x2 sur %u -- attendu x1,00 et 0\n",
 						 (unsigned long long)frame, worst, wa, wb,
 						 da >= 0 && (uint32)da < (uint32)p->names.Size() ? p->names[(uint32)da].CStr() : "?",
-						 db >= 0 && (uint32)db < (uint32)p->names.Size() ? p->names[(uint32)db].CStr() : "?", over2, nt * 3u);
+						 db >= 0 && (uint32)db < (uint32)p->names.Size() ? p->names[(uint32)db].CStr() : "?", over2,
+						 nt * 3u);
 		}
 		// 3. capsules posées, épingles, pas
 		p->mannequin.Pose(p->world.Data(), nj, p->shapes);
 		// la DISTANCE EXACTE de cette pose : une grille de triangles, rangée une fois par image
 		bool anyExact = false, anyField = false;
 		for (uint32 g = 0; g < (uint32)p->garments.Size(); ++g)
-			(p->garments[g]->garment.collision == NkGarmentCollision::NK_GarmentCollision_Exact ? anyExact : anyField) = true;
+			(p->garments[g]->garment.collision == NkGarmentCollision::NK_GarmentCollision_Exact ? anyExact : anyField) =
+				true;
 		if (anyExact) {
 			NkChrono pc;
 			p->proxPrev = p->prox;
@@ -817,16 +914,23 @@ namespace nkentseu {
 				s->contactRateSum += st.contactRate;
 				if (st.collidersEveryIterationUsed)
 					++s->framesEveryIteration;
-				if (st.maxSdfPenetration > s->sdfPenMax) s->sdfPenMax = st.maxSdfPenetration;
+				if (st.maxSdfPenetration > s->sdfPenMax)
+					s->sdfPenMax = st.maxSdfPenetration;
 				s->sdfContactsMax = st.sdfContacts > s->sdfContactsMax ? st.sdfContacts : s->sdfContactsMax;
 				s->capsContactsMax = st.contacts > s->capsContactsMax ? st.contacts : s->capsContactsMax;
-				if (st.maxPenetration > s->penMax) s->penMax = st.maxPenetration;
-				if (st.maxPinError > s->pinMax) s->pinMax = st.maxPinError;
-				if (st.maxStretch > s->stretchMax) s->stretchMax = st.maxStretch;
+				if (st.maxPenetration > s->penMax)
+					s->penMax = st.maxPenetration;
+				if (st.maxPinError > s->pinMax)
+					s->pinMax = st.maxPinError;
+				if (st.maxStretch > s->stretchMax)
+					s->stretchMax = st.maxStretch;
 				s->stretchSum += st.maxStretch;
-				if (st.maxStretch > 0.05f) ++s->stretchOver5;
-				if (in > s->insideMax) s->insideMax = in;
-				if (ms > s->msMax) s->msMax = ms;
+				if (st.maxStretch > 0.05f)
+					++s->stretchOver5;
+				if (in > s->insideMax)
+					s->insideMax = in;
+				if (ms > s->msMax)
+					s->msMax = ms;
 				s->insideSum += in;
 				s->msSum += ms;
 				s->degenerate = st.degenerateEdges;
@@ -845,19 +949,29 @@ namespace nkentseu {
 			}
 			if ((frame % 60u) == 0u) {
 				const NkClothProfile &pf = c.Profile();
-				std::fprintf(stderr, "[MANNEQUIN PROBE] image %llu t=%.2f s %-8s : pas %.2f ms (moy %.2f, max %.2f) | penetration capsules %.3f mm | DANS LE MAILLAGE %u / %u particules (max %u, premiere %d) | epingles %.3f mm | etirement %.2f %% (%u degenerees) | contacts %u, capsules elaguees %u / %u | profil pred %.2f struct %.2f cis %.2f flex %.2f coll %.2f\n",
-							 (unsigned long long)frame, p->time, NkGarmentName(s->garment.kind), ms, s->frames ? (float32)(s->msSum / (float64)s->frames) : ms, s->msMax,
-							 1000.f * st.maxPenetration, in, c.ParticleCount(), s->insideMax, first, 1000.f * st.maxPinError, 100.f * st.maxStretch,
-							 st.degenerateEdges, st.contacts, st.collidersCulled, (uint32)c.colliders.Size(), pf.predict, pf.structural, pf.shear, pf.bend,
-							 pf.colliders);
+				std::fprintf(stderr,
+							 "[MANNEQUIN PROBE] image %llu t=%.2f s %-8s : pas %.2f ms (moy %.2f, max %.2f) | "
+							 "penetration capsules %.3f mm | DANS LE MAILLAGE %u / %u particules (max %u, premiere %d) "
+							 "| epingles %.3f mm | etirement %.2f %% (%u degenerees) | contacts %u, capsules elaguees "
+							 "%u / %u | profil pred %.2f struct %.2f cis %.2f flex %.2f coll %.2f\n",
+							 (unsigned long long)frame, p->time, NkGarmentName(s->garment.kind), ms,
+							 s->frames ? (float32)(s->msSum / (float64)s->frames) : ms, s->msMax,
+							 1000.f * st.maxPenetration, in, c.ParticleCount(), s->insideMax, first,
+							 1000.f * st.maxPinError, 100.f * st.maxStretch, st.degenerateEdges, st.contacts,
+							 st.collidersCulled, (uint32)c.colliders.Size(), pf.predict, pf.structural, pf.shear,
+							 pf.bend, pf.colliders);
 			}
 		}
 		p->msInsideSum += msInside;
 		if ((frame % 60u) == 0u) {
-			const NkVec3f hp = p->map.joint[NK_HumanBone_Hips] >= 0 ? Pos(p->world[(uint32)p->map.joint[NK_HumanBone_Hips]]) : p->pos;
-			std::fprintf(stderr, "[MANNEQUIN PROBE] image %llu : hanches en (%.2f %.2f %.2f), cap %.0f deg | peau %u sommets %.2f ms | grille+test dedans %.2f ms (%u triangles) | %u capsules\n",
-						 (unsigned long long)frame, hp.x, hp.y, hp.z, p->yaw * 180.f / 3.14159265f, nv, (float32)skinClock.Elapsed().milliseconds,
-						 (float32)msInside, (uint32)M.indices.Size() / 3u, (uint32)p->shapes.Size());
+			const NkVec3f hp =
+				p->map.joint[NK_HumanBone_Hips] >= 0 ? Pos(p->world[(uint32)p->map.joint[NK_HumanBone_Hips]]) : p->pos;
+			std::fprintf(stderr,
+						 "[MANNEQUIN PROBE] image %llu : hanches en (%.2f %.2f %.2f), cap %.0f deg | peau %u sommets "
+						 "%.2f ms | grille+test dedans %.2f ms (%u triangles) | %u capsules\n",
+						 (unsigned long long)frame, hp.x, hp.y, hp.z, p->yaw * 180.f / 3.14159265f, nv,
+						 (float32)skinClock.Elapsed().milliseconds, (float32)msInside, (uint32)M.indices.Size() / 3u,
+						 (uint32)p->shapes.Size());
 		}
 		++p->frames;
 	}
@@ -870,8 +984,12 @@ namespace nkentseu {
 			mn = {1e30f, 1e30f, 1e30f};
 			mx = {-1e30f, -1e30f, -1e30f};
 			for (uint32 i = 0; i < n; ++i) {
-				mn.x = math::NkMin(mn.x, X[i].x); mn.y = math::NkMin(mn.y, X[i].y); mn.z = math::NkMin(mn.z, X[i].z);
-				mx.x = math::NkMax(mx.x, X[i].x); mx.y = math::NkMax(mx.y, X[i].y); mx.z = math::NkMax(mx.z, X[i].z);
+				mn.x = math::NkMin(mn.x, X[i].x);
+				mn.y = math::NkMin(mn.y, X[i].y);
+				mn.z = math::NkMin(mn.z, X[i].z);
+				mx.x = math::NkMax(mx.x, X[i].x);
+				mx.y = math::NkMax(mx.y, X[i].y);
+				mx.z = math::NkMax(mx.z, X[i].z);
 			}
 			mn -= NkVec3f{0.05f, 0.05f, 0.05f};
 			mx += NkVec3f{0.05f, 0.05f, 0.05f};
@@ -921,34 +1039,55 @@ namespace nkentseu {
 		if (!p)
 			return;
 		if (p->useProx)
-			std::fprintf(stderr, "[PROXIMITE BILAN] grille de triangles : cellule %.1f mm, %u cellules, %u insertions pour %u triangles | construite en %.2f ms par image (max %.2f)\n",
-						 1000.f * p->prox.CellSize(), p->prox.CellCount(), p->prox.InsertionCount(), p->prox.TriangleCount(),
-						 p->frames ? (float32)(p->msProxSum / (float64)p->frames) : 0.f, p->msProxMax);
-		std::fprintf(stderr, "[SDF BILAN] reconstruction toutes les %u images : %.2f ms en moyenne, %.2f ms au pire (resolution %u, calibration %.1f %%)\n",
-					 p->sdfEvery, p->frames ? (float32)(p->msSdfSum / (float64)(p->frames / p->sdfEvery + 1u)) : 0.f, p->msSdfMax,
-					 p->sdf.params.resolution, 100.f * p->sdfCalib);
-		std::fprintf(stderr, "[MANNEQUIN BILAN] %llu images (mesures a partir de la 30e), peau %.2f ms/image, grille+tests dedans %.2f ms/image, simulation totale %.2f ms/image\n",
+			std::fprintf(stderr,
+						 "[PROXIMITE BILAN] grille de triangles : cellule %.1f mm, %u cellules, %u insertions pour %u "
+						 "triangles | construite en %.2f ms par image (max %.2f)\n",
+						 1000.f * p->prox.CellSize(), p->prox.CellCount(), p->prox.InsertionCount(),
+						 p->prox.TriangleCount(), p->frames ? (float32)(p->msProxSum / (float64)p->frames) : 0.f,
+						 p->msProxMax);
+		std::fprintf(stderr,
+					 "[SDF BILAN] reconstruction toutes les %u images : %.2f ms en moyenne, %.2f ms au pire "
+					 "(resolution %u, calibration %.1f %%)\n",
+					 p->sdfEvery, p->frames ? (float32)(p->msSdfSum / (float64)(p->frames / p->sdfEvery + 1u)) : 0.f,
+					 p->msSdfMax, p->sdf.params.resolution, 100.f * p->sdfCalib);
+		std::fprintf(stderr,
+					 "[MANNEQUIN BILAN] %llu images (mesures a partir de la 30e), peau %.2f ms/image, grille+tests "
+					 "dedans %.2f ms/image, simulation totale %.2f ms/image\n",
 					 (unsigned long long)p->frames, p->frames ? (float32)(p->msSkinSum / (float64)p->frames) : 0.f,
 					 p->frames ? (float32)(p->msInsideSum / (float64)p->frames) : 0.f,
 					 p->frames > 30 ? (float32)(p->msSimSum / (float64)(p->frames - 30)) : 0.f);
 		for (uint32 g = 0; g < (uint32)p->garments.Size(); ++g) {
 			GarmentSlot *s = p->garments[g];
-			std::fprintf(stderr, "[MANNEQUIN BILAN] %-8s : %u particules | pas moyen %.2f ms, max %.2f | penetration max dans les capsules %.3f mm | particules DANS LE MAILLAGE : max %u sur une image, moyenne %.2f | epingles max %.3f mm | etirement max %.2f %% (%u aretes degenerees)\n",
-						 NkGarmentName(s->garment.kind), s->garment.cloth.ParticleCount(), s->frames ? (float32)(s->msSum / (float64)s->frames) : 0.f,
-						 s->msMax, 1000.f * s->penMax, s->insideNearestMax, s->frames ? (float32)s->insideNearestSum / (float32)s->frames : 0.f,
+			std::fprintf(stderr,
+						 "[MANNEQUIN BILAN] %-8s : %u particules | pas moyen %.2f ms, max %.2f | penetration max dans "
+						 "les capsules %.3f mm | particules DANS LE MAILLAGE : max %u sur une image, moyenne %.2f | "
+						 "epingles max %.3f mm | etirement max %.2f %% (%u aretes degenerees)\n",
+						 NkGarmentName(s->garment.kind), s->garment.cloth.ParticleCount(),
+						 s->frames ? (float32)(s->msSum / (float64)s->frames) : 0.f, s->msMax, 1000.f * s->penMax,
+						 s->insideNearestMax, s->frames ? (float32)s->insideNearestSum / (float32)s->frames : 0.f,
 						 1000.f * s->pinMax, 100.f * s->stretchMax, s->degenerate);
 			if (p->sdfPerGarment)
-				std::fprintf(stderr, "[MANNEQUIN BILAN]            champ PROPRE : cellule %.1f mm, %u cellules, %u triangles sautes, %.2f ms/image (max %.2f)\n",
+				std::fprintf(stderr,
+							 "[MANNEQUIN BILAN]            champ PROPRE : cellule %.1f mm, %u cellules, %u triangles "
+							 "sautes, %.2f ms/image (max %.2f)\n",
 							 1000.f * s->cellSize, s->sdfCells, s->sdfSkipped,
 							 s->frames ? (float32)(s->msSdfSum / (float64)s->frames) : 0.f, s->msSdfMax);
-			std::fprintf(stderr, "[MANNEQUIN BILAN]            contact : taux moyen %.1f %% des particules libres ; colliders a chaque iteration sur %u images / %u (rythme ADAPTATIF, mesure a l execution)\n",
+			std::fprintf(stderr,
+						 "[MANNEQUIN BILAN]            contact : taux moyen %.1f %% des particules libres ; colliders "
+						 "a chaque iteration sur %u images / %u (rythme ADAPTATIF, mesure a l execution)\n",
 						 s->frames ? 100.f * (float32)(s->contactRateSum / (float64)s->frames) : 0.f,
 						 s->framesEveryIteration, s->frames);
-			std::fprintf(stderr, "[MANNEQUIN BILAN]            etirement : max %.2f %% (un PIC), moyenne par image %.2f %%, %u images sur %u au-dessus de 5 %%\n",
-						 100.f * s->stretchMax, s->frames ? 100.f * (float32)(s->stretchSum / (float64)s->frames) : 0.f, s->stretchOver5, s->frames);
-			std::fprintf(stderr, "[MANNEQUIN BILAN]            (parite, indicative sur une coque non fermee : max %u, moyenne %.2f | profondeur max sous la peau %.1f mm) | CHAMP : penetration max %.3f mm, contacts max %u par le champ contre %u par les capsules\n",
-						 s->insideMax, s->frames ? (float32)s->insideSum / (float32)s->frames : 0.f, 1000.f * s->insideDepthMax,
-						 1000.f * s->sdfPenMax, s->sdfContactsMax, s->capsContactsMax);
+			std::fprintf(stderr,
+						 "[MANNEQUIN BILAN]            etirement : max %.2f %% (un PIC), moyenne par image %.2f %%, %u "
+						 "images sur %u au-dessus de 5 %%\n",
+						 100.f * s->stretchMax, s->frames ? 100.f * (float32)(s->stretchSum / (float64)s->frames) : 0.f,
+						 s->stretchOver5, s->frames);
+			std::fprintf(stderr,
+						 "[MANNEQUIN BILAN]            (parite, indicative sur une coque non fermee : max %u, moyenne "
+						 "%.2f | profondeur max sous la peau %.1f mm) | CHAMP : penetration max %.3f mm, contacts max "
+						 "%u par le champ contre %u par les capsules\n",
+						 s->insideMax, s->frames ? (float32)s->insideSum / (float32)s->frames : 0.f,
+						 1000.f * s->insideDepthMax, 1000.f * s->sdfPenMax, s->sdfContactsMax, s->capsContactsMax);
 		}
 	}
 

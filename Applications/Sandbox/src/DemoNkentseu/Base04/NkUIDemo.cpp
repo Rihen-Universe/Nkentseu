@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkUIDemo.cpp
  * @brief DEREGISTREE DU BUILD (campagne retrait NKUI, 2026-08-17, decision R1) : demo
@@ -599,7 +602,10 @@ int nkmain(const NkEntryState & /*state*/) {
 	bool showStats = true;
 
 	auto &ev = NkEvents();
-	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
+	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Corps de la fonction locale.
+		running = false;
+	});
 	ev.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {
 		W = static_cast<uint32>(e->GetWidth());
 		H = static_cast<uint32>(e->GetHeight());

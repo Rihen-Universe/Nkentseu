@@ -1,4 +1,7 @@
-﻿/*
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+/*
 	NkUIDemo.h - Un laboratoire de test pour les fonctionnalités de NkUI
 	Auteur: TEUGUIA TADJUIDJE Rodolf Séderis
 	License: Proprietary - All Rights Reserved (see LICENSE)
@@ -876,7 +879,8 @@ namespace nkentseu {
 				NkUIWindow::SetNextWindowPos({1274.f, 710.f});
 				NkUIWindow::SetNextWindowSize({320.f, 160.f});
 			}
-			if (NkUIWindow::Begin(ctx, wm, dl, *mFont, ls, "About", &mShowAbout, NkUIWindowFlags::NK_UIWindowFlags_No_Resize)) {
+			if (NkUIWindow::Begin(ctx, wm, dl, *mFont, ls, "About", &mShowAbout,
+								  NkUIWindowFlags::NK_UIWindowFlags_No_Resize)) {
 				NkUI::Text(ctx, ls, dl, *mFont, "NkUI Demo Test Lab");
 				NkUI::Text(ctx, ls, dl, *mFont, "Goal: validate widgets, scroll, input,");
 				NkUI::Text(ctx, ls, dl, *mFont, "textures, unicode and window behavior.");
@@ -1304,7 +1308,10 @@ namespace nkentseu {
 			pushTask(TaskId::Scene3D, "3D Scene", mShowScene3D);
 			pushTask(TaskId::SceneVp3D, "3D Scene VP", mShowSceneViewport3D);
 
-			std::sort(tasks, tasks + taskCount, [](const Task &a, const Task &b) { return a.order < b.order; });
+			std::sort(tasks, tasks + taskCount, [](const Task &a, const Task &b) {
+				// Critère d'ordre du tri.
+				return a.order < b.order;
+			});
 
 			for (int32 i = 0; i < taskCount; ++i) {
 				switch (tasks[i].id) {

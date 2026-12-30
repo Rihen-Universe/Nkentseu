@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file firsttriangle.cpp
  * @brief main8.cpp
@@ -69,7 +72,8 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 	desc.opengl.majorVersion = 4;
 	desc.opengl.minorVersion = 6;
 	desc.opengl.profile = NkGLProfile::NK_GLProfile_Core;
-	desc.opengl.contextFlags = NkGLContextFlags::NK_GLContextFlags_Forward_Compat | NkGLContextFlags::NK_GLContextFlags_Debug;
+	desc.opengl.contextFlags =
+		NkGLContextFlags::NK_GLContextFlags_Forward_Compat | NkGLContextFlags::NK_GLContextFlags_Debug;
 	desc.opengl.runtime.installDebugCallback = true;
 	desc.opengl.msaaSamples = 4;
 	desc.opengl.srgbFramebuffer = true;
