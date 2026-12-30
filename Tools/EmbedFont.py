@@ -14,9 +14,10 @@
 #
 # Sortie :
 #   NKFont/Embedded/<NomSymbolique>_data.h
+#   NKFont/Embedded/Data/<NomSymbolique>_data_NN.inl (les octets, 1 400 lignes au plus par morceau)
 #
 # Le fichier généré contient :
-#   - Les données compressées (deflate/zlib) du TTF en tableau C.
+#   - Le tableau C des données compressées (deflate/zlib) du TTF, dont les octets sont inclus depuis les morceaux .inl.
 #   - Les tailles originale et compressée.
 #   - Un snippet d'intégration dans NkFontEmbedded.cpp.
 #
@@ -34,6 +35,35 @@ import struct
 
 OUTPUT_DIR = "./scripts/Embedded"
 MAX_COLS   = 16  # octets par ligne dans le tableau C
+CHUNK_LINES = 1400  # lignes d'octets par morceau .inl (avec l'en-tête : moins de 1 500 lignes, § 11.11 de la refonte)
+AUTHOR    = "TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech"
+COPYRIGHT = "(c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés."
+
+# =============================================================================
+# DÉCOUPAGE DES OCTETS EN MORCEAUX
+# =============================================================================
+
+def write_chunks(hex_lines, font_name: str, data_dir: str):
+    """Écrit les lignes d'octets dans data_dir/<nom>_data_NN.inl ; rend les #include à placer dans l'initialiseur."""
+    os.makedirs(data_dir, exist_ok=True)
+    count = (len(hex_lines) + CHUNK_LINES - 1) // CHUNK_LINES
+    includes = []
+    for i in range(count):
+        name = f"{font_name}_data_{i + 1:02d}.inl"
+        head = [
+            "/**",
+            f" * @file {name}",
+            f" * @brief Octets compressés (deflate) de la police {font_name}, morceau {i + 1} sur {count}, inclus dans l'initialiseur de",
+            f" *        s{font_name}CompressedData ({font_name}_data.h).",
+            " * @details Auto-généré par Tools/EmbedFont.py, à ne pas éditer à la main.",
+            f" * @author {AUTHOR}",
+            f" * @copyright {COPYRIGHT}",
+            " */",
+        ]
+        with open(os.path.join(data_dir, name), 'w', encoding='utf-8') as f:
+            f.write('\n'.join(head + hex_lines[i * CHUNK_LINES:(i + 1) * CHUNK_LINES]) + '\n')
+        includes.append(f'#include "NKFont/Embedded/Data/{name}"')
+    return includes
 
 # =============================================================================
 # ENCODAGE BASE85 (compatible avec l'encodeur ImGui)
@@ -94,16 +124,27 @@ def generate_header(ttf_path: str, font_name: str, output_path: str):
     # ── Contenu du header ─────────────────────────────────────────────────
     guard = f"NK_NKFONT_EMBEDDED_{font_name.upper()}_DATA_H"
 
+    # Découpage (refonte du 30/12/2026, § 11.11 : 1 500 lignes au plus par fichier) : les lignes d'octets vont dans
+    # Data/<nom>_data_NN.inl, inclus dans l'initialiseur du tableau ; l'en-tête .h ne garde que les tailles et les #include.
+    chunk_includes = write_chunks(hex_lines, font_name, os.path.join(os.path.dirname(output_path) or '.', "Data"))
+
     lines = [
-        f"// Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER",
-        f"// Source  : {os.path.basename(ttf_path)}",
-        f"// Taille  : {original_size:,} octets (original), {compressed_size:,} (zlib)",
-        f"// Compression : {ratio:.1f}%",
-        f"//",
-        f"// Intégration dans NkFontEmbedded.cpp :",
-        f"//   #include \"{font_name}_data.h\"",
-        f"//   {{ \"{font_name}\", s{font_name}CompressedData, s{font_name}CompressedSize,",
-        f"//     s{font_name}OriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, \"License\" }},",
+        f"/**",
+        f" * @file {font_name}_data.h",
+        f" * @brief Les octets compressés (deflate) de la police {font_name}, lus par NkFontEmbedded.cpp seul.",
+        f" * @details Auto-généré par Tools/EmbedFont.py, à ne pas éditer à la main.",
+        f" *          Source  : {os.path.basename(ttf_path)}",
+        f" *          Taille  : {original_size:,} octets (original), {compressed_size:,} (zlib)",
+        f" *          Compression : {ratio:.1f}%",
+        f" *",
+        f" *          Intégration dans NkFontEmbedded.cpp :",
+        f" *            #include \"NKFont/Embedded/{font_name}_data.h\"",
+        f" *            {{ \"{font_name}\", s{font_name}CompressedData, s{font_name}CompressedSize,",
+        f" *              s{font_name}OriginalSize, NkFontKind::NK_FontKind_Vector, 0.f, \"License\" }},",
+        f" * @ingroup NKFont",
+        f" * @author {AUTHOR}",
+        f" * @copyright {COPYRIGHT}",
+        f" */",
         f"",
         f"#pragma once",
         f"#ifndef {guard}",
@@ -119,19 +160,16 @@ def generate_header(ttf_path: str, font_name: str, output_path: str):
         f"// Tableau de bytes compressés (hex) :",
         f"static const nkft_uint8  s{font_name}CompressedData[{compressed_size}] = {{",
     ]
-    lines.extend(hex_lines)
+    lines.extend(chunk_includes)
     lines.append("};")
     lines.append("")
     lines.append(f"// Version Base85 (20% plus compact, optionnel) :")
     lines.append(f"// static const char* s{font_name}Base85 =")
-    lines.extend(b85_lines[:1])  # juste la première ligne comme exemple
+    lines.extend('//' + l for l in b85_lines[:1])  # juste la première ligne comme exemple, en commentaire
     lines.append(f"// ... ({len(b85_lines)} lignes total)")
     lines.append("")
     lines.append(f"#endif // {guard}")
     lines.append("")
-    lines.append("// ============================================================")
-    lines.append("// Copyright © 2024-2026 Rihen. All rights reserved.")
-    lines.append("// ============================================================")
 
     # ── Écriture ──────────────────────────────────────────────────────────
     os.makedirs(os.path.dirname(output_path) if os.path.dirname(output_path) else '.', exist_ok=True)
