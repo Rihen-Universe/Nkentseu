@@ -35,7 +35,7 @@
  *            existantes (NkArchetype::MigrateFrom) et construction par défaut du nouveau
  *            composant (NkComponentPool::PushDefault via MigrateFrom). C'est exactement ce
  *            que fait AddImpl, mais piloté par cid. Le ComponentMeta du type DOIT déjà
- *            exister (le type a été enregistré au moins une fois — garanti par l'appel à
+ *            exister (le type a été enregistré au moins une fois : garanti par l'appel à
  *            NkRegisterComponentReflection<T>() côté contenu, et indispensable pour
  *            construire l'archétype). On documente cette précondition.
  *
@@ -138,7 +138,7 @@ namespace nkentseu {
 			 *        l'existant).
 			 *
 			 * @note Précondition : le ComponentMeta de `cid` doit être enregistré
-			 *       (taille/align/ctor connus) — sinon impossible de construire
+			 *       (taille/align/ctor connus) : sinon impossible de construire
 			 *       l'archétype. Pour les composants réfléchis, c'est garanti par
 			 *       NkRegisterComponentReflection<T>() (appelé au chargement du type).
 			 *
@@ -328,7 +328,7 @@ namespace nkentseu {
 			}
 
 			// =====================================================================
-			// 2 bis. LES RÉFÉRENCES D'ENTITÉS : UNE TABLE DE CORRESPONDANCE (27/11/2026, ecs-std-6)
+			// 2 bis. LES RÉFÉRENCES D'ENTITÉS : UNE TABLE DE CORRESPONDANCE (27/11/2026)
 			// =====================================================================
 			// Un NkEntityId (index, génération) ne vaut que dans le monde qui l'a donné : relu tel quel dans un
 			// autre monde, il désigne une AUTRE entité, ou aucune. Décision du coordinateur (27/11) : comme les
@@ -466,13 +466,17 @@ namespace nkentseu {
 
 			namespace detail {
 
+				/// @brief Profondeur maximale de descente dans les sous-structures à la recherche de références
+				///        d'entités.
 				constexpr uint32 kRefsMaxDepth = 8u;
 
+				/// @brief Le type réfléchi de NkEntityId, auquel le type d'un champ se compare.
+				/// @return La référence du type, valable tout le programme.
 				NKECS_INLINE const ::nkentseu::reflection::NkType &EntityIdType() noexcept {
 					return ::nkentseu::reflection::NkTypeOf<NkEntityId>();
 				}
 
-				// K si `t` est NkEntityId[K] (1 <= K <= 64), sinon 0.
+				/// @brief K si `t` est NkEntityId[K] (1 <= K <= 64), sinon 0.
 				template <uint32 K>
 				NKECS_INLINE uint32 EntityArrayLength(const ::nkentseu::reflection::NkType &t) noexcept {
 					if (t.GetSize() == sizeof(NkEntityId[K]) &&
@@ -486,6 +490,9 @@ namespace nkentseu {
 					}
 				}
 
+				/// @brief Longueur d'un tableau C de NkEntityId décrit par un type réfléchi.
+				/// @param t Type du champ.
+				/// @return Le nombre d'éléments (1 à 64) si t est un tableau de NkEntityId ; 0 sinon.
 				NKECS_INLINE uint32 EntityArrayLength(const ::nkentseu::reflection::NkType &t) noexcept {
 					if (t.GetCategory() != ::nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Array ||
 						t.GetSize() % sizeof(NkEntityId) != 0u) {
@@ -494,7 +501,7 @@ namespace nkentseu {
 					return EntityArrayLength<64u>(t);
 				}
 
-				// Le sous-type réfléchi d'une propriété (nullptr : pas une structure à descendre).
+				/// @brief Le sous-type réfléchi d'une propriété (nullptr : pas une structure à descendre).
 				NKECS_INLINE const ::nkentseu::reflection::NkClass *
 				NestedType(const ::nkentseu::reflection::NkType &t) noexcept {
 					return t.GetCategory() == ::nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Class
@@ -502,7 +509,8 @@ namespace nkentseu {
 							   : nullptr;
 				}
 
-				// Vrai si la classe (ses bases et ses sous-structures comprises) a au moins une référence d'entité.
+				/// @brief Vrai si la classe (ses bases et ses sous-structures comprises) a au moins une référence
+				///        d'entité.
 				NKECS_INLINE bool ContainsRefs(const ::nkentseu::reflection::NkClass *cls, uint32 depth) noexcept {
 					if (cls == nullptr || depth > kRefsMaxDepth) {
 						return false;
@@ -523,6 +531,11 @@ namespace nkentseu {
 					return false;
 				}
 
+				/// @brief Traduit une entité en identifiant LOCAL au fichier et tient les comptes.
+				/// @param e Entité référencée par un champ.
+				/// @param table Table d'écriture ; nullptr : tout vaut 0.
+				/// @param s Comptes mis à jour (nulles, hors du fichier, liées).
+				/// @return L'identifiant local, ou 0 si l'entité est invalide ou n'est pas dans le fichier.
 				NKECS_INLINE uint32 LocalRef(NkEntityId e, const NkEntityRefWriter *table,
 											 NkEntityRefStats &s) noexcept {
 					const uint32 local = table != nullptr ? table->Local(e) : 0u;
@@ -536,6 +549,11 @@ namespace nkentseu {
 					return local;
 				}
 
+				/// @brief Traduit un identifiant local lu dans le fichier en entité du monde et tient les comptes.
+				/// @param local Identifiant local ; 0 : référence nulle.
+				/// @param table Table de lecture ; nullptr : rien n'est retrouvé.
+				/// @param s Comptes mis à jour (nulles, hors du fichier, liées).
+				/// @return L'entité recréée, ou l'entité invalide si la référence est nulle ou introuvable.
 				NKECS_INLINE NkEntityId NewRef(nk_uint64 local, const NkEntityRefReader *table,
 											   NkEntityRefStats &s) noexcept {
 					if (local == 0u) {
@@ -551,6 +569,9 @@ namespace nkentseu {
 					return e;
 				}
 
+				/// @brief Lit une valeur d'archive comme un entier non signé.
+				/// @param v Valeur lue.
+				/// @return L'entier ; un entier signé négatif ou nul rend 0.
 				NKECS_INLINE nk_uint64 IntegerOf(const ::nkentseu::NkArchiveValue &v) noexcept {
 					if (v.IsUInt()) {
 						return v.raw.u;
@@ -564,8 +585,8 @@ namespace nkentseu {
 					return 0u;
 				}
 
-				// Pose dans `ar` (l'archive du composant, écrite par son hook) les références de `cls`, rendues
-				// LOCALES par `table`. Rend le nombre de champs de référence écrits (0 : `ar` n'est pas touchée).
+				/// @brief Pose dans `ar` (l'archive du composant, écrite par son hook) les références de `cls`, rendues
+				/// LOCALES par `table`. Rend le nombre de champs de référence écrits (0 : `ar` n'est pas touchée).
 				NKECS_INLINE uint32 WriteRefs(const ::nkentseu::reflection::NkClass *cls, const void *inst,
 											  ::nkentseu::NkArchive &ar, const NkEntityRefWriter *table,
 											  NkEntityRefStats &s, uint32 depth) noexcept {
@@ -617,8 +638,9 @@ namespace nkentseu {
 					return written;
 				}
 
-				// Le symétrique : chaque champ de référence de `inst` reçoit l'entité NEUVE de son identifiant local.
-				// Une clé absente laisse le champ à sa valeur (le défaut du composant neuf : nul).
+				/// @brief Le symétrique : chaque champ de référence de `inst` reçoit l'entité NEUVE de son identifiant
+				///        local.
+				/// Une clé absente laisse le champ à sa valeur (le défaut du composant neuf : nul).
 				NKECS_INLINE uint32 ReadRefs(const ::nkentseu::reflection::NkClass *cls, void *inst,
 											 const ::nkentseu::NkArchive &ar, const NkEntityRefReader *table,
 											 NkEntityRefStats &s, uint32 depth) noexcept {
@@ -805,7 +827,7 @@ namespace nkentseu {
 			// 3. SERIALISATION D'ENTITÉS ET DU MONDE
 			// =====================================================================
 			// Clé "entities" -> tableau d'objets, chaque objet = { "id": <local>, <composant>: {...}, ... }.
-			// (27/11/2026, ecs-std-6) « id » est l'identifiant LOCAL (1..N, le rang dans le fichier), celui des
+			// (27/11/2026) « id » est l'identifiant LOCAL (1..N, le rang dans le fichier), celui des
 			// {"ref": ...} ; avant, c'était le Pack() brut, « purement informatif ».
 
 			/**

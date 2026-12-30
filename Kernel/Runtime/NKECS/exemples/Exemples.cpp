@@ -9,7 +9,7 @@
  *           • Documenter les pièges courants et comment les éviter
  *
  *        🔹 AVERTISSEMENT IMPORTANT :
- *           • Ce fichier est DOCUMENTAIRE UNIQUEMENT — ne pas l'inclure dans le build
+ *           • Ce fichier est DOCUMENTAIRE UNIQUEMENT : ne pas l'inclure dans le build
  *           • Les exemples sont conçus pour être lus, pas compilés tels quels
  *           • Adaptez les snippets à votre architecture spécifique
  *
@@ -34,7 +34,7 @@
 /**
  * @brief Inclusions nécessaires pour utiliser le système de scènes.
  *
- * @note Ces includes sont donnés à titre indicatif — adaptez les chemins
+ * @note Ces includes sont donnés à titre indicatif : adaptez les chemins
  *       à votre structure de projet réelle.
  */
 /*
@@ -82,7 +82,7 @@ using namespace nkentseu::logger;
 class MainMenuScript : public NkSceneScript {
 	public:
 		/**
-		 * @brief Point d'entrée unique — appelé une fois au chargement du menu.
+		 * @brief Point d'entrée unique : appelé une fois au chargement du menu.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Spawn des éléments d'UI (boutons, logo, fond)
@@ -90,7 +90,7 @@ class MainMenuScript : public NkSceneScript {
 		 *    • Initialisation des variables d'état du menu
 		 *    • Souscription aux événements globaux (ex: achievements unlock)
 		 *
-		 * @warning Ne pas faire de chargements lourds ici — préférer une scène
+		 * @warning Ne pas faire de chargements lourds ici : préférer une scène
 		 *          de chargement dédiée si nécessaire.
 		 */
 		void OnBeginPlay() noexcept override {
@@ -99,28 +99,28 @@ class MainMenuScript : public NkSceneScript {
 			// ── Spawn des éléments d'UI statiques ───────────────────────
 			// Utilisation de GetScene() pour accéder à l'API "scène"
 			if (auto *scene = GetScene()) {
-				// Bouton "Jouer" — déclenche le chargement du niveau
+				// Bouton "Jouer" : déclenche le chargement du niveau
 				mButtonStart = scene->SpawnNode("UI_Button_Start");
 				ConfigureButton(mButtonStart, "JOUER", [this]() {
 					// Clic : lancer la partie.
 					OnStartGameClicked();
 				});
 
-				// Bouton "Options" — ouvre le sous-menu des paramètres
+				// Bouton "Options" : ouvre le sous-menu des paramètres
 				mButtonOptions = scene->SpawnNode("UI_Button_Options");
 				ConfigureButton(mButtonOptions, "OPTIONS", [this]() {
 					// Clic : ouvrir les options.
 					OnOptionsClicked();
 				});
 
-				// Bouton "Quitter" — ferme l'application
+				// Bouton "Quitter" : ferme l'application
 				mButtonQuit = scene->SpawnNode("UI_Button_Quit");
 				ConfigureButton(mButtonQuit, "QUITTER", [this]() {
 					// Clic : quitter.
 					OnQuitClicked();
 				});
 
-				// Logo du jeu — élément décoratif
+				// Logo du jeu : élément décoratif
 				auto logo = scene->SpawnNode("UI_Logo");
 				SetLogoAnimation(logo, AnimationType::Pulse);
 			}
@@ -135,7 +135,7 @@ class MainMenuScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Mise à jour principale — appelée chaque frame variable.
+		 * @brief Mise à jour principale : appelée chaque frame variable.
 		 * @param dt Delta-time en secondes depuis la frame précédente.
 		 *
 		 * 🔹 Usage typique :
@@ -183,7 +183,7 @@ class MainMenuScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Mise à jour tardive — appelée après OnTick(), avant le rendu.
+		 * @brief Mise à jour tardive : appelée après OnTick(), avant le rendu.
 		 * @param dt Delta-time en secondes.
 		 *
 		 * 🔹 Usage typique :
@@ -211,14 +211,14 @@ class MainMenuScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Notification de pause — appelé quand la scène est mise en pause.
+		 * @brief Notification de pause : appelé quand la scène est mise en pause.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Stopper les animations non-essentielles pour économiser du CPU
 		 *    • Mettre en sourdine l'ambiance sonore du menu
 		 *    • Afficher un overlay "PAUSE" si le menu reste visible
 		 *
-		 * @note La pause n'affecte PAS le rendu — le menu reste visible sauf
+		 * @note La pause n'affecte PAS le rendu : le menu reste visible sauf
 		 *       si explicitement caché via SetVisible(false).
 		 */
 		void OnPause() noexcept override {
@@ -229,7 +229,7 @@ class MainMenuScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Notification de reprise — appelé quand la scène est reprise.
+		 * @brief Notification de reprise : appelé quand la scène est reprise.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Reprendre les animations et les timers
@@ -247,7 +247,7 @@ class MainMenuScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Point de sortie — appelé avant le déchargement du menu.
+		 * @brief Point de sortie : appelé avant le déchargement du menu.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Sauvegarder les préférences utilisateur (volume, contrôles)
@@ -293,7 +293,7 @@ class MainMenuScript : public NkSceneScript {
 		 * @param onClick Callback à exécuter au clic.
 		 */
 		void ConfigureButton(NkEntityId buttonId, const char *text, NkFunction<void()> onClick) {
-			// Implémentation simplifiée — à adapter à votre système d'UI
+			// Implémentation simplifiée : à adapter à votre système d'UI
 			if (auto *world = GetWorld()) {
 				// Ajout du composant UIText pour l'affichage
 				world->Add<UIText>(buttonId, UIText{text});
@@ -447,7 +447,7 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Initialisation du niveau — appelé une fois au chargement.
+		 * @brief Initialisation du niveau : appelé une fois au chargement.
 		 *
 		 * 🔹 Étapes typiques :
 		 *    1. Chargement des assets spécifiques au niveau (meshes, textures)
@@ -456,7 +456,7 @@ class GameLevelScript : public NkSceneScript {
 		 *    4. Configuration de la caméra et de l'éclairage
 		 *    5. Initialisation des variables d'état gameplay
 		 *
-		 * @warning Éviter les chargements bloquants ici — préférer un
+		 * @warning Éviter les chargements bloquants ici : préférer un
 		 *          système de streaming asynchrone si les assets sont lourds.
 		 */
 		void OnBeginPlay() noexcept override {
@@ -490,7 +490,7 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Mise à jour physique déterministe — appelée à fréquence fixe.
+		 * @brief Mise à jour physique déterministe : appelée à fréquence fixe.
 		 * @param fixedDt Delta-time CONSTANT (ex: 0.016666... pour 60Hz).
 		 *
 		 * 🔹 Usage typique :
@@ -499,7 +499,7 @@ class GameLevelScript : public NkSceneScript {
 		 *    • Synchronisation réseau tick-based (si multijoueur)
 		 *    • Tout calcul qui doit être reproductible frame par frame
 		 *
-		 * @warning ⚠️ Le paramètre fixedDt est CONSTANT — ne pas le multiplier
+		 * @warning ⚠️ Le paramètre fixedDt est CONSTANT : ne pas le multiplier
 		 *          par un facteur variable sous peine de casser la physique.
 		 *          Utiliser tel quel : velocity += acceleration * fixedDt;
 		 */
@@ -528,7 +528,7 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Mise à jour gameplay principale — appelée chaque frame variable.
+		 * @brief Mise à jour gameplay principale : appelée chaque frame variable.
 		 * @param dt Delta-time VARIABLE depuis la frame précédente.
 		 *
 		 * 🔹 Usage typique :
@@ -569,7 +569,7 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Mise à jour tardive — après toute la logique gameplay.
+		 * @brief Mise à jour tardive : après toute la logique gameplay.
 		 * @param dt Delta-time en secondes.
 		 *
 		 * 🔹 Usage typique :
@@ -599,14 +599,14 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Notification de pause — niveau mis en pause.
+		 * @brief Notification de pause : niveau mis en pause.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Stopper la logique gameplay (ennemis, timers, physique)
 		 *    • Mettre en sourdine l'audio gameplay (garder l'UI audible)
 		 *    • Afficher le menu de pause avec options (reprendre, quitter, etc.)
 		 *
-		 * @note La pause n'affecte PAS le rendu — le niveau reste visible
+		 * @note La pause n'affecte PAS le rendu : le niveau reste visible
 		 *       sauf si explicitement caché.
 		 */
 		void OnPause() noexcept override {
@@ -624,7 +624,7 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Notification de reprise — niveau repris après pause.
+		 * @brief Notification de reprise : niveau repris après pause.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Reprendre les timers et la logique gameplay
@@ -649,7 +649,7 @@ class GameLevelScript : public NkSceneScript {
 		}
 
 		/**
-		 * @brief Point de sortie — nettoyage avant déchargement du niveau.
+		 * @brief Point de sortie : nettoyage avant déchargement du niveau.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Sauvegarde de la progression joueur (checkpoints, stats)
@@ -1056,7 +1056,7 @@ class GameLevelScript : public NkSceneScript {
  *    • Utiliser des lambdas pour les factories simples, des fonctions pour les complexes
  *    • Documenter le nom attendu de chaque scène pour éviter les typos
  *
- * @note Les factories retournent un NkSceneGraph* via new — le SceneManager
+ * @note Les factories retournent un NkSceneGraph* via new : le SceneManager
  *       en prend ownership et appelle delete au déchargement.
  */
 void Example_RegisterScenes(NkSceneManager &mgr) {
@@ -1067,21 +1067,21 @@ void Example_RegisterScenes(NkSceneManager &mgr) {
 	 * @return Pointeur vers la NkSceneGraph nouvellement créée.
 	 *
 	 * 🔹 Étapes de création :
-	 *    1. new NkSceneGraph(world, "MainMenu") — création de base
-	 *    2. SetScript<MainMenuScript>() — attachement du script métier
+	 *    1. new NkSceneGraph(world, "MainMenu") : création de base
+	 *    2. SetScript<MainMenuScript>() : attachement du script métier
 	 *    3. Spawn des éléments statiques (décor UI, logo, fond)
 	 *    4. Configuration initiale (caméra UI, ambiance sonore)
-	 *    5. Retour du pointeur — ownership transféré au SceneManager
+	 *    5. Retour du pointeur : ownership transféré au SceneManager
 	 */
 	mgr.Register("MainMenu", [](NkWorld &world) -> NkSceneGraph * {
 		// Création de la scène avec nom lisible pour debugging
 		auto *scene = new NkSceneGraph(world, "MainMenu");
 
-		// Attachement du script de scène — gère la logique interactive
+		// Attachement du script de scène : gère la logique interactive
 		scene->SetScript<MainMenuScript>();
 
 		// ── Spawn des éléments UI statiques ─────────────────────────
-		// Ces éléments ne nécessitent pas de logique complexe — purement visuels
+		// Ces éléments ne nécessitent pas de logique complexe : purement visuels
 		scene->SpawnNode("UI_Background");	// Fond décoratif
 		scene->SpawnNode("UI_Logo");		// Logo du jeu
 		scene->SpawnNode("UI_VersionText"); // Texte de version (ex: "v1.2.3")
@@ -1092,7 +1092,7 @@ void Example_RegisterScenes(NkSceneManager &mgr) {
 		// cam->SetOrthographic(true);
 		// cam->SetSize(1920, 1080);  // Résolution UI
 
-		return scene; // Ownership transféré — ne pas delete manuellement
+		return scene; // Ownership transféré : ne pas delete manuellement
 	});
 
 	// ── Scène : Niveau de Jeu ────────────────────────────────────────
@@ -1112,7 +1112,7 @@ void Example_RegisterScenes(NkSceneManager &mgr) {
 		scene->SetScript<GameLevelScript>(/*difficulty=*/2, /*levelIndex=*/1);
 
 		// Note : le spawn des ennemis/décor est géré dans OnBeginPlay()
-		// du script — pas besoin de le faire ici dans la factory
+		// du script : pas besoin de le faire ici dans la factory
 		// Cela garde la factory légère et la logique métier dans le script
 
 		return scene;
@@ -1128,14 +1128,14 @@ void Example_RegisterScenes(NkSceneManager &mgr) {
 	 *    • Maintenir l'immersion pendant les transitions longues
 	 *
 	 * 🔹 Pourquoi pas de script ?
-	 *    • La scène de chargement est purement visuelle — pas de logique métier
+	 *    • La scène de chargement est purement visuelle : pas de logique métier
 	 *    • La progression est gérée par le système de streaming d'assets
 	 *    • Évite la complexité inutile pour un cas d'usage simple
 	 */
 	mgr.Register("LoadingScreen", [](NkWorld &world) -> NkSceneGraph * {
 		auto *scene = new NkSceneGraph(world, "LoadingScreen");
 
-		// Pas de script — juste des éléments UI statiques
+		// Pas de script : juste des éléments UI statiques
 		scene->SpawnNode("Loading_Background"); // Fond sombre/blur
 		scene->SpawnNode("Loading_Bar");		// Barre de progression
 		scene->SpawnNode("Loading_Text");		// Texte "Chargement..."
@@ -1157,7 +1157,7 @@ void Example_RegisterScenes(NkSceneManager &mgr) {
 	 *    • Affiche automatiquement "LoadingScreen" pendant le chargement
 	 *
 	 * @note Si non défini, les transitions WithLoading() ignoreront l'écran
-	 *       de chargement et feront juste un fondu — moins immersif mais fonctionnel.
+	 *       de chargement et feront juste un fondu : moins immersif mais fonctionnel.
 	 */
 	mgr.SetLoadingScene("LoadingScreen");
 
@@ -1217,7 +1217,7 @@ void Example_SetupScheduler(NkScheduler &scheduler, NkSceneManager &mgr) {
 
 	// Alternative plus robuste : créer un système "SceneLifecycleForwarder"
 	// qui tient une référence au manager et forward vers GetCurrent()
-	// (implémentation optionnelle — voir bonus ci-dessous)
+	// (implémentation optionnelle : voir bonus ci-dessous)
 
 	// Enregistrement direct avec la scène courante (simple mais à ré-enregistrer si scène change)
 	if (mgr.HasScene()) {
@@ -1235,7 +1235,7 @@ void Example_SetupScheduler(NkScheduler &scheduler, NkSceneManager &mgr) {
 	 *    • Centralise la logique de forward dans un seul endroit
 	 *    • Plus robuste face aux changements dynamiques de scène
 	 *
-	 * @note Ce système n'est pas fourni par défaut — à implémenter si besoin.
+	 * @note Ce système n'est pas fourni par défaut : à implémenter si besoin.
 	 */
 	/*
 	class SceneLifecycleForwarder : public NkSystem {
@@ -1299,7 +1299,7 @@ void Example_SetupScheduler(NkScheduler &scheduler, NkSceneManager &mgr) {
  *    • Utiliser Fade(0.5f) pour l'expérience joueur normale
  *    • Utiliser WithLoading() pour les niveaux lourds avec streaming d'assets
  *
- * @warning LoadScene() est synchrone et bloquant — le thread appelant
+ * @warning LoadScene() est synchrone et bloquant : le thread appelant
  *          est suspendu pendant toute la durée du chargement.
  *          Pour du chargement asynchrone, utiliser une scène de chargement
  *          avec un système de background loading.
@@ -1314,7 +1314,7 @@ void Example_Transitions(NkSceneManager &mgr) {
 	 *    • Tests automatisés : vitesse d'exécution prioritaire
 	 *    • Transitions internes très rapides (ex: sous-menus UI)
 	 *
-	 * @note Le paramètre de transition est optionnel — Instant() est le défaut.
+	 * @note Le paramètre de transition est optionnel : Instant() est le défaut.
 	 */
 	mgr.LoadScene("MainMenu"); // Équivalent à LoadScene("MainMenu", NkSceneTransition::Instant())
 
@@ -1363,7 +1363,7 @@ void Example_Transitions(NkSceneManager &mgr) {
 	 *    • Maintient l'immersion avec des conseils gameplay ou du lore
 	 *    • Permet un feedback visuel de progression (barre qui avance)
 	 *
-	 * @warning La scène de chargement doit être LÉGÈRE — son rôle est de
+	 * @warning La scène de chargement doit être LÉGÈRE : son rôle est de
 	 *          masquer le chargement, pas de le prolonger. Éviter d'y mettre
 	 *          des assets lourds ou de la logique complexe.
 	 */
@@ -1455,7 +1455,7 @@ void Example_Transitions(NkSceneManager &mgr) {
  *    • Utiliser GetScript<T>() avec vérification nullptr pour le type-safe
  *    • Éviter de stocker des pointeurs vers le script au-delà de la frame
  *
- * @warning Les scripts de scène sont des singletons par scène — ne pas
+ * @warning Les scripts de scène sont des singletons par scène : ne pas
  *          créer plusieurs instances du même type de script pour une scène.
  */
 void Example_AccessScript(NkSceneManager &mgr) {
@@ -1469,7 +1469,7 @@ void Example_AccessScript(NkSceneManager &mgr) {
 	 *    • Permet un fallback ou un logging d'erreur gracieux
 	 *
 	 * @note HasScene() est plus rapide que GetCurrent() != nullptr car
-	 *       il évite le retour de pointeur — à privilégier dans les guards.
+	 *       il évite le retour de pointeur : à privilégier dans les guards.
 	 */
 	if (!mgr.HasScene()) {
 		logger.Warning("[AccessScript] Aucune scène active — opération ignorée\n");
@@ -1485,7 +1485,7 @@ void Example_AccessScript(NkSceneManager &mgr) {
 	 * 🔹 Comportement :
 	 *    • Retourne nullptr si la scène n'a pas de script attaché
 	 *    • Retourne nullptr si le script attaché n'est PAS de type T
-	 *    • Effectue un static_cast — aucun runtime check de type supplémentaire
+	 *    • Effectue un static_cast : aucun runtime check de type supplémentaire
 	 *
 	 * @warning Si le type ne correspond pas, le comportement est indéfini.
 	 *          Toujours vérifier le résultat != nullptr avant utilisation.
@@ -1501,11 +1501,11 @@ void Example_AccessScript(NkSceneManager &mgr) {
 	 */
 	GameLevelScript *gm = mgr.GetCurrent()->GetScript<GameLevelScript>();
 	if (gm) {
-		// Le script est présent et du bon type — interaction safe
+		// Le script est présent et du bon type : interaction safe
 		// gm->SetDifficulty(3);  // Exemple : augmenter la difficulté en debug
 		// gm->TriggerEvent("Debug_SpawnBoss");  // Exemple : déclencher un événement
 	} else {
-		// Script absent ou de type différent — logging pour debug
+		// Script absent ou de type différent : logging pour debug
 		logger.Warning("[AccessScript] GameLevelScript non trouvé sur la scène '%s'\n", mgr.GetCurrentName().CStr());
 	}
 
@@ -1519,7 +1519,7 @@ void Example_AccessScript(NkSceneManager &mgr) {
 	 *    • Conditions générales : "si la scène a un script, faire X"
 	 *    • Éviter d'appeler des méthodes sur un script potentiellement absent
 	 *
-	 * @note Ne donne aucune information sur le type du script — utiliser
+	 * @note Ne donne aucune information sur le type du script : utiliser
 	 *       GetScript<T>() si vous avez besoin d'interagir avec des méthodes
 	 *       spécifiques au type.
 	 */
@@ -1539,7 +1539,7 @@ void Example_AccessScript(NkSceneManager &mgr) {
 	 *    • Facilite les tests via injection de mock
 	 *
 	 * @warning Les singletons peuvent compliquer les tests et créer
-	 *          des dépendances cachées — à utiliser avec discernement.
+	 *          des dépendances cachées : à utiliser avec discernement.
 	 */
 	/*
 	// Dans n'importe quelle fonction, même hors des systèmes ECS :
@@ -1573,7 +1573,7 @@ void Example_AccessScript(NkSceneManager &mgr) {
 	 *         script->TriggerVictory();  // Callback si trouvé
 	 *     },
 	 *     []() {
-	 *         logger.Error("Impossible de déclencher la victoire — script non trouvé\n");
+	 *         logger.Error("Impossible de déclencher la victoire : script non trouvé\n");
 	 *     }
 	 * );
 	 * @endcode
@@ -1617,15 +1617,15 @@ void Example_AccessScript(NkSceneManager &mgr) {
  *    • Modifier les propriétés des entités en temps réel (inspecteur)
  *
  * 🔹 Défis spécifiques :
- *    • Le scheduler ECS est conçu pour le runtime — en mode édition,
+ *    • Le scheduler ECS est conçu pour le runtime : en mode édition,
  *      on veut souvent un contrôle manuel des mises à jour
  *    • Les modifications en mode édition ne doivent pas persister
  *      dans la scène runtime sauf explicitement sauvegardées
- *    • L'UI de l'éditeur et la scène de jeu peuvent coexister —
+ *    • L'UI de l'éditeur et la scène de jeu peuvent coexister
  *      gestion des inputs et du rendu en couches
  *
  * @note Cet exemple illustre un pattern courant mais n'est pas une
- *       implémentation complète — à adapter à votre architecture d'éditeur.
+ *       implémentation complète : à adapter à votre architecture d'éditeur.
  */
 class EditorLayer /* : public Layer */ {
 	public:
@@ -1645,7 +1645,7 @@ class EditorLayer /* : public Layer */ {
 		}
 
 		/**
-		 * @brief Mise à jour de l'EditorLayer — appelée chaque frame.
+		 * @brief Mise à jour de l'EditorLayer : appelée chaque frame.
 		 * @param dt Delta-time en secondes.
 		 *
 		 * 🔹 Comportement selon le mode :
@@ -1655,7 +1655,7 @@ class EditorLayer /* : public Layer */ {
 		 *      car le scheduler ECS peut être désactivé en mode édition
 		 *
 		 * @note En mode Play, on appelle directement Tick() sur la scène
-		 *       plutôt que de passer par le scheduler — plus de contrôle,
+		 *       plutôt que de passer par le scheduler : plus de contrôle,
 		 *       possibilité de pause/step frame par frame pour le debug.
 		 */
 		void OnUpdate(float dt) override {
@@ -1694,7 +1694,7 @@ class EditorLayer /* : public Layer */ {
 		 *    4. Optionnel : cacher l'UI de l'éditeur pour immersion
 		 *
 		 * @note La scène est chargée avec une transition Instant() car
-		 *       on est déjà dans l'éditeur — pas besoin d'animation.
+		 *       on est déjà dans l'éditeur : pas besoin d'animation.
 		 */
 		void OnPlay() {
 			if (mPlaying) {
@@ -1726,7 +1726,7 @@ class EditorLayer /* : public Layer */ {
 		 *    3. Restaurer l'état de la scène tel qu'en édition
 		 *    4. Optionnel : réafficher l'UI de l'éditeur
 		 *
-		 * @warning Ne pas delete la scène — elle est gérée par le SceneManager.
+		 * @warning Ne pas delete la scène : elle est gérée par le SceneManager.
 		 *          On veut juste revenir à l'état d'édition, pas détruire.
 		 */
 		void OnStop() {
@@ -1755,11 +1755,11 @@ class EditorLayer /* : public Layer */ {
 		 * @param sceneName Nom de la scène à charger dans l'éditeur.
 		 *
 		 * 🔹 Différence avec LoadScene() runtime :
-		 *    • Pas d'appel à BeginPlay() — on veut juste visualiser la scène
-		 *    • Pas de script de scène actif — éviter la logique gameplay
+		 *    • Pas d'appel à BeginPlay() : on veut juste visualiser la scène
+		 *    • Pas de script de scène actif : éviter la logique gameplay
 		 *    • Les entités sont spawnées mais "gelées" pour édition
 		 *
-		 * @note Cette méthode est spécifique à l'éditeur — ne pas l'utiliser
+		 * @note Cette méthode est spécifique à l'éditeur : ne pas l'utiliser
 		 *       dans le code runtime du jeu.
 		 */
 		void LoadSceneInEditor(const NkString &sceneName) {
@@ -1916,7 +1916,7 @@ class EditorLayer /* : public Layer */ {
  *    • Identifier les anti-patterns qui causent des bugs ou des perf issues
  *    • Fournir des alternatives robustes pour les cas problématiques
  *
- * @note Ces conseils sont basés sur l'expérience — adaptez-les à votre
+ * @note Ces conseils sont basés sur l'expérience : adaptez-les à votre
  *       contexte spécifique (taille de l'équipe, type de jeu, contraintes).
  */
 
@@ -1938,7 +1938,7 @@ class EditorLayer /* : public Layer */ {
  * @code
  * void SafeContextUsage(NkSceneScript* script) {
  *     if (!script) {
- *         logger.Error("Script null — opération ignorée\n");
+ *         logger.Error("Script null : opération ignorée\n");
  *         return;
  *     }
  *
@@ -1955,7 +1955,7 @@ else {
 }
 
 *@endcode * / void Example_SafePointerChecks() {
-	// Implémentation illustrative — voir commentaire ci-dessus
+	// Implémentation illustrative : voir commentaire ci-dessus
 }
 
 // ── 2. Mettre en cache les résultats de Find* pour éviter les queries répétées ─
@@ -1998,36 +1998,36 @@ else {
  *             mCachedEnemies = FindGameObjectsWithTag("Enemy");  // Query O(n)
  *             mEnemiesCacheValid = true;
  *         }
- *         return mCachedEnemies;  // Retour par const ref — pas de copie
+ *         return mCachedEnemies;  // Retour par const ref : pas de copie
  *     }
  * };
  * @endcode
  */
 void Example_CachingPattern() {
-    // Implémentation illustrative — voir commentaire ci-dessus
+    // Implémentation illustrative : voir commentaire ci-dessus
 }
 
 // ── 3. Utiliser OnEndPlay() pour le nettoyage garanti ──────────────
 /**
  * @brief Pattern RAII pour les ressources acquises dans OnBeginPlay().
- * 
+ *
  * 🔹 Pourquoi ?
  *    • OnEndPlay() est TOUJOURS appelé avant la destruction de la scène
  *    • Même en cas d'exception, de crash contrôlé, ou de changement de scène
  *    • Garantit que les ressources ne fuient pas et que l'état est propre
- * 
+ *
  * 🔹 Quoi nettoyer ?
  *    • Assets chargés spécifiquement pour la scène (textures, sons)
  *    • Souscriptions aux événements globaux (pour éviter des callbacks dangling)
  *    • Timers, coroutines, ou autres systèmes asynchrones
  *    • Pointeurs vers des entités qui vont être détruites
- * 
+ *
  * @example
  * @code
  * class ResourceManagingScript : public NkSceneScript {
  *     AssetHandle mLoadedAsset;
  *     EventSubscriptionId mGlobalEventSub;
- * 
+ *
  * public:
  *     void OnBeginPlay() noexcept override {
  *         mLoadedAsset = LoadHeavyAsset("level_data");  // Acquisition
@@ -2048,7 +2048,7 @@ void Example_CachingPattern() {
 ;
 
 *@endcode * / void Example_ResourceCleanup() {
-	// Implémentation illustrative — voir commentaire ci-dessus
+	// Implémentation illustrative : voir commentaire ci-dessus
 }
 
 // ── 4. Préférer DestroyGameObject() ou world.DestroyDeferred() selon le contexte ─
@@ -2073,7 +2073,7 @@ void Example_CachingPattern() {
  *     // ❌ DANS une query : utiliser DestroyDeferred
  *     world->Query<HealthComponent>().ForEach([world](NkEntityId id, HealthComponent& h) {
  *         if (h.value <= 0) {
- *             world->DestroyDeferred(id);  // ✅ Sécurisé — destruction après la query
+ *             world->DestroyDeferred(id);  // ✅ Sécurisé : destruction après la query
  *         }
  *     });
  *
@@ -2086,7 +2086,7 @@ void Example_CachingPattern() {
  * @endcode
  */
 void Example_SafeDestruction() {
-	// Implémentation illustrative — voir commentaire ci-dessus
+	// Implémentation illustrative : voir commentaire ci-dessus
 }
 
 // ── 5. Documenter l'ordre d'appel attendu des callbacks lifecycle ─
@@ -2105,14 +2105,14 @@ void Example_SafeDestruction() {
  * @example
  * @code
  * /// @lifecycle Order: BeginPlay → (FixedTick)* → Tick → LateTick → EndPlay
- * /// @thread MainThread — tous les callbacks sont appelés depuis le thread principal
+ * /// @thread MainThread : tous les callbacks sont appelés depuis le thread principal
  * class WellDocumentedScript : public NkSceneScript {
  *     // ... implémentation ...
  * };
  * @endcode
  */
 void Example_LifecycleDocumentation() {
-	// Implémentation illustrative — voir commentaire ci-dessus
+	// Implémentation illustrative : voir commentaire ci-dessus
 }
 
 // =====================================================================
@@ -2129,11 +2129,11 @@ void Example_LifecycleDocumentation() {
  *    • Rend le code plus difficile à tester et à maintenir
  *
  * ✅ Alternative : laisser NkSceneLifecycleSystem appeler les callbacks
- *    via le scheduler — c'est son rôle exclusif.
+ *    via le scheduler : c'est son rôle exclusif.
  *
  * @code
  * // ❌ À ÉVITER :
- * myScript->OnTick(dt);  // Appel manuel — risque d'incohérence d'état
+ * myScript->OnTick(dt);  // Appel manuel : risque d'incohérence d'état
  *
  * // ✅ FAIRE :
  * // Laisser le scheduler appeler OnTick() automatiquement
@@ -2142,7 +2142,7 @@ void Example_LifecycleDocumentation() {
  * @endcode
  */
 void Example_AvoidManualLifecycleCalls() {
-	// Placeholder — voir commentaire ci-dessus
+	// Placeholder : voir commentaire ci-dessus
 }
 
 // ── 2. Stocker des références aux résultats de Find* au-delà de leur validité ─
@@ -2151,13 +2151,13 @@ void Example_AvoidManualLifecycleCalls() {
  *
  * 🔹 Pourquoi c'est dangereux ?
  *    • Une entité peut être détruite entre le Find* et l'utilisation du pointeur
- *    • Le pointeur devient dangling — déréférencement = crash ou corruption
+ *    • Le pointeur devient dangling : déréférencement = crash ou corruption
  *    • Difficile à debugger car le bug peut apparaître loin du Find* original
  *
  * ✅ Alternatives :
  *    • Toujours vérifier IsValid() avant d'utiliser un NkGameObject
  *    • Utiliser un cache avec invalidation (voir bonne pratique #2)
- *    • Stocker l'ID (NkEntityId) plutôt qu'un pointeur — plus robuste
+ *    • Stocker l'ID (NkEntityId) plutôt qu'un pointeur : plus robuste
  *
  * @code
  * // ❌ À ÉVITER :
@@ -2175,7 +2175,7 @@ void Example_AvoidManualLifecycleCalls() {
  * @endcode
  */
 void Example_AvoidDanglingReferences() {
-	// Placeholder — voir commentaire ci-dessus
+	// Placeholder : voir commentaire ci-dessus
 }
 
 // ── 3. Oublier de vérifier IsValid() sur les GameObjects retournés ─
@@ -2199,12 +2199,12 @@ void Example_AvoidDanglingReferences() {
  * if (obj.IsValid()) {  // ✅ Vérification explicite
  *     obj.DoSomething();
  * } else {
- *     logger.Warning("Objet 'Missing' non trouvé — opération ignorée\n");
+ *     logger.Warning("Objet 'Missing' non trouvé : opération ignorée\n");
  * }
  * @endcode
  */
 void Example_AlwaysCheckIsValid() {
-	// Placeholder — voir commentaire ci-dessus
+	// Placeholder : voir commentaire ci-dessus
 }
 
 // ── 4. Utiliser SpawnPrefab avec un prefab invalide ───────────────
@@ -2231,12 +2231,12 @@ void Example_AlwaysCheckIsValid() {
  *         go.SetPosition(...);
  *     }
  * } else {
- *     logger.Error("Prefab non chargé — spawn ignoré\n");
+ *     logger.Error("Prefab non chargé : spawn ignoré\n");
  * }
  * @endcode
  */
 void Example_ValidatePrefabBeforeSpawn() {
-	// Placeholder — voir commentaire ci-dessus
+	// Placeholder : voir commentaire ci-dessus
 }
 
 // ── 5. Modifier l'état du monde dans OnEndPlay() sans FlushDeferred ─
@@ -2253,18 +2253,18 @@ void Example_ValidatePrefabBeforeSpawn() {
  * @code
  * // ❌ À ÉVITER :
  * void OnEndPlay() override {
- *     GetWorld()->Destroy(someEntity);  // ❌ Destruction immédiate — risque d'itération pendante
+ *     GetWorld()->Destroy(someEntity);  // ❌ Destruction immédiate : risque d'itération pendante
  * }
  *
  * // ✅ FAIRE :
  * void OnEndPlay() override {
  *     GetWorld()->DestroyDeferred(someEntity);  // ✅ Marqué pour destruction après les queries
- *     GetWorld()->FlushDeferred();  // ✅ Applique les destructions avant retour — safe
+ *     GetWorld()->FlushDeferred();  // ✅ Applique les destructions avant retour : safe
  * }
  * @endcode
  */
 void Example_SafeCleanupInEndPlay() {
-	// Placeholder — voir commentaire ci-dessus
+	// Placeholder : voir commentaire ci-dessus
 }
 
 /** @} */ // end of BestPractices_Examples group
@@ -2282,10 +2282,10 @@ void Example_SafeCleanupInEndPlay() {
  *    • Les patterns d'usage recommandés et les pièges à éviter
  *
  * 🔹 Ressources complémentaires :
- *    • @ref NkSceneGraph — Documentation de la classe de scène de base
- *    • @ref NkSceneManager — Documentation du gestionnaire de chargement
- *    • @ref NkSceneLifecycleSystem — Documentation des systèmes ECS de lifecycle
- *    • @ref NkScheduler — Documentation du scheduler ECS pour l'ordonnancement
+ *    • @ref NkSceneGraph : Documentation de la classe de scène de base
+ *    • @ref NkSceneManager : Documentation du gestionnaire de chargement
+ *    • @ref NkSceneLifecycleSystem : Documentation des systèmes ECS de lifecycle
+ *    • @ref NkScheduler : Documentation du scheduler ECS pour l'ordonnancement
  *
  * 🔹 Support et contribution :
  *    • Bugs/feature requests : ouvrir un ticket sur le tracker du projet

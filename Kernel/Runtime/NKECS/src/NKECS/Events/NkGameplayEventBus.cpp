@@ -29,7 +29,7 @@ namespace nkentseu {
 	namespace ecs {
 
 		// =====================================================================
-		// 🔧 NkIEventQueue — Définition du destructeur virtuel
+		// 🔧 NkIEventQueue : Définition du destructeur virtuel
 		// =====================================================================
 
 		/**
@@ -46,7 +46,7 @@ namespace nkentseu {
 		NkIEventQueue::~NkIEventQueue() noexcept = default;
 
 		// =====================================================================
-		// 🚌 NkGameplayEventBus — Méthodes publiques non-template
+		// 🚌 NkGameplayEventBus : Méthodes publiques non-template
 		// =====================================================================
 
 		/**
@@ -56,7 +56,7 @@ namespace nkentseu {
 		 *    1. Acquiert le mutex global mMutex (NkLockGuard)
 		 *    2. Parcourt séquentiellement mEntries[0..mCount-1]
 		 *    3. Pour chaque entrée avec queue != nullptr :
-		 *       • Appelle queue->Drain() — exécute les événements du canal
+		 *       • Appelle queue->Drain() : exécute les événements du canal
 		 *       • La purge des handlers inactifs est gérée par chaque canal
 		 *
 		 * 🔹 Ordre d'exécution :
@@ -87,10 +87,10 @@ namespace nkentseu {
 		 *    • Debug : reset de l'état événementiel pour tests reproductibles
 		 *    • Optimisation : skip des événements non critiques en cas de lag sévère
 		 *
-		 * @note N'affecte PAS les handlers souscrits — seule la file d'attente est vidée.
+		 * @note N'affecte PAS les handlers souscrits : seule la file d'attente est vidée.
 		 *       Les futurs Queue() après Clear() seront traités normalement au prochain Drain().
 		 *
-		 * @warning Thread-safe via NkLockGuard — peut être appelé depuis n'importe quel thread.
+		 * @warning Thread-safe via NkLockGuard : peut être appelé depuis n'importe quel thread.
 		 *          Si appelé depuis un thread différent de celui qui fait Queue(),
 		 *          assurez-vous de la cohérence métier (ex: ne pas Clear() pendant
 		 *          qu'un autre thread ajoute des événements critiques).
@@ -109,14 +109,14 @@ namespace nkentseu {
 		 * @return true si au moins un canal a !Empty(), false sinon.
 		 *
 		 * 🔹 Complexité : O(n) où n = nombre de canaux actifs (≤ kMaxChannels = 256).
-		 *          Négligeable en pratique — peut être appelé fréquemment.
+		 *          Négligeable en pratique : peut être appelé fréquemment.
 		 *
 		 * 🔹 Usage typique :
 		 *    • Déterminer si le jeu peut passer en état "idle" ou "pause"
 		 *    • Debug : vérifier qu'aucun événement n'est "perdu" ou oublié
 		 *    • Optimisation : skip de mises à jour coûteuses si aucun événement en attente
 		 *
-		 * @note Thread-safe via NkLockGuard — retourne un snapshot cohérent
+		 * @note Thread-safe via NkLockGuard : retourne un snapshot cohérent
 		 *       de l'état des files au moment de l'appel.
 		 *
 		 * @warning Le résultat peut devenir obsolète immédiatement après le retour
@@ -134,7 +134,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// (25/11/2026, scripts) Événements SANS GABARIT (déclarations : NkGameplayEventBus.h)
+		// (25/11/2026) Événements SANS GABARIT (déclarations : NkGameplayEventBus.h)
 		// =====================================================================
 
 		// Marque des identifiants d'abonnement sans gabarit : le bit de poids fort (les
@@ -181,7 +181,7 @@ namespace nkentseu {
 			if (event == nullptr || typeId == kInvalidComponentId) {
 				return;
 			}
-			// (25/11/2026, scripts-2) Copie sous le verrou, appels verrou rendu (voir l'en-tête).
+			// (25/11/2026) Copie sous le verrou, appels verrou rendu (voir l'en-tête).
 			RawCall rawCalls[kMaxRawSubscribers];
 			uint32 rawCount = 0;
 			NkIEventQueue *channel = nullptr;

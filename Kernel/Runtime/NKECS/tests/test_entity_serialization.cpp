@@ -235,7 +235,7 @@ static void TestWorldRoundTrip() {
 }
 
 // =============================================================================
-// TEST 3 (27/11/2026, ecs-std-6) : la TABLE DE CORRESPONDANCE des NkEntityId.
+// TEST 3 (27/11/2026) : la TABLE DE CORRESPONDANCE des NkEntityId.
 // CRITÈRES (écrits AVANT la mesure) : un composant NK_REFLECT « Lien » (cible : EntityId, poids). Dans src, a -> b,
 // b -> a, c -> x (x vivant, HORS de la liste écrite {a, b, c}). Écrits par SerializeEntities, passés en JSON, relus par
 // DeserializeEntities dans un monde DÉJÀ PEUPLÉ (5 entités, 2 détruites puis recréées : index et générations

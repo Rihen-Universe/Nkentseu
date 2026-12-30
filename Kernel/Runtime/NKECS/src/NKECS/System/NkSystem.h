@@ -25,7 +25,7 @@
 #include "NKECS/NkECSDefines.h"
 #include "NKECS/Core/NkTypeRegistry.h"
 #include "NKCore/NkTraits.h" // traits::NkMove (NkLambdaSystem)
-// (26/11/2026, ecs-std) Le lot std:: : <functional>, <string>, <vector> et <typeindex> retirés. std::function ->
+// (26/11/2026) Le lot std:: : <functional>, <string>, <vector> et <typeindex> retirés. std::function ->
 // NkFunction, std::vector<std::type_index> -> NkVector<NkSystemTypeId> (une empreinte de type, plus bas),
 // std::remove_const_t -> traits::NkRemoveConst_t. Témoins : Engine/Noge/tests/test_ordonnanceur_sans_std.cpp.
 #include "NKContainers/Sequential/NkVector.h"
@@ -41,7 +41,7 @@ namespace nkentseu {
 		class NkWorld;
 
 		// =====================================================================
-		// NkSystemTypeId (26/11/2026, ecs-std) — l'identité d'un type de système, sans std::type_index
+		// NkSystemTypeId (26/11/2026) : l'identité d'un type de système, sans std::type_index
 		// =====================================================================
 		// L'empreinte FNV-1a de la signature de NkSystemTypeKey<T>, qui nomme T en toutes lettres : la même
 		// valeur dans tous les modules (un exécutable et ses DLL de script), comme std::type_index, dont la
@@ -58,6 +58,8 @@ namespace nkentseu {
 		using NkSystemTypeId = uint64;
 
 		namespace detail {
+			/// @brief Calcule l'identité du type T à partir du nom complet de cette fonction instanciée.
+			/// @return L'empreinte FNV-1a de 64 bits, calculée une seule fois par type.
 			template <typename T> [[nodiscard]] inline NkSystemTypeId NkSystemTypeKeyRaw() noexcept {
 				static const NkSystemTypeId sKey = FNV1a(NKENTSEU_FUNCTION_NAME);
 				return sKey;
@@ -86,12 +88,12 @@ namespace nkentseu {
 		 * @ingroup ECSSystems
 		 */
 		enum class NkSystemGroup : uint8 {
-			NK_SystemGroup_Pre_Update = 0,	 // Avant la logique principale (ex: traitement des entrées)
-			NK_SystemGroup_Update = 1,		 // Logique de jeu principale (déplacement, IA, etc.)
-			NK_SystemGroup_Post_Update = 2,	 // Après Update (ex: caméra, préparation du rendu)
-			NK_SystemGroup_Fixed_Update = 3, // Physique à taux fixe (indépendant du delta time)
-			NK_SystemGroup_Render = 4,		 // Préparation des commandes de rendu
-			NK_SystemGroup_Count			 // Nombre total de groupes (utilitaire)
+			NK_SystemGroup_Pre_Update = 0,	 ///< Avant la logique principale (ex: traitement des entrées)
+			NK_SystemGroup_Update = 1,		 ///< Logique de jeu principale (déplacement, IA, etc.)
+			NK_SystemGroup_Post_Update = 2,	 ///< Après Update (ex: caméra, préparation du rendu)
+			NK_SystemGroup_Fixed_Update = 3, ///< Physique à taux fixe (indépendant du delta time)
+			NK_SystemGroup_Render = 4,		 ///< Préparation des commandes de rendu
+			NK_SystemGroup_Count			 ///< Nombre total de groupes (utilitaire)
 		};
 
 		// =====================================================================
@@ -107,18 +109,19 @@ namespace nkentseu {
 		 */
 		struct NkSystemDesc {
 				// --- Masques de composants ---
-				NkComponentMask readMask;	 // Composants lus (accès en lecture seule)
-				NkComponentMask writeMask;	 // Composants écrits (accès en écriture)
-				NkComponentMask excludeMask; // Composants exclus des requêtes internes (optimisation)
+				NkComponentMask readMask;	 ///< Composants lus (accès en lecture seule)
+				NkComponentMask writeMask;	 ///< Composants écrits (accès en écriture)
+				NkComponentMask excludeMask; ///< Composants exclus des requêtes internes (optimisation)
 
 				// --- Ordonnancement ---
-				NkSystemGroup group = NkSystemGroup::NK_SystemGroup_Update; // Groupe d'appartenance
-				bool runInParallel = true;		// Peut s'exécuter en parallèle si pas de conflit
-				float32 priority = 0.0f;		// Priorité au sein du groupe (plus petit = plus tôt)
+				NkSystemGroup group = NkSystemGroup::NK_SystemGroup_Update; ///< Groupe d'appartenance
+				bool runInParallel = true;		///< Peut s'exécuter en parallèle si pas de conflit
+				float32 priority = 0.0f;		///< Priorité au sein du groupe (plus petit = plus tôt)
+				/// @brief Nom du système, pour le débogage et les journaux.
 				const char *name = "<unnamed>"; // Nom du système (débogage)
 
 				// --- Dépendances explicites ---
-				NkVector<NkSystemTypeId> afterTypes; // Types de systèmes à exécuter avant celui-ci (ecs-std : était
+				NkVector<NkSystemTypeId> afterTypes; ///< Types de systèmes à exécuter avant celui-ci (était
 													 // std::vector<std::type_index>)
 
 				// -----------------------------------------------------------------
@@ -160,7 +163,7 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// (ecs-std) était afterTypes.push_back(std::type_index(typeid(OtherSystem)))
+				// était afterTypes.push_back(std::type_index(typeid(OtherSystem)))
 				/**
 				 * @fn After
 				 * @brief Déclare que ce système tourne après le système de type OtherSystem (même groupe).
@@ -259,6 +262,7 @@ namespace nkentseu {
 		 */
 		class NkSystem {
 			public:
+				/// @brief Destructeur virtuel : un système se détruit par son interface.
 				virtual ~NkSystem() noexcept = default;
 
 				/**
@@ -314,7 +318,7 @@ namespace nkentseu {
 					return mEnabled;
 				}
 
-				// (25/11/2026, scripts-2) Prévient le système d'un CHANGEMENT d'état (OnEnable / OnDisable),
+				// (25/11/2026) Prévient le système d'un CHANGEMENT d'état (OnEnable / OnDisable),
 				// comme OnStartRunning / OnStopRunning d'Unity. Avant : OnEnable et OnDisable n'étaient
 				// appelés nulle part (banc Engine/Noge/tests/test_angelscript_banc_commun.cpp, s1).
 				/**
@@ -360,20 +364,23 @@ namespace nkentseu {
 				 * @typedef ExecFn
 				 * @brief La fonction exécutée : `void(NkWorld &world, float32 dt)`.
 				 */
-				using ExecFn = NkFunction<void(NkWorld &, float32)>; // (ecs-std) était std::function
+				using ExecFn = NkFunction<void(NkWorld &, float32)>; // était std::function
 
-				// Constructeur prenant un descripteur et une fonction.
-				// (25/11/2026) traits::NkMove au lieu de std::move (règle : zéro std::) ; banc
-				// Engine/Noge/tests/test_cycle_de_vie.cpp, c14 (la lambda tourne une fois par Run).
+				/// @brief Constructeur prenant un descripteur et une fonction.
+				/// (25/11/2026) traits::NkMove au lieu de std::move (règle : zéro std::) ; banc
+				/// Engine/Noge/tests/test_cycle_de_vie.cpp, c14 (la lambda tourne une fois par Run).
 				NkLambdaSystem(NkSystemDesc desc, ExecFn fn) noexcept
 					: mDesc(traits::NkMove(desc)), mFn(traits::NkMove(fn)) {
 				}
 
-				// Implémentation de l'interface NkSystem.
+				/// @brief Implémentation de l'interface NkSystem.
 				NkSystemDesc Describe() const override {
 					return mDesc;
 				}
 
+				/// @brief Appelle la fonction fournie, si elle existe.
+				/// @param world Monde sur lequel le système agit.
+				/// @param dt Durée de l'image (ou du pas fixe), en secondes.
 				void Execute(NkWorld &world, float32 dt) override {
 					if (mFn) {
 						mFn(world, dt);

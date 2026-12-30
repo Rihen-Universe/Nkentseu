@@ -3,7 +3,7 @@ classe: NkWorld
 ---
 # NkWorld
 
-<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
+<!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen -->
 
 ## Résumé
 

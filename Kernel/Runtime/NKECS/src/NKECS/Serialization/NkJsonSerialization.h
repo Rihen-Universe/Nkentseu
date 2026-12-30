@@ -8,7 +8,7 @@
  *            (NKReflection -> NKSerialization), sans dépendre de la couche Engine (Noge).
  *
  *            AVANT (cassé) : ce fichier incluait `../Prefab/NkPrefab.h` et
- *            `../VisualScript/NkBlueprint.h` — qui n'existent PAS dans NKECS (Kernel) :
+ *            `../VisualScript/NkBlueprint.h` : qui n'existent PAS dans NKECS (Kernel) :
  *            ils appartiennent à Noge (Engine). Cela violait l'ordre des couches
  *            (Kernel -> Engine interdit) et le fichier ne compilait pas en standalone.
  *            Il dépendait en plus de `nlohmann/json` et de `<fstream>` (STL), contraires
@@ -56,7 +56,7 @@ namespace nkentseu {
 		namespace serialization {
 
 			// =====================================================================
-			// 1. SERIALISATION D'UN COMPOSANT — API TYPE-SAFE (par type T)
+			// 1. SERIALISATION D'UN COMPOSANT : API TYPE-SAFE (par type T)
 			// =====================================================================
 			/**
 			 * @fn SerializeComponent
@@ -100,7 +100,7 @@ namespace nkentseu {
 			}
 
 			// =====================================================================
-			// 2. SERIALISATION D'UN COMPOSANT — API TYPE-ERASED (par ComponentMeta)
+			// 2. SERIALISATION D'UN COMPOSANT : API TYPE-ERASED (par ComponentMeta)
 			// =====================================================================
 			// Utile pour la sérialisation d'une ENTITÉ : on parcourt le masque de
 			// composants, on récupère le ComponentMeta de chaque ComponentId et on
@@ -161,7 +161,7 @@ namespace nkentseu {
 #endif // NKECS_SERIALIZATION_NKJSONSERIALIZATION_H
 
 // =============================================================================
-// NOTE — CE QUI A ÉTÉ DÉPLACÉ / RETIRÉ (réparation Phase 4)
+// NOTE : CE QUI A ÉTÉ DÉPLACÉ / RETIRÉ (réparation Phase 4)
 // =============================================================================
 //
 // RETIRÉ de ce fichier (violait Kernel -> Engine + STL) :
@@ -173,7 +173,7 @@ namespace nkentseu {
 //   - SaveToFile/LoadFromFile(NkPrefab)
 //   - SaveBlueprintToFile/LoadBlueprintFromFile(NkBlueprintGraph)
 //
-// À DÉPLACER VERS NOGE (Engine) — logique Prefab/Blueprint :
+// À DÉPLACER VERS NOGE (Engine) : logique Prefab/Blueprint :
 //   La (dé)sérialisation de NkPrefab et NkBlueprintGraph est de la logique
 //   d'éditeur de jeu et doit être réécrite côté Noge sur NkArchive +
 //   NkJSONWriter/NkJSONReader (zero-STL), en réutilisant pour les COMPOSANTS

@@ -47,9 +47,9 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constructeur
 				// -----------------------------------------------------------------
-				// Crée automatiquement l'archétype vide (id = 0) qui ne contient aucun
-				// composant. Cet archétype sert de point de départ pour les entités
-				// nouvellement créées avant l'ajout de leur premier composant.
+				/// @brief Crée automatiquement l'archétype vide (id = 0) qui ne contient aucun
+				/// composant. Cet archétype sert de point de départ pour les entités
+				/// nouvellement créées avant l'ajout de leur premier composant.
 				NkArchetypeGraph() noexcept {
 					mEmptyArchetypeId = AllocArchetype(NkComponentMask{});
 				}
@@ -57,7 +57,7 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Destructeur
 				// -----------------------------------------------------------------
-				// Libère tous les archétypes alloués dynamiquement.
+				/// @brief Libère tous les archétypes alloués dynamiquement.
 				~NkArchetypeGraph() noexcept {
 					for (uint32 i = 0; i < mNumArchetypes; ++i) {
 						if (mArchetypes[i] != nullptr) {
@@ -70,15 +70,17 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Sémantique de copie interdite (ressource unique par monde)
 				// -----------------------------------------------------------------
+				/// @brief Copie interdite : un monde n'a qu'un graphe d'archétypes.
 				NkArchetypeGraph(const NkArchetypeGraph &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkArchetypeGraph &operator=(const NkArchetypeGraph &) = delete;
 
 				// -----------------------------------------------------------------
 				// Sémantique de déplacement (transfert de propriété des archétypes)
 				// -----------------------------------------------------------------
-				// Le graphe possède les NkArchetype* alloués dynamiquement : un move
-				// doit transférer ces pointeurs ET neutraliser la source afin que son
-				// destructeur ne libère pas une seconde fois (anti double-free).
+				/// @brief Le graphe possède les NkArchetype* alloués dynamiquement : un move
+				/// doit transférer ces pointeurs ET neutraliser la source afin que son
+				/// destructeur ne libère pas une seconde fois (anti double-free).
 				NkArchetypeGraph(NkArchetypeGraph &&other) noexcept {
 					MoveFrom(other);
 				}

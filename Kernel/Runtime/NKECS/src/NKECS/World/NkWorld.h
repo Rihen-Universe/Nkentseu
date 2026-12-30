@@ -22,21 +22,21 @@
  *        🔹 Ce que NkWorld fournit :
  *           - CreateEntity() / Destroy() / DestroyDeferred()
  *           - Add<T> / Remove<T> / Get<T> / Has<T> / Set<T>
- *           - Query<Ts...> — itération cache-friendly sur les archétypes
- *           - Subscribe<T> / Emit<T> / QueueEvent<T> — bus d'événements
- *           - FlushDeferred() / DrainEvents() — gestion sécurisée
+ *           - Query<Ts...> : itération cache-friendly sur les archétypes
+ *           - Subscribe<T> / Emit<T> / QueueEvent<T> : bus d'événements
+ *           - FlushDeferred() / DrainEvents() : gestion sécurisée
  *
  *        🔹 Modifications par rapport à la version précédente (v2) :
- *           • SUPPRESSION de CreateGameObject<T>() — appartient à Nkentseu
- *           • SUPPRESSION de CreatePrefabInstance<T>() — appartient à Nkentseu
- *           • SUPPRESSION de CreateBatch() — simplifié via NkEntityBuilder::BuildBatch()
+ *           • SUPPRESSION de CreateGameObject<T>() : appartient à Nkentseu
+ *           • SUPPRESSION de CreatePrefabInstance<T>() : appartient à Nkentseu
+ *           • SUPPRESSION de CreateBatch() : simplifié via NkEntityBuilder::BuildBatch()
  *           • Ajout de CreateBatch() propre sans dépendance à NkGameObject
  *           • std::vector → NkVector (conteneur maison, pas d'allocation dynamique)
  *           • std::function → NkFunction (wrapper léger sans heap)
  *           • typeid().name() → NkTypeRegistry::TypeName<T>() (noms lisibles)
  *
  *        ⚠️ Les fichiers internes (NkArchetype, NkComponentPool, etc.) peuvent encore
- *           utiliser la STL temporairement — ils ne font pas partie de l'API publique.
+ *           utiliser la STL temporairement : ils ne font pas partie de l'API publique.
  * @version 3.0
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -58,10 +58,10 @@ namespace nkentseu {
 
 		// Forward declaration pour les relations circulaires
 		class NkWorld;
-		class NkParallelCommandBuffer; // (27/11/2026, ecs-std-6) NKECS/World/NkCommandBuffer.h
+		class NkParallelCommandBuffer; // (27/11/2026) NKECS/World/NkCommandBuffer.h
 
 		// =====================================================================
-		// 🏗️ NkEntityBuilder — API fluente pour la création chaînée d'entités
+		// 🏗️ NkEntityBuilder : API fluente pour la création chaînée d'entités
 		// =====================================================================
 		/**
 		 * @class NkEntityBuilder
@@ -71,6 +71,8 @@ namespace nkentseu {
 		 */
 		class NkEntityBuilder {
 			public:
+				/// @brief Prépare la création d'une entité dans un monde.
+				/// @param world Monde où l'entité sera créée ; il doit vivre plus longtemps que le builder.
 				explicit NkEntityBuilder(NkWorld &world) noexcept;
 
 				/**
@@ -111,19 +113,23 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// 📦 NkBatchBuilder — Création optimisée d'entités en masse
+		// 📦 NkBatchBuilder : Création optimisée d'entités en masse
 		// =====================================================================
 		/**
 		 * @class NkBatchBuilder
 		 * @brief Builder pour créer plusieurs entités avec les mêmes composants.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/monde.cpp (extrait « lot »).
-		 * @note Ce builder crée des entités ECS génériques — pour créer
+		 * @note Ce builder crée des entités ECS génériques : pour créer
 		 *       des GameObjects (couche Nkentseu), utiliser
 		 *       NkGameObjectFactory::CreateBatch() défini dans Nkentseu.
 		 * @ingroup ECSWorld
 		 */
 		class NkBatchBuilder {
 			public:
+				/// @brief Prépare la création d'un lot d'entités.
+				/// @param world Monde où les entités seront créées.
+				/// @param out Tableau de count cases qui reçoit les identifiants créés.
+				/// @param count Nombre d'entités à créer.
 				NkBatchBuilder(NkWorld &world, NkEntityId *out, uint32 count) noexcept;
 
 				/**
@@ -157,7 +163,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// 🌍 NkWorld — Façade principale du système ECS
+		// 🌍 NkWorld : Façade principale du système ECS
 		// =====================================================================
 		/**
 		 * @class NkWorld
@@ -185,23 +191,30 @@ namespace nkentseu {
 		class NkWorld {
 			public:
 				// ── Constructeurs / Destructeur ──────────────────────────────
+				/// @brief Construit un monde vide.
 				NkWorld() noexcept;
-				// (27/11/2026, ecs-std-6) défini dans NkWorld.cpp : il libère le tampon de commandes entre fils.
+				// (27/11/2026) défini dans NkWorld.cpp : il libère le tampon de commandes entre fils.
 				// ~NkWorld() noexcept = default;
+				/// @brief Détruit le monde ; défini dans NkWorld.cpp parce qu'il libère le tampon de commandes entre
+				///        fils.
 				~NkWorld() noexcept;
 
+				/// @brief Copie interdite : un monde possède ses archétypes, ses entités et son bus d'événements.
 				NkWorld(const NkWorld &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkWorld &operator=(const NkWorld &) = delete;
 
-				// NON déplaçable : le membre mEventBus (NkGameplayEventBus) contient un
-				// threading::NkMutex dont le move est explicitement supprimé. Un
-				// `= default` ici serait MENSONGER (le compilateur le supprimerait
-				// silencieusement). On le marque donc `= delete` explicitement pour
-				// refléter l'API réelle. Note : NkArchetypeGraph et NkEntityIndex sont
-				// eux movables proprement (vrai move déclaré, anti double-free), mais
-				// ne suffisent pas à rendre NkWorld déplaçable tant que l'EventBus ne
-				// l'est pas.
+				/// @brief NON déplaçable : le membre mEventBus (NkGameplayEventBus) contient un
+				/// threading::NkMutex dont le move est explicitement supprimé. Un
+				/// `= default` ici serait MENSONGER (le compilateur le supprimerait
+				/// silencieusement). On le marque donc `= delete` explicitement pour
+				/// refléter l'API réelle. Note : NkArchetypeGraph et NkEntityIndex sont
+				/// eux movables proprement (vrai move déclaré, anti double-free), mais
+				/// ne suffisent pas à rendre NkWorld déplaçable tant que l'EventBus ne
+				/// l'est pas.
 				NkWorld(NkWorld &&) noexcept = delete;
+				/// @brief Affectation par déplacement interdite, pour la même raison que le constructeur par
+				///        déplacement.
 				NkWorld &operator=(NkWorld &&) noexcept = delete;
 
 				// ── Création d'entités ───────────────────────────────────────
@@ -412,7 +425,7 @@ namespace nkentseu {
 				 */
 				template <typename T> void Set(NkEntityId id, const T &value) noexcept;
 
-				// ── (25/11/2026, scripts) Accès SANS GABARIT, par NkComponentId ──
+				// ── (25/11/2026) Accès SANS GABARIT, par NkComponentId ──
 				// Pour les hôtes de script et le Blueprint (CONCEPTION_SCRIPTS.md, M10) : le
 				// composant peut n'avoir aucun type C++ (NkTypeRegistry::RegisterDynamic).
 				// Corps dans NkWorld.cpp. Banc : tests/test_monde_brut.cpp.
@@ -459,6 +472,7 @@ namespace nkentseu {
 				// comps[i] est l'adresse du composant ids[i] de cette entité. Ne pas ajouter ni
 				// retirer de composant pendant le parcours (même règle que Query).
 				// Rend le nombre d'entités visitées.
+				/// @brief Nombre maximal de composants demandés à ForEachRaw ; au-delà, l'appel ne visite rien.
 				static constexpr uint32 kMaxRawQuery = 16u;
 				/**
 				 * @typedef NkRawEachFn
@@ -614,7 +628,7 @@ namespace nkentseu {
 							NK_DeferredOp_Remove,
 							NK_DeferredOp_Destroy,
 							NK_DeferredOp_Call
-						}; // Call : (27/11/2026, ecs-std-5) Defer
+						}; // Call : (27/11/2026) Defer
 						Kind kind;
 						NkEntityId entity;
 						NkComponentId componentId = kInvalidComponentId;
@@ -626,7 +640,7 @@ namespace nkentseu {
 				NkGameplayEventBus mEventBus;
 				NkVector<DeferredOp> mDeferredOps;
 				NkParallelCommandBuffer *mParallel =
-					nullptr; // (27/11/2026, ecs-std-6) possédé, créé par le constructeur
+					nullptr; // (27/11/2026) possédé, créé par le constructeur
 		};
 
 		// =====================================================================

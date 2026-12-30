@@ -124,7 +124,7 @@ static void TestRegistration() {
 	const reflection::NkProperty *pScale = cls->GetProperty("scale");
 	EXPECT_TRUE(pScale != nullptr && pScale->GetOffset() == offsetof(Transform, scale));
 
-	// (26/11/2026, scripts-7, écrit avant la mesure) La TAILLE de chaque champ que décrivent les macros NK_FIELD*
+	// (26/11/2026, écrit avant la mesure) La TAILLE de chaque champ que décrivent les macros NK_FIELD*
 	// (sizeof(_T::Champ) depuis le retrait de std::declval) est celle du C++ : 4, 4 et 1 octets, des constantes
 	// écrites ici, sans le registre. Avant ce témoin, aucun banc ne voyait cette taille (mutation M24 : + 1, verte).
 	const NkTypeInfo *info = NkReflectRegistry::Global().Get(NkIdOf<Transform>());

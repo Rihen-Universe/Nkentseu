@@ -177,21 +177,24 @@ namespace nkentseu {
 			 *       tableaux, qui doivent donc vivre tout le programme. 64 champs au plus (kMaxFields).
 			 */
 			template <typename T> struct NkComponentReflectionStore {
-					static constexpr nk_usize kMaxFields = 64u;
+					static constexpr nk_usize kMaxFields = 64u; ///< Nombre maximal de champs réfléchis par composant.
 
-					// NkType n'a pas de constructeur par defaut : on reserve un
-					// buffer aligne et on construit via placement new.
+					/// @brief NkType n'a pas de constructeur par defaut : on reserve un
+					/// buffer aligne et on construit via placement new.
 					alignas(
 						::nkentseu::reflection::NkType) unsigned char typeBuf[kMaxFields *
 																			  sizeof(::nkentseu::reflection::NkType)];
+					/// @brief Tampon aligné où les NkProperty sont construits sur place (même raison que typeBuf).
 					alignas(::nkentseu::reflection::NkProperty) unsigned char propBuf
 						[kMaxFields * sizeof(::nkentseu::reflection::NkProperty)];
+					/// @brief Tampon aligné où le NkClass est construit sur place.
 					alignas(::nkentseu::reflection::NkClass) unsigned char classBuf[sizeof(
 						::nkentseu::reflection::NkClass)];
 
+					/// @brief Le NkClass construit dans classBuf ; nullptr tant que rien n'est construit.
 					::nkentseu::reflection::NkClass *cls = nullptr;
-					nk_usize fieldCount = 0;
-					bool built = false;
+					nk_usize fieldCount = 0; ///< Nombre de champs effectivement construits.
+					bool built = false; ///< Vrai une fois la construction faite (elle ne se fait qu'une fois).
 
 					/**
 					 * @fn TypeAt
@@ -314,15 +317,15 @@ namespace nkentseu {
 				for (nk_usize i = 0; i < n; ++i) {
 					const NkFieldInfo &f = info->fields[i];
 
-					// 4.a — NkType du champ (categorie mappee, size/align du champ).
+					// 4.a : NkType du champ (categorie mappee, size/align du champ).
 					const NkTypeCategory cat = FieldTypeToCategory(f.type);
 					NkType *fieldType = new (store.TypeAt(i)) NkType(f.name, // nom du champ comme nom de type proxy
 																	 f.size, // sizeof du champ
 																	 f.size ? f.size : 1, // alignement best-effort
 																	 cat);
 
-					// 4.b — NkProperty (acces direct par offset).
-					// (27/11/2026, ecs-std-6) Un champ NK_FieldType_Entity_ID prend le type REEL NkTypeOf<NkEntityId>()
+					// 4.b : NkProperty (acces direct par offset).
+					// (27/11/2026) Un champ NK_FieldType_Entity_ID prend le type REEL NkTypeOf<NkEntityId>()
 					// : sous le type proxy (NK_TypeCategory_Uint_64), NkReflectSerializer ecrivait le Pack() BRUT et le
 					// relisait tel quel dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est
 					// plus ecrit par le pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit
@@ -333,11 +336,11 @@ namespace nkentseu {
 					NkProperty *prop =
 						new (store.PropAt(i)) NkProperty(f.name, propType, static_cast<nk_usize>(f.offset), 0u);
 
-					// 4.c — Metaflags : les bits NkMetaFlag (ECS) sont IDENTIQUES
-					// a NkReflectMeta (NKReflection) — pont 1:1 (cf. NkReflectMeta.h).
+					// 4.c : Metaflags : les bits NkMetaFlag (ECS) sont IDENTIQUES
+					// a NkReflectMeta (NKReflection) : pont 1:1 (cf. NkReflectMeta.h).
 					prop->AddMetaFlags(static_cast<nk_uint64>(f.metaFlags));
 
-					// 4.d — Range / tooltip / categorie / displayName.
+					// 4.d : Range / tooltip / categorie / displayName.
 					if (f.HasFlag(NK_MetaFlag_Range)) {
 						prop->SetRange(f.minValue, f.maxValue);
 					}

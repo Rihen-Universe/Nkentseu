@@ -26,11 +26,11 @@
 namespace nkentseu {
 	namespace ecs {
 
-// Macro documentaire — sans effet sur le code, pour annotation Doxygen
+// Macro documentaire : sans effet sur le code, pour annotation Doxygen
 #define NK_EVENT(Type) /* no-op */
 
 		// =====================================================================
-		// 🎭 NkIEventQueue — Interface type-erased pour les canaux d'événements
+		// 🎭 NkIEventQueue : Interface type-erased pour les canaux d'événements
 		// =====================================================================
 		/**
 		 * @struct NkIEventQueue
@@ -44,7 +44,7 @@ namespace nkentseu {
 		 *    • Clear() : vide la file sans exécuter les événements
 		 *    • Empty() : vérifie si la file est vide
 		 *
-		 * @note Interface minimale — les méthodes typées (Subscribe, Emit, etc.)
+		 * @note Interface minimale : les méthodes typées (Subscribe, Emit, etc.)
 		 *       sont exposées via NkEventChannel<T> et NkGameplayEventBus.
 		 *
 		 * @warning Destructeur virtuel noexcept : essentiel pour la suppression
@@ -81,7 +81,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn EmitErased
-				 * @brief (25/11/2026, scripts) Émission EFFACÉE de type : l'appelant garantit que
+				 * @brief (25/11/2026) Émission EFFACÉE de type : l'appelant garantit que
 				 *        `event` pointe un événement du type de ce canal (NkGameplayEventBus::EmitRaw).
 				 * @note Non pure : un canal qui ne la surcharge pas ignore l'émission.
 				 */
@@ -90,7 +90,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// 📡 NkEventChannel<T> — Canal typé pour événements de type T
+		// 📡 NkEventChannel<T> : Canal typé pour événements de type T
 		// =====================================================================
 		/**
 		 * @class NkEventChannel
@@ -111,8 +111,8 @@ namespace nkentseu {
 		 *    • Essentiel pour éviter les modifications de structure pendant l'itération ECS
 		 *
 		 * 🔹 Gestion mémoire :
-		 *    • Handlers stockés dans NkVector<HandlerEntry> — pas d'allocation par handler
-		 *    • File d'attente dans NkVector<T> — allocation unique au premier Queue()
+		 *    • Handlers stockés dans NkVector<HandlerEntry> : pas d'allocation par handler
+		 *    • File d'attente dans NkVector<T> : allocation unique au premier Queue()
 		 *    • Swap local dans Drain() pour éviter la réentrance et les itérations invalides
 		 *
 		 * @warning Ne pas conserver de références aux événements émis au-delà du callback :
@@ -146,10 +146,10 @@ namespace nkentseu {
 				 *
 				 * 🔹 Comportement :
 				 *    • Le handler est copié/moved dans un HandlerEntry interne
-				 *    • L'ID est généré incrémentalement (mNextId++) — unique par canal
+				 *    • L'ID est généré incrémentalement (mNextId++) : unique par canal
 				 *    • Thread-safe via NkLockGuard sur mMutex
 				 *
-				 * @note Le handler reçoit l'événement par const reference — pas de copie.
+				 * @note Le handler reçoit l'événement par const reference : pas de copie.
 				 *       Si le handler doit modifier l'événement, utiliser un type mutable.
 				 *
 				 * @warning Les handlers sont appelés dans l'ordre d'abonnement.
@@ -182,7 +182,7 @@ namespace nkentseu {
 				 * 🔹 Comportement :
 				 *    • Parcours séquentiel de tous les handlers actifs
 				 *    • Appel synchrone de chaque handler avec l'événement
-				 *    • Thread-safe via NkLockGuard — bloque les autres threads
+				 *    • Thread-safe via NkLockGuard : bloque les autres threads
 				 *
 				 * @warning ⚠️ Ne pas appeler Emit() pendant l'itération sur une query ECS
 				 *          si les handlers peuvent modifier la structure du monde.
@@ -205,7 +205,7 @@ namespace nkentseu {
 				 *    • Performance : batche plusieurs événements pour un seul parcours handlers
 				 *    • Flexibilité : permet d'annuler (Clear()) avant exécution
 				 *
-				 * @note L'événement est copié dans mQueue — assurez-vous que T est copiable.
+				 * @note L'événement est copié dans mQueue : assurez-vous que T est copiable.
 				 *       Pour éviter la copie, utiliser Queue(T&&) avec sémantique de move.
 				 */
 				void Queue(const T &event) noexcept;
@@ -273,7 +273,7 @@ namespace nkentseu {
 				 * @brief Retourne le nombre de handlers actuellement souscrits.
 				 * @return Nombre d'entrées dans mHandlers (actives + inactives avant purge).
 				 *
-				 * @note Thread-safe via NkLockGuard — peut être appelé depuis n'importe quel thread.
+				 * @note Thread-safe via NkLockGuard : peut être appelé depuis n'importe quel thread.
 				 *       Pour des métriques performance-critical, envisager un compteur atomique.
 				 */
 				[[nodiscard]] uint32 HandlerCount() const noexcept;
@@ -305,7 +305,7 @@ namespace nkentseu {
 		};
 
 		// =====================================================================
-		// 🚌 NkGameplayEventBus — Façade principale pour événements gameplay
+		// 🚌 NkGameplayEventBus : Façade principale pour événements gameplay
 		// =====================================================================
 		/**
 		 * @class NkGameplayEventBus
@@ -320,14 +320,14 @@ namespace nkentseu {
 		 * 🔹 Architecture interne :
 		 *    • Tableau fixe mEntries[kMaxChannels] pour stockage inline des canaux
 		 *    • Placement-new dans storage[] pour éviter les allocations heap par canal
-		 *    • Recherche linéaire par TypeId pour GetOrCreate/Find — O(n) mais n ≤ 256
+		 *    • Recherche linéaire par TypeId pour GetOrCreate/Find : O(n) mais n ≤ 256
 		 *
 		 * 🔹 Différence avec EventBus (moteur) :
 		 *    • NkGameplayEventBus : événements métier entre systèmes ECS (DamageEvent, QuestCompleted)
 		 *    • EventBus (Core) : événements bas-niveau plateforme (NkKeyPressEvent, NkWindowResize)
-		 *    • Les deux peuvent coexister — choisir selon le niveau d'abstraction
+		 *    • Les deux peuvent coexister : choisir selon le niveau d'abstraction
 		 *
-		 * @warning NkGameplayEventBus n'est PAS un singleton global — instanciez-le
+		 * @warning NkGameplayEventBus n'est PAS un singleton global : instanciez-le
 		 *          dans votre NkWorld ou GameManager selon l'architecture souhaitée.
 		 * @note Exemple compilé : Docs/exemples/Runtime/NKECS/evenements.cpp. L'objet est gros (tableau de
 		 *       canaux de taille fixe) : l'exemple le crée par new.
@@ -348,7 +348,7 @@ namespace nkentseu {
 				 *    • Pas de collision entre canaux : même HandleId, TypeId différent → ID différent
 				 *    • Compact : un uint64 suffit pour identifier globalement un abonnement
 				 *
-				 * @note L'encodage est interne — les utilisateurs manipulent opaque SubscriptionId.
+				 * @note L'encodage est interne : les utilisateurs manipulent opaque SubscriptionId.
 				 */
 				using SubscriptionId = uint64;
 
@@ -369,7 +369,7 @@ namespace nkentseu {
 				 * @note Thread-safe via NkLockGuard sur mMutex du bus.
 				 *       Le premier Subscribe<T>() alloue le canal inline (placement-new).
 				 *
-				 * @warning Le handler reçoit const T& — ne pas modifier l'événement sauf si T
+				 * @warning Le handler reçoit const T& : ne pas modifier l'événement sauf si T
 				 *          est explicitement mutable. Pour des modifications, utiliser
 				 *          un événement wrapper avec champs mutable ou pointer.
 				 */
@@ -383,14 +383,14 @@ namespace nkentseu {
 				 *
 				 * 🔹 Vérification de type :
 				 *    • Extrait le HandleId local : id & 0xFFFFFFFF
-				 *    • Trouve le canal par TypeId<T>() — retourne nullptr si type inconnu
+				 *    • Trouve le canal par TypeId<T>() : retourne nullptr si type inconnu
 				 *    • Appelle channel.Unsubscribe(handleId) si le canal existe
 				 *
 				 * @note Silencieusement ignoré si :
 				 *    • Le type T n'a jamais eu de canal créé
 				 *    • Le HandleId n'existe plus (déjà désabonné ou purgé)
 				 *
-				 * @warning Ne pas désabonner un handler pendant son propre exécution —
+				 * @warning Ne pas désabonner un handler pendant son propre exécution
 				 *          le marquage comme inactif est sûr, mais la purge effective
 				 *          n'aura lieu qu'au prochain Drain().
 				 */
@@ -405,7 +405,7 @@ namespace nkentseu {
 				 *
 				 * 🔹 Comportement :
 				 *    • Trouve le canal NkEventChannel<T> via Find<T>()
-				 *    • Si trouvé : appelle channel.Emit(event) — exécution synchrone
+				 *    • Si trouvé : appelle channel.Emit(event), exécution synchrone
 				 *    • Si non trouvé : aucun handler n'est appelé (silencieux)
 				 *
 				 * @warning ⚠️ Emit() est synchrone et bloque le thread courant via NkLockGuard.
@@ -437,7 +437,7 @@ namespace nkentseu {
 				 *    • Performance : batche plusieurs événements pour un seul parcours handlers
 				 *    • Flexibilité : permet Clear() pour annuler avant exécution
 				 *
-				 * @note GetOrCreate<T>() garantit que le canal existe — allocation inline
+				 * @note GetOrCreate<T>() garantit que le canal existe : allocation inline
 				 *       au premier appel pour ce type. Thread-safe via NkLockGuard.
 				 */
 				template <typename T> void Queue(const T &event) noexcept;
@@ -450,11 +450,11 @@ namespace nkentseu {
 				 */
 				template <typename T> void Queue(T &&event) noexcept;
 
-				// ── (25/11/2026, scripts) Événements SANS GABARIT ────────────
+				// ── (25/11/2026) Événements SANS GABARIT ────────────
 				// Pour les hôtes de script et le Blueprint : le type d'événement est désigné par son
 				// identifiant NkTypeRegistry (IdOf<T>() pour un type C++, RegisterDynamic pour un
 				// événement déclaré par un script). Corps dans NkGameplayEventBus.cpp.
-				// (25/11/2026, scripts-2) Les abonnés sans gabarit sont COPIÉS sous le verrou du bus, puis
+				// (25/11/2026) Les abonnés sans gabarit sont COPIÉS sous le verrou du bus, puis
 				// appelés verrou RENDU (EmitRaw et Emit<T>) : un rappel peut émettre à son tour, s'abonner
 				// ou se désabonner (un désabonné pendant l'émission reçoit encore CETTE émission, comme les
 				// événements de C#). Avant : interblocage (le verrou SRW n'est pas réentrant). Les abonnés
@@ -465,6 +465,7 @@ namespace nkentseu {
 				 * @note `event` pointe les octets d'un événement du type abonné ; il ne vit que le temps de l'appel.
 				 */
 				using NkRawEventFn = void (*)(void *userData, const void *event);
+				/// @brief Nombre maximal d'abonnés sans gabarit ; au-delà, l'abonnement est refusé.
 				static constexpr uint32 kMaxRawSubscribers = 128u;
 				/**
 				 * @fn SubscribeRaw
@@ -533,7 +534,7 @@ namespace nkentseu {
 				 * @brief Vérifie s'il reste des événements en attente sur n'importe quel canal.
 				 * @return true si au moins un canal a !Empty(), false sinon.
 				 *
-				 * @note Thread-safe via NkLockGuard — peut être appelé depuis n'importe quel thread.
+				 * @note Thread-safe via NkLockGuard : peut être appelé depuis n'importe quel thread.
 				 *       Utile pour :
 				 *       • Déterminer si le jeu peut passer en état "idle"
 				 *       • Debug : vérifier qu'aucun événement n'est "perdu"
@@ -556,7 +557,7 @@ namespace nkentseu {
 				 *    • En production : remplacer par un allocateur d'arènes dédié si besoin
 				 *
 				 * @warning static_assert dans GetOrCreate() vérifie que sizeof(NkEventChannel<T>)
-				 *          tient dans storage[] — assertion compile-time pour sécurité.
+				 *          tient dans storage[] : assertion compile-time pour sécurité.
 				 */
 				struct ChannelEntry {
 						// TypeId du canal (via NkTypeRegistry::TypeId<T>())
@@ -565,14 +566,14 @@ namespace nkentseu {
 						// Pointeur polymorphique vers l'interface NkIEventQueue
 						NkIEventQueue *queue = nullptr;
 
-						// Buffer inline pour placement-new du canal — évite heap allocation
+						// Buffer inline pour placement-new du canal : évite heap allocation
 						uint8 storage[sizeof(NkEventChannel<int>) * 4] = {};
 				};
 
 				// Nombre maximum de types d'événements distincts supportés
 				static constexpr uint32 kMaxChannels = 256u;
 
-				// Tableau fixe d'entrées de canaux — pas d'allocation dynamique
+				// Tableau fixe d'entrées de canaux : pas d'allocation dynamique
 				ChannelEntry mEntries[kMaxChannels] = {};
 
 				// Nombre de canaux actuellement actifs (≤ kMaxChannels)
@@ -582,7 +583,7 @@ namespace nkentseu {
 				mutable threading::NkRecursiveMutex mMutex; // récursif (26/12/2026) : Drain tient ce verrou pendant les
 															// rappels, qui peuvent appeler Unsubscribe/Queue
 
-				// (25/11/2026, scripts) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
+				// (25/11/2026) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
 				struct RawEntry {
 						NkComponentId typeId = kInvalidComponentId;
 						NkRawEventFn fn = nullptr;
@@ -594,11 +595,11 @@ namespace nkentseu {
 				uint32 mRawCount = 0;
 				uint32 mRawNextId = 1;
 
-				// (25/11/2026, scripts) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
-				// (25/11/2026, scripts-2) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
+				// (25/11/2026) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
+				// (25/11/2026) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
 				void DispatchRawNoLock(NkComponentId typeId, const void *event) noexcept;
 
-				// (25/11/2026, scripts-2) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
+				// (25/11/2026) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
 				// sur la pile ne coûte rien quand personne n'écoute).
 				struct RawCall {
 						NkRawEventFn fn;
@@ -626,10 +627,10 @@ namespace nkentseu {
 				 *       • Retour du nouveau canal
 				 *
 				 * @note Thread-safe via NkLockGuard du bus (appelé depuis Subscribe/Queue publics).
-				 *       La création de canal est rare (premier événement de ce type) — impact négligeable.
+				 *       La création de canal est rare (premier événement de ce type) : impact négligeable.
 				 *
 				 * @warning Le placement-new dans storage[] suppose que sizeof(NkEventChannel<T>)
-				 *          ≤ sizeof(storage) — vérifié par static_assert au compile-time.
+				 *          ≤ sizeof(storage) : vérifié par static_assert au compile-time.
 				 */
 				template <typename T> NkEventChannel<T> &GetOrCreate() noexcept;
 
@@ -773,7 +774,7 @@ namespace nkentseu {
 		}
 
 		// ── NkGameplayEventBus : Emit (immédiat) ─────────────────────────
-		// (25/11/2026, scripts-2) Le verrou du bus ne couvre plus que la recherche du canal et la copie des
+		// (25/11/2026) Le verrou du bus ne couvre plus que la recherche du canal et la copie des
 		// abonnés sans gabarit ; les rappels tournent verrou rendu (voir SubscribeRaw).
 		template <typename T> void NkGameplayEventBus::Emit(const T &event) noexcept {
 			RawCall rawCalls[kMaxRawSubscribers];
@@ -781,7 +782,7 @@ namespace nkentseu {
 			NkEventChannel<T> *ch = nullptr;
 			{
 				threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
-				if (mRawCount != 0u) { // (25/11/2026, scripts) abonnés sans gabarit d'abord
+				if (mRawCount != 0u) { // (25/11/2026) abonnés sans gabarit d'abord
 					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
 				ch = Find<T>();
@@ -798,7 +799,7 @@ namespace nkentseu {
 			NkEventChannel<T> *ch = nullptr;
 			{
 				threading::NkScopedLock<threading::NkRecursiveMutex> lock(mMutex);
-				if (mRawCount != 0u) { // (25/11/2026, scripts) AVANT le déplacement de `event`
+				if (mRawCount != 0u) { // (25/11/2026) AVANT le déplacement de `event`
 					rawCount = CopyRawNoLock(NkTypeRegistry::Global().IdOf<T>(), rawCalls);
 				}
 				ch = Find<T>();

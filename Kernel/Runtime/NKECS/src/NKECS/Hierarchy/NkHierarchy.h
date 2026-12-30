@@ -3,7 +3,7 @@
  * @brief La hiérarchie des entités : le composant NkParent et les fonctions qui posent un parent, parcourent les
  *        enfants et descendants, et détruisent un sous-arbre.
  * @details La hierarchie parent / enfant d'un NkWorld, reduite a sa TOPOLOGIE : qui est
- *            l'enfant de qui. Aucune transformation ici — un moteur 2D et un moteur 3D ne
+ *            l'enfant de qui. Aucune transformation ici : un moteur 2D et un moteur 3D ne
  *            composent pas leurs repères de la meme facon, et chacun le fait chez lui
  *            (Unkeny : NkUnkenyHierarchie ; Noge : NkSceneGraph).
  *
@@ -18,14 +18,14 @@
  *            - Un lien vers une entite MORTE se lit comme « racine » (IsAlive, generation) :
  *              detruire un parent par NkWorld::Destroy ne fait planter personne.
  *
- *          ⚠️ D'OU VIENT NkParent — la regle « chercher qui porte deja »
+ *          ⚠️ D'OU VIENT NkParent : la regle « chercher qui porte deja »
  *            Noge avait deja ce composant, a l'identique (`ecs::NkParent { entity }`,
  *            Noge/ECS/Components/Core/NkTransform.h). Il DESCEND ici pour que tout moteur
  *            sur NKECS partage le meme lien ; Noge l'inclut desormais depuis ce fichier,
  *            sans changement de nom, de champ ni de disposition.
  *            Son `NkChildren` (64 enfants au plus) reste chez Noge : c'est SON cache,
  *            entretenu par NkSceneGraph::SetParent. Les fonctions ci-dessous ne le
- *            connaissent pas — un monde Noge passe par NkSceneGraph, pas par elles.
+ *            connaissent pas : un monde Noge passe par NkSceneGraph, pas par elles.
  *
  *          Algorithmes implementes :
  *            - Garde anti-cycle par remontee de la chaine des parents (O(profondeur))
@@ -57,7 +57,7 @@ namespace nkentseu {
 		static constexpr uint32 kMaxHierarchyDepth = 1024u;
 
 		// =====================================================================
-		// NkParent — le lien, porte par l'ENFANT. Invalid() = racine.
+		// NkParent : le lien, porte par l'ENFANT. Invalid() = racine.
 		// =====================================================================
 		/**
 		 * @struct NkParent
@@ -126,7 +126,7 @@ namespace nkentseu {
 		/**
 		 * @fn NkSetParent
 		 * @brief Rattache `child` a `parent`. `parent` Invalid() = detacher (racine).
-		 * Refuse — rend false sans rien changer — une entite morte, un lien de
+		 * Refuse : rend false sans rien changer, une entite morte, un lien de
 		 * soi a soi, et tout lien qui fermerait une boucle (parent descendant
 		 * de child). C'est la garde que NkSceneGraph::SetParent n'avait pas.
 		 * @param world  Monde où vivent les entités (NkParent y est ajouté ou retiré).

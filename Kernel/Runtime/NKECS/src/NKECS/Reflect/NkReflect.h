@@ -9,12 +9,12 @@
 #include "../NkECSDefines.h"
 #include "../Core/NkTypeRegistry.h"
 
-// (26/11/2026, ecs-std) <cstdint>, <cstring> et <functional> retirés : ce fichier n'emploie plus rien d'eux
-// (gardés le matin par scripts-7 « à retirer avec le lot NkScheduler », fait). Étaient :
+// (26/11/2026) <cstdint>, <cstring> et <functional> retirés : ce fichier n'emploie plus rien d'eux
+// (gardés le matin « à retirer avec le lot NkScheduler », fait). Étaient :
 //   #include <cstdint>
 //   #include <cstring>
 //   #include <functional>
-// (26/11/2026, scripts-7) <utility> retiré : les macros NK_FIELD* prennent la taille par sizeof(T::Champ) (opérande
+// (26/11/2026) <utility> retiré : les macros NK_FIELD* prennent la taille par sizeof(T::Champ) (opérande
 // non évalué, C++11), plus par std::declval.
 
 namespace nkentseu {
@@ -23,7 +23,7 @@ namespace nkentseu {
 
 			/**
 			 * @fn NkSameNames
-			 * @brief (scripts-7) Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
+			 * @brief Deux noms égaux (nul : jamais égal) ; remplace std::strcmp dans ce fichier.
 			 * @param a Premier nom (chaîne terminée par un zéro).
 			 * @param b Second nom.
 			 * @return true si les deux sont non nuls et identiques octet par octet.
@@ -49,37 +49,37 @@ namespace nkentseu {
 			 */
 			enum class NkFieldType : uint8 {
 				// ── Primitifs ────────────────────────────────────────────────────────
-				NK_FieldType_Unknown = 0,
-				NK_FieldType_Bool = 1,
-				NK_FieldType_Int_8 = 2,
-				NK_FieldType_Int_16 = 3,
-				NK_FieldType_Int_32 = 4,
-				NK_FieldType_Int_64 = 5,
-				NK_FieldType_U_Int_8 = 6,
-				NK_FieldType_U_Int_16 = 7,
-				NK_FieldType_U_Int_32 = 8,
-				NK_FieldType_U_Int_64 = 9,
-				NK_FieldType_Float_32 = 10,
-				NK_FieldType_Float_64 = 11,
-				NK_FieldType_String = 12,
+				NK_FieldType_Unknown = 0, ///< Type inconnu : le champ n'est ni affiché ni sérialisé par type.
+				NK_FieldType_Bool = 1, ///< Booléen.
+				NK_FieldType_Int_8 = 2, ///< Entier signé de 8 bits.
+				NK_FieldType_Int_16 = 3, ///< Entier signé de 16 bits.
+				NK_FieldType_Int_32 = 4, ///< Entier signé de 32 bits.
+				NK_FieldType_Int_64 = 5, ///< Entier signé de 64 bits.
+				NK_FieldType_U_Int_8 = 6, ///< Entier non signé de 8 bits.
+				NK_FieldType_U_Int_16 = 7, ///< Entier non signé de 16 bits.
+				NK_FieldType_U_Int_32 = 8, ///< Entier non signé de 32 bits.
+				NK_FieldType_U_Int_64 = 9, ///< Entier non signé de 64 bits.
+				NK_FieldType_Float_32 = 10, ///< Flottant de 32 bits.
+				NK_FieldType_Float_64 = 11, ///< Flottant de 64 bits.
+				NK_FieldType_String = 12, ///< Chaîne de caractères.
 
 				// ── Mathématiques ─────────────────────────────────────────────────────
-				NK_FieldType_Vec2 = 20,
-				NK_FieldType_Vec3 = 21,
-				NK_FieldType_Vec4 = 22,
-				NK_FieldType_Quat = 23,
-				NK_FieldType_Mat4 = 24,
+				NK_FieldType_Vec2 = 20, ///< Vecteur à 2 composantes.
+				NK_FieldType_Vec3 = 21, ///< Vecteur à 3 composantes.
+				NK_FieldType_Vec4 = 22, ///< Vecteur à 4 composantes.
+				NK_FieldType_Quat = 23, ///< Quaternion.
+				NK_FieldType_Mat4 = 24, ///< Matrice 4 x 4.
 
 				// ── ECS ───────────────────────────────────────────────────────────────
-				NK_FieldType_Entity_ID = 30,
-				NK_FieldType_Component_ID = 31,
-				NK_FieldType_Archetype_ID = 32,
+				NK_FieldType_Entity_ID = 30, ///< Identifiant d'entité (NkEntityId).
+				NK_FieldType_Component_ID = 31, ///< Numéro de composant (NkComponentId).
+				NK_FieldType_Archetype_ID = 32, ///< Numéro d'archétype (NkArchetypeId).
 
 				// ── Complexes ─────────────────────────────────────────────────────────
-				NK_FieldType_Array = 40,  // Tableau d'éléments homogènes
-				NK_FieldType_Object = 41, // Struct imbriquée avec ses propres FieldInfos
-				NK_FieldType_Enum = 42,	  // Énumération nommée
-				NK_FieldType_Flags = 43,  // Bitfield d'flags
+				NK_FieldType_Array = 40,  ///< Tableau d'éléments homogènes
+				NK_FieldType_Object = 41, ///< Struct imbriquée avec ses propres FieldInfos
+				NK_FieldType_Enum = 42,	  ///< Énumération nommée
+				NK_FieldType_Flags = 43,  ///< Bitfield d'flags
 			};
 
 			// ============================================================================
@@ -94,58 +94,61 @@ namespace nkentseu {
 			 */
 			enum NkMetaFlag : uint64 {
 				// ── Visibilité ───────────────────────────────────────────────────────
-				NK_MetaFlag_Visible = 1ULL << 0,
-				NK_MetaFlag_Hide_In_Editor = 1ULL << 1,
-				NK_MetaFlag_Read_Only = 1ULL << 2,
-				NK_MetaFlag_Advanced = 1ULL << 3,
+				NK_MetaFlag_Visible = 1ULL << 0, ///< Le champ est visible.
+				NK_MetaFlag_Hide_In_Editor = 1ULL << 1, ///< Le champ est masqué dans l'éditeur.
+				NK_MetaFlag_Read_Only = 1ULL << 2, ///< Le champ est affiché mais ne se modifie pas.
+				NK_MetaFlag_Advanced = 1ULL << 3, ///< Le champ n'apparaît que dans la vue avancée.
 
 				// ── Sérialisation ────────────────────────────────────────────────────
-				NK_MetaFlag_Serialize = 1ULL << 4,
-				NK_MetaFlag_No_Serialize = 1ULL << 5,
+				NK_MetaFlag_Serialize = 1ULL << 4, ///< Le champ est sérialisé.
+				NK_MetaFlag_No_Serialize = 1ULL << 5, ///< Le champ n'est jamais sérialisé.
+				/// @brief Le champ est sérialisé même quand il vaut sa valeur par défaut.
 				NK_MetaFlag_Serialize_Default = 1ULL << 6,
 
 				// ── Édition ──────────────────────────────────────────────────────────
-				NK_MetaFlag_Edit_Anywhere = 1ULL << 8,
+				NK_MetaFlag_Edit_Anywhere = 1ULL << 8, ///< Modifiable partout (modèles et instances).
+				/// @brief Modifiable seulement sur les valeurs par défaut du type.
 				NK_MetaFlag_Edit_Defaults_Only = 1ULL << 9,
-				NK_MetaFlag_Edit_Fixed_Size = 1ULL << 10,
-				NK_MetaFlag_No_Edit = 1ULL << 11,
+				NK_MetaFlag_Edit_Fixed_Size = 1ULL << 10, ///< Tableau dont la taille ne se change pas dans l'éditeur.
+				NK_MetaFlag_No_Edit = 1ULL << 11, ///< Jamais modifiable dans l'éditeur.
 
 				// ── Blueprint / Scripting ────────────────────────────────────────────
-				NK_MetaFlag_Blueprint_Read_Write = 1ULL << 16,
-				NK_MetaFlag_Blueprint_Read_Only = 1ULL << 17,
-				NK_MetaFlag_Blueprint_Callable = 1ULL << 18,
+				NK_MetaFlag_Blueprint_Read_Write = 1ULL << 16, ///< Lisible et modifiable depuis les scripts visuels.
+				NK_MetaFlag_Blueprint_Read_Only = 1ULL << 17, ///< Lisible seulement depuis les scripts visuels.
+				NK_MetaFlag_Blueprint_Callable = 1ULL << 18, ///< Fonction appelable depuis les scripts visuels.
+				/// @brief Fonction pure pour les scripts visuels (sans effet de bord).
 				NK_MetaFlag_Blueprint_Pure = 1ULL << 19,
 
 				// ── Réseau ───────────────────────────────────────────────────────────
-				NK_MetaFlag_Replicated = 1ULL << 24,
-				NK_MetaFlag_Rep_Notify = 1ULL << 25,
-				NK_MetaFlag_Rep_Skip_Owner = 1ULL << 26,
+				NK_MetaFlag_Replicated = 1ULL << 24, ///< Le champ est répliqué sur le réseau.
+				NK_MetaFlag_Rep_Notify = 1ULL << 25, ///< Un rappel est émis quand la valeur répliquée change.
+				NK_MetaFlag_Rep_Skip_Owner = 1ULL << 26, ///< La réplication saute le propriétaire.
 
 				// ── UI / Affichage ───────────────────────────────────────────────────
-				NK_MetaFlag_Range = 1ULL << 32,
-				NK_MetaFlag_Password = 1ULL << 33,
-				NK_MetaFlag_Multiline = 1ULL << 34,
-				NK_MetaFlag_Color_Picker = 1ULL << 35,
+				NK_MetaFlag_Range = 1ULL << 32, ///< Le champ s'édite dans une plage (minValue, maxValue).
+				NK_MetaFlag_Password = 1ULL << 33, ///< Le texte est masqué à la saisie.
+				NK_MetaFlag_Multiline = 1ULL << 34, ///< Le texte s'édite sur plusieurs lignes.
+				NK_MetaFlag_Color_Picker = 1ULL << 35, ///< Le champ s'édite par un sélecteur de couleur.
 
 				// ── Utilitaires ──────────────────────────────────────────────────────
-				NK_MetaFlag_Instanced = 1ULL << 40,
-				NK_MetaFlag_Transient = 1ULL << 41,
-				NK_MetaFlag_Duplicate = 1ULL << 42,
-				NK_MetaFlag_Never_Duplicate = 1ULL << 43,
+				NK_MetaFlag_Instanced = 1ULL << 40, ///< L'objet référencé est propre à chaque instance.
+				NK_MetaFlag_Transient = 1ULL << 41, ///< Valeur de travail : ni sérialisée ni dupliquée.
+				NK_MetaFlag_Duplicate = 1ULL << 42, ///< Le champ est copié quand l'objet est dupliqué.
+				NK_MetaFlag_Never_Duplicate = 1ULL << 43, ///< Le champ n'est jamais copié à la duplication.
 
 				// ── Réservé utilisateur ──────────────────────────────────────────────
-				NK_MetaFlag_User_0 = 1ULL << 56,
-				NK_MetaFlag_User_1 = 1ULL << 57,
-				NK_MetaFlag_User_2 = 1ULL << 58,
-				NK_MetaFlag_User_3 = 1ULL << 59,
-				NK_MetaFlag_User_4 = 1ULL << 60,
-				NK_MetaFlag_User_5 = 1ULL << 61,
-				NK_MetaFlag_User_6 = 1ULL << 62,
-				NK_MetaFlag_User_7 = 1ULL << 63,
+				NK_MetaFlag_User_0 = 1ULL << 56, ///< Bit libre pour l'application (0).
+				NK_MetaFlag_User_1 = 1ULL << 57, ///< Bit libre pour l'application (1).
+				NK_MetaFlag_User_2 = 1ULL << 58, ///< Bit libre pour l'application (2).
+				NK_MetaFlag_User_3 = 1ULL << 59, ///< Bit libre pour l'application (3).
+				NK_MetaFlag_User_4 = 1ULL << 60, ///< Bit libre pour l'application (4).
+				NK_MetaFlag_User_5 = 1ULL << 61, ///< Bit libre pour l'application (5).
+				NK_MetaFlag_User_6 = 1ULL << 62, ///< Bit libre pour l'application (6).
+				NK_MetaFlag_User_7 = 1ULL << 63, ///< Bit libre pour l'application (7).
 			};
 
 			// ============================================================================
-			// 3. NkFieldInfo — Description d'un champ avec métadonnées
+			// 3. NkFieldInfo : Description d'un champ avec métadonnées
 			// ============================================================================
 			/**
 			 * @struct NkFieldInfo
@@ -155,27 +158,30 @@ namespace nkentseu {
 			 * @ingroup ECSReflection
 			 */
 			struct NkFieldInfo {
-					const char *name = "<field>";
-					NkFieldType type = NkFieldType::NK_FieldType_Unknown;
-					uint32 offset = 0; // offsetof dans la struct parente
-					uint32 size = 0;   // sizeof du champ
-					uint32 count = 1;  // nombre d'éléments (array)
+					const char *name = "<field>"; ///< Nom du champ (littéral, non copié).
+					NkFieldType type = NkFieldType::NK_FieldType_Unknown; ///< Nature de la valeur.
+					uint32 offset = 0; ///< offsetof dans la struct parente
+					uint32 size = 0;   ///< sizeof du champ
+					uint32 count = 1;  ///< nombre d'éléments (array)
+					/// @brief Combinaison de NkMetaFlag ; par défaut visible, modifiable partout et sérialisé.
 					uint64 metaFlags = NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize;
 
 					// ── Métadonnées éditeur ──────────────────────────────────────────────
-					const char *category = nullptr;	   // Catégorie dans l'UI
-					const char *tooltip = nullptr;	   // Texte d'aide au survol
-					const char *displayName = nullptr; // Nom lisible dans l'UI
-					float32 minValue = 0.f;			   // Pour sliders/ranges
-					float32 maxValue = 1.f;
-					const char *editCondition = nullptr; // Nom d'une propriété qui contrôle l'édition
-					const char *replicates = nullptr;	 // Flags réseau
+					const char *category = nullptr;	   ///< Catégorie dans l'UI
+					const char *tooltip = nullptr;	   ///< Texte d'aide au survol
+					const char *displayName = nullptr; ///< Nom lisible dans l'UI
+					float32 minValue = 0.f;			   ///< Pour sliders/ranges
+					float32 maxValue = 1.f; ///< Borne haute, pour les curseurs et les plages.
+					const char *editCondition = nullptr; ///< Nom d'une propriété qui contrôle l'édition
+					const char *replicates = nullptr;	 ///< Flags réseau
 
 					// ── Sous-champs si type == Object ────────────────────────────────────
+					/// @brief Description des sous-champs quand type vaut Object ; nullptr sinon.
 					const NkFieldInfo *nested = nullptr;
-					uint32 nestedCount = 0;
+					uint32 nestedCount = 0; ///< Nombre de sous-champs dans nested.
 
 					// ── Valeur par défaut (pour Reset) ───────────────────────────────────
+					/// @brief Adresse de la valeur par défaut, pour la remise à zéro du champ ; nullptr si absente.
 					const void *defaultValue = nullptr;
 
 					// ── Helpers ──────────────────────────────────────────────────────────
@@ -218,7 +224,7 @@ namespace nkentseu {
 			};
 
 			// ============================================================================
-			// 4. NkTypeInfo — Informations de réflexion complètes pour un type
+			// 4. NkTypeInfo : Informations de réflexion complètes pour un type
 			// ============================================================================
 			/**
 			 * @struct NkTypeInfo
@@ -228,12 +234,13 @@ namespace nkentseu {
 			 * @ingroup ECSReflection
 			 */
 			struct NkTypeInfo {
+					/// @brief Numéro du composant dans le registre ; kInvalidComponentId si non enregistré.
 					NkComponentId componentId = kInvalidComponentId;
-					const char *name = "<type>";
-					uint32 size = 0;
-					uint32 align = 1;
-					const NkFieldInfo *fields = nullptr;
-					uint32 fieldCount = 0;
+					const char *name = "<type>"; ///< Nom du type (littéral, non copié).
+					uint32 size = 0; ///< Taille du type en octets.
+					uint32 align = 1; ///< Alignement du type en octets.
+					const NkFieldInfo *fields = nullptr; ///< Tableau des champs décrits ; nullptr si aucun.
+					uint32 fieldCount = 0; ///< Nombre d'entrées de fields.
 
 					// ── Fonctions de cycle de vie ────────────────────────────────────────
 					/**
@@ -257,10 +264,10 @@ namespace nkentseu {
 					 */
 					using MoveFn = void (*)(void *, void *);
 
-					CtorFn defaultCtor = nullptr;
-					DtorFn dtor = nullptr;
-					CopyFn copyCtor = nullptr;
-					MoveFn moveCtor = nullptr;
+					CtorFn defaultCtor = nullptr; ///< Construction par défaut ; nullptr si absente.
+					DtorFn dtor = nullptr; ///< Destruction ; nullptr si absente.
+					CopyFn copyCtor = nullptr; ///< Construction par copie ; nullptr si absente.
+					MoveFn moveCtor = nullptr; ///< Construction par déplacement ; nullptr si absente.
 
 					// ── Sérialisation JSON ───────────────────────────────────────────────
 					/**
@@ -274,7 +281,9 @@ namespace nkentseu {
 					 */
 					using DeserializeFn = bool (*)(void *, const char *);
 
+					/// @brief Écriture en texte ; nullptr si le type ne se sérialise pas ainsi.
 					SerializeFn serialize = nullptr;
+					/// @brief Relecture depuis un texte ; nullptr si le type ne se relit pas ainsi.
 					DeserializeFn deserialize = nullptr;
 
 					// ── Helpers ──────────────────────────────────────────────────────────
@@ -305,7 +314,7 @@ namespace nkentseu {
 			};
 
 			// ============================================================================
-			// 5. NkReflectRegistry — Registre global des types réfléchis
+			// 5. NkReflectRegistry : Registre global des types réfléchis
 			// ============================================================================
 			/**
 			 * @class NkReflectRegistry

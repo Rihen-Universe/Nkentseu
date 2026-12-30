@@ -80,7 +80,7 @@ namespace nkentseu {
 		using float64 = nkentseu::float64;
 
 		// =============================================================================
-		// 3. NkEntityId — Identifiant fort d'entité avec protection contre la réutilisation
+		// 3. NkEntityId : Identifiant fort d'entité avec protection contre la réutilisation
 		// =============================================================================
 		/**
 		 * @struct NkEntityId
@@ -94,12 +94,12 @@ namespace nkentseu {
 		 */
 		struct NkEntityId {
 				// --- Constantes de valeurs invalides ---
-				static constexpr uint32 kInvalidIndex = 0xFFFFFFFFu; // Index réservé pour "aucune entité"
-				static constexpr uint32 kInvalidGen = 0u;			 // Génération invalide
+				static constexpr uint32 kInvalidIndex = 0xFFFFFFFFu; ///< Index réservé pour "aucune entité"
+				static constexpr uint32 kInvalidGen = 0u;			 ///< Génération invalide
 
 				// --- Membres ---
-				uint32 index = kInvalidIndex; // Index dans le tableau d'entités
-				uint32 gen = kInvalidGen;	  // Numéro de génération (incrémenté à chaque destruction)
+				uint32 index = kInvalidIndex; ///< Index dans le tableau d'entités
+				uint32 gen = kInvalidGen;	  ///< Numéro de génération (incrémenté à chaque destruction)
 
 				// --- Vérification de validité ---
 				/**
@@ -187,7 +187,7 @@ namespace nkentseu {
 		 */
 		using NkComponentId = uint32;
 
-		// Valeur réservée pour "composant inexistant".
+		/// @brief Valeur réservée pour "composant inexistant".
 		static constexpr NkComponentId kInvalidComponentId = 0xFFFFFFFFu;
 
 		/**
@@ -197,25 +197,25 @@ namespace nkentseu {
 		 */
 		using NkArchetypeId = uint32;
 
-		// Valeur réservée pour "archétype invalide".
+		/// @brief Valeur réservée pour "archétype invalide".
 		static constexpr NkArchetypeId kInvalidArchetypeId = 0xFFFFFFFFu;
 
 		// =============================================================================
 		// 5. Constantes globales de dimensionnement de l'ECS
 		// =============================================================================
-		// Nombre maximal de types de composants différents supportés.
+		/// @brief Nombre maximal de types de composants différents supportés.
 		static constexpr uint32 kMaxComponentTypes = 256u;
 
-		// Nombre maximal d'archétypes pouvant coexister.
+		/// @brief Nombre maximal d'archétypes pouvant coexister.
 		static constexpr uint32 kMaxArchetypes = 4096u;
 
-		// Nombre maximal d'entités vivantes simultanément (~1 million).
+		/// @brief Nombre maximal d'entités vivantes simultanément (~1 million).
 		static constexpr uint32 kMaxEntities = (1u << 20u);
 
-		// Taille d'un chunk de mémoire (16 Ko), utilisé pour le stockage dense.
+		/// @brief Taille d'un chunk de mémoire (16 Ko), utilisé pour le stockage dense.
 		static constexpr uint32 kChunkSize = 16u * 1024u;
 
-		// Nombre maximal de systèmes dans un groupe d'exécution.
+		/// @brief Nombre maximal de systèmes dans un groupe d'exécution.
 		static constexpr uint32 kMaxSystemsPerGroup = 128u;
 
 // =============================================================================
@@ -255,8 +255,8 @@ namespace nkentseu {
 		// 7. Détail : Gestion des assertions (header-only, logging via NkLogger)
 		// =============================================================================
 		namespace detail {
-			// Fonction appelée lors d'un échec d'assertion.
-			// En production, elle pourrait déclencher un crash handler.
+			/// @brief Fonction appelée lors d'un échec d'assertion.
+			/// En production, elle pourrait déclencher un crash handler.
 			inline void AssertFail(const char *cond, const char *file, int line) noexcept {
 				// Évite les warnings "unused parameter" en production.
 				(void)cond;
@@ -279,16 +279,16 @@ namespace nkentseu {
 		// de chaînes de caractères (par exemple, pour les noms de composants).
 		namespace detail {
 			// Constantes de l'algorithme FNV-1a 64 bits.
-			constexpr uint64 kFNVBasis = 14695981039346656037ULL; // Valeur initiale du hash
-			constexpr uint64 kFNVPrime = 1099511628211ULL;		  // Multiplicateur
+			constexpr uint64 kFNVBasis = 14695981039346656037ULL; ///< Valeur initiale du hash
+			constexpr uint64 kFNVPrime = 1099511628211ULL;		  ///< Multiplicateur
 
-			// Hachage d'une chaîne de caractères terminée par '\0'.
+			/// @brief Hachage d'une chaîne de caractères terminée par '\0'.
 			constexpr uint64 FNV1a(const char *s, uint64 h = kFNVBasis) noexcept {
 				// Fin de chaîne : retourne le hash courant.
 				return (!s || !*s) ? h : FNV1a(s + 1, (h ^ static_cast<uint64>(*s)) * kFNVPrime);
 			}
 
-			// Hachage d'un bloc mémoire quelconque.
+			/// @brief Hachage d'un bloc mémoire quelconque.
 			constexpr uint64 FNV1aBytes(const uint8 *data, usize len, uint64 h = kFNVBasis) noexcept {
 				for (usize i = 0; i < len; ++i) {
 					h = (h ^ static_cast<uint64>(data[i])) * kFNVPrime;
@@ -298,7 +298,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		// =============================================================================
-		// 9. NkSpan — Vue légère sur un tableau contigu (compatibilité C++20)
+		// 9. NkSpan : Vue légère sur un tableau contigu (compatibilité C++20)
 		// =============================================================================
 		/**
 		 * @struct NkSpan
@@ -309,13 +309,13 @@ namespace nkentseu {
 		 * @ingroup ECSCore
 		 */
 		template <typename T> struct NkSpan {
-				// Pointeur vers le premier élément.
+				/// @brief Pointeur vers le premier élément.
 				T *data = nullptr;
 
-				// Nombre d'éléments dans la vue.
+				/// @brief Nombre d'éléments dans la vue.
 				usize size = 0;
 
-				// Constructeur par défaut (vide).
+				/// @brief Constructeur par défaut (vide).
 				constexpr NkSpan() noexcept = default;
 
 				// Constructeur à partir d'un pointeur et d'une taille.

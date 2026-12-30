@@ -1,6 +1,6 @@
 /**
  * @file test_free_list.cpp
- * @brief test_free_list — la liste des indices libres de NkEntityIndex (25/11/2026).
+ * @brief test_free_list : la liste des indices libres de NkEntityIndex (25/11/2026).
  * @details Le défaut (trouvé par l'étape 8 du monde ouvert, NkCellulesSystem) : la liste des
  *          indices libres (Storage/NkArchetype.h, NkEntityIndex::FreeList) est un tableau fixe de
  *          256 places ; au-delà, un indice libéré est PERDU. Deux conséquences :

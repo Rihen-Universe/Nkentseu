@@ -45,11 +45,11 @@ namespace nkentseu {
 		 * @ingroup ECSStorage
 		 */
 		struct NkEntityRecord {
-				// Identifiant de l'archétype où réside actuellement l'entité.
+				/// @brief Identifiant de l'archétype où réside actuellement l'entité.
 				NkArchetypeId archetypeId = kInvalidArchetypeId;
 
-				// Index de la ligne dans les pools de cet archétype.
-				// La valeur 0xFFFFFFFFu sert de sentinelle "invalide".
+				/// @brief Index de la ligne dans les pools de cet archétype.
+				/// La valeur 0xFFFFFFFFu sert de sentinelle "invalide".
 				uint32 row = 0xFFFFFFFFu;
 		};
 
@@ -70,9 +70,9 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constructeur
 				// -----------------------------------------------------------------
-				// Construit un archétype avec l'identifiant `id` et le masque `mask`.
-				// Pour chaque bit actif dans `mask`, une NkComponentPool est allouée
-				// et initialisée avec les métadonnées du type correspondant.
+				/// @brief Construit un archétype avec l'identifiant `id` et le masque `mask`.
+				/// Pour chaque bit actif dans `mask`, une NkComponentPool est allouée
+				/// et initialisée avec les métadonnées du type correspondant.
 				explicit NkArchetype(NkArchetypeId id, const NkComponentMask &mask) noexcept : mId(id), mMask(mask) {
 					// Récupération du registre global des types.
 					NkTypeRegistry &reg = NkTypeRegistry::Global();
@@ -111,18 +111,21 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Destructeur
 				// -----------------------------------------------------------------
-				// Par défaut, les pools libèrent automatiquement leur mémoire.
+				/// @brief Par défaut, les pools libèrent automatiquement leur mémoire.
 				~NkArchetype() noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Sémantique de copie interdite (ressources uniques)
 				// -----------------------------------------------------------------
+				/// @brief Copie interdite : un archétype possède ses blocs de composants.
 				NkArchetype(const NkArchetype &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkArchetype &operator=(const NkArchetype &) = delete;
 
 				// -----------------------------------------------------------------
 				// Sémantique de déplacement autorisée (pour les conteneurs)
 				// -----------------------------------------------------------------
+				/// @brief Déplacement autorisé, pour le rangement dans les conteneurs.
 				NkArchetype(NkArchetype &&) noexcept = default;
 				/**
 				 * @fn operator=
@@ -488,9 +491,9 @@ namespace nkentseu {
 				 * @brief Une case de la table : place, génération (0 : jamais allouée) et vie.
 				 */
 				struct Entry {
-						NkEntityRecord record; // Position actuelle (archétype + ligne)
-						uint32 gen = 0;		   // Génération courante (0 = jamais allouée)
-						bool alive = false;
+						NkEntityRecord record; ///< Position actuelle (archétype + ligne)
+						uint32 gen = 0;		   ///< Génération courante (0 = jamais allouée)
+						bool alive = false; ///< Vrai tant que l'entité est vivante.
 				};
 
 				// -----------------------------------------------------------------
@@ -648,11 +651,13 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constructeur par défaut
 				// -----------------------------------------------------------------
+				/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 				NkEntityIndex() noexcept = default;
 
 				// -----------------------------------------------------------------
 				// Destructeur (libération du tableau dynamique)
 				// -----------------------------------------------------------------
+				/// @brief Libère la table des entrées.
 				~NkEntityIndex() noexcept {
 					nkentseu::memory::NkFree(mEntries);
 				}
@@ -660,13 +665,18 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Copie interdite (possède un tableau dynamique unique).
 				// -----------------------------------------------------------------
+				/// @brief Copie interdite : la table possède un tableau dynamique unique.
 				NkEntityIndex(const NkEntityIndex &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkEntityIndex &operator=(const NkEntityIndex &) = delete;
 
 				// -----------------------------------------------------------------
 				// Déplacement : transfère la propriété de `mEntries` et neutralise
 				// la source pour éviter le double-free dans son destructeur.
 				// -----------------------------------------------------------------
+				/// @brief Déplacement : prend le tableau de l'autre table et la laisse vide, pour que son destructeur
+				///        ne libère rien.
+				/// @param other Table source, vide après l'appel.
 				NkEntityIndex(NkEntityIndex &&other) noexcept
 					: mEntries(other.mEntries), mNumEntries(other.mNumEntries), mCapacity(other.mCapacity),
 					  mFreeList(static_cast<FreeList &&>(other.mFreeList)) { // la liste a un tas (25/11) : déplacée

@@ -1,6 +1,6 @@
 /**
  * @file NkCommandBuffer.h
- * @brief NKECS/World/NkCommandBuffer.h (27/11/2026, ecs-std-6) : le tampon de commandes PROTÉGÉ ENTRE FILS.
+ * @brief NKECS/World/NkCommandBuffer.h (27/11/2026) : le tampon de commandes PROTÉGÉ ENTRE FILS.
  * @details Des systèmes PARALLÈLES (NkSystemDesc::runInParallel, le défaut) créent, détruisent, ajoutent ou retirent des
  *          composants : ils ne peuvent pas toucher le monde pendant la vague (les archétypes bougeraient sous les autres
  *          fils). Comme l'EntityCommandBuffer.ParallelWriter d'Unity, chaque commande porte une CLÉ DE TRI (la clé du
@@ -48,14 +48,19 @@ namespace nkentseu {
 		 */
 		class NkParallelCommandBuffer {
 			public:
-				static constexpr uint32 kMaxThreadBuffers = 64u;	   // au-delà : un tampon commun, sous verrou
-				static constexpr uint32 kProvisionalGen = 0xFFFFFFFFu; // la génération d'une entité provisoire
+				static constexpr uint32 kMaxThreadBuffers = 64u;	   ///< au-delà : un tampon commun, sous verrou
+				static constexpr uint32 kProvisionalGen = 0xFFFFFFFFu; ///< la génération d'une entité provisoire
+				/// @brief Nombre maximal d'entités provisoires créées par un fil (2 puissance 24) ; au-delà, la
+				///        création rend l'entité invalide.
 				static constexpr uint32 kMaxCreatedPerThread = 1u << 24u;
 
+				/// @brief Construit un tampon vide et lui attribue une époque neuve.
 				NkParallelCommandBuffer() noexcept : mEpoch(NextEpoch()) {
 				}
 
+				/// @brief Copie interdite : les tampons des fils n'appartiennent qu'à ce tampon.
 				NkParallelCommandBuffer(const NkParallelCommandBuffer &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkParallelCommandBuffer &operator=(const NkParallelCommandBuffer &) = delete;
 
 				/**

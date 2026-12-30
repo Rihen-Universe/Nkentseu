@@ -6,7 +6,7 @@
  */
 
 #include "NKECS/World/NkWorld.h"
-#include "NKECS/World/NkCommandBuffer.h" // (27/11/2026, ecs-std-6) le tampon entre fils
+#include "NKECS/World/NkCommandBuffer.h" // (27/11/2026) le tampon entre fils
 #include "NKECS/Storage/NkArchetypeGraph.h"
 #include "NKMemory/NkUtils.h" // NkMemCopy (accès sans gabarit, 25/11/2026)
 
@@ -14,7 +14,7 @@ namespace nkentseu {
 	namespace ecs {
 
 		namespace {
-			// (25/11/2026, scripts) Remplace le contenu d'un composant déjà construit par les
+			// (25/11/2026) Remplace le contenu d'un composant déjà construit par les
 			// octets de `valeur` : par ses crochets s'il en a (type C++), sinon par copie
 			// d'octets (composant dynamique, trivial).
 			void WriteComponent(const ComponentMeta &meta, void *dst, const void *value) noexcept {
@@ -43,7 +43,7 @@ namespace nkentseu {
 		NkWorld::NkWorld() noexcept {
 			// Le graphe d'archétypes et l'index d'entités s'initialisent
 			// automatiquement via leurs constructeurs par défaut.
-			// (27/11/2026, ecs-std-6) Le tampon entre fils, créé ICI (pas à la première demande : deux fils la
+			// (27/11/2026) Le tampon entre fils, créé ICI (pas à la première demande : deux fils la
 			// feraient en même temps).
 			mParallel = new NkParallelCommandBuffer();
 		}
@@ -97,13 +97,13 @@ namespace nkentseu {
 
 		void NkWorld::FlushDeferred() noexcept {
 			// Exécute les opérations dans l'ordre de soumission.
-			// (27/11/2026, ecs-std-5) PAR LOTS : une commande peut en différer d'autres (Defer qui ajoute des
+			// (27/11/2026) PAR LOTS : une commande peut en différer d'autres (Defer qui ajoute des
 			// composants par AddDeferred) ; elles forment le lot suivant, joué dans ce même Flush, après elle. Avant,
 			// l'opération en cours était lue PAR RÉFÉRENCE dans le tableau qu'elle agrandissait : un PushBack qui
 			// le déplaçait détruisait la fonction pendant son propre appel. Au plus kMaxBatches lots : une commande qui
 			// se redifférerait sans fin attend le Flush suivant au lieu de bloquer l'image.
 			constexpr uint32 kMaxBatches = 64u;
-			// (27/11/2026, ecs-std-6) D'abord le tampon entre fils (les systèmes parallèles de l'image), fusionné
+			// (27/11/2026) D'abord le tampon entre fils (les systèmes parallèles de l'image), fusionné
 			// dans l'ordre (clé, rang d'écriture) : le même monde, quel que soit l'ordre des fils.
 			if (mParallel != nullptr) {
 				(void)mParallel->Playback(*this);
@@ -167,7 +167,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// (25/11/2026, scripts) Accès SANS GABARIT (déclarations : NkWorld.h)
+		// (25/11/2026) Accès SANS GABARIT (déclarations : NkWorld.h)
 		// =====================================================================
 
 		void *NkWorld::AddRaw(NkEntityId id, NkComponentId cid, const void *value) noexcept {

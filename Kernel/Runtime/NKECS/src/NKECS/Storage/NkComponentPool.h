@@ -51,17 +51,17 @@ namespace nkentseu {
 				// Constructeurs / Destructeur / Sémantique de copie et déplacement
 				// -----------------------------------------------------------------
 
-				// Constructeur par défaut (pool vide sans métadonnées).
+				/// @brief Constructeur par défaut (pool vide sans métadonnées).
 				NkComponentPool() noexcept = default;
 
-				// Construit une pool associée aux métadonnées `meta`.
-				// Les métadonnées définissent la taille, l'alignement et les
-				// fonctions de cycle de vie du composant.
+				/// @brief Construit une pool associée aux métadonnées `meta`.
+				/// Les métadonnées définissent la taille, l'alignement et les
+				/// fonctions de cycle de vie du composant.
 				explicit NkComponentPool(const ComponentMeta *meta) noexcept : mMeta(meta) {
 					NKECS_ASSERT(meta != nullptr);
 				}
 
-				// Destructeur : détruit tous les éléments et libère le bloc mémoire.
+				/// @brief Destructeur : détruit tous les éléments et libère le bloc mémoire.
 				~NkComponentPool() noexcept {
 					Clear();
 					if (mData != nullptr) {
@@ -71,11 +71,12 @@ namespace nkentseu {
 					mCapacity = 0;
 				}
 
-				// Copie interdite (chaque pool est unique au sein de son archétype).
+				/// @brief Copie interdite (chaque pool est unique au sein de son archétype).
 				NkComponentPool(const NkComponentPool &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkComponentPool &operator=(const NkComponentPool &) = delete;
 
-				// Déplacement autorisé (pour stockage dans des conteneurs).
+				/// @brief Déplacement autorisé (pour stockage dans des conteneurs).
 				NkComponentPool(NkComponentPool &&o) noexcept
 					: mMeta(o.mMeta), mData(o.mData), mSize(o.mSize), mCapacity(o.mCapacity) {
 					// L'objet source devient vide (il ne possède plus les données).
@@ -212,7 +213,7 @@ namespace nkentseu {
 					if (!mMeta->isZeroSize && mMeta->defaultConstruct != nullptr) {
 						mMeta->defaultConstruct(Slot(mSize), 1);
 					} else if (!mMeta->isZeroSize) {
-						// (25/11/2026, scripts) Sans crochet : composant TRIVIAL (déclaré par un script,
+						// (25/11/2026) Sans crochet : composant TRIVIAL (déclaré par un script,
 						// NkTypeRegistry::RegisterDynamic) ; ses octets partent de zéro. Même convention que
 						// Reserve, qui copie déjà les octets quand moveConstruct est absent.
 						::nkentseu::memory::NkMemZero(Slot(mSize), mMeta->size);
@@ -243,7 +244,7 @@ namespace nkentseu {
 						// Fallback si src est null ou copyConstruct absent.
 						mMeta->defaultConstruct(Slot(mSize), 1);
 					} else if (!mMeta->isZeroSize) {
-						// (25/11/2026, scripts) Composant trivial sans crochet : copie des octets, ou zéro.
+						// (25/11/2026) Composant trivial sans crochet : copie des octets, ou zéro.
 						if (src != nullptr) {
 							::nkentseu::memory::NkMemCopy(Slot(mSize), src, mMeta->size);
 						} else {
@@ -273,7 +274,7 @@ namespace nkentseu {
 					} else if (!mMeta->isZeroSize && mMeta->defaultConstruct != nullptr) {
 						mMeta->defaultConstruct(Slot(mSize), 1);
 					} else if (!mMeta->isZeroSize) {
-						// (25/11/2026, scripts) Composant trivial sans crochet : copie des octets, ou zéro.
+						// (25/11/2026) Composant trivial sans crochet : copie des octets, ou zéro.
 						if (src != nullptr) {
 							::nkentseu::memory::NkMemCopy(Slot(mSize), src, mMeta->size);
 						} else {
@@ -283,8 +284,8 @@ namespace nkentseu {
 					return mSize++;
 				}
 
-				// Constante spéciale retournée par `SwapRemove` lorsque l'élément
-				// supprimé était déjà le dernier (aucun swap n'a eu lieu).
+				/// @brief Constante spéciale retournée par `SwapRemove` lorsque l'élément
+				/// supprimé était déjà le dernier (aucun swap n'a eu lieu).
 				static constexpr uint32 kSwapRemoveNoSwap = 0xFFFFFFFFu;
 
 				/**
@@ -304,7 +305,7 @@ namespace nkentseu {
 						if (!mMeta->isZeroSize && mMeta->swapAt != nullptr) {
 							mMeta->swapAt(At(index), At(last));
 						} else if (!mMeta->isZeroSize) {
-							// (25/11/2026, scripts) Composant trivial sans crochet : le dernier prend la
+							// (25/11/2026) Composant trivial sans crochet : le dernier prend la
 							// place de l'élément retiré (le dernier slot est abandonné juste après).
 							::nkentseu::memory::NkMemCopy(At(index), At(last), mMeta->size);
 						}
@@ -341,7 +342,7 @@ namespace nkentseu {
 					if (mMeta->moveConstruct != nullptr) {
 						mMeta->moveConstruct(Slot(mSize), srcPool.At(srcIdx), 1);
 					} else {
-						// (25/11/2026, scripts) Composant trivial sans crochet : sans cette copie, la
+						// (25/11/2026) Composant trivial sans crochet : sans cette copie, la
 						// migration d'archétype laissait l'emplacement NON initialisé.
 						::nkentseu::memory::NkMemCopy(Slot(mSize), srcPool.At(srcIdx), mMeta->size);
 					}

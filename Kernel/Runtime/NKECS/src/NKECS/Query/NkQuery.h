@@ -40,8 +40,8 @@ namespace nkentseu {
 		// =====================================================================
 		namespace detail {
 
-			// Construit un `NkComponentMask` à partir d'une liste de types variadique.
-			// Chaque bit actif correspond à l'ID d'un des types `Ts`.
+			/// @brief Construit un `NkComponentMask` à partir d'une liste de types variadique.
+			/// Chaque bit actif correspond à l'ID d'un des types `Ts`.
 			template <typename... Ts> NkComponentMask MakeMask() noexcept {
 				NkComponentMask mask{};
 				// Fold expression C++17 : itère sur chaque type, supprime const et référence.
@@ -77,9 +77,9 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				// Constructeur (appelé par NkWorld)
 				// -----------------------------------------------------------------
-				// `required` : masque de base contenant tous les `Ts`.
-				// `withFilter` : masque additionnel pour `.With<T>()`.
-				// `withoutFilter` : masque pour `.Without<T>()`.
+				/// @brief `required` : masque de base contenant tous les `Ts`.
+				/// `withFilter` : masque additionnel pour `.With<T>()`.
+				/// `withoutFilter` : masque pour `.Without<T>()`.
 				NkQueryResult(NkArchetypeGraph &graph, NkEntityIndex &index, NkComponentMask required,
 							  NkComponentMask withFilter, NkComponentMask withoutFilter) noexcept
 					: mGraph(graph), mIndex(index), mRequired(required), mWithFilter(withFilter),

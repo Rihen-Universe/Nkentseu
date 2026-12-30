@@ -23,18 +23,22 @@ namespace nkentseu {
 			// ============================================================================
 			// Résultats du benchmark
 			// ============================================================================
+			/// @brief Résultat du banc de charge : comptes, durées, tailles et verdict.
 			struct StressTestResult {
-					uint32 entityCount = 0;
-					uint32 componentCount = 0;
-					double creationTimeMs = 0.0;
-					double queryTimeMs = 0.0;
-					double serializeTimeMs = 0.0;
-					double deserializeTimeMs = 0.0;
-					double nativeSizeBytes = 0.0;
-					double jsonSizeBytes = 0.0;
-					double compressionRatio = 0.0;
-					bool success = false;
+					uint32 entityCount = 0; ///< Nombre d'entités créées.
+					uint32 componentCount = 0; ///< Nombre de composants par entité.
+					double creationTimeMs = 0.0; ///< Durée de la création, en millisecondes.
+					double queryTimeMs = 0.0; ///< Durée des requêtes, en millisecondes.
+					double serializeTimeMs = 0.0; ///< Durée de la sérialisation, en millisecondes.
+					double deserializeTimeMs = 0.0; ///< Durée de la désérialisation, en millisecondes.
+					double nativeSizeBytes = 0.0; ///< Taille du format natif, en octets.
+					double jsonSizeBytes = 0.0; ///< Taille du texte JSON, en octets.
+					double compressionRatio = 0.0; ///< Rapport entre les deux tailles.
+					bool success = false; ///< Vrai si le banc est allé au bout sans erreur.
 
+					/// @brief Débit de la sérialisation JSON.
+					/// @return Les mégaoctets de JSON écrits par seconde ; 0 si la durée de sérialisation est nulle ou
+					///         négative.
 					[[nodiscard]] double GetThroughputMBs() const noexcept {
 						if (serializeTimeMs <= 0.0)
 							return 0.0;
@@ -45,24 +49,29 @@ namespace nkentseu {
 			// ============================================================================
 			// Composants de test pour le benchmark
 			// ============================================================================
+			/// @brief Composant d'essai : deux flottants.
 			struct BenchmarkCompA {
-					float32 v1 = 0.f, v2 = 0.f;
+					float32 v1 = 0.f, v2 = 0.f; ///< Valeurs lues et écrites par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un entier.
 			struct BenchmarkCompB {
-					int32 v = 0;
+					int32 v = 0; ///< Valeur lue et écrite par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un booléen.
 			struct BenchmarkCompC {
-					bool flag = true;
+					bool flag = true; ///< Drapeau lu par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un flottant double précision.
 			struct BenchmarkCompD {
-					float64 v = 0.0;
+					float64 v = 0.0; ///< Valeur lue et écrite par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un vecteur.
 			struct BenchmarkCompE {
-					NkVec3 pos = NkVec3::Zero();
+					NkVec3 pos = NkVec3::Zero(); ///< Position lue et écrite par les systèmes d'essai.
 			};
 
 			NK_COMPONENT(BenchmarkCompA)
@@ -115,6 +124,10 @@ namespace nkentseu {
 			// ============================================================================
 			// Runner de benchmark principal
 			// ============================================================================
+			/// @brief Lance le banc de charge : création, requêtes, sérialisation et relecture.
+			/// @param entityCount Nombre d'entités à créer.
+			/// @param componentsPerEntity Nombre de composants visé par entité.
+			/// @return Les mesures du banc.
 			[[nodiscard]] inline StressTestResult RunStressTest(uint32 entityCount = 10000,
 																uint32 componentsPerEntity = 50) noexcept {
 				StressTestResult res;
@@ -251,6 +264,10 @@ namespace nkentseu {
 			// ============================================================================
 			// Helper pour exporter les résultats en JSON (pour analyse externe)
 			// ============================================================================
+			/// @brief Écrit les mesures d'un banc dans un fichier JSON, pour une analyse hors du programme.
+			/// @param res Mesures à écrire.
+			/// @param outputPath Chemin du fichier de sortie.
+			/// @return true si le fichier a été écrit.
 			[[nodiscard]] inline bool ExportBenchmarkResultsJSON(const StressTestResult &res,
 																 const char *outputPath) noexcept {
 				if (!outputPath)

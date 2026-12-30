@@ -8,7 +8,7 @@
  *           - Chaque type T reçoit un NkComponentId unique via NkComponentTraits<T>::Id()
  *             lors du premier appel (lazy init, thread-safe via atomic).
  *           - NkTypeRegistry stocke les métadonnées : taille, alignement, ctor/dtor/move.
- *           - Zéro macro obligatoire — l'enregistrement est automatique via template.
+ *           - Zéro macro obligatoire : l'enregistrement est automatique via template.
  *           - NK_COMPONENT(T) est optionnel : il enrichit les métadonnées (nom, champs).
  * @ingroup ECSCore
  * @note Exemples non compilés : Docs/exemples/Runtime/NKECS/a_compiler/NkTypeRegistry.md
@@ -58,25 +58,25 @@ namespace nkentseu {
 		 * @ingroup ECSCore
 		 */
 		struct ComponentMeta {
-				// Identifiant unique attribué par le registre.
+				/// @brief Identifiant unique attribué par le registre.
 				NkComponentId id = kInvalidComponentId;
 
-				// Nom lisible du type (par défaut le nom décoré retourné par typeid).
-				// Peut être écrasé via SetName ou la macro NK_COMPONENT.
+				/// @brief Nom lisible du type (par défaut le nom décoré retourné par typeid).
+				/// Peut être écrasé via SetName ou la macro NK_COMPONENT.
 				const char *name = "<unknown>";
 
-				// Hash 64 bits du nom du type (FNV‑1a) – utilisé pour des comparaisons
-				// rapides et la compatibilité entre modules.
+				/// @brief Hash 64 bits du nom du type (FNV‑1a) – utilisé pour des comparaisons
+				/// rapides et la compatibilité entre modules.
 				uint64 typeHash = 0;
 
-				// Taille en octets du type (retournée par sizeof(T)).
+				/// @brief Taille en octets du type (retournée par sizeof(T)).
 				uint32 size = 0;
 
-				// Alignement requis en octets (retourné par alignof(T)).
+				/// @brief Alignement requis en octets (retourné par alignof(T)).
 				uint32 align = 0;
 
-				// Vrai si le type est une classe vide (traits::NkIsEmpty_v<T>).
-				// Les tag components ne consomment pas de mémoire dans les chunks.
+				/// @brief Vrai si le type est une classe vide (traits::NkIsEmpty_v<T>).
+				/// Les tag components ne consomment pas de mémoire dans les chunks.
 				bool isZeroSize = false;
 
 				// ---------------------------------------------------------------------
@@ -86,44 +86,44 @@ namespace nkentseu {
 				// spécialisées pour chaque type.
 				// ---------------------------------------------------------------------
 
-				// Construit `count` instances de T par défaut à l'adresse `ptr`.
+				/// @brief Construit `count` instances de T par défaut à l'adresse `ptr`.
 				void (*defaultConstruct)(void *ptr, uint32 count) = nullptr;
 
-				// Détruit `count` instances de T situées à l'adresse `ptr`.
+				/// @brief Détruit `count` instances de T situées à l'adresse `ptr`.
 				void (*destruct)(void *ptr, uint32 count) = nullptr;
 
-				// Déplace `count` instances de T de `src` vers `dst`.
-				// Utilisé lors du déplacement d'une entité vers un autre chunk.
+				/// @brief Déplace `count` instances de T de `src` vers `dst`.
+				/// Utilisé lors du déplacement d'une entité vers un autre chunk.
 				void (*moveConstruct)(void *dst, void *src, uint32 count) = nullptr;
 
-				// Copie `count` instances de T de `src` vers `dst`.
-				// Utilisé pour la duplication d'entités ou de composants.
+				/// @brief Copie `count` instances de T de `src` vers `dst`.
+				/// Utilisé pour la duplication d'entités ou de composants.
 				void (*copyConstruct)(void *dst, const void *src, uint32 count) = nullptr;
 
-				// Échange deux instances de T (utile pour le tri, la défragmentation).
+				/// @brief Échange deux instances de T (utile pour le tri, la défragmentation).
 				void (*swapAt)(void *a, void *b) = nullptr;
 
 				// ---------------------------------------------------------------------
-				// Pont reflexion (Phase 4 — NKReflection comme source de verite).
+				// Pont reflexion (Phase 4 : NKReflection comme source de verite).
 				// ---------------------------------------------------------------------
 
-				// Meta-classe NKReflection generee a partir des champs reflechis du
-				// composant (NkFieldInfo -> NkProperty). nullptr si le composant n'a
-				// pas ete enregistre via NkRegisterComponentReflection<T>().
+				/// @brief Meta-classe NKReflection generee a partir des champs reflechis du
+				/// composant (NkFieldInfo -> NkProperty). nullptr si le composant n'a
+				/// pas ete enregistre via NkRegisterComponentReflection<T>().
 				const ::nkentseu::reflection::NkClass *reflectClass = nullptr;
 
-				// Serialise l'instance de composant a `comp` dans l'archive via le
-				// pont generique NkReflectSerializer::SerializeReflected(reflectClass,
-				// comp, ar). nullptr si pas de reflexion enregistree.
+				/// @brief Serialise l'instance de composant a `comp` dans l'archive via le
+				/// pont generique NkReflectSerializer::SerializeReflected(reflectClass,
+				/// comp, ar). nullptr si pas de reflexion enregistree.
 				void (*serialize)(const void *comp, ::nkentseu::NkArchive &ar) = nullptr;
 
-				// Remplit l'instance de composant a `comp` depuis l'archive via
-				// NkReflectSerializer::DeserializeReflected(reflectClass, comp, ar).
+				/// @brief Remplit l'instance de composant a `comp` depuis l'archive via
+				/// NkReflectSerializer::DeserializeReflected(reflectClass, comp, ar).
 				void (*deserialize)(void *comp, const ::nkentseu::NkArchive &ar) = nullptr;
 
-				// (25/11/2026, scripts) Vrai pour un composant DÉCLARÉ À L'EXÉCUTION (un script,
-				// NkTypeRegistry::RegisterDynamic) : aucun type C++, aucun crochet ; le pool le
-				// traite comme des octets (NkComponentPool : zéro, copie, déplacement).
+				/// @brief (25/11/2026) Vrai pour un composant DÉCLARÉ À L'EXÉCUTION (un script,
+				/// NkTypeRegistry::RegisterDynamic) : aucun type C++, aucun crochet ; le pool le
+				/// traite comme des octets (NkComponentPool : zéro, copie, déplacement).
 				bool isDynamic = false;
 		};
 
@@ -173,8 +173,8 @@ namespace nkentseu {
 				}
 			}
 
-			// Construction par copie de `count` objets T de `src` vers `dst`.
-			// Utilise std::memcpy si le type est trivialement copiable.
+			/// @brief Construction par copie de `count` objets T de `src` vers `dst`.
+			/// Utilise std::memcpy si le type est trivialement copiable.
 			template <typename T> void CopyConstruct(void *dst, const void *src, uint32 count) noexcept {
 				if constexpr (!traits::NkIsEmpty_v<T>) {
 					T *d = static_cast<T *>(dst);
@@ -203,9 +203,10 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 			inline NkAtomic<uint32> gNextComponentId{1u};
 
-			// Stockage thread‑safe de l'ID pour un type T.
-			// Chaque type a sa propre instance statique de cette structure.
+			/// @brief Stockage thread‑safe de l'ID pour un type T.
+			/// Chaque type a sa propre instance statique de cette structure.
 			template <typename T> struct NkComponentIdStorage {
+					/// @brief Numéro du composant T ; kInvalidComponentId tant que le type n'est pas enregistré.
 					inline static NkAtomic<NkComponentId> value{kInvalidComponentId};
 			};
 
@@ -257,7 +258,7 @@ namespace nkentseu {
 					// Double‑checked locking : on verrouille et on relit au cas où un autre
 					// thread aurait enregistré le type entre temps.
 					// NB : on utilise le UniqueLock interne (RAII sur SpinLock) et non
-					// std::unique_lock — mMutex est un SpinLock maison, et cela evite une
+					// std::unique_lock : mMutex est un SpinLock maison, et cela evite une
 					// dependance a <mutex> en compilation standalone.
 					UniqueLock lock(mMutex);
 					id = detail::NkComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
@@ -298,7 +299,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------------------
-				// (25/11/2026, scripts) Enregistre un composant DÉCLARÉ À L'EXÉCUTION (par un
+				// (25/11/2026) Enregistre un composant DÉCLARÉ À L'EXÉCUTION (par un
 				// script), SANS type C++ : c'est ce qui permet à un créateur de déclarer « Vie »
 				// en AngelScript, Python ou Lua sans macro (CONCEPTION_SCRIPTS.md, M10).
 				// Le composant est TRIVIAL : aucun crochet ; le pool met à zéro, copie et déplace
@@ -350,7 +351,7 @@ namespace nkentseu {
 				}
 
 				// ---------------------------------------------------------------------
-				// (25/11/2026, scripts) Identifiant d'un composant par son NOM (celui de
+				// (25/11/2026) Identifiant d'un composant par son NOM (celui de
 				// NK_COMPONENT, de SetName ou de RegisterDynamic) ; kInvalidComponentId sinon.
 				// ---------------------------------------------------------------------
 				/**
@@ -481,7 +482,7 @@ namespace nkentseu {
 				// Constructeur par défaut privé (singleton).
 				NkTypeRegistry() noexcept = default;
 
-				// (25/11/2026, scripts) Recherche par nom, sans verrou (l'appelant tient mMutex ou
+				// (25/11/2026) Recherche par nom, sans verrou (l'appelant tient mMutex ou
 				// accepte une lecture concurrente, comme Get). Seules les entrées ENREGISTRÉES
 				// comptent (mMetas[i].id == i) : le nom par défaut "<unknown>" des cases vides
 				// ne répond jamais.
@@ -601,10 +602,10 @@ namespace nkentseu {
 		 * @ingroup ECSCore
 		 */
 		struct NkComponentMask {
-				// Nombre de mots de 64 bits nécessaires pour couvrir tous les composants.
+				/// @brief Nombre de mots de 64 bits nécessaires pour couvrir tous les composants.
 				static constexpr uint32 kWords = kMaxComponentTypes / 64u;
 
-				// Les bits sont stockés dans un tableau de uint64.
+				/// @brief Les bits sont stockés dans un tableau de uint64.
 				uint64 words[kWords] = {};
 
 				/**

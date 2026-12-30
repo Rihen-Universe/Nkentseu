@@ -28,7 +28,7 @@
 #include "NKECS/NkECSDefines.h"
 #include "NkSystem.h"
 #include "NKECS/World/NkWorld.h"
-// (26/11/2026, ecs-std) Le lot std:: : <memory>, <vector>, <thread>, <atomic>, <mutex>, <condition_variable>,
+// (26/11/2026) Le lot std:: : <memory>, <vector>, <thread>, <atomic>, <mutex>, <condition_variable>,
 // <functional>, <algorithm> et <typeindex> retirés. Le pool de fils passe sur NKThreading (NkThread, NkMutex,
 // NkConditionVariable) et NkAtomic, les conteneurs sur NkVector, NkFunction et NkUniquePtr, std::type_index sur
 // NkSystemTypeId (NkSystem.h), std::sort sur un tri par insertion STABLE, std::find sur une boucle. Même
@@ -47,7 +47,7 @@ namespace nkentseu {
 	namespace ecs {
 
 		// -----------------------------------------------------------------------------
-		// NkJobPool — thread pool minimaliste
+		// NkJobPool : thread pool minimaliste
 		// -----------------------------------------------------------------------------
 
 		/**
@@ -59,9 +59,9 @@ namespace nkentseu {
 		 */
 		class NkJobPool {
 			public:
-				// (ecs-std) Le nombre par défaut : les cœurs logiques moins un, au moins un. L'ancien
-				// std::max(1u, hardware_concurrency() - 1u) rendait 4 294 967 295 fils quand le nombre était
-				// inconnu (0 - 1 en non signé) ; ici, inconnu ou 1 donne 1.
+				/// @brief Le nombre par défaut : les cœurs logiques moins un, au moins un. L'ancien
+				/// std::max(1u, hardware_concurrency() - 1u) rendait 4 294 967 295 fils quand le nombre était
+				/// inconnu (0 - 1 en non signé) ; ici, inconnu ou 1 donne 1.
 				explicit NkJobPool(uint32 threadCount = 0) noexcept {
 					uint32 n = threadCount;
 					if (n == 0u) {
@@ -77,6 +77,7 @@ namespace nkentseu {
 						});
 				}
 
+				/// @brief Demande l'arrêt, réveille les fils et les rejoint tous.
 				~NkJobPool() noexcept {
 					{
 						threading::NkScopedLockMutex lock(mMutex);
@@ -88,7 +89,9 @@ namespace nkentseu {
 							t.Join();
 				}
 
+				/// @brief Copie interdite : le groupe possède ses fils.
 				NkJobPool(const NkJobPool &) = delete;
+				/// @brief Affectation par copie interdite, pour la même raison.
 				NkJobPool &operator=(const NkJobPool &) = delete;
 
 				/**
@@ -169,7 +172,7 @@ namespace nkentseu {
 		};
 
 		// -----------------------------------------------------------------------------
-		// NkScheduler — gère l'enregistrement et l'exécution des systèmes
+		// NkScheduler : gère l'enregistrement et l'exécution des systèmes
 		// -----------------------------------------------------------------------------
 
 		/**
@@ -184,13 +187,15 @@ namespace nkentseu {
 		 */
 		class NkScheduler {
 			public:
+				/// @brief Construit l'ordonnanceur et son groupe de fils de travail.
+				/// @param jobThreads Nombre de fils ; 0 : les cœurs logiques moins un, au moins un.
 				explicit NkScheduler(uint32 jobThreads = 0) noexcept : mJobPool(jobThreads) {
 				}
 
 				// ── Enregistrement ────────────────────────────────────────────────────────
 
 				// Enregistre un système typé (instanciation automatique)
-				// (ecs-std) new T(...) dans un NkUniquePtr à suppresseur `delete` (comme std::make_unique) ;
+				// new T(...) dans un NkUniquePtr à suppresseur `delete` (comme std::make_unique) ;
 				// l'empreinte du type est prise ICI, où T est connu (c'était typeid(*sys), le même type).
 				/**
 				 * @fn AddSystem
@@ -237,7 +242,7 @@ namespace nkentseu {
 				// ── Initialisation ────────────────────────────────────────────────────────
 
 				// Appelle OnCreate sur tous les systèmes + construit le DAG
-				// (25/11/2026, scripts-2) OnCreate une fois par système, actif ou non (comme Unity) ; le
+				// (25/11/2026) OnCreate une fois par système, actif ou non (comme Unity) ; le
 				// monde est retenu pour l'OnCreate des systèmes ajoutés APRÈS Init (RegisterSystem) et
 				// pour Shutdown. Avant : un système ajouté après Init n'avait jamais d'OnCreate.
 				/**
@@ -258,7 +263,7 @@ namespace nkentseu {
 					mInitialized = true;
 				}
 
-				// (25/11/2026, scripts-2) OnDestroy de chaque système créé, dans l'ordre INVERSE de leur
+				// (25/11/2026) OnDestroy de chaque système créé, dans l'ordre INVERSE de leur
 				// ajout, une seule fois ; appelé par NkEngineLayer::OnDetach. Avant : jamais appelé.
 				/**
 				 * @fn Shutdown
@@ -347,7 +352,7 @@ namespace nkentseu {
 			private:
 				// ── Entrée interne ────────────────────────────────────────────────────────
 
-				// (ecs-std) Le suppresseur de std::unique_ptr : `delete` (le destructeur virtuel de NkSystem,
+				// Le suppresseur de std::unique_ptr : `delete` (le destructeur virtuel de NkSystem,
 				// l'adresse corrigée même si NkSystem n'est pas la première base). NkDefaultDelete de NKMemory
 				// passerait par un allocateur, que `new T` n'a pas employé.
 				struct NkSystemDeleter {
@@ -366,17 +371,17 @@ namespace nkentseu {
 				struct SystemEntry {
 						SystemPtr system;
 						NkSystemDesc desc;
-						// (ecs-std) était std::type_index typeId{typeid(void)} (le constructeur par défaut manquait
+						// était std::type_index typeId{typeid(void)} (le constructeur par défaut manquait
 						// à type_index ; fix de compilation du 13/11). L'empreinte a un défaut : 0.
 						NkSystemTypeId typeId = 0u;
 						NkVector<uint32> dependsOn; // indices dans mSystems
 						uint32 index = 0;
-						bool created = false; // (25/11/2026, scripts-2) OnCreate reçu, OnDestroy pas encore
+						bool created = false; // (25/11/2026) OnCreate reçu, OnDestroy pas encore
 				};
 
 				// ── Enregistrement interne ────────────────────────────────────────────────
 
-				// (ecs-std) L'empreinte vient de l'appelant (AddSystem<T>, AddLambda), qui connaît le type
+				// L'empreinte vient de l'appelant (AddSystem<T>, AddLambda), qui connaît le type
 				// construit ; c'était entry.typeId = std::type_index(typeid(*sys)), le même type dynamique.
 				void RegisterSystem(SystemPtr sys, NkSystemTypeId typeId) noexcept {
 					SystemEntry entry;
@@ -386,7 +391,7 @@ namespace nkentseu {
 					entry.system = traits::NkMove(sys);
 					mSystems.PushBack(traits::NkMove(entry));
 					if (mInitialized) {
-						// (25/11/2026, scripts-2) ajouté après Init : son OnCreate maintenant.
+						// (25/11/2026) ajouté après Init : son OnCreate maintenant.
 						if (mWorld != nullptr) {
 							SystemEntry &added = mSystems.Back();
 							added.created = true;
@@ -497,7 +502,7 @@ namespace nkentseu {
 							break; // cycle de dépendances → abort
 						}
 
-						// (25/11/2026, scripts-2) Avant, le PREMIER système de la vague décidait pour tous : un
+						// (25/11/2026) Avant, le PREMIER système de la vague décidait pour tous : un
 						// système « runInParallel = false » (une machine de script, qui n'est pas multi-fils)
 						// partait sur le fil des tâches dès qu'un système parallèle ouvrait sa vague. La règle
 						// de la vague ne change pas ; seuls les systèmes non parallèles d'une vague parallèle
@@ -511,7 +516,7 @@ namespace nkentseu {
 							}
 						} else {
 							// Exécution parallèle des systèmes parallèles de cette vague
-							// (ecs-std) Ici vivait `std::atomic<uint32> waveCount{wave.size()}`, construit et jamais
+							// Ici vivait `std::atomic<uint32> waveCount{wave.size()}`, construit et jamais
 							// lu (WaitAll attend déjà toute la vague) : non recopié.
 							for (uint32 idx : wave) {
 								if (mSystems[idx].desc.runInParallel) {
@@ -534,7 +539,7 @@ namespace nkentseu {
 				}
 
 				// Tri topologique (retourne les indices dans l'ordre d'exécution)
-				// (ecs-std) std::find(v.begin(), v.end(), x) != v.end()
+				// std::find(v.begin(), v.end(), x) != v.end()
 				[[nodiscard]] static bool Contains(const NkVector<uint32> &v, uint32 x) noexcept {
 					for (uint32 y : v) {
 						if (y == x) {
@@ -544,7 +549,7 @@ namespace nkentseu {
 					return false;
 				}
 
-				// (ecs-std) À la place de std::sort : un tri par insertion STABLE, par priorité croissante. À
+				// À la place de std::sort : un tri par insertion STABLE, par priorité croissante. À
 				// priorité égale, l'ordre d'arrivée (l'ordre d'ajout des systèmes) ; std::sort ne le promettait
 				// pas, mais le donnait sur ces petites listes (mesure AVANT de os2 : H puis I, à égalité).
 				void SortByPriority(NkVector<uint32> &v) const noexcept {
@@ -598,7 +603,7 @@ namespace nkentseu {
 				NkVector<SystemEntry> mSystems;
 				NkJobPool mJobPool;
 				bool mInitialized = false;
-				NkWorld *mWorld = nullptr; // (25/11/2026, scripts-2) retenu par Init, oublié par Shutdown
+				NkWorld *mWorld = nullptr; // (25/11/2026) retenu par Init, oublié par Shutdown
 		};
 
 	} // namespace ecs

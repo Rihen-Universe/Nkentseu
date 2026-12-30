@@ -21,20 +21,24 @@ namespace nkentseu {
 			// ============================================================================
 			// Composants de test
 			// ============================================================================
+			/// @brief Composant d'essai : deux flottants.
 			struct BenchmarkCompA {
-					float v1 = 0.f, v2 = 0.f;
+					float v1 = 0.f, v2 = 0.f; ///< Valeurs lues et écrites par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un entier.
 			struct BenchmarkCompB {
-					int32 v = 0;
+					int32 v = 0; ///< Valeur lue et écrite par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un booléen.
 			struct BenchmarkCompC {
-					bool flag = true;
+					bool flag = true; ///< Drapeau lu par les systèmes d'essai.
 			};
 
+			/// @brief Composant d'essai : un flottant double précision.
 			struct BenchmarkCompD {
-					double v = 0.0;
+					double v = 0.0; ///< Valeur lue et écrite par les systèmes d'essai.
 			};
 			NK_COMPONENT(BenchmarkCompA)
 			NK_COMPONENT(BenchmarkCompB)
@@ -80,18 +84,22 @@ namespace nkentseu {
 			// ============================================================================
 			// Runner de Benchmark
 			// ============================================================================
+			/// @brief Résultat du banc de production : comptes, durées par étape et validations.
 			struct BenchmarkResult {
-					uint32 entityCount = 0;
-					uint32 systemCount = 0;
-					double creationTimeMs = 0.0;
-					double queryTimeMs = 0.0;
-					double schedulerTimeMs = 0.0;
-					double flushTimeMs = 0.0;
-					uint32 deferredOpsProcessed = 0;
-					bool dagValid = false;
-					bool flushValid = false;
+					uint32 entityCount = 0; ///< Nombre d'entités créées.
+					uint32 systemCount = 0; ///< Nombre de systèmes enregistrés.
+					double creationTimeMs = 0.0; ///< Durée de la création des entités, en millisecondes.
+					double queryTimeMs = 0.0; ///< Durée des requêtes, en millisecondes.
+					double schedulerTimeMs = 0.0; ///< Durée de l'ordonnanceur, en millisecondes.
+					double flushTimeMs = 0.0; ///< Durée de l'application des changements différés, en millisecondes.
+					uint32 deferredOpsProcessed = 0; ///< Nombre d'opérations différées appliquées.
+					bool dagValid = false; ///< Vrai si le graphe de dépendances des systèmes est valide.
+					bool flushValid = false; ///< Vrai si l'application des changements différés a donné l'état attendu.
 			};
 
+			/// @brief Point d'entrée du banc de production.
+			/// @return Un résultat aux valeurs par défaut : le corps du banc est vide (fichier remisé dans
+			///         hors_service).
 			inline BenchmarkResult RunProductionTest() {
 				BenchmarkResult res;
 				const uint32 kEntityCount = 100000;
