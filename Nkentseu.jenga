@@ -826,9 +826,9 @@ with workspace("Nkentseu", location="."):
     with includeprive("Engine/Noge/Applications/NkBancConduite/NkBancConduite.jenga"):
         pass
     # Vue conducteur d'une fiche technique (18/11/2026) : camera a l'oeil, planche, volant qui braque
-    with includeprive("Engine/Noge/Applications/NkPosteConduite/NkPosteConduite.jenga"):
+    with includeprive("Engine/Noge/Applications/NkDrivingStation/NkDrivingStation.jenga"):
         pass
-    with includeprive("Engine/Noge/Applications/NkIleDemo/NkIleDemo.jenga"):
+    with includeprive("Engine/Noge/Applications/NkIslandDemo/NkIslandDemo.jenga"):
         pass
     with include("Applications/NkFBXParityDemo/NkFBXParityDemo.jenga"):
         pass
@@ -1201,7 +1201,7 @@ with workspace("Nkentseu", location="."):
     # EPROUVETTE : les pieds epousent une pente -- ou la traversent quand on
     # debranche le monde physique de l IK. Elle prouve le fil pose dans
     # NkEngineLayer (SetPhysicsWorld + enregistrement de NkFootIKSystem).
-    with includeprive("Engine/Noge/Applications/NkDemoPiedsSurLaPente/NkDemoPiedsSurLaPente.jenga"):
+    with includeprive("Engine/Noge/Applications/NkDemoFeetOnSlope/NkDemoFeetOnSlope.jenga"):
         pass
     # BANC : le fil de NkEngineLayer traverse-t-il ? Une scene porte
     # NkSkeleton + NkFootIK et le banc ne configure RIEN -- c est la couche
@@ -1211,7 +1211,7 @@ with workspace("Nkentseu", location="."):
     # part. Personne ne s en apercevait parce que personne ne le liait.
     # La macro est desormais INERTE par defaut, et l activer echoue a la
     # COMPILATION tant qu aucune implementation n existe (voir NkProfiler.h).
-    with includeprive("Engine/Noge/Applications/NkFilMoteurProbe/NkFilMoteurProbe.jenga"):
+    with includeprive("Engine/Noge/Applications/NkEngineWireProbe/NkEngineWireProbe.jenga"):
         pass
     # LE PREMIER RESULTAT DE NOGE (2026-09-30) : une scene 3D (sol, cube pousse,
     # balle qui tombe, camera, soleil) jouee par le VRAI chemin du moteur --

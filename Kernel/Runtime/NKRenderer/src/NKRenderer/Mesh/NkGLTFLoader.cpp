@@ -1234,7 +1234,7 @@ namespace nkentseu {
 					// donc ICI les deux derniers indices de chaque triangle, APRÈS le calcul des normales absentes (qui
 					// suit l'ordre du fichier, donc sort du volume). Les sommets et les normales ne changent pas. Les
 					// correctifs d'aval sont retirés en même temps et gardés en commentaire (NkMobilier.cpp,
-					// NkModelerImport.h). Banc : NkIleDemo --banc=enroulement, e6 (et e4, le mobilier).
+					// NkModelerImport.h). Banc : NkIslandDemo --banc=enroulement, e6 (et e4, le mobilier).
 					// MUTATION : NK_IMPORT_GLTF_SANS_ENROULEMENT=1, l'ordre du fichier (GLTFFileOrder).
 					// Limite connue, non traitée ici : un noeud CUIT de déterminant négatif (miroir) renverse encore
 					// l'enroulement (la norme le demande) ; aucun fichier mesuré n'en porte.

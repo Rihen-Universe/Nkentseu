@@ -580,7 +580,7 @@ du relief.
 
 ### Comment la lancer
 
-`Build/Bin/Release-Windows/NkDemoPiedsSurLaPente/NkDemoPiedsSurLaPente.exe` — rien à préparer.
+`Build/Bin/Release-Windows/NkDemoFeetOnSlope/NkDemoFeetOnSlope.exe` — rien à préparer.
 `--mesure` donne le même montage sans fenêtre, avec un verdict chiffré.
 
 ### Ce qu'on doit voir

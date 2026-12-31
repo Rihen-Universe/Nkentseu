@@ -275,7 +275,7 @@ namespace nkentseu {
 			const NkElapsedTime tBuild0 = NkChrono::Now();
 			uint32 voxelsMarked = 0;
 			// (02/12/2026) le corps de cette boucle est DÉPLACÉ dans VoxeliserOccludeur (statique, même
-			// arithmétique pour la boîte ; la forme ellipsoïde en plus), pour que le banc --banc=couronnes de NkIleDemo
+			// arithmétique pour la boîte ; la forme ellipsoïde en plus), pour que le banc --banc=couronnes de NkIslandDemo
 			// le juge sans GPU.
 			for (uint32 oi = 0; oi < mOccluders.Size(); oi++)
 				voxelsMarked += VoxeliserOccludeur(mOccluders[oi], mCfg, mOpacity.Data(), mAlbedoRGB.Data());

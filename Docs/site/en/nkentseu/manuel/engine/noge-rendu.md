@@ -94,7 +94,7 @@ volume. The default shape stays the box, bit for bit.
 {{exemple:Runtime/NKRenderer/couronne_voxel}}
 
 The island does it for its trees (`GICrown`; `NK_ILE_GI_COURONNE_FORME=boite` gives back the old box); the bench
-`NkIleDemo --banc=couronnes` judges the shape, the voxelisation (`NkVoxelAOSystem::VoxeliserOccludeur`, the very path of
+`NkIslandDemo --banc=couronnes` judges the shape, the voxelisation (`NkVoxelAOSystem::VoxeliserOccludeur`, the very path of
 `Build`) and damaged inputs, without a GPU.
 
 `NK_NOGE_VUE_AO=1` paints the occlusion alone, in grey (PBR view mode 4): the view that shows where the grid darkens the
@@ -110,7 +110,7 @@ not pick the order from the "right-hand rule": calibrate it on a primitive of th
 Why it matters: the PBR draws both faces of a triangle and flips the normal of a face seen from below
 (`if (!gl_FrontFacing) N = -N;`). A face written the wrong way still shows, but its normal points into the ground: the
 sun no longer lights it, its shadows vanish, and the indirect light cones go into the ground, which darkens itself in
-bands. The island terrain and its roads were in that case until 02/12/2026. The `NkIleDemo --banc=enroulement` bench
+bands. The island terrain and its roads were in that case until 02/12/2026. The `NkIslandDemo --banc=enroulement` bench
 guards it (the terrain on its 7 levels, a figure-eight road), and `NK_ENROULEMENT_MUTATION=1` restores the old order for
 the counter-test.
 
@@ -144,12 +144,12 @@ never falls back silently to another backend: you would believe you test Vulkan 
 
 ```
 NogeDemo.exe --backend=vulkan
-NkIleDemo.exe --backend=dx12 --banc=mouvement
+NkIslandDemo.exe --backend=dx12 --banc=mouvement
 ```
 
 ## The ground material (trial)
 
-`NK_ILE_SOL_MATIERE=1` dresses the NkIleDemo ground with the grass maps of the procedural materials (the colour, applied
+`NK_ILE_SOL_MATIERE=1` dresses the NkIslandDemo ground with the grass maps of the procedural materials (the colour, applied
 as a grey modulation to keep the ground's own tints, the normal and the ORM). It is a trial: without the variable, the
 ground stays as before. Letters pick the maps, for diagnosis: `c` the colour, `n` the normal, `o` the ORM; `C` the colour
 read back from a PNG file (the `Load` path); `u` the colour without mips.

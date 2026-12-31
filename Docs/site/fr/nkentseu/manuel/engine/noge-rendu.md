@@ -97,7 +97,7 @@ centre, au prorata de son volume. La forme par défaut reste la boîte, au bit p
 {{exemple:Runtime/NKRenderer/couronne_voxel}}
 
 L'île le fait pour ses arbres (`GICrown`, `NK_ILE_GI_COURONNE_FORME=boite` rend la boîte d'avant) ; le banc
-`NkIleDemo --banc=couronnes` juge la forme, la voxelisation (`NkVoxelAOSystem::VoxeliserOccludeur`, le chemin même de
+`NkIslandDemo --banc=couronnes` juge la forme, la voxelisation (`NkVoxelAOSystem::VoxeliserOccludeur`, le chemin même de
 `Build`) et les entrées abîmées, sans GPU.
 
 `NK_NOGE_VUE_AO=1` peint l'occlusion seule, en gris (le mode 4 du PBR) : c'est la vue qui montre où la grille assombrit
@@ -115,7 +115,7 @@ Pourquoi c'est grave : le PBR dessine les deux faces d'un triangle et retourne l
 (`if (!gl_FrontFacing) N = -N;`). Une face écrite à l'envers s'affiche donc, mais sa normale pointe dans le sol : le
 soleil ne l'éclaire plus, ses ombres disparaissent, et les cônes de la lumière indirecte partent dans le sol, qui
 s'assombrit lui-même par bandes. Le terrain de l'île et ses routes étaient dans ce cas jusqu'au 02/12/2026. Le banc
-`NkIleDemo --banc=enroulement` le garde (le terrain sur ses 7 niveaux, une route en huit), et
+`NkIslandDemo --banc=enroulement` le garde (le terrain sur ses 7 niveaux, une route en huit), et
 `NK_ENROULEMENT_MUTATION=1` remet l'ancien ordre pour la contre-épreuve.
 
 La règle qui vaut pour tout ce que le PBR dessine, et pas seulement vu d'en haut : le produit
@@ -149,12 +149,12 @@ retombe jamais en silence sur un autre dorsal : tu croirais tester Vulkan et tu 
 
 ```
 NogeDemo.exe --backend=vulkan
-NkIleDemo.exe --backend=dx12 --banc=mouvement
+NkIslandDemo.exe --backend=dx12 --banc=mouvement
 ```
 
 ## La matière du sol (essai)
 
-`NK_ILE_SOL_MATIERE=1` habille le sol de NkIleDemo des cartes de l'herbe des matières procédurales (la couleur, posée
+`NK_ILE_SOL_MATIERE=1` habille le sol de NkIslandDemo des cartes de l'herbe des matières procédurales (la couleur, posée
 comme une modulation grise pour garder les teintes du sol, la normale et l'ORM). C'est un essai : sans la variable, le
 sol reste celui d'avant. Des lettres choisissent les cartes, pour le diagnostic : `c` la couleur, `n` la normale, `o`
 l'ORM ; `C` la couleur lue depuis un fichier PNG (le chemin `Load`) ; `u` la couleur sans mips.

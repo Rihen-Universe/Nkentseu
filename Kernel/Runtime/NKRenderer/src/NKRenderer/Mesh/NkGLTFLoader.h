@@ -362,7 +362,7 @@ namespace nkentseu {
 		/// enroule CCW vu de dehors, le depot a l'inverse (le dessus de NkMeshSystem::CreatePlaneMesh) ; les deux
 		/// derniers indices de chaque triangle sont echanges au chargement, les sommets et les normales ne changent
 		/// pas. Un appelant ne retourne donc plus rien lui-meme. NK_IMPORT_GLTF_SANS_ENROULEMENT=1 garde l'ordre du
-		/// fichier (la contre-epreuve). Banc : NkIleDemo --banc=enroulement (e6).
+		/// fichier (la contre-epreuve). Banc : NkIslandDemo --banc=enroulement (e6).
 		bool LoadGLTF(const NkString &path, NkGLTFMeshData &out);
 
 	} // namespace renderer

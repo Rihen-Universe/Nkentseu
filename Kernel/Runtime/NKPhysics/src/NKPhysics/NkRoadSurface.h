@@ -134,7 +134,7 @@ namespace nkentseu {
 				// (25/11/2026) DÉPLACE la carte sans réallouer : nouvelle origine, mêmes
 				// cellule et taille, valeurs remises à celles d'une carte neuve (Clear). Create, lui,
 				// réalloue ses trois tableaux : ~2 ms pour 481 x 481 nœuds, mesuré par le banc de la
-				// chaussée de l'île (NkIleDemo --banc=chaussee, c4), où une carte locale suit la voiture.
+				// chaussée de l'île (NkIslandDemo --banc=chaussee, c4), où une carte locale suit la voiture.
 				/**
 				 * @brief Déplace la carte sans réallouer : nouvelle origine, même pas et même taille, valeurs remises à
 				 *        neuf (Clear).

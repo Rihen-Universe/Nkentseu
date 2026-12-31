@@ -177,7 +177,7 @@ namespace nkentseu {
 
 		// (28/11/2026) INUTILISÉ : aucun code de Kernel, Engine ni Applications ne crée de
 		// NkCullingSystem, et personne ne lit mLODs. Le niveau de détail vit ailleurs : Noge NkVegetationSystem (les
-		// arbres cuits, distance / échelle, sous un budget), le mobilier de NkIleDemo (_LOD0/1/2), les clipmaps du
+		// arbres cuits, distance / échelle, sous un budget), le mobilier de NkIslandDemo (_LOD0/1/2), les clipmaps du
 		// terrain. NE PAS LE BRANCHER tel quel : il coupe en distance BRUTE aux seuils fixes {0, 50, 150, 400} m, sans
 		// la taille de l'objet, la faute corrigée le même jour dans NkVegetationSystem (D1). Gardé (on ne supprime pas)
 		// ; à retirer ou à refaire (distance / rayon de la sphère englobante) le jour où un système générique de LOD en

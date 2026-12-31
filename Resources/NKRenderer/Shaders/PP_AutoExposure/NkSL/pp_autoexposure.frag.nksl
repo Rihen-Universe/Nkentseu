@@ -180,7 +180,7 @@ void main() {
     float prev = texture(uPrevLuma, vec2(0.5, 0.5)).r;
     float adapted = target;
     // (28/11/2026, noge-realisme-2) LA TOLÉRANCE AVEC HYSTÉRÉSIS (pc.p1.z = seuil de départ en IL, pc.p1.w = seuil
-    // d'arrêt ; 0 : l'adaptation continue d'avant, à l'identique). Mesuré sur la route de NkIleDemo (banc de
+    // d'arrêt ; 0 : l'adaptation continue d'avant, à l'identique). Mesuré sur la route de NkIslandDemo (banc de
     // mouvement) : une exposition qui GLISSE sans cesse, même de 0,03/255 par image, fait franchir un niveau de 8 bits
     // à une part des pixels à chaque image ; le sol immobile « clignote » d'un niveau (terme d'ombre 0,46 contre 0,25
     // exposition gelée). Ici l'exposition ne repart que si la cible s'écarte de plus de pc.p1.z IL, et elle va alors
