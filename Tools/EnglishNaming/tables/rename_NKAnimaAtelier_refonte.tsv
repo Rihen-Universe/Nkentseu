@@ -1,0 +1,2 @@
+module	kind	old_name	new_name	scope	note
+NKAnimaAtelier	token	ancre	anchorPos	Kernel/AnimaAtelier/src/NKAnimaAtelier/NkAutoPhysics.cpp	parametre du lambda Support (refonte-noms-24, 31/12/2026)
