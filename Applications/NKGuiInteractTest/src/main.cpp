@@ -3263,7 +3263,7 @@ int main(int argc, char **argv) {
 			"  close\n"
 			"  back\n"
 			"  toast \"Copie\"\n"
-			"  theme \"Rihen UE5 Clair\"\n"
+			"  theme \"Rihen Pro Clair\"\n"
 			"  emit \"projet.modifie\"()\n"
 			"  after 1500 { hide \"bandeau\" }\n"
 			"  call \"fichier.ouvrir\"() -> chemin { toast chemin }\n"

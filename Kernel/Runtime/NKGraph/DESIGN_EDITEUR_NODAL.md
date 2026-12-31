@@ -1,5 +1,7 @@
 # Design de l'éditeur nodal : référence principale et secondaires
 
+> Les images de référence citées ici (images (1) à (5), captures « Screenshot », 83576832, origami, prises verticales, flux d’automatisation) montrent des outils tiers : elles sont archivées hors du dépôt depuis le 31/12/2026. Leurs noms restent comme repères.
+
 > Écrit le 2026-08-22 depuis les images fournies par Rodolf. Il **décrit** la
 > référence principale pour qu'elle devienne un contrat, dit ce que chaque
 > secondaire apporte, et **nomme ce qu'aucune ne montre**.

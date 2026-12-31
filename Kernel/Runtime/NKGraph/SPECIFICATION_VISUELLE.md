@@ -1,5 +1,7 @@
 # Spécification visuelle de l'éditeur nodal
 
+> Les images de référence citées ici (images (1) à (5), captures « Screenshot », 83576832, origami, prises verticales, flux d’automatisation) montrent des outils tiers : elles sont archivées hors du dépôt depuis le 31/12/2026. Leurs noms restent comme repères.
+
 > Écrit le 2026-08-22 à la demande de Rodolf : *« définir tous les types de nœud
 > possibles avec leurs différents éléments, même les nœuds custom, et aussi tu
 > donnes les couleurs des types atomiques et des types composés, je veux la
