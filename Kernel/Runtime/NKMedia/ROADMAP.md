@@ -1665,7 +1665,7 @@ glyphes rendus par NKFont sont le même problème — des contours à remplir.
 | Application | Ce qu'elle en fait |
 |---|---|
 | **NKCode** | `src/NKCode/Shell/NkPdfViewer.{h,cpp}` + `NkPdfWorker.{h,cpp}` — panneau d'affichage et fil de rendu |
-| **NKIlyana** | `src/NkIlyanaPdf.h`, `src/NkIlyanaSondePdf.h` — extraction de texte pour le corpus, sondage de masse |
+| **NKIlyana** | `src/NkIlyanaPdf.h`, `src/NkIlyanaPdfProbe.h` — extraction de texte pour le corpus, sondage de masse |
 
 ### Bugs / limitations connues
 
