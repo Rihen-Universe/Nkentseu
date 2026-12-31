@@ -1446,10 +1446,28 @@ void main() {
                 float srPoids = dot(Fi * brdf.x + brdf.y, vec3(0.2126, 0.7152, 0.0722)) * ao;
                 if (srPoids > 0.01) {
                     vec4 srRef = NkRefletSondes(vWorldPos, gl_FrontFacing ? geomN : -geomN, N, V, rog);
+                    // (31/12/2026) LES ESSAIS DES CADRES DE BAIE (NK_REFLET_ESSAI, giDrapeaux.w ; NkRender3DUniforms.cpp) : les
+                    // cadres noirs de la baie sortaient a p5 77 contre 42,5 au traceur, 37,5 sans ces sondes. Ce reflet remplace
+                    // envSpec APRES la borne de la lumiere cuite (sdBorne, 09/12) : il y echappait.
+                    // 2048 : la meme borne sur ce reflet. SANS EFFET sur le sejour (image au bit de celle sans le bit) : sa liste
+                    // n'a pas de carte de lumiere (clE.a = 0, sdBorne reste 1) ; la cause des cadres est ailleurs.
+                    if (mod(uCam.giDrapeaux.w, 4096.0) > 2047.5) srRef.rgb *= sdBorne;
+                    // 4096, 1er essai, REFUTE (cadres 77,0 contre 77,1) : la borne locale des lobes larges.
+                    // if (mod(uCam.giDrapeaux.w, 8192.0) > 4095.5) {
+                    //     vec3 srLocal = (clE.a > 0.5 ? clE.rgb : sdE.rgb) * (1.0 / PI);
+                    //     float srLocalLum = dot(srLocal, vec3(0.2126, 0.7152, 0.0722));
+                    //     float srRefLum = dot(srRef.rgb, vec3(0.2126, 0.7152, 0.0722));
+                    //     float srBound = mix(64.0, 3.0, smoothstep(0.2, 0.45, rog));
+                    //     if (srRefLum > srBound * srLocalLum) srRef.rgb *= srBound * srLocalLum / max(srRefLum, 1e-5);
+                    // }
                     // la ou aucune sonde ne voit le point (un creux, sous un meuble), la lumiere cuite au point dit seule ce qui
                     // l'entoure : toute sa part directe compte, meme pour un lobe etroit
                     vec3 srRepli = envSpec;
-                    if (clE.a > 0.5) srRepli += max(clE.rgb - sdE.rgb, vec3(0.0)) * (1.0 / PI) * (1.0 - smoothstep(0.15, 0.5, rog));
+                    // if (clE.a > 0.5) srRepli += ...; (31/12/2026) 4096, 2e essai (H3) : les cadres de la baie ne sont vus
+                    // d'aucune sonde, et leur repli ajoutait toute la part directe que la carte recoit pres de la baie (le soleil).
+                    // Avec le bit : le repli sans cette part. REFUTE (31/12/2026, 22:53) : image au bit de celle sans le bit (pas
+                    // de carte de lumiere dans la liste du sejour : cette part n'existe pas la) ; gardee pour les scenes cuites.
+                    if (clE.a > 0.5 && mod(uCam.giDrapeaux.w, 8192.0) < 4095.5) srRepli += max(clE.rgb - sdE.rgb, vec3(0.0)) * (1.0 / PI) * (1.0 - smoothstep(0.15, 0.5, rog));
                     envSpec = mix(envSpec, mix(srRepli, srRef.rgb, srRef.a), (1.0 - smoothstep(0.4, 0.6, rog)) * smoothstep(0.01, 0.02, srPoids));
                 }
             }

@@ -291,9 +291,15 @@ namespace nkentseu {
 			// sur la luminance suivait sinon le bruit de son estimation, et le filtre laissait des plaques.
 			void AtrousVariance(NkVector<float32> &c, NkVector<float32> &v, const NkVector<float32> &nrm,
 								const NkVector<float32> &z, int32 L, int32 H, int32 iter, float32 sigmaL,
-								int32 variancePasses, float32 planeTolerance) {
+								int32 variancePasses, float32 planeTolerance, float32 varianceFloor, bool centeredSlope) {
 				const usize n = (usize)L * (usize)H;
 				NkVector<float32> c2, v2, vf, vt;
+				// (31/12/2026) LE PLANCHER DE VARIANCE DE L'ARRET. La variance suivie d'une iteration a l'autre (somme w^2 v /
+				// (somme w)^2) suppose des voisins independants ; apres la premiere iteration ils ne le sont plus : elle tombe
+				// trop vite, l'arret sur la luminance se resserre et fige les plaques de bruit basse frequence. L'arret ne
+				// descend pas sous varianceFloor fois la variance d'entree prefiltree (gardee a la premiere iteration).
+				// 0 = le chemin d'avant, au bit.
+				NkVector<float32> inputVariance;
 				if (variancePasses > 1)
 					vt.Resize(n);
 				// (28/12/2026) LE POIDS DE PLAN. L'arret sur la profondeur d'avant (3 % de la distance par
@@ -321,6 +327,14 @@ namespace nkentseu {
 							const float32 yb = y > 0 ? iz[p] - iz[p - (usize)L] : ya;
 							gx[p] = (x + 1 < L && Abs(xa) < Abs(xb)) ? xa : xb;
 							gy[p] = (y + 1 < H && Abs(ya) < Abs(yb)) ? ya : yb;
+							// (31/12/2026) LA DIFFERENCE CENTREE quand les deux pentes s'accordent (a 50 % pres) : sur une
+							// distance bruitee la plus petite des deux est biaisee vers zero, la prediction se trompe sur les
+							// plans vus rasants et le noyau se resserre (mur : residu 2,31 -> 2,99) ; pres d'une arete les
+							// pentes divergent et la plus petite reste. centeredSlope faux : le choix d'avant seul.
+							if (centeredSlope && x + 1 < L && x > 0 && Abs(xa - xb) <= 0.5f * Max(Abs(xa), Abs(xb)))
+								gx[p] = 0.5f * (xa + xb);
+							if (centeredSlope && y + 1 < H && y > 0 && Abs(ya - yb) <= 0.5f * Max(Abs(ya), Abs(yb)))
+								gy[p] = 0.5f * (ya + yb);
 						}
 				}
 				c2.Resize(n * 3);
@@ -367,6 +381,12 @@ namespace nkentseu {
 								vf[(usize)y * (usize)L + (usize)x] = s / w;
 							}
 					}
+					// (31/12/2026) la variance d'entree, prefiltree comme vf, gardee une fois pour le plancher de l'arret
+					if (it == 0 && varianceFloor > 0.f) {
+						inputVariance.Resize(n);
+						for (usize i = 0; i < n; ++i)
+							inputVariance[i] = vf[i];
+					}
 					auto line = [&](nk_size yy) {
 						const int32 y = (int32)yy;
 						for (int32 x = 0; x < L; ++x) {
@@ -375,7 +395,11 @@ namespace nkentseu {
 							const float32 lp = Luminance(cp);
 							const NkTracerV3 np = Mk(nrm[p * 3], nrm[p * 3 + 1], nrm[p * 3 + 2]);
 							const float32 zp = z[p];
-							const float32 sl = sigmaL * Root(Max(vf[p], 0.f)) + 1e-4f;
+							// const float32 sl = sigmaL * Root(Max(vf[p], 0.f)) + 1e-4f; (31/12/2026) avant le plancher
+							float32 stopVariance = Max(vf[p], 0.f);
+							if (varianceFloor > 0.f)
+								stopVariance = Max(stopVariance, varianceFloor * inputVariance[p]);
+							const float32 sl = sigmaL * Root(stopVariance) + 1e-4f;
 							NkTracerV3 s{0.f, 0.f, 0.f};
 							float32 ws = 0.f, vs = 0.f;
 							for (int32 j = -2; j <= 2; ++j) {
@@ -512,7 +536,23 @@ namespace nkentseu {
 				}
 				// AtrousVariance(cI, vI, nrm, z, L, H, iterIndirect, sigmaIndirect, variancePasses); avant le poids de
 				// plan
-				AtrousVariance(cI, vI, nrm, z, L, H, iterIndirect, sigmaIndirect, variancePasses, planeTolerance);
+				// (31/12/2026) banc : NK_DEBRUIT_PLANCHER_VAR=<pour cent> (le plancher de variance de l'arret ; 0 = coupe, la
+				// contre-epreuve) ; NK_DEBRUIT_PENTE_CENTREE=1 : la pente centree du poids de plan (refutee le 31/12, en option)
+				float32 varianceFloor = kDenoiseIndirectVarianceFloor;
+				if (const char *v = env::GetEnvVar("NK_DEBRUIT_PLANCHER_VAR")) {
+					int32 k = 0, m = 0;
+					for (; v[k] >= '0' && v[k] <= '9' && k < 4; ++k)
+						m = m * 10 + (int32)(v[k] - '0');
+					if (k > 0 && v[k] == 0)
+						varianceFloor = 0.01f * (float32)m;
+				}
+				// const bool centeredSlope = kDenoiseIndirectCenteredSlope && env::GetEnvVar("NK_DEBRUIT_PENTE_MIN") == nullptr;
+				// (31/12/2026) avant la refutation : la pente centree etait le defaut du poids de plan
+				const bool centeredSlope = kDenoiseIndirectCenteredSlope || env::GetEnvVar("NK_DEBRUIT_PENTE_CENTREE") != nullptr;
+				// AtrousVariance(cI, vI, nrm, z, L, H, iterIndirect, sigmaIndirect, variancePasses, planeTolerance); avant
+				// le plancher de variance et la pente centree
+				AtrousVariance(cI, vI, nrm, z, L, H, iterIndirect, sigmaIndirect, variancePasses, planeTolerance, varianceFloor,
+							   centeredSlope);
 				AtrousVariance(cD, vD, nrm, z, L, H, 2, 4.f);
 				for (usize i = 0; i < n; ++i)
 					for (int32 k = 0; k < 3; ++k)

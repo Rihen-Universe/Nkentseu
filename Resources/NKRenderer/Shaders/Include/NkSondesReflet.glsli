@@ -55,7 +55,12 @@ vec4 NkSrMarcher(float srK, vec3 srC, vec3 srP, vec3 srN, vec3 srR, float srSigT
     // croisement interpole entre les deux pas ; l'inverse de la distance du reflet est leur moyenne. Un rayon qui passe
     // derriere un objet s'arrete a son bord : le reflet s'y etire, il ne se troue pas.
     vec3 srO = srP - srC;
-    float srE0 = max(NkSrEcart(srK, 2.0, srO, srDims, srBase), 0.0) * 1.5;
+    // (31/12/2026) l'essai des cadres de baie (NK_REFLET_ESSAI 8192, giDrapeaux.w) : la marche dans la profondeur NETTE
+    // (niveau 0, 256 texels par face) au lieu du niveau 2 (64) ; la question : un occultant fin (montant, brise-soleil)
+    // echappe-t-il au niveau 2 ? Sans le bit : le niveau 2, l'image d'avant.
+    float srNivM = mod(uCam.giDrapeaux.w, 16384.0) > 8191.5 ? 0.0 : 2.0;
+    // float srE0 = max(NkSrEcart(srK, 2.0, srO, srDims, srBase), 0.0) * 1.5; (31/12/2026) avant l'essai du niveau
+    float srE0 = max(NkSrEcart(srK, srNivM, srO, srDims, srBase), 0.0) * 1.5;
     float srLo = 5.0 / max(length(srO), 0.2); // l'inverse du cinquieme de la distance a la sonde : le pas du flou, trois fois
     float srPas = 0.05;
     float srTp = 0.0;
@@ -67,7 +72,8 @@ vec4 NkSrMarcher(float srK, vec3 srC, vec3 srP, vec3 srN, vec3 srR, float srSigT
         // pres d'un angle, le flou met le point lui-meme derriere la surface voisine : cet ecart de depart (srE0) se retire,
         // et s'eteint quand le rayon s'eloigne ; sans quoi la surface se refletait elle-meme
         float srEl = srPas * srLo;
-        float srE = NkSrEcart(srK, 2.0, srV, srDims, srBase) - 0.01 - srE0 / (1.0 + srEl * srEl);
+        // float srE = NkSrEcart(srK, 2.0, srV, srDims, srBase) - 0.01 - srE0 / (1.0 + srEl * srEl); (31/12/2026) avant l'essai
+        float srE = NkSrEcart(srK, srNivM, srV, srDims, srBase) - 0.01 - srE0 / (1.0 + srEl * srEl);
         if (srE > 0.0) {
             float srX = srEp < 0.0 ? srTp + (srPas - srTp) * (srEp / (srEp - srE)) : srTp;
             float srOc = smoothstep(0.0, 0.06, srE);

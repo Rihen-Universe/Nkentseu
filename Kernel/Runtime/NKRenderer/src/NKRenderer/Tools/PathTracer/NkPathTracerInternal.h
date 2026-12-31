@@ -959,7 +959,11 @@ namespace nkentseu {
 			/// sur la luminance suivait sinon le bruit de son estimation, et le filtre laissait des plaques.
 			void AtrousVariance(NkVector<float32> &c, NkVector<float32> &v, const NkVector<float32> &nrm,
 								const NkVector<float32> &z, int32 L, int32 H, int32 iter, float32 sigmaL,
-								int32 variancePasses = 1, float32 planeTolerance = 0.f);
+								int32 variancePasses = 1, float32 planeTolerance = 0.f, float32 varianceFloor = 0.f,
+								bool centeredSlope = false);
+			// (31/12/2026) varianceFloor : l'arret sur la luminance ne descend pas sous cette part de la variance d'entree
+			// prefiltree (0 = coupe, au bit) ; centeredSlope : la pente du poids de plan par difference centree quand les
+			// deux differences s'accordent (faux = la plus petite des deux, le choix d'avant).
 
 			// (13/11/2026) LE DEBRUITEUR 2 (Rodolf, 13/11 : « le denoising doit etre plus efficace, il laisse des
 			// taches visibles »). Les taches sont du bruit BASSE FREQUENCE : l'indirect sous-echantillonne etale en
@@ -976,6 +980,13 @@ namespace nkentseu {
 			constexpr float32 kDenoiseIndirectSigma = 4.f; ///< Tolérance du débruitage de l'indirect.
 			constexpr int32 kDenoiseIndirectVariancePasses = 1;		///< passes de la gaussienne 3 x 3 sur la variance
 			constexpr float32 kDenoiseIndirectPlaneTolerance = 0.f; ///< poids de plan (relatif) ; 0 = coupe
+			// (31/12/2026) le plancher de variance de l'arret : 0 = coupe. Mesure sur le sejour (128 ech., contre 2048) : il efface
+			// les salissures des zones planes (taches 17 px 0,56 -> 0,29 a 1 %) mais aussi la bande d'ombre douce au pied de la
+			// poutre (le noyau devient unilateral pres de l'arete) : plafond 0,95 -> 1,48 a 1 %, 2,07 a 5 %. Pas par defaut.
+			constexpr float32 kDenoiseIndirectVarianceFloor = 0.f; ///< plancher de variance de l'arret ; 0 = coupe
+			// constexpr bool kDenoiseIndirectCenteredSlope = true; (31/12/2026) REFUTE : la pente centree ne change rien de
+			// mesurable (poids de plan 5 pour mille : mur 3,00 contre 2,99, plafond 0,83 contre 0,82) ; gardee en option
+			constexpr bool kDenoiseIndirectCenteredSlope = false; ///< pente centree du poids de plan (NK_DEBRUIT_PENTE_CENTREE=1)
 
 			/// @brief Débruite une image en séparant le direct et l'indirect.
 			/// @param rgb Reçoit l'image débruitée.

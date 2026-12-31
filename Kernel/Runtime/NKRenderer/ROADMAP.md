@@ -3393,3 +3393,24 @@ fente de la bouche (plus fin qu'une case). Quatre remèdes, chacun avec sa contr
 Toutes les déclarations des en-têtes du module portent leur documentation Doxygen en français (@brief, @param,
 @return), hors fichiers tiers des modèles de ciel. Commentaires seulement : témoin des jetons identique fichier par
 fichier, contre-épreuve « DIFF ». Aucune construction.
+
+## Rendu réaliste temps réel : débruiteur, sondes de reflet, parité (31/12/2026)
+
+- **Débruiteur du traceur (piste 4)** : deux réglages de banc, inertes par défaut (le séjour à 128 échantillons rend
+  l'image du 28/12 au bit). `NK_DEBRUIT_PLANCHER_VAR=<pour cent>` : l'arrêt sur la luminance ne descend plus sous cette
+  part de la variance d'entrée (`kDenoiseIndirectVarianceFloor`, 0). Mesuré : les salissures des zones planes du plafond
+  tombent de moitié (taches à 17 px 0,56 vers 0,29 à 1 %), mais la bande d'ombre douce au pied de la poutre s'efface
+  (plafond 0,95 vers 1,48) : près d'une arête le noyau devient unilatéral. Pas par défaut. La pente centrée du poids de
+  plan (`NK_DEBRUIT_PENTE_CENTREE=1`) ne change rien de mesurable : réfutée, gardée en option. **Reste** : séparer le
+  bruit basse fréquence de la bande d'ombre demande un filtre à régression locale (un plan de luminance par voisinage).
+- **Essais du reflet des sondes de reflet** (`NK_REFLET_ESSAI`, bits 2048, 4096, 8192 de `giDrapeaux.w`, nuanceurs
+  `pbr.frag.nksl` et `NkSondesReflet.glsli`) : sans la variable, l'image d'avant (Noge sur les nuanceurs d'avant et
+  d'après : identique au bit). Les cadres noirs de la baie du séjour sortent gris avec les sondes de reflet (5e centile
+  77 contre 42,5 au traceur, 36 sans elles). Réfutés : la borne de la lumière cuite (2048), la marche dans la profondeur
+  nette (8192), la borne locale des lobes larges, le poids F0, l'énergie des pics, le repli sans la part directe de la
+  lumière cuite (4096, 2e essai). La borne et le repli sont sans effet sur le séjour (image au bit) : sa liste n'a pas de
+  carte de lumière. **Reste** : une occlusion spéculaire dans la direction réfléchie (les voxels d'occultation) : la sonde
+  voit la baie que le cadre, dans son embrasure, ne voit pas ; aujourd'hui ce reflet n'est pondéré que par l'occultation
+  ambiante `ao`.
+- **Parité Likwat / Noge** : le `.nklp` du banc recuit avec la loi actuelle (16 reflets) : P 99,95 %, J 100 %, B 99,998 %
+  des pixels à 2/255 (seuil 99,5 %), contre B 98,84 % le 28/12 ; contre-épreuves (ancien `.nklp`, sans précalcul) rouges.

@@ -421,11 +421,23 @@ namespace nkentseu {
 				//						(raw && raw[0] == '1' ? 1.f : 0.f) + (kdBefore && kdBefore[0] == '1' ? 2.f :
 				// 0.f) + 							4.f * kTerm + (conesUnder && conesUnder[0] == '1' ? 512.f : 0.f)};
 				// (28/12/2026) avant : sans le bit 1024
+				// (31/12/2026) .w + 2048, 4096, 8192 : LES ESSAIS DU REFLET DES SONDES DE REFLET (pbr.frag, NkSondesReflet.glsli),
+				// pour les cadres de baie trop clairs. NK_REFLET_ESSAI=<somme> : 2048 la borne de la lumiere cuite (sdBorne)
+				// appliquee aussi a ce reflet ; 4096 la borne locale des lobes larges ; 8192 la marche dans la profondeur nette
+				// (niveau 0 au lieu de 2). Sans la variable : aucun, l'image d'avant.
+				float32 reflectionTrials = 0.f;
+				if (const char *trials = env::GetEnvVar("NK_REFLET_ESSAI")) {
+					int32 mask = 0;
+					for (int32 k = 0; trials[k] >= '0' && trials[k] <= '9' && k < 6; ++k)
+						mask = mask * 10 + (int32)(trials[k] - '0');
+					reflectionTrials = (float32)(mask & (2048 | 4096 | 8192));
+				}
+				// cb.giFlags = ... + (energyBefore && energyBefore[0] == '1' ? 1024.f : 0.f)}; (31/12/2026) avant les essais
 				cb.giFlags =
 					NkVec4f{qPlan, mActiveProbes ? mProbesCard : 0.f, mActiveProbes ? mSondesReflets : 0.f,
 							(raw && raw[0] == '1' ? 1.f : 0.f) + (kdBefore && kdBefore[0] == '1' ? 2.f : 0.f) +
 								4.f * kTerm + (conesUnder && conesUnder[0] == '1' ? 512.f : 0.f) +
-								(energyBefore && energyBefore[0] == '1' ? 1024.f : 0.f)};
+								(energyBefore && energyBefore[0] == '1' ? 1024.f : 0.f) + reflectionTrials};
 			}
 			if (mVoxelAO && mVoxelAO->HasCustomBounds()) {
 				const NkVoxelAOConfig &vc = mVoxelAO->GetConfig();
