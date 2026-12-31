@@ -73,8 +73,9 @@ namespace nkentseu {
 		}
 
 		void NkTexAgentInstruction(NkString &o) {
+			// (31/12/2026) l'application s'appelle Likwat (le modele repete ce nom) ; avant : « NKCraft ».
 			o = NkString(
-				"Tu es l'assistant des textures de NKCraft. Tu aides une personne à fabriquer une matière : les images "
+				"Tu es l'assistant des textures de Likwat.Tu aides une personne à fabriquer une matière : les images "
 				"d'une surface (couleur, relief, brillance), "
 				"faites par un graphe de nœuds. Elle t'écrit librement : une demande, une question, une hésitation, "
 				"une correction.\n\n"

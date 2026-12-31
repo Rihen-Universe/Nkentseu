@@ -121,7 +121,7 @@ namespace nkentseu {
 					 R"({"type":"object","properties":{"etapes":{"type":"integer"}}})", R"({})", "redo|refaire", false},
 					{"proposer_variantes",
 					 "Montrer à l'utilisateur deux à quatre versions à choisir, sans toucher à la matière. Chaque "
-					 "variante : un titre et des lignes de commande. Sans « variantes », NKCraft en fait lui-même.",
+					 "variante : un titre et des lignes de commande. Sans « variantes », Likwat en fait lui-même.", // (31/12/2026) avant : NKCraft
 					 R"({"type":"object","properties":{"variantes":{"type":"array","items":{"type":"object","properties":{"titre":{"type":"string"},"commandes":{"type":"string"}}}},"nombre":{"type":"integer"}}})",
 					 R"({"variantes":[{"titre":"plus vieille","commandes":"couche usure motif=usure couleur=beige quantite=0.4"},{"titre":"plus claire","commandes":"variante lumiere=1.3"}]})",
 					 "variantes|propositions", false},
