@@ -78,9 +78,47 @@ pas par NKCode. **Se déconnecter**, dans la même bande, les oublie.
 - Les bancs de NKCode lancent le serveur **coupé de l'extérieur** : un mandataire fermé sur `127.0.0.1`, et un relevé
   des connexions prouve qu'aucune ne sort de la machine.
 
+## Parler à Copilot dans le panneau IA (le CLI de GitHub)
+
+La conversation avec Copilot passe par l'outil officiel de GitHub, **GitHub Copilot CLI**. NKCode ne le fournit pas
+et ne le redistribue pas : tu l'installes toi-même, avec ta propre connexion, par la voie officielle de GitHub.
+
+1. Installe le CLI (une de ces commandes, celles de GitHub) :
+   - Windows : `winget install GitHub.Copilot`
+   - macOS : `brew install copilot-cli`
+   - Linux : `curl -fsSL https://gh.io/copilot-install | bash`
+   - partout, avec npm : `npm install -g @github/copilot`
+
+   Il faut un abonnement Copilot actif (et, sous Windows, PowerShell 6 ou plus). La page officielle :
+   <https://github.com/github/copilot-cli>.
+2. Connecte-toi **toi-même**, dans un terminal : `copilot login`. NKCode ne te connecte jamais et ne lit aucun fichier
+   du CLI.
+3. Dans NKCode, l'extension Copilot installée, ouvre le panneau IA et choisis **GitHub Copilot (CLI)**, puis écris ta
+   question.
+
+Ce que fait NKCode :
+
+- **Il trouve le CLI** dans le `PATH`. Pour un autre chemin, écris dans `~/.nkcode/copilot.cfg` la ligne
+  `cli = <chemin du CLI>`. Sous la ligne de Copilot, la vue Extensions dit si le CLI est trouvé ; s'il manque, elle
+  montre la commande d'installation de GitHub et le bouton **Page officielle**, rien d'autre.
+- **Il lance le CLI en mode ACP** (`copilot --acp`, le mode documenté par GitHub pour les éditeurs) et ouvre une
+  session dans le dossier ouvert.
+- **Sans connexion, rien n'est envoyé** : le CLI refuse la session, et le fil du panneau te dit de lancer
+  `copilot login`. Ta question ne part qu'une fois la session ouverte.
+- La réponse arrive **morceau par morceau** dans le fil. Le bouton **Arrêter** l'interrompt.
+- **Les outils sont refusés** : NKCode n'offre au CLI ni la lecture de tes fichiers ni son terminal, et refuse chaque
+  permission que le CLI demande (modifier un fichier, lancer une commande). Ce que le CLI lit lui-même dans le dossier
+  suit ses propres règles : vois la documentation de GitHub.
+- Le modèle est celui que tu as choisi dans le CLI.
+- **Chaque question compte** dans les requêtes premium de ton abonnement.
+- Désactiver l'extension retire **GitHub Copilot (CLI)** du panneau : plus rien ne part.
+
+Ce qui passe sur le réseau : NKCode ne parle pas à GitHub ; c'est le CLI, avec ta connexion, qui le fait. Les bancs
+de NKCode lancent le CLI sans compte, avec une configuration jetable (`COPILOT_HOME`) et un mandataire fermé sur
+`127.0.0.1` ; le relevé des connexions prouve qu'aucune ne sort de la machine.
+
 ## Ce qui n'est pas encore là
 
-La conversation avec Copilot et le choix d'un modèle passent, chez GitHub, par l'outil « GitHub Copilot CLI ».
-NKCode ne l'embarque pas ; ce sera à toi de l'installer par la voie officielle de GitHub, avec ta propre connexion.
+L'icône officielle de GitHub sur la ligne de l'extension.
 
 Voir aussi [Les extensions et l'assistant IA](@/manuel/extensions-et-ia).
