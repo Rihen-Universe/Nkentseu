@@ -3,7 +3,7 @@ nkuidoc 1
 # le document que la maquette montre — deux artboards a cible d'appareil
 # (Connexion — Mobile, Dashboard — Bureau), une page Parametres hors champ,
 # l'apparence POSEE partout (fond, couleurs, rayons, corps de police — les
-# valeurs exactes du JSX de l'export banani_export_2026-08-30.txt).
+# valeurs exactes du JSX de l'export maquette_export_2026-08-30.txt).
 # Remplacez-le librement — Ctrl+N repart a vide.
 titre = Dashboard_Admin
 auteur = humain
