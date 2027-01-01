@@ -3486,3 +3486,17 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
   l'ambiance transmise est nulle ; les motifs projetés des lampes ne traversent pas ; rien dans le miroir, en fil de fer, en
   rendu différé ni par emplacement de matière.
 - **Reste** : le traceur de chemins ; `Shaders/Skin` (maillages à squelette) sur la même table.
+
+## L'œil au temps réel, et la passe de la peau corrigée (01/01/2027)
+
+- **La passe de l'œil** (nuanceur `EyeSurface`, `NkMaterialSystem::SetEyeSurface`) : le globe est redessiné par-dessus son PBR,
+  à la même profondeur, et le remplace. Le regard traverse la cornée (conique de Liou et Brennan), se réfracte une fois et marche
+  dans le relief de l'iris ; une table range la lumière que la cornée concentre sur l'iris ; les lampes se reflètent à leur
+  forme ; les paupières ombrent le blanc et y renvoient la couleur de la peau. Une matière sans œil n'a pas de passe : image au
+  bit d'avant.
+- **La compilation de la passe de la peau** : neuf appels à l'atlas d'ombre, recopiés par le pilote, prenaient 44 à 59 s au
+  premier affichage. Une seule boucle de prises : 2,5 s, la même image à 1/255 près.
+- **Le terminateur de la peau** : sa largeur, celle d'un doigt partout, rougissait le tournant d'un visage clair. Elle suit
+  maintenant l'inverse de l'épaisseur du corps (`NkSkinWidthShare`), calé sur le profil de diffusion publié du rouge.
+- **Limites** : rien dans le miroir, en fil de fer ni en rendu différé ; pas de caustique de la cornée sur le blanc.
+- **Reste** : le traceur de chemins, avec les mêmes tables.

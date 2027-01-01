@@ -492,6 +492,12 @@ namespace nkentseu {
 			return this;
 		}
 
+		NkMaterial *NkMaterial::SetEyeSurface(const NkEyeSurface *eye, NkTexHandle iris, NkTexHandle light, NkTexHandle sclera) {
+			if (mInstance)
+				mInstance->SetEyeSurface(eye, iris, light, sclera);
+			return this;
+		}
+
 		NkMaterial *NkMaterial::SetWaterTwoPasses(bool b) {
 			if (mInstance)
 				mInstance->SetWaterTwoPasses(b);

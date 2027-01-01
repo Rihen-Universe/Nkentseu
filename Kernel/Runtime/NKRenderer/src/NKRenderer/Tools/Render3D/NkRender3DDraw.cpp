@@ -289,6 +289,18 @@ namespace nkentseu {
 							mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
 						lastPipeline = {}; // le dessin suivant relie le sien
 					}
+					// (01/01/2027) LA PASSE DE L'ŒIL (NkMaterialInstance::SetEyeSurface) : elle remplace la couleur du PBR.
+					// Une matière qui n'est pas un œil ne lie ni ne dessine rien.
+					if (matInst && !mPendingMirrorActive && mMat->BindEyePass(cmd, matInst)) {
+						if (os.IsValid())
+							cmd->BindDescriptorSet(os, 1);
+						mMesh->BindMesh(cmd, dc.mesh);
+						if (dc.subMeshIdx == 0xFFFFFFFFu)
+							mMesh->DrawAll(cmd, dc.mesh);
+						else
+							mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+						lastPipeline = {};
+					}
 				}
 				mObjectDrawIdx++;
 			}

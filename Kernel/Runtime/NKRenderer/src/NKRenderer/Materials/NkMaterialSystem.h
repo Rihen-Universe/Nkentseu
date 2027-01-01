@@ -439,6 +439,26 @@ namespace nkentseu {
 		/// @return La valeur à poser dans uv2.y.
 		float32 NkPackSkinExit(float32 thicknessMm, const NkVec3f &exit);
 
+		/// @brief Le nombre d'azimuts et d'anneaux où les paupières d'un œil sont décrites.
+		constexpr uint32 kNkEyeLidAngles = 32u;
+		constexpr uint32 kNkEyeSkyRings = 8u;
+
+		/// @brief (01/01/2027) UN ŒIL : ce que lit la passe de l'œil (Shaders/EyeSurface). Une matière qui le porte est
+		///        dessinée une seconde fois, et cette fois remplace la couleur du PBR.
+		/// @details Rangement std140 du bloc EyeUBO de eyesurface.frag.nksl : l'un ne change pas sans l'autre. Les longueurs
+		///          sont dans l'espace de l'objet, puis en millimètres de l'œil (`gaze.w` passe des unes aux autres).
+		struct alignas(16) NkEyeSurface {
+				NkVec4f center = {0.f, 0.f, 0.f, 1.f}; ///< .xyz le centre du globe ; .w son rayon en millimètres de l'œil.
+				NkVec4f gaze = {0.f, 0.f, 1.f, 1000.f}; ///< .xyz l'axe du regard ; .w millimètres de l'œil par unité d'objet.
+				NkVec4f up = {0.f, 1.f, 0.f, 5.85f}; ///< .xyz le haut, normal au regard ; .w le rayon de l'iris (mm).
+				NkVec4f cornea = {7.77f, -0.18f, 3.66f, 1.336f}; ///< Rayon, conique, hauteur de l'apex sur l'iris (mm), indice.
+				NkVec4f relief = {0.f, 1.f, 1.f, 1.f}; ///< Hauteur basse et étendue (mm) ; ambiance sous la cornée ; côté du nez.
+				NkVec4f film = {0.021f, 0.10f, 0.45f, 0.f}; ///< Reflet de face ; rayon d'une lampe (m) ; ligne de larmes (mm).
+				NkVec4f lidColor = {0.3f, 0.15f, 0.1f, 0.f}; ///< .xyz la couleur de la peau des paupières (linéaire).
+				NkVec4f lids[kNkEyeLidAngles] = {}; ///< .x l'angle du bord de la paupière ; .y, .z sa hauteur à 1 et 3 mm (mm).
+				NkVec4f sky[kNkEyeLidAngles * kNkEyeSkyRings] = {}; ///< .x la part de ciel visible, du centre au bord.
+		};
+
 		/// @brief Une instance d'un modèle de matériau, avec ses propres valeurs.
 		class NkMaterialInstance {
 			public:
@@ -452,6 +472,14 @@ namespace nkentseu {
 				bool HasSkinTransmission() const {
 					return mHasSkin;
 				}
+
+				/// @brief Fait de la matière un œil, ou le retire.
+				/// @param eye L'œil, recopié ; nul : plus de passe de l'œil, le dessin d'avant au bit près.
+				/// @param iris La carte de l'iris : couleur en sRGB, hauteur dans l'alpha.
+				/// @param light La table de la lumière sous la cornée, en flottants.
+				/// @param sclera La carte du blanc de l'œil : couleur en sRGB, relief dans l'alpha.
+				/// @return L'instance, pour chaîner les réglages.
+				NkMaterialInstance *SetEyeSurface(const NkEyeSurface *eye, NkTexHandle iris, NkTexHandle light, NkTexHandle sclera);
 
 				/// @brief (16/10/2026) Les zones de l'atlas de peau (voir NkSkinZones).
 				NkMaterialInstance *SetSkinZones(const NkSkinZones &z) {
@@ -800,6 +828,13 @@ namespace nkentseu {
 				NkSkinTransmission mSkin;
 				NkBufferHandle mSkinUBO;
 				NkDescSetHandle mSkinDescSet;
+				// (01/01/2027) LA PASSE DE L'ŒIL : même principe, un tampon et un jeu à elle.
+				bool mHasEye = false;
+				bool mEyeDirty = false;
+				NkEyeSurface mEye;
+				NkTexHandle mEyeTextures[3]; // iris, lumière, blanc
+				NkBufferHandle mEyeUBO;
+				NkDescSetHandle mEyeDescSet;
 				NkToonParams mToon;
 				// COQUE DEMANDEE (14/10/2026) : SetHullOutline() appele sur CETTE
 				// instance. La coque inversee (FlushToonOutline) ne se trace que
@@ -993,6 +1028,11 @@ namespace nkentseu {
 				/// @param inst L'instance.
 				/// @return Faux sans table de peau, en fil de fer, ou si le pipeline manque : rien à dessiner de plus.
 				bool BindSkinPass(NkICommandBuffer *cmd, NkMaterialInstance *inst);
+				/// @brief (01/01/2027) LA PASSE DE L'ŒIL : comme BindSkinPass, mais la couleur REMPLACE celle du PBR.
+				/// @param cmd Liste de commandes.
+				/// @param inst L'instance.
+				/// @return Faux si la matière n'est pas un œil, en fil de fer, ou si le pipeline manque.
+				bool BindEyePass(NkICommandBuffer *cmd, NkMaterialInstance *inst);
 				/// @brief CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
 				/// couleur. Filtre sur le TYPE : le defaut de NkToonParams est 2,
 				/// donc lire le champ sans verifier le gabarit entourerait TOUS
@@ -1204,6 +1244,8 @@ namespace nkentseu {
 				// (01/01/2027) la passe de la peau : un seul pipeline pour toutes les matières, compilé à la première demande
 				NkPipelineHandle mSkinPipeline;
 				bool mSkinTried = false; // une compilation ratée ne se retente pas à chaque image
+				NkPipelineHandle mEyePipeline; // (01/01/2027) la passe de l'œil, pareillement
+				bool mEyeTried = false;
 
 				NkMatHandle mTmplPBR, mTmplToon, mTmplUnlit, mTmplWire;
 				NkMatHandle mTmplToonInk, mTmplEmissive; // oublies du registre (11 aout)
@@ -1228,16 +1270,24 @@ namespace nkentseu {
 				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false, int32 waterPass = -1);
 				bool mWireframe = false;
 
-				/// @brief Compile le pipeline de la passe de la peau.
+				/// @brief Compile le pipeline d'une passe dessinée par-dessus le PBR (la peau, l'œil).
+				/// @param shader Le nom du nuanceur.
+				/// @param adds Vrai : la couleur s'ajoute ; faux : elle remplace.
 				/// @return Le pipeline, invalide si le nuanceur manque.
-				NkPipelineHandle CompileSkinPipeline();
+				NkPipelineHandle CompileOverlayPipeline(const char *shader, bool adds);
+				/// @brief Envoie l'œil d'une instance et ses textures au jeu de sa passe, s'ils ont changé.
+				/// @param inst L'instance.
+				/// @return Faux si le tampon ou le jeu n'a pas pu être créé.
+				bool UpdateEyeDescriptors(NkMaterialInstance *inst);
 				/// @brief Envoie la table et les textures d'une instance au jeu de la passe de la peau, si elles ont changé.
 				/// @param inst L'instance.
 				/// @return Faux si le tampon ou le jeu n'a pas pu être créé.
 				bool UpdateSkinDescriptors(NkMaterialInstance *inst);
-				/// @brief Rend le tampon et le jeu de la passe de la peau d'une instance.
+				/// @brief Rend les tampons et les jeux des passes de la peau et de l'œil d'une instance.
 				/// @param inst L'instance.
 				void ReleaseSkin(NkMaterialInstance *inst);
+				/// @brief Rend les pipelines des passes de la peau et de l'œil ; ils se recompilent à la demande.
+				void ReleaseOverlayPipelines();
 		};
 
 	} // namespace renderer

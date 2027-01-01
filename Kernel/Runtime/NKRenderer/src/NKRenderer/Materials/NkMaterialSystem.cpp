@@ -134,10 +134,7 @@ namespace nkentseu {
 		}
 
 		void NkMaterialSystem::Shutdown() {
-			if (mSkinPipeline.IsValid())
-				mDevice->DestroyPipeline(mSkinPipeline);
-			mSkinPipeline = {};
-			mSkinTried = false;
+			ReleaseOverlayPipelines();
 			for (auto *inst : mInstances) {
 				ReleaseSkin(inst);
 				if (inst->mUBO.IsValid())
@@ -300,10 +297,7 @@ namespace nkentseu {
 		void NkMaterialSystem::ResetPipelines() {
 			if (!mDevice)
 				return;
-			if (mSkinPipeline.IsValid())
-				mDevice->DestroyPipeline(mSkinPipeline);
-			mSkinPipeline = {};
-			mSkinTried = false;
+			ReleaseOverlayPipelines();
 			for (auto &pair : mTemplates) {
 				TemplateEntry &e = pair.Second;
 				if (e.pipeline.IsValid())
@@ -932,14 +926,31 @@ namespace nkentseu {
 				mDevice->FreeDescriptorSet(inst->mSkinDescSet);
 			inst->mSkinUBO = {};
 			inst->mSkinDescSet = {};
+			if (inst->mEyeUBO.IsValid())
+				mDevice->DestroyBuffer(inst->mEyeUBO);
+			if (inst->mEyeDescSet.IsValid())
+				mDevice->FreeDescriptorSet(inst->mEyeDescSet);
+			inst->mEyeUBO = {};
+			inst->mEyeDescSet = {};
 		}
 
-		NkPipelineHandle NkMaterialSystem::CompileSkinPipeline() {
+		void NkMaterialSystem::ReleaseOverlayPipelines() {
+			if (mSkinPipeline.IsValid())
+				mDevice->DestroyPipeline(mSkinPipeline);
+			mSkinPipeline = {};
+			mSkinTried = false;
+			if (mEyePipeline.IsValid())
+				mDevice->DestroyPipeline(mEyePipeline);
+			mEyePipeline = {};
+			mEyeTried = false;
+		}
+
+		NkPipelineHandle NkMaterialSystem::CompileOverlayPipeline(const char *shader, bool adds) {
 			if (!mShaderLib)
 				return {};
 			NkGraphicsPipelineDesc pd;
-			pd.debugName = "SkinTransmission";
-			pd.shader = mShaderLib->GetRHIHandle(mShaderLib->LoadOrCompileVF("SkinTransmission", "", ""));
+			pd.debugName = shader;
+			pd.shader = mShaderLib->GetRHIHandle(mShaderLib->LoadOrCompileVF(shader, "", ""));
 			if (!pd.shader.IsValid())
 				return {};
 			pd.rasterizer = NkRasterizerDesc::NoCull();
@@ -947,11 +958,11 @@ namespace nkentseu {
 			pd.depthStencil = NkDepthStencilDesc::Default();
 			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 			pd.depthStencil.depthWriteEnable = false;
-			// la couleur s'ajoute, l'alpha de la cible reste
+			// la couleur s'ajoute ou remplace, l'alpha de la cible reste
 			NkBlendAttachment b;
 			b.blendEnable = true;
 			b.srcColor = NkBlendFactor::NK_BlendFactor_One;
-			b.dstColor = NkBlendFactor::NK_BlendFactor_One;
+			b.dstColor = adds ? NkBlendFactor::NK_BlendFactor_One : NkBlendFactor::NK_BlendFactor_Zero;
 			b.srcAlpha = NkBlendFactor::NK_BlendFactor_Zero;
 			b.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
 			pd.blend = NkBlendDesc{};
@@ -1024,7 +1035,7 @@ namespace nkentseu {
 				return false;
 			if (!mSkinPipeline.IsValid() && !mSkinTried) {
 				mSkinTried = true;
-				mSkinPipeline = CompileSkinPipeline();
+				mSkinPipeline = CompileOverlayPipeline("SkinTransmission", true);
 				logger.Info("[NkMaterialSystem] passe de la peau : pipeline {0}\n",
 							mSkinPipeline.IsValid() ? "pret" : "INVALIDE, le dessin d'avant reste");
 			}
@@ -1032,6 +1043,69 @@ namespace nkentseu {
 				return false;
 			cmd->BindGraphicsPipeline(mSkinPipeline);
 			cmd->BindDescriptorSet(inst->mSkinDescSet, 2);
+			return true;
+		}
+
+		NkMaterialInstance *NkMaterialInstance::SetEyeSurface(const NkEyeSurface *eye, NkTexHandle iris, NkTexHandle light,
+															  NkTexHandle sclera) {
+			mHasEye = eye != nullptr;
+			if (eye)
+				mEye = *eye;
+			mEyeTextures[0] = iris;
+			mEyeTextures[1] = light;
+			mEyeTextures[2] = sclera;
+			mEyeDirty = mHasEye;
+			return this;
+		}
+
+		bool NkMaterialSystem::UpdateEyeDescriptors(NkMaterialInstance *inst) {
+			if (!mTexLib || !mInstDescLayout.IsValid())
+				return false;
+			if (!inst->mEyeUBO.IsValid())
+				inst->mEyeUBO = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkEyeSurface)));
+			if (!inst->mEyeDescSet.IsValid())
+				inst->mEyeDescSet = mDevice->AllocateDescriptorSet(mInstDescLayout);
+			if (!inst->mEyeUBO.IsValid() || !inst->mEyeDescSet.IsValid())
+				return false;
+			if (!inst->mEyeDirty)
+				return true;
+			mDevice->WriteBuffer(inst->mEyeUBO, &inst->mEye, sizeof(NkEyeSurface));
+			// toutes les liaisons du jeu, comme la passe de la peau ; les trois premières portent l'œil
+			const NkTexHandle white = mTexLib->GetWhite1x1();
+			const uint32 places[7] = {NK_MATBIND_ALBEDO, NK_MATBIND_NORMAL_OR_MATCAP, NK_MATBIND_ORM,	NK_MATBIND_EMISSIVE,
+									  NK_MATBIND_HEIGHT, LayerMaskBinding(),		  NK_MATBIND_DETAIL};
+			NkDescriptorWrite writes[8] = {};
+			writes[0].set = inst->mEyeDescSet;
+			writes[0].binding = NK_MATBIND_UBO;
+			writes[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
+			writes[0].buffer = inst->mEyeUBO;
+			writes[0].bufferRange = sizeof(NkEyeSurface);
+			for (uint32 i = 0; i < 7u; ++i) {
+				const bool ours = i < 3u && inst->mEyeTextures[i].IsValid();
+				writes[i + 1u].set = inst->mEyeDescSet;
+				writes[i + 1u].binding = places[i];
+				writes[i + 1u].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
+				writes[i + 1u].texture = mTexLib->GetRHIHandle(ours ? inst->mEyeTextures[i] : white);
+				writes[i + 1u].sampler = mLinearSampler;
+			}
+			mDevice->UpdateDescriptorSets(writes, 8);
+			inst->mEyeDirty = false;
+			return true;
+		}
+
+		bool NkMaterialSystem::BindEyePass(NkICommandBuffer *cmd, NkMaterialInstance *inst) {
+			if (!cmd || !inst || !inst->mHasEye || mWireframe)
+				return false;
+			if (!mEyePipeline.IsValid() && !mEyeTried) {
+				mEyeTried = true;
+				mEyePipeline = CompileOverlayPipeline("EyeSurface", false);
+				logger.Info("[NkMaterialSystem] passe de l'oeil : pipeline {0}\n",
+							mEyePipeline.IsValid() ? "pret" : "INVALIDE, le dessin d'avant reste");
+			}
+			if (!mEyePipeline.IsValid() || !UpdateEyeDescriptors(inst))
+				return false;
+			cmd->BindGraphicsPipeline(mEyePipeline);
+			cmd->BindDescriptorSet(inst->mEyeDescSet, 2);
 			return true;
 		}
 

@@ -11,7 +11,7 @@
  *          Une épaisseur nulle veut dire « non mesurée » : ni 1 ni 3.
  *          LIMITES : l'ambiance qui traverse est celle de l'environnement (rien sous des sondes d'irradiance) ; les masques
  *          de lumière projetés ne sont pas lus ; une carte de lumière cuite réécrit uv2 et retire l'épaisseur.
- * Revision des inclusions du 01/01/2027 (15) : NkSkinTransmission.glsli, NkShadowAtlas.glsli.
+ * Revision des inclusions du 01/01/2027 (16) : NkSkinTransmission.glsli, NkShadowAtlas.glsli.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -201,6 +201,18 @@ vec4 NkSkinLightAt(int index, vec3 here) {
     return vec4(toLight, remain);
 }
 
+// La prise d'ombre numéro index (0 à 3) d'un disque perpendiculaire à la lumière, avancée vers elle selon la pente : les points
+// de SampleLightShadowDiffuse (NkShadowAtlas.glsli), un par un, pour que la passe n'appelle l'atlas qu'à un seul endroit.
+vec3 NkSkinShadowTap(vec3 here, vec3 normal, vec3 toLight, float radius, int index) {
+    vec3  helper = abs(toLight.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+    vec3  across = normalize(cross(toLight, helper));
+    if (index > 1) across = cross(toLight, across);
+    if (index == 1 || index == 3) across = -across;
+    float facing = dot(normal, toLight);
+    float slope = sqrt(max(1.0 - facing * facing, 0.0)) / max(facing, 0.05);
+    return here + toLight * min(0.5 * radius + 0.06 * slope, 2.0 * radius) + across * radius;
+}
+
 @stage(fragment)
 @entry
 void main() {
@@ -224,7 +236,8 @@ void main() {
         through = mix(uSkin.transmitted[low].rgb, uSkin.transmitted[low + 1].rgb, part) * uSkin.range.z;
         thin = mix(uSkin.reflected[low].rgb, uSkin.reflected[low + 1].rgb, part);
     }
-    vec3  width = uSkin.width.xyz;
+    vec3  blur = uSkin.width.xyz; // le relief fin s'efface sur une distance, quelle que soit la grosseur du corps
+    vec3  width = blur * NkSkinWidthShare(thickness);
     bool  receives = uObj.shadowOverrides.x > 0.5;
     vec3  spreadX = dFdx(vWorldPos);
     vec3  spreadY = dFdy(vWorldPos);
@@ -241,7 +254,7 @@ void main() {
         // 2 et 3. la face éclairée et son terminateur
         float fineCos = dot(fine, toLight);
         float lambert = max(fineCos, 0.0);
-        vec3  wide = NkSkinWideLambert(fineCos, shapeCos, width);
+        vec3  wide = NkSkinWideCosine(mix(vec3(fineCos), vec3(shapeCos), blur), width);
         if (kind == 3) {
             lambert = NK_SKIN_PI * NkSkinPanelFactor(i, vWorldPos, fine);
             wide = vec3(lambert); // un panneau adoucit déjà son terminateur
@@ -249,34 +262,52 @@ void main() {
         // Loin du terminateur, sur un corps épais, les deux termes sont nuls : leurs prises d'ombre s'économisent.
         float missing = (1.0 - min(thin.r, min(thin.g, thin.b))) * lambert;
         float beyond = abs(wide.r - lambert); // le relief adouci en retire aussi
-        if (missing > 0.004 || beyond > 0.004) {
-            float shadow = 1.0;
-            float shadowWide = 1.0;
-            if (casts) {
-                bool spread = width.r > 0.0 && shapeCos < 0.25;
-                if (missing > 0.004 || !spread)
-                    shadow = SampleLightShadowExD(i, vWorldPos, fine, toLight, uObj.shadowOverrides.z, spreadX, spreadY);
-                shadowWide = shadow;
-                if (spread && beyond > 0.004)
-                    shadowWide = SampleLightShadowDiffuse(i, vWorldPos, shape, toLight, uObj.shadowOverrides.z, 0.012 * width.r);
+        bool  surface = missing > 0.004 || beyond > 0.004;
+        bool  spread = casts && width.r > 0.0 && shapeCos < 0.25;
+        bool  near = casts && surface && (missing > 0.004 || !spread);
+        bool  around = spread && beyond > 0.004;
+
+        // 1. la lumière de l'autre côté
+        vec3  exitPoint = NkSkinExitPoint(vWorldPos, shape, toLight, thickness);
+        float amount = (kind == 3) ? exitLength * NkSkinPanelFactor(i, exitPoint, exitNormal)
+                                   : NkSkinExitCosine(vExit.xyz, toLight) / NK_SKIN_PI;
+        bool  crosses = amount > 0.0 && through.r > 0.0;
+
+        // Les prises d'ombre, dans UNE boucle : la prise 0 au point, 1 à 4 autour du terminateur, 5 à 8 autour de la face
+        // opposée. Un appel par prise recopiait neuf fois tout l'atlas d'ombre, et le pilote mettait 50 s à compiler.
+        float shadow = 1.0;
+        float sumWide = 0.0;
+        float sumBehind = 0.0;
+        int   lastTap = (casts && crosses) ? 9 : (around ? 5 : (near ? 1 : 0));
+        for (int tap = 0; tap < lastTap; tap++) {
+            if (tap == 0 ? !near : (tap < 5 && !around)) continue;
+            vec3 point_ = vWorldPos;
+            vec3 facing = fine;
+            vec3 alongX = spreadX;
+            vec3 alongY = spreadY;
+            if (tap > 0) {
+                bool behind = tap > 4;
+                facing = behind ? toLight : shape;
+                float radius = behind ? 0.001 * clamp(3.0 * thickness, 3.0, 12.0) : 0.012 * blur.r;
+                point_ = NkSkinShadowTap(behind ? exitPoint : vWorldPos, facing, toLight, radius, (tap - 1) % 4);
+                alongX = vec3(0.0);
+                alongY = vec3(0.0);
             }
+            float lit = SampleLightShadowExD(i, point_, facing, toLight, uObj.shadowOverrides.z, alongX, alongY);
+            if (tap == 0) shadow = lit;
+            else if (tap < 5) sumWide += lit;
+            else sumBehind += lit;
+        }
+
+        if (surface) {
+            float shadowWide = around ? sumWide * 0.25 : shadow;
             // Le débordement seul lit l'ombre étalée : le Lambert garde celle du PBR, sinon la passe comblerait en rouge les
             // rayures que l'ombre portée laisse sous une lumière rasante.
             // 0,96 : ce que le reflet de surface laisse au diffus (F0 0,04), la part que le PBR a peinte
             added += 0.96 * albedo / NK_SKIN_PI * ((thin - vec3(1.0)) * (lambert * shadow)
                                                   + thin * (wide - vec3(lambert)) * shadowWide) * power;
         }
-
-        // 1. la lumière de l'autre côté
-        vec3  exitPoint = NkSkinExitPoint(vWorldPos, shape, toLight, thickness);
-        float amount = (kind == 3) ? exitLength * NkSkinPanelFactor(i, exitPoint, exitNormal)
-                                   : NkSkinExitCosine(vExit.xyz, toLight) / NK_SKIN_PI;
-        if (amount > 0.0 && through.r > 0.0) {
-            float shadow = casts ? SampleLightShadowDiffuse(i, exitPoint, toLight, toLight, uObj.shadowOverrides.z,
-                                                            0.001 * clamp(3.0 * thickness, 3.0, 12.0))
-                                 : 1.0;
-            added += through * (amount * shadow) * power;
-        }
+        if (crosses) added += through * (amount * (casts ? sumBehind * 0.25 : 1.0)) * power;
     }
 
     // L'ambiance de l'environnement, dans les mêmes unités que celle du PBR (éclairement / pi).

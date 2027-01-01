@@ -61,6 +61,7 @@ namespace nkentseu {
 		class NkMaterialSystem;
 		class NkMaterialInstance;
 		struct NkSkinTransmission;
+		struct NkEyeSurface;
 		enum class NkMaterialType : uint16;
 
 		// =========================================================================
@@ -378,6 +379,11 @@ namespace nkentseu {
 				/// @param table La table (NkMaterialInstance::SetSkinTransmission) ; nul : le dessin d'avant, au bit près.
 				/// @return Le matériau, pour chaîner les réglages.
 				NkMaterial *SetSkinTransmission(const NkSkinTransmission *table);
+				/// @brief (01/01/2027) Fait de la matière un œil : iris sous la cornée, blanc ombré par les paupières, larmes.
+				/// @param eye L'œil (NkMaterialInstance::SetEyeSurface) ; nul : le dessin d'avant, au bit près.
+				/// @param iris La carte de l'iris ; @param light la table de la lumière ; @param sclera la carte du blanc.
+				/// @return Le matériau, pour chaîner les réglages.
+				NkMaterial *SetEyeSurface(const NkEyeSurface *eye, NkTexHandle iris, NkTexHandle light, NkTexHandle sclera);
 				/// @brief (06/12/2026) l'eau en deux passes (NkMaterialInstance::SetWaterTwoPasses)
 				NkMaterial *SetWaterTwoPasses(bool b);
 				/// @brief Fixe le multiplicateur du décalage d'ombre.

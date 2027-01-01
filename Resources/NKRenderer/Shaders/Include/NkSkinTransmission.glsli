@@ -3,6 +3,7 @@
  * @brief La lumière dans la peau : la table épaisseur vers couleur, et le Lambert élargi par canal.
  * @details Cinq briques indépendantes, sans aucun tampon :
  *          - NkSkinTablePosition : où lire la table d'une peau pour une épaisseur ;
+ *          - NkSkinWidthShare : la part de cette largeur que garde un corps épais ;
  *          - NkSkinWideLambert : le Lambert dont chaque canal déborde de sa largeur dans l'ombre (la loi de skin.frag.nksl) ;
  *          - NkSkinUnpackExit : le corps derrière un sommet, son épaisseur et la face où la lumière entre ;
  *          - NkSkinExitCosine : la part d'une lumière que reçoit cette face ;
@@ -43,13 +44,25 @@ vec4 NkSkinUnpackExit(float skPacked) {
 }
 
 // Le Lambert élargi. Au-dessus de sa largeur w, un canal garde son Lambert ; entre -w et w, une parabole le prolonge
-// sans cassure dans l'ombre. Le relief fin s'efface d'autant pour les canaux qui diffusent loin.
-//   skFine : N.L avec le relief ; skShape : N.L de la forme seule ; skWidth : la largeur par canal, 0 pour un Lambert.
-vec3 NkSkinWideLambert(float skFine, float skShape, vec3 skWidth) {
-    vec3 skX = mix(vec3(skFine), vec3(skShape), skWidth);
+// sans cassure dans l'ombre.
+//   skX : N.L par canal ; skWidth : la largeur par canal, 0 pour un Lambert.
+vec3 NkSkinWideCosine(vec3 skX, vec3 skWidth) {
     vec3 skT = max(skX + skWidth, vec3(0.0));
     vec3 skSmooth = mix(skT * skT / max(4.0 * skWidth, vec3(1e-5)), skX, step(skWidth, skX));
     return mix(max(skX, vec3(0.0)), skSmooth, step(vec3(1e-5), skWidth));
+}
+
+// Le même, où le relief fin s'efface d'autant pour les canaux qui diffusent loin.
+//   skFine : N.L avec le relief ; skShape : N.L de la forme seule.
+vec3 NkSkinWideLambert(float skFine, float skShape, vec3 skWidth) {
+    return NkSkinWideCosine(mix(vec3(skFine), vec3(skShape), skWidth), skWidth);
+}
+
+// Ce qu'un corps garde de la largeur d'un doigt : la lumière diffuse sur la même distance partout, donc sur un angle d'autant
+// plus petit que le corps est gros. L'épaisseur (mm, 0 si elle n'est pas mesurée) tient lieu de rayon ; à 6,7 mm, l'étalement
+// du profil publié de la peau sur une sphère vaut 0,30 pour le rouge, et décroît comme l'inverse du rayon.
+float NkSkinWidthShare(float skThicknessMm) {
+    return skThicknessMm > 0.0 ? min(6.7 / max(skThicknessMm, 6.7), 1.0) : 1.0;
 }
 
 // La part d'une lumière que reçoit la face opposée, 1 de plein front. La lumière entre par toutes les faces que voient les

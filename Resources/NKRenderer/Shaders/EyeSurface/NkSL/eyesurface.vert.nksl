@@ -1,0 +1,108 @@
+/**
+ * @file eyesurface.vert.nksl
+ * @brief La passe de l'œil, sommets : la position du PBR, et le repère de l'œil dans le monde.
+ * @details La position suit le même calcul que pbr.vert.nksl, avancée d'un rien vers la caméra : la passe se dessine
+ *          par-dessus le maillage déjà peint, avec un test de profondeur « inférieur ou égal ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
+@location(0) in vec3 aPos;
+@location(1) in vec3 aNormal;
+@location(2) in vec3 aTangent;
+@location(3) in vec2 aUV;
+@location(4) in vec2 aUV2;
+@location(5) in vec4 aColor;
+
+// Les mêmes blocs que le fragment : OpenGL exige les mêmes membres dans les deux étages.
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    mat4  invViewProj;
+    vec4  camPos;
+    vec4  camDir;
+    vec2  viewport;
+    float time;
+    float deltaTime;
+    float iblStrength;
+    float _p0;
+    float viewMode;
+    float matcapId;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model;
+    mat4  normalMatrix;
+    vec4  tint;
+    float metallic;
+    float roughness;
+    float aoStrength;
+    float emissiveStrength;
+    float normalStrength;
+    float clearcoat;
+    float clearcoatRoughness;
+    float subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+    vec4  wetParams;
+} uObj;
+
+// L'œil (NkEyeSurface, NkMaterialSystem.h) : le même rangement, par vec4.
+@binding(set=2, binding=8)
+uniform EyeUBO {
+    vec4 center;    // .xyz centre du globe (objet) ; .w son rayon (mm)
+    vec4 gaze;      // .xyz axe du regard (objet) ; .w mm par unité d'objet
+    vec4 up;        // .xyz le haut ; .w rayon de l'iris (mm)
+    vec4 cornea;    // .x rayon ; .y conique ; .z apex au-dessus de l'iris (mm) ; .w indice
+    vec4 relief;    // .x hauteur basse ; .y étendue (mm) ; .z ambiance sous la cornée ; .w côté du nez
+    vec4 film;      // .x reflet de face ; .y rayon d'une lampe (m) ; .z ligne de larmes (mm)
+    vec4 lidColor;  // .xyz la peau des paupières
+    vec4 lids[32];  // .x angle du bord au regard ; .y, .z hauteur de la paupière à 1 et à 3 mm du bord (mm)
+    vec4 sky[256];  // .x part de ciel visible : 8 anneaux du centre au bord, 32 azimuts
+} uEye;
+
+@location(0) out vec3 vWorldPos;
+@location(1) out vec3 vSide;   // le repère de l'œil (monde, norme 1)
+@location(2) out vec3 vUp;
+@location(3) out vec3 vGaze;
+@location(4) out vec4 vCenter; // .xyz centre du globe (monde) ; .w mm par unité du monde
+
+@stage(vertex)
+@entry
+void main() {
+    vec4 worldPos = uObj.model * vec4(aPos, 1.0);
+    vWorldPos = worldPos.xyz;
+    mat3 turn = mat3(uObj.model);
+    vec3 gaze = turn * uEye.gaze.xyz;
+    float scale = max(length(gaze), 1e-9);
+    gaze = gaze / scale;
+    vec3 up = turn * uEye.up.xyz;
+    up = normalize(up - gaze * dot(up, gaze));
+    vGaze = gaze;
+    vUp = up;
+    vSide = cross(up, gaze);
+    vec4 center = uObj.model * vec4(uEye.center.xyz, 1.0);
+    vCenter = vec4(center.xyz, uEye.gaze.w / scale);
+    gl_Position = uCam.viewProj * worldPos;
+    gl_Position.z -= 2e-7 * gl_Position.w;
+}

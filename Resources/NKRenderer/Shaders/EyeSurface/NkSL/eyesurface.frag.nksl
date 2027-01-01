@@ -1,0 +1,471 @@
+/**
+ * @file eyesurface.frag.nksl
+ * @brief La passe de l'œil : l'iris sous sa cornée, le blanc ombré par les paupières, le film de larmes et ses reflets.
+ * @details Une matière qui porte un œil (NkMaterial::SetEyeSurface) est dessinée par le PBR, puis par cette passe, qui
+ *          REMPLACE la couleur. Le maillage n'est qu'un support : la forme vient des équations.
+ *          1. LE REGARD touche la cornée (une conique), s'y réfracte, puis marche dans le relief de l'iris.
+ *          2. LA LUMIÈRE sur l'iris se lit dans une table calculée par des rayons à travers la cornée : 16 hauteurs de
+ *             lampe, l'azimut par symétrie. Une lampe de côté allume le côté opposé de l'iris.
+ *          3. LES PAUPIÈRES : leur bord et leur hauteur, par azimut, font l'ombre des lampes et cachent des reflets ; la part
+ *             de ciel visible vient de rayons lancés dans le visage posé. Ce qu'elles cachent rend la couleur de la peau.
+ *          4. LES REFLETS sont des miroirs : une lampe y est un disque, un panneau un rectangle, le reste l'environnement.
+ *          Repère de l'œil : x le côté, y le haut, z le regard, en millimètres ; l'origine est le centre du globe.
+ *          LIMITES : la silhouette reste celle du globe (pas de bosse de profil) ; pas de rebond entre le blanc et la peau
+ *          pour les lampes ; les masques de lumière projetés ne sont pas lus.
+ * Revision des inclusions du 01/01/2027 (2) : NkSkinTransmission.glsli, NkShadowAtlas.glsli, NkSondes.glsli.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
+@location(0) in vec3 vWorldPos;
+@location(1) in vec3 vSide;
+@location(2) in vec3 vUp;
+@location(3) in vec3 vGaze;
+@location(4) in vec4 vCenter;
+
+@location(0) out vec4 fragColor;
+
+// Les mêmes membres que pbr.vert.nksl : OpenGL exige un bloc identique dans les deux étages.
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    mat4  invViewProj;
+    vec4  camPos;
+    vec4  camDir;
+    vec2  viewport;
+    float time;
+    float deltaTime;
+    float iblStrength;
+    float _p0;
+    float viewMode;
+    float matcapId;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model;
+    mat4  normalMatrix;
+    vec4  tint;
+    float metallic;
+    float roughness;
+    float aoStrength;
+    float emissiveStrength;
+    float normalStrength;
+    float clearcoat;
+    float clearcoatRoughness;
+    float subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+    vec4  wetParams;
+} uObj;
+
+@binding(set=0, binding=2)
+uniform LightsUBO {
+    vec4 positions[32];
+    vec4 colors[32];
+    vec4 directions[32];
+    vec4 angles[32];
+    int  count;
+    int  _pad0;
+    int  _pad1;
+    int  _pad2;
+    vec4 extras[32];
+} uLights;
+
+struct NkShadowSlot {
+    mat4 shadowMatrix;
+    vec4 tileUV;
+    vec4 lightPosOrDir;
+    vec4 packedIds;
+};
+
+@binding(set=0, binding=3)
+uniform ShadowSlotsUBO {
+    NkShadowSlot slots[256];
+    vec4         firstSlotPerLight[8];
+    vec4         slotCountPerLight[8];
+    vec4         globalCfg;
+    vec4         biasParams;
+} uShadows;
+
+@binding(set=2, binding=3) uniform sampler2D tIris;   // couleur ; hauteur dans l'alpha
+@binding(set=2, binding=4) uniform sampler2D tLens;   // .r racine de l'éclairement / 6 ; .gb direction ; 4 x 4 tuiles
+@binding(set=2, binding=5) uniform sampler2D tSclera; // couleur ; relief dans l'alpha
+
+// L'œil (NkEyeSurface, NkMaterialSystem.h) : le même rangement, par vec4.
+@binding(set=2, binding=8)
+uniform EyeUBO {
+    vec4 center;    // .xyz centre du globe (objet) ; .w son rayon (mm)
+    vec4 gaze;      // .xyz axe du regard (objet) ; .w mm par unité d'objet
+    vec4 up;        // .xyz le haut ; .w rayon de l'iris (mm)
+    vec4 cornea;    // .x rayon ; .y conique ; .z apex au-dessus de l'iris (mm) ; .w indice
+    vec4 relief;    // .x hauteur basse ; .y étendue (mm) ; .z ambiance sous la cornée ; .w côté du nez
+    vec4 film;      // .x reflet de face ; .y rayon d'une lampe (m) ; .z ligne de larmes (mm)
+    vec4 lidColor;  // .xyz la peau des paupières
+    vec4 lids[32];  // .x angle du bord au regard ; .y, .z hauteur de la paupière à 1 et à 3 mm du bord (mm)
+    vec4 sky[256];  // .x part de ciel visible : 8 anneaux du centre au bord, 32 azimuts
+} uEye;
+
+@binding(set=0, binding=1)  uniform sampler3D   tSondes;
+@binding(set=0, binding=8)  uniform samplerCube tEnvIrradiance;
+@binding(set=0, binding=9)  uniform samplerCube tEnvPrefilter;
+@binding(set=0, binding=11) uniform sampler2DShadow tShadowAtlas;
+@binding(set=0, binding=12) uniform sampler2D tShadowAtlasRaw;
+@binding(set=0, binding=26) uniform samplerCube tSkyEnvCube;
+#include "Include/NkShadowAtlas.glsli"
+#include "Include/NkTransmission.glsli"
+#include "Include/NkSkinTransmission.glsli"
+#include "Include/NkSondes.glsli"
+
+const float NK_EYE_PI = 3.14159265358979;
+const float NK_EYE_SCLERA_SPAN = 1.74532925; // l'angle au regard du bord de la carte du blanc : 100 degrés
+
+// Le facteur de forme d'un panneau rectangulaire pour une normale (Baum, 1989), la loi de pbr.frag.nksl.
+float NkEyePanelFactor(int index, vec3 here, vec3 normal) {
+    vec3 forward = normalize(uLights.directions[index].xyz);
+    vec3 helper = abs(forward.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+    vec3 right = normalize(cross(helper, forward)) * (max(uLights.extras[index].y, 0.01) * 0.5);
+    vec3 up = normalize(cross(forward, normalize(right))) * (max(uLights.extras[index].z, 0.01) * 0.5);
+    vec3 center = uLights.positions[index].xyz - here;
+    if (dot(forward, center) >= 0.0) return 0.0;
+    vec3 a = normalize(center - right - up);
+    vec3 b = normalize(center + right - up);
+    vec3 c = normalize(center + right + up);
+    vec3 d = normalize(center - right + up);
+    float sum = acos(clamp(dot(a, b), -1.0, 1.0)) * dot(normalize(cross(a, b)), normal);
+    sum += acos(clamp(dot(b, c), -1.0, 1.0)) * dot(normalize(cross(b, c)), normal);
+    sum += acos(clamp(dot(c, d), -1.0, 1.0)) * dot(normalize(cross(c, d)), normal);
+    sum += acos(clamp(dot(d, a), -1.0, 1.0)) * dot(normalize(cross(d, a)), normal);
+    return max(-sum * 0.159154943, 0.0);
+}
+
+// La direction vers une lumière et ce qu'il reste de son intensité au point (les deux lois d'atténuation du PBR).
+vec4 NkEyeLightAt(int index, vec3 here) {
+    int kind = int(uLights.positions[index].w);
+    if (kind == 0) return vec4(normalize(-uLights.directions[index].xyz), 1.0);
+    vec3  offset = uLights.positions[index].xyz - here;
+    float away = length(offset);
+    vec3  toLight = offset / max(away, 1e-6);
+    float range = max(uLights.directions[index].w, 0.001);
+    float remain;
+    if (uLights.extras[index].x > 0.5) {
+        float bounded = max(away, 0.01);
+        float window = clamp(1.0 - pow(away / range, 4.0), 0.0, 1.0);
+        remain = window * window / (bounded * bounded);
+    } else {
+        remain = max(1.0 - away / range, 0.0);
+        remain *= remain;
+    }
+    if (kind == 2) {
+        float angle = dot(toLight, normalize(-uLights.directions[index].xyz));
+        remain *= clamp((angle - uLights.angles[index].y) / (uLights.angles[index].x - uLights.angles[index].y + 1e-4), 0.0, 1.0);
+    }
+    return vec4(toLight, remain);
+}
+
+// Le bord de la paupière dans l'azimut `turn` (en tours) : .x son angle au regard, .y et .z sa hauteur (mm) à un et à trois
+// millimètres du bord.
+vec3 NkEyeLid(float turn) {
+    float place = fract(turn) * 32.0;
+    int   low = int(min(floor(place), 31.0));
+    int   high = low == 31 ? 0 : low + 1;
+    return mix(uEye.lids[low].xyz, uEye.lids[high].xyz, place - float(low));
+}
+
+// La part de ciel visible : `part` va de 0 au centre à 1 au bord de la paupière ; les anneaux se serrent vers le bord.
+float NkEyeSky(float turn, float part) {
+    float place = fract(turn) * 32.0;
+    int   low = int(min(floor(place), 31.0));
+    int   high = low == 31 ? 0 : low + 1;
+    float ring = (1.0 - sqrt(max(1.0 - clamp(part, 0.0, 1.0), 0.0))) * 7.0;
+    int   inner = int(min(floor(ring), 6.0));
+    float a = mix(uEye.sky[inner * 32 + low].x, uEye.sky[inner * 32 + high].x, place - float(low));
+    float b = mix(uEye.sky[inner * 32 + 32 + low].x, uEye.sky[inner * 32 + 32 + high].x, place - float(low));
+    return mix(a, b, ring - float(inner));
+}
+
+// Ce que les paupières laissent passer d'une direction, 0 à 1. `outward` : le point du globe (norme 1) ; `soft` : le flou, en
+// radians. On suit la direction sur le globe déplié jusqu'au bord de la paupière, puis on compare les hauteurs.
+float NkEyeOpen(vec3 outward, vec3 direction, float soft) {
+    float rise = dot(direction, outward);
+    vec3  along = direction - outward * rise;
+    float flat_ = length(along);
+    if (flat_ < 1e-4) return 1.0;
+    along = along / flat_;
+    // Un point dessiné se voit, donc il est découvert : au coin de l'œil, où la paupière s'écarte du globe, il reste en deçà
+    // du bord mesuré d'un vingtième de radian (0,8 mm), sinon il se croirait tout entier sous la peau.
+    float angle = min(acos(clamp(outward.z, -1.0, 1.0)), NkEyeLid(atan(outward.y, outward.x) / (2.0 * NK_EYE_PI)).x - 0.05);
+    float sine = max(length(outward.xy), 1e-4);
+    vec2  radial = outward.xy / sine;
+    vec3  radial3 = vec3(radial * outward.z, -sine);
+    vec2  way = radial * dot(along, radial3)
+              + vec2(-radial.y, radial.x) * (dot(along.xy, vec2(-radial.y, radial.x)) * angle / sine);
+    vec2  start = radial * angle;
+    float before = NkEyeLid(atan(start.y, start.x) / (2.0 * NK_EYE_PI)).x - angle;
+    float walked = 0.0;
+    vec3  lid = vec3(0.0);
+    float away = 2.0;
+    for (int k = 1; k <= 8; k++) {
+        float next = 0.025 * float(k) * float(k);
+        vec2  here = start + way * next;
+        lid = NkEyeLid(atan(here.y, here.x) / (2.0 * NK_EYE_PI));
+        float room = lid.x - length(here);
+        if (room <= 0.0) {
+            away = mix(walked, next, clamp(before / max(before - room, 1e-5), 0.0, 1.0));
+            break;
+        }
+        before = room;
+        walked = next;
+    }
+    away *= uEye.center.w;
+    float wall = atan(max(lid.y / (away + 1.0), lid.z / (away + 3.0)));
+    return smoothstep(-soft, soft, atan(rise, flat_) - wall);
+}
+
+// La lumière d'une lampe lointaine sur l'iris, à travers la cornée : .x l'éclairement rapporté à celui d'une face tournée
+// vers la lampe, hors de l'œil ; .yzw d'où elle vient, dans l'œil. `point_` : mm du centre de l'iris.
+vec4 NkEyeLens(vec2 point_, vec3 toLight) {
+    float sine = length(toLight.xy);
+    vec2  along = sine > 1e-4 ? toLight.xy / sine : vec2(1.0, 0.0);
+    vec2  across = vec2(-along.y, along.x);
+    float reach = acos(clamp(toLight.z, -1.0, 1.0));
+    float tile = min(reach * (15.0 / 1.53588974), 14.999); // la dernière tuile : 88 degrés
+    float low = floor(tile);
+    vec2  inside = clamp(vec2(dot(point_, along), dot(point_, across)) / (2.0 * uEye.up.w) + 0.5, 0.5 / 32.0, 31.5 / 32.0);
+    vec2  first = vec2(mod(low, 4.0), floor(low / 4.0));
+    vec2  second = vec2(mod(low + 1.0, 4.0), floor((low + 1.0) / 4.0));
+    vec3  value = mix(textureLod(tLens, (first + inside) * 0.25, 0.0).rgb, textureLod(tLens, (second + inside) * 0.25, 0.0).rgb,
+                      tile - low);
+    vec2  flatWay = value.yz * 2.0 - 1.0;
+    vec2  way = along * flatWay.x + across * flatWay.y;
+    return vec4(6.0 * value.x * value.x * (1.0 - smoothstep(1.535, 1.70, reach)), way, sqrt(max(1.0 - dot(way, way), 0.01)));
+}
+
+// Ce qu'une lampe rend dans un miroir : sa luminance rapportée à son éclairement, 0 hors de son image. Une lampe ponctuelle
+// est une boule de rayon uEye.film.y. `blur` : le flou du reflet (le pas d'un pixel, le grain des larmes), en radians.
+float NkEyeMirror(int index, vec3 here, vec3 mirrored, vec3 toLight, float blur) {
+    int kind = int(uLights.positions[index].w);
+    if (kind == 3) {
+        vec3  forward = normalize(uLights.directions[index].xyz);
+        float facing = -dot(forward, mirrored);
+        if (facing <= 1e-3) return 0.0;
+        vec3  offset = uLights.positions[index].xyz - here;
+        float along = -dot(offset, forward) / facing;
+        if (along <= 0.0) return 0.0;
+        vec3  helper = abs(forward.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+        vec3  right = normalize(cross(helper, forward));
+        vec3  up = cross(forward, right);
+        vec3  spot = mirrored * along - offset;
+        vec2  halfSize = 0.5 * max(uLights.extras[index].yz, vec2(0.01));
+        vec2  edge = vec2(max(blur * along, 0.01));
+        vec2  inside = smoothstep(-edge, edge, halfSize - abs(vec2(dot(spot, right), dot(spot, up))));
+        return inside.x * inside.y; // la luminance du panneau
+    }
+    float radius = 0.02;
+    if (kind != 0) radius = max(radius, uEye.film.y / max(length(uLights.positions[index].xyz - here), 0.05));
+    float wide = sqrt(radius * radius + blur * blur);
+    float apart = acos(clamp(dot(mirrored, toLight), -1.0, 1.0));
+    return (1.0 - smoothstep(wide - max(blur, 0.15 * wide), wide + max(blur, 0.15 * wide), apart)) / (NK_EYE_PI * wide * wide);
+}
+
+// Le brouillard du PBR : il se pose sur la couleur finale, que cette passe remplace.
+vec3 NkEyeFog(vec3 color, vec3 here) {
+    if (uCam.fogParams.x < 0.5) return color;
+    float away = length(uCam.camPos.xyz - here);
+    float amount;
+    if (uCam.fogParams.w > 0.5) {
+        float depth = away * uCam.fogColor.w;
+        amount = 1.0 - exp(-depth * depth);
+    } else {
+        amount = clamp((away - uCam.fogParams.y) / max(uCam.fogParams.z - uCam.fogParams.y, 0.001), 0.0, 1.0);
+    }
+    if (uCam.fogHeight.y > 0.001) amount *= 1.0 - smoothstep(0.0, 1.0, clamp((here.y - uCam.fogHeight.x) / uCam.fogHeight.y, 0.0, 1.0));
+    return mix(color, uCam.fogColor.rgb, clamp(amount, 0.0, 1.0));
+}
+
+@stage(fragment)
+@entry
+void main() {
+    // Les vues de mise au point et le miroir gardent le dessin du PBR seul.
+    if (uCam.viewMode > 0.5 || uCam.reflectionFlags.x > 0.5) discard;
+    vec3  side = normalize(vSide);
+    vec3  up = normalize(vUp);
+    vec3  gaze = normalize(vGaze);
+    vec3  offset = (vWorldPos - vCenter.xyz) * vCenter.w;
+    vec3  toCamera = (uCam.camPos.xyz - vCenter.xyz) * vCenter.w;
+    vec3  onGlobe = vec3(dot(offset, side), dot(offset, up), dot(offset, gaze));
+    vec3  camera = vec3(dot(toCamera, side), dot(toCamera, up), dot(toCamera, gaze));
+    vec3  look = normalize(onGlobe - camera);
+    vec3  outward = normalize(onGlobe);
+
+    // 1. la cornée : x2 + y2 + (1 + k) s2 = 2 R s, s la profondeur sous l'apex ; l'iris à sa place, sous le limbe
+    const float edge = 6.3;
+    float bend = 1.0 + uEye.cornea.y;
+    float sag = edge * edge / (uEye.cornea.x + sqrt(max(uEye.cornea.x * uEye.cornea.x - bend * edge * edge, 0.0)));
+    float irisPlane = sqrt(max(uEye.center.w * uEye.center.w - edge * edge, 1.0)) - (uEye.cornea.z - sag);
+    vec3  start = camera - vec3(0.0, 0.0, irisPlane);
+    float deep = uEye.cornea.z - start.z;
+    float a = dot(look.xy, look.xy) + bend * look.z * look.z;
+    float b = dot(start.xy, look.xy) - bend * deep * look.z + uEye.cornea.x * look.z;
+    float c = dot(start.xy, start.xy) + bend * deep * deep - 2.0 * uEye.cornea.x * deep;
+    float inside = b * b - a * c;
+    vec3  front = vec3(0.0);
+    float glass = 0.0; // 1 : le regard passe par la cornée ; fondu au limbe
+    if (inside > 0.0) {
+        front = start + look * ((-b - sqrt(inside)) / a);
+        if (front.z > 0.0) glass = 1.0 - smoothstep(5.4, edge, length(front.xy));
+    }
+    vec3 lens = glass > 0.0 ? normalize(vec3(front.xy, uEye.cornea.x - bend * (uEye.cornea.z - front.z))) : outward;
+    vec3 touched = glass > 0.0 ? normalize(front + vec3(0.0, 0.0, irisPlane)) : outward;
+
+    // les paupières autour du point touché
+    float angle = acos(clamp(touched.z, -1.0, 1.0));
+    float turn = atan(touched.y, touched.x) / (2.0 * NK_EYE_PI);
+    vec3  lid = NkEyeLid(turn);
+    float sky = NkEyeSky(turn, min(angle, lid.x - 0.05) / max(lid.x, 1e-3));
+    float toLid = (lid.x - angle) * uEye.center.w;
+
+    // la carte du blanc et son relief
+    float globeAngle = acos(clamp(outward.z, -1.0, 1.0));
+    vec2  globeWay = outward.xy / max(length(outward.xy), 1e-5);
+    vec2  scleraUv = 0.5 + 0.5 * vec2(globeWay.x * uEye.relief.w, globeWay.y) * (globeAngle / NK_EYE_SCLERA_SPAN);
+    vec4  white = texture(tSclera, scleraUv);
+    float texel = 1.0 / 512.0;
+    vec2  bump = vec2(textureLod(tSclera, scleraUv + vec2(texel, 0.0), 1.0).a - textureLod(tSclera, scleraUv - vec2(texel, 0.0), 1.0).a,
+                      textureLod(tSclera, scleraUv + vec2(0.0, texel), 1.0).a - textureLod(tSclera, scleraUv - vec2(0.0, texel), 1.0).a);
+
+    // la normale du film : celle de la cornée, fondue dans celle du globe ; la ligne de larmes remonte contre la paupière
+    vec3 film = normalize(mix(outward, lens, glass));
+    film = normalize(film - vec3(bump.x * uEye.relief.w, bump.y, 0.0) * (0.35 * (1.0 - glass)));
+    float pool = clamp(1.0 - toLid / max(uEye.film.z, 1e-3), 0.0, 1.0);
+    vec2  outWay = touched.xy / max(length(touched.xy), 1e-4);
+    film = normalize(film - vec3(outWay * touched.z, -length(touched.xy)) * (0.9 * pool * pool));
+
+    // 2. l'iris : le regard réfracté marche dans le relief
+    vec3  irisColor = vec3(0.0);
+    vec2  spot = vec2(0.0);
+    vec3  slope = vec3(0.0, 0.0, 1.0);
+    if (glass > 0.0) {
+        vec3  sunk = refract(look, lens, 1.0 / uEye.cornea.w);
+        float fall = max(-sunk.z, 0.15);
+        float top = uEye.relief.x + uEye.relief.y;
+        vec3  ray = front + sunk * ((front.z - top) / fall);
+        vec3  stride = sunk * (uEye.relief.y / (fall * 14.0));
+        float span = 2.0 * uEye.up.w;
+        float gapBefore = 0.0;
+        for (int k = 0; k < 14; k++) {
+            float ground = uEye.relief.x + uEye.relief.y * textureLod(tIris, ray.xy / span + 0.5, 0.0).a;
+            float gap = ray.z - ground;
+            if (gap <= 0.0) {
+                ray -= stride * (k == 0 ? 0.0 : clamp(-gap / max(gapBefore - gap, 1e-5), 0.0, 1.0));
+                break;
+            }
+            gapBefore = gap;
+            ray += stride;
+        }
+        spot = ray.xy;
+        float reach = length(spot);
+        if (reach > 0.985 * uEye.up.w) spot *= 0.985 * uEye.up.w / reach; // la racine, dans l'angle de la chambre
+        vec2  uv = spot / span + 0.5;
+        float pace = max(1.0 / 512.0, 0.5 * max(length(dFdx(onGlobe.xy)), length(dFdy(onGlobe.xy))) / span);
+        float level = log2(pace * 512.0);
+        irisColor = textureLod(tIris, uv, level).rgb;
+        slope = normalize(vec3(textureLod(tIris, uv - vec2(pace, 0.0), level).a - textureLod(tIris, uv + vec2(pace, 0.0), level).a,
+                               textureLod(tIris, uv - vec2(0.0, pace), level).a - textureLod(tIris, uv + vec2(0.0, pace), level).a,
+                               2.0 * pace * span / max(uEye.relief.y, 1e-3)));
+    }
+
+    // les lampes
+    vec3  worldFilm = side * film.x + up * film.y + gaze * film.z;
+    vec3  worldOut = side * outward.x + up * outward.y + gaze * outward.z;
+    vec3  worldLook = normalize(vWorldPos - uCam.camPos.xyz);
+    vec3  mirrored = reflect(worldLook, worldFilm);
+    vec3  mirroredEye = reflect(look, film);
+    float facing = clamp(-dot(look, film), 0.0, 1.0);
+    float bounce = uEye.film.x + (1.0 - uEye.film.x) * pow(1.0 - facing, 5.0);
+    float enters = 1.0 - bounce;
+    float blur = max(length(fwidth(film)), 0.012);
+    bool  receives = uObj.shadowOverrides.x > 0.5;
+    vec3  spreadX3 = dFdx(vWorldPos);
+    vec3  spreadY3 = dFdy(vWorldPos);
+    vec3  irisLight = vec3(0.0);
+    vec3  whiteLight = vec3(0.0);
+    vec3  shine = vec3(0.0);
+    vec3  faceLight = vec3(0.0); // ce que reçoit la peau autour de l'œil
+    for (int i = 0; i < uLights.count && i < 32; i++) {
+        vec4 arrival = NkEyeLightAt(i, vWorldPos);
+        vec3 power = uLights.colors[i].rgb * (uLights.colors[i].w * arrival.w);
+        vec3 toLight = vec3(dot(arrival.xyz, side), dot(arrival.xyz, up), dot(arrival.xyz, gaze));
+        if (max(power.r, max(power.g, power.b)) < 1e-6 || dot(toLight, touched) < -0.35) continue;
+        bool  panel = int(uLights.positions[i].w) == 3;
+        float shadow = 1.0;
+        if (receives && uLights.angles[i].z > 0.5)
+            shadow = SampleLightShadowExD(i, vWorldPos, worldOut, arrival.xyz, uObj.shadowOverrides.z, spreadX3, spreadY3);
+        // la pénombre : la moitié de l'angle sous lequel la lampe se voit
+        float penumbra = 0.04;
+        if (int(uLights.positions[i].w) != 0) {
+            float extent = panel ? 0.5 * length(uLights.extras[i].yz) : uEye.film.y;
+            penumbra = clamp(extent / max(length(uLights.positions[i].xyz - vWorldPos), 0.05), 0.06, 0.8);
+        }
+        float open = shadow * NkEyeOpen(touched, toLight, penumbra);
+        // le blanc diffuse en profondeur : un Lambert élargi, le rouge le plus loin
+        float cosine = dot(outward, toLight);
+        vec3  wide = panel ? vec3(NK_EYE_PI * NkEyePanelFactor(i, vWorldPos, worldOut))
+                           : NkSkinWideLambert(cosine, cosine, vec3(0.30, 0.22, 0.17));
+        // le blanc est trouble : la lumière y file de plusieurs millimètres sous l'ombre de la paupière
+        whiteLight += power * wide * (shadow * NkEyeOpen(touched, toLight, max(penumbra, 0.25)));
+        faceLight += power * (shadow * max(toLight.z, 0.0));
+        if (glass > 0.0) {
+            vec4  through = NkEyeLens(spot, toLight);
+            float grain = clamp(dot(slope, through.yzw) / max(through.w, 0.15), 0.0, 2.0);
+            float whole = panel ? NK_EYE_PI * NkEyePanelFactor(i, vWorldPos, arrival.xyz) : 1.0;
+            irisLight += power * (whole * through.x * grain * open);
+        }
+        float seen = NkEyeMirror(i, vWorldPos, mirrored, arrival.xyz, blur);
+        if (seen > 0.0) shine += power * (seen * shadow * NkEyeOpen(touched, mirroredEye, 0.06));
+    }
+
+    // l'ambiance, dans les unités de celle du PBR (éclairement / pi) ; les paupières en cachent une part et rendent la leur
+    vec3  scale = uCam.iblStrength * uCam.iblColor.rgb;
+    vec3  around = mix(vec3(1.0), texture(tEnvIrradiance, worldOut).rgb, uCam.iblColor.w) * scale;
+    vec3  mirrorSky = texture(tSkyEnvCube, mirrored).rgb;
+    if (uCam.viewOpts.w > 0.0) mirrorSky *= uCam.viewOpts.w;
+    vec3  seenSky = mix(vec3(1.0), mix(textureLod(tEnvPrefilter, mirrored, 0.3).rgb, mirrorSky, 0.8), uCam.iblColor.w) * scale;
+    if (uCam.sondeMax.w > 1.5) {
+        vec4 probeMirror;
+        vec4 probe = NkSondesEclairement(vWorldPos, worldOut, -worldLook, mirrored, probeMirror);
+        around = probe.rgb / NK_EYE_PI;
+        seenSky = mix(probeMirror.rgb, seenSky, clamp(probeMirror.a, 0.0, 1.0));
+    }
+    // la peau des paupières renvoie l'ambiance et les lampes ; la moitié d'entre elle est à l'ombre
+    vec3  hidden = uEye.lidColor.xyz * (around + 0.5 * faceLight / NK_EYE_PI);
+    vec3  ambient = mix(hidden, around, sky);
+    float openMirror = NkEyeOpen(touched, mirroredEye, 0.25);
+    shine += mix(hidden * 0.5, seenSky, openMirror);
+
+    vec3 iris = irisColor * (irisLight / NK_EYE_PI + ambient * uEye.relief.z);
+    vec3 sclera = white.rgb * (whiteLight / NK_EYE_PI + ambient);
+    vec3 color = mix(sclera, iris, glass) * enters + shine * bounce;
+    color = NkEyeFog(color, vWorldPos);
+    if (any(isnan(color)) || any(isinf(color))) color = vec3(0.0);
+    fragColor = vec4(clamp(color, vec3(0.0), vec3(512.0)), 1.0);
+}
