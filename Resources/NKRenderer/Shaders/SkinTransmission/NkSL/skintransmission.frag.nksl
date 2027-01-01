@@ -1,0 +1,291 @@
+/**
+ * @file skintransmission.frag.nksl
+ * @brief La passe de la peau : ce que la lumière fait SOUS la surface, ajouté au dessin PBR du même maillage.
+ * @details Une matière qui porte une table de peau (NkMaterial::SetSkinTransmission) est dessinée deux fois : par le PBR,
+ *          puis par cette passe, en addition. Elle ajoute :
+ *          1. la lumière qui TRAVERSE : T(d) x E / pi, d l'épaisseur du corps au sommet (NkSkinUnpackExit), T la table
+ *             de la peau, E l'éclairement de la face opposée, son ombre lue au point opposé ;
+ *          2. le TERMINATEUR de la peau : l'écart entre le Lambert élargi par canal (le rouge déborde le plus) et le
+ *             Lambert que le PBR a déjà peint ; cet écart peut être négatif, la cible est en virgule flottante ;
+ *          3. ce qu'une partie MINCE ne renvoie plus : la réflexion de la table, rapportée à celle d'un corps épais.
+ *          Une épaisseur nulle veut dire « non mesurée » : ni 1 ni 3.
+ *          LIMITES : l'ambiance qui traverse est celle de l'environnement (rien sous des sondes d'irradiance) ; les masques
+ *          de lumière projetés ne sont pas lus ; une carte de lumière cuite réécrit uv2 et retire l'épaisseur.
+ * Revision des inclusions du 01/01/2027 (15) : NkSkinTransmission.glsli, NkShadowAtlas.glsli.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
+@location(0) in vec3 vWorldPos;
+@location(1) in vec3 vNormal;
+@location(2) in vec3 vTangent;
+@location(3) in vec3 vBitangent;
+@location(4) in vec2 vUV;
+@location(5) in vec2 vUV2;
+@location(6) in vec4 vColor;
+@location(7) in vec4 vExit; // .xyz la face opposée (monde), .w l'épaisseur (mm)
+
+@location(0) out vec4 fragColor;
+
+// Les mêmes membres que pbr.vert.nksl : OpenGL exige un bloc identique dans les deux étages.
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    mat4  invViewProj;
+    vec4  camPos;
+    vec4  camDir;
+    vec2  viewport;
+    float time;
+    float deltaTime;
+    float iblStrength;
+    float _p0;
+    float viewMode;
+    float matcapId;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model;
+    mat4  normalMatrix;
+    vec4  tint;
+    float metallic;
+    float roughness;
+    float aoStrength;
+    float emissiveStrength;
+    float normalStrength;
+    float clearcoat;
+    float clearcoatRoughness;
+    float subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+    vec4  wetParams;
+} uObj;
+
+@binding(set=0, binding=2)
+uniform LightsUBO {
+    vec4 positions[32];
+    vec4 colors[32];
+    vec4 directions[32];
+    vec4 angles[32];
+    int  count;
+    int  _pad0;
+    int  _pad1;
+    int  _pad2;
+    vec4 extras[32];
+} uLights;
+
+struct NkShadowSlot {
+    mat4 shadowMatrix;
+    vec4 tileUV;
+    vec4 lightPosOrDir;
+    vec4 packedIds;
+};
+
+@binding(set=0, binding=3)
+uniform ShadowSlotsUBO {
+    NkShadowSlot slots[256];
+    vec4         firstSlotPerLight[8];
+    vec4         slotCountPerLight[8];
+    vec4         globalCfg;
+    vec4         biasParams;
+} uShadows;
+
+@binding(set=2, binding=3) uniform sampler2D tAlbedo;
+@binding(set=2, binding=4) uniform sampler2D tNormal;
+@binding(set=2, binding=5) uniform sampler2D tORM;
+@binding(set=2, binding=31) uniform sampler2D tDetail;
+
+// La peau (NkSkinTransmission, NkMaterialSystem.h) : le même rangement, par vec4.
+@binding(set=2, binding=8)
+uniform SkinUBO {
+    vec4 range;            // .x première épaisseur (mm) ; .y dernière ; .z force de la transmission ; .w relief fin
+    vec4 width;            // .xyz largeur du Lambert élargi, par canal
+    vec4 transmitted[48];  // couleur transmise, sRGB linéaire
+    vec4 reflected[48];    // couleur renvoyée, rapportée à celle d'un corps épais
+} uSkin;
+
+@binding(set=0, binding=8)  uniform samplerCube tEnvIrradiance;
+@binding(set=0, binding=11) uniform sampler2DShadow tShadowAtlas;
+@binding(set=0, binding=12) uniform sampler2D tShadowAtlasRaw;
+#include "Include/NkShadowAtlas.glsli"
+#include "Include/NkTransmission.glsli"
+#include "Include/NkSkinTransmission.glsli"
+
+const float NK_SKIN_PI = 3.14159265358979;
+
+// La normale de la surface peinte par le PBR : la carte, puis le micro-relief tuilé, avec les mêmes poids.
+// Les entrées viennent en paramètres : en HLSL, seule la fonction principale les voit.
+vec3 NkSkinFineNormal(vec3 shape, vec2 uv, vec3 alongU, vec3 alongV) {
+    vec4 mapSample = texture(tNormal, uv);
+    vec3 slope = mapSample.xyz * 2.0 - 1.0;
+    slope.xy *= uSkin.range.w;
+    if (uObj.wetParams.w > 0.0) {
+        vec2  tiled = uv * uObj.wetParams.z;
+        vec2  spread = fwidth(tiled);
+        float texels = max(spread.x, spread.y) * 512.0;
+        float fade = 1.0 - smoothstep(12.0, 48.0, texels);
+        vec3  detail = texture(tDetail, tiled).xyz * 2.0 - 1.0;
+        slope.xy += detail.xy * (uObj.wetParams.w * mapSample.a * fade);
+    }
+    vec3 tangent = alongU;
+    vec3 bitangent = alongV;
+    if (dot(tangent, tangent) < 1e-12) {
+        vec3 helper = abs(shape.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+        tangent = cross(helper, shape);
+    }
+    tangent = normalize(tangent);
+    if (dot(bitangent, bitangent) < 1e-12) bitangent = cross(shape, tangent);
+    bitangent = normalize(bitangent);
+    return normalize(tangent * slope.x + bitangent * slope.y + shape * slope.z);
+}
+
+// Le facteur de forme d'un panneau rectangulaire pour une normale (Baum, 1989), la loi de pbr.frag.nksl.
+float NkSkinPanelFactor(int index, vec3 here, vec3 normal) {
+    vec3 forward = normalize(uLights.directions[index].xyz);
+    vec3 helper = abs(forward.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+    vec3 right = normalize(cross(helper, forward)) * (max(uLights.extras[index].y, 0.01) * 0.5);
+    vec3 up = normalize(cross(forward, normalize(right))) * (max(uLights.extras[index].z, 0.01) * 0.5);
+    vec3 center = uLights.positions[index].xyz - here;
+    if (dot(forward, center) >= 0.0) return 0.0;
+    vec3 a = normalize(center - right - up);
+    vec3 b = normalize(center + right - up);
+    vec3 c = normalize(center + right + up);
+    vec3 d = normalize(center - right + up);
+    float sum = acos(clamp(dot(a, b), -1.0, 1.0)) * dot(normalize(cross(a, b)), normal);
+    sum += acos(clamp(dot(b, c), -1.0, 1.0)) * dot(normalize(cross(b, c)), normal);
+    sum += acos(clamp(dot(c, d), -1.0, 1.0)) * dot(normalize(cross(c, d)), normal);
+    sum += acos(clamp(dot(d, a), -1.0, 1.0)) * dot(normalize(cross(d, a)), normal);
+    return max(-sum * 0.159154943, 0.0);
+}
+
+// La direction vers une lumière et ce qu'il reste de son intensité au point (les deux lois d'atténuation du PBR).
+vec4 NkSkinLightAt(int index, vec3 here) {
+    int kind = int(uLights.positions[index].w);
+    if (kind == 0) return vec4(normalize(-uLights.directions[index].xyz), 1.0);
+    vec3  offset = uLights.positions[index].xyz - here;
+    float away = length(offset);
+    vec3  toLight = offset / max(away, 1e-6);
+    float range = max(uLights.directions[index].w, 0.001);
+    float remain;
+    if (uLights.extras[index].x > 0.5) {
+        float bounded = max(away, 0.01);
+        float window = clamp(1.0 - pow(away / range, 4.0), 0.0, 1.0);
+        remain = window * window / (bounded * bounded);
+    } else {
+        remain = max(1.0 - away / range, 0.0);
+        remain *= remain;
+    }
+    if (kind == 2) {
+        float angle = dot(toLight, normalize(-uLights.directions[index].xyz));
+        remain *= clamp((angle - uLights.angles[index].y) / (uLights.angles[index].x - uLights.angles[index].y + 1e-4), 0.0, 1.0);
+    }
+    return vec4(toLight, remain);
+}
+
+@stage(fragment)
+@entry
+void main() {
+    // Les vues de mise au point et le miroir gardent le dessin du PBR seul.
+    if (uCam.viewMode > 0.5 || uCam.reflectionFlags.x > 0.5) discard;
+    vec3 albedo = texture(tAlbedo, vUV).rgb * vColor.rgb;
+    float occlusion = texture(tORM, vUV).r;
+    vec3 shape = normalize(vNormal);
+    if (!gl_FrontFacing) shape = -shape;
+    vec3 fine = NkSkinFineNormal(shape, vUV, vTangent, vBitangent);
+
+    float thickness = vExit.w;
+    float exitLength = length(vExit.xyz);
+    vec3  exitNormal = exitLength > 1e-3 ? vExit.xyz / exitLength : -shape;
+    vec3 through = vec3(0.0);
+    vec3 thin = vec3(1.0);
+    if (thickness > 0.0) {
+        float place = NkSkinTablePosition(thickness, uSkin.range.x, uSkin.range.y, 47.0);
+        int   low = int(min(floor(place), 46.0));
+        float part = place - float(low);
+        through = mix(uSkin.transmitted[low].rgb, uSkin.transmitted[low + 1].rgb, part) * uSkin.range.z;
+        thin = mix(uSkin.reflected[low].rgb, uSkin.reflected[low + 1].rgb, part);
+    }
+    vec3  width = uSkin.width.xyz;
+    bool  receives = uObj.shadowOverrides.x > 0.5;
+    vec3  spreadX = dFdx(vWorldPos);
+    vec3  spreadY = dFdy(vWorldPos);
+
+    vec3 added = vec3(0.0);
+    for (int i = 0; i < uLights.count && i < 32; i++) {
+        int   kind = int(uLights.positions[i].w);
+        vec4  arrival = NkSkinLightAt(i, vWorldPos);
+        vec3  toLight = arrival.xyz;
+        vec3  power = uLights.colors[i].rgb * (uLights.colors[i].w * arrival.w);
+        bool  casts = receives && uLights.angles[i].z > 0.5;
+        float shapeCos = dot(shape, toLight);
+
+        // 2 et 3. la face éclairée et son terminateur
+        float fineCos = dot(fine, toLight);
+        float lambert = max(fineCos, 0.0);
+        vec3  wide = NkSkinWideLambert(fineCos, shapeCos, width);
+        if (kind == 3) {
+            lambert = NK_SKIN_PI * NkSkinPanelFactor(i, vWorldPos, fine);
+            wide = vec3(lambert); // un panneau adoucit déjà son terminateur
+        }
+        // Loin du terminateur, sur un corps épais, les deux termes sont nuls : leurs prises d'ombre s'économisent.
+        float missing = (1.0 - min(thin.r, min(thin.g, thin.b))) * lambert;
+        float beyond = abs(wide.r - lambert); // le relief adouci en retire aussi
+        if (missing > 0.004 || beyond > 0.004) {
+            float shadow = 1.0;
+            float shadowWide = 1.0;
+            if (casts) {
+                bool spread = width.r > 0.0 && shapeCos < 0.25;
+                if (missing > 0.004 || !spread)
+                    shadow = SampleLightShadowExD(i, vWorldPos, fine, toLight, uObj.shadowOverrides.z, spreadX, spreadY);
+                shadowWide = shadow;
+                if (spread && beyond > 0.004)
+                    shadowWide = SampleLightShadowDiffuse(i, vWorldPos, shape, toLight, uObj.shadowOverrides.z, 0.012 * width.r);
+            }
+            // Le débordement seul lit l'ombre étalée : le Lambert garde celle du PBR, sinon la passe comblerait en rouge les
+            // rayures que l'ombre portée laisse sous une lumière rasante.
+            // 0,96 : ce que le reflet de surface laisse au diffus (F0 0,04), la part que le PBR a peinte
+            added += 0.96 * albedo / NK_SKIN_PI * ((thin - vec3(1.0)) * (lambert * shadow)
+                                                  + thin * (wide - vec3(lambert)) * shadowWide) * power;
+        }
+
+        // 1. la lumière de l'autre côté
+        vec3  exitPoint = NkSkinExitPoint(vWorldPos, shape, toLight, thickness);
+        float amount = (kind == 3) ? exitLength * NkSkinPanelFactor(i, exitPoint, exitNormal)
+                                   : NkSkinExitCosine(vExit.xyz, toLight) / NK_SKIN_PI;
+        if (amount > 0.0 && through.r > 0.0) {
+            float shadow = casts ? SampleLightShadowDiffuse(i, exitPoint, toLight, toLight, uObj.shadowOverrides.z,
+                                                            0.001 * clamp(3.0 * thickness, 3.0, 12.0))
+                                 : 1.0;
+            added += through * (amount * shadow) * power;
+        }
+    }
+
+    // L'ambiance de l'environnement, dans les mêmes unités que celle du PBR (éclairement / pi).
+    if (uCam.sondeMax.w < 1.5) {
+        vec3 scale = uCam.iblStrength * uCam.iblColor.rgb;
+        vec3 front = mix(vec3(1.0), texture(tEnvIrradiance, fine).rgb, uCam.iblColor.w);
+        vec3 back = mix(vec3(1.0), texture(tEnvIrradiance, exitNormal).rgb, uCam.iblColor.w);
+        added += (0.96 * albedo * (thin - vec3(1.0)) * front * occlusion + through * back) * scale;
+    }
+    if (any(isnan(added)) || any(isinf(added))) added = vec3(0.0);
+    fragColor = vec4(clamp(added, vec3(-64.0), vec3(64.0)), 0.0);
+}

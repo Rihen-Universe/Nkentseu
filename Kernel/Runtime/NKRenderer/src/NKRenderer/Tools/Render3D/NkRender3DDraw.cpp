@@ -277,6 +277,18 @@ namespace nkentseu {
 						mMesh->DrawAll(cmd, dc.mesh);
 					else
 						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+					// (01/01/2027) LA PASSE DE LA PEAU (NkMaterialInstance::SetSkinTransmission) : le même maillage, en
+					// addition. Sans table, rien n'est lié ni dessiné : le dessin d'avant, au bit près.
+					if (matInst && !mPendingMirrorActive && mMat->BindSkinPass(cmd, matInst)) {
+						if (os.IsValid())
+							cmd->BindDescriptorSet(os, 1);
+						mMesh->BindMesh(cmd, dc.mesh);
+						if (dc.subMeshIdx == 0xFFFFFFFFu)
+							mMesh->DrawAll(cmd, dc.mesh);
+						else
+							mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+						lastPipeline = {}; // le dessin suivant relie le sien
+					}
 				}
 				mObjectDrawIdx++;
 			}

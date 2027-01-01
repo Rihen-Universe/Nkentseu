@@ -486,6 +486,12 @@ namespace nkentseu {
 			return this;
 		}
 
+		NkMaterial *NkMaterial::SetSkinTransmission(const NkSkinTransmission *table) {
+			if (mInstance)
+				mInstance->SetSkinTransmission(table);
+			return this;
+		}
+
 		NkMaterial *NkMaterial::SetWaterTwoPasses(bool b) {
 			if (mInstance)
 				mInstance->SetWaterTwoPasses(b);

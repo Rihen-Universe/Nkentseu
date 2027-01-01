@@ -3455,3 +3455,34 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
   de l'obstacle (73). Ces cadres sont derrière un store à 10 cm : ni la grille (voxel de 20 cm), ni la sonde ne le
   résolvent ; piste : un rayon court dans la profondeur de l'écran.
 - **Reste** : le verre, l'émissif, le tissu et l'uni multiplient aussi l'instance par la teinte de l'appel (à mesurer).
+
+## Sondes de reflet derrière une cloison, paysage hors de la grille, vue immobile (01/01/2027)
+
+- **La sonde derrière la surface** (`NkSondesReflet.glsli`) : une sonde de reflet posée derrière une cloison « voyait » le
+  mur à travers elle (écart relatif de 3 à 4 %, sous le seuil), d'où la bande blanche ondulée en haut du mur, les vagues
+  sur la porte et le marbre, les lettres pâlies, la tache blanche au sol. Un point n'est plus vu que du côté de sa normale
+  géométrique, et à 5 cm près (fondu à 20 cm) de la face que la sonde voit.
+- **La lampe collée à la sonde** (`NkSrSettings::lampNear`, 0 par défaut : l'image et la clé d'avant) : une lampe à 20 cm
+  d'une sonde y entrait avec une intensité / distance² énorme, lue ensuite par des surfaces à plusieurs mètres.
+- **Loin de la grille des sondes** (pbr.frag, révision 24) : la sonde du bord était prolongée à l'infini (immeubles au loin
+  en damier, boîtes à deux tons). D'un à trois pas dehors : le ciel, plus le rebond d'un sol sans fin d'albédo 0,25.
+- **Vue immobile** (`NkStillView`, NkRenderFilm.h, faux par défaut) : le TAA garde son historique sans le rejeter ; une
+  trame plus fine que le pixel (les lames de la façade) converge au lieu d'onduler.
+- **À la demande** : ces deux règles de sondes s'allument par `NkProbeRules()` (NkRenderFilm.h ; `kNkProbeRuleSide`,
+  `kNkProbeRuleLandscape`) ; 0 par défaut : le banc de parité de Noge rend ses trois vues au bit. Likwat les demande.
+- **Albédo au carré** : le verre, l'émissif, le tissu et l'uni portaient leur couleur dans l'instance ET dans la teinte de
+  l'appel, comme le feuillage (`NkRrDrawMaterial` ; mutation `NK_SCENE_REALISTE_MUTATION=teinte_double`).
+- **Essayé et écarté** : la marche du reflet dans la profondeur nette (`NK_REFLET_ESSAI=8192`) : taches sur les murs clairs.
+
+## La lumière dans la peau au temps réel (01/01/2027)
+
+- **Une passe ajoutée** (nuanceur `SkinTransmission`, `NkMaterialSystem::SetSkinTransmission`) : le maillage est redessiné
+  en addition après le PBR, pour les matières qui portent une table (`NkSkinTransmission` : 48 épaisseurs, lumière transmise
+  et réfléchie, largeur du terminateur par canal). Elle ajoute la lumière entrée par l'autre face, le terminateur rouge, et
+  retire ce que les parties minces ne renvoient plus. Une matière sans table n'a pas de passe : image au bit d'avant.
+- **L'épaisseur par sommet** : `uv2.y`, rangée par `NkPackSkinExit` avec la direction moyenne de la face opposée ; 0 : non
+  mesurée. L'ombre de la lumière qui traverse se lit à la face opposée, étalée de trois épaisseurs.
+- **Limites** : lumières directes et ambiance de l'environnement ; une carte de lumière cuite réécrit `uv2` ; sous des sondes
+  l'ambiance transmise est nulle ; les motifs projetés des lampes ne traversent pas ; rien dans le miroir, en fil de fer, en
+  rendu différé ni par emplacement de matière.
+- **Reste** : le traceur de chemins ; `Shaders/Skin` (maillages à squelette) sur la même table.

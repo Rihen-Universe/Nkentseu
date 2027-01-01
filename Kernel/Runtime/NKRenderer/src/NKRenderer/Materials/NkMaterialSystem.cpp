@@ -134,7 +134,12 @@ namespace nkentseu {
 		}
 
 		void NkMaterialSystem::Shutdown() {
+			if (mSkinPipeline.IsValid())
+				mDevice->DestroyPipeline(mSkinPipeline);
+			mSkinPipeline = {};
+			mSkinTried = false;
 			for (auto *inst : mInstances) {
+				ReleaseSkin(inst);
 				if (inst->mUBO.IsValid())
 					mDevice->DestroyBuffer(inst->mUBO);
 				if (inst->mDescSet.IsValid())
@@ -295,6 +300,10 @@ namespace nkentseu {
 		void NkMaterialSystem::ResetPipelines() {
 			if (!mDevice)
 				return;
+			if (mSkinPipeline.IsValid())
+				mDevice->DestroyPipeline(mSkinPipeline);
+			mSkinPipeline = {};
+			mSkinTried = false;
 			for (auto &pair : mTemplates) {
 				TemplateEntry &e = pair.Second;
 				if (e.pipeline.IsValid())
@@ -413,6 +422,7 @@ namespace nkentseu {
 			mInstanceMap.Remove(inst->mHandle.id);
 			for (uint32 i = 0; i < (uint32)mInstances.Size(); i++) {
 				if (mInstances[i] == inst) {
+					ReleaseSkin(inst);
 					if (inst->mUBO.IsValid())
 						mDevice->DestroyBuffer(inst->mUBO);
 					if (inst->mDescSet.IsValid())
@@ -698,6 +708,7 @@ namespace nkentseu {
 			if (!inst || !texLib)
 				return;
 			if (inst->mDirty && inst->mDescSet.IsValid()) {
+				inst->mSkinDirty = inst->mHasSkin; // les textures de la passe de la peau suivent
 				// Choisit les paramètres à envoyer selon le type de matériau.
 				//   NK_MaterialType_Layered     -> NkLayeredParams   (2 couches physiques + masque).
 				//   NK_MaterialType_Layered_V1  -> NkLayeredV1Params (8 couches physiques + masques).
@@ -882,6 +893,145 @@ namespace nkentseu {
 			UpdateInstanceDescriptors(inst);
 			if (inst->mDescSet.IsValid())
 				cmd->BindDescriptorSet(inst->mDescSet, 2);
+			return true;
+		}
+
+		// (01/01/2027) LA PASSE DE LA PEAU : voir les déclarations (NkMaterialSystem.h)
+		float32 NkPackSkinExit(float32 thicknessMm, const NkVec3f &exit) {
+			if (!(thicknessMm > 0.f))
+				return 0.f;
+			auto level = [](float32 unit, float32 last) {
+				const float32 bounded = unit < 0.f ? 0.f : (unit > 1.f ? 1.f : unit);
+				return math::NkFloor(bounded * last + 0.5f);
+			};
+			const float32 thickness = 1.f + level(math::NkLog(thicknessMm / 0.25f) / math::NkLog(160.f), 126.f);
+			// la direction sur l'octaèdre déplié
+			const float32 length = math::NkSqrt(exit.x * exit.x + exit.y * exit.y + exit.z * exit.z);
+			const float32 sum = math::NkFabs(exit.x) + math::NkFabs(exit.y) + math::NkFabs(exit.z);
+			float32 a = sum > 0.f ? exit.x / sum : 0.f, b = sum > 0.f ? exit.y / sum : 0.f;
+			if (exit.z < 0.f) {
+				const float32 folded = (1.f - math::NkFabs(b)) * (a < 0.f ? -1.f : 1.f);
+				b = (1.f - math::NkFabs(a)) * (b < 0.f ? -1.f : 1.f);
+				a = folded;
+			}
+			return ((thickness * 64.f + level(a * 0.5f + 0.5f, 63.f)) * 64.f + level(b * 0.5f + 0.5f, 63.f)) * 32.f + level(length, 31.f);
+		}
+
+		NkMaterialInstance *NkMaterialInstance::SetSkinTransmission(const NkSkinTransmission *table) {
+			mHasSkin = table != nullptr;
+			if (table)
+				mSkin = *table;
+			mSkinDirty = mHasSkin;
+			return this;
+		}
+
+		void NkMaterialSystem::ReleaseSkin(NkMaterialInstance *inst) {
+			if (inst->mSkinUBO.IsValid())
+				mDevice->DestroyBuffer(inst->mSkinUBO);
+			if (inst->mSkinDescSet.IsValid())
+				mDevice->FreeDescriptorSet(inst->mSkinDescSet);
+			inst->mSkinUBO = {};
+			inst->mSkinDescSet = {};
+		}
+
+		NkPipelineHandle NkMaterialSystem::CompileSkinPipeline() {
+			if (!mShaderLib)
+				return {};
+			NkGraphicsPipelineDesc pd;
+			pd.debugName = "SkinTransmission";
+			pd.shader = mShaderLib->GetRHIHandle(mShaderLib->LoadOrCompileVF("SkinTransmission", "", ""));
+			if (!pd.shader.IsValid())
+				return {};
+			pd.rasterizer = NkRasterizerDesc::NoCull();
+			// par-dessus le dessin déjà fait, à la même profondeur, sans la toucher
+			pd.depthStencil = NkDepthStencilDesc::Default();
+			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
+			pd.depthStencil.depthWriteEnable = false;
+			// la couleur s'ajoute, l'alpha de la cible reste
+			NkBlendAttachment b;
+			b.blendEnable = true;
+			b.srcColor = NkBlendFactor::NK_BlendFactor_One;
+			b.dstColor = NkBlendFactor::NK_BlendFactor_One;
+			b.srcAlpha = NkBlendFactor::NK_BlendFactor_Zero;
+			b.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
+			pd.blend = NkBlendDesc{};
+			pd.blend.attachments[0] = b;
+			if (mSharedGlobalLayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mSharedGlobalLayout);
+			if (mSharedObjectLayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mSharedObjectLayout);
+			if (mInstDescLayout.IsValid())
+				pd.descriptorSetLayouts.PushBack(mInstDescLayout);
+			// NkVertex3D, comme CompilePipeline
+			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
+				.AddAttribute(0, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
+				.AddAttribute(1, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 12, "NORMAL", 0)
+				.AddAttribute(2, 0, NkVertexFormat::NK_GPUFormat_RGB32_Float, 24, "TANGENT", 0)
+				.AddAttribute(3, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 36, "TEXCOORD", 0)
+				.AddAttribute(4, 0, NkVertexFormat::NK_GPUFormat_RG32_Float, 44, "TEXCOORD", 1)
+				.AddAttribute(5, 0, NkVertexFormat::NK_GPUFormat_RGBA8_Unorm, 52, "COLOR", 0);
+			pd.renderPass = mCurrentRP;
+			return mDevice->CreateGraphicsPipeline(pd);
+		}
+
+		bool NkMaterialSystem::UpdateSkinDescriptors(NkMaterialInstance *inst) {
+			if (!mTexLib || !mInstDescLayout.IsValid())
+				return false;
+			if (!inst->mSkinUBO.IsValid())
+				inst->mSkinUBO = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkSkinTransmission)));
+			if (!inst->mSkinDescSet.IsValid())
+				inst->mSkinDescSet = mDevice->AllocateDescriptorSet(mInstDescLayout);
+			if (!inst->mSkinUBO.IsValid() || !inst->mSkinDescSet.IsValid())
+				return false;
+			if (!inst->mSkinDirty)
+				return true;
+			inst->mSkin.normalStrength = inst->mPBR.normalStrength;
+			mDevice->WriteBuffer(inst->mSkinUBO, &inst->mSkin, sizeof(NkSkinTransmission));
+			auto find = [&](const char *name, NkTexHandle fallback) -> NkTextureHandle {
+				for (const auto &p : inst->mParams)
+					if (p.kind == NkMaterialInstance::Param::Kind::NK_Param_Tex && p.name == name)
+						return mTexLib->GetRHIHandle(p.tex);
+				return mTexLib->GetRHIHandle(fallback);
+			};
+			const NkTexHandle white = mTexLib->GetWhite1x1();
+			const NkTexHandle flat = mTexLib->GetNormal1x1();
+			// toutes les liaisons du jeu : une place vide garderait la texture du dessin d'avant sous DX11
+			const uint32 places[7] = {NK_MATBIND_ALBEDO, NK_MATBIND_NORMAL_OR_MATCAP, NK_MATBIND_ORM, NK_MATBIND_EMISSIVE,
+									  NK_MATBIND_HEIGHT, LayerMaskBinding(),		  NK_MATBIND_DETAIL};
+			const NkTextureHandle textures[7] = {find("albedo", white),	  find("normal", flat), find("orm", white),
+												 find("emissive", white), find("height", white), find("mask", white),
+												 find("detail", flat)};
+			NkDescriptorWrite writes[8] = {};
+			writes[0].set = inst->mSkinDescSet;
+			writes[0].binding = NK_MATBIND_UBO;
+			writes[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
+			writes[0].buffer = inst->mSkinUBO;
+			writes[0].bufferRange = sizeof(NkSkinTransmission);
+			for (uint32 i = 0; i < 7u; ++i) {
+				writes[i + 1u].set = inst->mSkinDescSet;
+				writes[i + 1u].binding = places[i];
+				writes[i + 1u].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
+				writes[i + 1u].texture = textures[i];
+				writes[i + 1u].sampler = mLinearSampler;
+			}
+			mDevice->UpdateDescriptorSets(writes, 8);
+			inst->mSkinDirty = false;
+			return true;
+		}
+
+		bool NkMaterialSystem::BindSkinPass(NkICommandBuffer *cmd, NkMaterialInstance *inst) {
+			if (!cmd || !inst || !inst->mHasSkin || mWireframe)
+				return false;
+			if (!mSkinPipeline.IsValid() && !mSkinTried) {
+				mSkinTried = true;
+				mSkinPipeline = CompileSkinPipeline();
+				logger.Info("[NkMaterialSystem] passe de la peau : pipeline {0}\n",
+							mSkinPipeline.IsValid() ? "pret" : "INVALIDE, le dessin d'avant reste");
+			}
+			if (!mSkinPipeline.IsValid() || !UpdateSkinDescriptors(inst))
+				return false;
+			cmd->BindGraphicsPipeline(mSkinPipeline);
+			cmd->BindDescriptorSet(inst->mSkinDescSet, 2);
 			return true;
 		}
 

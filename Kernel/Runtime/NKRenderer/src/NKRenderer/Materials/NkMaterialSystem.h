@@ -414,9 +414,45 @@ namespace nkentseu {
 				float32 skinRefG = 0.f; ///< Vert de la couleur de peau de référence.
 		};
 
+		/// @brief Le nombre d'épaisseurs de la table d'une peau.
+		constexpr uint32 kNkSkinTransmissionSamples = 48u;
+
+		/// @brief (01/01/2027) CE QU'UNE PEAU LAISSE PASSER, selon l'épaisseur du corps : la table que lit la passe de la peau
+		///        (Shaders/SkinTransmission). Une matière qui la porte est dessinée une seconde fois, en addition.
+		/// @details Rangement std140 du bloc SkinUBO de skintransmission.frag.nksl : l'un ne change pas sans l'autre.
+		///          Le corps derrière chaque sommet, son épaisseur et la face où la lumière entre, voyage dans
+		///          NkVertex3D::uv2.y (NkPackSkinExit) ; 0 : non mesuré, rien ne traverse.
+		struct alignas(16) NkSkinTransmission {
+				float32 minMm = 0.25f; ///< Épaisseur du premier échantillon (millimètres).
+				float32 maxMm = 40.f; ///< Épaisseur du dernier ; les échantillons suivent une progression géométrique.
+				float32 strength = 1.f; ///< Facteur de la lumière qui traverse ; 1 : la valeur physique.
+				float32 normalStrength = 1.f; ///< Force de la carte de normales, recopiée de la matière à l'envoi.
+				NkVec4f width = {0.40f, 0.20f, 0.12f, 0.f}; ///< Largeur du Lambert élargi, par canal ; 0 : un Lambert.
+				NkVec4f transmitted[kNkSkinTransmissionSamples] = {}; ///< Couleur transmise (sRGB linéaire).
+				NkVec4f reflected[kNkSkinTransmissionSamples] = {}; ///< Couleur renvoyée, rapportée à un corps épais.
+		};
+
+		/// @brief Range le corps derrière un sommet dans un seul réel (NkVertex3D::uv2.y), un entier de 24 bits exact.
+		/// @details NkSkinUnpackExit (Include/NkSkinTransmission.glsli) le relit au sommet, avant l'interpolation.
+		/// @param thicknessMm L'épaisseur, en millimètres, rangée de 0,25 à 40 à 2 % près ; 0 ou moins : non mesurée.
+		/// @param exit La normale moyenne de la face opposée ; sa longueur, de 0 à 1, dit si ces normales s'accordent.
+		/// @return La valeur à poser dans uv2.y.
+		float32 NkPackSkinExit(float32 thicknessMm, const NkVec3f &exit);
+
 		/// @brief Une instance d'un modèle de matériau, avec ses propres valeurs.
 		class NkMaterialInstance {
 			public:
+				/// @brief Donne à la matière la table de sa peau, ou la retire.
+				/// @param table La table, recopiée ; nul : plus de passe de la peau, le dessin d'avant au bit près.
+				/// @return L'instance, pour chaîner les réglages.
+				NkMaterialInstance *SetSkinTransmission(const NkSkinTransmission *table);
+
+				/// @brief La matière porte-t-elle une table de peau ?
+				/// @return Vrai si la passe de la peau la dessine.
+				bool HasSkinTransmission() const {
+					return mHasSkin;
+				}
+
 				/// @brief (16/10/2026) Les zones de l'atlas de peau (voir NkSkinZones).
 				NkMaterialInstance *SetSkinZones(const NkSkinZones &z) {
 					mSkinZones = z;
@@ -757,6 +793,13 @@ namespace nkentseu {
 				NkBufferHandle mUBO;
 				bool mDirty = true;
 				NkPBRParams mPBR;
+				// (01/01/2027) LA PASSE DE LA PEAU : sa table, son tampon et son jeu de liaisons. Le tampon et le jeu ne
+				// naissent qu'avec la première table ; ceux du PBR ne changent jamais.
+				bool mHasSkin = false;
+				bool mSkinDirty = false;
+				NkSkinTransmission mSkin;
+				NkBufferHandle mSkinUBO;
+				NkDescSetHandle mSkinDescSet;
 				NkToonParams mToon;
 				// COQUE DEMANDEE (14/10/2026) : SetHullOutline() appele sur CETTE
 				// instance. La coque inversee (FlushToonOutline) ne se trace que
@@ -944,6 +987,12 @@ namespace nkentseu {
 				/// la premiere demande, gardes par gabarit) et le jeu 2 de l'instance. Faux si le pipeline manque :
 				/// l'appelant dessine alors comme avant.
 				bool BindWaterPass(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe);
+				/// @brief (01/01/2027) LA PASSE DE LA PEAU : lie son pipeline (addition, profondeur « inférieur ou égal » non
+				///        écrite) et le jeu 2 de l'instance. L'appelant redessine ensuite le même maillage.
+				/// @param cmd Liste de commandes.
+				/// @param inst L'instance.
+				/// @return Faux sans table de peau, en fil de fer, ou si le pipeline manque : rien à dessiner de plus.
+				bool BindSkinPass(NkICommandBuffer *cmd, NkMaterialInstance *inst);
 				/// @brief CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
 				/// couleur. Filtre sur le TYPE : le defaut de NkToonParams est 2,
 				/// donc lire le champ sans verifier le gabarit entourerait TOUS
@@ -1152,6 +1201,9 @@ namespace nkentseu {
 				NkRenderPassHandle mCurrentRP;
 				bool mSsrMrt = false;		   // SetSsrMrt
 				bool mFoliageCoverage = false; // SetFoliageCoverage
+				// (01/01/2027) la passe de la peau : un seul pipeline pour toutes les matières, compilé à la première demande
+				NkPipelineHandle mSkinPipeline;
+				bool mSkinTried = false; // une compilation ratée ne se retente pas à chaque image
 
 				NkMatHandle mTmplPBR, mTmplToon, mTmplUnlit, mTmplWire;
 				NkMatHandle mTmplToonInk, mTmplEmissive; // oublies du registre (11 aout)
@@ -1175,6 +1227,17 @@ namespace nkentseu {
 				// passe de l'eau (son nuanceur EauTransmission / EauSurface, sa fusion, sa profondeur)
 				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false, int32 waterPass = -1);
 				bool mWireframe = false;
+
+				/// @brief Compile le pipeline de la passe de la peau.
+				/// @return Le pipeline, invalide si le nuanceur manque.
+				NkPipelineHandle CompileSkinPipeline();
+				/// @brief Envoie la table et les textures d'une instance au jeu de la passe de la peau, si elles ont changé.
+				/// @param inst L'instance.
+				/// @return Faux si le tampon ou le jeu n'a pas pu être créé.
+				bool UpdateSkinDescriptors(NkMaterialInstance *inst);
+				/// @brief Rend le tampon et le jeu de la passe de la peau d'une instance.
+				/// @param inst L'instance.
+				void ReleaseSkin(NkMaterialInstance *inst);
 		};
 
 	} // namespace renderer

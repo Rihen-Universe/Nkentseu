@@ -1,0 +1,78 @@
+/**
+ * @file NkSkinTransmission.glsli
+ * @brief La lumière dans la peau : la table épaisseur vers couleur, et le Lambert élargi par canal.
+ * @details Cinq briques indépendantes, sans aucun tampon :
+ *          - NkSkinTablePosition : où lire la table d'une peau pour une épaisseur ;
+ *          - NkSkinWideLambert : le Lambert dont chaque canal déborde de sa largeur dans l'ombre (la loi de skin.frag.nksl) ;
+ *          - NkSkinUnpackExit : le corps derrière un sommet, son épaisseur et la face où la lumière entre ;
+ *          - NkSkinExitCosine : la part d'une lumière que reçoit cette face ;
+ *          - NkSkinExitPoint : le point de la face opposée, où se lit l'ombre de la lumière qui traverse.
+ *          La clé du cache des nuanceurs ne voit pas les inclusions : une retouche ici se reporte en changeant la ligne
+ *          « Revision des inclusions » des nuanceurs qui l'incluent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+#ifndef NK_SKIN_TRANSMISSION_GLSLI
+#define NK_SKIN_TRANSMISSION_GLSLI
+
+// La position dans une table dont les épaisseurs vont de skMin à skMax en progression géométrique : 0 au premier
+// échantillon, skLast au dernier. Les deux échantillons voisins s'interpolent linéairement (NkAvSampleTransmission).
+float NkSkinTablePosition(float skThickness, float skMin, float skMax, float skLast) {
+    float skRatio = log(max(skThickness, skMin) / skMin) / log(skMax / skMin);
+    return clamp(skRatio, 0.0, 1.0) * skLast;
+}
+
+// Le corps derrière un sommet, rangé par NkPackSkinExit (NkMaterialSystem.h) : .w l'épaisseur en millimètres, 0 si elle n'a pas
+// été mesurée ; .xyz la normale moyenne de la face opposée, dans le repère du maillage, plus courte que 1 quand les normales
+// de cette face divergent. À relire au sommet : une valeur rangée ne s'interpole pas.
+vec4 NkSkinUnpackExit(float skPacked) {
+    if (skPacked < 1.0) return vec4(0.0);
+    float skRest = floor(skPacked / 32.0);
+    float skLength = (skPacked - skRest * 32.0) / 31.0;
+    float skNext = floor(skRest / 64.0);
+    float skB = (skRest - skNext * 64.0) / 63.0 * 2.0 - 1.0;
+    float skLevel = floor(skNext / 64.0);
+    float skA = (skNext - skLevel * 64.0) / 63.0 * 2.0 - 1.0;
+    vec3  skWay = vec3(skA, skB, 1.0 - abs(skA) - abs(skB));
+    if (skWay.z < 0.0) {
+        float skFold = (1.0 - abs(skB)) * (skA < 0.0 ? -1.0 : 1.0);
+        skWay.y = (1.0 - abs(skA)) * (skB < 0.0 ? -1.0 : 1.0);
+        skWay.x = skFold;
+    }
+    return vec4(normalize(skWay) * skLength, 0.25 * pow(160.0, (skLevel - 1.0) / 126.0));
+}
+
+// Le Lambert élargi. Au-dessus de sa largeur w, un canal garde son Lambert ; entre -w et w, une parabole le prolonge
+// sans cassure dans l'ombre. Le relief fin s'efface d'autant pour les canaux qui diffusent loin.
+//   skFine : N.L avec le relief ; skShape : N.L de la forme seule ; skWidth : la largeur par canal, 0 pour un Lambert.
+vec3 NkSkinWideLambert(float skFine, float skShape, vec3 skWidth) {
+    vec3 skX = mix(vec3(skFine), vec3(skShape), skWidth);
+    vec3 skT = max(skX + skWidth, vec3(0.0));
+    vec3 skSmooth = mix(skT * skT / max(4.0 * skWidth, vec3(1e-5)), skX, step(skWidth, skX));
+    return mix(max(skX, vec3(0.0)), skSmooth, step(vec3(1e-5), skWidth));
+}
+
+// La part d'une lumière que reçoit la face opposée, 1 de plein front. La lumière entre par toutes les faces que voient les
+// rayons du point, chacune avec son propre cosinus, jamais négatif. Normales accordées (longueur 1) : le cosinus de cette face.
+// Normales dispersées (un doigt, vu par ses côtés) : 0,28 (1 + x)^2, calée sur la moyenne exacte de cosinus coupés à travers
+// des cylindres de doigt (rapports d'axes 7/8 et 5/8, lumière de tous côtés), à 0,05 près sauf de face, où elle monte 0,09 trop.
+//   skExit : la normale moyenne, sa longueur dit l'accord ; skLight : vers la lumière.
+float NkSkinExitCosine(vec3 skExit, vec3 skLight) {
+    float skAgree = min(length(skExit), 1.0);
+    float skAlong = dot(skExit, skLight);
+    float skSpread = 0.28 * (1.0 + skAlong) * (1.0 + skAlong);
+    float skFace = max(skAlong / max(skAgree, 1e-3), 0.0);
+    float skOne = skAgree * skAgree * skAgree * skAgree;
+    return mix(skSpread, skFace, skOne * skOne);
+}
+
+// Où lire l'ombre de la lumière qui traverse : la face opposée, pour une épaisseur en millimètres et un monde en mètres.
+// L'épaisseur est celle de même transmission, portée par les chemins les plus courts : la vraie face est souvent deux fois
+// plus loin (un doigt), et une lecture restée dans la chair se croirait à l'ombre de sa propre peau. Le point avance donc vers
+// la lumière de 2 mm et d'un quart de l'épaisseur ; les prises étalées de la passe (un disque de trois épaisseurs, pour que la
+// chair voisine ne dessine pas de taches) ajoutent une fois et demie l'épaisseur. Plus loin, un doigt ne cacherait plus l'autre.
+vec3 NkSkinExitPoint(vec3 skPoint, vec3 skNormal, vec3 skLight, float skThicknessMm) {
+    return skPoint + (skLight * min(2.0 + 0.25 * skThicknessMm, 30.0) - skNormal * skThicknessMm) * 0.001;
+}
+
+#endif // NK_SKIN_TRANSMISSION_GLSLI

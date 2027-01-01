@@ -60,6 +60,7 @@ namespace nkentseu {
 
 		class NkMaterialSystem;
 		class NkMaterialInstance;
+		struct NkSkinTransmission;
 		enum class NkMaterialType : uint16;
 
 		// =========================================================================
@@ -373,6 +374,10 @@ namespace nkentseu {
 				/// @brief Permet a un materiau de specifier comment il interagit avec
 				/// les shadow maps, en surcharge des defaults globaux.
 				NkMaterial *SetReceiveShadow(bool b); // false = skip shadow sample
+				/// @brief (01/01/2027) Donne à la matière la table de sa peau : la lumière qui la traverse selon l'épaisseur.
+				/// @param table La table (NkMaterialInstance::SetSkinTransmission) ; nul : le dessin d'avant, au bit près.
+				/// @return Le matériau, pour chaîner les réglages.
+				NkMaterial *SetSkinTransmission(const NkSkinTransmission *table);
 				/// @brief (06/12/2026) l'eau en deux passes (NkMaterialInstance::SetWaterTwoPasses)
 				NkMaterial *SetWaterTwoPasses(bool b);
 				/// @brief Fixe le multiplicateur du décalage d'ombre.
