@@ -62,6 +62,7 @@ namespace nkentseu {
 		class NkMaterialInstance;
 		struct NkSkinTransmission;
 		struct NkEyeSurface;
+		struct NkHairStrands;
 		enum class NkMaterialType : uint16;
 
 		// =========================================================================
@@ -384,6 +385,10 @@ namespace nkentseu {
 				/// @param iris La carte de l'iris ; @param light la table de la lumière ; @param sclera la carte du blanc.
 				/// @return Le matériau, pour chaîner les réglages.
 				NkMaterial *SetEyeSurface(const NkEyeSurface *eye, NkTexHandle iris, NkTexHandle light, NkTexHandle sclera);
+				/// @brief (01/01/2027) Fait de la matière des poils, dessinés un par un en rubans tournés vers la caméra.
+				/// @param hair Les poils (NkMaterialInstance::SetHairStrands) ; nul : le dessin d'avant, au bit près.
+				/// @return Le matériau, pour chaîner les réglages.
+				NkMaterial *SetHairStrands(const NkHairStrands *hair);
 				/// @brief (06/12/2026) l'eau en deux passes (NkMaterialInstance::SetWaterTwoPasses)
 				NkMaterial *SetWaterTwoPasses(bool b);
 				/// @brief Fixe le multiplicateur du décalage d'ombre.

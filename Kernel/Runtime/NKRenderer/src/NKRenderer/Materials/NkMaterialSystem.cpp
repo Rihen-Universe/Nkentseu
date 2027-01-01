@@ -932,6 +932,12 @@ namespace nkentseu {
 				mDevice->FreeDescriptorSet(inst->mEyeDescSet);
 			inst->mEyeUBO = {};
 			inst->mEyeDescSet = {};
+			if (inst->mHairUBO.IsValid())
+				mDevice->DestroyBuffer(inst->mHairUBO);
+			if (inst->mHairDescSet.IsValid())
+				mDevice->FreeDescriptorSet(inst->mHairDescSet);
+			inst->mHairUBO = {};
+			inst->mHairDescSet = {};
 		}
 
 		void NkMaterialSystem::ReleaseOverlayPipelines() {
@@ -943,9 +949,13 @@ namespace nkentseu {
 				mDevice->DestroyPipeline(mEyePipeline);
 			mEyePipeline = {};
 			mEyeTried = false;
+			if (mHairPipeline.IsValid())
+				mDevice->DestroyPipeline(mHairPipeline);
+			mHairPipeline = {};
+			mHairTried = false;
 		}
 
-		NkPipelineHandle NkMaterialSystem::CompileOverlayPipeline(const char *shader, bool adds) {
+		NkPipelineHandle NkMaterialSystem::CompileOverlayPipeline(const char *shader, NkBlendFactor background) {
 			if (!mShaderLib)
 				return {};
 			NkGraphicsPipelineDesc pd;
@@ -958,11 +968,11 @@ namespace nkentseu {
 			pd.depthStencil = NkDepthStencilDesc::Default();
 			pd.depthStencil.depthCompareOp = NkCompareOp::NK_CompareOp_Less_Equal;
 			pd.depthStencil.depthWriteEnable = false;
-			// la couleur s'ajoute ou remplace, l'alpha de la cible reste
+			// l'alpha de la cible reste
 			NkBlendAttachment b;
 			b.blendEnable = true;
 			b.srcColor = NkBlendFactor::NK_BlendFactor_One;
-			b.dstColor = adds ? NkBlendFactor::NK_BlendFactor_One : NkBlendFactor::NK_BlendFactor_Zero;
+			b.dstColor = background;
 			b.srcAlpha = NkBlendFactor::NK_BlendFactor_Zero;
 			b.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
 			pd.blend = NkBlendDesc{};
@@ -1035,7 +1045,7 @@ namespace nkentseu {
 				return false;
 			if (!mSkinPipeline.IsValid() && !mSkinTried) {
 				mSkinTried = true;
-				mSkinPipeline = CompileOverlayPipeline("SkinTransmission", true);
+				mSkinPipeline = CompileOverlayPipeline("SkinTransmission", NkBlendFactor::NK_BlendFactor_One);
 				logger.Info("[NkMaterialSystem] passe de la peau : pipeline {0}\n",
 							mSkinPipeline.IsValid() ? "pret" : "INVALIDE, le dessin d'avant reste");
 			}
@@ -1098,7 +1108,7 @@ namespace nkentseu {
 				return false;
 			if (!mEyePipeline.IsValid() && !mEyeTried) {
 				mEyeTried = true;
-				mEyePipeline = CompileOverlayPipeline("EyeSurface", false);
+				mEyePipeline = CompileOverlayPipeline("EyeSurface", NkBlendFactor::NK_BlendFactor_Zero);
 				logger.Info("[NkMaterialSystem] passe de l'oeil : pipeline {0}\n",
 							mEyePipeline.IsValid() ? "pret" : "INVALIDE, le dessin d'avant reste");
 			}
@@ -1106,6 +1116,63 @@ namespace nkentseu {
 				return false;
 			cmd->BindGraphicsPipeline(mEyePipeline);
 			cmd->BindDescriptorSet(inst->mEyeDescSet, 2);
+			return true;
+		}
+
+		NkMaterialInstance *NkMaterialInstance::SetHairStrands(const NkHairStrands *hair) {
+			mHasHair = hair != nullptr;
+			if (hair)
+				mHair = *hair;
+			mHairDirty = mHasHair;
+			return this;
+		}
+
+		bool NkMaterialSystem::UpdateHairDescriptors(NkMaterialInstance *inst) {
+			if (!mTexLib || !mInstDescLayout.IsValid())
+				return false;
+			if (!inst->mHairUBO.IsValid())
+				inst->mHairUBO = mDevice->CreateBuffer(NkBufferDesc::Uniform(sizeof(NkHairStrands)));
+			if (!inst->mHairDescSet.IsValid())
+				inst->mHairDescSet = mDevice->AllocateDescriptorSet(mInstDescLayout);
+			if (!inst->mHairUBO.IsValid() || !inst->mHairDescSet.IsValid())
+				return false;
+			if (!inst->mHairDirty)
+				return true;
+			mDevice->WriteBuffer(inst->mHairUBO, &inst->mHair, sizeof(NkHairStrands));
+			// toutes les liaisons du jeu, comme les deux autres passes : une place vide garderait la texture d'avant sous DX11
+			const uint32 places[7] = {NK_MATBIND_ALBEDO, NK_MATBIND_NORMAL_OR_MATCAP, NK_MATBIND_ORM,	NK_MATBIND_EMISSIVE,
+									  NK_MATBIND_HEIGHT, LayerMaskBinding(),		  NK_MATBIND_DETAIL};
+			NkDescriptorWrite writes[8] = {};
+			writes[0].set = inst->mHairDescSet;
+			writes[0].binding = NK_MATBIND_UBO;
+			writes[0].type = NkDescriptorType::NK_DescriptorType_Uniform_Buffer;
+			writes[0].buffer = inst->mHairUBO;
+			writes[0].bufferRange = sizeof(NkHairStrands);
+			for (uint32 i = 0; i < 7u; ++i) {
+				writes[i + 1u].set = inst->mHairDescSet;
+				writes[i + 1u].binding = places[i];
+				writes[i + 1u].type = NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler;
+				writes[i + 1u].texture = mTexLib->GetRHIHandle(mTexLib->GetWhite1x1());
+				writes[i + 1u].sampler = mLinearSampler;
+			}
+			mDevice->UpdateDescriptorSets(writes, 8);
+			inst->mHairDirty = false;
+			return true;
+		}
+
+		bool NkMaterialSystem::BindHairPass(NkICommandBuffer *cmd, NkMaterialInstance *inst) {
+			if (!cmd || !inst || !inst->mHasHair || mWireframe)
+				return false;
+			if (!mHairPipeline.IsValid() && !mHairTried) {
+				mHairTried = true;
+				mHairPipeline = CompileOverlayPipeline("HairStrands", NkBlendFactor::NK_BlendFactor_One_Minus_Src_Alpha);
+				logger.Info("[NkMaterialSystem] passe des poils : pipeline {0}\n",
+							mHairPipeline.IsValid() ? "pret" : "INVALIDE, le dessin d'avant reste");
+			}
+			if (!mHairPipeline.IsValid() || !UpdateHairDescriptors(inst))
+				return false;
+			cmd->BindGraphicsPipeline(mHairPipeline);
+			cmd->BindDescriptorSet(inst->mHairDescSet, 2);
 			return true;
 		}
 

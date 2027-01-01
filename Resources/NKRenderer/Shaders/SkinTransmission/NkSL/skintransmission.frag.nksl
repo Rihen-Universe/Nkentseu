@@ -11,7 +11,7 @@
  *          Une épaisseur nulle veut dire « non mesurée » : ni 1 ni 3.
  *          LIMITES : l'ambiance qui traverse est celle de l'environnement (rien sous des sondes d'irradiance) ; les masques
  *          de lumière projetés ne sont pas lus ; une carte de lumière cuite réécrit uv2 et retire l'épaisseur.
- * Revision des inclusions du 01/01/2027 (16) : NkSkinTransmission.glsli, NkShadowAtlas.glsli.
+ * Revision des inclusions du 01/01/2027 (19) : NkSkinTransmission.glsli, NkShadowAtlas.glsli, NkSkinGrain.glsli.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -129,6 +129,7 @@ uniform SkinUBO {
 #include "Include/NkShadowAtlas.glsli"
 #include "Include/NkTransmission.glsli"
 #include "Include/NkSkinTransmission.glsli"
+#include "Include/NkSkinGrain.glsli"
 
 const float NK_SKIN_PI = 3.14159265358979;
 
@@ -145,6 +146,10 @@ vec3 NkSkinFineNormal(vec3 shape, vec2 uv, vec3 alongU, vec3 alongV) {
         float fade = 1.0 - smoothstep(12.0, 48.0, texels);
         vec3  detail = texture(tDetail, tiled).xyz * 2.0 - 1.0;
         slope.xy += detail.xy * (uObj.wetParams.w * mapSample.a * fade);
+    }
+    if (uObj.wetParams.w < 0.0) {
+        vec3 grain = NkSkinGrain(uv, uObj.wetParams.z, -uObj.wetParams.w, texture(tORM, uv).b, mapSample.a);
+        slope.xy += grain.xy;
     }
     vec3 tangent = alongU;
     vec3 bitangent = alongV;

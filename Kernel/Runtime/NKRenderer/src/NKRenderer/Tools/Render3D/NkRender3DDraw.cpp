@@ -219,7 +219,7 @@ namespace nkentseu {
 					// carte de detail -- le nuanceur ne prend pas la branche, l'image d'avant.
 					// Le mouillage (.xy) reste a zero sur ce chemin, comme avant.
 					ob.wetParams.z = dc.detailTiling > 0.f ? dc.detailTiling : 0.f;
-					ob.wetParams.w = dc.detailStrength > 0.f ? dc.detailStrength : 0.f;
+					ob.wetParams.w = dc.detailStrength; // négative : le grain de la peau (NkSkinGrain.glsli)
 				}
 
 				NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
@@ -417,7 +417,7 @@ namespace nkentseu {
 					// carte de detail -- le nuanceur ne prend pas la branche, l'image d'avant.
 					// Le mouillage (.xy) reste a zero sur ce chemin, comme avant.
 					ob.wetParams.z = dc.detailTiling > 0.f ? dc.detailTiling : 0.f;
-					ob.wetParams.w = dc.detailStrength > 0.f ? dc.detailStrength : 0.f;
+					ob.wetParams.w = dc.detailStrength; // négative : le grain de la peau (NkSkinGrain.glsli)
 				}
 				NkBufferHandle ubo = mUBOObjectPool[mFrameSlot][mObjectDrawIdx];
 				NkDescSetHandle os = mObjectSetPool[mFrameSlot][mObjectDrawIdx];
@@ -425,6 +425,20 @@ namespace nkentseu {
 					mDevice->WriteBuffer(ubo, &ob, sizeof(ob), 0);
 				if (os.IsValid())
 					cmd->BindDescriptorSet(os, 1);
+				// (01/01/2027) LES POILS (NkMaterialInstance::SetHairStrands) : leur passe remplace ce dessin. Leur ordre
+				// entre eux ne compte presque pas : des poils de même couleur se recouvrent dans n'importe quel sens.
+				if (matInst && mMat && mMat->BindHairPass(cmd, matInst)) {
+					if (os.IsValid())
+						cmd->BindDescriptorSet(os, 1);
+					mMesh->BindMesh(cmd, dc.mesh);
+					if (dc.subMeshIdx == 0xFFFFFFFFu)
+						mMesh->DrawAll(cmd, dc.mesh);
+					else
+						mMesh->DrawSubMesh(cmd, dc.mesh, dc.subMeshIdx);
+					cmd->BindGraphicsPipeline(mPBRBlendPipeline); // le dessin suivant le suppose lié
+					mObjectDrawIdx++;
+					continue;
+				}
 				mMesh->BindMesh(cmd, dc.mesh);
 				// DEUX PASSES : les faces ARRIERE d'abord (elles sont derriere,
 				// donc dessinees en premier), les faces AVANT ensuite. Un seul

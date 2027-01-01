@@ -1,0 +1,97 @@
+/**
+ * @file NkSkinGrain.glsli
+ * @brief Le grain de la peau : une tuile de pores et de lignes, posée par cellules tournées, sans répétition.
+ * @details La peau est pavée de cellules hexagonales. Chacune lit la tuile à une place tirée au hasard, tournée selon la
+ *          direction des lignes de la peau au centre de la cellule, et à une échelle qui grandit avec le poids des pores ;
+ *          un point mêle les trois cellules qui l'entourent, la plus proche dominant nettement.
+ *          Entrées du matériau : tORM (V la rugosité, B le poids des pores, A l'angle des lignes : 0,5 debout dans les
+ *          UV, le tour se referme couché) et tDetail (RV les pentes des pores, BA celles des lignes, 128 le plat).
+ *          Sortie : .xy la pente dans le repère tangent, .z l'énergie des pentes que l'écran résout (la moyenne de
+ *          sx2 + sy2), à retrancher de la rugosité : ce que l'écran ne résout pas y reste.
+ *          Le fichier se place après la déclaration de tORM et de tDetail.
+ *          La clé du cache des nuanceurs ne voit pas les inclusions : une retouche ici se reporte en changeant la ligne
+ *          « Revision des inclusions » des nuanceurs qui l'incluent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2027 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+#ifndef NK_SKIN_GRAIN_GLSLI
+#define NK_SKIN_GRAIN_GLSLI
+
+const float NK_GRAIN_TEXELS = 1024.0;     // le côté de la tuile (kNkAvGrainSize)
+const float NK_GRAIN_CELLS  = 2.2;        // cellules par tuile : 9 mm de côté
+// L'énergie des pentes de la tuile et la taille de pixel (en texels) où il en reste la moitié : mesurées sur la pyramide
+// de la tuile (NkAvGrainMap::energy) ; le banc du grain les compare.
+const float NK_GRAIN_PORE_ENERGY = 0.0060;
+const float NK_GRAIN_LINE_ENERGY = 0.0430;
+const float NK_GRAIN_PORE_HALF   = 5.0;
+const float NK_GRAIN_LINE_HALF   = 5.0;
+
+vec2 NkGrainDraw(vec2 grCell) {
+    vec3 grP = fract(vec3(grCell.x, grCell.y, grCell.x) * vec3(0.1031, 0.1030, 0.0973));
+    grP += dot(grP, vec3(grP.y, grP.z, grP.x) + 33.33);
+    return fract(vec2((grP.x + grP.y) * grP.z, (grP.x + grP.z) * grP.y));
+}
+
+// La contribution d'une cellule : les pentes des pores et des lignes, pesées, ramenées dans les UV du corps.
+vec2 NkGrainCell(vec2 grCell, vec2 grPlace, vec2 grDx, vec2 grDy, float grTiling, float grPores, float grLines) {
+    float grRow = grCell.y * 0.8660254;
+    vec2  grCentre = vec2(grCell.x + 0.5 * grCell.y, grRow) / NK_GRAIN_CELLS;
+    vec4  grGuide = textureLod(tORM, grCentre / grTiling, 0.0);
+    vec2  grRandom = NkGrainDraw(grCell + vec2(7.0, 13.0));
+    float grAngle = 1.5707963 + (grGuide.a * 255.0 - 128.0) / 127.0 * 1.5707963 + (grRandom.x - 0.5) * 0.35;
+    float grC = cos(grAngle);
+    float grS = sin(grAngle);
+    float grScale = mix(1.25, 0.85, grGuide.b) * mix(0.93, 1.07, grRandom.y);
+    vec2  grFrom = grPlace - grCentre;
+    vec2  grAt = vec2(grC * grFrom.x + grS * grFrom.y, grC * grFrom.y - grS * grFrom.x) * grScale + NkGrainDraw(grCell) * 17.0;
+    vec2  grAx = vec2(grC * grDx.x + grS * grDx.y, grC * grDx.y - grS * grDx.x) * grScale;
+    vec2  grAy = vec2(grC * grDy.x + grS * grDy.y, grC * grDy.y - grS * grDy.x) * grScale;
+    vec4  grSlope = (textureGrad(tDetail, grAt, grAx, grAy) * 255.0 - 128.0) / 127.0;
+    vec2  grSum = grSlope.xy * grPores + grSlope.zw * grLines;
+    return vec2(grC * grSum.x - grS * grSum.y, grS * grSum.x + grC * grSum.y);
+}
+
+// grLines : le poids du réseau (l'alpha de la carte normale) ; grPores : celui des pores (le bleu de tORM).
+vec3 NkSkinGrain(vec2 grUv, float grTiling, float grForce, float grPores, float grLines) {
+    vec2  grPlace = grUv * grTiling;
+    vec2  grDx = dFdx(grPlace);
+    vec2  grDy = dFdy(grPlace);
+    float grTexels = sqrt(max(dot(grDx, grDx), dot(grDy, grDy))) * NK_GRAIN_TEXELS;
+    if (grTexels > 96.0) return vec3(0.0, 0.0, 0.0);
+    vec2  grAxial = vec2(grPlace.x - 0.5773503 * grPlace.y, 1.1547005 * grPlace.y) * NK_GRAIN_CELLS;
+    vec2  grBase = floor(grAxial);
+    vec2  grPart = grAxial - grBase;
+    vec2  grFar = vec2(0.0, 0.0);
+    vec3  grWeight = vec3(0.0, 0.0, 0.0);
+    if (grPart.x + grPart.y < 1.0) {
+        grWeight = vec3(1.0 - grPart.x - grPart.y, grPart.x, grPart.y);
+    } else {
+        grFar = vec2(1.0, 1.0);
+        grWeight = vec3(grPart.x + grPart.y - 1.0, 1.0 - grPart.y, 1.0 - grPart.x);
+    }
+    grWeight = grWeight * grWeight * grWeight;
+    grWeight = grWeight * grWeight;
+    // des pentes sans rapport entre elles : la somme des carrés des poids garde leur énergie dans les fondus
+    grWeight = grWeight / sqrt(max(dot(grWeight, grWeight), 1e-12));
+    vec2 grSecond = grBase + vec2(1.0, 0.0);
+    vec2 grThird = grBase + vec2(0.0, 1.0);
+    vec2 grSlope = NkGrainCell(grBase + grFar, grPlace, grDx, grDy, grTiling, grPores, grLines) * grWeight.x;
+    if (grWeight.y > 0.02) grSlope += NkGrainCell(grSecond, grPlace, grDx, grDy, grTiling, grPores, grLines) * grWeight.y;
+    if (grWeight.z > 0.02) grSlope += NkGrainCell(grThird, grPlace, grDx, grDy, grTiling, grPores, grLines) * grWeight.z;
+    float grNear = 1.0 - smoothstep(48.0, 96.0, grTexels);
+    float grPoreRatio = grTexels / NK_GRAIN_PORE_HALF;
+    float grLineRatio = grTexels / NK_GRAIN_LINE_HALF;
+    float grSeen = NK_GRAIN_PORE_ENERGY * grPores * grPores / (1.0 + grPoreRatio * grPoreRatio) +
+                   NK_GRAIN_LINE_ENERGY * grLines * grLines / (1.0 + grLineRatio * grLineRatio);
+    return vec3(grSlope * (grForce * grNear), grSeen * grForce * grForce * grNear * grNear);
+}
+
+// La rugosité d'un point dont l'écran résout une part des pentes. La rugosité élevée au carré est la largeur du reflet, et
+// le carré de cette largeur l'énergie des pentes.
+float NkSkinGrainRoughness(float grRoughness, float grSeen) {
+    float grWidth = grRoughness * grRoughness;
+    float grLeft = max(grWidth * grWidth - grSeen, 0.2 * grWidth * grWidth);
+    return sqrt(sqrt(grLeft));
+}
+
+#endif

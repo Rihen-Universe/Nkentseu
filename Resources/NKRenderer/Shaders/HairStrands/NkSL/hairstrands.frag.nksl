@@ -1,0 +1,224 @@
+/**
+ * @file hairstrands.frag.nksl
+ * @brief La passe des poils : la part de pixel que couvre un poil, et la lumière qu'il renvoie.
+ * @details 1. LA COUVERTURE : le poil est élargi à un pixel au moins, son opacité baisse d'autant. La quantité de poil à
+ *             l'écran ne dépend donc ni de la distance ni de la place des pixels.
+ *          2. LA LUMIÈRE, d'après Marschner et d'autres (2003) : un reflet blanc un peu décalé vers la racine, un second
+ *             teinté vers la pointe, et une part diffuse. Les deux reflets suivent le sens du poil.
+ *          La couleur sort déjà multipliée par l'opacité.
+ *          LIMITES : pas d'ombre d'un poil sur l'autre ni sur la peau ; rien de la lumière qui traverse le poil.
+ * Revision des inclusions du 01/01/2027 : NkShadowAtlas.glsli.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
+@location(0) in vec3 vWorldPos;
+@location(1) in vec3 vTangent;
+@location(2) in vec3 vNormal;
+@location(3) in vec4 vPlace;
+@location(4) in vec3 vColor;
+
+@location(0) out vec4 fragColor;
+
+// Les mêmes membres que pbr.vert.nksl : OpenGL exige un bloc identique dans les deux étages.
+@binding(set=0, binding=0)
+uniform CameraUBO {
+    mat4  view;
+    mat4  proj;
+    mat4  viewProj;
+    mat4  invViewProj;
+    vec4  camPos;
+    vec4  camDir;
+    vec2  viewport;
+    float time;
+    float deltaTime;
+    float iblStrength;
+    float _p0;
+    float viewMode;
+    float matcapId;
+    mat4  mirrorViewProj;
+    vec4  reflectionFlags;
+    vec4  viewOpts;
+    vec4  iblColor;
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;
+    vec4  voxelMax;
+    vec4  sondeMin;
+    vec4  sondeMax;
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
+} uCam;
+
+@binding(set=1, binding=1)
+uniform ObjectUBO {
+    mat4  model;
+    mat4  normalMatrix;
+    vec4  tint;
+    float metallic;
+    float roughness;
+    float aoStrength;
+    float emissiveStrength;
+    float normalStrength;
+    float clearcoat;
+    float clearcoatRoughness;
+    float subsurface;
+    vec4  subsurfaceColor;
+    vec4  shadowOverrides;
+    vec4  triplanarParams;
+    vec4  wetParams;
+} uObj;
+
+@binding(set=0, binding=2)
+uniform LightsUBO {
+    vec4 positions[32];
+    vec4 colors[32];
+    vec4 directions[32];
+    vec4 angles[32];
+    int  count;
+    int  _pad0;
+    int  _pad1;
+    int  _pad2;
+    vec4 extras[32];
+} uLights;
+
+struct NkShadowSlot {
+    mat4 shadowMatrix;
+    vec4 tileUV;
+    vec4 lightPosOrDir;
+    vec4 packedIds;
+};
+
+@binding(set=0, binding=3)
+uniform ShadowSlotsUBO {
+    NkShadowSlot slots[256];
+    vec4         firstSlotPerLight[8];
+    vec4         slotCountPerLight[8];
+    vec4         globalCfg;
+    vec4         biasParams;
+} uShadows;
+
+// Les poils (NkHairStrands, NkMaterialSystem.h) : le même rangement, par vec4.
+@binding(set=2, binding=8)
+uniform HairUBO {
+    vec4 tint;  // .xyz la couleur ; .w facteur du diamètre
+    vec4 shine; // .x largeur du reflet ; .y son décalage (rad) ; .z sa force ; .w reflet de face
+    vec4 cover; // .x demi-largeur minimale (pixels) ; .y ombre des poils à la racine
+} uHair;
+
+@binding(set=0, binding=8)  uniform samplerCube tEnvIrradiance;
+@binding(set=0, binding=9)  uniform samplerCube tEnvPrefilter;
+@binding(set=0, binding=11) uniform sampler2DShadow tShadowAtlas;
+@binding(set=0, binding=12) uniform sampler2D tShadowAtlasRaw;
+#include "Include/NkShadowAtlas.glsli"
+
+const float NK_HAIR_PI = 3.14159265358979;
+
+// La direction vers une lumière et ce qu'il reste de son intensité au point (les deux lois d'atténuation du PBR).
+vec4 NkHairLightAt(int index, vec3 here) {
+    int kind = int(uLights.positions[index].w);
+    if (kind == 0) return vec4(normalize(-uLights.directions[index].xyz), 1.0);
+    vec3  offset = uLights.positions[index].xyz - here;
+    float away = length(offset);
+    vec3  toLight = offset / max(away, 1e-6);
+    float range = max(uLights.directions[index].w, 0.001);
+    float remain;
+    if (uLights.extras[index].x > 0.5) {
+        float bounded = max(away, 0.01);
+        float window = clamp(1.0 - pow(away / range, 4.0), 0.0, 1.0);
+        remain = window * window / (bounded * bounded);
+    } else {
+        remain = max(1.0 - away / range, 0.0);
+        remain *= remain;
+    }
+    if (kind == 2) {
+        float angle = dot(toLight, normalize(-uLights.directions[index].xyz));
+        remain *= clamp((angle - uLights.angles[index].y) / (uLights.angles[index].x - uLights.angles[index].y + 1e-4), 0.0, 1.0);
+    }
+    // un panneau, vu d'assez loin : sa surface, son inclinaison, comme le facteur de forme du PBR
+    if (kind == 3) {
+        float facing = max(-dot(toLight, normalize(uLights.directions[index].xyz)), 0.0);
+        float area = max(uLights.extras[index].y, 0.01) * max(uLights.extras[index].z, 0.01);
+        remain *= area * facing / (area + away * away);
+    }
+    return vec4(toLight, remain);
+}
+
+float NkHairBell(float away, float width) {
+    return exp(-0.5 * away * away / (width * width)) / (2.50662827 * width);
+}
+
+@stage(fragment)
+@entry
+void main() {
+    // Les vues de mise au point gardent le dessin sans poils.
+    if (uCam.viewMode > 0.5) discard;
+    // 1. la couverture : une fente d'un pixel glissée en travers du poil
+    float thick = max(vPlace.y, abs(uHair.cover.x));
+    float cover = clamp(thick + 0.5 - abs(vPlace.x), 0.0, 1.0);
+    // contre-épreuves : une demi-largeur négative élargit sans éclaircir ; nulle, le ruban brut
+    if (uHair.cover.x >= 0.0) cover *= clamp(vPlace.y / max(thick, 1e-6), 0.0, 1.0);
+    if (uHair.cover.x == 0.0) cover = 1.0;
+    if (cover < 0.002) discard;
+
+    // 2. la lumière
+    vec3  along = normalize(vTangent);
+    vec3  skin = normalize(vNormal);
+    vec3  toCamera = normalize(uCam.camPos.xyz - vWorldPos);
+    vec3  color = uHair.tint.xyz * vColor;
+    float sineView = clamp(dot(along, toCamera), -1.0, 1.0);
+    float cosineView = sqrt(max(1.0 - sineView * sineView, 1e-4));
+    vec3  flatView = normalize(toCamera - along * sineView + vec3(1e-7));
+    bool  receives = uObj.shadowOverrides.x > 0.5;
+    vec3  spreadX3 = dFdx(vWorldPos);
+    vec3  spreadY3 = dFdy(vWorldPos);
+    vec3  light = vec3(0.0);
+    for (int i = 0; i < uLights.count && i < 32; i++) {
+        vec4 arrival = NkHairLightAt(i, vWorldPos);
+        vec3 power = uLights.colors[i].rgb * (uLights.colors[i].w * arrival.w);
+        // la peau sous le poil le cache des lampes qui sont derrière elle
+        float above = smoothstep(-0.35, 0.35, dot(skin, arrival.xyz));
+        if (max(power.r, max(power.g, power.b)) < 1e-6 || above <= 0.0) continue;
+        float shadow = 1.0;
+        if (receives && uLights.angles[i].z > 0.5)
+            shadow = SampleLightShadowExD(i, vWorldPos, skin, arrival.xyz, uObj.shadowOverrides.z, spreadX3, spreadY3);
+        float sineLight = clamp(dot(along, arrival.xyz), -1.0, 1.0);
+        float cosineLight = sqrt(max(1.0 - sineLight * sineLight, 0.0));
+        vec3  flatLight = normalize(arrival.xyz - along * sineLight + vec3(1e-7));
+        float around = clamp(dot(flatLight, flatView), -1.0, 1.0);
+        float middle = 0.5 * (asin(sineLight) + asin(sineView));
+        float half_ = sqrt(max(0.5 + 0.5 * dot(arrival.xyz, toCamera), 0.0));
+        float bounce = uHair.shine.w + (1.0 - uHair.shine.w) * pow(1.0 - half_, 5.0);
+        // le reflet de la surface, puis celui qui a traversé deux fois le poil
+        float first = NkHairBell(middle + uHair.shine.y, uHair.shine.x) * 0.25 * sqrt(0.5 + 0.5 * around) * bounce;
+        float second = NkHairBell(middle - 1.5 * uHair.shine.y, 2.0 * uHair.shine.x) * exp(17.0 * around - 16.78) * 0.5;
+        vec3  tinted = pow(max(color, vec3(1e-4)), vec3(0.8));
+        vec3  shine = (vec3(first) + tinted * second) * uHair.shine.z;
+        // la part diffuse d'un cylindre, rapportée à 1 / pi comme le PBR
+        vec3  soft = color * (cosineLight * (0.75 + 0.25 * around) / NK_HAIR_PI);
+        light += power * (above * shadow) * (soft + shine * cosineLight);
+    }
+    vec3 scale = uCam.iblStrength * uCam.iblColor.rgb;
+    vec3 ambient = mix(vec3(1.0), texture(tEnvIrradiance, skin).rgb, uCam.iblColor.w) * scale;
+    vec3 mirrored = normalize(flatView * cosineView - along * sineView);
+    vec3 seen = mix(vec3(1.0), textureLod(tEnvPrefilter, mirrored, 3.5).rgb, uCam.iblColor.w) * scale;
+    light += color * ambient + seen * (uHair.shine.w * 0.5 * uHair.shine.z);
+    // au ras de la peau, les voisins font de l'ombre
+    light *= 1.0 - uHair.cover.y * (1.0 - smoothstep(0.0, 0.35, vPlace.z));
+    if (uCam.fogParams.x > 0.5) {
+        float away = length(uCam.camPos.xyz - vWorldPos);
+        float depth = away * uCam.fogColor.w;
+        float amount = uCam.fogParams.w > 0.5
+                     ? 1.0 - exp(-depth * depth)
+                     : clamp((away - uCam.fogParams.y) / max(uCam.fogParams.z - uCam.fogParams.y, 0.001), 0.0, 1.0);
+        if (uCam.fogHeight.y > 0.001)
+            amount *= 1.0 - smoothstep(0.0, 1.0, clamp((vWorldPos.y - uCam.fogHeight.x) / uCam.fogHeight.y, 0.0, 1.0));
+        light = mix(light, uCam.fogColor.rgb, clamp(amount, 0.0, 1.0));
+    }
+    if (any(isnan(light)) || any(isinf(light))) light = vec3(0.0);
+    fragColor = vec4(clamp(light, vec3(0.0), vec3(512.0)) * cover, cover);
+}

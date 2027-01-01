@@ -459,6 +459,19 @@ namespace nkentseu {
 				NkVec4f sky[kNkEyeLidAngles * kNkEyeSkyRings] = {}; ///< .x la part de ciel visible, du centre au bord.
 		};
 
+		/// @brief (01/01/2027) DES POILS : ce que lit la passe des poils (Shaders/HairStrands). Une matière qui la porte ne passe
+		///        plus par le PBR : chaque poil est un ruban tourné vers la caméra, jamais plus mince qu'un pixel, dont
+		///        l'opacité compense la largeur ajoutée.
+		/// @details Rangement std140 du bloc HairUBO des nuanceurs hairstrands : l'un ne change pas sans l'autre. Le maillage
+		///          porte le poil ainsi : `tangent` son sens, `normal` celle de la peau sous lui, `uv.x` le bord (0 ou 1),
+		///          `uv.y` la place de la racine (0) à la pointe (1), `uv2.x` le demi-diamètre en unités de l'objet,
+		///          `color` une part de la teinte. La file transparente seule les dessine : l'opacité du matériau est sous 1.
+		struct alignas(16) NkHairStrands {
+				NkVec4f tint = {0.02f, 0.012f, 0.008f, 1.f}; ///< .xyz la couleur (linéaire) ; .w facteur du diamètre.
+				NkVec4f shine = {0.24f, 0.05f, 1.f, 0.046f}; ///< Largeur du reflet, son décalage (rad), sa force, reflet de face.
+				NkVec4f cover = {0.5f, 0.35f, 0.f, 0.f}; ///< .x demi-largeur minimale (pixels) ; .y ombre des poils à la racine.
+		};
+
 		/// @brief Une instance d'un modèle de matériau, avec ses propres valeurs.
 		class NkMaterialInstance {
 			public:
@@ -480,6 +493,10 @@ namespace nkentseu {
 				/// @param sclera La carte du blanc de l'œil : couleur en sRGB, relief dans l'alpha.
 				/// @return L'instance, pour chaîner les réglages.
 				NkMaterialInstance *SetEyeSurface(const NkEyeSurface *eye, NkTexHandle iris, NkTexHandle light, NkTexHandle sclera);
+				/// @brief Fait de la matière des poils, ou les retire.
+				/// @param hair Les poils, recopiés ; nul : plus de passe des poils, le dessin d'avant au bit près.
+				/// @return L'instance, pour chaîner les réglages.
+				NkMaterialInstance *SetHairStrands(const NkHairStrands *hair);
 
 				/// @brief (16/10/2026) Les zones de l'atlas de peau (voir NkSkinZones).
 				NkMaterialInstance *SetSkinZones(const NkSkinZones &z) {
@@ -835,6 +852,12 @@ namespace nkentseu {
 				NkTexHandle mEyeTextures[3]; // iris, lumière, blanc
 				NkBufferHandle mEyeUBO;
 				NkDescSetHandle mEyeDescSet;
+				// (01/01/2027) LA PASSE DES POILS, pareillement ; aucune texture à elle.
+				bool mHasHair = false;
+				bool mHairDirty = false;
+				NkHairStrands mHair;
+				NkBufferHandle mHairUBO;
+				NkDescSetHandle mHairDescSet;
 				NkToonParams mToon;
 				// COQUE DEMANDEE (14/10/2026) : SetHullOutline() appele sur CETTE
 				// instance. La coque inversee (FlushToonOutline) ne se trace que
@@ -1033,6 +1056,11 @@ namespace nkentseu {
 				/// @param inst L'instance.
 				/// @return Faux si la matière n'est pas un œil, en fil de fer, ou si le pipeline manque.
 				bool BindEyePass(NkICommandBuffer *cmd, NkMaterialInstance *inst);
+				/// @brief (01/01/2027) LA PASSE DES POILS : elle remplace le dessin de la file transparente.
+				/// @param cmd Liste de commandes.
+				/// @param inst L'instance.
+				/// @return Faux si la matière n'est pas des poils, en fil de fer, ou si le pipeline manque.
+				bool BindHairPass(NkICommandBuffer *cmd, NkMaterialInstance *inst);
 				/// @brief CONTOUR TOON : renvoie la largeur (0 = pas de contour) et sa
 				/// couleur. Filtre sur le TYPE : le defaut de NkToonParams est 2,
 				/// donc lire le champ sans verifier le gabarit entourerait TOUS
@@ -1246,6 +1274,8 @@ namespace nkentseu {
 				bool mSkinTried = false; // une compilation ratée ne se retente pas à chaque image
 				NkPipelineHandle mEyePipeline; // (01/01/2027) la passe de l'œil, pareillement
 				bool mEyeTried = false;
+				NkPipelineHandle mHairPipeline; // (01/01/2027) la passe des poils
+				bool mHairTried = false;
 
 				NkMatHandle mTmplPBR, mTmplToon, mTmplUnlit, mTmplWire;
 				NkMatHandle mTmplToonInk, mTmplEmissive; // oublies du registre (11 aout)
@@ -1270,11 +1300,16 @@ namespace nkentseu {
 				NkPipelineHandle CompilePipeline(TemplateEntry &t, bool forceWireframe = false, int32 waterPass = -1);
 				bool mWireframe = false;
 
-				/// @brief Compile le pipeline d'une passe dessinée par-dessus le PBR (la peau, l'œil).
+				/// @brief Compile le pipeline d'une passe dessinée par-dessus le PBR (la peau, l'œil, les poils).
 				/// @param shader Le nom du nuanceur.
-				/// @param adds Vrai : la couleur s'ajoute ; faux : elle remplace.
+				/// @param background Ce qui reste du dessin d'avant : tout (la couleur s'ajoute), rien (elle remplace), ou ce que
+				///        l'alpha laisse (la couleur sort déjà multipliée par lui).
 				/// @return Le pipeline, invalide si le nuanceur manque.
-				NkPipelineHandle CompileOverlayPipeline(const char *shader, bool adds);
+				NkPipelineHandle CompileOverlayPipeline(const char *shader, NkBlendFactor background);
+				/// @brief Envoie les poils d'une instance au jeu de leur passe, s'ils ont changé.
+				/// @param inst L'instance.
+				/// @return Faux si le tampon ou le jeu n'a pas pu être créé.
+				bool UpdateHairDescriptors(NkMaterialInstance *inst);
 				/// @brief Envoie l'œil d'une instance et ses textures au jeu de sa passe, s'ils ont changé.
 				/// @param inst L'instance.
 				/// @return Faux si le tampon ou le jeu n'a pas pu être créé.

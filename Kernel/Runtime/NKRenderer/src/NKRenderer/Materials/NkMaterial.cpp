@@ -498,6 +498,12 @@ namespace nkentseu {
 			return this;
 		}
 
+		NkMaterial *NkMaterial::SetHairStrands(const NkHairStrands *hair) {
+			if (mInstance)
+				mInstance->SetHairStrands(hair);
+			return this;
+		}
+
 		NkMaterial *NkMaterial::SetWaterTwoPasses(bool b) {
 			if (mInstance)
 				mInstance->SetWaterTwoPasses(b);

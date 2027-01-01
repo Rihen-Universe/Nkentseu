@@ -348,6 +348,8 @@ const float PI = 3.14159265358979;
 // l'image de 10 a 85 ms sur la piece d'essai et de 31 a 222 ms sur le sejour (Vulkan). NkEnergieCorrelee.glsli se suffit :
 // Ec, Bc, leurs moyennes, le lustre Lc, NkEnergyFmsC.
 #include "Include/NkEnergieCorrelee.glsli"
+// Revision des inclusions du 01/01/2027 (3) : NkSkinGrain.glsli
+#include "Include/NkSkinGrain.glsli"
 bool NkPbrEnergyBefore() {
     return mod(uCam.giDrapeaux.w, 2048.0) > 1023.5;
 }
@@ -669,6 +671,13 @@ void main() {
             vec3  dTs    = texture(tDetail, uvD).xyz * 2.0 - 1.0;
             float kD     = uObj.wetParams.w * nSample.a * loin;
             nTs = vec3(nTs.xy + dTs.xy * kD, nTs.z);
+        }
+        // (01/01/2027) LE GRAIN DE LA PEAU (force négative) : pores et lignes dosés par zone, tournés le long des lignes
+        // de la peau, sans répétition ; les pentes que l'écran résout se retranchent de la rugosité.
+        if (uObj.wetParams.w < 0.0) {
+            vec3 grain = NkSkinGrain(uvP, uObj.wetParams.z, -uObj.wetParams.w, orm.b, nSample.a);
+            nTs = vec3(nTs.xy + grain.xy, nTs.z);
+            rog = NkSkinGrainRoughness(rog, grain.z);
         }
         // TBN ROBUSTE : un vTangent / vBitangent NUL (tangente colineaire a la normale,
         // ou tangentes opposees qui s'annulent a l'interpolation) faisait
