@@ -66,6 +66,7 @@ namespace nkentseu {
 			mEnv = env;
 			mShaderLib = shaderLib;
 			mResources = resources;
+			mClouds.Init(device, shaderLib, resources);
 
 			// PROFONDEUR DES RINGS = celle du DEVICE, imperativement.
 			// mFrameSlot est calcule par `mDevice->GetFrameIndex() % mFramesInFlight`

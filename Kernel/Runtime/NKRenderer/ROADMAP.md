@@ -21,6 +21,16 @@ voir « Multi-backend » plus bas). Metal + Software restent à valider.
 
 ---
 
+## De vrais poils et le grain de la peau (01/01/2027)
+
+- **Les poils un par un** (`NkMaterialInstance::SetHairStrands`, nuanceur `HairStrands`) : des rubans face à la caméra, jamais
+  plus minces qu'un demi-pixel de rayon ; ce qui est élargi devient transparent d'autant, donc ni scintillement ni masse de loin.
+- **Le grain** (`Include/NkSkinGrain.glsli`) : une tuile de 20 mm (pentes des pores en RG, des lignes en BA) posée par cellules
+  tirées au sort et tournées selon la peau ; une force de détail NÉGATIVE dans le matériau l'allume. Le bleu de tORM porte le poids
+  des pores, son alpha l'angle, l'alpha de la carte normale le poids des lignes. Ce que l'écran résout sort de la rugosité.
+- **Limites** : le chemin différé (`NkRender3DFlush.cpp`) lit encore ce matériau sans détail ; le traceur de chemins voit des rubans à
+  leur vraie largeur et prend la tuile pour un détail ordinaire ; les poils ne portent pas d'ombre sur la peau.
+
 ## Noms anglais : les fichiers (fait le 30/12/2026)
 
 53 fichiers renommés (dont le dossier `Tools/Realiste` devenu `Tools/Realistic`) ; les 26 en-têtes gardent leur
@@ -3500,3 +3510,22 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
   maintenant l'inverse de l'épaisseur du corps (`NkSkinWidthShare`), calé sur le profil de diffusion publié du rouge.
 - **Limites** : rien dans le miroir, en fil de fer ni en rendu différé ; pas de caustique de la cornée sur le blanc.
 - **Reste** : le traceur de chemins, avec les mêmes tables.
+
+## Les nuages en volume (01/01/2027)
+
+- **Une passe à part** (`NkVolumetricClouds`, nuanceurs `Clouds` et `CloudsComposite`) : une marche de rayons dans une couche
+  entre deux hauteurs, écrite dans sa propre cible avant la géométrie, posée juste après le ciel à la profondeur du ciel. Les
+  objets restent à pleine résolution et passent devant sans bavure. Densité 0 : ni passe, ni dessin, image au bit d'avant.
+- **Les réglages** (`NkSceneClouds()`, `NkCloudVolume`) : densité, couverture, altitude, épaisseur, taille, vent, cap, teinte,
+  qualité ; trois ciels tout faits (`NkCloudPresetVolume`) : clair, nuageux, couvert très dense.
+- **Trois bruits cuits au démarrage** (`NkCloudNoise`) : une forme de 128 au cube, un détail de 64 au cube, une météo de 512 au
+  carré, tous répétables. La forme et la météo sont égalisées : la couverture est un seuil, donc une part du ciel.
+- **La lumière** : le soleil à travers l'air (Kasten et Young, Rayleigh, brume, ozone), une diffusion simple à deux lobes, un
+  second ordre, puis un terme diffus à deux flux qui éclaire le dessous ; l'ambiance vient du ciel choisi et du sol.
+- **Ils se transforment** : la forme monte à travers son volume pendant que la météo suit le vent.
+- **DirectX 11** : une texture en volume y était toujours bridée au bord. Un volume dont le nom contient « tile » se répète
+  (`NkSLCodeGenHLSL`), comme sur les trois autres dorsaux.
+- **Vue de contrôle** (`diagnosticDepth`) : rouge là où l'épaisseur optique dépasse un seuil, vert ailleurs.
+- **Limites** : la scène ne réagit pas encore (ni ombre au sol, ni ciel gris dans l'ambiance, ni reflet) ; rien dans les miroirs
+  plans, ni avec une image HDRI, ni quand la caméra est au-dessus de la couche.
+- **Reste** : la réaction de la scène, le coût mesuré sur trois qualités, Noge.

@@ -1,0 +1,12 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// cloudscomposite.vert.nksl : le triangle plein écran des nuages en volume, à la profondeur du ciel (1).
+@location(0) out vec2 vNDC;
+
+@stage(vertex)
+@entry
+void main() {
+    vec2 pos = vec2((gl_VertexID == 1) ? 3.0 : -1.0,
+                    (gl_VertexID == 2) ? 3.0 : -1.0);
+    gl_Position = vec4(pos, 1.0, 1.0);
+    vNDC = pos;
+}

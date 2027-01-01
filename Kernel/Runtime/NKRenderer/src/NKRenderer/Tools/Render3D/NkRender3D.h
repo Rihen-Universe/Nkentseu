@@ -21,6 +21,7 @@
 // garantirait qu'ils finissent par decrire deux ciels differents. Cet en-tete ne
 // depend pas de NkRender3D : pas de cycle.
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
+#include "NKRenderer/Tools/Environment/NkVolumetricClouds.h"
 #include <functional> // RefreshEnvironmentBindings : liaisons refaites a la demande
 
 namespace nkentseu {
@@ -741,6 +742,19 @@ namespace nkentseu {
 					return mSkyParams;
 				}
 
+				/**
+				 * @brief Calcule les nuages en volume (NkSceneClouds) de la vue courante, dans la passe « Clouds ».
+				 * @details La scène doit être ouverte (BeginScene). Rien ne se passe sans ciel procédural affiché : une
+				 *          image HDRI porte déjà ses nuages.
+				 * @param cmd Le tampon de commandes.
+				 * @param target La cible de la passe ; la passe Geometry qui suit la pose sur le ciel.
+				 * @param width Largeur de la cible.
+				 * @param height Hauteur de la cible.
+				 * @param renderPass La passe de rendu ouverte.
+				 */
+				void TraceClouds(NkICommandBuffer *cmd, NkTextureHandle target, uint32 width, uint32 height,
+								 NkRenderPassHandle renderPass);
+
 				/// @brief LE CIEL VISIBLE VIENT-IL D'UNE IMAGE plutot que d'un modele ?
 				/// Vrai pour un HDRI : l'image vient d'un fichier, elle ne peut pas
 				/// etre calculee, le shader lit alors la cubemap telle quelle.
@@ -1381,6 +1395,8 @@ namespace nkentseu {
 				// a chaque image dans mUBOSkyRing.
 				NkSkyParams mSkyParams;
 				bool mSkyFromCubemap = false; // cf. SetSkyFromCubemap (cas HDRI)
+				NkVolumetricClouds mClouds;	  // cf. TraceClouds
+				uint32 mCloudFrame = 0;		  // décale les pas de la marche d'une image à l'autre
 
 				// Grille infinie style Blender (plan y=0). Grand quad suivant la caméra,
 				// rendu APRÈS l'opaque (depth test read-only + alpha blend). Params
@@ -1399,6 +1415,7 @@ namespace nkentseu {
 				// Phase N v0.5 : Skybox lazy pipeline + draw call.
 				bool EnsureSkyboxPipeline(NkRenderPassHandle currentRP);
 				void DrawSkybox(NkICommandBuffer *cmd);
+				void DrawClouds(NkICommandBuffer *cmd, NkRenderPassHandle currentRP);
 				bool EnsureGridPipeline(NkRenderPassHandle currentRP);
 				// ── CONTOUR TOON (coque inversee) ────────────────────────────
 				// Redessine les objets toon avec les faces AVANT ecartees et les

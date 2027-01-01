@@ -598,6 +598,9 @@ namespace nkentseu {
 			if (NkFilm().active !=
 				mFilmVu) // (19/11) le mode film allume ou eteint : ses passes entrent ou sortent
 				mPostGraphDirty = true;
+			// Des nuages en volume apparaissent, disparaissent ou changent de qualité : leur passe suit.
+			if ((NkSceneClouds().Active() ? NkCloudTargetDivisor(NkSceneClouds().quality) : 0u) != mCloudDivisor)
+				mPostGraphDirty = true;
 			// (24/12/2026, lot 6) LE MASQUE « REACTIF » DES PARTICULES : la premiere image ou des
 			// particules sont a dessiner sous le TAA v2 pose la cible RGBA16F et la passe VfxReactif (une seule fois :
 			// mReactiveMaskSet est collant). Ici et non dans BeginFrame : une vue hors ecran (NogeeVue3D) n'appelle que

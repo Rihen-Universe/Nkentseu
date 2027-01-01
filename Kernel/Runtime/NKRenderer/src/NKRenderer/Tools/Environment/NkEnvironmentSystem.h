@@ -314,6 +314,15 @@ namespace nkentseu {
 				NkSkyMoon moons[kMaxMoons]; ///< Les lunes.
 		};
 
+		/**
+		 * @brief La radiance du ciel procédural dans quelques directions, sans nuage ni disque solaire.
+		 * @param sky Le ciel. Prague, Alien et l'atmosphère sont lus par le modèle de Hosek, de même échelle.
+		 * @param directions Directions unitaires, Y en haut.
+		 * @param count Nombre de directions.
+		 * @param radiance Reçoit une radiance par direction.
+		 */
+		void NkSkyRadianceSamples(const NkSkyParams &sky, const NkVec3f *directions, uint32 count, NkVec3f *radiance);
+
 		/// @brief Le système des cartes d'environnement : ciel, filtrage et table de réflectance.
 		class NkEnvironmentSystem {
 			public:

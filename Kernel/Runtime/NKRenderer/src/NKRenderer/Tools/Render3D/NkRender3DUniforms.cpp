@@ -471,7 +471,7 @@ namespace nkentseu {
 				const float32 modelId = mSkyFromCubemap ? 9.f : (float32)(int32)SP.model;
 				cb.skyP0 = {modelId, SP.turbidity, SP.sunIntensity, SP.sunDisc ? 1.f : 0.f};
 				cb.skySunDir = {SP.sunDirection.x, SP.sunDirection.y, SP.sunDirection.z, SP.cloudSpeed};
-				cb.skyTopCol = {SP.skyTop.x, SP.skyTop.y, SP.skyTop.z, SP.clouds ? 1.f : 0.f};
+				cb.skyTopCol = {SP.skyTop.x, SP.skyTop.y, SP.skyTop.z, (SP.clouds && !NkSceneClouds().Active()) ? 1.f : 0.f};
 				cb.skyHorizonCol = {SP.horizon.x, SP.horizon.y, SP.horizon.z, SP.cloudCoverage};
 				cb.skyGroundCol = {SP.ground.x, SP.ground.y, SP.ground.z, SP.cloudDensity};
 				cb.skySunCol = {SP.sunColor.x, SP.sunColor.y, SP.sunColor.z, SP.cloudScale};

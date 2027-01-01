@@ -414,6 +414,29 @@ namespace nkentseu {
 			cmd->Draw(3, 1, 0, 0);
 		}
 
+		// ── Nuages en volume ────────────────────────────────────────────────────
+		void NkRender3D::TraceClouds(NkICommandBuffer *cmd, NkTextureHandle target, uint32 width, uint32 height,
+									 NkRenderPassHandle renderPass) {
+			if (!mInScene || !mDrawSkybox || mSkyFromCubemap)
+				return;
+			NkVolumetricClouds::View view;
+			view.view = mCtx.camera.GetView();
+			view.proj = mCtx.camera.GetProj();
+			view.eye = mCtx.camera.GetPosition();
+			view.yFlip = ScreenYSign();
+			view.time = mCtx.time;
+			view.skyIntensity = mSkyIntensity;
+			view.frame = mTAAJitter ? mCloudFrame++ : 0u; // sans anticrénelage temporel, un décalage fixe : pas de scintillement
+			mClouds.Trace(cmd, NkSceneClouds(), mSkyParams, view, target, width, height, renderPass);
+		}
+
+		void NkRender3D::DrawClouds(NkICommandBuffer *cmd, NkRenderPassHandle currentRP) {
+			// Ni dans un miroir ni dans une vue hors écran : leur caméra n'est pas celle du calcul.
+			if (mPendingMirrorActive || mPendingRP.IsValid())
+				return;
+			mClouds.Compose(cmd, mRenderW > 0u ? mRenderW : mW, mRenderH > 0u ? mRenderH : mH, currentRP);
+		}
+
 		// ── Grille infinie style Blender (plan y=0) ─────────────────────────────
 		bool NkRender3D::EnsureGridPipeline(NkRenderPassHandle currentRP) {
 			if (!mGridShader.IsValid())

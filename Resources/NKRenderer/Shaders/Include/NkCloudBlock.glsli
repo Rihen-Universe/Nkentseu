@@ -1,0 +1,21 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// NkCloudBlock.glsli : le bloc des nuages en volume, commun au calcul et à la composition. C'est NkVolumetricClouds::Block,
+// champ par champ ; que des vec4, donc la même disposition sur les quatre dorsaux.
+@binding(set=0, binding=0)
+uniform CloudBlock {
+    vec4 rayX;         // xyz axe droit x tangente, w largeur
+    vec4 rayY;         // xyz axe haut x tangente x sens de l'écran, w hauteur
+    vec4 rayZ;         // xyz axe avant, w angle d'un pixel
+    vec4 eye;          // xyz caméra, w décalage des pas de cette image
+    vec4 layer;        // x base (m), y épaisseur (m), z extinction (1/m), w couverture
+    vec4 frequency;    // x forme, y détail, z météo (1 / période), w nombre de pas
+    vec4 shapeShift;   // xyz décalage de la forme, w seuil de la vue de contrôle (0 : image normale)
+    vec4 detailShift;  // xyz décalage du détail, w pas vers le soleil
+    vec4 weatherShift; // xy décalage de la météo, zw cisaillement du vent (m, de la base au sommet)
+    vec4 toSun;        // xyz direction du soleil
+    vec4 sunLight;     // rgb éclairement du soleil dans la couche
+    vec4 zenith;       // rgb ciel au zénith
+    vec4 horizon;      // rgb ciel à l'horizon
+    vec4 ground;       // rgb lumière renvoyée par le sol
+    vec4 tint;         // rgb teinte
+} uCloud;

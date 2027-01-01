@@ -1,0 +1,212 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// clouds.frag.nksl : les nuages en volume (NkVolumetricClouds.h dit les sources publiées et les limites).
+// Sortie : rgb = lumière des nuages vers l'oeil (déjà multipliée par leur opacité), a = part du ciel qui passe.
+@location(0) in vec2 vNDC;
+@location(0) out vec4 fragColor;
+
+#include "Include/NkCloudBlock.glsli"
+@binding(set=0, binding=1) uniform sampler3D tShapeTile;   // r forme égalisée, g cellules moyennes
+@binding(set=0, binding=2) uniform sampler3D tDetailTile;  // r cellules fines
+@binding(set=0, binding=3) uniform sampler2D tWeather; // r présence égalisée, g hauteur des sommets
+@binding(set=0, binding=4) uniform sampler2D tInput;   // (composition seulement)
+
+const float NC_PI = 3.14159265;
+const float NC_EARTH = 6360000.0; // rayon terrestre (m) : la couche plonge vers l'horizon
+const float NC_FAR = 48000.0;     // au-delà, l'air a effacé les nuages
+const float NC_RELIEF = 0.55;     // part de l'épaisseur du bord que les cellules fines creusent
+const float NC_HAZE = 42000.0;    // distance où l'air n'en laisse passer que 37 %
+
+// Hauteur au-dessus du sol d'un point repéré depuis la caméra. Terre PARABOLIQUE : égale à la sphère au second ordre,
+// sans soustraire deux carrés de 6 360 km en flottant 32 bits.
+float NcHeight(vec3 fromEye) {
+    return uCloud.eye.y + fromEye.y + dot(fromEye.xz, fromEye.xz) / (2.0 * NC_EARTH);
+}
+
+// Distance où un rayon parti sous la hauteur `target` l'atteint. Racine stable : pas de différence de grands nombres.
+float NcReach(float dirY, float target) {
+    float a = (1.0 - dirY * dirY) / (2.0 * NC_EARTH);
+    float c = uCloud.eye.y - target;
+    float root = sqrt(max(dirY * dirY - 4.0 * a * c, 0.0));
+    return (dirY >= 0.0) ? (2.0 * c / min(-(dirY + root), -1e-9))
+                         : ((root - dirY) / max(2.0 * a, 1e-20));
+}
+
+// 1 quand le ciel est fermé : une seule nappe, et plus des nuages séparés.
+float NcClosed() {
+    return smoothstep(0.80, 1.0, uCloud.layer.w);
+}
+
+// Densité (0..1 environ) au point p du monde ; hf = hauteur relative dans la couche. mode 0 : enveloppe (jamais plus petite que le nuage),
+// 1 : relief moyen, sans le lire, 2 : avec le relief des cellules fines.
+// Rend aussi le haut local du nuage (y), pour l'ambiance.
+vec2 NcDensity(vec3 p, float hf, float lod, int mode) {
+    vec2 sheared = p.xz - uCloud.weatherShift.zw * hf;
+    vec2 weather = textureLod(tWeather, sheared * uCloud.frequency.z + uCloud.weatherShift.xy, 0.0).rg;
+    float cover = uCloud.layer.w;
+    // La couverture est un seuil sur un champ égalisé ; à 1, tout le ciel est présent sans exception.
+    float present = clamp((weather.r - 1.0 + cover * 1.35) / 0.35, 0.0, 1.0);
+    float top = mix(0.28, 1.0, present * mix(0.45, 1.0, weather.g));
+    top = mix(top, max(top, 0.72), smoothstep(0.85, 1.0, cover));
+    vec2 res = vec2(0.0, top);
+    if (present > 0.0 && hf < top) {
+        vec3 q = vec3(sheared.x, p.y, sheared.y) * uCloud.frequency.x + uCloud.shapeShift.xyz;
+        vec2 shape = textureLod(tShapeTile, q, lod).rg;
+        // Base plate, sommet rond : le remplissage baisse en montant.
+        float rise = hf / top;
+        float fill = present * mix(0.72, 1.25, smoothstep(0.6, 1.0, cover)) * (1.0 - rise * rise * 0.85);
+        float d = clamp((shape.r - 1.0 + fill) / 0.40, 0.0, 1.0);
+        // La base n'est pas une table : elle monte et descend avec les boules de la forme, ou, sous un ciel fermé, avec
+        // ses masses seulement (les boules y dessineraient un filet).
+        float closed = NcClosed();
+        float floorAt = mix(0.13 * (1.0 - shape.g), 0.16 * (1.0 - shape.r), closed);
+        d *= smoothstep(floorAt, floorAt + mix(0.06, 0.14, closed), hf) * (1.0 - smoothstep(0.85, 1.0, rise));
+        float bite = (1.0 - shape.g) * mix(0.45, 0.12, closed) * (1.0 - d * 0.6);
+        d = clamp((d - bite) / (1.0 - bite), 0.0, 1.0);
+        if (mode > 0 && d > 0.0) {
+            float cells = 0.5;
+            if (mode > 1) {
+                vec3 r = vec3(sheared.x, p.y, sheared.y) * uCloud.frequency.y + uCloud.detailShift.xyz;
+                cells = textureLod(tDetailTile, r, max(lod - 0.6, 0.0)).r;
+                // De près, les mêmes cellules quatre fois plus serrées : sans elles le bord paraît fondu.
+                float near = clamp(1.0 - lod * 0.8, 0.0, 1.0);
+                if (near > 0.0)
+                    cells = mix(cells, textureLod(tDetailTile, r.zxy * 3.7, lod + 1.0).r, 0.30 * near);
+                // Boules en haut, filaments tout à la base. Le passage est court : à mi-chemin les deux s'annulent, et le dessous
+                // des nuages proches serait lisse.
+                cells = mix(1.0 - cells, cells, clamp(hf * 24.0, 0.0, 1.0));
+            }
+            // Les cellules DÉPLACENT la surface au lieu de la tacher : le seuil bouge, et la densité monte vite derrière.
+            d = clamp((d - (1.0 - cells) * NC_RELIEF * (1.0 - 0.6 * closed)) * 2.6, 0.0, 1.0);
+        }
+        res.x = d * mix(0.55, 1.25, rise);
+    }
+    return res;
+}
+
+float NcPhase(float g, float c) {
+    float k = 1.0 + g * g - 2.0 * g * c;
+    return (1.0 - g * g) / (4.0 * NC_PI * k * sqrt(k));
+}
+
+// Épaisseur optique entre un point et le soleil : quelques pas de plus en plus longs, le dernier couvre le reste.
+float NcSunDepth(vec3 p, vec3 fromEye, float lod) {
+    float sum = 0.0;
+    float at = 0.0;
+    float stride = 55.0;
+    int count = int(uCloud.detailShift.w + 0.5);
+    for (int k = 0; k < 6; k++) {
+        if (k >= count) break;
+        vec3 o = uCloud.toSun.xyz * (at + stride * 0.5);
+        float hf = (NcHeight(fromEye + o) - uCloud.layer.x) / uCloud.layer.y;
+        if (hf >= 1.0) break;
+        if (hf > 0.0)
+            sum += NcDensity(p + o, hf, lod + float(k) * 0.5, k < 2 ? 2 : 1).x * stride;
+        at += stride;
+        stride *= 1.95;
+    }
+    // Soleil bas : la marche s'arrête dans la couche. Le reste du trajet a la densité moyenne déjà lue, à la couverture.
+    float rest = (uCloud.layer.x + uCloud.layer.y - p.y) / max(uCloud.toSun.y, 0.05) - at;
+    if (rest > 0.0)
+        sum += max(sum / at * uCloud.layer.w * uCloud.layer.w, 0.4 * NcClosed()) * min(rest, 20000.0);
+    return sum * uCloud.layer.z;
+}
+
+@stage(fragment)
+@entry
+void main() {
+    vec3 dir = normalize(vNDC.x * uCloud.rayX.xyz + vNDC.y * uCloud.rayY.xyz + uCloud.rayZ.xyz);
+    float base = uCloud.layer.x;
+    float thickness = uCloud.layer.y;
+    vec3 light = vec3(0.0, 0.0, 0.0);
+    float through = 1.0;
+    float meanSum = 0.0;
+    float meanWeight = 0.0;
+    // Sous l'horizon le sol arrête le rayon ; au-dessus de la couche, rien (la caméra n'y va pas encore).
+    bool open = dir.y > -sqrt(2.0 * max(uCloud.eye.y, 0.0) / NC_EARTH) - 0.001 && uCloud.eye.y < base + thickness;
+    if (open) {
+        float enter = (uCloud.eye.y < base) ? NcReach(dir.y, base) : 0.0;
+        float leave = min(NcReach(dir.y, base + thickness), NC_FAR);
+        if (enter < leave) {
+            // Décalage des pas par pixel (bruit de gradient entrelacé, Jimenez 2014), tourné à chaque image.
+            float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+            dither = fract(dither + uCloud.eye.w);
+            float cosine = dot(dir, uCloud.toSun.xyz);
+            // Deux lobes : le liseré d'argent autour du soleil, et un léger retour vers lui.
+            float phase0 = mix(NcPhase(0.80, cosine), NcPhase(-0.25, cosine), 0.35);
+            float phase1 = mix(NcPhase(0.45, cosine), NcPhase(-0.12, cosine), 0.35);
+            float sunUp = clamp(uCloud.toSun.y * 0.8 + 0.30, 0.12, 1.0);
+            float fineStep = thickness / (uCloud.frequency.w * 0.62);
+            float voxel = 1.0 / (128.0 * uCloud.frequency.x);
+            float t = enter + dither * max(fineStep, enter * 0.012);
+            int limit = int(uCloud.frequency.w * 2.0);
+            bool skipping = true;
+            for (int i = 0; i < 224; i++) {
+                if (i >= limit || t >= leave || through < 0.008) break;
+                float stepLength = max(fineStep, t * 0.012);
+                vec3 rel = dir * t;
+                vec3 p = vec3(uCloud.eye.x + rel.x, NcHeight(rel), uCloud.eye.z + rel.z);
+                float hf = (p.y - base) / thickness;
+                float lod = max(log2(t * uCloud.rayZ.w * 1.5 / voxel), 0.0);
+                vec2 sampled = NcDensity(p, hf, lod, skipping ? 0 : 2);
+                if (sampled.x <= 0.0) {
+                    // Dans le vide, deux fois plus vite ; au premier nuage, on recule pour ne pas en manquer le bord.
+                    skipping = true;
+                    t += stepLength * 2.0;
+                    continue;
+                }
+                if (skipping) {
+                    skipping = false;
+                    t = max(t - stepLength, enter);
+                    continue;
+                }
+                float sigma = sampled.x * uCloud.layer.z;
+                float sunDepth = NcSunDepth(p, rel, lod);
+                // Diffusion simple, puis un ordre plus diffus, puis la lumière qui a tout oublié de sa direction : elle
+                // décroît comme 1 / (1 + tau) (deux flux), pas comme une exponentielle. C'est elle qui éclaire le dessous.
+                float scatter = exp(-sunDepth) * phase0 + 0.5 * exp(-sunDepth * 0.35) * phase1;
+                scatter += 0.17 * sunUp / (1.0 + 0.115 * sunDepth);
+                // Sous une nappe entière, la densité du point ne dit rien de ce qui est au-dessus : sans le plancher, ses bords
+                // minces luiraient.
+                float over = uCloud.layer.z * max(sampled.x, 0.55 * NcClosed());
+                float above = over * max(sampled.y - hf, 0.0) * thickness * 0.6;
+                float below = sigma * hf * thickness * 0.6;
+                vec3 ambient = (uCloud.zenith.rgb * 0.6 + uCloud.horizon.rgb * 0.4) * 0.5 / (1.0 + 0.16 * above);
+                ambient += uCloud.ground.rgb * 0.5 / (1.0 + 0.16 * below);
+                // À travers une nappe entière, le bleu du ciel et le soleil arrivent mêlés : gris.
+                ambient = mix(ambient, vec3(dot(ambient, vec3(0.2126, 0.7152, 0.0722))), 0.6 * NcClosed());
+                vec3 source = (uCloud.sunLight.rgb * scatter + ambient) * uCloud.tint.rgb;
+                float passing = exp(-sigma * stepLength);
+                float taken = through * (1.0 - passing);
+                light += source * taken;
+                meanSum += t * taken;
+                meanWeight += taken;
+                through *= passing;
+                t += stepLength;
+            }
+        }
+    }
+    float core = through; // le nuage seul, avant l'air : c'est lui que la vue de contrôle mesure
+    through = (through < 0.01) ? 0.0 : through;
+    // L'air entre l'oeil et le nuage : il le fond dans le ciel qui est derrière, et l'efface avant la fin de la marche.
+    float mean = (meanWeight > 1e-5) ? (meanSum / meanWeight) : 0.0;
+    float clear = exp(-mean / mix(NC_HAZE, 15000.0, NcClosed())) * (1.0 - smoothstep(0.55 * NC_FAR, 0.95 * NC_FAR, mean));
+    through = 1.0 - (1.0 - through) * clear;
+    light *= clear;
+    // Ciel fermé : l'air ne montre plus le ciel bleu ni le disque du soleil, il rend la lumière tamisée par la couche.
+    float closed = NcClosed();
+    float disk = smoothstep(0.99970, 0.99990, dot(dir, uCloud.toSun.xyz)) * smoothstep(0.75, 0.95, clear);
+    float veil = max(closed * step(uCloud.eye.y, base + thickness), disk) * through * (1.0 - step(meanWeight, 0.98) * (1.0 - closed));
+    float column = uCloud.layer.z * thickness * 0.5;
+    vec3 filtered = uCloud.sunLight.rgb * 0.17 * clamp(uCloud.toSun.y * 0.8 + 0.30, 0.12, 1.0) / (1.0 + 0.115 * column / max(uCloud.toSun.y, 0.1));
+    filtered += (uCloud.zenith.rgb * 0.6 + uCloud.horizon.rgb * 0.4) * 0.5 / (1.0 + 0.10 * column) + uCloud.ground.rgb * 0.5;
+    filtered = mix(filtered, vec3(dot(filtered, vec3(0.2126, 0.7152, 0.0722))), 0.6 * closed);
+    light += filtered * 1.5 * veil;
+    through -= veil;
+    if (uCloud.shapeShift.w > 0.0) {
+        float depth = -log(max(core, 1e-6));
+        float level = dot(uCloud.zenith.rgb, vec3(0.2126, 0.7152, 0.0722)) * 2.0;
+        light = (depth > uCloud.shapeShift.w) ? vec3(level, 0.0, 0.0) : vec3(0.0, level, 0.0);
+        through = 0.0;
+    }
+    fragColor = vec4(light, through);
+}

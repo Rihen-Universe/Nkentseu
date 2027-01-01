@@ -732,6 +732,24 @@ namespace nkentseu {
 			return ApplyClouds(ciel, dx, dy, dz, P);
 		}
 
+		void NkSkyRadianceSamples(const NkSkyParams &sky, const NkVec3f *directions, uint32 count, NkVec3f *radiance) {
+			// Le disque n'est pas du ciel : au zénith, il fausserait la moyenne.
+			NkSkyParams bare = sky;
+			bare.sunDisc = false;
+			const bool gradient = sky.model == NkSkyModel::NK_SkyModel_Gradient;
+			const bool physical = sky.model == NkSkyModel::NK_SkyModel_Physical;
+			// Les modèles cuits en table (Prague, Alien) et l'atmosphère se lisent par Hosek : même échelle, même soleil.
+			NkHosekSky measured;
+			if (!gradient && !physical)
+				NkHosekSkyPrepare(bare, measured);
+			for (uint32 i = 0; i < count; ++i) {
+				const NkVec3f &d = directions[i];
+				radiance[i] = gradient	 ? SampleSkyGradient(d.x, d.y, d.z, sky.skyTop, sky.horizon, sky.ground)
+							  : physical ? SampleSkyPhysical(d.x, d.y, d.z, bare)
+										 : NkHosekCielEval(measured, d.x, d.y, d.z);
+			}
+		}
+
 		// ── MODELE DE PRAGUE : code officiel VERBATIM + liaison ─────────────────
 		// « A Fitted Radiance and Attenuation Model for Realistic Atmospheres »
 		// (SIGGRAPH 2021), variante sol/XYZ. BSD 3-clauses : voir

@@ -362,6 +362,14 @@ namespace nkentseu {
 		bool wantClamp = bt == NkSLBaseType::NK_SLBaseType_Sampler_Cube ||
 						 bt == NkSLBaseType::NK_SLBaseType_Sampler_3D ||
 						 bt == NkSLBaseType::NK_SLBaseType_Sampler_Cube_Array;
+		// Un volume de bruit se répète dans les trois directions : son nom le dit (« tile »). Bridé, il s'étirait en
+		// traînées dès la deuxième période (les nuages en volume), alors que les trois autres dorsaux le répétaient.
+		if (bt == NkSLBaseType::NK_SLBaseType_Sampler_3D) {
+			NkString volume = v->name; // copie : ToLower change l'objet
+			volume.ToLower();
+			if (volume.Contains("tile"))
+				return 0;
+		}
 		if (!wantClamp) {
 			NkString n = v->name.ToLower();
 			// Heuristique par nom : ressources qui doivent clamper (pas de répétition).

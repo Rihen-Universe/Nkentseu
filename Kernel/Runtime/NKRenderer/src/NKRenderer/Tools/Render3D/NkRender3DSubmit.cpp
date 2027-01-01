@@ -72,6 +72,7 @@ namespace nkentseu {
 		}
 
 		void NkRender3D::Shutdown() {
+			mClouds.Shutdown();
 			// -- LE CHIFFRE QUE L'ON CHERCHE, DIT UNE FOIS ----------------------
 			// Combien de soumissions, sur toute la vie de ce processus, portaient
 			// une etendue JAMAIS RENSEIGNEE -- donc ecartee en silence par le

@@ -1,0 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// cloudscomposite.frag.nksl : pose les nuages en volume sur le ciel. Le mélange du pipeline fait : rgb + ciel x alpha.
+@location(0) in vec2 vNDC;
+@location(0) out vec4 fragColor;
+
+#include "Include/NkCloudBlock.glsli"
+@binding(set=0, binding=1) uniform sampler3D tShapeTile;
+@binding(set=0, binding=2) uniform sampler3D tDetailTile;
+@binding(set=0, binding=3) uniform sampler2D tWeather;
+@binding(set=0, binding=4) uniform sampler2D tInput;
+
+@stage(fragment)
+@entry
+void main() {
+    vec2 uv = gl_FragCoord.xy / vec2(uCloud.rayX.w, uCloud.rayY.w);
+    fragColor = textureLod(tInput, uv, 0.0);
+}

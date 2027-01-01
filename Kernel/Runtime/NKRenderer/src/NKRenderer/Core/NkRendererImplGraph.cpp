@@ -330,6 +330,26 @@ namespace nkentseu {
 				}
 			}
 
+			// ── Nuages en volume (NkVolumetricClouds.h) ───────────────────────
+			// Calculés avant la géométrie dans leur cible, posés par elle juste après le ciel. Sans nuage ou sans cible
+			// HDR : pas de passe, le graphe d'avant.
+			NkGraphResId cloudColor = NK_INVALID_RES_ID;
+			mCloudDivisor = NkSceneClouds().Active() ? NkCloudTargetDivisor(NkSceneClouds().quality) : 0u;
+			if (has3D && hasPP && mCloudDivisor > 0u) {
+				const uint32 cloudW = (RenderW() + mCloudDivisor - 1u) / mCloudDivisor;
+				const uint32 cloudH = (RenderH() + mCloudDivisor - 1u) / mCloudDivisor;
+				NkTextureDesc cloudDesc =
+					NkTextureDesc::RenderTarget(cloudW, cloudH, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
+				cloudDesc.debugName = "Clouds";
+				cloudColor = g.CreateTransient("Clouds", cloudDesc);
+				auto &clouds = g.AddPass("Clouds", NkPassType::NK_PassType_Post_Process);
+				clouds.SetColor(0, cloudColor, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 1.f});
+				clouds.Execute([this, cloudColor, cloudW, cloudH](NkICommandBuffer *cmd) {
+					mRender3D->TraceClouds(cmd, mRenderGraph->GetResourceTexture(cloudColor), cloudW, cloudH,
+										   mRenderGraph->GetPassRenderPass("Clouds"));
+				});
+			}
+
 			// ── Geometry pass (3D opaque) ─────────────────────────────────────
 			// DEFERRED v1 (cfg.deferred + post-process actif) : G-buffer MRT →
 			// lighting fullscreen → reste en forward par-dessus. Sinon : passe
@@ -392,6 +412,8 @@ namespace nkentseu {
 				fwd.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load).SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 				if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : les transparents lisent l'atlas
 					fwd.Reads(shadowAtlas);
+				if (cloudColor != NK_INVALID_RES_ID)
+					fwd.Reads(cloudColor);
 				fwd.Execute([this](NkICommandBuffer *cmd) {
 					// Dessine le reste de la passe directe.
 					mRender3D->FlushForwardRest(cmd);
@@ -419,6 +441,8 @@ namespace nkentseu {
 						.SetDepth(depthMS, NkLoadOp::NK_LoadOp_Clear, 1.f);
 					if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
 						geom.Reads(shadowAtlas);
+					if (cloudColor != NK_INVALID_RES_ID)
+						geom.Reads(cloudColor);
 					geom.Execute([this](NkICommandBuffer *cmd) {
 						// Vide les dessins 3D en attente.
 						mRender3D->Flush(cmd);
@@ -468,6 +492,8 @@ namespace nkentseu {
 						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Clear, 1.f);
 					if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
 						geom.Reads(shadowAtlas);
+					if (cloudColor != NK_INVALID_RES_ID)
+						geom.Reads(cloudColor);
 					// (19/12/2026) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
 					// lu ci-dessus) ; le texte d'avant reste vrai pour NK_GRAPHE_OMBRES_HORS=1 :
 					// shadowId n'est plus dans le graph (NkShadowSystem gere son atlas

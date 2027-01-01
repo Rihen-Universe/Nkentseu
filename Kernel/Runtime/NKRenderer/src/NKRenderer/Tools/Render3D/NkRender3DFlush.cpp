@@ -289,6 +289,7 @@ namespace nkentseu {
 			if (mDrawSkybox) {
 				EnsureSkyboxPipeline(currentRP);
 				DrawSkybox(cmd);
+				DrawClouds(cmd, currentRP);
 			}
 			if (mMat)
 				mMat->UpdateRenderPass(currentRP);
@@ -592,6 +593,7 @@ namespace nkentseu {
 				if (progHandle.IsValid())
 					mPBRShader = mShaderLib->GetRHIHandle(progHandle);
 			}
+			mClouds.ResetComposePipeline();
 			SetSsrMrt(mrt);
 			if (mMat)
 				mMat->ResetPipelines();
@@ -848,6 +850,7 @@ namespace nkentseu {
 			if (mDrawSkybox) {
 				EnsureSkyboxPipeline(currentRP);
 				DrawSkybox(cmd);
+				DrawClouds(cmd, currentRP);
 			}
 
 			// Notifie le material system du RP courant (Vulkan compat).
