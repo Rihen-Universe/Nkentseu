@@ -287,8 +287,11 @@ namespace nkentseu {
 			// (NkTaaFoliageBits : sans le bit 8192, les bits tels quels). PP_TAAF seulement si la cible du mouvement
 			// existe (elle porte alors le masque : NkRendererImpl la cree en RGBA16F sous TAAFoliageMask) et si son
 			// pipeline se cree ; sinon PP_TAA, qui ignore le bit 8192 (le TAA d'avant).
+			// const int32 bitsTAA = NkTaaFoliageBits(NkTaaVariantBits(...), ...); (01/01/2027) avant la vue immobile
+			const char *variantText = env::GetEnvVar("NK_TAA_VARIANTE");
+			const bool stillView = NkStillView() && !(variantText && variantText[0]);
 			const int32 bitsTAA = NkTaaFoliageBits(
-				NkTaaVariantBits(env::GetEnvVar("NK_TAA_VARIANTE"), mCfg.taaVariants),
+				NkTaaVariantBits(variantText, mCfg.taaVariants) | (stillView ? kNkStillViewTaaBits : 0),
 				env::GetEnvVar("NK_TAA_FEUILLAGE_GAMMA"), env::GetEnvVar("NK_TAA_FEUILLAGE_MELANGE"));
 			const bool taaFoliage =
 				NkTaaFoliageMask(bitsTAA) && motionOk && NkTAAVersion2() && EnsureTAAFPipeline(rp);

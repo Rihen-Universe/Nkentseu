@@ -432,6 +432,9 @@ namespace nkentseu {
 						mask = mask * 10 + (int32)(trials[k] - '0');
 					reflectionTrials = (float32)(mask & (2048 | 4096 | 8192));
 				}
+				// (01/01/2027) .w + 16384, 32768 : les regles des sondes que l'application demande (NkProbeRules) ; 0 : rien
+				if (mActiveProbes)
+					reflectionTrials += (float32)(NkProbeRules() & (kNkProbeRuleSide | kNkProbeRuleLandscape));
 				// cb.giFlags = ... + (energyBefore && energyBefore[0] == '1' ? 1024.f : 0.f)}; (31/12/2026) avant les essais
 				cb.giFlags =
 					NkVec4f{qPlan, mActiveProbes ? mProbesCard : 0.f, mActiveProbes ? mSondesReflets : 0.f,

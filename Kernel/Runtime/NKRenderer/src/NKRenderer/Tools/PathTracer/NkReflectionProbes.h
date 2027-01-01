@@ -71,6 +71,12 @@ namespace nkentseu {
 				/// que de la grille, et la lumiere vive cree sa texture au chargement. 0 (le defaut) : les seules
 				/// placees, comme avant, au bit.
 				int32 complete = 0;
+				/// @brief (01/01/2027) LA LAMPE COLLEE A LA SONDE, en metres. Une lampe est posee dans l'image avec
+				///        l'eclairement qu'elle donne A LA SONDE (intensite / distance^2) ; les surfaces qui la lisent
+				///        sont plus loin d'elle. A 20 cm d'une barre de spots, la sonde la rendait cent fois trop vive
+				///        pour un plafond a 2 m (hall : trainees claires). La distance comptee ne descend pas sous cette
+				///        valeur. 0 (le defaut) : la distance vraie, comme avant, au bit.
+				float32 lampNear = 0.f;
 		};
 
 		/**

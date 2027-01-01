@@ -300,6 +300,8 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 // Revision 23 (15/12/2026) : la loi des sondes du 15/12 (mode + 0,125 : sdNeuf, NkSondes.glsli) et la bande
 // de fondu des cascades lue dans biasParams.w (NkShadowAtlas.glsli). Un executable d'avant ne pose ni l'un ni l'autre : son
 // image ne change pas.
+// Revision 24 (01/01/2027) : loin de la grille des sondes, le terme d'avant ; une sonde de reflet derriere la surface est
+// aveugle (NkSondesReflet.glsli). Les deux a la demande (NkProbeRules) ; un executable d'avant ne les pose pas.
 #define NK_VOXEL_BORNES_UCAM 1
 // pas dans la passe des reflets (NK_SSR_PASSE : son bloc uCam peut etre celui de NkSsrPasse.glsli)
 #ifndef NK_SSR_PASSE
@@ -1537,6 +1539,26 @@ void main() {
             float sdLAvant = dot(amb, vec3(0.2126, 0.7152, 0.0722));
             float sdLSondes = max(dot(ambSd, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
             fondu *= smoothstep(0.05, 0.25, voxAO) * smoothstep(0.5, 1.0, sdLAvant / sdLSondes);
+        }
+        // (01/01/2027) LOIN DE LA GRILLE (le paysage) : la sonde du bord, prolongee a l'infini, ne sait rien du point ; la regle
+        // « le plus clair des deux » la gardait pourtant (immeubles au loin en damier, taches brunes, boites voisines a deux
+        // tons). A plus d'un pas dehors, et tout a fait a trois pas : le terme d'avant, sans condition.
+        // Seulement si l'application le demande (NkProbeRules, kNkProbeRuleLandscape : giDrapeaux.w + 32768).
+        if (mod(uCam.giDrapeaux.w, 65536.0) > 32767.5 && (uCam.sondeMax.w < 3.5 || uCam.sondeMax.w > 4.5)) {
+            vec3 sdDehors = max(uCam.sondeMin.xyz - vWorldPos, vWorldPos - uCam.sondeMax.xyz) / max(uCam.sondeMin.w, 1e-3);
+            float sdLoin = smoothstep(1.0, 3.0, max(sdDehors.x, max(sdDehors.y, sdDehors.z)));
+            fondu = max(fondu, sdLoin);
+            // ... PLUS LE REBOND DU SOL : ce terme n'a que le ciel, et les faces a l'ombre viraient au bleu nuit. Un sol sans
+            // fin, d'albedo 0,25 (la valeur d'usage d'un sol naturel), eclaire par le soleil et le ciel, vu sous l'horizon par
+            // la part (1 - n.y) / 2 de l'hemisphere.
+            if (sdLoin > 0.0 && N.y < 0.999) {
+                vec3 sdSol = mix(vec3(1.0), texture(tEnvIrradiance, vec3(0.0, 1.0, 0.0)).rgb, hasEnv) * uCam.iblStrength * uCam.iblColor.rgb;
+                for (int sdI = 0; sdI < uLights.count && sdI < 32; sdI++) {
+                    if (int(uLights.positions[sdI].w) == 0)
+                        sdSol += uLights.colors[sdI].rgb * uLights.colors[sdI].w * max(-normalize(uLights.directions[sdI].xyz).y, 0.0) * (1.0 / PI);
+                }
+                amb += kDi * albedo * ao * sdSol * vec3(0.25, 0.25, 0.25) * (0.5 * (1.0 - N.y)) * sdLoin;
+            }
         }
         if (clE.a > 0.5) fondu = 0.0; // (09/12/2026) la carte de lumiere sait deja ou est le ciel
         amb = mix(ambSd, amb, fondu);

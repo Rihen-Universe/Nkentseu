@@ -268,6 +268,14 @@ namespace nkentseu {
 			// couleur des feuilles sortait au CARRE (0,14 de bleu devenait 0,02), deux fois trop sombre et trop saturee.
 			if (m.type == (int32)NkMaterialType::NK_MaterialType_Foliage && !Mute("feuillage_teinte"))
 				dc.tint = {1.f, 1.f, 1.f};
+			// (01/01/2027) LE VERRE, L'EMISSIF, LE TISSU ET L'UNI font de meme (texture x albedo de l'instance x teinte) : leur
+			// couleur aussi sortait au carre. Contre-epreuve : la mutation « teinte_double ».
+			const bool carriesColor = m.type == (int32)NkMaterialType::NK_MaterialType_Glass
+									  || m.type == (int32)NkMaterialType::NK_MaterialType_Emissive
+									  || m.type == (int32)NkMaterialType::NK_MaterialType_Cloth
+									  || m.type == (int32)NkMaterialType::NK_MaterialType_Unlit;
+			if (carriesColor && !Mute("teinte_double"))
+				dc.tint = {1.f, 1.f, 1.f};
 		}
 
 		// ── LES MORCEAUX ──

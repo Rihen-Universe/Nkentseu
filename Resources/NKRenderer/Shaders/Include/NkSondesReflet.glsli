@@ -11,6 +11,11 @@
 // LE FLOU : le lobe GGX (2 x alpha en angle, son ecart-type 1,7 alpha ; serre de n.v en travers, aux angles rasants : les
 // reflets d'un sol s'etirent en hauteur), vu du point touche : net au contact, flou au loin.
 // rgb = la radiance ; a = la confiance (0 : la sonde n'a pas vu ce que le rayon voit ; l'appelant garde son repli).
+// LA SONDE DERRIERE LA SURFACE (01/01/2027) : une cloison de 20 cm vue a 6 m ne fait que 3 % d'ecart de distance ; la sonde de
+// la piece voisine « voyait » donc le mur a travers la cloison, et y posait son ciel (hall : bande blanche en haut du mur, vagues
+// sur le marbre, lettres palies). Un point n'est vu que du cote de sa normale geometrique, et a 5 cm pres (fondu a 20 cm) de la
+// face que la sonde voit : au-dela, la sonde est aveugle.
+// Seulement si l'application le demande (NkProbeRules, kNkProbeRuleSide : giDrapeaux.w + 16384) ; sinon la regle d'avant, au bit.
 // LIMITE CONNUE (09/12/2026), a corriger avant de s'en servir : au ras d'un angle (pied d'un mur, haut d'un mur sous un
 // plafond), l'ecart de depart retire (srE0) laisse le rayon traverser la surface voisine ; il voit le ciel, et une bande
 // claire fausse suit l'angle. Sur trois vues jugees, l'image est moins juste avec ces sondes que sans : elles restent eteintes
@@ -127,6 +132,9 @@ vec4 NkRefletSondes(vec3 srPos, vec3 srNg, vec3 srNs, vec3 srVue, float srRog) {
     float srVu = 0.0;
     float srK1 = 0.0;
     float srK2 = 0.0;
+    float srCa1 = 1.0;
+    float srCa2 = 1.0;
+    bool srSansCote = mod(uCam.giDrapeaux.w, 32768.0) < 16383.5;
     vec3 srC1 = vec3(0.0, 0.0, 0.0);
     vec3 srC2 = vec3(0.0, 0.0, 0.0);
     for (int srG = 0; srG < 32; srG++) {
@@ -137,6 +145,13 @@ vec4 NkRefletSondes(vec3 srPos, vec3 srNg, vec3 srNs, vec3 srVue, float srRog) {
         // une sonde qui ne voit pas le point ne sert qu'a defaut
         // (r2) au niveau 3 et sur un large fondu : le bord de ce qu'elle voit ne se dessine pas sur la surface
         float srCa = smoothstep(0.03, 0.4, NkSrEcart(srGf, 3.0, srVg, srDim, srBas));
+        if (!srSansCote) {
+            srCa = max(srCa, 1.0 - smoothstep(0.02, 0.2, -dot(srVg, srNg)));
+            // et l'ecart en METRES, au niveau 2 : au plafond, contre la cloison, le point est a 25 cm derriere la face que la
+            // sonde voisine voit (4 % a 7 m : sous le seuil relatif)
+            float srEm = NkSrEcart(srGf, 2.0, srVg, srDim, srBas);
+            srCa = max(srCa, smoothstep(0.05, 0.2, length(srVg) * srEm / (1.0 + srEm)));
+        }
         float srDg = (length(srVg) + 0.3) * (1.0 + 5.0 * srCa);
         srVu = max(srVu, 1.0 - srCa);
         if (srDg < srB1) {
@@ -144,12 +159,15 @@ vec4 NkRefletSondes(vec3 srPos, vec3 srNg, vec3 srNs, vec3 srVue, float srRog) {
             srB2 = srB1;
             srK2 = srK1;
             srC2 = srC1;
+            srCa2 = srCa1;
+            srCa1 = srCa;
             srB1 = srDg;
             srK1 = srGf;
             srC1 = srCg;
         } else if (srDg < srB2) {
             srB3 = srB2;
             srB2 = srDg;
+            srCa2 = srCa;
             srK2 = srGf;
             srC2 = srCg;
         } else if (srDg < srB3) {
@@ -171,6 +189,11 @@ vec4 NkRefletSondes(vec3 srPos, vec3 srNg, vec3 srNs, vec3 srVue, float srRog) {
     if (srW2 > 0.02 * srW1) srR2 = NkSrMarcher(srK2, srC2, srP0, srNs, srRe, srSt, srSv, srDim, srBas);
     float srP1 = srW1 * max(srR1.a, 0.02);
     float srP2 = srW2 * srR2.a;
+    // (01/01/2027) une sonde aveugle retenue a defaut ne se mele plus a celle qui voit
+    if (!srSansCote) {
+        srP1 *= max(1.0 - srCa1, 0.001);
+        srP2 *= 1.0 - srCa2;
+    }
     // (r2) la confiance : une sonde au moins VOIT le point ; sinon (sous un meuble, dans un creux) l'appelant garde son repli
     return vec4((srR1.rgb * srP1 + srR2.rgb * srP2) / (srP1 + srP2), smoothstep(0.05, 0.6, srVu));
 }

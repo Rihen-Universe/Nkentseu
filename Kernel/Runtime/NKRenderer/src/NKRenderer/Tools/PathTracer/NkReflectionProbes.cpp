@@ -241,6 +241,8 @@ namespace nkentseu {
 				set(r.degage);
 				for (usize k = 0; k < r.yeux.Size(); ++k)
 					set(r.yeux[k]);
+				if (r.lampNear > 0.f) // (01/01/2027) a 0, la cle des fichiers d'avant
+					set(r.lampNear);
 				return h;
 			}
 
@@ -503,7 +505,9 @@ namespace nkentseu {
 					if (!(q.intensite > 0.f) || d < 0.05f)
 						continue;
 					const float32 wi[3] = {(q.p[0] - C[0]) / d, (q.p[1] - C[1]) / d, (q.p[2] - C[2]) / d};
-					float32 I = q.intensite / (d * d);
+					// float32 I = q.intensite / (d * d); (01/01/2027) avant NkSrSettings::lampNear
+					const float32 dCounted = math::NkMax(d, r.lampNear);
+					float32 I = q.intensite / (dCounted * dCounted);
 					if (q.type == 1) { // le cone du traceur (Directe)
 						const float32 ca = -(wi[0] * q.dir[0] + wi[1] * q.dir[1] + wi[2] * q.dir[2]);
 						I *= math::NkMax(

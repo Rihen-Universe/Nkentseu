@@ -61,6 +61,41 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief (01/01/2027) LA VUE IMMOBILE : l'application jure que rien ne bouge (camera, objets, lumieres, temps des
+		 *        nuanceurs) ; le TAA garde alors son historique sans la boite de voisinage, et l'image tend vers la moyenne
+		 *        des phases de la gigue.
+		 * @details Sans elle, un motif au pas du pixel (les lames d'un brise-soleil vues de loin) bascule d'un bloc d'une phase
+		 *          a l'autre : la boite rejette la moyenne, et l'image finie est UNE phase, un moire. A poser avec un
+		 *          historique neuf (NkRenderer::ResetTAAHistory), a retirer des que quelque chose bouge : un changement y
+		 *          laisserait un fantome. Faux, le defaut : le TAA d'avant, au bit. NK_TAA_VARIANTE l'emporte.
+		 * @return Une reference sur le drapeau unique du processus.
+		 */
+		inline bool &NkStillView() {
+			static bool s = false;
+			return s;
+		}
+
+		/// @brief Les bits de variantes du TAA qu'une vue immobile ajoute : 128 (l'historique garde sans test) et 64 (sans
+		/// compteur de recurrence) ; pp_taa.frag.nksl les lit.
+		constexpr int32 kNkStillViewTaaBits = 128 | 64;
+
+		/// @brief (01/01/2027) Regle des sondes : une sonde de reflet DERRIERE la surface est aveugle (NkSondesReflet.glsli).
+		constexpr uint32 kNkProbeRuleSide = 16384u;
+		/// @brief (01/01/2027) Regle des sondes : loin de la grille, le ciel et le rebond d'un sol sans fin (pbr.frag.nksl).
+		constexpr uint32 kNkProbeRuleLandscape = 32768u;
+
+		/**
+		 * @brief (01/01/2027) LES REGLES DES SONDES que l'application demande : une somme de kNkProbeRuleSide et de
+		 *        kNkProbeRuleLandscape, portee par uCam.giDrapeaux.w quand des sondes sont liees.
+		 * @details 0, le defaut : les sondes d'avant, au bit ; un jeu cale sur son image ne change pas sans le demander.
+		 * @return Une reference sur la valeur unique du processus.
+		 */
+		inline uint32 &NkProbeRules() {
+			static uint32 s = 0u;
+			return s;
+		}
+
+		/**
 		 * @brief La gigue d'une sous-image en PIXELS, dans [-0,5, 0,5[ : la suite de Halton (bases 2 et 3) a
 		 *        partir de 1.
 		 * @param k La sous-image (une valeur négative compte comme 0).
