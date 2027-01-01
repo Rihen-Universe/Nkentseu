@@ -31,6 +31,16 @@ voir « Multi-backend » plus bas). Metal + Software restent à valider.
 - **Limites** : le chemin différé (`NkRender3DFlush.cpp`) lit encore ce matériau sans détail ; le traceur de chemins voit des rubans à
   leur vraie largeur et prend la tuile pour un détail ordinaire ; les poils ne portent pas d'ombre sur la peau.
 
+## Les tables d'énergie du PBR, lues sans tableau indexé (01/01/2027)
+
+- `Include/NkEnergieCorrelee.glsli` : un tableau constant lu par un indice calculé coûte très cher par pixel sous OpenGL et
+  DirectX 11. Les mêmes valeurs s'écrivent en branchements sur la rugosité et en produits par des poids. Passe Geometry, scène
+  de 32 boules, vue de 1196 x 592, RTX 3070 : OpenGL 7,6 -> 1,4 ms ; DirectX 11 7,8 -> 3,2 ms. Image égale, à 1 niveau sur 255.
+- **Surcoût sous Vulkan, accepté** : 2,97 -> 3,12 ms (+0,15 ms, 5 %). Son compilateur lisait déjà bien les tableaux.
+- **Piste** : une variante par dorsal. Le préprocesseur des nuanceurs ne connaît pas la cible ; il faudrait que
+  `NkShaderLibrary` pose une définition par dorsal, et que Vulkan prenne `NK_ENERGIE_TABLES_INDEXEES` (gardée dans le fichier).
+- À mesurer de même : `Include/NkEnergie.glsli` (traceur) garde ses tableaux indexés.
+
 ## Noms anglais : les fichiers (fait le 30/12/2026)
 
 53 fichiers renommés (dont le dossier `Tools/Realiste` devenu `Tools/Realistic`) ; les 26 en-têtes gardent leur
