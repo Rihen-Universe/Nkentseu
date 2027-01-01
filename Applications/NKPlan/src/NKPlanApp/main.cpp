@@ -36,6 +36,7 @@
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
 #include "NKEditorKit/NkEditorKit.h"
+#include "Common/NkAppLogo.h" // (01/01/2027) le logo, lu dans Resources/logo
 #include "NKEditorKit/NkEditorCanvasRenderer.h"
 #include "NKEditorKit/NkFileDialog.h"
 #include "NKEditorKit/NkThemeToGui.h"
@@ -595,6 +596,13 @@ namespace {
 	void NkPlanMenus(NkEditorFrameContext &ec, void *user) {
 		NkPlanApp &a = *static_cast<NkPlanApp *>(user);
 		nkgui::NkGuiContext &ui = ec.Ui();
+		// (01/01/2027) la marque du logo dans la barre de titre : le kit la pose dans un carré de 62 % de la barre
+		static apps::NkAppLogoCache logo;
+		const int32 place = static_cast<int32>((ui.ItemHeight() + ui.S(10.f)) * 0.62f + 0.5f);
+		int32 used = 0;
+		const uint32 mark = logo.Texture(*a.shell, "Applications/NKPlan/Resources/logo/", "nkplan", place, place, used);
+		if (mark != 0u)
+			a.shell->SetTitleLogo(mark);
 		if (nkgui::BeginMenu(ui, "Fichier")) {
 			if (nkgui::MenuItem(ui, "Ouvrir...", "Ctrl+O"))
 				OpenBox(a, 1);
@@ -2140,6 +2148,7 @@ int nkmain(const NkEntryState &state) {
 
 	NkEditorShellConfig cfg;
 	cfg.title = "NKPlan";
+	cfg.iconImagePath = "Applications/NKPlan/Resources/logo/nkplan_icon_256.png"; // X11 ; sous Windows, l'icône de l'exe
 	cfg.width = 1440;
 	cfg.height = 900;
 	static NkEditorCanvasRenderer canvasRenderer; // le shell ne possède pas le dorsal : il doit lui survivre

@@ -26,6 +26,11 @@ _NKPLANAPP_DEPS = ["NKPlan", "NKEditorKit", "NKCanvas", "NKGui", "NKReflection",
 
 with project("NKPlanApp"):
     windowedapp()
+    # (01/01/2027) Le logo de NKPlan (le P est une pièce), posé par fichiers : Resources/logo/.
+    appicon("Resources/logo/nkplan_icon_1024.png")
+    windowsicon("Resources/logo/nkplan.ico")
+    # l'en-tête partagé du logo (Applications/Common/NkAppLogo.h)
+    includedirs(["%{wks.location}/Applications"])
     language("C++")
     cppdialect("C++17")
     location(".")

@@ -125,3 +125,9 @@ l'escalier ») ne sont pas comprises. Contre-épreuve `NK_PLAN_DISPO_MUTATION` =
 ## Confidentialité
 Les plans réels (terrains, maisons de clients) ne vont jamais dans ce dépôt, ni dans un banc, ni dans une capture :
 les exemples sont inventés.
+
+## Logo (01/01/2027)
+
+Fait : le logo « le P est une pièce » est posé par fichiers dans `Resources/logo/` (icône de l'exécutable, barre de titre). Petites tailles : les versions
+redessinées, jamais une réduction. Changer de logo : remplacer les fichiers sous les mêmes noms. Banc, depuis la racine :
+`py -I Applications/Common/logo_bench.py nkplan <exe> <livraison> <sortie>`.
