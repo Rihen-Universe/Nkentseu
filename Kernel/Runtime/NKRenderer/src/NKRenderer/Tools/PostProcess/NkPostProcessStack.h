@@ -668,6 +668,11 @@ namespace nkentseu {
 		/// -- sur la lumiere lineaire exposee, avant ACES ; la saturation d'apres ACES ne s'applique plus. tanHalfV <=
 		/// 0 : la finition d'avant. NkTracerPostVignette(t, a) vaut NkTracerPostFinish(t, 1, 0).
 		void NkTracerPostFinish(float32 tanHalfV, float32 contraste, float32 chaleur);
+		/// @brief (01/01/2027) LA BALANCE DES BLANCS AVANT LA COURBE DE TONS : trois gains linéaires sur la couleur
+		/// exposée, là où le traceur pose les siens (un blanc brûlé reste blanc, ce que la table de l'étalonnage, lue
+		/// après la courbe, ne sait pas faire). Globale, comme la finition du traceur.
+		/// @param gains rouge, vert, bleu ; nul ou (1, 1, 1) : éteinte, l'image d'avant au bit ; un gain <= 0 vaut 1.
+		void NkPostWhiteBalance(const float32 *gains);
 	} // namespace renderer
 } // namespace nkentseu
 

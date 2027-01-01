@@ -1,0 +1,39 @@
+/**
+ * @file NkTransmission.glsli
+ * @brief La lumière qui traverse une surface mince ou peu épaisse : feuille, voile, abat-jour, oreille, aile du nez.
+ * @details La loi est celle du traceur de chemins (EvalBsdf, traceur_chemins.comp.nksl) : de l'autre côté de la
+ *          surface, un Lambert multiplié par la part transmise. Trois briques indépendantes :
+ *          - NkTransmissionLitNormal : la normale à donner à la lecture de l'ombre ;
+ *          - NkThinTransmission : le facteur de la lumière qui traverse ;
+ *          - NkTransmissionExtinction : ce que l'épaisseur absorbe (1 pour une feuille, d'épaisseur nulle).
+ *          Ne dépend d'aucun tampon : s'inclut partout. La clé du cache des nuanceurs ne voit pas les inclusions : une
+ *          retouche ici se reporte en changeant la ligne « Revision des inclusions » des nuanceurs qui l'incluent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright Copyright (c) 2027 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ */
+#ifndef NK_TRANSMISSION_GLSLI
+#define NK_TRANSMISSION_GLSLI
+
+// La normale du côté ÉCLAIRÉ. Le biais de l'ombre décale le point le long de la normale : avec celle de la face vue,
+// une feuille à contre-jour se décale à l'opposé de la lumière, passe derrière elle-même dans la carte d'ombre et
+// s'éteint toute seule ; la transmission du soleil valait donc toujours zéro.
+//   trNormal : normale de la face vue ; trLight : direction vers la lumière. Unitaires.
+vec3 NkTransmissionLitNormal(vec3 trNormal, vec3 trLight) {
+    return (dot(trNormal, trLight) < 0.0) ? -trNormal : trNormal;
+}
+
+// Le facteur à multiplier par la teinte transmise et l'éclairement de la lumière : t x cos / pi du côté opposé, 0 du
+// côté éclairé (la part réfléchie s'en charge).
+//   trAmount : part transmise, dans [0, 1].
+float NkThinTransmission(vec3 trNormal, vec3 trLight, float trAmount) {
+    return trAmount * max(-dot(trNormal, trLight), 0.0) * 0.31830989;
+}
+
+// Ce qui reste de la lumière après `trThickness` mètres de matière (Beer et Lambert, par canal).
+//   trMeanPath : libre parcours moyen par canal, en mètres (la peau laisse passer le rouge plus loin que le bleu).
+//   Une épaisseur nulle rend exactement 1.
+vec3 NkTransmissionExtinction(vec3 trMeanPath, float trThickness) {
+    return exp(-vec3(max(trThickness, 0.0)) / max(trMeanPath, vec3(1e-6)));
+}
+
+#endif // NK_TRANSMISSION_GLSLI

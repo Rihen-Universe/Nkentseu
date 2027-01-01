@@ -18,7 +18,16 @@ layout(push_constant) uniform PC {
     vec4 p1;   // (bloomStrength, lutStrength, yFlipUV, lutSize)
     vec4 p2;   // (autoExpStrength, autoExpKey, bloomYFlip, hdrClamp)
     vec4 p3;   // auto-exposure : (exposureMin, exposureMax, _, _)
+    vec4 p4;   // (gains lineaires rouge, vert, bleu de la balance des blancs, _) : lu seulement si p1.y >= 10
 } pc;
+
+// (01/01/2027) LA BALANCE DES BLANCS AVANT LA COURBE DE TONS (NkPostWhiteBalance) : des gains lineaires, la ou le traceur
+// pose les siens. Le drapeau voyage dans p1.y = force de la table + 10 ; sans lui p4 n'est pas lu et rien ne change, au
+// bit (un executable qui ne pousse que 64 octets reste donc juste).
+vec3 NkBalanceBlancs(vec3 coul) {
+    if (pc.p1.y < 9.5) return coul;
+    return coul * pc.p4.rgb;
+}
 
 vec3 ACESFilm(vec3 x) {
     const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
@@ -73,7 +82,7 @@ vec3 NkTonVoisin(vec2 uv, float exposure, float hdrClamp, float bloomStr, float 
     if (hdrClamp > 0.0) scene = min(scene, vec3(hdrClamp));
     scene *= texture(uSSAO, uv).r;
     scene += texture(uBloom, buv).rgb * bloomStr;
-    vec3 hdr = scene * exposure;
+    vec3 hdr = NkBalanceBlancs(scene * exposure);
     if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
     if (pc.p3.z < 0.0) {
         if (vignetteIntens > 0.001) {
@@ -173,7 +182,7 @@ void main() {
     scene *= ao;
     vec3  bloom = texture(uBloom, bloomUV).rgb; // bloom Y-up sur DX → bloomUV
     scene += bloom * bloomStr;
-    vec3  hdr   = scene * exposure;
+    vec3  hdr   = NkBalanceBlancs(scene * exposure);
     if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
 
     // (23/11/2026, temps-reel-realiste-17) LA FINITION DU TRACEUR (pc.p3.z < 0 : - la tangente du demi-champ vertical ;
@@ -260,7 +269,7 @@ void main() {
     }
 
     // Color Grading LUT 3D (bias texel pour éviter le bleed aux bords).
-    float lutStrength = pc.p1.y;
+    float lutStrength = (pc.p1.y < 9.5) ? pc.p1.y : pc.p1.y - 10.0;
     // (02/12/2026, trr25) p1.w < 0 : la table de l'ETALONNAGE (NkEtalonnage, SetColorGradingLUTReels), indexee par la
     // RACINE CARREE de la couleur (plus de noeuds dans les ombres) ; p1.w > 0 : la table d'avant.
     float lutSize     = abs(pc.p1.w);

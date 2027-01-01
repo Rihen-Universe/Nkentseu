@@ -421,10 +421,11 @@ void main() {
 				pd.blend = NkBlendDesc::Opaque();
 				pd.debugName = "PP_Tone";
 				pd.AddPushConstant(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0,
-								   64); // PC[0]=(exposure,gamma,vignette,sat) PC[1]=(bloomStr,lutStr,yFlipUV,lutSize)
+								   80); // PC[0]=(exposure,gamma,vignette,sat) PC[1]=(bloomStr,lutStr,yFlipUV,lutSize)
 										// PC[2]=(autoExpStr,autoExpKey,bloomYFlip,hdrClamp)
 										// PC[3]=(expMin,expMax,_,_) : VS+FS
-										// 64 o : sous la garantie Vulkan (128) et sous les root constants
+										// PC[4]=(gains de la balance des blancs, _)
+										// 80 o : sous la garantie Vulkan (128) et sous les root constants
 										// DX12 (32 DWORDs depuis le fix 269207c9).
 				// Phase H.2 : utilise le layout 2-bindings (uHDR + uBloom)
 				if (mToneLayout.IsValid())

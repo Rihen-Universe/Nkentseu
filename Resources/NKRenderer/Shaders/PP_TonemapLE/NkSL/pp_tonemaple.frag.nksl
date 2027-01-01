@@ -27,7 +27,16 @@ layout(push_constant) uniform PC {
     vec4 p1;   // (bloomStrength, lutStrength, yFlipUV, lutSize)
     vec4 p2;   // (autoExpStrength, autoExpKey, bloomYFlip, hdrClamp)
     vec4 p3;   // (exposureMin, exposureMax, expo. locale : contraste des hautes lumieres (0 = eteinte), des ombres)
+    vec4 p4;   // (gains lineaires rouge, vert, bleu de la balance des blancs, _) : lu seulement si p1.y >= 10
 } pc;
+
+// (01/01/2027) LA BALANCE DES BLANCS AVANT LA COURBE DE TONS (NkPostWhiteBalance) : des gains lineaires, la ou le traceur
+// pose les siens. Le drapeau voyage dans p1.y = force de la table + 10 ; sans lui p4 n'est pas lu et rien ne change, au
+// bit (un executable qui ne pousse que 64 octets reste donc juste).
+vec3 NkBalanceBlancs(vec3 coul) {
+    if (pc.p1.y < 9.5) return coul;
+    return coul * pc.p4.rgb;
+}
 
 vec3 ACESFilm(vec3 x) {
     const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
@@ -180,7 +189,7 @@ void main() {
         scene *= exp(lgE * 0.69314718);
     }
 
-    vec3  hdr   = scene * exposure;
+    vec3  hdr   = NkBalanceBlancs(scene * exposure);
     if (hdrClamp > 0.0) hdr = min(hdr, vec3(hdrClamp));
 
     // Tonemap ACES filmic.
@@ -211,7 +220,7 @@ void main() {
     }
 
     // Color Grading LUT 3D (bias texel pour éviter le bleed aux bords).
-    float lutStrength = pc.p1.y;
+    float lutStrength = (pc.p1.y < 9.5) ? pc.p1.y : pc.p1.y - 10.0;
     // (02/12/2026, trr25) p1.w < 0 : la table de l'ETALONNAGE, indexee par la racine carree (voir pp_tonemap.frag.nksl)
     float lutSize     = abs(pc.p1.w);
     if (lutStrength > 0.001 && lutSize > 0.5) {

@@ -42,7 +42,26 @@ namespace nkentseu {
 			float32 TracerFinishPacket() {
 				return gTracerVignetteTan > 0.f ? gTracerFinishPacket : 0.f;
 			}
+
+			// (01/01/2027) La balance des blancs avant la courbe de tons (NkPostWhiteBalance) : inerte par défaut.
+			float32 gWhiteBalance[3] = {1.f, 1.f, 1.f};
+			bool gWhiteBalanceOn = false;
+
+			/// @brief Le drapeau de la balance, ajouté à la force de la table (p1.y) : 10 quand les gains agissent.
+			float32 WhiteBalanceFlag() {
+				return gWhiteBalanceOn ? 10.f : 0.f;
+			}
 		} // namespace
+
+		void NkPostWhiteBalance(const float32 *gains) {
+			gWhiteBalanceOn = false;
+			for (int32 k = 0; k < 3; ++k) {
+				const float32 g = (gains && gains[k] > 0.f) ? gains[k] : 1.f;
+				gWhiteBalance[k] = g;
+				if (g != 1.f)
+					gWhiteBalanceOn = true;
+			}
+		}
 
 		void NkTracerPostFinish(float32 tanHalfV, float32 contraste, float32 chaleur) {
 			gTracerVignetteTan = tanHalfV;
@@ -310,11 +329,11 @@ namespace nkentseu {
 				if (ignoredCurve)
 					codeStyle = 0.f;
 			}
-			float32 pc[16] = {
+			float32 pc[20] = {
 				// p0 = (exposure, gamma, vignetteIntensity, saturation)
 				baseExposure, gammaPc + 10.f * codeStyle, mCfg.vignette ? mCfg.vignetteIntensity : 0.f, saturationPc,
 				// p1 = (bloomStrength, lutStrength, yFlipUV, lutSize)
-				mCfg.bloom ? mCfg.bloomStrength : 0.f, mCfg.colorGrading ? mCfg.lutStrength : 0.f,
+				mCfg.bloom ? mCfg.bloomStrength : 0.f, (mCfg.colorGrading ? mCfg.lutStrength : 0.f) + WhiteBalanceFlag(),
 				// yFlipUV = -1 dans les deux backends : le HDR transient (FBO
 				// custom) est stocke en convention Y-down dans VK ET GL (le RHI
 				// OpenGL flip son viewport pour les FBO custom afin de matcher
@@ -351,7 +370,9 @@ namespace nkentseu {
 				// (23/11/2026) sans elle (pp_tonemap), p3.z < 0 : la VIGNETTE DU TRACEUR (- tan du demi-champ
 				// vertical ; p3.w : contraste et chaleur empaquetes ; NkTracerPostFinish) ; 0 : la finition d avant
 				expoLoc ? mExpoLocHautes : (TracerVignetteTan() > 0.f ? -TracerVignetteTan() : 0.f),
-				expoLoc ? mLocalExposureShadows : TracerFinishPacket()};
+				expoLoc ? mLocalExposureShadows : TracerFinishPacket(),
+				// p4 = (gains linéaires de la balance des blancs, _) : lu seulement si p1.y porte le drapeau
+				gWhiteBalance[0], gWhiteBalance[1], gWhiteBalance[2], 0.f};
 			// Push avec NK_SLStage_All_Graphics pour matcher la range pipeline (cf. fix
 			// VUID-vkCmdPushConstants-offset-01796 : VS lit yFlipUV au slot PC[1].z).
 			cmd->PushConstants(::nkentseu::NkShaderStage::NK_SLStage_All_Graphics, 0, sizeof(pc), pc);

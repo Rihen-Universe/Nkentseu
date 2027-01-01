@@ -3435,3 +3435,23 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
   verdeur 9,6 contre 2,1 au traceur, n'est que cela) ; (2) l'indirect cuit plus chaud que le traceur au même point (bleu
   x 0,65 à 0,75, témoin `NK_SONDES_POINTS`) ; (3) les sondes seules (sans carte) fuient au contact des meubles : une
   relocalisation des sondes collées à une surface serait le remède des scènes sans carte.
+
+## Balance des blancs avant la courbe de tons, et feuillage traversé par la lumière (01/01/2027)
+
+- **Balance** : `NkPostWhiteBalance(gains)` (NkPostProcessStack.h) : trois gains linéaires appliqués à la scène exposée,
+  avant ACES (pp_tonemap et pp_tonemaple, `vec4 p4`, lu seulement si `p1.y` porte le drapeau + 10). `nullptr` ou 1 : rien.
+  Mesuré : rapports 1,132 / 0,958 / 1,134 pour 1,132 / 0,955 / 1,139 demandés ; blancs brûlés neutres. Sans gains, le
+  banc de parité de Noge rend ses trois vues au bit.
+- **Transmission réutilisable** : `Include/NkTransmission.glsli` (`NkTransmissionLitNormal`, `NkThinTransmission`,
+  `NkTransmissionExtinction`) : la loi du traceur pour une feuille mince, et l'ombre lue du côté éclairé (une surface vue
+  à contre-jour se mettait à l'ombre d'elle-même).
+- **Feuillage** : l'albédo n'est plus multiplié deux fois (`NkRrDrawMaterial`, type Foliage ; mutation
+  `NK_SCENE_REALISTE_MUTATION=feuillage_teinte`) ; l'ambiance vient du ciel occulté par la grille, de son rebond et des
+  sondes (`NkFoliageAmbient`). Cour, arbres du fond, contre le traceur : luminance médiane 0,76 vers 0,95, chroma 0,83
+  vers 0,97, centile 90 0,58 vers 0,84. Vaut aussi pour les scènes réalistes de Noge.
+- **Cadres de baie du séjour (non résolu)** : centile 5 à 77 contre 43 au traceur. Quatre essais retirés : un cône
+  spéculaire entier dans la grille (42, mais la boule perd ses reflets : écart-type 36,5 vers 32,1), un obstacle à moins
+  de 2 m (61, le sol disparaît de la boule d'or), un obstacle avant la distance de la sonde (75), la sonde qui voit le dos
+  de l'obstacle (73). Ces cadres sont derrière un store à 10 cm : ni la grille (voxel de 20 cm), ni la sonde ne le
+  résolvent ; piste : un rayon court dans la profondeur de l'écran.
+- **Reste** : le verre, l'émissif, le tissu et l'uni multiplient aussi l'instance par la teinte de l'appel (à mesurer).

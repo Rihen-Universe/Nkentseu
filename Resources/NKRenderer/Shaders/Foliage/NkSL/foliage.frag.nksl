@@ -1,5 +1,6 @@
 // foliage.frag.nksl — NKRenderer — Feuillage Fragment (VRAI dialecte NkSL).
-// (cle du cache) Revision des inclusions du 15/12/2026 : NkShadowAtlas.glsli (bande de fondu, biasParams.w), NkSondes.glsli.
+// (cle du cache) Revision des inclusions du 15/12/2026 : NkShadowAtlas.glsli (bande de fondu, biasParams.w), NkSondes.glsli ;
+// du 01/01/2027 : NkTransmission.glsli, NkVoxelAO.glsli, NkSondes.glsli (revision 1).
 // Eclairage DEUX FACES + decoupe alpha + TRANSMISSION : une feuille eclairee
 // par derriere s'allume — c'est ce qui distingue le feuillage du PBR.
 // L'ancien .vk.glsl utilisait la disposition de varyings obsolete et ne
@@ -21,6 +22,19 @@ uniform CameraUBO {
     // (11/11/2026) la suite du MEME tampon de camera, aux memes decalages que pbr.frag.nksl
     vec4  viewOpts;
     vec4  iblColor;      // .xyz = teinte de l'ambiance (World Color) ; .w = 1 si un monde est charge
+    // (01/01/2027) la fin du meme bloc (PBRCamUBO), aux memes decalages que pbr.frag.nksl : la grille voxel et les sondes
+    vec4  fogColor;
+    vec4  fogParams;
+    vec4  _skyPad[24];
+    vec4  fogHeight;
+    vec4  voxelMin;      // .w = taille d'un voxel
+    vec4  voxelMax;      // .w > 0,5 si l'application a pose ses bornes
+    vec4  sondeMin;      // .w = le pas des sondes
+    vec4  sondeMax;      // .w = le mode, 0 sans sondes
+    mat4  ssrPadVue;
+    vec4  ssrPad1;
+    vec4  ssrPad2;
+    vec4  giDrapeaux;
 } uCam;
 
 @binding(set=1, binding=1)
@@ -63,6 +77,7 @@ uniform ShadowSlotsUBO {
 @binding(set=0, binding=11) uniform sampler2DShadow tShadowAtlas;
 @binding(set=0, binding=12) uniform sampler2D tShadowAtlasRaw;
 #include "Include/NkShadowAtlas.glsli"
+#include "Include/NkTransmission.glsli"
 
 // `subsurface` = force de la transmission, `subsurfaceColor` = sa teinte
 // (le vert-jaune d'une feuille a contre-jour). Les deux sont deja au panneau.
@@ -87,6 +102,35 @@ uniform MaterialUBO {
 
 @binding(set=2, binding=3) uniform sampler2D tAlbedo;
 @binding(set=0, binding=8) uniform samplerCube tEnvIrradiance;
+@binding(set=0, binding=27) uniform sampler3D tVoxelOpacity;
+@binding(set=0, binding=1) uniform sampler3D tSondes;
+#define NK_VOXEL_BORNES_UCAM 1
+#define NK_VOXEL_DRAPEAUX_UCAM 1
+#include "Include/NkVoxelAO.glsli"
+#include "Include/NkSondes.glsli"
+
+// (01/01/2027) CE QUE L'AMBIANCE ENVOIE SUR UNE FACE de la feuille, en radiance (a multiplier par l'albedo ou la teinte
+// transmise) : la loi du PBR (pbr.frag.nksl). Dehors, le ciel du cote de la face, cache par la grille voxel (la couronne
+// s'occulte elle-meme), plus le rebond de la grille ; dans une piece, les sondes cuites. Avant : le ciel entier partout, une
+// plante d'interieur etait eclairee comme dehors et le coeur d'une couronne comme son bord.
+vec3 NkFoliageAmbient(vec3 faPos, vec3 faNormal, vec3 faView) {
+    vec3 faSky = mix(vec3(1.0), textureLod(tEnvIrradiance, faNormal, 0.0).rgb, uCam.iblColor.w)
+               * uCam.iblStrength * uCam.iblColor.rgb;
+    vec4 faGrid = NkComputeVoxelGI(faPos, faNormal);
+    vec3 faOut = faSky * faGrid.w + faGrid.xyz * (uCam.viewOpts.w > 0.0 ? 1.0 : uCam.iblStrength);
+    if (uCam.sondeMax.w < 1.5) return faOut;
+    vec4 faRefl = vec4(0.0);
+    vec4 faProbe = NkSondesEclairement(faPos, faNormal, faView, faNormal, faRefl);
+    vec3 faIn = faProbe.rgb * 0.31830989;
+    // Le fondu dedans / dehors du PBR : la part du ciel vue par les sondes, et seulement la ou la grille est valable.
+    float faMode = uCam.sondeMax.w - floor(uCam.sondeMax.w);
+    bool  faNew  = faMode > 0.1 && faMode < 0.2;
+    float faBlend = faNew ? smoothstep(0.25, 0.45, faProbe.a) : smoothstep(0.001, 0.01, faProbe.a);
+    vec3  faLuma = vec3(0.2126, 0.7152, 0.0722);
+    faBlend *= smoothstep(0.05, 0.25, faGrid.w) * smoothstep(0.5, 1.0, dot(faOut, faLuma) / max(dot(faIn, faLuma), 1e-6));
+    if (uCam.sondeMax.w > 3.5 && uCam.sondeMax.w < 4.5) faBlend = 0.0;
+    return mix(faIn, faOut, faBlend);
+}
 
 @stage(fragment)
 @entry
@@ -105,8 +149,14 @@ void main() {
 
     // Teinte de transmission : celle du materiau, ou l'albedo verdi par
     // defaut — une feuille a contre-jour n'est jamais grise.
-    vec3 transC = uMat.subsurfaceColor.rgb;
-    if (dot(transC, transC) < 1e-4) transC = albedo;
+    // (01/01/2027) La teinte du materiau se module par la carte et la couleur du sommet, comme l'albedo : sans elles, une
+    // couronne aux feuilles variees transmettait partout la meme couleur (le traceur transmet l'albedo du point). Sans
+    // transmission posee, la teinte du materiau vaut son defaut (l'orange de la peau) : l'albedo la remplace.
+    //   vec3 transC = uMat.subsurfaceColor.rgb;
+    //   if (dot(transC, transC) < 1e-4) transC = albedo;
+    vec3 transC = albedo;
+    if (uMat.subsurface > 0.0 && dot(uMat.subsurfaceColor.rgb, uMat.subsurfaceColor.rgb) >= 1e-4)
+        transC = uMat.subsurfaceColor.rgb * texture(tAlbedo, vUV).rgb * vColor.rgb;
     float transAmt = max(uMat.subsurface, 0.35);
 
     vec3 dWdx = dFdx(vWorldPos);
@@ -119,8 +169,11 @@ void main() {
                   ? normalize(-uLights.directions[i].xyz)
                   : normalize(lPos.xyz - vWorldPos);
 
+        // (01/01/2027) L'ombre se lit du cote ECLAIRE de la feuille (NkTransmission.glsli) ; avant : avec N, la face vue, et
+        // une feuille a contre-jour se mettait elle-meme a l'ombre.
+        vec3  litN   = NkTransmissionLitNormal(N, L);
         float shadow = (uLights.angles[i].z > 0.5 && uObj.shadowOverrides.x > 0.5)
-                       ? SampleLightShadowExD(i, vWorldPos, N, L, uObj.shadowOverrides.z, dWdx, dWdy) : 1.0;
+                       ? SampleLightShadowExD(i, vWorldPos, litN, L, uObj.shadowOverrides.z, dWdx, dWdy) : 1.0;
         // SURFACIQUE : facteur de forme (cosinus + inverse carre inclus).
         float areaE = NkAreaFormFactor(i, vWorldPos, N);
         vec3  rad   = uLights.colors[i].rgb * uLights.colors[i].w * shadow
@@ -131,14 +184,17 @@ void main() {
         float lamb = (areaE >= 0.0) ? areaE : max(dot(N, L), 0.0) * 0.31830989;
         total += albedo * lamb * rad;
 
-        // TRANSMISSION : la lumiere qui traverse depuis l'autre face, vue
-        // surtout quand le regard s'aligne avec elle (contre-jour).
-        float back  = max(dot(-N, L), 0.0);
-        float align = pow(max(dot(V, -L), 0.0), 3.0);
+        // TRANSMISSION : la lumiere qui traverse depuis l'autre face.
+        // (01/01/2027) La loi du traceur (un Lambert de l'autre cote) ; avant, un facteur d'alignement du regard
+        // la reduisait au tiers hors du contre-jour exact :
+        //   float back  = max(dot(-N, L), 0.0);
+        //   float align = pow(max(dot(V, -L), 0.0), 3.0);
+        //   total += transC * backE * (0.35 + 0.65 * align) * transAmt * rad;
         // Devant un panneau, la face arriere recoit son propre facteur de
         // forme (calcule sur la normale opposee).
-        float backE = (areaE >= 0.0) ? NkAreaFormFactor(i, vWorldPos, -N) : back * 0.31830989;
-        total += transC * backE * (0.35 + 0.65 * align) * transAmt * rad;
+        float backE = (areaE >= 0.0) ? NkAreaFormFactor(i, vWorldPos, -N) * transAmt
+                                     : NkThinTransmission(N, L, transAmt);
+        total += transC * backE * rad;
     }
 
     // (11/11/2026, nkcraft-arbres) L'AMBIANCE D'UNE FEUILLE, comme la diffuse ambiante du PBR (pbr.frag.nksl) :
@@ -147,10 +203,14 @@ void main() {
     // teinte du monde (iblColor.rgb). Avant : 0,35 x irradiance(N) x albedo -- une couronne a l'ombre
     // d'elle-meme sortait presque noire au temps reel (les arbres du generateur de NKCraft).
     //   vec3 amb = textureLod(tEnvIrradiance, N, 0.0).rgb * uCam.iblStrength * albedo * uMat.ao * 0.35;
-    float hasEnv = uCam.iblColor.w;
-    vec3 irrF = mix(vec3(1.0), textureLod(tEnvIrradiance, N, 0.0).rgb, hasEnv);
-    vec3 irrB = mix(vec3(1.0), textureLod(tEnvIrradiance, -N, 0.0).rgb, hasEnv);
-    vec3 amb = (irrF * albedo + irrB * transC * transAmt) * uCam.iblStrength * uCam.iblColor.rgb * uMat.ao;
+    // (01/01/2027) chaque face prend NkFoliageAmbient : le ciel que la couronne laisse voir, ou les sondes de la piece. Avant :
+    //   float hasEnv = uCam.iblColor.w;
+    //   vec3 irrF = mix(vec3(1.0), textureLod(tEnvIrradiance, N, 0.0).rgb, hasEnv);
+    //   vec3 irrB = mix(vec3(1.0), textureLod(tEnvIrradiance, -N, 0.0).rgb, hasEnv);
+    //   vec3 amb = (irrF * albedo + irrB * transC * transAmt) * uCam.iblStrength * uCam.iblColor.rgb * uMat.ao;
+    vec3 ambFront = NkFoliageAmbient(vWorldPos, N, V);
+    vec3 ambBack  = NkFoliageAmbient(vWorldPos, -N, V);
+    vec3 amb = (ambFront * albedo + ambBack * transC * transAmt) * uMat.ao;
     total += amb;
     if (uLights.count == 0) total += albedo * 0.25;
 

@@ -263,6 +263,11 @@ namespace nkentseu {
 			dc.clearcoatRough = m.vernisRugosite;
 			dc.subsurface = m.diffusion;
 			dc.subsurfaceColor = dc.tint;
+			// (01/01/2027) LE FEUILLAGE porte sa couleur dans l'instance (foliage.frag.nksl : texture x albedo de l'instance x
+			// teinte de l'appel), au contraire du PBR qui ne lit que la teinte. La teinte repetait donc l'albedo : la
+			// couleur des feuilles sortait au CARRE (0,14 de bleu devenait 0,02), deux fois trop sombre et trop saturee.
+			if (m.type == (int32)NkMaterialType::NK_MaterialType_Foliage && !Mute("feuillage_teinte"))
+				dc.tint = {1.f, 1.f, 1.f};
 		}
 
 		// ── LES MORCEAUX ──
