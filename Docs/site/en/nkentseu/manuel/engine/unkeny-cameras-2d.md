@@ -145,7 +145,7 @@ minimap above the big view), and `NkEcranVersMondeCamera2D` gives the world poin
 
 **In C++**
 ```cpp fragment
-#include "Unkeny/Jeu/NkUnkenyCameras.h"
+#include "Unkeny/Game/NkUnkenyCameras.h"
 
 // A minimap at the top right that may not become main.
 const ecs::NkEntityId mini = scene.Creer("Mini-carte", NkVec2f(0.f, 0.f));

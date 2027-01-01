@@ -146,7 +146,7 @@ mini-carte par-dessus la grande vue), et `NkEcranVersMondeCamera2D` rend le poin
 
 **En C++**
 ```cpp fragment
-#include "Unkeny/Jeu/NkUnkenyCameras.h"
+#include "Unkeny/Game/NkUnkenyCameras.h"
 
 // Une mini-carte en haut à droite, qui ne peut pas devenir principale.
 const ecs::NkEntityId mini = scene.Creer("Mini-carte", NkVec2f(0.f, 0.f));

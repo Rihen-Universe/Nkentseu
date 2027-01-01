@@ -59,7 +59,7 @@ Unkeny.SetFieldText(hud, "NkUiInterfaceHud", "joue", "Pulse")
 
 ### The .nkgui format
 
-It is the format of NKGui and NKUIDesign: one role per block (`Button "jouer" { ... }`) and its properties inside (`text`, `size`, `anchors`, `pivot`, `padding`, `gap`, `bind`, `action`...). Unkeny reads it with `NkGuiArchive`. Reloading the same file updates the elements of the same name in place. `NkUiEnregistrerInterface` and `NkUiChargerInterface` write and read back a screen. The compiled example is `Engine/Unkeny/exemples/interface_nkgui.cpp`.
+It is the format of NKGui and NKUIDesign: one role per block (`Button "jouer" { ... }`) and its properties inside (`text`, `size`, `anchors`, `pivot`, `padding`, `gap`, `bind`, `action`...). Unkeny reads it with `NkGuiArchive`. Reloading the same file updates the elements of the same name in place. `NkUiEnregistrerInterface` and `NkUiChargerInterface` write and read back a screen. The compiled example is `Engine/Unkeny/examples/interface_nkgui.cpp`.
 
 ### The rest, in the reference page
 

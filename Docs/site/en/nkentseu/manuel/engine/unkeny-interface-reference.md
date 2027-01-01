@@ -374,7 +374,7 @@ role per block (`Button "play" { ... }`), its properties inside. Unkeny reads it
   screen (only the values that differ from those of their role), `NkUiChargerInterface(scene, screen, path)` reads
   them back. The file can be read and fixed by hand, and compared line by line.
 
-The compiled example, checked by its bench, is `Engine/Unkeny/exemples/interface_nkgui.cpp` (in the Unkeny
+The compiled example, checked by its bench, is `Engine/Unkeny/examples/interface_nkgui.cpp` (in the Unkeny
 repository):
 
 ```cpp fragment

@@ -613,4 +613,4 @@ Inputs arrive with the other raw inputs, after actions and before `EveryFrame`.
 - Timers and possession belong to the entity: they survive a hot reload of the class, and a scene change clears them.
 - A thousand damages in the same frame all arrive, in order.
 
-The bench that proves it: `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBenchGameScripts.cpp`, run by `UnkenyEditor --selftest`.
+The bench that proves it: `Engine/Unkeny/src/Unkeny/Bench/NkUnkenyBenchGameScripts.cpp`, run by `UnkenyEditor --selftest`.

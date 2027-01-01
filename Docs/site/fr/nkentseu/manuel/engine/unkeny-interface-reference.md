@@ -377,7 +377,7 @@ un rôle par bloc (`Button "jouer" { ... }`), ses propriétés dedans. Unkeny le
   écran (seules les valeurs qui diffèrent de celles de leur rôle), `NkUiChargerInterface(scene, ecran, chemin)` les
   relit. Le fichier se lit et se corrige à la main, et se compare ligne à ligne.
 
-L'exemple compilé, vérifié par son banc, est `Engine/Unkeny/exemples/interface_nkgui.cpp` (dans le dépôt d'Unkeny) :
+L'exemple compilé, vérifié par son banc, est `Engine/Unkeny/examples/interface_nkgui.cpp` (dans le dépôt d'Unkeny) :
 
 ```cpp fragment
 const char *doc = "nkgui 0.4\n"

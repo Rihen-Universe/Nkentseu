@@ -136,7 +136,7 @@ jobs:
         run: |
           set +e
           EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
-          bash "$ESSAI/petit_jeu.sh" "$EDITEUR" "$RUNNER_TEMP/PetitJeu" > prives/fabriquer.log 2>&1
+          bash "$ESSAI/small_game.sh" "$EDITEUR" "$RUNNER_TEMP/PetitJeu" > prives/fabriquer.log 2>&1
           echo "petit jeu : code $?" | tee -a mesures/bilan.txt
           exit 0
 

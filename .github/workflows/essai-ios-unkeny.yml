@@ -162,7 +162,7 @@ jobs:
           EDITEUR=$(find Build/Bin -type f -name UnkenyEditor -path "*Release*" | head -1)
           [ -n "$EDITEUR" ] || { echo "::error::UnkenyEditor introuvable"; exit 1; }
           t0=$(date +%s)
-          bash "$ESSAI/petit_jeu.sh" "$EDITEUR" "$RUNNER_TEMP/PetitJeu" > prives/fabriquer.log 2>&1; rc=$?
+          bash "$ESSAI/small_game.sh" "$EDITEUR" "$RUNNER_TEMP/PetitJeu" > prives/fabriquer.log 2>&1; rc=$?
           printf 'A\tfabriquer le jeu\t%s\t%s\n' "$rc" "$(( $(date +%s) - t0 ))" >> essai/constructions.tsv
           # Les lignes du canal de commandes ne parlent que de ce petit jeu.
           [ "$rc" -eq 0 ] || { grep -a '^\[commandes\]' prives/fabriquer.log | tail -8 | tee essai/A-fabriquer.txt; exit 1; }

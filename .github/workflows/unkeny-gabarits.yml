@@ -8,7 +8,7 @@
 # coordinateur qui les pose a cote de l'editeur (UnkenyEditor/Gabarits/<Systeme>-<Config>/).
 #
 # UN GABARIT : un UnkenyPlayer deja compile, par plateforme et par profil, et son sceau gabarit.txt (version
-# d'Unkeny, format cuit, sha256 de l'executable) ; voir Applications/UnkenyEditor/src/Livraison/NkEditeurGabarit.h.
+# d'Unkeny, format cuit, sha256 de l'executable) ; voir Applications/UnkenyEditor/src/Delivery/NkEditorTemplate.h.
 # Sous Windows, l'editeur le fabrique (--fabriquer-gabarit=windows) ; ici, .github/scripts/fabriquer-gabarit.sh
 # ecrit le meme sceau (memes cles), sur la plateforme meme : le joueur y dit ce qu'il est (--gabarit-info). Le Web
 # ne se lance pas en ligne de commande : sa version et son format se lisent dans les en-tetes du meme commit.

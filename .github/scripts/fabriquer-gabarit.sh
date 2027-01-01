@@ -5,7 +5,7 @@
 # =============================================================================
 # POURQUOI IL EXISTE
 #   Un gabarit d'export est un UnkenyPlayer deja compile, par plateforme et par profil, livre avec l'editeur
-#   (Applications/UnkenyEditor/src/Livraison/NkEditeurGabarit.h). Sous Windows, l'editeur le fabrique lui-meme :
+#   (Applications/UnkenyEditor/src/Delivery/NkEditorTemplate.h). Sous Windows, l'editeur le fabrique lui-meme :
 #       UnkenyEditor --fabriquer-gabarit=windows --profil=developpement|expedition
 #   Pour Linux, macOS et le Web, le flux du nuage (.github/workflows/unkeny-gabarits.yml) construit le joueur sur
 #   la plateforme et appelle CE script, qui ecrit le MEME sceau (gabarit.txt) que NkFabriquerGabarit
@@ -25,7 +25,7 @@
 #   Ecrit <racine>/<Windows|Linux|MacOS|Web>-<Config>/ et son gabarit.txt. Sortie : « GABARIT FABRIQUE : ... ».
 #
 # LE WEB : le joueur Web ne se lance pas en ligne de commande (--gabarit-info) ; sa version et son format cuit
-#   sont lus dans les en-tetes du meme commit (NK_UNKENY_VERSION, NK_LIVRAISON_VERSION), et le sceau le dit
+#   sont lus dans les en-tetes du meme commit (NK_UNKENY_VERSION, NK_DELIVERY_VERSION), et le sceau le dit
 #   (« info=sources »). L'empreinte couvre UnkenyPlayer.wasm.
 # =============================================================================
 set -u
@@ -68,9 +68,9 @@ esac
 VERSION=""; FORMAT=""; INFO=joueur
 if [ "$PLATEFORME" = web ]; then
 	INFO=sources
-	# Les definitions seules (« NK_UNKENY_VERSION = "1.0.0" », « NK_LIVRAISON_VERSION = 1 »), pas une mention en commentaire.
-	VERSION=$(grep -rhoE 'NK_UNKENY_VERSION *= *"[^"]+"' "$DEPOT/Engine/Unkeny/src/Unkeny/Livraison" 2>/dev/null | head -1 | sed -E 's/.*"([^"]+)"/\1/')
-	FORMAT=$(grep -rhoE 'NK_LIVRAISON_VERSION *= *[0-9]+' "$DEPOT/Engine/Unkeny/src/Unkeny/Livraison" 2>/dev/null | head -1 | grep -oE '[0-9]+$')
+	# Les definitions seules (« NK_UNKENY_VERSION = "1.0.0" », « NK_DELIVERY_VERSION = 1 »), pas une mention en commentaire.
+	VERSION=$(grep -rhoE 'NK_UNKENY_VERSION *= *"[^"]+"' "$DEPOT/Engine/Unkeny/src/Unkeny/Delivery" 2>/dev/null | head -1 | sed -E 's/.*"([^"]+)"/\1/')
+	FORMAT=$(grep -rhoE 'NK_DELIVERY_VERSION *= *[0-9]+' "$DEPOT/Engine/Unkeny/src/Unkeny/Delivery" 2>/dev/null | head -1 | grep -oE '[0-9]+$')
 else
 	chmod +x "$D/$EXE" 2>/dev/null
 	DIT=$( cd "$D" && "./$EXE" --gabarit-info 2>/dev/null | tr -d '\r' )

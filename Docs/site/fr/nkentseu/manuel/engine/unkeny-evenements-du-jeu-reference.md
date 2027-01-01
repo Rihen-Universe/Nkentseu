@@ -623,4 +623,4 @@ décide après `EveryDraw`. Les entrées arrivent avec les autres entrées brute
   un changement de scène les vide.
 - Mille dégâts dans la même image arrivent tous, dans l'ordre.
 
-Le banc qui le prouve : `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBenchGameScripts.cpp`, lancé par `UnkenyEditor --selftest`.
+Le banc qui le prouve : `Engine/Unkeny/src/Unkeny/Bench/NkUnkenyBenchGameScripts.cpp`, lancé par `UnkenyEditor --selftest`.
