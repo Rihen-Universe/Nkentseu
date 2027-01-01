@@ -116,11 +116,36 @@ namespace nkentseu {
 			const float32 side = r.texel * (float32)(smallSide / 2 - 1);
 			const bool withoutCut = Mutation("coupe");
 			const usize nYeux = r.yeux.Size() / 3u;
+			// (01/01/2027) LE PAYSAGE HORS DE LA GRILLE GARDE LES SONDES. La grille couvre le batiment (sa boite et une marge,
+			// NkRrPlaceProbeGrid). Une surface dont la boite en sort de plus d'un pas n'est pas du batiment : les tours, les
+			// houppiers, la canopee et l'herbe de la chambre de l'hotel (des boites de 3 km), coupes au texel de base (cote de
+			// 3,4 m), donnaient 2,5 millions de morceaux ; l'atlas debordait et la carte ENTIERE etait refusee (texel pousse a
+			// 1,1 m) : la chambre au temps reel retombait sur les sondes seules (fuites au contact du lit, voile vert). Elle
+			// garde les sondes, comme le terrain. Une boite non renseignee (tout a zero) ne juge rien.
+			// NK_LUMIERE_APPLIQUEE_MUTATION=hors_grille : la pose d'avant (la contre-epreuve).
+			const bool withoutGridGuard = Mutation("hors_grille");
+			float32 gridMn[3], gridMx[3];
+			const int32 gridN[3] = {g.nx, g.ny, g.nz};
+			for (int32 q = 0; q < 3; ++q) {
+				gridMn[q] = g.origin[q] - g.pas;
+				gridMx[q] = g.origin[q] + g.pas * (float32)gridN[q];
+			}
 			NkVector<NkClMesh> m;
 			m.Resize(n);
 			for (usize i = 0; i < n; ++i) {
 				NkRrSurface &f = s[i];
 				m[i].excluded = f.excluded || !f.vertices || !f.indices || f.indices->Empty();
+				if (!m[i].excluded && !withoutGridGuard) {
+					const bool boxKnown = f.mx[0] > f.mn[0] || f.mx[1] > f.mn[1] || f.mx[2] > f.mn[2];
+					bool outside = false;
+					for (int32 q = 0; q < 3; ++q)
+						if (f.mn[q] < gridMn[q] || f.mx[q] > gridMx[q])
+							outside = true;
+					if (boxKnown && outside) {
+						m[i].excluded = true;
+						++b.horsGrille;
+					}
+				}
 				// (09/12/2026) des triangles bien plus petits que leur texel (l'ecorce d'un arbre du jardin, vu a
 				// douze metres) : une carte n'y porterait qu'un point par face, et des centaines de milliers de
 				// rectangles. Les sondes.

@@ -93,6 +93,8 @@ namespace nkentseu {
 				bool place = false; ///< Vrai si la lumière a été posée.
 				usize ajoutes = 0; ///< triangles ajoutes par la coupe des grandes faces
 				int32 exclus = 0; ///< Nombre de surfaces écartées.
+				/// @brief (01/01/2027) Dont celles qui sortent de la grille des sondes (le paysage) : elles gardent les sondes.
+				int32 horsGrille = 0;
 				float64 ms = 0.0; ///< Durée, en millisecondes.
 		};
 

@@ -3414,3 +3414,24 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
   ambiante `ao`.
 - **Parité Likwat / Noge** : le `.nklp` du banc recuit avec la loi actuelle (16 reflets) : P 99,95 %, J 100 %, B 99,998 %
   des pixels à 2/255 (seuil 99,5 %), contre B 98,84 % le 28/12 ; contre-épreuves (ancien `.nklp`, sans précalcul) rouges.
+
+## Rendu réaliste temps réel : la carte de lumière n'est plus refusée par le paysage (01/01/2027)
+
+- **Fait** : `NkRrPlaceLightMap` (NkAppliedLight.cpp) laisse aux sondes toute surface dont la boîte sort de la grille des
+  sondes de plus d'un pas (le paysage : tours, houppiers, canopée, herbe). Avant, ces boîtes de 3 km étaient coupées au
+  texel de base : 2,5 millions de morceaux, l'atlas débordait et la carte ENTIÈRE était refusée (texel poussé à 1,1 m) ;
+  une scène à paysage retombait sur les sondes seules, y compris par le bloc `lumiere_precalculee`. Compte rendu :
+  `NkRrPlacementSummary::horsGrille`. Une boîte non renseignée ne juge rien. Contre-épreuve :
+  `NK_LUMIERE_APPLIQUEE_MUTATION=hors_grille` (la pose d'avant).
+- **Mesuré** (chambre de l'hôtel, vue C, temps réel contre le traceur) : la carte se pose (texel 0,05, 13 tranches, 3
+  seaux hors de la grille). La tache verte et la bande claire au pied du lit, les traînées du drap et du plaid venaient du
+  diffus indirect des sondes seules (vue de terme 2 égale au défaut à 2 % près ; un plan de sondes à 4 cm du pied du
+  lit ; le motif suit le pas de la grille). Stries du drap 24,2 vers 13,1 (traceur 5,9), du plaid 23,8 vers 5,7 (4,6) ;
+  verdeur du sol au pied du lit moins celle de l'image 21,4 vers 1,9 (0,4). Contre-épreuve : carte refusée, défaut revenu.
+  Rien d'autre ne bouge : séjour sans carte au bit ; pièce d'essai à carte : même pose (4045 surfaces, même clé), images à
+  la répétition près ; chambre sans carte à la répétition près.
+- **Reste** : (1) la balance des blancs au temps réel : `balance_gains` passe par la table de l'étalonnage, APRÈS ACES
+  (pp_tonemap) : les blancs brûlés virent au rose ; il faut des gains AVANT ACES (le voile vert d'ensemble de la chambre,
+  verdeur 9,6 contre 2,1 au traceur, n'est que cela) ; (2) l'indirect cuit plus chaud que le traceur au même point (bleu
+  x 0,65 à 0,75, témoin `NK_SONDES_POINTS`) ; (3) les sondes seules (sans carte) fuient au contact des meubles : une
+  relocalisation des sondes collées à une surface serait le remède des scènes sans carte.
