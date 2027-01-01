@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """
 @file logo_bench.py
-@brief Le banc du logo de NKUIDesign, NKScena, NKPlan et TAIM (01/01/2027).
+@brief Le banc du logo de NKUIDesign, NKScena, NKPlan, TAIM et NKAgency (01/01/2027).
 @details Pour un outil : (f) les fichiers de Resources/logo sont ceux de la livraison, empreinte égale ; (i) l'icône
          de l'exe porte les images livrées (16, 20, 24, 32, 48 px) ; (c) l'application, lancée fenêtre cachée,
          charge l'image livrée (journal, empreinte) et la PEINT (la capture contient ses pixels). La
          contre-épreuve (--contre) pose NK_LOGO_MUTATION=ancien et juge l'icône de l'ancien exe : tout doit rougir.
 
     py -I Applications/Common/logo_bench.py <outil> <exe> <livraison> <sortie> [--contre=<ancien.exe>]
-        outil : nkuidesign, nkscena, nkplan, taim. Depuis la racine du dépôt.
+        outil : nkuidesign, nkscena, nkplan, taim, nkagency. Depuis la racine du dépôt.
 
          Aucune bibliothèque hors de Python et Pillow.
 @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -32,6 +32,7 @@ FOLDERS = {
     "nkscena": "Applications/NKScena/Resources/logo",
     "nkplan": "Applications/NKPlan/Resources/logo",
     "taim": "Kernel/AI/Applications/TAIM/Resources/logo",
+    "nkagency": "Applications/NKAgency/Resources/logo",
 }
 failures = []
 
@@ -166,6 +167,18 @@ def Scenes(tool, out):
         env = {"NK_PLAN_DISPO_SONDE": out, "NK_PLAN_REGLAGES": os.path.join(out, "reglages.cfg"),
                "NK_PLAN_DISPO_PHOTOS": "40:dark", "NK_PLAN_DISPO_FIN": "50"}
         return [("dark", [plan, "--backend=software"], env, os.path.join(out, "dark.bmp"), corner)]
+    if tool == "nkagency":  # un seul thème, sombre ; registre jetable, aucun modèle joignable
+        folder = os.path.join(out, "nkagency")
+        for part in ("banc", "registre"):
+            os.makedirs(os.path.join(folder, part), exist_ok=True)
+        env = {"NK_AGENCY_BANC": os.path.join(folder, "banc"), "NK_AGENCY_REGISTRE": os.path.join(folder, "registre"),
+               "NK_AGENCY_REGLAGES": os.path.join(folder, "reglages.cfg"), "NK_AGENCY_VUE": "bureau",
+               "NK_AGENCY_DISPOSITION": "b", "NK_AGENCY_PROJET": "sans", "NK_AGENCY_BANC_CAPTURES": "2",
+               "NK_AGENCY_BANC_PERIODE": "60000", "NK_AGENCY_BANC_DUREE": "25",
+               "NK_AGENCY_IA_ADRESSE": "http://127.0.0.1:9", "NK_AGENCY_IA_MODELE": "ilyana",
+               "NK_SANS_NAVIGATEUR": "1", "NKMISSION_AGENT": "", "CLAUDECODE": "", "AI_AGENT": "",
+               "NK_AGENCY_CAPTURE": os.path.join(folder, "dark.bmp"), "NK_AGENCY_CAPTURE_IMAGE": "40"}
+        return [("dark", ["--backend=software"], env, os.path.join(folder, "dark.bmp"), corner)]
     scenes = []
     for layout in ("A", "B"):
         folder = os.path.join(out, "taim_" + layout)
@@ -211,7 +224,7 @@ def Main():
             Verdict("c %s charge" % name, False, "aucune ligne de chargement, code %s" % code)
         if capture is None:
             continue
-        side = int(loads[-1][1]) if loads else {"nkuidesign": 40, "nkscena": 40, "nkplan": 24, "taim": 24}[tool]
+        side = int(loads[-1][1]) if loads else {"nkuidesign": 40, "nkscena": 40, "nkplan": 24, "taim": 24, "nkagency": 24}[tool]
         mark = Image.open(os.path.join(delivery, tool, "%s_icon_%d.png" % (tool, side))).convert("RGBA")
         gap, x, y = Search(capture, mark, box)
         Verdict("c %s peint" % name, gap <= 10.0, "cote %d en (%d, %d), ecart moyen %.1f sur 255" % (side, x, y, gap))
