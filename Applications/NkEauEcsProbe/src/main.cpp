@@ -88,7 +88,7 @@ static NkEntityId PlaceCamera(NkWorld &world, const NkVec3f &eye, const NkVec3f 
 	tf.SetLocalRotation(NkQuatf::LookAt(eye, target, {0.f, 1.f, 0.f}));
 	world.Add<NkTransform>(cam, tf);
 	NkCameraComponent cc;
-	cc.projection = NkCameraProjection::Perspective;
+	cc.projection = NkCameraProjection::NK_CameraProjection_Perspective;
 	cc.fovDeg = 60.f;
 	cc.aspect = 16.f / 9.f;
 	cc.nearClip = 0.1f;
