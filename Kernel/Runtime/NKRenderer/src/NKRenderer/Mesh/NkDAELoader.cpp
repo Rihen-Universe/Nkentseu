@@ -11,6 +11,7 @@
 #include "NKLogger/NkLog.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKContainers/Sequential/NkVector.h"
+#include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h" // (26/12/2026) env::GetEnvVar : la mutation de l'enroulement
 
 namespace nkentseu {
@@ -136,10 +137,11 @@ namespace nkentseu {
 					while (p < end && *p != '<')
 						++p; // texte
 					if (p > ts) {
-						for (const char *c = ts; c < p; ++c)
-							if (!(*c == '\n' || *c == '\r' || *c == '\t')) {
-								node.text.Append(*c);
-							}
+						// (02/01/2027) Un retour à la ligne sépare deux nombres : retiré, il les collait (« 1.0 » et
+						// « 2.0 » lus 1.02).
+						for (const char *c = ts; c < p; ++c) {
+							node.text.Append(*c == '\n' || *c == '\r' || *c == '\t' ? ' ' : *c);
+						}
 					}
 					if (p >= end)
 						break;
@@ -220,8 +222,235 @@ namespace nkentseu {
 					int32 stride = 1;
 			};
 
+			// ── (02/01/2027) Les matières : symbole d'une primitive -> instance_material -> material -> effect ──
+
+			NkString Trimmed(const NkString &text) {
+				usize a = 0u;
+				usize z = text.Size();
+				while (a < z && IsWS(text[a])) {
+					++a;
+				}
+				while (z > a && IsWS(text[z - 1u])) {
+					--z;
+				}
+				return text.SubStr(a, z - a);
+			}
+
+			/// Le premier enfant `child` de `library` dont l'identifiant (ou, à défaut, le nom) est `id`.
+			const NkXmlNode *Entry(const NkXmlNode &root, const char *library, const char *child, const NkString &id) {
+				const NkXmlNode *all = root.Child(library);
+				if (all == nullptr || id.Empty()) {
+					return nullptr;
+				}
+				static const char *const keys[] = {"id", "name"};
+				for (const char *key : keys) {
+					for (uint32 i = 0; i < (uint32)all->children.Size(); ++i) {
+						const NkXmlNode &node = all->children[(NkVector<NkXmlNode>::SizeType)i];
+						const NkString *value = node.Attr(key);
+						if (node.name == NkString(child) && value != nullptr && *value == id) {
+							return &node;
+						}
+					}
+				}
+				return nullptr;
+			}
+
+			/// Le premier nœud `name` sous `node` ; avec `attr`, celui dont cet attribut vaut `value`.
+			const NkXmlNode *Deep(const NkXmlNode &node, const char *name, const char *attr = nullptr,
+								  const NkString *value = nullptr) {
+				for (uint32 i = 0; i < (uint32)node.children.Size(); ++i) {
+					const NkXmlNode &child = node.children[(NkVector<NkXmlNode>::SizeType)i];
+					if (child.name == NkString(name)) {
+						const NkString *found = attr != nullptr ? child.Attr(attr) : nullptr;
+						if (attr == nullptr || (found != nullptr && *found == *value)) {
+							return &child;
+						}
+					}
+					if (const NkXmlNode *below = Deep(child, name, attr, value)) {
+						return below;
+					}
+				}
+				return nullptr;
+			}
+
+			/// Le fichier d'une image écrit dans <init_from> : « file:///C:/a%20b.png » devient « C:/a b.png ».
+			NkString FileOf(const NkString &text) {
+				const NkString raw = Trimmed(text);
+				const auto hex = [](char c) {
+					return c >= '0' && c <= '9'	  ? c - '0'
+						   : c >= 'a' && c <= 'f' ? c - 'a' + 10
+						   : c >= 'A' && c <= 'F' ? c - 'A' + 10
+												  : -1;
+				};
+				usize at = raw.StartsWith("file://") ? 7u : 0u;
+				if (at > 0u && at + 2u < raw.Size() && raw[at] == '/' && raw[at + 2u] == ':') {
+					++at;
+				}
+				NkString file;
+				for (; at < raw.Size(); ++at) {
+					if (raw[at] == '%' && at + 2u < raw.Size() && hex(raw[at + 1u]) >= 0 && hex(raw[at + 2u]) >= 0) {
+						file.Append(static_cast<char>(hex(raw[at + 1u]) * 16 + hex(raw[at + 2u])));
+						at += 2u;
+					} else {
+						file.Append(raw[at]);
+					}
+				}
+				return file;
+			}
+
+			/// Charge l'image que désigne `<texture texture="…">` : le nom d'un échantillonneur, ou d'une image.
+			int32 LoadTexture(const NkXmlNode &root, const NkXmlNode &effect, const NkXmlNode *slot,
+							  const NkString &folder, NkGLTFMeshData &out) {
+				const NkXmlNode *texture = slot != nullptr ? slot->Child("texture") : nullptr;
+				const NkString *sampler = texture != nullptr ? texture->Attr("texture") : nullptr;
+				if (sampler == nullptr) {
+					return -1;
+				}
+				NkString id = *sampler;
+				if (const NkXmlNode *param = Deep(effect, "newparam", "sid", sampler)) {
+					if (const NkXmlNode *direct = Deep(*param, "instance_image")) { // COLLADA 1.5
+						id = direct->Attr("url") != nullptr ? StripHash(*direct->Attr("url")) : NkString();
+					} else if (const NkXmlNode *source = Deep(*param, "source")) {
+						const NkString surface = Trimmed(source->text);
+						const NkXmlNode *held = Deep(effect, "newparam", "sid", &surface);
+						const NkXmlNode *from = held != nullptr ? Deep(*held, "init_from") : nullptr;
+						id = from != nullptr ? Trimmed(from->text) : surface;
+					}
+				}
+				const NkXmlNode *image = Entry(root, "library_images", "image", id);
+				const NkXmlNode *from = image != nullptr ? image->Child("init_from") : nullptr;
+				if (from == nullptr) {
+					return -1;
+				}
+				const NkXmlNode *ref = from->Child("ref"); // COLLADA 1.5
+				const NkString file = FileOf(ref != nullptr ? ref->text : from->text);
+				for (uint32 i = 0; i < (uint32)out.images.Size(); ++i) {
+					if (out.images[i].uri == file) {
+						return (int32)i;
+					}
+				}
+				usize cut = 0u; // après la dernière barre : l'image posée à côté du modèle sert de repli
+				for (usize i = 0; i < file.Size(); ++i) {
+					if (file[i] == '/' || file[i] == '\\') {
+						cut = i + 1u;
+					}
+				}
+				const NkString tries[] = {folder + file, file, folder + file.SubStr(cut)};
+				for (const NkString &path : tries) {
+					NkGLTFImage img;
+					if (!file.Empty() && NkFile::Exists(path.CStr()) && img.decoded.Load(path.CStr(), 4)) {
+						img.valid = img.decoded.IsValid();
+						img.uri = file;
+						out.images.PushBack(static_cast<NkGLTFImage &&>(img));
+						return (int32)out.images.Size() - 1;
+					}
+				}
+				NkLog::Instance().Warnf("[NkDAELoader] texture introuvable : %s", file.CStr());
+				return -1;
+			}
+
+			/// Les quatre nombres de <color> dans `slot` ; faux s'il n'y en a pas.
+			bool ReadColor(const NkXmlNode *slot, NkVec4f &out) {
+				const NkXmlNode *color = slot != nullptr ? slot->Child("color") : nullptr;
+				NkVector<float64> v;
+				if (color != nullptr) {
+					ParseFloats(color->text, v);
+				}
+				if (v.Size() < 3u) {
+					return false;
+				}
+				out = {(float32)v[0], (float32)v[1], (float32)v[2], v.Size() > 3u ? (float32)v[3] : 1.f};
+				return true;
+			}
+
+			/// Le rang, dans `out`, de la matière du symbole `symbol` ; -1 si le fichier ne la décrit pas.
+			int32 MaterialOf(const NkXmlNode &root, const NkString *symbol, const NkString &folder,
+							 NkGLTFMeshData &out) {
+				if (symbol == nullptr) {
+					return -1;
+				}
+				NkString target = *symbol;
+				if (const NkXmlNode *scenes = root.Child("library_visual_scenes")) {
+					const NkXmlNode *bound = Deep(*scenes, "instance_material", "symbol", symbol);
+					if (bound != nullptr && bound->Attr("target") != nullptr) {
+						target = StripHash(*bound->Attr("target"));
+					}
+				}
+				const NkXmlNode *material = Entry(root, "library_materials", "material", target);
+				const NkXmlNode *instance = material != nullptr ? material->Child("instance_effect") : nullptr;
+				const NkString *url = instance != nullptr ? instance->Attr("url") : nullptr;
+				const NkXmlNode *effect =
+					url != nullptr ? Entry(root, "library_effects", "effect", StripHash(*url)) : nullptr;
+				if (effect == nullptr) {
+					return -1;
+				}
+				for (uint32 i = 0; i < (uint32)out.materials.Size(); ++i) {
+					if (out.materials[i].name == target) {
+						return (int32)i;
+					}
+				}
+				NkGLTFMaterial m;
+				m.name = target;
+				m.metallicFactor = 0.f; // comme un .mtl : pas de métal dans ce modèle d'éclairage
+				m.roughnessFactor = 0.8f;
+				const NkXmlNode *shading = nullptr;
+				static const char *const models[] = {"phong", "blinn", "lambert", "constant"};
+				for (const char *name : models) {
+					shading = shading != nullptr ? shading : Deep(*effect, name);
+				}
+				if (shading != nullptr) {
+					NkVec4f color;
+					const NkXmlNode *diffuse = shading->Child("diffuse");
+					if (ReadColor(diffuse, color)) {
+						m.baseColorFactor = {color.x, color.y, color.z, 1.f};
+					}
+					m.baseColorImage = LoadTexture(root, *effect, diffuse, folder, out);
+					const NkXmlNode *emission = shading->Child("emission");
+					if (ReadColor(emission, color)) {
+						m.emissiveFactor = {color.x, color.y, color.z};
+					}
+					m.emissiveImage = LoadTexture(root, *effect, emission, folder, out);
+					if (m.emissiveImage >= 0) {
+						m.emissiveFactor = {1.f, 1.f, 1.f};
+					}
+					NkVector<float64> number;
+					if (const NkXmlNode *shine = shading->Child("shininess")) {
+						if (const NkXmlNode *value = shine->Child("float")) {
+							ParseFloats(value->text, number);
+						}
+					}
+					if (!number.Empty() && number[0] >= 0.) {
+						const float32 ns = number[0] > 1000. ? 1000.f : (float32)number[0];
+						m.roughnessFactor = math::NkSqrt(2.f / (ns + 2.f));
+					}
+					// L'opacité d'une couleur seule. Les quatre modes d'<transparent> se lisent mal d'un logiciel à
+					// l'autre : on ne croit que celui par défaut (A_ONE), avec une opacité ni nulle ni pleine.
+					number.Clear();
+					if (const NkXmlNode *clear = shading->Child("transparency")) {
+						if (const NkXmlNode *value = clear->Child("float")) {
+							ParseFloats(value->text, number);
+						}
+					}
+					const NkXmlNode *transparent = shading->Child("transparent");
+					const NkString *mode = transparent != nullptr ? transparent->Attr("opaque") : nullptr;
+					const bool isPlain = transparent != nullptr && (mode == nullptr || *mode == NkString("A_ONE"));
+					if (isPlain && ReadColor(transparent, color)) {
+						const float32 alpha = color.w * (number.Empty() ? 1.f : (float32)number[0]);
+						if (alpha > 0.f && alpha < 0.99f) {
+							m.baseColorFactor.w = alpha;
+							m.alphaMode = 2;
+						}
+					}
+				}
+				// Le relief est une extension commune : <bump><texture/></bump>.
+				m.normalImage = LoadTexture(root, *effect, Deep(*effect, "bump"), folder, out);
+				out.materials.PushBack(m);
+				return (int32)out.materials.Size() - 1;
+			}
+
 			// Extrait un <mesh> dans out (un sous-mesh par triangles/polylist).
-			void ExtractMesh(const NkXmlNode &mesh, NkGLTFMeshData &out) {
+			void ExtractMesh(const NkXmlNode &root, const NkString &folder, const NkXmlNode &mesh,
+							 NkGLTFMeshData &out) {
 				// sources
 				NkVector<NkSource> sources;
 				for (uint32 i = 0; i < (uint32)mesh.children.Size(); ++i) {
@@ -426,7 +655,7 @@ namespace nkentseu {
 					sm.indexCount = idxCount;
 					sm.baseVertex = baseV;
 					out.subMeshes.PushBack(sm);
-					out.subMeshMaterial.PushBack(-1);
+					out.subMeshMaterial.PushBack(MaterialOf(root, prim.Attr("material"), folder, out));
 				}
 			}
 		} // namespace
@@ -443,6 +672,14 @@ namespace nkentseu {
 				return false;
 			}
 
+			usize cut = 0u;
+			for (usize i = 0; i < path.Size(); ++i) {
+				if (path[i] == '/' || path[i] == '\\') {
+					cut = i + 1u;
+				}
+			}
+			const NkString folder = path.SubStr(0u, cut);
+
 			// library_geometries/geometry/mesh
 			uint32 meshCount = 0;
 			if (const NkXmlNode *libGeo = root.Child("library_geometries")) {
@@ -451,7 +688,7 @@ namespace nkentseu {
 					if (!(g.name == NkString("geometry")))
 						continue;
 					if (const NkXmlNode *mesh = g.Child("mesh")) {
-						ExtractMesh(*mesh, out);
+						ExtractMesh(root, folder, *mesh, out);
 						++meshCount;
 					}
 				}
@@ -465,7 +702,7 @@ namespace nkentseu {
 			bool zUp = false;
 			if (const NkXmlNode *asset = root.Child("asset"))
 				if (const NkXmlNode *up = asset->Child("up_axis"))
-					zUp = (up->text == NkString("Z_UP"));
+					zUp = Trimmed(up->text) == NkString("Z_UP");
 			if (zUp)
 				for (uint32 i = 0; i < (uint32)out.vertices.Size(); ++i) {
 					NkVertex3D &v = out.vertices[i];

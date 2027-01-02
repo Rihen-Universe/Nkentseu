@@ -7,6 +7,7 @@
 
 #include "Thumbnails/NkThumbnailReader.h"
 
+#include "NKEditorKit/Formats/NkFormatNkGeo.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKImage/Core/NkImage.h"
@@ -186,6 +187,7 @@ namespace nkentseu {
 					NkStudioScene scene;
 					NkVector<NkString> sources;
 					NkString folder; ///< celui du projet, avec sa barre
+					NkString beside; ///< celui du fichier montré, avec sa barre
 					NkString reason;
 					const NkAtomicBool *stop = nullptr;
 					NkVector<NkString> materialKeys; ///< les matières lues par leur chemin
@@ -225,7 +227,12 @@ namespace nkentseu {
 			/// Un chemin écrit dans un fichier du projet : depuis le projet, sinon depuis le dossier courant.
 			NkString Resolve(const Building &b, const NkString &path) {
 				const NkString inside = b.folder + path;
-				return !b.folder.Empty() && NkFile::Exists(inside.CStr()) ? inside : path;
+				if (!b.folder.Empty() && NkFile::Exists(inside.CStr())) {
+					return inside;
+				}
+				// Un fichier venu d'un autre projet garde ses voisins à côté de lui.
+				const NkString neighbor = b.beside + path;
+				return !b.beside.Empty() && NkFile::Exists(neighbor.CStr()) ? neighbor : path;
 			}
 
 			/// Une carte calculée par NKTexture ; `isColor` la rend en sRGB, l'opacité va dans l'alpha.
@@ -715,6 +722,144 @@ namespace nkentseu {
 					math::NkVec4f{p.x, p.y, p.z, 1.f});
 			}
 
+			/// La forme de base d'un nœud de l'atelier (« nature », « sousType » et leurs réglages) ; faux si ce nœud
+			/// n'est pas un maillage.
+			bool BuildShape(const NkArchive &node, renderer::NkGLTFMeshData &data) {
+				int32 nature = 0;
+				int32 kind = 0;
+				int32 segments = 32;
+				int32 rings = 16;
+				float32 thickness = 0.15f;
+				(void)node.GetInt32("nature", nature);
+				(void)node.GetInt32("sousType", kind);
+				NkArchive shape;
+				if (node.GetObject("creation", shape)) {
+					(void)shape.GetInt32("segments", segments);
+					(void)shape.GetInt32("anneaux", rings);
+					(void)shape.GetFloat32("aux", thickness);
+				}
+				const uint32 around = static_cast<uint32>(segments < 3 ? 3 : (segments > 128 ? 128 : segments));
+				const uint32 up = static_cast<uint32>(rings < 2 ? 2 : (rings > 64 ? 64 : rings));
+				if (nature == 1 && kind == 1) {
+					const uint32 cuts = static_cast<uint32>(segments < 1 ? 1 : (segments > 5 ? 5 : segments));
+					renderer::NkBuildIcosphereData(cuts, data.vertices, data.indices);
+				} else if (nature == 1 && kind == 2) {
+					renderer::NkBuildTorusData(around, up, thickness, data.vertices, data.indices);
+				} else if (nature == 1 && kind == 3) {
+					renderer::NkBuildCapsuleData(around, up, data.vertices, data.indices);
+				} else if (nature == 1) {
+					renderer::NkBuildSphereData(up, around, data.vertices, data.indices);
+				} else if (nature == 2 && kind == 1) {
+					renderer::NkBuildCylinderData(around, data.vertices, data.indices);
+				} else if (nature == 2 && kind == 2) {
+					renderer::NkBuildConeData(around, data.vertices, data.indices);
+				} else if (nature == 2) {
+					return renderer::NkBuildPrimitiveData("cube", data.vertices, data.indices);
+				} else if (nature == 3 && kind != 3) { // 3 : le plan infini, qui écraserait tout le reste
+					renderer::NkBuildPlaneData(data.vertices, data.indices);
+				}
+				return data.indices.Size() > 2u;
+			}
+
+			/// La géométrie propre d'un nœud, dans le .nkgeo du même nom ; faux si elle manque ou ne se lit pas.
+			bool ReadOwnGeometry(const editorkit::NkGeoFile &geometry, int32 rank, renderer::NkGLTFMeshData &data) {
+				const editorkit::NkGeoEntry *entry = editorkit::NkGeoFind(geometry, rank);
+				if (entry == nullptr || entry->stride < editorkit::kNkGeoMinStride ||
+					entry->icount > kMaxTriangles * 3u) {
+					return false;
+				}
+				const uint8 *from = geometry.bytes.Data() + entry->vOff;
+				data.vertices.Resize(entry->vcount);
+				for (uint32 i = 0; i < entry->vcount; ++i, from += entry->stride) {
+					renderer::NkVertex3D v{};
+					v.color = 0xFFFFFFFFu;
+					if (entry->stride == sizeof(renderer::NkVertex3D)) {
+						memory::NkMemCopy(&v, from, sizeof(v));
+					} else {
+						memory::NkMemCopy(&v.pos, from + editorkit::kNkGeoPosition, sizeof(v.pos));
+						memory::NkMemCopy(&v.normal, from + editorkit::kNkGeoNormal, sizeof(v.normal));
+						memory::NkMemCopy(&v.uv, from + editorkit::kNkGeoUV, sizeof(v.uv));
+					}
+					data.vertices[i] = v;
+				}
+				data.indices.Resize(entry->icount);
+				memory::NkMemCopy(data.indices.Data(), geometry.bytes.Data() + entry->iOff,
+								  static_cast<usize>(entry->icount) * sizeof(uint32));
+				return data.indices.Size() > 2u;
+			}
+
+			/// (02/01/2027) Les nœuds d'un modèle (.nkmesh) ou d'une scène de l'atelier. Chaque nœud porte sa place
+			/// dans le monde : ses parents ne se composent pas.
+			bool AddWorkshop(Building &b, const NkString &path, const NkArchive &file) {
+				NkVector<NkArchive> nodes;
+				if (!file.GetObjectArray("noeuds", nodes)) {
+					b.reason = NkString("aucun nœud dans ce fichier");
+					return false;
+				}
+				const usize dot = path.RFind('.');
+				const NkString beside = path.SubStr(0u, dot) + ".nkgeo";
+				editorkit::NkGeoFile geometry;
+				NkString trouble;
+				if (NkFile::Exists(beside.CStr())) {
+					Keep(b.sources, beside);
+					(void)editorkit::NkGeoReadFile(beside.CStr(), geometry, &trouble);
+				}
+				usize missing = 0u;
+				for (usize i = 0; i < nodes.Size(); ++i) {
+					if (b.Stopped()) {
+						return false;
+					}
+					const NkArchive &node = nodes[i];
+					nk_bool isHidden = false;
+					nk_bool isLeftOut = false;
+					nk_bool isOwn = false;
+					(void)node.GetBool("masque", isHidden);
+					(void)node.GetBool("horsRendu", isLeftOut);
+					(void)node.GetBool("geometriePropre", isOwn);
+					if (isHidden || isLeftOut) {
+						continue;
+					}
+					memory::NkUniquePtr<renderer::NkGLTFMeshData> data =
+						memory::NkMakeUnique<renderer::NkGLTFMeshData>();
+					// Une géométrie propre qui manque ne se remplace pas par un cube : ce serait montrer autre chose.
+					const bool isReady = data && (isOwn ? ReadOwnGeometry(geometry, static_cast<int32>(i), *data)
+														: BuildShape(node, *data));
+					if (!isReady) {
+						missing += isOwn ? 1u : 0u;
+						continue;
+					}
+					if (b.scene.triangles.Size() + data->indices.Size() / 3u > kMaxTriangles) {
+						b.reason = NkString("modèle trop lourd");
+						return false;
+					}
+					const math::NkVec3f at = ReadTriple(node, "position", math::NkVec3f{0.f, 0.f, 0.f});
+					const math::NkVec3f turn = ReadTriple(node, "rotation", math::NkVec3f{0.f, 0.f, 0.f});
+					const math::NkVec3f scale = ReadTriple(node, "echelle", math::NkVec3f{1.f, 1.f, 1.f});
+					const math::NkMat4f place =
+						math::NkMat4f::Translate(at) * math::NkMat4f::RotationZ(math::NkAngle(turn.z)) *
+						math::NkMat4f::RotationY(math::NkAngle(turn.y)) *
+						math::NkMat4f::RotationX(math::NkAngle(turn.x)) * math::NkMat4f::Scale(scale);
+					NkString material;
+					(void)node.GetString("materiau", material);
+					AddModel(b, *data, place, material.Empty() ? -1 : AddMaterial(b, material), 1.f);
+				}
+				if (b.scene.triangles.Empty() && missing > 0u) {
+					b.reason = trouble.Empty() ? NkString("son fichier .nkgeo manque") : trouble;
+				} else {
+					b.reason.Clear();
+				}
+				return !b.scene.triangles.Empty();
+			}
+
+			/// Un .nkmesh de l'atelier.
+			bool AddWorkshopModel(Building &b, const NkString &path) {
+				NkArchive file;
+				const NkString text = NkFile::ReadAllText(path.CStr());
+				return !text.Empty() &&
+					   NkJSONReader::ReadArchive(NkStringView(text.CStr(), text.Size()), file, &b.reason) &&
+					   AddWorkshop(b, path, file);
+			}
+
 			/// Les maillages posés d'une scène, chacun à sa place et dans sa matière.
 			bool AddScene(Building &b, const NkString &path) {
 				NkArchive file;
@@ -725,6 +870,9 @@ namespace nkentseu {
 				}
 				if (!NkJSONReader::ReadArchive(NkStringView(text.CStr(), text.Size()), file, &b.reason)) {
 					return false;
+				}
+				if (file.Has("noeuds")) { // une scène de l'atelier
+					return AddWorkshop(b, path, file);
 				}
 
 				struct Entity {
@@ -828,7 +976,8 @@ namespace nkentseu {
 			static const char *const images[] = {"png", "jpg", "jpeg", "tga", "bmp", "hdr", "exr",
 												 "gif", "svg", "webp", "qoi", "ico", "ppm"};
 			static const char *const materials[] = {"nktexg", "nkmat", "mtl"};
-			static const char *const models[] = {"gltf", "glb", "obj", "stl", "ply", "fbx", "dae", "usda", "usd"};
+			static const char *const models[] = {"gltf", "glb", "obj",	"stl", "ply",
+												 "fbx",	 "dae", "usda", "usd", "nkmesh"};
 			static const char *const scenes[] = {"nkscene", "nkprefab"};
 			const NkString e = Extension(path);
 			if (IsOneOf(e, images, 13u)) {
@@ -837,7 +986,7 @@ namespace nkentseu {
 			if (IsOneOf(e, materials, 3u)) {
 				return NkThumbnailKind::NK_ThumbnailKind_Material;
 			}
-			if (IsOneOf(e, models, 9u)) {
+			if (IsOneOf(e, models, 10u)) {
 				return NkThumbnailKind::NK_ThumbnailKind_Model;
 			}
 			return IsOneOf(e, scenes, 2u) ? NkThumbnailKind::NK_ThumbnailKind_Scene
@@ -871,6 +1020,7 @@ namespace nkentseu {
 			if (!b->folder.Empty() && !b->folder.EndsWith("/")) {
 				b->folder = b->folder + "/";
 			}
+			b->beside = FolderOf(file);
 			NkStudioView view;
 			view.size = size;
 			bool isReady = false;
@@ -882,6 +1032,8 @@ namespace nkentseu {
 				view.turn = 0.f;
 				view.height = 8.f;
 				view.groundShadow = false;
+			} else if (Extension(path) == NkString("nkmesh")) {
+				isReady = AddWorkshopModel(*b, file);
 			} else if (kind == NkThumbnailKind::NK_ThumbnailKind_Model) {
 				memory::NkUniquePtr<renderer::NkGLTFMeshData> data = memory::NkMakeUnique<renderer::NkGLTFMeshData>();
 				isReady = data && LoadModel(*b, file, *data) && data->indices.Size() / 3u <= kMaxTriangles;

@@ -15,6 +15,52 @@
 
 using namespace nkentseu;
 
+namespace {
+	/// Empreinte FNV-1a des échantillons flottants d'une image, ligne par ligne.
+	uint64 Fingerprint(const NkImage &img) {
+		uint64 hash = 0xcbf29ce484222325ull;
+		const usize rowBytes = usize(img.Width()) * usize(img.Channels()) * sizeof(float);
+		for (int32 y = 0; y < img.Height(); ++y) {
+			const uint8 *row = img.RowPtr(y);
+			for (usize i = 0; i < rowBytes; ++i) {
+				hash = (hash ^ row[i]) * 0x100000001b3ull;
+			}
+		}
+		return hash;
+	}
+
+	/// (02/01/2027) Chaque compression, contre les pixels relus dans les mêmes fichiers par la bibliothèque OpenEXR
+	/// d'un autre logiciel : au bit près. decroissant_16 a ses lignes rangées de bas en haut dans le fichier, l'image
+	/// est la même.
+	int CheckAgainstReference() {
+		struct Case {
+				const char *path;
+				uint64 expected;
+		};
+
+		const uint64 half = 0x10a612fe2ee50638ull;
+		const uint64 full = 0xf66b52cf12f96cb7ull;
+		const Case cases[] = {{"Kernel/Runtime/NKImage/tests/exr/none_16.exr", half},
+							  {"Kernel/Runtime/NKImage/tests/exr/rle_16.exr", half},
+							  {"Kernel/Runtime/NKImage/tests/exr/zips_16.exr", half},
+							  {"Kernel/Runtime/NKImage/tests/exr/zip_16.exr", half},
+							  {"Kernel/Runtime/NKImage/tests/exr/piz_16.exr", half},
+							  {"Kernel/Runtime/NKImage/tests/exr/decroissant_16.exr", half},
+							  {"Kernel/Runtime/NKImage/tests/exr/none_32.exr", full},
+							  {"Kernel/Runtime/NKImage/tests/exr/piz_32.exr", full},
+							  {"Resources/Textures/HDR/piazza_bologni_1k.exr", 0x976ec2622be85341ull}};
+		int failures = 0;
+		for (const Case &test : cases) {
+			NkImage img;
+			const bool loaded = img.Load(test.path);
+			const bool same = loaded && Fingerprint(img) == test.expected;
+			std::printf("[TestEXR] %s %s\n", same ? "OK    " : "ECHEC ", test.path);
+			failures += same ? 0 : 1;
+		}
+		return failures;
+	}
+} // namespace
+
 int TestEXRRun() {
 	const char *path = "Resources/Textures/HDR/piazza_bologni_1k.exr";
 
@@ -62,5 +108,5 @@ int TestEXRRun() {
 
 	// `img` et `rgba` sont deux NkImage VALEUR : leurs destructeurs libèrent les
 	// pixels à la sortie de scope. Il n'y a plus de Free() ni d'image « du tas ».
-	return 0;
+	return CheckAgainstReference() == 0 ? 0 : 1;
 }

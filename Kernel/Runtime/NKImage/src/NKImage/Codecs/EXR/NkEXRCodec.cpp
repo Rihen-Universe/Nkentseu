@@ -257,8 +257,9 @@ namespace nkentseu {
 	//  RLE OpenEXR : variante PackBits sur les BYTES (apres predictor + reorder).
 	//  Format :
 	//    code = int8 lu en signed :
-	//      - si code >= 0 : (code+1) octets litteraux suivent
-	//      - si code <  0 : (-code+1) repetitions de l'octet suivant
+	//      - si code <  0 : (-code) octets litteraux suivent
+	//      - si code >= 0 : (code+1) repetitions de l'octet suivant
+	//    (02/01/2027 : le sens etait inverse, comme dans PackBits ; OpenEXR fait le contraire.)
 	//  Apres decompression brute -> appliquer predictor + reorder reverse.
 	// ─────────────────────────────────────────────────────────────────────────
 
@@ -267,22 +268,19 @@ namespace nkentseu {
 		while (si < inSize) {
 			int8 code = int8(in[si++]);
 			if (code < 0) {
-				int32 count = -int32(code) + 1;
-				if (si >= inSize)
+				const usize count = usize(-int32(code));
+				if (si + count > inSize || di + count > outSize) {
 					return false;
-				uint8 val = in[si++];
-				if (di + count > outSize)
-					return false;
-				::memset(out + di, val, count);
-				di += count;
-			} else {
-				int32 count = int32(code) + 1;
-				if (si + count > inSize)
-					return false;
-				if (di + count > outSize)
-					return false;
+				}
 				::memcpy(out + di, in + si, count);
 				si += count;
+				di += count;
+			} else {
+				const usize count = usize(code) + 1;
+				if (si >= inSize || di + count > outSize) {
+					return false;
+				}
+				::memset(out + di, in[si++], count);
 				di += count;
 			}
 		}
@@ -293,7 +291,9 @@ namespace nkentseu {
 	// Apres decompression brute, les octets ont ete :
 	//   1. inter-leaved : split en 2 halves (even/odd)
 	//   2. encodes en differences (curr - prev + 128) mod 256
-	// On annule ces 2 transformations dans cet ordre.
+	// On annule dans l'ordre INVERSE : les differences d'abord, sur les deux moities encore separees, puis
+	// l'entrelacement. (02/01/2027 : l'ordre etait direct, toute image ZIP, ZIPS ou RLE d'un autre logiciel sortait en
+	// bruit.)
 
 	static void Unpredict(uint8 *buf, usize size) noexcept {
 		// unpredict : reverse de la diff
@@ -334,11 +334,11 @@ namespace nkentseu {
 			NkFree(tmp);
 			return false;
 		}
-		// 2. Reorder inverse : tmp -> out
+		// 2. Predictor inverse, sur place
+		Unpredict(tmp, outSize);
+		// 3. Reorder inverse : tmp -> out
 		Unreorder(tmp, out, outSize);
 		NkFree(tmp);
-		// 3. Predictor inverse in-place
-		Unpredict(out, outSize);
 		return true;
 	}
 
@@ -363,11 +363,11 @@ namespace nkentseu {
 			NkFree(tmp);
 			return false;
 		}
-		// 2. Reorder inverse : tmp -> out
+		// 2. Predictor inverse, sur place
+		Unpredict(tmp, outSize);
+		// 3. Reorder inverse : tmp -> out
 		Unreorder(tmp, out, outSize);
 		NkFree(tmp);
-		// 3. Predictor inverse in-place
-		Unpredict(out, outSize);
 		return true;
 	}
 
@@ -452,7 +452,9 @@ namespace nkentseu {
 		const int32 m = int32(l);
 		const int32 d = int32(h);
 		const int32 bb = (m - (d >> 1)) & 0xFFFF;
-		const int32 aa = (d + bb - 0x10000) & 0xFFFF;
+		// (02/01/2027) Le décalage de l'encodeur est 2^15 (A_OFFSET d'OpenEXR), pas 2^16 : avec 2^16, retiré d'office
+		// par le masque, chaque échantillon des images riches (plus de 2^14 valeurs par bloc) sortait en bruit.
+		const int32 aa = (d + bb - 0x8000) & 0xFFFF;
 		b = uint16(bb);
 		a = uint16(aa);
 	}
@@ -689,7 +691,7 @@ namespace nkentseu {
 
 		// Fast LUT pour codes <= HUF_DECBITS (14 bits)
 		struct FastEntry {
-				uint16 symbol;
+				int32 symbol; // le symbole de répétition peut valoir 65536 : il ne tient pas sur 16 bits
 				uint8 length;
 				uint8 valid;
 		};
@@ -725,7 +727,7 @@ namespace nkentseu {
 				int32 base = int32(code) << nRem;
 				int32 nEnt = 1 << nRem;
 				for (int32 e = 0; e < nEnt; ++e) {
-					fastLut[base + e].symbol = uint16(sym);
+					fastLut[base + e].symbol = sym;
 					fastLut[base + e].length = uint8(l);
 					fastLut[base + e].valid = 1;
 				}
@@ -810,11 +812,9 @@ namespace nkentseu {
 	// ── Entree principale : decompresse un bloc PIZ vers le scratch EXR ─────
 	static bool DecompressPIZImpl(const uint8 *in, usize inSize, uint8 *out, usize outSize, const NkEXRChannel *chans,
 								  int32 numChans, int32 width, int32 linesInBlock) noexcept {
-		if (inSize < 4 + PIZ_BITMAP_SIZE) {
-			// Bypass : si les donnees compressees >= taille decompressee,
-			// OpenEXR ecrit en clair. Cas tres rare en PIZ (toujours plus dense).
-			if (inSize >= outSize)
-				return DecompressNONE(in, inSize, out, outSize);
+		// Un bloc que PIZ n'a pas su réduire est écrit en clair, quelle que soit sa taille.
+		if (inSize >= outSize) {
+			return DecompressNONE(in, inSize, out, outSize);
 		}
 		const uint8 *p = in;
 		const uint8 *pEnd = in + inSize;
@@ -826,9 +826,10 @@ namespace nkentseu {
 		uint16 maxNonZero = RD_U16LE(p);
 		p += 2;
 
-		// maxNonZero est uint16 donc <= 65535 par construction ; on s'assure
-		// surtout que min <= max (validation faite plus bas).
-		(void)maxNonZero;
+		// Ce sont des numéros d'octet du bitmap : au-delà, le fichier est abîmé (et la copie déborderait).
+		if (maxNonZero >= PIZ_BITMAP_SIZE) {
+			return false;
+		}
 
 		// Lire le bitmap (zone non-zero)
 		uint8 bitmap[PIZ_BITMAP_SIZE];
@@ -941,12 +942,14 @@ namespace nkentseu {
 		uint16 *cp = decoded;
 		for (int32 c = 0; c < numChans; ++c) {
 			int32 perSample = chans[c].bytesPerPixel / 2; // 1 pour HALF, 2 pour FLOAT
+			const int32 nx = width;
+			const int32 ny = linesInBlock;
 			for (int32 s = 0; s < perSample; ++s) {
-				int32 nx = width;
-				int32 ny = linesInBlock;
-				PizWav2Decode(cp, nx, 1, ny, nx, mx);
-				cp += usize(nx) * usize(ny);
+				// (02/01/2027) Les moitiés d'un FLOAT sont entrelacées par pixel (pas perSample), pas rangées en deux
+				// plans.
+				PizWav2Decode(cp + s, nx, perSample, ny, nx * perSample, mx);
 			}
+			cp += usize(nx) * usize(ny) * usize(perSample);
 		}
 
 		// Appliquer le LUT inverse a tous les uint16
@@ -954,8 +957,7 @@ namespace nkentseu {
 		NkFree(lut);
 
 		// Re-interleaver vers la layout EXR scanline (par ligne, par canal)
-		// Buffer source (decoded) : par canal entier puis par sample, layout
-		// [canal 0 sample 0 nxny][canal 0 sample 1 nxny][canal 1 sample 0]...
+		// Buffer source (decoded) : par canal entier, les mots d'un pixel cote a cote.
 		// Buffer destination (out) : par ligne puis par canal :
 		//   line[i] = [ch0 row][ch1 row]...
 		uint8 *dst = out;
@@ -970,33 +972,14 @@ namespace nkentseu {
 		for (int32 li = 0; li < linesInBlock; ++li) {
 			for (int32 c = 0; c < numChans; ++c) {
 				int32 perSample = chans[c].bytesPerPixel / 2;
-				// Pour FLOAT (perSample=2), les 2 uint16 sont stockes
-				// separement (sample 0 = high 16 bits, sample 1 = low) puis
-				// recombines pour former le float32. L'ordre dans le bitstream
-				// est : tous les highs de la ligne, puis tous les lows.
-				// Sortie : entrelace par pixel.
-				if (perSample == 1) {
-					// HALF : copie directe
-					uint16 *src = chanStart[c] + usize(li) * usize(width);
-					for (int32 x = 0; x < width; ++x) {
-						dst[0] = uint8(src[x] & 0xFF);
-						dst[1] = uint8(src[x] >> 8);
-						dst += 2;
-					}
-				} else {
-					// FLOAT : recombiner high/low (PIZ stocke high puis low)
-					uint16 *srcHi = chanStart[c] + usize(li) * usize(width);
-					uint16 *srcLo = chanStart[c] + usize(width) * usize(linesInBlock) + usize(li) * usize(width);
-					for (int32 x = 0; x < width; ++x) {
-						uint32 hi = uint32(srcHi[x]);
-						uint32 lo = uint32(srcLo[x]);
-						uint32 v = (hi << 16) | lo;
-						dst[0] = uint8(v & 0xFF);
-						dst[1] = uint8((v >> 8) & 0xFF);
-						dst[2] = uint8((v >> 16) & 0xFF);
-						dst[3] = uint8((v >> 24) & 0xFF);
-						dst += 4;
-					}
+				// HALF : un mot par pixel ; FLOAT et UINT : deux, le mot bas d'abord. Dans les deux cas la ligne se
+				// recopie.
+				const usize words = usize(width) * usize(perSample);
+				const uint16 *src = chanStart[c] + usize(li) * words;
+				for (usize x = 0; x < words; ++x) {
+					dst[0] = uint8(src[x] & 0xFF);
+					dst[1] = uint8(src[x] >> 8);
+					dst += 2;
 				}
 			}
 		}
@@ -1347,8 +1330,9 @@ namespace nkentseu {
 			// et copier les samples R/G/B/A demandes.
 			const uint8 *linePtr = scratch;
 			for (int32 li = 0; li < lineInBlock; ++li) {
-				const int32 dstY = (lineOrder == 1) ? (height - 1 - (yLocalStart + li)) // DECREASING_Y -> flip
-													: (yLocalStart + li);
+				// (02/01/2027) Chaque bloc porte sa vraie ordonnée : DECREASING_Y ne change que l'ordre des blocs dans
+				// le fichier, jamais le sens de l'image (elle sortait retournée).
+				const int32 dstY = yLocalStart + li;
 				if (dstY < 0 || dstY >= height) {
 					// Ligne hors image (cas DECREASING_Y avec dataWindow excentre)
 					for (int32 ci = 0; ci < numChans; ++ci)

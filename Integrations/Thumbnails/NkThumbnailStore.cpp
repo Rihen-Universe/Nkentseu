@@ -23,7 +23,7 @@ namespace nkentseu {
 
 		namespace {
 			/// À augmenter quand le studio change de rendu : les vignettes gardées se refont.
-			constexpr uint32 kVersion = 2u;
+			constexpr uint32 kVersion = 3u;
 			constexpr uint32 kMagic = 0x474B564Eu; ///< « NVKG »
 			constexpr int32 kKeptSide = 256;	   ///< le plus grand côté gardé
 			constexpr int32 kSmallestSide = 16;
@@ -351,7 +351,9 @@ namespace nkentseu {
 					kept.stamp = 0u; // écrit pendant la lecture : la prochaine vérification le refera
 				}
 				if (!kept.reason.Empty()) {
-					logger.Warnf("[vignettes] pas de vignette pour « %s » : %s\n", path.CStr(), kept.reason.CStr());
+					// une information : ce n'est pas une panne, et certains éditeurs montrent les avertissements à
+					// l'écran
+					logger.Infof("[vignettes] pas de vignette pour « %s » : %s\n", path.CStr(), kept.reason.CStr());
 				}
 			}
 			NkThumbnailImage image = kept.image.width > 0 ? Reduced(kept.image, side) : NkThumbnailImage();

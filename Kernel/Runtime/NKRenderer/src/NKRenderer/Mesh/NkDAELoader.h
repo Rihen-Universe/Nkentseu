@@ -12,7 +12,8 @@
  *            - asset/up_axis : Z_UP -> conversion vers Y_UP.
  *            - 1 sous-mesh par <triangles>/<polylist>.
  *
- *          NON supporte : materiaux/textures, skin/anim, library_visual_scenes
+ *            - (02/01/2027) matieres : couleur, image, emission, brillance, opacite simple, relief (bump).
+ *          NON supporte : skin/anim, library_visual_scenes
  *          (transforms de noeuds). Sortie : NkGLTFMeshData.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
