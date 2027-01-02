@@ -1743,7 +1743,7 @@ namespace nkentseu {
 					const uint32 i = zl[z];
 					const V3 &p = repos.p[i];
 					for (uint32 j = 0; j < nc; ++j) {
-						const int32 ti = S.bones[lc[j]].headIndex, qi = S.bones[lc[j]].queueIndex;
+						const int32 ti = S.bones[lc[j]].headIndex, qi = S.bones[lc[j]].tailIndex;
 						pris[j] = 0u;
 						dc[j] = 1e300;
 						if (ti < 0 || qi < 0)
@@ -2815,7 +2815,7 @@ namespace nkentseu {
 				Depuis(src, 0.1, "body", repos);
 			}
 			NkVector<math::NkVec3f> J;
-			avatar::NkMhPositionsArticulations(S, G, J);
+			avatar::NkMhJointPositions(S, G, J);
 			// (23/12, lot -16c suite) NK_CS_RIG_RAFFINE=1 : le maillage plus fin dans le creux (kNkCsRigRaffine) ; les
 			// sommets neufs s'ajoutent a la forme ecrite (apres ceux d'origine) et aux poses ecrites
 			int32 raffine = kNkCsRigRaffine;
@@ -3133,9 +3133,9 @@ namespace nkentseu {
 				const float64 kSuit = ts[0] ? NkCsLireReel(ts) : 0.0;
 				const int32 iCl = TrouverOs(S, "clavicle.L");
 				if (!ancien && kSuit != 0.0 && iCl >= 0 && S.bones[(uint32)iCl].headIndex >= 0 &&
-					S.bones[(uint32)iCl].queueIndex >= 0) {
+					S.bones[(uint32)iCl].tailIndex >= 0) {
 					const math::NkVec3f &jsc = J[(uint32)S.bones[(uint32)iCl].headIndex];
-					const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iCl].queueIndex];
+					const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iCl].tailIndex];
 					const V3 sc = Fv(0.1 * jsc.x, 0.1 * jsc.y, 0.1 * jsc.z);
 					const V3 acr = Fv(0.1 * jac.x, 0.1 * jac.y, 0.1 * jac.z);
 					const int32 iDon[4] = {TrouverOs(S, "neck01"), TrouverOs(S, "neck02"), TrouverOs(S, "spine01"),
@@ -3852,12 +3852,12 @@ namespace nkentseu {
 			for (uint32 ip = 0; ip < nJeu; ++ip) {
 				const Pose &ps = jeu[ip];
 				const int32 cible = TrouverOs(S, ps.os);
-				if (cible < 0 || S.bones[(uint32)cible].headIndex < 0 || S.bones[(uint32)cible].queueIndex < 0) {
+				if (cible < 0 || S.bones[(uint32)cible].headIndex < 0 || S.bones[(uint32)cible].tailIndex < 0) {
 					NkPrintfOutput("[valider-rig] ECHEC : os %s absent\n", ps.os);
 					return 2;
 				}
 				const math::NkVec3f &th = J[(uint32)S.bones[(uint32)cible].headIndex];
-				const math::NkVec3f &tq = J[(uint32)S.bones[(uint32)cible].queueIndex];
+				const math::NkVec3f &tq = J[(uint32)S.bones[(uint32)cible].tailIndex];
 				const V3 tete = Fv(0.1 * th.x, 0.1 * th.y, 0.1 * th.z);
 				const V3 queue = Fv(0.1 * tq.x, 0.1 * tq.y, 0.1 * tq.z);
 				V3 axe = ps.axe == 1 ? Fv(0.0, 1.0, 0.0) : Fv(0.0, 0.0, 1.0);
@@ -3877,9 +3877,9 @@ namespace nkentseu {
 				if (ps.axe == 4) {
 					const int32 par4 = S.bones[(uint32)cible].parentIndex;
 					axe = Fv(0.0, 1.0, 0.0);
-					if (par4 >= 0 && S.bones[(uint32)par4].headIndex >= 0 && S.bones[(uint32)par4].queueIndex >= 0) {
+					if (par4 >= 0 && S.bones[(uint32)par4].headIndex >= 0 && S.bones[(uint32)par4].tailIndex >= 0) {
 						const math::NkVec3f &ph = J[(uint32)S.bones[(uint32)par4].headIndex];
-						const math::NkVec3f &pq = J[(uint32)S.bones[(uint32)par4].queueIndex];
+						const math::NkVec3f &pq = J[(uint32)S.bones[(uint32)par4].tailIndex];
 						axe = Fv(0.1 * (pq.x - ph.x), 0.1 * (pq.y - ph.y), 0.1 * (pq.z - ph.z));
 						const float64 l = math::NkSqrt(Len2(axe));
 						axe = l > 1e-12 ? Mul(axe, 1.0 / l) : Fv(0.0, 1.0, 0.0);
@@ -4619,9 +4619,9 @@ namespace nkentseu {
 							formeS1 = NkCsLireReel(e);
 					const int32 iClF = TrouverOs(S, "clavicle.L");
 					if (kForme != 0.0 && iClF >= 0 && S.bones[(uint32)iClF].headIndex >= 0 &&
-						S.bones[(uint32)iClF].queueIndex >= 0) {
+						S.bones[(uint32)iClF].tailIndex >= 0) {
 						const math::NkVec3f &jsc = J[(uint32)S.bones[(uint32)iClF].headIndex];
-						const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iClF].queueIndex];
+						const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iClF].tailIndex];
 						const V3 sc = Fv(0.1 * jsc.x, 0.1 * jsc.y, 0.1 * jsc.z);
 						const V3 acr = Fv(0.1 * jac.x, 0.1 * jac.y, 0.1 * jac.z);
 						const Rigide &Mc = M[(uint32)iClF];
@@ -4830,13 +4830,13 @@ namespace nkentseu {
 							corp = NkCsLireReel(e);
 					const int32 iClM = TrouverOs(S, "clavicle.L");
 					if (aMasse != 0.0 && iClM >= 0 && S.bones[(uint32)iClM].headIndex >= 0 &&
-						S.bones[(uint32)iClM].queueIndex >= 0) {
+						S.bones[(uint32)iClM].tailIndex >= 0) {
 						auto lisseM = [](float64 u) {
 							u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
 							return u * u * (3.0 - 2.0 * u);
 						};
 						const math::NkVec3f &jsc = J[(uint32)S.bones[(uint32)iClM].headIndex];
-						const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iClM].queueIndex];
+						const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iClM].tailIndex];
 						const V3 sc = Fv(0.1 * jsc.x, 0.1 * jsc.y, 0.1 * jsc.z);
 						const V3 acr = Fv(0.1 * jac.x, 0.1 * jac.y, 0.1 * jac.z);
 						const Rigide &Mc = M[(uint32)iClM];

@@ -200,7 +200,7 @@ namespace nkentseu {
 				}
 				// (25/11, nkcharacter-visage-3) les yeux de la base suivent les paupieres, et les paupieres le globe
 				// (NkCsYeux.h) : la source A deplacait la peau sans le globe (paupieres tirees loin de l'oeil)
-				int32 r = avatar::NkAvBancZonesParam(p.base, p.zones, ch.CStr(), sortie);
+				int32 r = avatar::NkAvBenchZonesParam(p.base, p.zones, ch.CStr(), sortie);
 				if (r == 0)
 					r = NkCsYeuxSuivent(p.base, sortie);
 				return Lisser(p, sortie, r);

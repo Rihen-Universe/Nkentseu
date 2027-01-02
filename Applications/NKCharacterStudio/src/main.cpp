@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
 	// (25/12/2026, criteres_gonfler.json) les deformations par zone sur n'importe quelle base, comme NKCraft
 	// --avatar-zones-param : le banc de « gonfler » se construit avec le studio
 	if (argc >= 6 && Egal(argv[1], "--zones-param"))
-		return (int)avatar::NkAvBancZonesParam(argv[2], argv[3], argv[4], argv[5]);
+		return (int)avatar::NkAvBenchZonesParam(argv[2], argv[3], argv[4], argv[5]);
 	// (26/12/2026) la pose d'une image de reference : des cibles appliquees au squelette Rihen par l'IK de NKAnima
 	if (argc >= 5 && Egal(argv[1], "--poser-ik"))
 		return (int)studio::NkCsApplyIK(argv[2], argv[3], argv[4]);

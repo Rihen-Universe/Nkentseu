@@ -1942,7 +1942,7 @@ namespace nkentseu {
 			NkPrintfOutput("[source-mh] stature %.4f m ; yeux poses (centre a %.4f dm du centre de l'orbite) ; garde : "
 						   "%u faces retournees, "
 						   "%u paires de triangles qui se coupent\n",
-						   ymax, ecartYeux > 0.0 ? (double)math::NkSqrt(ecartYeux) : 0.0, (unsigned)g.retournees,
+						   ymax, ecartYeux > 0.0 ? (double)math::NkSqrt(ecartYeux) : 0.0, (unsigned)g.flippedCount,
 						   (unsigned)g.intersections);
 			NkPrintfOutput("[source-mh] empreinte %016llx (%u sommets du corps) -> %s\n",
 						   (unsigned long long)NkAvMhEmpreinte(corps), (unsigned)corps.Size(), sortie);
