@@ -868,7 +868,7 @@ with workspace("Nkentseu", location="."):
         pass
     with include("Applications/NkAnimaTest/NkAnimaTest.jenga"):
         pass
-    # NkMatInventaireTest : banc ARRETE (cc6aba5b), RETIRE du workspace le 17/08.
+    # NkMatInventoryTest : banc ARRETE (cc6aba5b), RETIRE du workspace le 17/08.
     # Il echoue au lien PAR CONSTRUCTION -- 118 symboles Demo3DHost* definis dans
     # NkDemo3D.cpp, jamais compile ici -- et c'etait documente dans son en-tete
     # d'arret : ces 118 symboles SONT la mesure de la dette C (lire un .nkmat
@@ -879,7 +879,7 @@ with workspace("Nkentseu", location="."):
     # fait arreter ce banc. Ses sources restent dans Applications/ avec leur
     # en-tete d'arret ; il se re-enregistre le jour ou Demo3DHost devient une
     # bibliotheque -- il linkera alors sans une ligne de plus.
-    # with includeprive("Engine/NKEditorKit/Applications/NkMatInventaireTest/NkMatInventaireTest.jenga"):
+    # with includeprive("Engine/NKEditorKit/Applications/NkMatInventoryTest/NkMatInventoryTest.jenga"):
     #     pass
     with include("Applications/NkMicRecord/NkMicRecord.jenga"):
         pass
@@ -1067,9 +1067,9 @@ with workspace("Nkentseu", location="."):
 
     with include("Applications/NKFoldTest/NKFoldTest.jenga"):
         pass
-    # NKAiFilTest (20/09) : un bloc du fil IA se designe-t-il par sa position
+    # NKAiThreadTest (20/09) : un bloc du fil IA se designe-t-il par sa position
     # ou par son nom. Pose a cote de NKFoldTest, meme famille de defaut.
-    with includeprive("Engine/NKEditorKit/Applications/NKAiFilTest/NKAiFilTest.jenga"):
+    with includeprive("Engine/NKEditorKit/Applications/NKAiThreadTest/NKAiThreadTest.jenga"):
         pass
 
     with include("Applications/NKNormalesTest/NKNormalesTest.jenga"):
@@ -1225,7 +1225,7 @@ with workspace("Nkentseu", location="."):
     # SONDE DE MESURE (canal onglets : o1 la bande partagee, o2 les accents).
     # PAS UN PRODUIT -- sa fenetre le dit dans son titre et elle se ferme seule.
     # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-    with includeprive("Engine/NKEditorKit/Applications/NkOngletSonde/NkOngletSonde.jenga"):
+    with includeprive("Engine/NKEditorKit/Applications/NkTabProbe/NkTabProbe.jenga"):
 
         pass
 
@@ -1265,7 +1265,7 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NKGuiMonteTest/NKGuiMonteTest.jenga"):
         pass
 
-    with includeprive("Engine/NKEditorKit/Applications/NKDesignIABanc/NKDesignIABanc.jenga"):
+    with includeprive("Engine/NKEditorKit/Applications/NKDesignAIBench/NKDesignAIBench.jenga"):
         pass
 
     with include("Applications/NKGuiInteractTest/NKGuiInteractTest.jenga"):
@@ -1440,7 +1440,7 @@ with workspace("Nkentseu", location="."):
     # n'appellent QUE `logger.Info/Warn/Error`, et dont les messages apparaissent
     # DANS LA VUE. Le quatrieme debranche le puits -- c'est le negatif, a la main.
     # Voir Applications/DEMOS.md.
-    with includeprive("Engine/NKEditorKit/Applications/NkMessagesEnVue/NkMessagesEnVue.jenga"):
+    with includeprive("Engine/NKEditorKit/Applications/NkVisibleMessages/NkVisibleMessages.jenga"):
         pass
 
     # Clone sans les depots prives : retirer les projets qui dependent d'une

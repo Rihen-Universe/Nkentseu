@@ -90,7 +90,7 @@ liaison=COUPEE   : dmax=0      nonNuls=0
 
 ## Messages en vue — « le module qui journalise ne connaît pas l'écran »
 
-**`Build/Bin/Release-Windows/NkMessagesEnVue/NkMessagesEnVue.exe`**
+**`Build/Bin/Release-Windows/NkVisibleMessages/NkVisibleMessages.exe`**
 
 **Ce que ça montre, et c'est un câblage, pas un module :** `logger.Warn()` /
 `logger.Error()` → **NKLogger** → le **neuvième puits**

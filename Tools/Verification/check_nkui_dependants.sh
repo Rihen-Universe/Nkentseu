@@ -4,7 +4,7 @@
 # -----------------------------------------------------------------------------
 # POURQUOI : NKUI est deprecie (campagne de retrait, ROADMAP Noge §10sexies).
 # Un nouveau dependant est pourtant ne APRES la depreciation, dans une PR
-# passee sans que personne ne le voie (NkMatInventaireTest.jenga:50, fantome
+# passee sans que personne ne le voie (NkMatInventoryTest.jenga:50, fantome
 # des la naissance). Ce controle rend ce scenario IMPOSSIBLE a rater.
 #
 # CE QU'IL FAIT : mesure les fichiers `.jenga` citant la chaine "NKUI"

@@ -18,7 +18,7 @@
 #   + 2 encore sur main tant que feat/noge-inventaire n'est pas fusionnee
 #     (Nogee, Engine/Noge — coupees par commits 16732511 / 6ffc5dfb)
 #   + 1 encore sur main tant que feat/retrait-nkui n'est pas fusionnee
-#     (NkMatInventaireTest — fantome ne en PR #62, retire par la campagne).
+#     (NkMatInventoryTest — fantome ne en PR #62, retire par la campagne).
 # Une entree presente ici mais sans citation dans l'arbre courant est
 # simplement EN AVANCE (branche coupee) : le controle le signale en
 # information, jamais en echec.
@@ -35,7 +35,7 @@ Applications/NkCameraDemos/NkCameraDemos.jenga
 Engine/Noge/Applications/NkEditableMeshDemo/NkEditableMeshDemo.jenga
 Applications/NkImageDemo/NkImageDemo.jenga
 Engine/Noge/Applications/NkLocomotionDemo/NkLocomotionDemo.jenga
-Engine/NKEditorKit/Applications/NkMatInventaireTest/NkMatInventaireTest.jenga
+Engine/NKEditorKit/Applications/NkMatInventoryTest/NkMatInventoryTest.jenga
 Engine/Noge/Applications/NkNavDemo/NkNavDemo.jenga
 Engine/Noge/Applications/NkNetWorldDemo/NkNetWorldDemo.jenga
 Engine/Noge/Applications/NkSVGImportDemo/NkSVGImportDemo.jenga

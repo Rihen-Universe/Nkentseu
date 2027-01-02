@@ -259,7 +259,7 @@ inventorier() {
   local inc paire rel nom
   # includes NON COMMENTES du workspace : `^[^#]*` interdit qu'un « # » precede
   # sur la ligne. C'est ce qui distingue un banc actif d'un banc ARRETE, dont
-  # l'include est simplement commente (cas NkMatInventaireTest, ligne ~1220).
+  # l'include est simplement commente (cas NkMatInventoryTest, ligne ~1220).
   declare -A INCLUS=()
   while IFS= read -r inc; do
     INCLUS["$inc"]=1
@@ -285,7 +285,7 @@ inventorier() {
 # ARRETE dont l'include est commente. Si le second ressort « dans le workspace »,
 # c'est que le parseur ignore les commentaires — et tout le reste est faux.
 TEMOIN_PRESENT="NkSLCheck"
-TEMOIN_ARRETE="NkMatInventaireTest"
+TEMOIN_ARRETE="NkMatInventoryTest"
 controle_instrument() {
   local p ok1=0 ok2=0
   for p in "${PROJETS[@]}"; do
