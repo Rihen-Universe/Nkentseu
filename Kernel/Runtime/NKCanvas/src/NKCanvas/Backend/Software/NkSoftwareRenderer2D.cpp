@@ -812,7 +812,12 @@ namespace nkentseu {
 											  NkSWUniformChannel(s.db, count) && NkSWUniformChannel(s.da, count);
 					const uint8 ca8 = NkFloatToByte(ca);
 
-					if (!texPix && uniformColor && ca8 == 255u) {
+					// (02/01/2027) Le mélange d'abord : une couleur opaque ne remplace ce qui est dessous qu'en mélange
+					// ordinaire. Avant, sans la dernière condition, un voile opaque en MULTIPLICATION (le soir de la
+					// salle de NKAgency) se peignait plein et effaçait le mur et le plancher.
+					const bool mixes =
+						blendMode == NkBlendMode::NK_BlendMode_Multiply || blendMode == NkBlendMode::NK_BlendMode_Add;
+					if (!texPix && uniformColor && ca8 == 255u && !mixes) {
 						FillSpanOpaque(row, s.x0, s.x1 + 1, NkFloatToByte(cr), NkFloatToByte(cg), NkFloatToByte(cb));
 						return;
 					}
