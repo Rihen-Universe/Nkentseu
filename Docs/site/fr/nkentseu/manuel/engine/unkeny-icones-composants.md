@@ -35,8 +35,8 @@ Une couleur désigne une famille : le rendu, la physique, le son, l'animation, l
 
 ## Pour aller plus loin
 
-- **Un seul endroit choisit l'icône** : le module `Editor/NkEditorIcons.h`. `NkEditeurIconeDeCarte` sert les cartes, `NkEditeurIconeDeLibelle` les lignes du menu, `NkEditeurIconeDeEntite` l'Outliner.
-- **Le jeu d'icônes** (`NkJeuIcones`) : `NK_RIHEN_AD` par défaut (famille D, un trait, lue dans des SVG de `Applications/UnkenyEditor/data/icones/D/`), `NK_AVANT` avec `NK_UNKENY_ICONES=avant`, `NK_RIHEN1` avec `NK_UNKENY_ICONES=rihen1`.
+- **Un seul endroit choisit l'icône** : le module `Editor/NkEditorIcons.h`. `NkEditorCardIcon` sert les cartes, `NkEditorIconOfLabel` les lignes du menu, `NkEditorIconOfEntity` l'Outliner.
+- **Le jeu d'icônes** (`NkIconSet`) : `NK_IconSet_Rihen_Ad` par défaut (famille D, un trait, lue dans des SVG de `Applications/UnkenyEditor/data/icons/D/`), `NK_IconSet_Before` avec `NK_UNKENY_ICONES=avant`, `NK_IconSet_Rihen1` avec `NK_UNKENY_ICONES=rihen1`.
 - **Le choix retenu**, le 02/12/2026 : la famille A (la bande de couleur) pour le Contenu, la famille D (le trait) pour l'interface.
 - **Peindre une icône** par son nom : `NkEditeurDessinerIconeInterface(dl, "menu_annuler", case)`.
 - **Lire une livraison** telle quelle : `NK_UNKENY_ICONES_DOSSIER=<svg_final>`.

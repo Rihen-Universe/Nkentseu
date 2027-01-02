@@ -56,7 +56,7 @@ jobs:
       NK_SANS_NAVIGATEUR: "1"
       PYTHONPATH: ${{ github.workspace }}/jenga-src
       JENGA_REF_FORCEE: ${{ inputs.jenga_ref }}
-      ESSAI: Applications/UnkenyEditor/tools/essai_iphone
+      ESSAI: Applications/UnkenyEditor/tools/iphone_trial
     steps:
       - name: Depot Nkentseu (les sous-modules publics)
         uses: actions/checkout@v4

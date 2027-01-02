@@ -14,7 +14,7 @@
 #   ⚠️ DEUX ECRIVAINS DU MEME FORMAT (une dette, ecrite) : le C++ pour Windows, ce script ailleurs. Le JUGE reste
 #   unique : NkLireGabarit (l'editeur relit, refuse une version, un format ou une empreinte qui ne sont pas les
 #   siens). Preuve locale de l'accord : ce script, lance en « windows » sur le joueur Windows, donne un gabarit que
-#   tools/banc_unkeny_gabarit.sh (GABARIT=...) accepte (s1, r2). La dette tombe quand l'editeur saura
+#   tools/bench_unkeny_template.sh (GABARIT=...) accepte (s1, r2). La dette tombe quand l'editeur saura
 #   --fabriquer-gabarit=linux|macos|web (ce script garde alors son role pour le seul Web, que l'editeur ne lance pas).
 #
 # USAGE

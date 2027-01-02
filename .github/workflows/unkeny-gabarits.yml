@@ -13,7 +13,7 @@
 # ecrit le meme sceau (memes cles), sur la plateforme meme : le joueur y dit ce qu'il est (--gabarit-info). Le Web
 # ne se lance pas en ligne de commande : sa version et son format se lisent dans les en-tetes du meme commit.
 #
-# D'APRES le flux des jeux (Applications/UnkenyEditor/data/nuage/unkeny-export.yml, celui de l'assistant du nuage,
+# D'APRES le flux des jeux (Applications/UnkenyEditor/data/cloud/unkeny-export.yml, celui de l'assistant du nuage,
 # NKEditorKit/Github/NkGhAssistant) : le meme jeton, la meme liste minimale de sous-modules, la meme Jenga.
 #   linux   ubuntu-latest  Linux-<Config>/UnkenyPlayer (X11, OpenGL, ALSA du systeme)
 #   macos   macos-latest   MacOS-<Config>/UnkenyPlayer.app (arm64 : la machine du runner)
