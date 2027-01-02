@@ -48,6 +48,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `ecs::NkDemandeEffet` | `ecs::NkEffectRequest` | struct |
 | `ecs::NkEffetFabrique` | `ecs::NkBuiltEffect` | struct |
 | `ecs::NkMulticastDelegate::Entree` | `ecs::NkMulticastDelegate::Input` | struct |
+| `ecs::NkObjectDelegates::Liaison` | `ecs::NkObjectDelegates::Binding` | struct |
 | `ecs::NkTimerManager::Minuterie` | `ecs::NkTimerManager::Timer` | struct |
 | `eprouvette::Envol` | `eprouvette::Takeoff` | struct |
 | `eprouvette::Etat` | `eprouvette::State` | struct |
@@ -77,12 +78,14 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkDispersionStats` | `NkScatterStats` | struct |
 | `NkGameModeSystem::Classe` | `NkGameModeSystem::Class` | struct |
 | `NkHUDSystem::Entree` | `NkHUDSystem::Input` | struct |
+| `NkLuminaireNoge` | `NkNogeLuminaire` | struct |
 | `NkMobilierElement` | `NkFurnitureElement` | struct |
 | `NkMobilierNiveau` | `NkFurnitureLevel` | struct |
 | `NkMobilierPiece` | `NkFurniturePart` | struct |
 | `NkMobilierPose` | `NkFurniturePose` | struct |
 | `NkMobilierReglages` | `NkFurnitureSettings` | struct |
 | `NkPhysicsSystem::PaireContact` | `NkPhysicsSystem::ContactPair` | struct |
+| `NkPlayerInputSystem::Liaison` | `NkPlayerInputSystem::Binding` | struct |
 | `NkReglagesRenduNoge` | `NkNogeRenderSettings` | struct |
 | `NkRenderSystem::NkMatricePrecedente` | `NkRenderSystem::NkPreviousMatrix` | struct |
 | `NkRoutesReglages` | `NkRoadsSettings` | struct |
@@ -103,6 +106,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkVegetationSystem::Vue` | `NkVegetationSystem::View` | struct |
 | `nogedemo::NkDemoCameraOrbite` | `nogedemo::NkDemoCameraOrbit` | struct |
 | `nogedemo::NkDemoEtat` | `nogedemo::NkDemoState` | struct |
+| `renderer::NkRrMorceau` | `renderer::NkRrChunk` | struct |
+| `renderer::NkRrPrecalculApplique` | `renderer::NkRrAppliedBake` | struct |
 | `scripts::NkChampMoteur` | `scripts::NkEngineField` | struct |
 | `scripts::NkComposantMoteur` | `scripts::NkEngineComponent` | struct |
 | `scripts::NkDemandeSonScript` | `scripts::NkScriptSoundRequest` | struct |
@@ -174,6 +179,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkArbreCuitTex::NK_ARBRE_CUIT_TEX_ECORCE_NORMALE` | `NkBakedTreeTex::NK_BAKED_TREE_TEX_BARK_NORMAL` | enum value |
 | `NkArbreCuitTex::NK_ARBRE_CUIT_TEX_FEUILLES` | `NkBakedTreeTex::NK_BAKED_TREE_TEX_LEAVES` | enum value |
 | `NkArbreCuitTex::NK_ARBRE_CUIT_TEX_IMPOSTEUR` | `NkBakedTreeTex::NK_BAKED_TREE_TEX_IMPOSTOR` | enum value |
+| `NkCellulesSystem::Etat::Absente` | `NkCellSystem::State::Absent` | enum value |
 | `NkCellulesSystem::Etat::Chargee` | `NkCellSystem::State::Loaded` | enum value |
 | `NkCellulesSystem::Etat::Demandee` | `NkCellSystem::State::Requested` | enum value |
 | `NkCellulesSystem::Etat::EnCreation` | `NkCellSystem::State::Creating` | enum value |
@@ -190,6 +196,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkTriNoge::Aucun` | `NkNogeSort::None` | enum value |
 | `NkTriNoge::Champ` | `NkNogeSort::Field` | enum value |
 | `NkTriNoge::Ombre` | `NkNogeSort::Shadow` | enum value |
+| `scripts::NkFormeDebogage::NK_BOITE` | `scripts::NkDebugShape::NK_BOX` | enum value |
 | `scripts::NkFormeDebogage::NK_LIGNE` | `scripts::NkDebugShape::NK_LINE` | enum value |
 | `scripts::NkRappelActeur::kActeurOnPossess` | `scripts::NkActorCallback::kActorOnPossess` | enum value |
 | `scripts::NkRappelActeur::kActeurOnUnPossess` | `scripts::NkActorCallback::kActorOnUnPossess` | enum value |
@@ -202,7 +209,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkTypeChamp::Entier` | `scripts::NkScriptFieldType::Integer` | enum value |
 | `scripts::NkTypeChamp::Entite` | `scripts::NkScriptFieldType::Entity` | enum value |
 | `scripts::NkTypeChamp::Reel` | `scripts::NkScriptFieldType::Real` | enum value |
-| `ecs::CSharpInternals::NkCS_DireRefusScene` | `ecs::CSharpInternals::NkCS_DireRefusalScene` | function |
+| `ecs::CSharpInternals::NkCS_DireRefusScene` | `ecs::CSharpInternals::NkCS_ReportSceneRefusal` | function |
 | `ecs::CSharpInternals::NkCS_ErreurScenes` | `ecs::CSharpInternals::NkCS_ErrorScenes` | function |
 | `ecs::CSharpInternals::NkCS_LierScenes` | `ecs::CSharpInternals::NkCS_LinkScenes` | function |
 | `ecs::CSharpInternals::NkCS_ScenesLiees` | `ecs::CSharpInternals::NkCS_LinkedScenes` | function |
@@ -210,8 +217,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `ecs::NkAppelerScripts` | `ecs::NkCallScripts` | function |
 | `ecs::NkCalculerCamera` | `ecs::NkComputeCamera` | function |
 | `ecs::NkCouleurHUD` | `ecs::NkHUDColor` | function |
-| `ecs::NkCubeUniteDansLeChamp` | `ecs::NkUnitCubeInField` | function |
-| `ecs::NkEncoreLa` | `ecs::NkStillLa` | function |
+| `ecs::NkCubeUniteDansLeChamp` | `ecs::NkUnitCubeInView` | function |
+| `ecs::NkEncoreLa` | `ecs::NkStillThere` | function |
 | `ecs::NkFabriquerEffet` | `ecs::NkMakeEffect` | function |
 | `ecs::NkMateriauAppliquer` | `ecs::NkMaterialApply` | function |
 | `ecs::NkMateriauDebutImage` | `ecs::NkMaterialBeginFrame` | function |
@@ -229,9 +236,10 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `ecs::NkPoserVueSolide` | `ecs::NkSetSolidView` | function |
 | `ecs::NkResoudreMateriau` | `ecs::NkResolveMaterial` | function |
 | `ecs::NkTracerHUD` | `ecs::NkDrawHUD` | function |
-| `ecs::NkTracerHUDsJoueurs` | `ecs::NkDrawHUDsPlayers` | function |
+| `ecs::NkTracerHUDsJoueurs` | `ecs::NkDrawPlayerHUDs` | function |
 | `ecs::NkVueSolide` | `ecs::NkSolidView` | function |
 | `ecs::python_natif::Enregistrer` | `ecs::python_native::Register` | function |
+| `ecs::python_natif::TransformDe` | `ecs::python_native::TransformOf` | function |
 | `ecs::RegisterSceneLifecycleCourante` | `ecs::RegisterSceneCurrentLifecycle` | function |
 | `eprouvette::Construire` | `eprouvette::Build` | function |
 | `eprouvette::DemiEcartementPieds` | `eprouvette::HalfFeetSpread` | function |
@@ -373,9 +381,9 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkScriptNomEnum` | `scripts::NkScriptNameEnum` | function |
 | `scripts::NkScriptValeurEnum` | `scripts::NkScriptValueEnum` | function |
 | `scripts::NkValeurInstance` | `scripts::NkValueInstance` | function |
-| `tampon::Noter` | `tampon::Record` | function |
+| `tampon::Noter` | `buffer::Record` | function |
 | `ecs::NkActorHote::Acteur` | `ecs::NkActorHost::Actor` | method |
-| `ecs::NkBehaviour::ArreterTaches` | `ecs::NkBehaviour::StopSpots` | method |
+| `ecs::NkBehaviour::ArreterTaches` | `ecs::NkBehaviour::StopTasks` | method |
 | `ecs::NkBehaviour::LibererPoignee` | `ecs::NkBehaviour::ReleaseHandle` | method |
 | `ecs::NkBehaviour::Proprietaire` | `ecs::NkBehaviour::Owner` | method |
 | `ecs::NkBehaviourSystem::DemarrerEnAttente` | `ecs::NkBehaviourSystem::StartPending` | method |
@@ -435,7 +443,9 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkApplication::ImagePendantRedim` | `NkApplication::ImageDuringResize` | method |
 | `NkApplication::OnApresImage` | `NkApplication::OnAfterImage` | method |
 | `NkApplication::UneImage` | `NkApplication::OneFrame` | method |
+| `NkArbreCuitFichier::Decoder` | `NkBakedTreeFile::Decode` | method |
 | `NkArbreCuitFichier::Ecrire` | `NkBakedTreeFile::Write` | method |
+| `NkArbreCuitFichier::Encoder` | `NkBakedTreeFile::Encode` | method |
 | `NkArbreCuitFichier::Lire` | `NkBakedTreeFile::Read` | method |
 | `NkArbreCuitFichier::OrienterPbr` | `NkBakedTreeFile::OrientPbr` | method |
 | `NkBancMouvement::Armer` | `NkMovementBench::Arm` | method |
@@ -497,11 +507,11 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkEngineLayer::GetHUDTextesTraces` | `NkEngineLayer::GetHUDTextsTraces` | method |
 | `NkEngineLayer::LirePointeurEtApplication` | `NkEngineLayer::ReadPointerAndApplication` | method |
 | `NkEngineLayer::MutationCycleFige` | `NkEngineLayer::MutationFrozenCycle` | method |
-| `NkEngineLayer::TracerLeHUD` | `NkEngineLayer::DrawLeHUD` | method |
+| `NkEngineLayer::TracerLeHUD` | `NkEngineLayer::DrawHUD` | method |
 | `NkGameModeSystem::SurPossession` | `NkGameModeSystem::OnPossession` | method |
-| `NkLayerStack::rend` | `NkLayerStack::renders` | method |
 | `NkMobilier::Charger` | `NkFurniture::Load` | method |
 | `NkMobilier::Croisement` | `NkFurniture::Crossing` | method |
+| `NkMobilier::Placer` | `NkFurniture::Place` | method |
 | `NkMobilier::Trouver` | `NkFurniture::Find` | method |
 | `NkOrigineRendu::Arrondi` | `NkRenderOrigin::Rounded` | method |
 | `NkOrigineRendu::Origine` | `NkRenderOrigin::Origin` | method |
@@ -531,6 +541,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkRoutes::Aplanir` | `NkRoads::Flatten` | method |
 | `NkRoutes::Hauteur` | `NkRoads::Height` | method |
 | `NkRoutes::HauteurTriangles` | `NkRoads::HeightTriangles` | method |
+| `NkRoutes::Lisser` | `NkRoads::Smooth` | method |
 | `NkRoutes::PlusProche` | `NkRoads::Nearest` | method |
 | `NkRoutes::Ruban` | `NkRoads::Ribbon` | method |
 | `NkRoutes::Tracer` | `NkRoads::Draw` | method |
@@ -545,7 +556,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkTerrainSystem::Mettre` | `NkTerrainSystem::Refresh` | method |
 | `NkTerrainSystem::Niveaux` | `NkTerrainSystem::Levels` | method |
 | `NkTerrainSystem::Pas` | `NkTerrainSystem::Step` | method |
-| `NkTerrainSystem::Paver` | `NkTerrainSystem::Pave` | method |
+| `NkTerrainSystem::Paver` | `NkTerrainSystem::Tile` | method |
 | `NkTerrainSystem::Recalculer` | `NkTerrainSystem::Recompute` | method |
 | `NkTerrainSystem::SetCarte` | `NkTerrainSystem::SetMap` | method |
 | `NkTerrainSystem::SetCouleurs` | `NkTerrainSystem::SetColors` | method |
@@ -591,7 +602,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkVegetationSystem::TrianglesNiveau` | `NkVegetationSystem::TrianglesLevel` | method |
 | `NkVegetationSystem::Vue::Voit` | `NkVegetationSystem::View::Sees` | method |
 | `NkVisibilitySystem::Envoyer` | `NkVisibilitySystem::Send` | method |
-| `NkWaterSystem::Paver` | `NkWaterSystem::Pave` | method |
+| `NkWaterSystem::Paver` | `NkWaterSystem::Tile` | method |
 | `NkWaterSystem::SetFond` | `NkWaterSystem::SetBackground` | method |
 | `noge::NkVehicleTuningDoc::LisBool` | `noge::NkVehicleTuningDoc::ReadBool` | method |
 | `noge::NkVehicleTuningDoc::LisFloat` | `noge::NkVehicleTuningDoc::ReadFloat` | method |
@@ -733,6 +744,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkHoteBlueprint::PoserReel` | `scripts::NkBlueprintHost::SetReal` | method |
 | `scripts::NkHoteBlueprint::PoserValeurInstance` | `scripts::NkBlueprintHost::SetInstanceValue` | method |
 | `scripts::NkHoteBlueprint::PoserVariable` | `scripts::NkBlueprintHost::SetVariable` | method |
+| `scripts::NkHoteBlueprint::Reconstruire` | `scripts::NkBlueprintHost::Rebuild` | method |
 | `scripts::NkHoteBlueprint::Repondre` | `scripts::NkBlueprintHost::Respond` | method |
 | `scripts::NkHoteBlueprint::RetablirVariable` | `scripts::NkBlueprintHost::RestoreVariable` | method |
 | `scripts::NkHoteBlueprint::SetJournalNiveaux` | `scripts::NkBlueprintHost::SetLogLevels` | method |
@@ -863,6 +875,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkHoteScript::DesarmerTout` | `scripts::NkScriptHost::DisarmAll` | method |
 | `scripts::NkHoteScript::DessinerRectangle` | `scripts::NkScriptHost::DrawRectangle` | method |
 | `scripts::NkHoteScript::DessinerTexte` | `scripts::NkScriptHost::DrawScreenText` | method |
+| `scripts::NkHoteScript::Detruire` | `scripts::NkScriptHost::DestroyEntity` | method |
 | `scripts::NkHoteScript::DiffuserDelegue` | `scripts::NkScriptHost::BroadcastDelegate` | method |
 | `scripts::NkHoteScript::EcrireChamp` | `scripts::NkScriptHost::WriteField` | method |
 | `scripts::NkHoteScript::Entrees` | `scripts::NkScriptHost::Inputs` | method |
@@ -901,6 +914,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkHoteScript::PasDuMonde` | `scripts::NkScriptHost::WorldStep` | method |
 | `scripts::NkHoteScript::RechargerScene` | `scripts::NkScriptHost::ReloadScene` | method |
 | `scripts::NkHoteScript::Retirer` | `scripts::NkScriptHost::Remove` | method |
+| `scripts::NkHoteScript::ScriptsVivants` | `scripts::NkScriptHost::LiveScripts` | method |
 | `scripts::NkHoteScript::SetJournal` | `scripts::NkScriptHost::SetLog` | method |
 | `scripts::NkHoteScript::SonsJoues` | `scripts::NkScriptHost::PlayedSounds` | method |
 | `scripts::NkHoteScript::SystemeInscrit` | `scripts::NkScriptHost::RegisteredSystem` | method |
@@ -912,6 +926,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkModeleGrapheBlueprint::Annuler` | `scripts::NkBlueprintGraphModel::Cancel` | method |
 | `scripts::NkModeleGrapheBlueprint::AttributAVenir` | `scripts::NkBlueprintGraphModel::UpcomingAttribute` | method |
 | `scripts::NkModeleGrapheBlueprint::Charger` | `scripts::NkBlueprintGraphModel::Load` | method |
+| `scripts::NkModeleGrapheBlueprint::Chercher` | `scripts::NkBlueprintGraphModel::FindNodes` | method |
 | `scripts::NkModeleGrapheBlueprint::CommencerGroupe` | `scripts::NkBlueprintGraphModel::BeginGroup` | method |
 | `scripts::NkModeleGrapheBlueprint::Commettre` | `scripts::NkBlueprintGraphModel::Commit` | method |
 | `scripts::NkModeleGrapheBlueprint::ConstruirePalette` | `scripts::NkBlueprintGraphModel::BuildPalette` | method |
@@ -932,6 +947,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkModeleGrapheBlueprint::FinirGroupe` | `scripts::NkBlueprintGraphModel::FinishGroup` | method |
 | `scripts::NkModeleGrapheBlueprint::Fonction` | `scripts::NkBlueprintGraphModel::Function` | method |
 | `scripts::NkModeleGrapheBlueprint::Graphe` | `scripts::NkBlueprintGraphModel::Graph` | method |
+| `scripts::NkModeleGrapheBlueprint::Instantane` | `scripts::NkBlueprintGraphModel::TakeSnapshot` | method |
 | `scripts::NkModeleGrapheBlueprint::LireAttributsEnCommentaire` | `scripts::NkBlueprintGraphModel::ReadAttributesInComment` | method |
 | `scripts::NkModeleGrapheBlueprint::NombreFonctions` | `scripts::NkBlueprintGraphModel::FunctionCount` | method |
 | `scripts::NkModeleGrapheBlueprint::NombrePalette` | `scripts::NkBlueprintGraphModel::PaletteCount` | method |
@@ -948,6 +964,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkModeleGrapheBlueprint::Relire` | `scripts::NkBlueprintGraphModel::Reread` | method |
 | `scripts::NkModeleGrapheBlueprint::RelireFichier` | `scripts::NkBlueprintGraphModel::RereadFile` | method |
 | `scripts::NkModeleGrapheBlueprint::RepartirHistorique` | `scripts::NkBlueprintGraphModel::DistributeHistory` | method |
+| `scripts::NkModeleGrapheBlueprint::Restaurer` | `scripts::NkBlueprintGraphModel::Restore` | method |
 | `scripts::NkModeleGrapheBlueprint::RetirerNoeud` | `scripts::NkBlueprintGraphModel::RemoveNode` | method |
 | `scripts::NkModeleGrapheBlueprint::RetirerPlusieurs` | `scripts::NkBlueprintGraphModel::RemoveSeveral` | method |
 | `scripts::NkModeleGrapheBlueprint::TrouverDansPalette` | `scripts::NkBlueprintGraphModel::FindInPalette` | method |
@@ -961,8 +978,13 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkScenesScript::Demander` | `scripts::NkScenesScript::Request` | method |
 | `scripts::NkScenesScript::DemanderRechargement` | `scripts::NkScenesScript::RequestReload` | method |
 | `scripts::NkSortieSonScript::Jouer` | `scripts::NkScriptSoundOutput::Play` | method |
+| `scripts::NkSourceBlueprint::AppliquerEcart` | `scripts::NkSourceBlueprint::ApplyGap` | method |
 | `scripts::NkSourceBlueprint::DerniersGestes` | `scripts::NkSourceBlueprint::LastGestures` | method |
+| `scripts::NkSourceBlueprint::Domaine` | `scripts::NkSourceBlueprint::Domain` | method |
+| `scripts::NkSourceBlueprint::Graphe` | `scripts::NkSourceBlueprint::Graph` | method |
 | `scripts::NkSourceBlueprint::Modele` | `scripts::NkSourceBlueprint::Model` | method |
+| `scripts::NkSourceBlueprint::NatureDe` | `scripts::NkSourceBlueprint::KindOf` | method |
+| `scripts::NkSourceBlueprint::Poser` | `scripts::NkSourceBlueprint::Set` | method |
 | `scripts::NkSourceBlueprint::Toucher` | `scripts::NkSourceBlueprint::Touch` | method |
 | `scripts::NkSystemeScript::Desarmer` | `scripts::NkScriptedSystem::Disarm` | method |
 | `scripts::NkSystemeScript::Indice` | `scripts::NkScriptedSystem::Index` | method |
@@ -976,8 +998,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `ecs::NkBehaviourHost::actif` | `ecs::NkBehaviourHost::active` | field |
 | `ecs::NkBehaviourLateSystem::mAppels` | `ecs::NkBehaviourLateSystem::mCalls` | field |
 | `ecs::NkBehaviourSystem::mAppels` | `ecs::NkBehaviourSystem::mCalls` | field |
-| `ecs::NkCameraMatrices::avant` | `ecs::NkCameraMatrices::before` | field |
-| `ecs::NkCameraMatrices::haut` | `ecs::NkCameraMatrices::top` | field |
+| `ecs::NkCameraMatrices::avant` | `ecs::NkCameraMatrices::forward` | field |
+| `ecs::NkCameraMatrices::haut` | `ecs::NkCameraMatrices::up` | field |
 | `ecs::NkCameraMatrices::vue` | `ecs::NkCameraMatrices::view` | field |
 | `ecs::NkCameraMatrices::vueProjection` | `ecs::NkCameraMatrices::viewProjection` | field |
 | `ecs::NkComposantsGardes::noms` | `ecs::NkKeptComponents::names` | field |
@@ -1015,13 +1037,13 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `ecs::NkMulticastDelegate::mEntrees` | `ecs::NkMulticastDelegate::mInputs` | field |
 | `ecs::NkMulticastDelegate::mProfondeur` | `ecs::NkMulticastDelegate::mDepth` | field |
 | `ecs::NkMulticastDelegate::mSuivant` | `ecs::NkMulticastDelegate::mNext` | field |
-| `ecs::NkObjectDelegates::Liaison::aLiberer` | `ecs::NkObjectDelegates::Liaison::aRelease` | field |
-| `ecs::NkObjectDelegates::Liaison::cible` | `ecs::NkObjectDelegates::Liaison::target` | field |
-| `ecs::NkObjectDelegates::Liaison::ecouteur` | `ecs::NkObjectDelegates::Liaison::listener` | field |
-| `ecs::NkObjectDelegates::Liaison::enCours` | `ecs::NkObjectDelegates::Liaison::inProgress` | field |
-| `ecs::NkObjectDelegates::Liaison::liberation` | `ecs::NkObjectDelegates::Liaison::release` | field |
-| `ecs::NkObjectDelegates::Liaison::morte` | `ecs::NkObjectDelegates::Liaison::dead` | field |
-| `ecs::NkObjectDelegates::Liaison::nom` | `ecs::NkObjectDelegates::Liaison::name` | field |
+| `ecs::NkObjectDelegates::Liaison::aLiberer` | `ecs::NkObjectDelegates::Binding::aRelease` | field |
+| `ecs::NkObjectDelegates::Liaison::cible` | `ecs::NkObjectDelegates::Binding::target` | field |
+| `ecs::NkObjectDelegates::Liaison::ecouteur` | `ecs::NkObjectDelegates::Binding::listener` | field |
+| `ecs::NkObjectDelegates::Liaison::enCours` | `ecs::NkObjectDelegates::Binding::inProgress` | field |
+| `ecs::NkObjectDelegates::Liaison::liberation` | `ecs::NkObjectDelegates::Binding::release` | field |
+| `ecs::NkObjectDelegates::Liaison::morte` | `ecs::NkObjectDelegates::Binding::dead` | field |
+| `ecs::NkObjectDelegates::Liaison::nom` | `ecs::NkObjectDelegates::Binding::name` | field |
 | `ecs::NkObjectDelegates::mLiaisons` | `ecs::NkObjectDelegates::mBindings` | field |
 | `ecs::NkObjectDelegates::mProfondeur` | `ecs::NkObjectDelegates::mDepth` | field |
 | `ecs::NkObjectDelegates::mSuivant` | `ecs::NkObjectDelegates::mNext` | field |
@@ -1169,12 +1191,12 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `jeu_genere::Poison::degatsParS` | `jeu_genere::Poison::damageByS` | field |
 | `jeu_genere::Poison::resteS` | `jeu_genere::Poison::remainingS` | field |
 | `jeu_genere::Vie::regenParS` | `jeu_genere::Life::regenByS` | field |
-| `monde_brut::Lu::apresRetrait` | `monde_brut::ReadResult::afterRemoval` | field |
-| `monde_brut::Lu::migre` | `monde_brut::ReadResult::migrates` | field |
-| `monde_brut::Pas::decalageRegen` | `monde_brut::Step::offsetRegen` | field |
-| `monde_brut::Recu::dernier` | `monde_brut::Received::last` | field |
-| `monde_brut::Recu::nombre` | `monde_brut::Received::count` | field |
-| `monde_brut::Temoin::valeur` | `monde_brut::Temoin::value` | field |
+| `monde_brut::Lu::apresRetrait` | `raw_world::ReadResult::afterRemoval` | field |
+| `monde_brut::Lu::migre` | `raw_world::ReadResult::migrates` | field |
+| `monde_brut::Pas::decalageRegen` | `raw_world::Step::offsetRegen` | field |
+| `monde_brut::Recu::dernier` | `raw_world::Received::last` | field |
+| `monde_brut::Recu::nombre` | `raw_world::Received::count` | field |
+| `monde_brut::Temoin::valeur` | `raw_world::Witness::value` | field |
 | `monjeu::Poison::degatsParS` | `monjeu::Poison::damageByS` | field |
 | `monjeu::Poison::resteS` | `monjeu::Poison::remainingS` | field |
 | `monjeu::Vie::regenParS` | `monjeu::Life::regenByS` | field |
@@ -1185,12 +1207,14 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkApplication::NkEtatBoucle::pasImage` | `NkApplication::NkLoopState::stepImage` | field |
 | `NkApplicationConfig::expositionAuto` | `NkApplicationConfig::autoExposure` | field |
 | `NkApplicationConfig::renduRealiste` | `NkApplicationConfig::realisticRender` | field |
+| `NkArbreCuit::boite` | `NkBakedTree::box` | field |
 | `NkArbreCuit::empreinte` | `NkBakedTree::fingerprint` | field |
 | `NkArbreCuit::essence` | `NkBakedTree::species` | field |
 | `NkArbreCuit::graine` | `NkBakedTree::seed` | field |
 | `NkArbreCuit::hauteur` | `NkBakedTree::height` | field |
 | `NkArbreCuit::niveaux` | `NkBakedTree::levels` | field |
 | `NkArbreCuit::rayon` | `NkBakedTree::radius` | field |
+| `NkArbreCuitNiveau::pieces` | `NkBakedTreeLevel::parts` | field |
 | `NkArbreCuitPiece::genre` | `NkBakedTreePart::kind` | field |
 | `NkArbreCuitTexture::genre` | `NkBakedTreeTexture::kind` | field |
 | `NkArbreCuitTexture::nom` | `NkBakedTreeTexture::name` | field |
@@ -1278,8 +1302,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkBancMouvementResultat::partClignotante` | `NkMovementBenchResult::flickeringPart` | field |
 | `NkBancMouvementResultat::partEnergieFeuillage` | `NkMovementBenchResult::foliageEnergyPart` | field |
 | `NkBancMouvementResultat::partFeuillage` | `NkMovementBenchResult::foliagePart` | field |
-| `NkBancSansStdAncien::marge` | `NkBancSansStdAncien::margin` | field |
-| `NkBancSansStdAncien::vitesse` | `NkBancSansStdAncien::speed` | field |
+| `NkBancSansStdAncien::marge` | `NkNoStdBenchOld::margin` | field |
+| `NkBancSansStdAncien::vitesse` | `NkNoStdBenchOld::speed` | field |
 | `NkCellulesSystem::Cellule::donnees` | `NkCellSystem::Cell::data` | field |
 | `NkCellulesSystem::Cellule::entites` | `NkCellSystem::Cell::entities` | field |
 | `NkCellulesSystem::Cellule::etat` | `NkCellSystem::Cell::state` | field |
@@ -1315,11 +1339,13 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkCellulesSystem::Stats::entites` | `NkCellSystem::Stats::entities` | field |
 | `NkCellulesSystem::Stats::libres` | `NkCellSystem::Stats::free` | field |
 | `NkCellulesSystem::Stats::msLecture` | `NkCellSystem::Stats::msRead` | field |
+| `NkCellulesSystem::Stats::msPrincipal` | `NkCellSystem::Stats::msMain` | field |
 | `NkCellulesSystem::Stats::msReposer` | `NkCellSystem::Stats::msReposition` | field |
 | `NkCellulesSystem::Stats::msTranches` | `NkCellSystem::Stats::msSlices` | field |
 | `NkCellulesSystem::Stats::reposees` | `NkCellSystem::Stats::repositioned` | field |
 | `NkCellulesSystem::Stats::reprises` | `NkCellSystem::Stats::reclaimed` | field |
 | `NkCellulesSystem::TypeObjet::couleur` | `NkCellSystem::ObjectType::color` | field |
+| `NkCellulesSystem::TypeObjet::maillage` | `NkCellSystem::ObjectType::mesh` | field |
 | `NkCellulesSystem::TypeObjet::ombre` | `NkCellSystem::ObjectType::shadow` | field |
 | `NkCellulesSystem::TypeObjet::taille` | `NkCellSystem::ObjectType::size` | field |
 | `NkChaussee::Local::largeur` | `NkRoadway::Local::width` | field |
@@ -1361,6 +1387,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkDispersionReglages::hHaut` | `NkScatterSettings::hTop` | field |
 | `NkDispersionReglages::hNul` | `NkScatterSettings::hZero` | field |
 | `NkDispersionReglages::hPlein` | `NkScatterSettings::hFull` | field |
+| `NkDispersionReglages::hSommet` | `NkScatterSettings::hSummit` | field |
 | `NkDispersionReglages::margeRoute` | `NkScatterSettings::roadMargin` | field |
 | `NkDispersionReglages::nDisques` | `NkScatterSettings::nDisks` | field |
 | `NkDispersionReglages::pasGraines` | `NkScatterSettings::seedStep` | field |
@@ -1390,8 +1417,9 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkHUDSystem::Entree::controleur` | `NkHUDSystem::Input::controller` | field |
 | `NkHUDSystem::mEntrees` | `NkHUDSystem::mInputs` | field |
 | `NkHUDSystem::mMonde` | `NkHUDSystem::mWorld` | field |
-| `NkLuminaireNoge::ecart` | `NkLuminaireNoge::gap` | field |
-| `NkLuminaireNoge::entite` | `NkLuminaireNoge::entity` | field |
+| `NkLuminaireNoge::ecart` | `NkNogeLuminaire::gap` | field |
+| `NkLuminaireNoge::entite` | `NkNogeLuminaire::entity` | field |
+| `NkMobilierElement::boite` | `NkFurnitureElement::box` | field |
 | `NkMobilierElement::fichier` | `NkFurnitureElement::file` | field |
 | `NkMobilierElement::hauteur` | `NkFurnitureElement::height` | field |
 | `NkMobilierElement::largeur` | `NkFurnitureElement::width` | field |
@@ -1401,17 +1429,18 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkMobilierElement::tranches` | `NkFurnitureElement::slices` | field |
 | `NkMobilierElement::tranchesSansNiveau` | `NkFurnitureElement::slicesWithoutLevel` | field |
 | `NkMobilierElement::trianglesCatalogue` | `NkFurnitureElement::catalogTriangles` | field |
+| `NkMobilierNiveau::pieces` | `NkFurnitureLevel::parts` | field |
 | `NkMobilierPiece::couleur` | `NkFurniturePart::color` | field |
 | `NkMobilierPiece::rugosite` | `NkFurniturePart::roughness` | field |
 | `NkMobilierPose::genre` | `NkFurniturePose::kind` | field |
 | `NkMobilierPose::lacet` | `NkFurniturePose::yaw` | field |
 | `NkMobilierPose::rayon` | `NkFurniturePose::radius` | field |
 | `NkMobilierReglages::dLampadaire` | `NkFurnitureSettings::dStreetlight` | field |
-| `NkMobilierReglages::lotQuartier` | `NkFurnitureSettings::districtBatch` | field |
-| `NkMobilierReglages::lotsParCote` | `NkFurnitureSettings::batchesPerSide` | field |
+| `NkMobilierReglages::lotQuartier` | `NkFurnitureSettings::districtLot` | field |
+| `NkMobilierReglages::lotsParCote` | `NkFurnitureSettings::lotsPerSide` | field |
 | `NkMobilierReglages::parNiveau` | `NkFurnitureSettings::byLevel` | field |
-| `NkMobilierReglages::pasArret` | `NkFurnitureSettings::stopStep` | field |
-| `NkMobilierReglages::pasBorne` | `NkFurnitureSettings::boundStep` | field |
+| `NkMobilierReglages::pasArret` | `NkFurnitureSettings::busStopStep` | field |
+| `NkMobilierReglages::pasBorne` | `NkFurnitureSettings::bollardStep` | field |
 | `NkMobilierReglages::pasLampadaire` | `NkFurnitureSettings::streetlightStep` | field |
 | `NkMobilierReglages::pasPoteau` | `NkFurnitureSettings::poleStep` | field |
 | `NkOrigineRendu::mOrigine` | `NkRenderOrigin::mOrigin` | field |
@@ -1422,11 +1451,11 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkPhysicsSystem::mPairesAvant` | `NkPhysicsSystem::mPreviousPairs` | field |
 | `NkPhysicsSystem::mPas` | `NkPhysicsSystem::mStep` | field |
 | `NkPhysicsSystem::mVuAuPas` | `NkPhysicsSystem::mSeenAtStep` | field |
-| `NkPlayerInputSystem::Liaison::liberation` | `NkPlayerInputSystem::Liaison::release` | field |
-| `NkPlayerInputSystem::Liaison::morte` | `NkPlayerInputSystem::Liaison::dead` | field |
-| `NkPlayerInputSystem::Liaison::pion` | `NkPlayerInputSystem::Liaison::pawn` | field |
-| `NkPlayerInputSystem::Liaison::proprietaire` | `NkPlayerInputSystem::Liaison::owner` | field |
-| `NkPlayerInputSystem::Liaison::sorte` | `NkPlayerInputSystem::Liaison::kind` | field |
+| `NkPlayerInputSystem::Liaison::liberation` | `NkPlayerInputSystem::Binding::release` | field |
+| `NkPlayerInputSystem::Liaison::morte` | `NkPlayerInputSystem::Binding::dead` | field |
+| `NkPlayerInputSystem::Liaison::pion` | `NkPlayerInputSystem::Binding::pawn` | field |
+| `NkPlayerInputSystem::Liaison::proprietaire` | `NkPlayerInputSystem::Binding::owner` | field |
+| `NkPlayerInputSystem::Liaison::sorte` | `NkPlayerInputSystem::Binding::kind` | field |
 | `NkPlayerInputSystem::mCartes` | `NkPlayerInputSystem::mMaps` | field |
 | `NkPlayerInputSystem::mLiaisons` | `NkPlayerInputSystem::mBindings` | field |
 | `NkPlayerInputSystem::mMonde` | `NkPlayerInputSystem::mWorld` | field |
@@ -1443,7 +1472,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkPointerSystem::mRayonDonne` | `NkPointerSystem::mRayGiven` | field |
 | `NkPointerSystem::mRayonOrigine` | `NkPointerSystem::mRayOrigin` | field |
 | `NkPointerSystem::mSurvolee` | `NkPointerSystem::mHovered` | field |
-| `NkReglagesRenduNoge::ambianceCiel` | `NkNogeRenderSettings::ambianceSky` | field |
+| `NkReglagesRenduNoge::ambianceCiel` | `NkNogeRenderSettings::ambienceSky` | field |
 | `NkReglagesRenduNoge::ancien` | `NkNogeRenderSettings::old` | field |
 | `NkReglagesRenduNoge::arretExpoIL` | `NkNogeRenderSettings::stopExpoIL` | field |
 | `NkReglagesRenduNoge::brume` | `NkNogeRenderSettings::fog` | field |
@@ -1483,6 +1512,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkRenderSystem::mTriGardes` | `NkRenderSystem::mSortKept` | field |
 | `NkRenderSystem::mTriLumieres` | `NkRenderSystem::mLightSort` | field |
 | `NkRenderSystem::mTriOtes` | `NkRenderSystem::mSortRemoved` | field |
+| `NkRenderSystem::NkMatricePrecedente::maillage` | `NkRenderSystem::NkPreviousMatrix::mesh` | field |
 | `NkRenderSystem::NkMatricePrecedente::monde` | `NkRenderSystem::NkPreviousMatrix::world` | field |
 | `NkRoute::accotement` | `NkRoute::shoulder` | field |
 | `NkRoute::axe` | `NkRoute::axis` | field |
@@ -1500,8 +1530,10 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkRoutesReglages::surcout` | `NkRoadsSettings::overhead` | field |
 | `NkSceneRealisteNoge::entites` | `NkNogeRealisticScene::entities` | field |
 | `NkSceneRealisteNoge::grille` | `NkNogeRealisticScene::grid` | field |
+| `NkSceneRealisteNoge::lue` | `NkNogeRealisticScene::wasRead` | field |
 | `NkSceneRealisteNoge::lumiere` | `NkNogeRealisticScene::light` | field |
 | `NkSceneRealisteNoge::maillages` | `NkNogeRealisticScene::meshes` | field |
+| `NkSceneRealisteNoge::matieres` | `NkNogeRealisticScene::materials` | field |
 | `NkSceneRealisteNoge::morceaux` | `NkNogeRealisticScene::chunks` | field |
 | `NkSceneRealisteNoge::refuses` | `NkNogeRealisticScene::rejected` | field |
 | `NkSceneRealisteNoge::sondesGrille` | `NkNogeRealisticScene::gridProbes` | field |
@@ -1520,6 +1552,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkTerrainIleParams::taille` | `NkIslandTerrainParams::size` | field |
 | `NkTerrainIleStats::bordMax` | `NkIslandTerrainStats::maxEdge` | field |
 | `NkTerrainIleStats::empreinte` | `NkIslandTerrainStats::fingerprint` | field |
+| `NkTerrainIleStats::partTerre` | `NkIslandTerrainStats::landShare` | field |
 | `NkTerrainSystem::mBloc` | `NkTerrainSystem::mBlock` | field |
 | `NkTerrainSystem::mCoin` | `NkTerrainSystem::mCorner` | field |
 | `NkTerrainSystem::mCouleurs` | `NkTerrainSystem::mColors` | field |
@@ -1533,6 +1566,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkTerrainSystem::mPasCarte` | `NkTerrainSystem::mMapStep` | field |
 | `NkTerrainSystem::mTrouFixe` | `NkTerrainSystem::mFixedHole` | field |
 | `NkTerrainSystem::Niveau::entite` | `NkTerrainSystem::Level::entity` | field |
+| `NkTerrainSystem::Niveau::maillage` | `NkTerrainSystem::Level::mesh` | field |
 | `NkTerrainSystem::Niveau::motif` | `NkTerrainSystem::Level::pattern` | field |
 | `NkTerrainSystem::Niveau::sommets` | `NkTerrainSystem::Level::vertices` | field |
 | `NkTerrainSystem::Niveau::trouValide` | `NkTerrainSystem::Level::validHole` | field |
@@ -1566,7 +1600,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkTraficPromu::mPas` | `NkPromotedTraffic::mStep` | field |
 | `NkTraficPromu::mPromus` | `NkPromotedTraffic::mPromoted` | field |
 | `NkTraficPromu::mTrafic` | `NkPromotedTraffic::mTraffic` | field |
-| `NkTraficPromu::Promu::chaine` | `NkPromotedTraffic::Promoted::string` | field |
+| `NkTraficPromu::Promu::chaine` | `NkPromotedTraffic::Promoted::drivetrain` | field |
 | `NkTraficPromu::Promu::voie` | `NkPromotedTraffic::Promoted::lane` | field |
 | `NkTraficPromu::Promu::voiture` | `NkPromotedTraffic::Promoted::car` | field |
 | `NkTraficPromu::Reglages::gainGaz` | `NkPromotedTraffic::Settings::throttleGain` | field |
@@ -1575,6 +1609,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkTraficPromu::Stats::retraits` | `NkPromotedTraffic::Stats::removals` | field |
 | `NkTraficPromu::Stats::vehicules` | `NkPromotedTraffic::Stats::vehicles` | field |
 | `NkTransformFinalSystem::mPassage` | `NkTransformFinalSystem::mPass` | field |
+| `NkTriChamp::plans` | `NkFieldSort::planes` | field |
 | `NkTriLumiere::figee` | `NkLightSort::frozen` | field |
 | `NkTriLumiere::marge` | `NkLightSort::margin` | field |
 | `NkTriLumiere::portee` | `NkLightSort::range` | field |
@@ -1585,6 +1620,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkVegetationSystem::Lot::arbres` | `NkVegetationSystem::Batch::trees` | field |
 | `NkVegetationSystem::Lot::coin` | `NkVegetationSystem::Batch::corner` | field |
 | `NkVegetationSystem::Lot::entite` | `NkVegetationSystem::Batch::entity` | field |
+| `NkVegetationSystem::Lot::maillage` | `NkVegetationSystem::Batch::mesh` | field |
 | `NkVegetationSystem::Lot::retires` | `NkVegetationSystem::Batch::removed` | field |
 | `NkVegetationSystem::Lot::sale` | `NkVegetationSystem::Batch::dirty` | field |
 | `NkVegetationSystem::mCoin` | `NkVegetationSystem::mCorner` | field |
@@ -1596,6 +1632,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkVegetationSystem::mNiveauGele` | `NkVegetationSystem::mFrozenLevel` | field |
 | `NkVegetationSystem::mPosDansLot` | `NkVegetationSystem::mPosInBatch` | field |
 | `NkVegetationSystem::mPret` | `NkVegetationSystem::mReady` | field |
+| `NkVegetationSystem::Piece::maillage` | `NkVegetationSystem::Part::mesh` | field |
 | `NkVegetationSystem::Piece::materiau` | `NkVegetationSystem::Part::material` | field |
 | `NkVegetationSystem::Reglages::budgetAppels` | `NkVegetationSystem::Settings::budgetCalls` | field |
 | `NkVegetationSystem::Reglages::couleursCouronne` | `NkVegetationSystem::Settings::crownColors` | field |
@@ -1624,9 +1661,9 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkVegetationSystem::Type::niveaux` | `NkVegetationSystem::Type::levels` | field |
 | `NkVegetationSystem::Type::rayon` | `NkVegetationSystem::Type::radius` | field |
 | `NkVegetationSystem::Type::triNiveau` | `NkVegetationSystem::Type::levelSort` | field |
-| `NkVegetationSystem::Vue::avant` | `NkVegetationSystem::View::before` | field |
+| `NkVegetationSystem::Vue::avant` | `NkVegetationSystem::View::forward` | field |
 | `NkVegetationSystem::Vue::droite` | `NkVegetationSystem::View::right` | field |
-| `NkVegetationSystem::Vue::haut` | `NkVegetationSystem::View::top` | field |
+| `NkVegetationSystem::Vue::haut` | `NkVegetationSystem::View::up` | field |
 | `NkVegetationSystem::Vue::loin` | `NkVegetationSystem::View::farDistance` | field |
 | `NkVegetationSystem::Vue::oeil` | `NkVegetationSystem::View::eye` | field |
 | `NkVegetationSystem::Vue::tanDemiY` | `NkVegetationSystem::View::tanHalfY` | field |
@@ -1637,6 +1674,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkVisibilitySystem::mMaintenant` | `NkVisibilitySystem::mNow` | field |
 | `NkVisibilitySystem::mSorties` | `NkVisibilitySystem::mOutputs` | field |
 | `NkVisibilitySystem::mVisibles` | `NkVisibilitySystem::mVisible` | field |
+| `NkVisibilitySystem::mVuALImage` | `NkVisibilitySystem::mSeenAtFrame` | field |
 | `NkWaterSystem::mCouleurFond` | `NkWaterSystem::mBackgroundColor` | field |
 | `NkWaterSystem::mFond` | `NkWaterSystem::mBackground` | field |
 | `NkWaterSystem::mFondCtx` | `NkWaterSystem::mBackgroundCtx` | field |
@@ -1710,12 +1748,14 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `posteconduite::PosteApp::mTemps` | `posteconduite::CockpitApp::mTime` | field |
 | `posteconduite::PosteApp::mVoiture` | `posteconduite::CockpitApp::mCar` | field |
 | `posteconduite::PosteApp::mVueProj` | `posteconduite::CockpitApp::mViewProj` | field |
+| `scripts::NkBlueprintComponent::attache` | `scripts::NkBlueprintComponent::attached` | field |
 | `scripts::NkBlueprintComponent::chemin` | `scripts::NkBlueprintComponent::path` | field |
 | `scripts::NkBlueprintComponent::classe` | `scripts::NkBlueprintComponent::className` | field |
 | `scripts::NkBlueprintComponent::creationNoms` | `scripts::NkBlueprintComponent::creationNames` | field |
 | `scripts::NkBlueprintComponent::creationValeurs` | `scripts::NkBlueprintComponent::creationValues` | field |
 | `scripts::NkBlueprintComponent::instanceNoms` | `scripts::NkBlueprintComponent::instanceNames` | field |
 | `scripts::NkBlueprintComponent::instanceValeurs` | `scripts::NkBlueprintComponent::instanceValues` | field |
+| `scripts::NkBlueprintComponent::refuse` | `scripts::NkBlueprintComponent::refused` | field |
 | `scripts::NkBlueprintEdition::mChemin` | `scripts::NkBlueprintEditing::mPath` | field |
 | `scripts::NkBlueprintEdition::mModifie` | `scripts::NkBlueprintEditing::mModified` | field |
 | `scripts::NkBlueprintEdition::mTexte` | `scripts::NkBlueprintEditing::mText` | field |
@@ -1742,6 +1782,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkEntreePaletteBp::entreesTypes` | `scripts::NkBpPaletteEntry::inputTypes` | field |
 | `scripts::NkEntreePaletteBp::evenement` | `scripts::NkBpPaletteEntry::event` | field |
 | `scripts::NkEntreePaletteBp::infobulle` | `scripts::NkBpPaletteEntry::tooltip` | field |
+| `scripts::NkEntreePaletteBp::libelle` | `scripts::NkBpPaletteEntry::label` | field |
 | `scripts::NkEntreePaletteBp::pur` | `scripts::NkBpPaletteEntry::pure` | field |
 | `scripts::NkEntreePaletteBp::sansSuite` | `scripts::NkBpPaletteEntry::noContinuation` | field |
 | `scripts::NkEntreePaletteBp::sortiesNoms` | `scripts::NkBpPaletteEntry::outputNames` | field |
@@ -1799,18 +1840,20 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkHoteBlueprint::Abonnement::fonction` | `scripts::NkBlueprintHost::Subscription::function` | field |
 | `scripts::NkHoteBlueprint::Abonnement::hote` | `scripts::NkBlueprintHost::Subscription::host` | field |
 | `scripts::NkHoteBlueprint::Bloc::octets` | `scripts::NkBlueprintHost::Block::bytes` | field |
+| `scripts::NkHoteBlueprint::Bloc::pris` | `scripts::NkBlueprintHost::Block::taken` | field |
 | `scripts::NkHoteBlueprint::Bloc::suivant` | `scripts::NkBlueprintHost::Block::next` | field |
 | `scripts::NkHoteBlueprint::Classe::fonctions` | `scripts::NkBlueprintHost::Class::functions` | field |
 | `scripts::NkHoteBlueprint::Classe::groupe` | `scripts::NkBlueprintHost::Class::group` | field |
 | `scripts::NkHoteBlueprint::Classe::nom` | `scripts::NkBlueprintHost::Class::name` | field |
 | `scripts::NkHoteBlueprint::Classe::nomDurable` | `scripts::NkBlueprintHost::Class::durableName` | field |
-| `scripts::NkHoteBlueprint::Classe::pointsArret` | `scripts::NkBlueprintHost::Class::stopPoints` | field |
+| `scripts::NkHoteBlueprint::Classe::pointsArret` | `scripts::NkBlueprintHost::Class::breakpoints` | field |
 | `scripts::NkHoteBlueprint::Classe::programme` | `scripts::NkBlueprintHost::Class::program` | field |
 | `scripts::NkHoteBlueprint::Classe::rappels` | `scripts::NkBlueprintHost::Class::callbacks` | field |
 | `scripts::NkHoteBlueprint::Classe::reglables` | `scripts::NkBlueprintHost::Class::adjustable` | field |
 | `scripts::NkHoteBlueprint::Classe::systeme` | `scripts::NkBlueprintHost::Class::system` | field |
 | `scripts::NkHoteBlueprint::Classe::TimelineResolue::evenements` | `scripts::NkBlueprintHost::Class::ResolvedTimeline::events` | field |
 | `scripts::NkHoteBlueprint::Classe::TimelineResolue::fin` | `scripts::NkBlueprintHost::Class::ResolvedTimeline::end` | field |
+| `scripts::NkHoteBlueprint::Classe::TimelineResolue::miseAJour` | `scripts::NkBlueprintHost::Class::ResolvedTimeline::updateFunction` | field |
 | `scripts::NkHoteBlueprint::Coroutine::attente` | `scripts::NkBlueprintHost::Coroutine::pending` | field |
 | `scripts::NkHoteBlueprint::Coroutine::attenteInitiale` | `scripts::NkBlueprintHost::Coroutine::initialPending` | field |
 | `scripts::NkHoteBlueprint::Coroutine::demarree` | `scripts::NkBlueprintHost::Coroutine::started` | field |
@@ -1843,6 +1886,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkHoteBlueprint::mGeneres` | `scripts::NkBlueprintHost::mGenerated` | field |
 | `scripts::NkHoteBlueprint::mJournalNiveaux` | `scripts::NkBlueprintHost::mLogLevels` | field |
 | `scripts::NkHoteBlueprint::mJournalNiveauxDonnees` | `scripts::NkBlueprintHost::mLogLevelData` | field |
+| `scripts::NkHoteBlueprint::mLocaux` | `scripts::NkBlueprintHost::mLocals` | field |
 | `scripts::NkHoteBlueprint::mNbArgs` | `scripts::NkBlueprintHost::mArgCount` | field |
 | `scripts::NkHoteBlueprint::mNoms` | `scripts::NkBlueprintHost::mNames` | field |
 | `scripts::NkHoteBlueprint::mPile` | `scripts::NkBlueprintHost::mStack` | field |
@@ -1850,6 +1894,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkHoteBlueprint::mProfondeur` | `scripts::NkBlueprintHost::mDepth` | field |
 | `scripts::NkHoteBlueprint::mRegistres` | `scripts::NkBlueprintHost::mRegistries` | field |
 | `scripts::NkHoteBlueprint::mSeuilGeneral` | `scripts::NkBlueprintHost::mGeneralThreshold` | field |
+| `scripts::NkHoteBlueprint::mSeuils` | `scripts::NkBlueprintHost::mThresholds` | field |
 | `scripts::NkHoteBlueprint::mSystemes` | `scripts::NkBlueprintHost::mSystems` | field |
 | `scripts::NkHoteBlueprint::mTextes` | `scripts::NkBlueprintHost::mTexts` | field |
 | `scripts::NkHoteBlueprint::Seuil::categorie` | `scripts::NkBlueprintHost::Threshold::category` | field |
@@ -1973,6 +2018,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkTraceDebogage::couleur` | `scripts::NkDebugTrace::color` | field |
 | `scripts::NkTraceDebogage::forme` | `scripts::NkDebugTrace::shape` | field |
 | `scripts::NkTraceDebogage::rayon` | `scripts::NkDebugTrace::radius` | field |
+| `scripts::NkTraceDebogage::vie` | `scripts::NkDebugTrace::lifetime` | field |
 | `scripts::NkValeurScript::entite` | `scripts::NkScriptValue::entity` | field |
 | `scripts::NkVariableModeleBp::categorie` | `scripts::NkBpModelVariable::category` | field |
 | `scripts::NkVariableModeleBp::defaut` | `scripts::NkBpModelVariable::defaultValue` | field |
@@ -1982,13 +2028,13 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `scripts::NkVariableModeleBp::nom` | `scripts::NkBpModelVariable::name` | field |
 | `scripts::NkVariableModeleBp::privee` | `scripts::NkBpModelVariable::isPrivate` | field |
 | `scripts::NkVariableModeleBp::reglableInstance` | `scripts::NkBpModelVariable::adjustableInstance` | field |
-| `tampon::Etat::empreinte` | `tampon::State::fingerprint` | field |
-| `tampon::Etat::graines` | `tampon::State::seeds` | field |
-| `tampon::Etat::liensJustes` | `tampon::State::correctLinks` | field |
-| `tampon::Lien2::cible` | `tampon::Link2::target` | field |
-| `tampon::Ligne::autre` | `tampon::Line::other` | field |
-| `tampon::Ligne::valeur` | `tampon::Line::value` | field |
-| `tampon::SemeurCpp::mFait` | `tampon::SeederCpp::mDone` | field |
+| `tampon::Etat::empreinte` | `buffer::State::fingerprint` | field |
+| `tampon::Etat::graines` | `buffer::State::seeds` | field |
+| `tampon::Etat::liensJustes` | `buffer::State::correctLinks` | field |
+| `tampon::Lien2::cible` | `buffer::Link2::target` | field |
+| `tampon::Ligne::autre` | `buffer::Line::other` | field |
+| `tampon::Ligne::valeur` | `buffer::Line::value` | field |
+| `tampon::SemeurCpp::mFait` | `buffer::SeederCpp::mDone` | field |
 | `vueprojection::Pose::avant` | `vueprojection::Pose::before` | field |
 | `vueprojection::Pose::droite` | `vueprojection::Pose::right` | field |
 | `vueprojection::Pose::haut` | `vueprojection::Pose::top` | field |

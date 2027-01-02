@@ -105,7 +105,7 @@ la nouvelle n'était jamais appelée.
 
 ## La preuve
 
-Le banc `Engine/Noge/tests/test_scenes_script.cpp` (cas `NogeScenes`) joue le même script dans les quatre langages
+Le banc `Engine/Noge/tests/test_script_scenes.cpp` (cas `NogeScenes`) joue le même script dans les quatre langages
 de classe, puis les appels internes de C# :
 
 - lié, le journal exact est « nom Niveau1, charge 1, encore Niveau1, nom Niveau2, inconnue 0, recharge 1,

@@ -103,7 +103,7 @@ scene of that moment: after a scene change, they called a destroyed scene, and t
 
 ## The proof
 
-The test `Engine/Noge/tests/test_scenes_script.cpp` (case `NogeScenes`) plays the same script in the four class
+The test `Engine/Noge/tests/test_script_scenes.cpp` (case `NogeScenes`) plays the same script in the four class
 languages, then the C# internal calls:
 
 - linked, the exact log is "nom Niveau1, charge 1, encore Niveau1, nom Niveau2, inconnue 0, recharge 1,

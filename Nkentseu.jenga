@@ -823,7 +823,7 @@ with workspace("Nkentseu", location="."):
     with includeprive("Engine/Noge/Applications/NkSystemsRevivalTest/NkSystemsRevivalTest.jenga"):
         pass
     # Banc de conduite des fiches techniques (18/11/2026), console sans fenetre
-    with includeprive("Engine/Noge/Applications/NkBancConduite/NkBancConduite.jenga"):
+    with includeprive("Engine/Noge/Applications/NkDrivingBench/NkDrivingBench.jenga"):
         pass
     # Vue conducteur d'une fiche technique (18/11/2026) : camera a l'oeil, planche, volant qui braque
     with includeprive("Engine/Noge/Applications/NkDrivingStation/NkDrivingStation.jenga"):
@@ -1158,7 +1158,7 @@ with workspace("Nkentseu", location="."):
     with includeprive("Engine/Noge/Noge.jenga"):
         pass
 
-    # (26/11/2026, ecs-std-2) la partie scripts de Noge pour le mobile et le web (NogeScripts, NogeScripts_Banc).
+    # (26/11/2026, ecs-std-2) la partie scripts de Noge pour le mobile et le web (NogeScripts, NogeScripts_Bench).
     with includeprive("Engine/Noge/NogeScriptsPortable.jenga"):
         pass
 
