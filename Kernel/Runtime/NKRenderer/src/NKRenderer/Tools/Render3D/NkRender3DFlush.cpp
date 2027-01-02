@@ -594,6 +594,7 @@ namespace nkentseu {
 					mPBRShader = mShaderLib->GetRHIHandle(progHandle);
 			}
 			mClouds.ResetComposePipeline();
+			mRain.ResetPipeline();
 			SetSsrMrt(mrt);
 			if (mMat)
 				mMat->ResetPipelines();

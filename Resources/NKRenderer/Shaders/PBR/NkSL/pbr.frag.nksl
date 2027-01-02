@@ -71,6 +71,8 @@ uniform CameraUBO {
     // NkVoxelDrapeau (Include/NkVoxelAO.glsli, NK_VOXEL_DRAPEAUX_UCAM) ; .y = les tranches de la carte de lumiere
     // (NkCarteLumiereLire, Include/NkSondes.glsli), 0 sans elle
     vec4  giDrapeaux;
+    vec4  rainState;   // la pluie : x mouillage, y flaques, z intensité, w temps (NkRainSurface.glsli)
+    mat4  rainShelter; // le monde vers la carte de ce qui est à l'abri
 } uCam;
 
 @binding(set=1, binding=1)
@@ -310,6 +312,7 @@ float SampleLight3DCubeCookie(int idx, vec3 dir) {
 #include "Include/NkVoxelAO.glsli"
 #include "Include/NkSondes.glsli"
 #include "Include/NkSondesReflet.glsli"
+#include "Include/NkRainSurface.glsli"
 #ifdef NK_PBR_SSR
 #ifndef NK_SSR_PASSE
 #include "Include/NkSsr.glsli"
@@ -818,6 +821,9 @@ void main() {
         float f0Water = ((nWater - 1.0) / (nWater + 1.0)) * ((nWater - 1.0) / (nWater + 1.0));
         F0 = mix(F0, vec3(f0Water), waterK);
     }
+    // La pluie de la scène (NkRain.h). Au sec rainState vaut zéro : rien n'est lu, l'image d'avant au bit près.
+    if (uCam.rainState.x + uCam.rainState.y > 0.0)
+        NkRainSurface(tLight3DCookie6, vWorldPos, gl_FrontFacing ? geomN : -geomN, met, N, albedo, rog, F0);
 #ifdef NK_SSR_PASSE
     // (20/11/2026) LA CIBLE DES REFLETS DANS L'ECRAN : le MEME calcul que le rendu jusqu'ici
     // (normale de la carte, rugosite de l'ORM, de l'anticrenelage speculaire et du mouillage) donne xy = la normale en

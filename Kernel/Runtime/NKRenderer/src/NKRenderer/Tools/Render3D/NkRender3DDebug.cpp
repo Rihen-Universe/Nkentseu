@@ -452,12 +452,16 @@ namespace nkentseu {
 				mCookie7Used = tex.IsValid();
 				mCloudShadowBound = false;
 			}
+			if (slot == kMaxCookies3D - 2u) { // la même règle pour la carte de l'abri de la pluie
+				mCookie6Used = tex.IsValid();
+				mRainShelterBound = false;
+			}
 			BindCookie(slot, tex);
 		}
 
-		void NkRender3D::BindCookie(uint32 slot, NkTextureHandle tex) {
+		void NkRender3D::BindCookie(uint32 slot, NkTextureHandle tex, bool texels) {
 			NkTextureHandle bind = tex.IsValid() ? tex : mResources->GetWhiteTex();
-			NkSamplerHandle samp = mResources->GetSamplerLinearRepeat();
+			NkSamplerHandle samp = texels ? mResources->GetSamplerNearestClamp() : mResources->GetSamplerLinearRepeat();
 			// Bind sur tous les slots du ring (chaque slot a son descriptor set).
 			// Phase Planar Reflection fix 2026-05-24 : aussi sur le ring mirror.
 			for (uint32 i = 0; i < mFramesInFlight; i++) {

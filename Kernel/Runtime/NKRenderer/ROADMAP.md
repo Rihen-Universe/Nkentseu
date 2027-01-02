@@ -3537,7 +3537,7 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
   (`NkSLCodeGenHLSL`), comme sur les trois autres dorsaux.
 - **Vue de contrôle** (`diagnosticDepth`) : rouge là où l'épaisseur optique dépasse un seuil, vert ailleurs.
 - **Limites** : rien avec une image HDRI, ni quand la caméra est au-dessus de la couche.
-- **Reste** : la pluie, Noge.
+- **Reste** : Noge.
 
 ### La scène répond aux nuages (01/01/2027)
 
@@ -3558,3 +3558,21 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
 - **L'aspect** : les creux du dessous voient moins de ciel que les bosses ; au couchant, une part plus grande de lumière diffusée.
 - **Limites** : la grille d'illumination (`NkVoxelAOSystem`), les sondes cuites et le traceur de chemins gardent la lumière d'un
   ciel dégagé ; les nuanceurs sans ombre portée (eau, carrosserie, verre) aussi pour le soleil direct.
+
+### La pluie (02/01/2027)
+
+- **Les réglages** (`NkSceneRain()`, `NkRainWeather`) : intensité, mouillage, flaques, voile, part du vent, temps pour remplir et
+  pour sécher, qualité ; trois pluies toutes faites (fine, forte, orage). Intensité 0 et sol sec : ni passe, ni image changée au bit.
+- **L'abri** (`NkRain::CastShelter`, passe `RainShelter`) : la scène vue le long de la chute, 1024 au carré sur 160 m autour de la
+  caméra. Ce qui est sous un toit reste sec et ne reçoit pas de gouttes. Sa prise est celle du motif de lumière 6 ; une
+  application qui pose son propre motif dans cette prise le garde, et il pleut alors partout.
+- **Les surfaces** (`NkRainSurface.glsli`, lu par `pbr.frag`) : les matières poreuses foncent, les autres brillent ; l'eau se
+  rassemble en flaques sur les sols plats, avec les ronds des gouttes. Le temps les remplit et les sèche.
+- **L'air** (passe `Rain`, après les transparents) : un voile, des traînées en couches autour de la caméra, des éclaboussures au sol
+  à partir de la qualité moyenne.
+- **Le coût** (`NK_CHRONO_PASSES`, RTX 3070 partagée avec d'autres programmes, 1920 x 1080, Vulkan, une rue et onze arbres) :
+  `Rain` 0,1 à 0,2 ms aux trois qualités, `RainShelter` 0,8 à 1,7 ms, car toute la scène y est dessinée à chaque image.
+- **Un rendu d'à côté** (l'aperçu d'une matière) s'en retire par `NkRender3D::SetRainEnabled(false)`.
+- **Limites** : le rendu différé ne mouille pas ses surfaces ; seules les matières de `pbr.frag` se mouillent (ni l'eau, ni la
+  carrosserie, ni le verre) ; rien dans les miroirs plans ; les gouttes ne dévient pas la lumière ; les flaques ne reflètent les
+  objets qu'avec les reflets d'écran (`NK_SSR`), sinon le ciel seul.

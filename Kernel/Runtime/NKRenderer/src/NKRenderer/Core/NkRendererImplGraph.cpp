@@ -349,6 +349,16 @@ namespace nkentseu {
 										   mRenderGraph->GetPassRenderPass("Clouds"));
 				});
 			}
+			// ── La pluie (NkRain.h) : ce qui est à l'abri, vu d'en haut ───────
+			mRainInGraph = has3D && mRender3D->RainPresent();
+			if (has3D)
+				mRender3D->BindRainShelter(mRainInGraph);
+			if (mRainInGraph) {
+				// La passe de rendu et ses barrières sont à NkRain, comme celles de l'atlas des ombres.
+				g.AddPass("RainShelter", NkPassType::NK_PassType_Shadow)
+					.SetAlwaysExecute(true)
+					.Execute([this](NkICommandBuffer *cmd) { mRender3D->CastRainShelter(cmd); });
+			}
 			// La carte du soleil voilé, lue par tous les nuanceurs qui lisent une ombre portée (NkShadowAtlas.glsli).
 			NkGraphResId cloudShadow = NK_INVALID_RES_ID;
 			if (has3D && mCloudDivisor > 0u) {
@@ -850,6 +860,17 @@ namespace nkentseu {
 								(void)mVFX->RenderReactif(cmd, mRenderGraph->GetPassRenderPass("VfxReactif"));
 						});
 				}
+			}
+
+			// ── La pluie : par-dessus les transparents, avant l'exposition ────
+			if (mRainInGraph && hasPP) {
+				g.AddPass("Rain", NkPassType::NK_PassType_Transparent)
+					.Reads(mainDepth)
+					.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load)
+					.Execute([this, mainDepth](NkICommandBuffer *cmd) {
+						mRender3D->DrawRain(cmd, mRenderGraph->GetResourceTexture(mainDepth), RenderW(), RenderH(),
+											mRenderGraph->GetPassRenderPass("Rain"));
+					});
 			}
 
 			// ── (19/11/2026) LE MODE FILM (NkRenderFilm.h) ───────────────────────────────────────

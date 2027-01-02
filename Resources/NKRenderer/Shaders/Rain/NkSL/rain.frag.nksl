@@ -1,0 +1,111 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// rain.frag.nksl : l'air d'un jour de pluie (NkRain.h) : voile, traînées des gouttes, éclaboussures au sol.
+// Sortie : rgb = lumière ajoutée, a = part de la scène qui passe.
+@location(0) in vec2 vNDC;
+@location(0) out vec4 fragColor;
+
+@binding(set=0, binding=0)
+uniform RainUBO {
+    vec4 rayX;    // xyz axe droit x tangente, w largeur
+    vec4 rayY;    // xyz axe haut x tangente x sens, w hauteur
+    vec4 rayZ;    // xyz axe avant, w angle d'un pixel
+    vec4 eye;     // xyz caméra, w temps
+    vec4 fall;    // xyz chute vue de la caméra, w chemin déjà parcouru
+    vec4 side;    // xyz premier axe de travers, w intensité
+    vec4 across;  // xyz second axe de travers, w nombre de couches
+    vec4 light;   // rgb lumière du ciel bas, w longueur d'une traînée
+    vec4 air;     // x voile par mètre, y plafond, z plan proche, w plan lointain
+    vec4 splash;  // x force des éclaboussures
+    mat4 shelter; // monde vers la carte de l'abri
+} uRain;
+@binding(set=0, binding=1) uniform sampler2D tDepth;
+@binding(set=0, binding=2) uniform sampler2D tShelter;
+
+vec3 RainHash(vec2 cell) {
+    vec3 h = fract(vec3(cell.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yxz + 33.33);
+    return fract((h.xxy + h.yzz) * h.zyx);
+}
+
+// 1 si la pluie atteint ce point, 0 sous un toit.
+float RainReach(vec3 world, float margin) {
+    vec3 s = (uRain.shelter * vec4(world, 1.0)).xyz;
+    vec2 edge = abs(s.xy - vec2(0.5, 0.5));
+    if (max(edge.x, edge.y) > 0.495) return 1.0;
+    return step(s.z - margin, textureLod(tShelter, s.xy, 0.0).r);
+}
+
+@stage(fragment)
+@entry
+void main() {
+    vec3 ray = vNDC.x * uRain.rayX.xyz + vNDC.y * uRain.rayY.xyz + uRain.rayZ.xyz;
+    float stretch = length(ray);
+    vec3 dir = ray / stretch;
+    float d = texelFetch(tDepth, ivec2(gl_FragCoord.xy), 0).r;
+    float nearZ = uRain.air.z;
+    float farZ = uRain.air.w;
+    float reachZ = nearZ * farZ / max(farZ - d * (farZ - nearZ), 1e-4);
+    float distance3 = (d >= 0.9999999) ? 30000.0 : reachZ * stretch;
+
+    // Le voile : l'air plein de gouttes, jusqu'au plafond des nuages.
+    float inRain = min(distance3, uRain.air.y / max(dir.y, 1e-4));
+    float through = exp(-uRain.air.x * inRain);
+    vec3 glow = uRain.light.rgb * (1.0 - through);
+
+    // Les éclaboussures : de courtes étincelles sur ce qui regarde le ciel, tout près.
+    if (uRain.splash.x > 0.0 && distance3 < 16.0) {
+        vec3 world = uRain.eye.xyz + dir * distance3;
+        vec3 flatness = cross(dFdx(world), dFdy(world));
+        // Tournée vers l'oeil : un plafond regarde vers le bas et n'éclabousse pas.
+        float upward = (dot(flatness, dir) > 0.0) ? -flatness.y : flatness.y;
+        if (upward > 0.8 * length(flatness)) {
+            vec2 p = world.xz * 5.0;
+            vec2 cell = floor(p);
+            vec3 h = RainHash(cell);
+            float turn = uRain.eye.w * (3.0 + 2.0 * h.z) + h.x * 11.0;
+            vec3 g = RainHash(cell + vec2(floor(turn) * 19.0, 7.0));
+            float age = fract(turn) * 2.2;
+            float r = length(p - cell - vec2(0.2, 0.2) - 0.6 * g.xy);
+            float crown = smoothstep(0.05, 0.0, abs(r - 0.15 * age)) * max(1.0 - age, 0.0);
+            crown *= step(g.z, uRain.side.w * 0.8) * smoothstep(16.0, 5.0, distance3) * RainReach(world + vec3(0.0, 0.2, 0.0), 0.0004);
+            float a = clamp(crown * 0.3 * uRain.splash.x, 0.0, 1.0);
+            glow = mix(glow, uRain.light.rgb, a);
+            through *= 1.0 - a;
+        }
+    }
+
+    // Les gouttes : des cylindres autour de l'oeil, dans l'axe de la chute, du plus loin au plus près.
+    float along = dot(dir, uRain.fall.xyz);
+    vec3 outward = dir - along * uRain.fall.xyz;
+    float lean = length(outward);
+    float turnAngle = atan(dot(outward, uRain.across.xyz), dot(outward, uRain.side.xyz));
+    int layers = int(uRain.across.w + 0.5);
+    for (int k = layers - 1; k >= 0; k--) {
+        float radius = 1.6 * pow(1.75, float(k));
+        float t = radius / max(lean, 0.05);
+        if (t > distance3) continue;
+        float columns = floor(6.2831853 * radius / (0.050 + 0.014 * float(k)));
+        float u = (turnAngle * 0.15915494 + 0.5) * columns;
+        float column = floor(u);
+        vec3 h = RainHash(vec2(column, float(k) * 57.0));
+        float spacing = 2.2 + 1.2 * h.x;
+        float v = (along * t - uRain.fall.w * (0.85 + 0.3 * h.y)) / spacing + h.z * 29.0;
+        float row = floor(v);
+        vec3 g = RainHash(vec2(column + float(k) * 211.0, row));
+        if (g.x > pow(uRain.side.w, 0.7)) continue;
+        float columnWidth = 6.2831853 * radius / columns;
+        float pixel = t * uRain.rayZ.w;
+        float trueWidth = 0.0022 + 0.0014 * h.y;
+        float seenWidth = max(trueWidth, pixel * 1.1);
+        float offAxis = abs(u - column - 0.25 - 0.5 * g.y) * columnWidth;
+        float streakLength = uRain.light.w * (0.6 + 0.6 * g.z);
+        float w = (v - row) * spacing / streakLength;
+        float shape = smoothstep(seenWidth, 0.0, offAxis) * smoothstep(0.0, 0.25, w) * smoothstep(1.0, 0.6, w);
+        if (shape <= 0.0) continue;
+        float a = shape * min(trueWidth / seenWidth * 1.8, 1.0) * (0.16 + 0.2 * g.x / max(pow(uRain.side.w, 0.7), 0.01)) * smoothstep(0.08, 0.35, lean);
+        a *= RainReach(uRain.eye.xyz + dir * t, 0.0);
+        glow = mix(glow, uRain.light.rgb * 1.15, a);
+        through *= 1.0 - a;
+    }
+    fragColor = vec4(glow, through);
+}

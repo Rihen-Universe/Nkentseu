@@ -174,6 +174,9 @@ namespace nkentseu {
 					// les plans et ecrit a l'enregistrement ; le dernier plan (le marbre) donnait sa direction au
 					// parquet et a la porte (parquet « pres » +44 %). Le plan vient desormais avec le dessin du ciel
 					// (ObjectUBO, variante SkyboxMiroir, DrawSkybox). Ligne d'alors : NkVec4f planMiroir;
+					// La pluie (NkRain::Surface ; lue par Include/NkRainSurface.glsli), en fin de struct : zéro au sec.
+					NkVec4f rainState;
+					NkMat4f rainShelter;
 			};
 
 			// L'ALLOCATION ET L'ECRITURE DOIVENT S'ACCORDER. Sans cette
@@ -612,6 +615,9 @@ namespace nkentseu {
 			const char *belowHorizon = env::GetEnvVar("NK_REFLET_PLAN_SOUS_HORIZON");
 			cb.reflectionFlags = {mPendingMirrorActive ? 1.f : 0.f, mReflectionWeightF0 ? 1.f : 0.f,
 								  (belowHorizon && belowHorizon[0] == '1') ? 1.f : 0.f, 0.f};
+			// Dans un miroir, les positions du monde sont retournées : l'abri et les flaques y seraient faux.
+			cb.rainState = mPendingMirrorActive ? NkVec4f{0.f, 0.f, 0.f, 0.f} : mRain.GetSurface().state;
+			cb.rainShelter = mRain.GetSurface().shelter;
 			// (14/12/2026, rendu-tr-socle, D4) ESSAI RETIRE : le plan de la passe dans le bloc camera (partage par tous
 			// les plans d'une image, voir PBRCamUBO). Le plan vient avec le dessin du ciel : DrawSkybox. Texte d'alors
 			// :

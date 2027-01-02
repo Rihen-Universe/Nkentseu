@@ -49,7 +49,7 @@ namespace nkentseu {
 		/// (20/11/2026) 1024 : les REFLETS DANS L'ECRAN (une mat4 et deux vec4 en fin de bloc ; NkSsr.glsli).
 		/// static constexpr uint32 kPBRCamUBOSize = 1024; // (avant : sans giFlags)
 		static constexpr uint32 kPBRCamUBOSize =
-			1040; // (10/11/2026) + probeMin, probeMax ; (20/11) + ssr ; (08/12) + giFlags
+			1120; // (10/11/2026) + probeMin, probeMax ; (20/11) + ssr ; (08/12) + giFlags ; (02/01/2027) + la pluie, 80
 
 		/// @brief Dit si les réflexions en espace écran sont branchées sur le jeu de liaisons global.
 		/// @param api L'interface graphique du périphérique.

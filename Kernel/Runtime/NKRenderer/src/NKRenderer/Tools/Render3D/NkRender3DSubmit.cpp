@@ -73,6 +73,7 @@ namespace nkentseu {
 
 		void NkRender3D::Shutdown() {
 			mClouds.Shutdown();
+			mRain.Shutdown();
 			// -- LE CHIFFRE QUE L'ON CHERCHE, DIT UNE FOIS ----------------------
 			// Combien de soumissions, sur toute la vie de ce processus, portaient
 			// une etendue JAMAIS RENSEIGNEE -- donc ecartee en silence par le
@@ -457,6 +458,7 @@ namespace nkentseu {
 			}
 			mInScene = true;
 			FollowClouds();
+			FollowRain();
 			// TAA : une phase de jitter par FRAME (ici, pas dans UploadUBOs qui peut
 			// etre appele plusieurs fois : passe miroir, et jitterait alors chaque
 			// passe differemment, ce qui casserait la coherence de la profondeur).

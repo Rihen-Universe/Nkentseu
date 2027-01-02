@@ -328,6 +328,7 @@ namespace nkentseu {
 				// sous le TAA v2, le masque reste jusqu'à la fin (pas de reconstruction à chaque apparition). Voir
 				// BuildDefaultRenderGraph.
 				bool mReactiveMaskSet = false;
+				bool mRainInGraph = false; ///< le graphe courant porte les passes de la pluie
 				uint32 mCloudDivisor = 0; ///< nuages en volume : diviseur de la cible du graphe courant ; 0 : pas de passe
 				uint32 mReactiveStateReported =
 					0xFFFFFFFFu; // les six conditions du masque, dites a chaque changement (BeginFrame)

@@ -35,6 +35,8 @@ uniform CameraUBO {
     vec4  ssrPad1;
     vec4  ssrPad2;
     vec4  giDrapeaux;
+    vec4  rainState;   // la pluie : x mouillage, y flaques, z intensité, w temps (NkRainSurface.glsli)
+    mat4  rainShelter; // le monde vers la carte de ce qui est à l'abri
 } uCam;
 
 @binding(set=1, binding=1)

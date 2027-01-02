@@ -1,0 +1,89 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// NkRainSurface.glsli : ce que la pluie fait aux surfaces (NkRain.h). Lu par pbr.frag, qui fournit uCam.rainState,
+// uCam.rainShelter et la carte de l'abri (prise du motif de lumière 6).
+//   uCam.rainState : x mouillage, y flaques, z intensité, w temps. Le tout à zéro : rien n'est lu, l'image d'avant.
+
+vec3 NkRainHash(vec2 cell) {
+    vec3 h = fract(vec3(cell.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    h += dot(h, h.yxz + 33.33);
+    return fract((h.xxy + h.yzz) * h.zyx);
+}
+
+float NkRainNoise(vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = p - cell;
+    f = f * f * (3.0 - 2.0 * f);
+    float a = NkRainHash(cell).x;
+    float b = NkRainHash(cell + vec2(1.0, 0.0)).x;
+    float c = NkRainHash(cell + vec2(0.0, 1.0)).x;
+    float d = NkRainHash(cell + vec2(1.0, 1.0)).x;
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+// Part de la pluie qui atteint un point : 1 dehors, 0 sous un toit. Seize lectures, pesées en un noyau de trois cases :
+// le bord d'un toit est doux, et un objet plus fin que la carte ne dessine pas ses cases au sol.
+float NkRainReach(sampler2D shelterMap, vec3 worldPos, vec3 normal) {
+    vec3 s = (uCam.rainShelter * vec4(worldPos + normal * 0.15, 1.0)).xyz;
+    vec2 edge = abs(s.xy - vec2(0.5, 0.5));
+    if (max(edge.x, edge.y) > 0.49) return 1.0;
+    vec2 at = s.xy * float(textureSize(shelterMap, 0).x) - vec2(0.5, 0.5);
+    ivec2 i = ivec2(floor(at));
+    vec2 f = at - floor(at);
+    vec4 wx = vec4(1.0 - f.x, 1.0, 1.0, f.x) / 3.0;
+    vec4 wy = vec4(1.0 - f.y, 1.0, 1.0, f.y) / 3.0;
+    float z = s.z - 0.0004;
+    float sum = 0.0;
+    for (int y = 0; y < 4; y++)
+        for (int x = 0; x < 4; x++)
+            sum += wx[x] * wy[y] * step(z, texelFetch(shelterMap, i + ivec2(x - 1, y - 1), 0).r);
+    return sum;
+}
+
+// Pente de l'eau d'une flaque sous les gouttes : des ronds qui s'élargissent et s'éteignent, un par case et par tour.
+vec2 NkRainRipples(vec2 ground, float rate, float clock) {
+    vec2 slope = vec2(0.0, 0.0);
+    for (int k = 0; k < 3; k++) {
+        vec2 p = ground * (2.6 + float(k) * 0.9) + vec2(float(k) * 7.3, float(k) * 3.1);
+        vec2 cell = floor(p);
+        vec3 h = NkRainHash(cell + vec2(float(k) * 31.0, 0.0));
+        float turn = clock * (0.9 + 0.5 * h.z) + h.x * 9.0;
+        vec3 g = NkRainHash(cell + vec2(floor(turn) * 17.0, float(k) * 13.0));
+        float age = fract(turn);
+        vec2 away = p - cell - vec2(0.3, 0.3) - 0.4 * g.xy;
+        float r = length(away);
+        float wave = (r - age * 0.42) * 34.0;
+        float force = step(g.z, rate) * (1.0 - age) * (1.0 - age) * exp(-wave * wave * 0.12) * smoothstep(0.5, 0.3, r);
+        slope += away / max(r, 1e-3) * sin(wave) * force;
+    }
+    return slope;
+}
+
+void NkRainSurface(sampler2D shelterMap, vec3 worldPos, vec3 flatNormal, float metal, inout vec3 normal, inout vec3 albedo,
+                   inout float rough, inout vec3 f0) {
+    float reach = NkRainReach(shelterMap, worldPos, flatNormal);
+    if (reach <= 0.0) return;
+    // Un mur reçoit peu d'eau, un plafond aucune.
+    float wet = uCam.rainState.x * reach * smoothstep(-0.25, 0.7, flatNormal.y);
+    float level = smoothstep(0.975, 0.995, flatNormal.y) * reach * uCam.rainState.y;
+    float pool = 0.0;
+    if (level > 0.0) {
+        float relief = 0.68 * NkRainNoise(worldPos.xz * 0.37) + 0.32 * NkRainNoise(worldPos.xz * 1.63 + vec2(5.2, 1.3));
+        float shore = mix(0.9, 0.3, level);
+        pool = smoothstep(shore, shore + 0.07, relief);
+        // Le bord d'une flaque est trempé avant d'être couvert.
+        wet = max(wet, uCam.rainState.x * reach * smoothstep(shore - 0.12, shore, relief));
+    }
+    // Une matière rugueuse boit l'eau et s'assombrit, une matière lisse ou un métal presque pas (Lagarde 2013).
+    float porous = clamp((rough - 0.3) * 2.0, 0.0, 1.0) * (1.0 - metal);
+    albedo *= 1.0 - 0.65 * porous * wet;
+    rough = mix(rough, max(rough * 0.55, 0.12), wet);
+    f0 = mix(f0, max(f0, vec3(0.02)), wet);
+    if (pool > 0.0) {
+        float away = length(uCam.camPos.xyz - worldPos);
+        vec2 slope = NkRainRipples(worldPos.xz, uCam.rainState.z * 0.9, uCam.rainState.w) * smoothstep(28.0, 6.0, away);
+        normal = normalize(mix(normal, normalize(vec3(-slope.x * 0.22, 1.0, -slope.y * 0.22)), pool));
+        albedo *= 1.0 - 0.25 * pool;
+        rough = mix(rough, 0.05, pool);
+        f0 = mix(f0, vec3(0.02), pool * (1.0 - metal));
+    }
+}

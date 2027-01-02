@@ -10,6 +10,7 @@
 #include "../Shadow/NkVirtualShadowMaps.h"
 #include "../Environment/NkEnvironmentSystem.h"
 #include "../Environment/NkCloudField.h"
+#include "../Environment/NkHorizonHaze.h"
 #include "../VoxelAO/NkVoxelAOSystem.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Core/NkResources.h"
@@ -484,6 +485,44 @@ namespace nkentseu {
 			mClouds.CastShadow(cmd, NkSceneClouds(), mSkyParams, CloudView(),
 							   mCtx.lights[static_cast<usize>(mCloudLight)].direction, light.known ? light.sunPass : 1.f,
 							   renderPass);
+		}
+
+		void NkRender3D::FollowRain() {
+			static const NkRainWeather kDry;
+			const NkRainWeather &weather = mRainEnabled ? NkSceneRain() : kDry;
+			NkRain::View view;
+			view.time = weather.clock >= 0.f ? weather.clock : mCtx.time;
+			view.eye = mCtx.camera.GetPosition();
+			if (RainPresent()) {
+				view.view = mCtx.camera.GetView();
+				view.proj = mCtx.camera.GetProj();
+				view.yFlip = ScreenYSign();
+				const NkCloudVolume &clouds = NkSceneClouds();
+				const float32 heading = clouds.windHeading * 0.01745329252f;
+				view.wind = {math::NkSin(heading) * clouds.windSpeed, 0.f, math::NkCos(heading) * clouds.windSpeed};
+				const NkVec3f horizon = NkFogHorizonColor(mSkyParams);
+				view.light = {horizon.x * mSkyIntensity, horizon.y * mSkyIntensity, horizon.z * mSkyIntensity};
+			}
+			mRain.Prepare(weather, view);
+		}
+
+		void NkRender3D::BindRainShelter(bool wanted) {
+			if (mCookie6Used || wanted == mRainShelterBound)
+				return;
+			const NkTextureHandle map = wanted ? mRain.ShelterMap() : NkTextureHandle{};
+			BindCookie(kMaxCookies3D - 2u, map, map.IsValid());
+			mRainShelterBound = map.IsValid();
+		}
+
+		void NkRender3D::CastRainShelter(NkICommandBuffer *cmd) {
+			if (mInScene)
+				mRain.CastShelter(cmd, *this);
+		}
+
+		void NkRender3D::DrawRain(NkICommandBuffer *cmd, NkTextureHandle depth, uint32 width, uint32 height,
+								  NkRenderPassHandle renderPass) {
+			// La scène est déjà refermée par la géométrie : NkRain garde ce que BeginScene lui a donné.
+			mRain.Draw(cmd, depth, width, height, renderPass);
 		}
 
 		void NkRender3D::DrawClouds(NkICommandBuffer *cmd, NkRenderPassHandle currentRP) {

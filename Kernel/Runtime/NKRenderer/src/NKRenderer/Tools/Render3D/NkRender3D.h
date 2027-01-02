@@ -21,6 +21,7 @@
 // garantirait qu'ils finissent par decrire deux ciels differents. Cet en-tete ne
 // depend pas de NkRender3D : pas de cycle.
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
+#include "NKRenderer/Tools/Environment/NkRain.h"
 #include "NKRenderer/Tools/Environment/NkVolumetricClouds.h"
 #include <functional> // RefreshEnvironmentBindings : liaisons refaites a la demande
 
@@ -760,6 +761,45 @@ namespace nkentseu {
 				 */
 				void CastCloudShadow(NkICommandBuffer *cmd, NkRenderPassHandle renderPass);
 
+				/// @brief Dit si la pluie (NkSceneRain) a besoin de ses passes : elle tombe, ou le sol n'est pas sec.
+				/// @return Vrai si le graphe doit les porter.
+				bool RainPresent() const {
+					return mRainEnabled && (NkSceneRain().Active() || mRain.Present());
+				}
+
+				/**
+				 * @brief Dit si ce rendu montre la pluie de la scène (oui par défaut).
+				 * @details NkSceneRain() vaut pour tout le processus : un rendu d'à côté, comme l'aperçu d'une matière en
+				 *          studio, s'en retire ici.
+				 * @param enabled Faux : ni gouttes, ni voile, ni sol mouillé.
+				 */
+				void SetRainEnabled(bool enabled) {
+					mRainEnabled = enabled;
+				}
+
+				/**
+				 * @brief Lie la carte de l'abri de la pluie à la prise du motif de lumière 6, ou la rend.
+				 * @param wanted Vrai pour la lier ; un motif posé par l'application dans cette prise l'emporte.
+				 */
+				void BindRainShelter(bool wanted);
+
+				/**
+				 * @brief Dessine la scène vue d'en haut, le long de la pluie (la passe de rendu est ouverte ici).
+				 * @param cmd Le tampon de commandes.
+				 */
+				void CastRainShelter(NkICommandBuffer *cmd);
+
+				/**
+				 * @brief Dessine les gouttes, les éclaboussures et le voile, dans la passe « Rain ».
+				 * @param cmd Le tampon de commandes.
+				 * @param depth La profondeur de la scène.
+				 * @param width Largeur de la cible.
+				 * @param height Hauteur de la cible.
+				 * @param renderPass La passe de rendu ouverte.
+				 */
+				void DrawRain(NkICommandBuffer *cmd, NkTextureHandle depth, uint32 width, uint32 height,
+							  NkRenderPassHandle renderPass);
+
 				/**
 				 * @brief Calcule les nuages en volume (NkSceneClouds) de la vue courante, dans la passe « Clouds ».
 				 * @details La scène doit être ouverte (BeginScene). Rien ne se passe sans ciel procédural affiché : une
@@ -1417,6 +1457,10 @@ namespace nkentseu {
 				bool mCloudShadowBound = false; // la prise du motif 7 porte la carte du soleil voilé
 				bool mCookie7Used = false;		// l'application a posé son propre motif dans cette prise
 				int32 mCloudLight = -1;			// la directionnelle que les nuages voilent, -1 : aucune
+				NkRain mRain;					// cf. CastRainShelter, DrawRain
+				bool mRainEnabled = true;		// cf. SetRainEnabled
+				bool mRainShelterBound = false; // la prise du motif 6 porte la carte de l'abri
+				bool mCookie6Used = false;		// l'application a posé son propre motif dans cette prise
 				uint32 mCloudFrame = 0;		  // décale les pas de la marche d'une image à l'autre
 
 				// Grille infinie style Blender (plan y=0). Grand quad suivant la caméra,
@@ -1439,7 +1483,8 @@ namespace nkentseu {
 				void DrawClouds(NkICommandBuffer *cmd, NkRenderPassHandle currentRP);
 				NkVolumetricClouds::View CloudView() const;
 				void FollowClouds();
-				void BindCookie(uint32 slot, NkTextureHandle texture);
+				void BindCookie(uint32 slot, NkTextureHandle texture, bool texels = false);
+				void FollowRain();
 				bool EnsureGridPipeline(NkRenderPassHandle currentRP);
 				// ── CONTOUR TOON (coque inversee) ────────────────────────────
 				// Redessine les objets toon avec les faces AVANT ecartees et les
