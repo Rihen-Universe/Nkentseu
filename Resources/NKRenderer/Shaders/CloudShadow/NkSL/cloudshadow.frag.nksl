@@ -1,0 +1,41 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// cloudshadow.frag.nksl : la part du soleil qui traverse les nuages, vue du soleil. Un texel est une droite parallèle au
+// soleil ; tout point du monde la retrouve par NkCloudSunPass (NkShadowAtlas.glsli). Le repère est attaché au MONDE et
+// la tuile se répète : quand la caméra avance, les ombres ne glissent pas avec elle.
+@location(0) in vec2 vNDC;
+@location(0) out vec4 fragColor;
+
+#include "Include/NkCloudBlock.glsli"
+@binding(set=0, binding=1) uniform sampler3D tShapeTile;
+@binding(set=0, binding=2) uniform sampler3D tDetailTile;
+@binding(set=0, binding=3) uniform sampler2D tWeather;
+@binding(set=0, binding=4) uniform sampler2D tInput;
+#include "Include/NkCloudDensity.glsli"
+
+@stage(fragment)
+@entry
+void main() {
+    float tile = uCloud.rayY.w;
+    vec2 uv = gl_FragCoord.xy / uCloud.rayX.w;
+    vec2 eye = vec2(dot(uCloud.eye.xyz, uCloud.rayX.xyz), dot(uCloud.eye.xyz, uCloud.rayY.xyz)) / tile;
+    // La copie de la tuile la plus proche de la caméra.
+    vec2 away = fract(uv - eye + vec2(0.5, 0.5)) - vec2(0.5, 0.5);
+    vec3 start = uCloud.eye.xyz + (uCloud.rayX.xyz * away.x + uCloud.rayY.xyz * away.y) * tile;
+    float sunY = max(uCloud.toSun.y, 0.05);
+    float enter = (uCloud.layer.x - start.y) / sunY;
+    float stride = uCloud.layer.y / (sunY * 24.0);
+    float depth = 0.0;
+    for (int k = 0; k < 24; k++) {
+        float hf = (float(k) + 0.5) / 24.0;
+        vec3 p = start + uCloud.toSun.xyz * (enter + stride * (float(k) + 0.5));
+        p.y = uCloud.layer.x + hf * uCloud.layer.y;
+        depth += NcDensity(p, hf, 1.0, 1).x * stride;
+    }
+    // Une nappe fermée n'a pas de trou : le même plancher que dans la marche vers le soleil (NcSunDepth).
+    depth = max(depth, 0.05 * NcClosed() * uCloud.layer.y / sunY);
+    float sunPart = exp(-depth * uCloud.layer.z);
+    // Les bords de la tuile rejoignent la moyenne : la répétition n'a pas de couture.
+    float border = max(abs(away.x), abs(away.y)) * 2.0;
+    sunPart = mix(sunPart, uCloud.rayZ.x, smoothstep(0.80, 0.98, border));
+    fragColor = vec4(sunPart, sunPart, sunPart, 1.0);
+}

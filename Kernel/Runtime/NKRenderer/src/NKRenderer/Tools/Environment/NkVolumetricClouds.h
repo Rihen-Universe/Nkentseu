@@ -10,8 +10,9 @@
  * dessin ; l'image est celle d'avant, au bit près. Sources publiées, sans code emprunté : Schneider et Vos (2015) pour
  * la forme, Hillaire (2016) pour l'intégration sur le pas, Wrenninge et al. (2013) pour la diffusion multiple par
  * octaves, l'approximation à deux flux (Bohren, 1987) pour la lumière qui traverse une couche épaisse, Kasten et Young
- * (1989) pour la masse d'air. Limites : les miroirs plans, les reflets et la lumière du ciel ne reçoivent pas encore
- * ces nuages.
+ * (1989) pour la masse d'air. La scène répond aux nuages par trois autres chemins : la carte du soleil voilé
+ * (CastShadow, lue par NkShadowAtlas.glsli), l'ambiance et les reflets (NkCloudField, dans NkEnvironmentSystem) et la
+ * marche directe dans les miroirs plans (TraceMirror).
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -111,7 +112,13 @@ namespace nkentseu {
 						float32 time = 0.f;			///< Temps de la scène, en secondes.
 						float32 skyIntensity = 1.f; ///< Luminosité du ciel affiché.
 						uint32 frame = 0;			///< Numéro d'image, pour décaler les pas.
+						bool mirrored = false;		///< Vrai : les axes de la vue passent par `mirror`.
+						NkMat4f mirror;				///< Symétrie du miroir plan, monde vers monde.
 				};
+
+				/// Côté du sol couvert par la carte du soleil voilé, en mètres, dans le plan face au soleil. Au-delà de
+				/// sa moitié, la carte se répète ; ses bords rejoignent la moyenne du ciel : pas de couture.
+				static constexpr float32 kShadowTile = 16000.f;
 
 				/**
 				 * @brief Retient les services du rendu ; rien n'est créé avant le premier nuage.
@@ -148,10 +155,61 @@ namespace nkentseu {
 				 */
 				void Compose(NkICommandBuffer *cmd, uint32 width, uint32 height, NkRenderPassHandle renderPass);
 
+				/**
+				 * @brief La carte du soleil voilé, créée au premier appel.
+				 * @return La texture, invalide si la création échoue.
+				 */
+				NkTextureHandle ShadowMap();
+
+				/// @brief Côté de la carte du soleil voilé, en texels.
+				static constexpr uint32 kShadowSize = 1024u;
+
+				/// @brief Nombre d'images pour refaire la carte entière quand rien ne saute.
+				static constexpr uint32 kShadowBands = 16u;
+
+				/**
+				 * @brief Écrit dans la passe ouverte la part du soleil qui traverse les nuages.
+				 * @param cmd Le tampon de commandes.
+				 * @param volume Les nuages.
+				 * @param sky Le ciel.
+				 * @param view La vue : seuls la position et le temps comptent.
+				 * @param lightDirection Direction de propagation de la lumière voilée, celle du nuanceur.
+				 * @param borderPass Part moyenne du soleil, atteinte aux bords de la carte.
+				 * @param renderPass La passe de rendu.
+				 * @return Faux si rien n'a été dessiné.
+				 */
+				bool CastShadow(NkICommandBuffer *cmd, const NkCloudVolume &volume, const NkSkyParams &sky,
+								const View &view, const NkVec3f &lightDirection, float32 borderPass,
+								NkRenderPassHandle renderPass);
+
+				/**
+				 * @brief Dessine les nuages directement sur le ciel d'un miroir plan, dans la passe ouverte.
+				 * @param cmd Le tampon de commandes.
+				 * @param volume Les nuages ; la qualité basse suffit à un reflet.
+				 * @param sky Le ciel.
+				 * @param view La vue, avec sa symétrie.
+				 * @param width Largeur de la cible.
+				 * @param height Hauteur de la cible.
+				 * @param renderPass La passe de rendu.
+				 */
+				void TraceMirror(NkICommandBuffer *cmd, const NkCloudVolume &volume, const NkSkyParams &sky,
+								 const View &view, uint32 width, uint32 height, NkRenderPassHandle renderPass);
+
 				/// @brief Oublie le pipeline de composition (la passe Geometry a changé de sorties).
 				void ResetComposePipeline();
 
 			private:
+				friend class NkCloudField; // la marche sur le processeur lit le même bloc
+
+				/// Les quatre dessins de ce fichier.
+				enum class Pass : uint32 {
+					Trace = 0, ///< La marche dans sa cible.
+					Compose,   ///< La pose sur le ciel.
+					Shadow,	   ///< La carte du soleil voilé.
+					Mirror,	   ///< La marche posée directement sur le ciel d'un miroir.
+					Count
+				};
+
 				/// Le bloc d'uniformes, le même dans les deux nuanceurs (std140 : que des vec4).
 				struct Block {
 						NkVec4f rayX;		 ///< xyz axe droit x tangente, w largeur de la cible
@@ -172,15 +230,15 @@ namespace nkentseu {
 						NkVec4f tint;	  ///< rgb teinte
 				};
 
-				static constexpr uint32 kRing = 8u;
+				static constexpr uint32 kRing = 48u; ///< Assez pour trois images en vol et une dizaine de miroirs.
 
 				bool EnsureNoise();
 				bool EnsureLayout();
-				bool EnsurePipeline(bool compose, NkRenderPassHandle renderPass);
+				bool EnsurePipeline(Pass pass, NkRenderPassHandle renderPass);
 				void UpdateSkyLight(const NkSkyParams &sky);
 				void FillBlock(const NkCloudVolume &volume, const NkSkyParams &sky, const View &view, uint32 width,
 							   uint32 height, Block &block);
-				bool Draw(NkICommandBuffer *cmd, bool compose, NkTextureHandle input);
+				bool Draw(NkICommandBuffer *cmd, Pass pass, NkTextureHandle input, const Block &block);
 
 				NkIDevice *mDevice = nullptr;
 				NkShaderLibrary *mShaders = nullptr;
@@ -188,10 +246,9 @@ namespace nkentseu {
 				NkTextureHandle mShape;
 				NkTextureHandle mDetail;
 				NkTextureHandle mWeather;
-				::nkentseu::NkShaderHandle mTraceShader;
-				::nkentseu::NkShaderHandle mComposeShader;
-				NkPipelineHandle mTracePipeline;
-				NkPipelineHandle mComposePipeline;
+				NkTextureHandle mShadowMap;
+				::nkentseu::NkShaderHandle mShaderOf[static_cast<uint32>(Pass::Count)];
+				NkPipelineHandle mPipelineOf[static_cast<uint32>(Pass::Count)];
 				NkDescSetHandle mLayout;
 				NkDescSetHandle mSets[kRing];
 				NkBufferHandle mBuffers[kRing];
@@ -204,6 +261,12 @@ namespace nkentseu {
 				bool mSkyKnown = false;
 				bool mNoiseFailed = false;
 				bool mFailureReported = false;
+				// La carte du soleil voilé, refaite par bandes : ce qu'elle décrit, et la prochaine bande.
+				float32 mShadowKey[10] = {};
+				NkVec3f mShadowEye;
+				float32 mShadowTime = 0.f;
+				uint32 mShadowBand = 0;
+				bool mShadowKnown = false;
 		};
 
 	} // namespace renderer

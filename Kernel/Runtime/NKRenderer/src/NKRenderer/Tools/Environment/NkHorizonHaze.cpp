@@ -7,6 +7,7 @@
  */
 
 #include "NKRenderer/Tools/Environment/NkHorizonHaze.h"
+#include "NKRenderer/Tools/Environment/NkCloudField.h"
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
 
 namespace nkentseu {
@@ -23,6 +24,10 @@ namespace nkentseu {
 				const math::NkVec3f v = NkHosekCielEval(hc, co * math::NkCos(a), el, co * math::NkSin(a));
 				m = math::NkVec3f{m.x + v.x, m.y + v.y, m.z + v.z};
 			}
+			// Sous des nuages en volume, l'air bas a la lumière du ciel bas qu'on voit, pas celle du ciel dégagé.
+			const NkCloudSceneLight &clouds = NkSceneCloudLight();
+			if (clouds.known && NkSceneClouds().Active())
+				m = math::NkVec3f{m.x * clouds.hazeRatio.x, m.y * clouds.hazeRatio.y, m.z * clouds.hazeRatio.z};
 			return math::NkVec3f{m.x / 16.f, m.y / 16.f, m.z / 16.f};
 		}
 

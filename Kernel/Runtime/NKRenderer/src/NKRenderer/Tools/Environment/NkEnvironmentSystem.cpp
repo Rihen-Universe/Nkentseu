@@ -14,6 +14,7 @@
 
 #include "NKRenderer/Core/NkRendererResourcePath.h"
 #include "NkEnvironmentSystem.h"
+#include "NKRenderer/Tools/Environment/NkCloudField.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKThreading/NkThreadPool.h"
 #include "NKLogger/NkLog.h"
@@ -1103,7 +1104,48 @@ namespace nkentseu {
 		// par LoadProceduralEx, lu ici en lecture seule par les fils.
 		static NkHosekSky sHosekIBL;
 
-		static inline NkVec3f SampleSkyModel(float dx, float dy, float dz, const NkSkyParams &P) {
+		// (01/01/2027) LE CIEL SOUS LES NUAGES EN VOLUME : une table du ciel entier, nuages et sol assombri compris, lue à la
+		// place du modèle par toute l'ambiance. Vide sans nuage : le modèle d'avant, au bit. Écrite avant le premier
+		// échantillon (BakeCloudedSky), comme sHosekIBL.
+		struct CloudedSky {
+				static constexpr uint32 kWidth = 256u;
+				static constexpr uint32 kHeight = 128u;
+				bool active = false;
+				NkVector<NkVec3f> texels;
+				NkCloudSceneLight light;
+		};
+
+		static CloudedSky sClouded;
+
+		static NkVec3f ReadCloudedSky(float32 dx, float32 dy, float32 dz) {
+			const float32 h = dy < -1.f ? -1.f : (dy > 1.f ? 1.f : dy);
+			const float32 v = math::NkAcos(h) / 3.14159265f * static_cast<float32>(CloudedSky::kHeight) - 0.5f;
+			const float32 around = math::NkAtan2(dz, dx) / 6.28318531f;
+			const float32 u = (around < 0.f ? around + 1.f : around) * static_cast<float32>(CloudedSky::kWidth) - 0.5f +
+							  static_cast<float32>(CloudedSky::kWidth);
+			const int32 row = static_cast<int32>(math::NkFloor(v));
+			const uint32 column = static_cast<uint32>(u);
+			const float32 tu = u - static_cast<float32>(column);
+			const float32 tv = v - static_cast<float32>(row);
+			const int32 last = static_cast<int32>(CloudedSky::kHeight) - 1;
+			const uint32 y0 = static_cast<uint32>(row < 0 ? 0 : row);
+			const uint32 y1 = static_cast<uint32>(row + 1 > last ? last : row + 1);
+			const uint32 x0 = column % CloudedSky::kWidth;
+			const uint32 x1 = (column + 1u) % CloudedSky::kWidth;
+			const NkVec3f *t = sClouded.texels.Data();
+			const NkVec3f &a = t[y0 * CloudedSky::kWidth + x0];
+			const NkVec3f &b = t[y0 * CloudedSky::kWidth + x1];
+			const NkVec3f &c = t[y1 * CloudedSky::kWidth + x0];
+			const NkVec3f &d = t[y1 * CloudedSky::kWidth + x1];
+			const float32 wa = (1.f - tu) * (1.f - tv);
+			const float32 wb = tu * (1.f - tv);
+			const float32 wc = (1.f - tu) * tv;
+			const float32 wd = tu * tv;
+			return {a.x * wa + b.x * wb + c.x * wc + d.x * wd, a.y * wa + b.y * wb + c.y * wc + d.y * wd,
+					a.z * wa + b.z * wb + c.z * wc + d.z * wd};
+		}
+
+		static inline NkVec3f SampleBareSky(float dx, float dy, float dz, const NkSkyParams &P) {
 			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
 				return ApplyClouds(NkHosekCielEval(sHosekIBL, dx, dy, dz), dx, dy, dz, P);
 			// PRAGUE et ALIEN : mesures, cuits SANS meler les nuages, ils
@@ -1117,6 +1159,83 @@ namespace nkentseu {
 								  ? SampleSkyPhysical(dx, dy, dz, P)
 								  : SampleSkyGradient(dx, dy, dz, P.skyTop, P.horizon, P.ground);
 			return ApplyClouds(c, dx, dy, dz, P);
+		}
+
+		static inline NkVec3f SampleSkyModel(float dx, float dy, float dz, const NkSkyParams &P) {
+			return sClouded.active ? ReadCloudedSky(dx, dy, dz) : SampleBareSky(dx, dy, dz, P);
+		}
+
+		/// Remplit sClouded : le modèle de ciel vu à travers le champ de nuages, et le sol éclairé d'autant moins.
+		static void BakeCloudedSky(const NkSkyParams &P, const NkCloudField &field, threading::NkThreadPool &pool) {
+			constexpr uint32 kW = CloudedSky::kWidth;
+			constexpr uint32 kH = CloudedSky::kHeight;
+			NkSkyParams bare = P;
+			bare.clouds = false; // la couche plate ne se superpose pas aux volumes, comme à l'écran
+			sClouded.texels.Resize(kW * kH);
+			NkVector<NkVec3f> before; // le ciel dégagé
+			before.Resize(kW * kH);
+			auto direction = [](uint32 x, uint32 y) {
+				const float32 theta = 3.14159265f * (static_cast<float32>(y) + 0.5f) / static_cast<float32>(kH);
+				const float32 phi = 6.28318531f * (static_cast<float32>(x) + 0.5f) / static_cast<float32>(kW);
+				const float32 s = math::NkSin(theta);
+				return NkVec3f{s * math::NkCos(phi), math::NkCos(theta), s * math::NkSin(phi)};
+			};
+			pool.ParallelFor(
+				kH / 2u,
+				[&](nk_size row) {
+					const uint32 y = static_cast<uint32>(row);
+					for (uint32 x = 0; x < kW; ++x) {
+						const NkVec3f d = direction(x, y);
+						const NkVec3f sky = SampleBareSky(d.x, d.y, d.z, bare);
+						const NkVec4f clouds = field.March(d);
+						before[y * kW + x] = sky;
+						sClouded.texels[y * kW + x] = {sky.x * clouds.w + clouds.x, sky.y * clouds.w + clouds.y,
+													   sky.z * clouds.w + clouds.z};
+					}
+				},
+				1);
+			pool.Join();
+			// Ce que le sol reçoit, dégagé puis sous les nuages ; et le ciel bas, pour la brume.
+			auto gray = [](const NkVec3f &c) { return 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z; };
+			float32 clearSky = 0.f;
+			float32 cloudySky = 0.f;
+			NkVec3f clearLow = {0.f, 0.f, 0.f};
+			NkVec3f cloudyLow = {0.f, 0.f, 0.f};
+			const float32 cell = (3.14159265f / static_cast<float32>(kH)) * (6.28318531f / static_cast<float32>(kW));
+			for (uint32 y = 0; y < kH / 2u; ++y) {
+				const float32 theta = 3.14159265f * (static_cast<float32>(y) + 0.5f) / static_cast<float32>(kH);
+				const float32 weight = math::NkCos(theta) * math::NkSin(theta) * cell;
+				const bool low = y + 5u >= kH / 2u; // les sept derniers degrés
+				for (uint32 x = 0; x < kW; ++x) {
+					const NkVec3f &a = before[y * kW + x];
+					const NkVec3f &b = sClouded.texels[y * kW + x];
+					clearSky += gray(a) * weight;
+					cloudySky += gray(b) * weight;
+					if (low) {
+						clearLow = {clearLow.x + a.x, clearLow.y + a.y, clearLow.z + a.z};
+						cloudyLow = {cloudyLow.x + b.x, cloudyLow.y + b.y, cloudyLow.z + b.z};
+					}
+				}
+			}
+			NkCloudSceneLight &light = sClouded.light;
+			light.known = true;
+			light.sunPass = field.SunPass();
+			const float32 sun = field.SunOnGround();
+			light.groundRatio = (cloudySky + sun * light.sunPass) / (clearSky + sun + 1e-6f);
+			light.hazeRatio = {cloudyLow.x / (clearLow.x + 1e-6f), cloudyLow.y / (clearLow.y + 1e-6f),
+							   cloudyLow.z / (clearLow.z + 1e-6f)};
+			// Sous l'horizon : le ciel bas qui s'efface en six degrés, puis le sol assombri.
+			const NkVec3f soil = SampleBareSky(0.f, -1.f, 0.f, bare);
+			const float32 k = light.groundRatio;
+			for (uint32 y = kH / 2u; y < kH; ++y)
+				for (uint32 x = 0; x < kW; ++x) {
+					const float32 down = -direction(x, y).y / 0.10f;
+					const float32 t = down > 1.f ? 1.f : down;
+					const NkVec3f &edge = sClouded.texels[(kH / 2u - 1u) * kW + x];
+					sClouded.texels[y * kW + x] = {edge.x + (soil.x * k - edge.x) * t, edge.y + (soil.y * k - edge.y) * t,
+												   edge.z + (soil.z * k - edge.z) * t};
+				}
+			sClouded.active = true;
 		}
 
 		// ── Hammersley sequence (low-discrepancy 2D) ────────────────────────────
@@ -1657,7 +1776,7 @@ namespace nkentseu {
 						float v = ((float)y + 0.5f) / (float)prefSize * 2.f - 1.f;
 						float Nx, Ny, Nz;
 						CubemapFaceUVToDir(face, u, v, Nx, Ny, Nz);
-						const NkVec3f s = SampleSkyModel(Nx, Ny, Nz, P);
+						const NkVec3f s = SampleBareSky(Nx, Ny, Nz, P);
 						uint32 idx = (y * prefSize + x) * 4;
 						buf[idx + 0] = s.x;
 						buf[idx + 1] = s.y;
@@ -1692,6 +1811,8 @@ namespace nkentseu {
 				threading::NkThread thread;
 				NkAtomic<int32> state; // 0 libre, 1 en calcul, 2 fini (a envoyer)
 				NkSkyParams P, pending;
+				CloudRequest clouds; // les nuages de ce calcul
+				NkCloudSceneLight light; // leur effet sur la scène, rendu public à la fin de l'envoi
 				bool aWaiting = false;
 				NkVector<Writing> writes;
 				NkElapsedTime tRequest, tEnd;
@@ -1746,12 +1867,14 @@ namespace nkentseu {
 		void NkEnvironmentSystem::LaunchIBL(const NkSkyParams &P) {
 			NkIBLDeferred &d = *mDeferred;
 			d.P = P;
+			d.clouds = mClouds;
 			d.writes.Clear();
 			d.tRequest = NkChrono::Now();
 			d.state.Store(1);
 			d.thread = threading::NkThread([this](void *) {
 				mDeferredWrite = true;
-				ComputeProceduralIBL(mDeferred->P);
+				ComputeProceduralIBL(mDeferred->P, mDeferred->clouds);
+				mDeferred->light = sClouded.light;
 				mDeferredWrite = false;
 				mDeferred->tEnd = NkChrono::Now();
 				mDeferred->state.Store(2);
@@ -1797,6 +1920,7 @@ namespace nkentseu {
 				return; // la suite a l'image suivante
 			// (03/12/2026) les cubes de ce ciel sont tous sur la carte : leur echelle devient la bonne
 			mStorageScale = d.P.storageScale > 0.f ? d.P.storageScale : 1.f;
+			NkSceneCloudLight() = d.light;
 			NkPrintfOutput(
 				"[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
 				"(tranche la plus longue %.1f ms), retard %.0f ms (demande -> envoi)%s\n",
@@ -1832,16 +1956,50 @@ namespace nkentseu {
 			}
 		}
 
+		void NkEnvironmentSystem::FollowClouds(const NkCloudVolume &volume, float32 time, const NkVec3f &eye) {
+			if (!mDevice || !mLastSkyKnown)
+				return;
+			const bool active = volume.Active() && NkCloudField::Ready();
+			if (!active && !mClouds.active)
+				return; // jamais de nuage : le chemin d'avant
+			bool changed = active != mClouds.active;
+			if (active && !changed) {
+				const NkCloudVolume &o = mClouds.volume;
+				changed = o.density != volume.density || o.coverage != volume.coverage || o.altitude != volume.altitude ||
+						  o.thickness != volume.thickness || o.scale != volume.scale ||
+						  o.windSpeed != volume.windSpeed || o.windHeading != volume.windHeading ||
+						  o.tint.x != volume.tint.x || o.tint.y != volume.tint.y || o.tint.z != volume.tint.z;
+				const float32 elapsed = (time + volume.timeOffset) - (mClouds.time + o.timeOffset);
+				const float32 dx = eye.x - mClouds.eye.x;
+				const float32 dz = eye.z - mClouds.eye.z;
+				const bool moved = elapsed > kCloudSkySeconds || elapsed < -kCloudSkySeconds ||
+								   dx * dx + dz * dz > 400.f * 400.f;
+				// Un calcul en cours n'est pas relancé par le seul temps qui passe.
+				changed = changed || (moved && (!mDeferred || mDeferred->state.Load() == 0));
+			}
+			if (!changed)
+				return;
+			mClouds.volume = volume;
+			mClouds.time = time;
+			mClouds.eye = eye;
+			mClouds.active = active;
+			const NkSkyParams sky = mLastSky;
+			LoadProceduralEx(sky);
+		}
+
 		void NkEnvironmentSystem::LoadProceduralEx(const NkSkyParams &P) {
 			if (!mDevice)
 				return;
+			mLastSky = P;
+			mLastSkyKnown = true;
 			static const bool sSynchronous = getenv("NK_IBL_SYNCHRONE") != nullptr;
 			// le premier ciel, la contre-epreuve, ou une application qui n'appelle pas Pump() (19/11 : NKCraft rejoue
 			// le debut d'image sans NkRendererImpl::BeginFrame ; ses ciels de fond n'etaient jamais envoyes) : sur ce
 			// fil, comme avant
 			if (sSynchronous || !mFirstIBL || !mPompe) {
 				WaitIBL(true);
-				ComputeProceduralIBL(P);
+				ComputeProceduralIBL(P, mClouds);
+				NkSceneCloudLight() = sClouded.light;
 				mFirstIBL = true;
 				return;
 			}
@@ -1855,7 +2013,7 @@ namespace nkentseu {
 			LaunchIBL(P);
 		}
 
-		void NkEnvironmentSystem::ComputeProceduralIBL(const NkSkyParams &P) {
+		void NkEnvironmentSystem::ComputeProceduralIBL(const NkSkyParams &P, const CloudRequest &clouds) {
 			if (!mDevice)
 				return;
 			// (18/11/2026) LE CHRONO de chaque morceau (un soleil qui bouge refait tout ceci a chaque
@@ -1939,6 +2097,19 @@ namespace nkentseu {
 							 ? PoolIBL()
 							 : ::nkentseu::threading::NkThreadPool::GetGlobal(); // le fond a son groupe
 
+			// Les nuages en volume : la table du ciel couvert, avant le premier échantillon.
+			sClouded.active = false;
+			sClouded.light = NkCloudSceneLight{};
+			if (clouds.active) {
+				NkCloudField field;
+				field.Prepare(clouds.volume, P, clouds.time, clouds.eye);
+				BakeCloudedSky(P, field, pool);
+			}
+			// Prague et l'astre étranger sont MONTRÉS par ce cube : les volumes s'y posent à l'écran, pas deux fois.
+			const bool cubeShown =
+				P.model == NkSkyModel::NK_SkyModel_Prague || P.model == NkSkyModel::NK_SkyModel_Alien;
+			const bool cloudsInCube = sClouded.active && !cubeShown;
+
 			// ── Phase N v1 : skybox cubemap procedural (gradient direct) ────
 			// En mode PROCEDURAL on n'a pas de "vrai HDR" : on sample le
 			// gradient sky directement sans tonemap (les valeurs sont deja
@@ -1954,7 +2125,7 @@ namespace nkentseu {
 							float v = ((float)y + 0.5f) / (float)prefSize * 2.f - 1.f;
 							float Nx, Ny, Nz;
 							CubemapFaceUVToDir(face, u, v, Nx, Ny, Nz);
-							NkVec3f s = SampleSkyModel(Nx, Ny, Nz, P);
+							NkVec3f s = cloudsInCube ? ReadCloudedSky(Nx, Ny, Nz) : SampleBareSky(Nx, Ny, Nz, P);
 							uint32 idx = (y * prefSize + x) * 4;
 							buf[idx + 0] = s.x;
 							buf[idx + 1] = s.y;
@@ -1988,7 +2159,7 @@ namespace nkentseu {
 			// la variable.
 			hash = IBLHalfKey(hash, half29);
 			hash = IBLTableKey(hash, mTracerBrdfTable); // sans la table du traceur : la cle d'avant
-			if (mCfg.enableCache && !mDeferredWrite) {	// pas de cache disque pour un ciel de fond
+			if (mCfg.enableCache && !mDeferredWrite && !clouds.active) { // pas de cache disque pour un ciel de fond, ni couvert
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				if (TryLoadIBLCache(path, hash, mDevice, mBrdfLUT, mIrradiance, mPrefilter, irrSize, prefSize, prefMips,
 									lutSize, (uint32)texelBytes29)) {
@@ -2222,7 +2393,7 @@ namespace nkentseu {
 			// ── Sauvegarde du cache pour les prochains lancements ───────────────
 			// pas de cache disque en demi-flottants (son format est en octets RGBA8)
 			// il les accepte desormais (cle et en-tete distincts) ; avant : ... && !demi29)
-			if (mCfg.enableCache && !mDeferredWrite) { // un fichier par soleil : pas pour un ciel de fond
+			if (mCfg.enableCache && !mDeferredWrite && !clouds.active) { // un fichier par soleil : pas pour un ciel de fond
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				SaveIBLCache(path, hash, irrSize, prefSize, prefMips, lutSize, lutData.data(), irrData, prefData,
 							 (uint32)texelBytes29);
@@ -2257,6 +2428,9 @@ namespace nkentseu {
 				NkPrintfOutput("[environnement] LoadFromHDR en demi (radiance brute) : '%s'\n", path.CStr());
 			if (!mDevice)
 				return false;
+			mLastSkyKnown = false;
+			mClouds.active = false;
+			NkSceneCloudLight() = NkCloudSceneLight{};
 			WaitIBL(true); // une image HDR remplace le ciel de fond (et celui qui attendait)
 			if (path.Empty()) {
 				logger.Warnf("[NkEnvironmentSystem] LoadFromHDR : path vide\n");

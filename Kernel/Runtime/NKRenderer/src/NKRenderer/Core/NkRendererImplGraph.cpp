@@ -349,6 +349,27 @@ namespace nkentseu {
 										   mRenderGraph->GetPassRenderPass("Clouds"));
 				});
 			}
+			// La carte du soleil voilé, lue par tous les nuanceurs qui lisent une ombre portée (NkShadowAtlas.glsli).
+			NkGraphResId cloudShadow = NK_INVALID_RES_ID;
+			if (has3D && mCloudDivisor > 0u) {
+				const NkTextureHandle map = mRender3D->AcquireCloudShadow();
+				if (map.IsValid()) {
+					// La taille se dit au graphe : sans elle, la passe garde celle de la fenêtre.
+					const NkTextureDesc mapDesc = NkTextureDesc::RenderTarget(NkVolumetricClouds::kShadowSize,
+																			  NkVolumetricClouds::kShadowSize,
+																			  NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+					cloudShadow =
+						g.ImportTexture("CloudShadow", map, NkResourceState::NK_ResourceState_Shader_Read, mapDesc);
+					auto &veil = g.AddPass("CloudShadow", NkPassType::NK_PassType_Post_Process);
+					// Chargée, pas effacée : la carte se refait par bandes.
+					veil.SetColor(0, cloudShadow, NkLoadOp::NK_LoadOp_Load);
+					veil.Execute([this](NkICommandBuffer *cmd) {
+						mRender3D->CastCloudShadow(cmd, mRenderGraph->GetPassRenderPass("CloudShadow"));
+					});
+				}
+			} else if (has3D) {
+				mRender3D->ReleaseCloudShadow();
+			}
 
 			// ── Geometry pass (3D opaque) ─────────────────────────────────────
 			// DEFERRED v1 (cfg.deferred + post-process actif) : G-buffer MRT →
@@ -390,6 +411,8 @@ namespace nkentseu {
 				lit.Reads(mainDepth);
 				if (shadowAtlas != NK_INVALID_RES_ID) // (19/12/2026) A2 : l'eclairage lit l'atlas
 					lit.Reads(shadowAtlas);
+				if (cloudShadow != NK_INVALID_RES_ID)
+					lit.Reads(cloudShadow);
 				// LA COULEUR DE FOND DEMANDEE, pas une valeur ecrite en dur.
 				// C'est cette passe qui efface la cible en rendu DIFFERE :
 				// figee, elle rendait SetBackgroundColor sans effet des que le
@@ -414,6 +437,8 @@ namespace nkentseu {
 					fwd.Reads(shadowAtlas);
 				if (cloudColor != NK_INVALID_RES_ID)
 					fwd.Reads(cloudColor);
+				if (cloudShadow != NK_INVALID_RES_ID)
+					fwd.Reads(cloudShadow);
 				fwd.Execute([this](NkICommandBuffer *cmd) {
 					// Dessine le reste de la passe directe.
 					mRender3D->FlushForwardRest(cmd);
@@ -443,6 +468,8 @@ namespace nkentseu {
 						geom.Reads(shadowAtlas);
 					if (cloudColor != NK_INVALID_RES_ID)
 						geom.Reads(cloudColor);
+					if (cloudShadow != NK_INVALID_RES_ID)
+						geom.Reads(cloudShadow);
 					geom.Execute([this](NkICommandBuffer *cmd) {
 						// Vide les dessins 3D en attente.
 						mRender3D->Flush(cmd);
@@ -494,6 +521,8 @@ namespace nkentseu {
 						geom.Reads(shadowAtlas);
 					if (cloudColor != NK_INVALID_RES_ID)
 						geom.Reads(cloudColor);
+					if (cloudShadow != NK_INVALID_RES_ID)
+						geom.Reads(cloudShadow);
 					// (19/12/2026) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
 					// lu ci-dessus) ; le texte d'avant reste vrai pour NK_GRAPHE_OMBRES_HORS=1 :
 					// shadowId n'est plus dans le graph (NkShadowSystem gere son atlas

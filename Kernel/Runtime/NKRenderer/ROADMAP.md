@@ -3536,6 +3536,25 @@ fichier, contre-épreuve « DIFF ». Aucune construction.
 - **DirectX 11** : une texture en volume y était toujours bridée au bord. Un volume dont le nom contient « tile » se répète
   (`NkSLCodeGenHLSL`), comme sur les trois autres dorsaux.
 - **Vue de contrôle** (`diagnosticDepth`) : rouge là où l'épaisseur optique dépasse un seuil, vert ailleurs.
-- **Limites** : la scène ne réagit pas encore (ni ombre au sol, ni ciel gris dans l'ambiance, ni reflet) ; rien dans les miroirs
-  plans, ni avec une image HDRI, ni quand la caméra est au-dessus de la couche.
-- **Reste** : la réaction de la scène, le coût mesuré sur trois qualités, Noge.
+- **Limites** : rien avec une image HDRI, ni quand la caméra est au-dessus de la couche.
+- **Reste** : la pluie, Noge.
+
+### La scène répond aux nuages (01/01/2027)
+
+- **Le soleil voilé** (`NkVolumetricClouds::CastShadow`, nuanceur `CloudShadow`, passe du même nom) : une carte de 1024 au carré
+  dans le repère du soleil, une tuile de 16 km attachée au monde et répétée, dont les bords rejoignent la moyenne. Elle se lit dans
+  `NkShadowAtlas.glsli` (`NkCloudSunPass`) : les treize nuanceurs qui lisent une ombre portée la reçoivent sans rien changer.
+- **Sa prise** est celle du motif de lumière 7. Une application qui pose son propre motif dans cette prise le garde, et les nuages
+  n'ombrent plus. La lumière voilée est la plus forte des directionnelles qui descendent et n'ont pas de motif.
+- **L'ambiance et les reflets** (`NkCloudField`, `NkEnvironmentSystem::FollowClouds`) : le ciel couvert est marché sur le
+  processeur, au relief moyen, dans une table de 256 x 128 que lisent l'irradiance et le préfiltre ; le sol sous l'horizon
+  s'assombrit d'autant. Refait en fond quand un réglage change, puis toutes les dix secondes de la scène.
+- **La brume d'horizon** (`NkFogHorizonColor`) prend la lumière du ciel bas sous les nuages.
+- **Les miroirs plans** : les nuages y sont marchés directement, à la qualité basse.
+- **Le coût** (horloge de la carte, `NK_CHRONO_PASSES`, RTX 3070, 1920 x 1080, Vulkan, 02/01/2027) : la passe `Clouds` prend à la
+  qualité basse 0,16 à 0,35 ms, moyenne 0,50 à 1,04 ms, haute 1,79 à 2,88 ms, selon le ciel et la vue (cibles : 0,8, 2 et 6).
+  La carte du soleil voilé se refait en seize bandes, une par image : 0,05 à 0,1 ms, contre 0,5 à 1 ms. Elle se refait d'un coup
+  quand un réglage ou le soleil change, après un saut de temps de deux secondes, ou quand la caméra a fait 800 m.
+- **L'aspect** : les creux du dessous voient moins de ciel que les bosses ; au couchant, une part plus grande de lumière diffusée.
+- **Limites** : la grille d'illumination (`NkVoxelAOSystem`), les sondes cuites et le traceur de chemins gardent la lumière d'un
+  ciel dégagé ; les nuanceurs sans ombre portée (eau, carrosserie, verre) aussi pour le soleil direct.

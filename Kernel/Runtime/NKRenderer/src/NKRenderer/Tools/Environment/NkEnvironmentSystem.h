@@ -26,6 +26,7 @@
 #ifndef __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__
 #define __NKENTSEU_NKRENDERER_NKENVIRONMENTSYSTEM_H__
 #include "NKRenderer/Core/NkRendererTypes.h"
+#include "NKRenderer/Tools/Environment/NkVolumetricClouds.h"
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -435,7 +436,33 @@ namespace nkentseu {
 				/// @brief Avance les calculs en attente.
 				void Pump();
 
+				/**
+				 * @brief Accorde l'ambiance et les reflets aux nuages en volume ; appelée à chaque image.
+				 * @details Le dernier ciel procédural est refait, en fond, quand un réglage des nuages change, puis
+				 *          toutes les kCloudSkySeconds de la scène, ou quand la caméra s'éloigne. Sans nuage, ou sous
+				 *          une image HDRI, rien ne se passe.
+				 * @param volume Les nuages de la scène.
+				 * @param time Temps de la scène, en secondes.
+				 * @param eye Position de la caméra, en mètres.
+				 */
+				void FollowClouds(const NkCloudVolume &volume, float32 time, const NkVec3f &eye);
+
+				/// @brief Écart de temps de la scène entre deux ambiances refaites sous des nuages qui bougent.
+				static constexpr float32 kCloudSkySeconds = 10.f;
+
 			private:
+				/// Les nuages d'un calcul de l'ambiance : leurs réglages, l'instant et le lieu.
+				struct CloudRequest {
+						NkCloudVolume volume;
+						float32 time = 0.f;
+						NkVec3f eye;
+						bool active = false;
+				};
+
+				NkSkyParams mLastSky;	  ///< Le dernier ciel procédural demandé.
+				bool mLastSkyKnown = false; ///< Faux avant le premier, et sous une image HDRI.
+				CloudRequest mClouds;	  ///< Les nuages que porte, ou que portera, l'ambiance.
+
 				struct NkIBLDeferred; // le calcul de fond (NkEnvironmentSystem.cpp)
 				NkIBLDeferred *mDeferred = nullptr;
 				bool mFirstIBL = false;	 // le premier ciel est fait
@@ -448,7 +475,7 @@ namespace nkentseu {
 				NkVector<uint8> mKeptLut;
 				bool mTracerBrdfTable = false;						   // SetTracerBrdfTable
 				bool mTracerKeptLut = false;						   // la table gardee est celle du traceur
-				void ComputeProceduralIBL(const NkSkyParams &params); // l'ancien corps de LoadProceduralEx
+				void ComputeProceduralIBL(const NkSkyParams &params, const CloudRequest &clouds); // l'ancien corps de LoadProceduralEx
 				void WriteIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face,
 							  usize bytes, bool whole);
 				void LaunchIBL(const NkSkyParams &params);

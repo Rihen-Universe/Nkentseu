@@ -259,7 +259,7 @@ uniform MaterialUBO {
 @binding(set=0, binding=17) uniform sampler2D tLight3DCookie4;
 @binding(set=0, binding=18) uniform sampler2D tLight3DCookie5;
 @binding(set=0, binding=19) uniform sampler2D tLight3DCookie6;
-@binding(set=0, binding=20) uniform sampler2D tLight3DCookie7;
+// tLight3DCookie7 (prise 20) : déclaré par Include/NkShadowAtlas.glsli, qui y lit le soleil voilé par les nuages.
 
 @binding(set=0, binding=21) uniform samplerCube tLight3DCubeCookie0;
 @binding(set=0, binding=22) uniform samplerCube tLight3DCubeCookie1;

@@ -456,6 +456,7 @@ namespace nkentseu {
 				}
 			}
 			mInScene = true;
+			FollowClouds();
 			// TAA : une phase de jitter par FRAME (ici, pas dans UploadUBOs qui peut
 			// etre appele plusieurs fois : passe miroir, et jitterait alors chaque
 			// passe differemment, ce qui casserait la coherence de la profondeur).

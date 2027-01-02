@@ -1,0 +1,58 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// NkCloudDensity.glsli : la densité des nuages en volume, commune au ciel (clouds) et au soleil voilé (cloudshadow).
+// Demande : NkCloudBlock.glsli, tShapeTile, tDetailTile et tWeather déclarés avant. NkCloudField.cpp en est la copie sur
+// le processeur : une retouche se fait aux deux endroits.
+const float NC_RELIEF = 0.55;     // part de l'épaisseur du bord que les cellules fines creusent
+
+// 1 quand le ciel est fermé : une seule nappe, et plus des nuages séparés.
+float NcClosed() {
+    return smoothstep(0.80, 1.0, uCloud.layer.w);
+}
+
+// Densité (0..1 environ) au point p du monde ; hf = hauteur relative dans la couche. mode 0 : enveloppe (jamais plus petite que le nuage),
+// 1 : relief moyen, sans le lire, 2 : avec le relief des cellules fines.
+// Rend aussi le haut local du nuage (y), pour l'ambiance, et le creux ou la bosse de la surface (z, 0,5 au milieu).
+vec3 NcDensity(vec3 p, float hf, float lod, int mode) {
+    vec2 sheared = p.xz - uCloud.weatherShift.zw * hf;
+    vec2 weather = textureLod(tWeather, sheared * uCloud.frequency.z + uCloud.weatherShift.xy, 0.0).rg;
+    float cover = uCloud.layer.w;
+    // La couverture est un seuil sur un champ égalisé ; à 1, tout le ciel est présent sans exception.
+    float present = clamp((weather.r - 1.0 + cover * 1.35) / 0.35, 0.0, 1.0);
+    float top = mix(0.28, 1.0, present * mix(0.45, 1.0, weather.g));
+    top = mix(top, max(top, 0.72), smoothstep(0.85, 1.0, cover));
+    vec3 res = vec3(0.0, top, 0.5);
+    if (present > 0.0 && hf < top) {
+        vec3 q = vec3(sheared.x, p.y, sheared.y) * uCloud.frequency.x + uCloud.shapeShift.xyz;
+        vec2 shape = textureLod(tShapeTile, q, lod).rg;
+        // Base plate, sommet rond : le remplissage baisse en montant.
+        float rise = hf / top;
+        float fill = present * mix(0.72, 1.25, smoothstep(0.6, 1.0, cover)) * (1.0 - rise * rise * 0.85);
+        float d = clamp((shape.r - 1.0 + fill) / 0.40, 0.0, 1.0);
+        // La base n'est pas une table : elle monte et descend avec les boules de la forme, ou, sous un ciel fermé, avec
+        // ses masses seulement (les boules y dessineraient un filet).
+        float closed = NcClosed();
+        float floorAt = mix(0.13 * (1.0 - shape.g), 0.16 * (1.0 - shape.r), closed);
+        d *= smoothstep(floorAt, floorAt + mix(0.06, 0.14, closed), hf) * (1.0 - smoothstep(0.85, 1.0, rise));
+        float bite = (1.0 - shape.g) * mix(0.45, 0.12, closed) * (1.0 - d * 0.6);
+        d = clamp((d - bite) / (1.0 - bite), 0.0, 1.0);
+        if (mode > 0 && d > 0.0) {
+            float cells = 0.5;
+            if (mode > 1) {
+                vec3 r = vec3(sheared.x, p.y, sheared.y) * uCloud.frequency.y + uCloud.detailShift.xyz;
+                cells = textureLod(tDetailTile, r, max(lod - 0.6, 0.0)).r;
+                // De près, les mêmes cellules quatre fois plus serrées : sans elles le bord paraît fondu.
+                float near = clamp(1.0 - lod * 0.8, 0.0, 1.0);
+                if (near > 0.0)
+                    cells = mix(cells, textureLod(tDetailTile, r.zxy * 3.7, lod + 1.0).r, 0.30 * near);
+                // Boules en haut, filaments tout à la base. Le passage est court : à mi-chemin les deux s'annulent, et le dessous
+                // des nuages proches serait lisse.
+                cells = mix(1.0 - cells, cells, clamp(hf * 24.0, 0.0, 1.0));
+            }
+            res.z = mix(shape.g, cells, 0.6);
+            // Les cellules DÉPLACENT la surface au lieu de la tacher : le seuil bouge, et la densité monte vite derrière.
+            d = clamp((d - (1.0 - cells) * NC_RELIEF * (1.0 - 0.6 * closed)) * 2.6, 0.0, 1.0);
+        }
+        res.x = d * mix(0.55, 1.25, rise);
+    }
+    return res;
+}

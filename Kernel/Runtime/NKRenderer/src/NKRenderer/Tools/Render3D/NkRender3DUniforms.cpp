@@ -673,7 +673,9 @@ namespace nkentseu {
 				// (21/12/2026) la conversion vit dans NkLightLaw.h : le rebond la lit aussi
 				const float32 inten = NkLightIntensity(l);
 				lb.color[i] = {l.color.x, l.color.y, l.color.z, inten};
-				lb.dir[i] = {l.direction.x, l.direction.y, l.direction.z, l.range};
+				// Négative, la portée dit le côté de la carte du soleil voilé (NkCloudSunPass, NkShadowAtlas.glsli).
+				lb.dir[i] = {l.direction.x, l.direction.y, l.direction.z,
+							 i == mCloudLight ? -NkVolumetricClouds::kShadowTile : l.range};
 				// angles : .x = cos(inner), .y = cos(outer) (precompute pour le shader),
 				// .z = castShadow flag, .w = cookieIdx (-1 = pas de cookie).
 				const float deg2rad = 3.14159265f / 180.f;

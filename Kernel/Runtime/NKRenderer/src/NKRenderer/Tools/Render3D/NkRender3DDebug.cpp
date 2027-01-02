@@ -448,6 +448,14 @@ namespace nkentseu {
 		void NkRender3D::SetLightCookie3D(uint32 slot, NkTextureHandle tex) {
 			if (slot >= kMaxCookies3D || !mResources)
 				return;
+			if (slot == kMaxCookies3D - 1u) { // la prise partagée avec les nuages : le motif de l'application l'emporte
+				mCookie7Used = tex.IsValid();
+				mCloudShadowBound = false;
+			}
+			BindCookie(slot, tex);
+		}
+
+		void NkRender3D::BindCookie(uint32 slot, NkTextureHandle tex) {
 			NkTextureHandle bind = tex.IsValid() ? tex : mResources->GetWhiteTex();
 			NkSamplerHandle samp = mResources->GetSamplerLinearRepeat();
 			// Bind sur tous les slots du ring (chaque slot a son descriptor set).

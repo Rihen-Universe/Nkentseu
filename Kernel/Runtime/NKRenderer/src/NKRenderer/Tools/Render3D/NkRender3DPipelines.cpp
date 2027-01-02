@@ -9,6 +9,7 @@
 #include "../Shadow/NkShadowSystem.h"
 #include "../Shadow/NkVirtualShadowMaps.h"
 #include "../Environment/NkEnvironmentSystem.h"
+#include "../Environment/NkCloudField.h"
 #include "../VoxelAO/NkVoxelAOSystem.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"
 #include "NKRenderer/Core/NkResources.h"
@@ -419,6 +420,12 @@ namespace nkentseu {
 									 NkRenderPassHandle renderPass) {
 			if (!mInScene || !mDrawSkybox || mSkyFromCubemap)
 				return;
+			NkVolumetricClouds::View view = CloudView();
+			view.frame = mTAAJitter ? mCloudFrame++ : 0u; // sans anticrénelage temporel, un décalage fixe : pas de scintillement
+			mClouds.Trace(cmd, NkSceneClouds(), mSkyParams, view, target, width, height, renderPass);
+		}
+
+		NkVolumetricClouds::View NkRender3D::CloudView() const {
 			NkVolumetricClouds::View view;
 			view.view = mCtx.camera.GetView();
 			view.proj = mCtx.camera.GetProj();
@@ -426,12 +433,74 @@ namespace nkentseu {
 			view.yFlip = ScreenYSign();
 			view.time = mCtx.time;
 			view.skyIntensity = mSkyIntensity;
-			view.frame = mTAAJitter ? mCloudFrame++ : 0u; // sans anticrénelage temporel, un décalage fixe : pas de scintillement
-			mClouds.Trace(cmd, NkSceneClouds(), mSkyParams, view, target, width, height, renderPass);
+			return view;
+		}
+
+		void NkRender3D::FollowClouds() {
+			const bool shown = mDrawSkybox && !mSkyFromCubemap;
+			NkCloudVolume volume = NkSceneClouds();
+			if (!shown)
+				volume.density = 0.f;
+			if (mEnv)
+				mEnv->FollowClouds(volume, mCtx.time, mCtx.camera.GetPosition());
+			// Le soleil : la plus forte des directionnelles qui descendent. Les autres sont des lumières d'appoint.
+			mCloudLight = -1;
+			if (!mCloudShadowBound || !volume.Active())
+				return;
+			float32 strongest = 0.f;
+			for (usize i = 0; i < mCtx.lights.Size() && i < 32u; ++i) {
+				const NkLightDesc &l = mCtx.lights[i];
+				const float32 force = l.intensity * (l.color.x + l.color.y + l.color.z);
+				if (l.type == NkLightType::NK_LightType_Directional && l.direction.y < 0.f && l.cookieIdx < 0 &&
+					force > strongest) {
+					strongest = force;
+					mCloudLight = static_cast<int32>(i);
+				}
+			}
+		}
+
+		NkTextureHandle NkRender3D::AcquireCloudShadow() {
+			if (mCookie7Used)
+				return {};
+			const NkTextureHandle map = mClouds.ShadowMap();
+			if (map.IsValid() && !mCloudShadowBound) {
+				BindCookie(kMaxCookies3D - 1u, map);
+				mCloudShadowBound = true;
+			}
+			return map;
+		}
+
+		void NkRender3D::ReleaseCloudShadow() {
+			if (mCloudShadowBound)
+				BindCookie(kMaxCookies3D - 1u, {});
+			mCloudShadowBound = false;
+			mCloudLight = -1;
+		}
+
+		void NkRender3D::CastCloudShadow(NkICommandBuffer *cmd, NkRenderPassHandle renderPass) {
+			if (!mInScene || mCloudLight < 0 || mCloudLight >= static_cast<int32>(mCtx.lights.Size()))
+				return;
+			const NkCloudSceneLight &light = NkSceneCloudLight();
+			mClouds.CastShadow(cmd, NkSceneClouds(), mSkyParams, CloudView(),
+							   mCtx.lights[static_cast<usize>(mCloudLight)].direction, light.known ? light.sunPass : 1.f,
+							   renderPass);
 		}
 
 		void NkRender3D::DrawClouds(NkICommandBuffer *cmd, NkRenderPassHandle currentRP) {
-			// Ni dans un miroir ni dans une vue hors écran : leur caméra n'est pas celle du calcul.
+			if (mPendingMirrorActive && mPendingRP.IsValid() && !mSkyFromCubemap && NkSceneClouds().Active()) {
+				// Un miroir plan garde la caméra et retourne le monde : les nuages s'y marchent à part, sans cible.
+				NkVolumetricClouds::View view = CloudView();
+				const NkMat4f &m = mPendingMirror;
+				const NkVec3f e = view.eye;
+				view.mirrored = true;
+				view.mirror = m;
+				view.eye = {m[0][0] * e.x + m[1][0] * e.y + m[2][0] * e.z + m[3][0],
+							m[0][1] * e.x + m[1][1] * e.y + m[2][1] * e.z + m[3][1],
+							m[0][2] * e.x + m[1][2] * e.y + m[2][2] * e.z + m[3][2]};
+				mClouds.TraceMirror(cmd, NkSceneClouds(), mSkyParams, view, mW, mH, currentRP);
+				return;
+			}
+			// Pas dans une autre vue hors écran : sa caméra n'est pas celle du calcul.
 			if (mPendingMirrorActive || mPendingRP.IsValid())
 				return;
 			mClouds.Compose(cmd, mRenderW > 0u ? mRenderW : mW, mRenderH > 0u ? mRenderH : mH, currentRP);

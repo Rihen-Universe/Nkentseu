@@ -743,6 +743,24 @@ namespace nkentseu {
 				}
 
 				/**
+				 * @brief La carte du soleil voilé par les nuages, liée à la prise du motif de lumière 7.
+				 * @details Rend une texture invalide si l'application occupe déjà cette prise : ses motifs passent
+				 *          avant les ombres des nuages.
+				 * @return La texture, à écrire par CastCloudShadow.
+				 */
+				NkTextureHandle AcquireCloudShadow();
+
+				/// @brief Rend la prise du motif 7 : plus de nuages.
+				void ReleaseCloudShadow();
+
+				/**
+				 * @brief Écrit la carte du soleil voilé, dans la passe « CloudShadow ».
+				 * @param cmd Le tampon de commandes.
+				 * @param renderPass La passe de rendu ouverte.
+				 */
+				void CastCloudShadow(NkICommandBuffer *cmd, NkRenderPassHandle renderPass);
+
+				/**
 				 * @brief Calcule les nuages en volume (NkSceneClouds) de la vue courante, dans la passe « Clouds ».
 				 * @details La scène doit être ouverte (BeginScene). Rien ne se passe sans ciel procédural affiché : une
 				 *          image HDRI porte déjà ses nuages.
@@ -1396,6 +1414,9 @@ namespace nkentseu {
 				NkSkyParams mSkyParams;
 				bool mSkyFromCubemap = false; // cf. SetSkyFromCubemap (cas HDRI)
 				NkVolumetricClouds mClouds;	  // cf. TraceClouds
+				bool mCloudShadowBound = false; // la prise du motif 7 porte la carte du soleil voilé
+				bool mCookie7Used = false;		// l'application a posé son propre motif dans cette prise
+				int32 mCloudLight = -1;			// la directionnelle que les nuages voilent, -1 : aucune
 				uint32 mCloudFrame = 0;		  // décale les pas de la marche d'une image à l'autre
 
 				// Grille infinie style Blender (plan y=0). Grand quad suivant la caméra,
@@ -1416,6 +1437,9 @@ namespace nkentseu {
 				bool EnsureSkyboxPipeline(NkRenderPassHandle currentRP);
 				void DrawSkybox(NkICommandBuffer *cmd);
 				void DrawClouds(NkICommandBuffer *cmd, NkRenderPassHandle currentRP);
+				NkVolumetricClouds::View CloudView() const;
+				void FollowClouds();
+				void BindCookie(uint32 slot, NkTextureHandle texture);
 				bool EnsureGridPipeline(NkRenderPassHandle currentRP);
 				// ── CONTOUR TOON (coque inversee) ────────────────────────────
 				// Redessine les objets toon avec les faces AVANT ecartees et les

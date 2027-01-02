@@ -8,6 +8,7 @@
 #include "NKRenderer/Tools/Environment/NkVolumetricClouds.h"
 #include "NKRenderer/Core/NkResources.h"
 #include "NKRenderer/Shader/NkShaderLibrary.h"
+#include "NKRenderer/Tools/Environment/NkCloudField.h"
 #include "NKRenderer/Tools/Environment/NkCloudNoise.h"
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
 #include "NKLogger/NkLog.h"
@@ -150,9 +151,14 @@ namespace nkentseu {
 		void NkVolumetricClouds::Shutdown() {
 			if (!mDevice)
 				return;
-			if (mTracePipeline.IsValid())
-				mDevice->DestroyPipeline(mTracePipeline);
-			ResetComposePipeline();
+			for (NkPipelineHandle &pipeline : mPipelineOf) {
+				if (pipeline.IsValid())
+					mDevice->DestroyPipeline(pipeline);
+				pipeline = {};
+			}
+			if (mShadowMap.IsValid())
+				mDevice->DestroyTexture(mShadowMap);
+			mShadowMap = {};
 			for (uint32 i = 0; i < kRing; ++i) {
 				if (mSets[i].IsValid())
 					mDevice->FreeDescriptorSet(mSets[i]);
@@ -169,19 +175,20 @@ namespace nkentseu {
 				mDevice->DestroyTexture(mDetail);
 			if (mWeather.IsValid())
 				mDevice->DestroyTexture(mWeather);
-			mTracePipeline = {};
 			mLayout = {};
 			mShape = {};
 			mDetail = {};
 			mWeather = {};
 			mTarget = {};
+			mShadowKnown = false;
 			mDevice = nullptr;
 		}
 
 		void NkVolumetricClouds::ResetComposePipeline() {
-			if (mDevice && mComposePipeline.IsValid())
-				mDevice->DestroyPipeline(mComposePipeline);
-			mComposePipeline = {};
+			NkPipelineHandle &pipeline = mPipelineOf[static_cast<uint32>(Pass::Compose)];
+			if (mDevice && pipeline.IsValid())
+				mDevice->DestroyPipeline(pipeline);
+			pipeline = {};
 		}
 
 		bool NkVolumetricClouds::EnsureNoise() {
@@ -204,11 +211,12 @@ namespace nkentseu {
 			NkCloudNoiseVolume volume;
 			NkCloudBakeShape(128u, volume);
 			mShape = upload(volume, "CloudShape");
-			NkCloudBakeDetail(64u, volume);
-			mDetail = upload(volume, "CloudDetail");
 			const uint32 weatherSize = 512u;
 			NkVector<uint8> weather;
 			NkCloudBakeWeather(weatherSize, weather);
+			NkCloudField::KeepNoise(volume, weather, weatherSize);
+			NkCloudBakeDetail(64u, volume);
+			mDetail = upload(volume, "CloudDetail");
 			NkTextureDesc wd =
 				NkTextureDesc::Tex2D(weatherSize, weatherSize, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm, 1u);
 			wd.debugName = "CloudWeather";
@@ -240,12 +248,14 @@ namespace nkentseu {
 			return mLayout.IsValid();
 		}
 
-		bool NkVolumetricClouds::EnsurePipeline(bool compose, NkRenderPassHandle renderPass) {
-			NkPipelineHandle &pipeline = compose ? mComposePipeline : mTracePipeline;
+		bool NkVolumetricClouds::EnsurePipeline(Pass pass, NkRenderPassHandle renderPass) {
+			static const char *const kShaderName[static_cast<uint32>(Pass::Count)] = {"Clouds", "CloudsComposite",
+																						"CloudShadow", "Clouds"};
+			NkPipelineHandle &pipeline = mPipelineOf[static_cast<uint32>(pass)];
 			if (pipeline.IsValid())
 				return true;
-			::nkentseu::NkShaderHandle &shader = compose ? mComposeShader : mTraceShader;
-			const char *name = compose ? "CloudsComposite" : "Clouds";
+			::nkentseu::NkShaderHandle &shader = mShaderOf[static_cast<uint32>(pass)];
+			const char *name = kShaderName[static_cast<uint32>(pass)];
 			if (!shader.IsValid()) {
 				const auto program = mShaders->LoadOrCompileVF(name, "", "");
 				if (program.IsValid())
@@ -261,7 +271,7 @@ namespace nkentseu {
 			pd.descriptorSetLayouts.PushBack(mLayout);
 			pd.depthStencil = NkDepthStencilDesc::NoDepth();
 			pd.blend = NkBlendDesc::Opaque();
-			if (compose) {
+			if (pass == Pass::Compose || pass == Pass::Mirror) {
 				// La profondeur du ciel (1) : rien ne s'écrit devant un objet déjà dessiné.
 				pd.depthStencil.depthTestEnable = true;
 				pd.depthStencil.depthWriteEnable = false;
@@ -275,7 +285,8 @@ namespace nkentseu {
 				a.dstAlpha = NkBlendFactor::NK_BlendFactor_One;
 			}
 			pipeline = mDevice->CreateGraphicsPipeline(pd);
-			logger.Info("[NkVolumetricClouds] pipeline {0} : valide={1}\n", name, pipeline.IsValid() ? 1 : 0);
+			logger.Info("[NkVolumetricClouds] pipeline {0} ({1}) : valide={2}\n", name, static_cast<uint32>(pass),
+						pipeline.IsValid() ? 1 : 0);
 			return pipeline.IsValid();
 		}
 
@@ -333,6 +344,18 @@ namespace nkentseu {
 			block.rayY = {v[0][1] * tanY * view.yFlip, v[1][1] * tanY * view.yFlip, v[2][1] * tanY * view.yFlip,
 						  static_cast<float32>(height)};
 			block.rayZ = {-v[0][2], -v[1][2], -v[2][2], 2.f * tanY / static_cast<float32>(height > 0u ? height : 1u)};
+			if (view.mirrored) {
+				// Le miroir garde la vraie caméra et retourne le monde : ce sont les rayons qu'on retourne ici.
+				const NkMat4f &m = view.mirror;
+				auto reflect = [&m](NkVec4f &axis) {
+					axis = {m[0][0] * axis.x + m[1][0] * axis.y + m[2][0] * axis.z,
+							m[0][1] * axis.x + m[1][1] * axis.y + m[2][1] * axis.z,
+							m[0][2] * axis.x + m[1][2] * axis.y + m[2][2] * axis.z, axis.w};
+				};
+				reflect(block.rayX);
+				reflect(block.rayY);
+				reflect(block.rayZ);
+			}
 			// Le nombre d'or décale les pas d'une image à l'autre : l'anticrénelage temporel en fait la moyenne.
 			block.eye = {view.eye.x, view.eye.y, view.eye.z,
 						 Wrap(0.61803398875 * static_cast<float64>(view.frame & 1023u))};
@@ -376,9 +399,11 @@ namespace nkentseu {
 							 kSunToZenith * reference * through.z * sky.sunColor.z};
 			// L'auréole accompagne le soleil : l'air en a dévié une part sans la perdre, de la couleur de l'horizon. Sans
 			// elle, les nuages du couchant seraient d'un rouge pur sous un ciel jaune.
-			const float32 halo = 0.35f * Luminance(light) / (Luminance(mHorizon) + 1e-6f);
-			light = {light.x * 0.65f + mHorizon.x * halo, light.y * 0.65f + mHorizon.y * halo,
-					 light.z * 0.65f + mHorizon.z * halo};
+			// Plus le soleil est bas, plus l'air traversé est long, et plus cette part grandit.
+			const float32 share = 0.35f + 0.27f * (1.f - SmoothStep(0.05f, 0.35f, sun.y));
+			const float32 halo = share * Luminance(light) / (Luminance(mHorizon) + 1e-6f);
+			light = {light.x * (1.f - share) + mHorizon.x * halo, light.y * (1.f - share) + mHorizon.y * halo,
+					 light.z * (1.f - share) + mHorizon.z * halo};
 			block.sunLight = {light.x * g, light.y * g, light.z * g, 0.f};
 			block.zenith = {mZenith.x * g, mZenith.y * g, mZenith.z * g, 0.f};
 			block.horizon = {mHorizon.x * g, mHorizon.y * g, mHorizon.z * g, 0.f};
@@ -392,18 +417,18 @@ namespace nkentseu {
 			block.tint = {volume.tint.x, volume.tint.y, volume.tint.z, 0.f};
 		}
 
-		bool NkVolumetricClouds::Draw(NkICommandBuffer *cmd, bool compose, NkTextureHandle input) {
+		bool NkVolumetricClouds::Draw(NkICommandBuffer *cmd, Pass pass, NkTextureHandle input, const Block &block) {
 			const uint32 k = mCursor % kRing;
 			mCursor++;
 			if (!mSets[k].IsValid() || !mBuffers[k].IsValid())
 				return false;
-			mDevice->WriteBuffer(mBuffers[k], &mBlock, sizeof(Block), 0);
+			mDevice->WriteBuffer(mBuffers[k], &block, sizeof(Block), 0);
 			const NkSamplerHandle repeat = mResources->GetSamplerLinearRepeat();
 			mDevice->BindTextureSampler(mSets[k], 1, mShape, repeat);
 			mDevice->BindTextureSampler(mSets[k], 2, mDetail, repeat);
 			mDevice->BindTextureSampler(mSets[k], 3, mWeather, repeat);
 			mDevice->BindTextureSampler(mSets[k], 4, input, mResources->GetSamplerLinearClamp());
-			cmd->BindGraphicsPipeline(compose ? mComposePipeline : mTracePipeline);
+			cmd->BindGraphicsPipeline(mPipelineOf[static_cast<uint32>(pass)]);
 			cmd->BindDescriptorSet(mSets[k], 0);
 			cmd->Draw(3, 1, 0, 0);
 			return true;
@@ -415,14 +440,14 @@ namespace nkentseu {
 			mTarget = {};
 			if (!mDevice || !mShaders || !mResources || !cmd || !target.IsValid() || !volume.Active())
 				return false;
-			if (!EnsureNoise() || !EnsureLayout() || !EnsurePipeline(false, renderPass)) {
+			if (!EnsureNoise() || !EnsureLayout() || !EnsurePipeline(Pass::Trace, renderPass)) {
 				if (!mFailureReported)
 					logger.Error("[NkVolumetricClouds] passe impossible (bruits, nuanceur ou pipeline)\n");
 				mFailureReported = true;
 				return false;
 			}
 			FillBlock(volume, sky, view, width, height, mBlock);
-			if (!Draw(cmd, false, mWeather))
+			if (!Draw(cmd, Pass::Trace, mWeather, mBlock))
 				return false;
 			mTarget = target;
 			return true;
@@ -430,13 +455,93 @@ namespace nkentseu {
 
 		void NkVolumetricClouds::Compose(NkICommandBuffer *cmd, uint32 width, uint32 height,
 										 NkRenderPassHandle renderPass) {
-			if (!mTarget.IsValid() || !cmd || !EnsurePipeline(true, renderPass))
+			if (!mTarget.IsValid() || !cmd || !EnsurePipeline(Pass::Compose, renderPass))
 				return;
 			// Les deux tailles servent à lire la cible réduite au bon endroit.
 			mBlock.rayX.w = static_cast<float32>(width);
 			mBlock.rayY.w = static_cast<float32>(height);
-			Draw(cmd, true, mTarget);
+			Draw(cmd, Pass::Compose, mTarget, mBlock);
 			mTarget = {};
+		}
+
+		NkTextureHandle NkVolumetricClouds::ShadowMap() {
+			if (!mShadowMap.IsValid() && mDevice) {
+				NkTextureDesc d =
+					NkTextureDesc::RenderTarget(kShadowSize, kShadowSize, NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+				d.debugName = "CloudShadow";
+				mShadowMap = mDevice->CreateTexture(d);
+			}
+			return mShadowMap;
+		}
+
+		bool NkVolumetricClouds::CastShadow(NkICommandBuffer *cmd, const NkCloudVolume &volume, const NkSkyParams &sky,
+											const View &view, const NkVec3f &lightDirection, float32 borderPass,
+											NkRenderPassHandle renderPass) {
+			if (!mDevice || !mShaders || !mResources || !cmd || !volume.Active())
+				return false;
+			if (!EnsureNoise() || !EnsureLayout() || !EnsurePipeline(Pass::Shadow, renderPass))
+				return false;
+			Block block;
+			FillBlock(volume, sky, view, kShadowSize, kShadowSize, block);
+			// Le repère du nuanceur (NkCloudSunPass, NkShadowAtlas.glsli) : les deux doivent rester d'accord.
+			const float32 length = math::NkSqrt(lightDirection.x * lightDirection.x + lightDirection.y * lightDirection.y +
+												lightDirection.z * lightDirection.z);
+			const float32 inv = 1.f / (length > 1e-6f ? length : 1e-6f);
+			const NkVec3f f = {lightDirection.x * inv, lightDirection.y * inv, lightDirection.z * inv};
+			const NkVec3f world = (f.y > 0.99f || f.y < -0.99f) ? NkVec3f{1.f, 0.f, 0.f} : NkVec3f{0.f, 1.f, 0.f};
+			NkVec3f side = {world.y * f.z - world.z * f.y, world.z * f.x - world.x * f.z,
+							world.x * f.y - world.y * f.x};
+			const float32 sideInv = 1.f / math::NkSqrt(side.x * side.x + side.y * side.y + side.z * side.z);
+			side = {side.x * sideInv, side.y * sideInv, side.z * sideInv};
+			const NkVec3f up = {f.y * side.z - f.z * side.y, f.z * side.x - f.x * side.z, f.x * side.y - f.y * side.x};
+			block.rayX = {side.x, side.y, side.z, static_cast<float32>(kShadowSize)};
+			block.rayY = {up.x, up.y, up.z, kShadowTile};
+			block.rayZ = {borderPass, 0.f, 0.f, 0.f};
+			block.toSun = {-f.x, -f.y, -f.z, 0.f};
+			// En une seconde le vent déplace une ombre de moins d'un texel : une bande par image suffit. Tout se refait
+			// quand la carte ne vaut plus rien : premier appel, réglage, soleil, saut dans le temps, caméra partie loin.
+			const float32 time = view.time + volume.timeOffset;
+			const float32 key[10] = {volume.density, volume.coverage,  volume.altitude,	   volume.thickness, volume.scale,
+									 volume.windSpeed, volume.windHeading, f.x, f.y, f.z};
+			bool whole = !mShadowKnown || time < mShadowTime || time > mShadowTime + 2.f;
+			for (uint32 i = 0; i < 10u; ++i) {
+				const float32 change = key[i] - mShadowKey[i];
+				whole = whole || (i < 7u ? change != 0.f : (change > 1e-3f || change < -1e-3f));
+			}
+			const float32 dx = view.eye.x - mShadowEye.x;
+			const float32 dz = view.eye.z - mShadowEye.z;
+			whole = whole || dx * dx + dz * dz > 800.f * 800.f;
+			mShadowTime = time;
+			if (whole) {
+				for (uint32 i = 0; i < 10u; ++i)
+					mShadowKey[i] = key[i];
+				mShadowEye = view.eye;
+				mShadowBand = 0u;
+			} else {
+				const int32 size = static_cast<int32>(kShadowSize);
+				const int32 band = size / static_cast<int32>(kShadowBands);
+				NkRect2D strip{0, static_cast<int32>(mShadowBand) * band, size, band};
+				cmd->SetScissor(strip);
+				mShadowBand = (mShadowBand + 1u) % kShadowBands;
+				if (mShadowBand == 0u)
+					mShadowEye = view.eye;
+			}
+			mShadowKnown = Draw(cmd, Pass::Shadow, mWeather, block);
+			return mShadowKnown;
+		}
+
+		void NkVolumetricClouds::TraceMirror(NkICommandBuffer *cmd, const NkCloudVolume &volume, const NkSkyParams &sky,
+											 const View &view, uint32 width, uint32 height,
+											 NkRenderPassHandle renderPass) {
+			if (!mDevice || !mShaders || !mResources || !cmd || !volume.Active())
+				return;
+			if (!EnsureNoise() || !EnsureLayout() || !EnsurePipeline(Pass::Mirror, renderPass))
+				return;
+			NkCloudVolume light = volume;
+			light.quality = NkCloudQuality::NK_CloudQuality_Low;
+			Block block;
+			FillBlock(light, sky, view, width, height, block);
+			Draw(cmd, Pass::Mirror, mWeather, block);
 		}
 
 	} // namespace renderer

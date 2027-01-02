@@ -481,6 +481,19 @@ float NkSampleSpotShadow(int lightIdx, vec3 worldPos, vec3 N, vec3 L, float bias
     return NkSampleShadowTileFaded(firstSlot, wp, bias, dWdx, dWdy);
 }
 
+// LE SOLEIL VOILÉ PAR LES NUAGES EN VOLUME (NkVolumetricClouds::CastShadow). La carte, dans le repère du soleil, prend la
+// prise du motif de lumière 7. `directions[i].w` (la portée, qu'une directionnelle n'a pas) négatif dit qu'elle est là, et
+// le côté de sa tuile en mètres. Sans nuage : 1, rien n'est lu.
+@binding(set=0, binding=20) uniform sampler2D tLight3DCookie7;
+float NkCloudSunPass(int lightIdx, vec3 worldPos) {
+    float tile = -uLights.directions[lightIdx].w;
+    if (tile <= 0.0) return 1.0;
+    vec3 forward = normalize(uLights.directions[lightIdx].xyz);
+    vec3 side = normalize(cross(abs(forward.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), forward));
+    vec3 upward = cross(forward, side);
+    return textureLod(tLight3DCookie7, fract(vec2(dot(worldPos, side), dot(worldPos, upward)) / tile), 0.0).r;
+}
+
 // Dispatch par type de light. Lit le type via uLights.positions[i].w
 // (encode 0/1/2/3 pour DIR/POINT/SPOT/AREA cote C++).
 // biasMul : multiplicateur per-material du shadowBias (1.0 default).
@@ -492,7 +505,7 @@ float NkSampleSpotShadow(int lightIdx, vec3 worldPos, vec3 N, vec3 L, float bias
 float SampleLightShadowExD(int lightIdx, vec3 worldPos, vec3 N, vec3 L, float biasMul,
                            vec3 dWdx, vec3 dWdy) {
     int type = int(uLights.positions[lightIdx].w);
-    if (type == 0) return NkSampleDirectionalShadow(lightIdx, worldPos, N, L, biasMul, dWdx, dWdy);
+    if (type == 0) return NkSampleDirectionalShadow(lightIdx, worldPos, N, L, biasMul, dWdx, dWdy) * NkCloudSunPass(lightIdx, worldPos);
     if (type == 1) return NkSamplePointShadow      (lightIdx, worldPos, N, L, biasMul, dWdx, dWdy);
     if (type == 2) return NkSampleSpotShadow       (lightIdx, worldPos, N, L, biasMul, dWdx, dWdy);
     // SURFACIQUE : meme echantillonnage qu'un spot, parce que le CPU lui alloue
