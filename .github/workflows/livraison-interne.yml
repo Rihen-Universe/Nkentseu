@@ -152,7 +152,7 @@ jobs:
         run: |
           set +e
           echec=0
-          for cible in NKMissionCommande TAIM TAIMBanc NKAgency NKAgencyBanc; do
+          for cible in NKMissionCommande TAIM TAIMBench NKAgency NKAgencyBench; do
             t0=$(date +%s)
             python3 -m Jenga build --target "$cible" --config Release --no-daemon > "prives/$cible.log" 2>&1
             rc=$?; grep -q -E 'BUILD FAILED|\] Build failed\.' "prives/$cible.log" && rc=1
@@ -163,43 +163,43 @@ jobs:
 
       # Les bancs, sans fenêtre visible (Xvfb sur Linux). Ne sortent que le code et la ligne de bilan : les lignes de
       # détail des bancs nomment des fichiers et des fonctions des dépôts privés, elles restent dans prives/.
-      - name: Selftest de TAIM (TAIMBanc, etapes 8 et 12)
+      - name: Selftest de TAIM (TAIMBench, etapes 8 et 12)
         id: taim
         run: |
           set +e
           if [ "$SYSTEME" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
-          BANC=$(find Build/Bin -type f -name TAIMBanc -path '*Release*' | head -1)
-          [ -n "$BANC" ] || { echo "::error::TAIMBanc introuvable"; exit 1; }
+          BANC=$(find Build/Bin -type f -name TAIMBench -path '*Release*' | head -1)
+          [ -n "$BANC" ] || { echo "::error::TAIMBench introuvable"; exit 1; }
           rouge=0
           for e in 8 12; do
             $PREF "$BANC" "--etape=$e" "--dossier=$RUNNER_TEMP/taim_e$e" > "prives/taimbanc_$e.log" 2>&1
             rc=$?
-            echo "TAIMBanc etape $e : code $rc ; $(grep -a -E '^BILAN (VERT|ROUGE) : [0-9]+ bons, [0-9]+ faux$' "prives/taimbanc_$e.log" | tail -1)"
+            echo "TAIMBench etape $e : code $rc ; $(grep -a -E '^BILAN (VERT|ROUGE) : [0-9]+ bons, [0-9]+ faux$' "prives/taimbanc_$e.log" | tail -1)"
             [ "$rc" -eq 0 ] || rouge=1
           done
           # Contre-épreuve : sous une mutation voulue, l'étape 12 DOIT rougir (sinon le banc ne prouve rien ici).
           TAIM_MUTATION=interface-accueil-inerte $PREF "$BANC" --etape=12 "--dossier=$RUNNER_TEMP/taim_e12_mutation" > prives/taimbanc_12_mutation.log 2>&1
           rc=$?
-          echo "TAIMBanc etape 12 sous mutation : code $rc (attendu : different de 0)"
+          echo "TAIMBench etape 12 sous mutation : code $rc (attendu : different de 0)"
           [ "$rc" -ne 0 ] || rouge=1
           echo "rouge=$rouge" >> "$GITHUB_OUTPUT"
           exit 0
 
-      - name: Selftest de NKAgency (NKAgencyBanc)
+      - name: Selftest de NKAgency (NKAgencyBench)
         id: agency
         run: |
           set +e
           if [ "$SYSTEME" = linux ]; then PREF="xvfb-run -a"; else PREF=""; fi
-          BANC=$(find Build/Bin -type f -name NKAgencyBanc -path '*Release*' | head -1)
+          BANC=$(find Build/Bin -type f -name NKAgencyBench -path '*Release*' | head -1)
           APP=$(find Build/Bin -type f -name NKAgency -path '*Release*' | head -1)
           CMD=$(find Build/Bin -type f -name nkmission -path '*Release*' | head -1)
-          [ -n "$BANC" ] && [ -n "$APP" ] && [ -n "$CMD" ] || { echo "::error::NKAgencyBanc, NKAgency ou nkmission introuvable"; exit 1; }
+          [ -n "$BANC" ] && [ -n "$APP" ] && [ -n "$CMD" ] || { echo "::error::NKAgencyBench, NKAgency ou nkmission introuvable"; exit 1; }
           # Les manches des outils et des services lancent un faux serveur en Python (avec ssl) : sans NK_BANC_PYTHON
           # elles rendent « ECHEC D'INSTRUMENT ». Le banc écrit [VERT] et [ROUGE] : ce sont eux qu'on compte.
           NK_BANC_PYTHON="$(command -v python3)"; export NK_BANC_PYTHON
           $PREF "$BANC" --app "$APP" --commande "$CMD" --dossier "$RUNNER_TEMP/agency" > prives/agencybanc.log 2>&1
           rc=$?
-          echo "NKAgencyBanc : code $rc ; verts $(grep -a -c -E '^\[VERT\]' prives/agencybanc.log), rouges $(grep -a -c -E '^\[ROUGE\]' prives/agencybanc.log)"
+          echo "NKAgencyBench : code $rc ; verts $(grep -a -c -E '^\[VERT\]' prives/agencybanc.log), rouges $(grep -a -c -E '^\[ROUGE\]' prives/agencybanc.log)"
           rouge=0; [ "$rc" -eq 0 ] || rouge=1
           echo "rouge=$rouge" >> "$GITHUB_OUTPUT"
           exit 0
