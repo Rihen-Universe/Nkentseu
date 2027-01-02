@@ -92,7 +92,7 @@ namespace nkentseu {
 				/// (SetWheelSurface) d'après SA carte des sols (par exemple ciment, carrelage,
 				/// sable, flaque...). Ils MULTIPLIENT ceux de la carte NkRoadSurface
 				/// quand elle est posée. 1 et 1 par défaut : x * 1 = x exactement, le chemin
-				/// d'avant au bit (NkBancConduite identique).
+				/// d'avant au bit (NkDrivingBench identique).
 				float32 hostGrip = 1.f, hostRolling = 1.f;
 				/// @brief ── L'ADHÉRENCE DE GLISSEMENT ET LE FREIN, POSÉS PAR L'HÔTE (23/12/2026) ──
 				/// `hostSlideGrip` : taux sur mu TANT QUE la roue glisse (un pneu qui glisse
@@ -125,7 +125,7 @@ namespace nkentseu {
 				/// `hostSlipPlateau` à 2·pic, puis le palier. L'impulsion reste au plus celle
 				/// qui annule le glissement : jamais de dépassement, quel que soit le pas.
 				/// `hostSlipPeakRad` = 0 (défaut) : ÉTEINT, branche non prise, le contact
-				/// d'avant AU BIT (NkBancConduite identique). Posé par SetWheelTyreCurve. Ici et
+				/// d'avant AU BIT (NkDrivingBench identique). Posé par SetWheelTyreCurve. Ici et
 				/// pas dans NkVehicleTuning, pour la même raison que plus haut.
 				float32 hostSlipPeakRad = 0.f, hostSlipPlateau = 1.f;
 				/// @brief `hostSlipPeakForce` : la part de mu·Fs que la courbe atteint à son pic, EN
@@ -191,7 +191,7 @@ namespace nkentseu {
 				/// au-delà, mu·Fs DÉCROÎTRAIT avec la charge, ce qu'aucun pneu ne fait.
 				/// Un seul k pour le long. et le lat. : c'est un seul cercle de friction.
 				/// ⚠️ 0 (le défaut) = le contact d'avant AU BIT : la branche n'est pas
-				/// prise (empreinte de NkBancConduite, NK_BANC_EMPREINTE, 18/11). Pris en
+				/// prise (empreinte de NkDrivingBench, NK_BANC_EMPREINTE, 18/11). Pris en
 				/// compte pour 0 < k < 1 seulement. Pneu de tourisme : ~0,16 (−PDY2/PDY1).
 				float32 loadSensitivity = 0.f;
 				/// @brief (23/12/2026) L'adhérence de glissement et la répartition du freinage

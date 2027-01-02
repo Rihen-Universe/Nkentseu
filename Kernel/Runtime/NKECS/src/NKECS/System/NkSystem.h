@@ -27,7 +27,7 @@
 #include "NKCore/NkTraits.h" // traits::NkMove (NkLambdaSystem)
 // (26/11/2026) Le lot std:: : <functional>, <string>, <vector> et <typeindex> retirés. std::function ->
 // NkFunction, std::vector<std::type_index> -> NkVector<NkSystemTypeId> (une empreinte de type, plus bas),
-// std::remove_const_t -> traits::NkRemoveConst_t. Témoins : Engine/Noge/tests/test_ordonnanceur_sans_std.cpp.
+// std::remove_const_t -> traits::NkRemoveConst_t. Témoins : Engine/Noge/tests/test_scheduler_without_std.cpp.
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKPlatform/NkCompilerDetect.h" // NKENTSEU_FUNCTION_NAME (l'empreinte de type)
@@ -320,7 +320,7 @@ namespace nkentseu {
 
 				// (25/11/2026) Prévient le système d'un CHANGEMENT d'état (OnEnable / OnDisable),
 				// comme OnStartRunning / OnStopRunning d'Unity. Avant : OnEnable et OnDisable n'étaient
-				// appelés nulle part (banc Engine/Noge/tests/test_angelscript_banc_commun.cpp, s1).
+				// appelés nulle part (banc Engine/Noge/tests/test_angelscript_common_bench.cpp, s1).
 				/**
 				 * @fn SetEnabled
 				 * @brief Active ou coupe le système ; OnEnable ou OnDisable n'est appelé que si l'état change.
@@ -368,7 +368,7 @@ namespace nkentseu {
 
 				/// @brief Constructeur prenant un descripteur et une fonction.
 				/// (25/11/2026) traits::NkMove au lieu de std::move (règle : zéro std::) ; banc
-				/// Engine/Noge/tests/test_cycle_de_vie.cpp, c14 (la lambda tourne une fois par Run).
+				/// Engine/Noge/tests/test_lifecycle.cpp, c14 (la lambda tourne une fois par Run).
 				NkLambdaSystem(NkSystemDesc desc, ExecFn fn) noexcept
 					: mDesc(traits::NkMove(desc)), mFn(traits::NkMove(fn)) {
 				}

@@ -32,7 +32,7 @@
 // <functional>, <algorithm> et <typeindex> retirés. Le pool de fils passe sur NKThreading (NkThread, NkMutex,
 // NkConditionVariable) et NkAtomic, les conteneurs sur NkVector, NkFunction et NkUniquePtr, std::type_index sur
 // NkSystemTypeId (NkSystem.h), std::sort sur un tri par insertion STABLE, std::find sur une boucle. Même
-// algorithme, ligne pour ligne. Témoins écrits et mesurés AVANT : Engine/Noge/tests/test_ordonnanceur_sans_std.cpp.
+// algorithme, ligne pour ligne. Témoins écrits et mesurés AVANT : Engine/Noge/tests/test_scheduler_without_std.cpp.
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKMemory/NkUniquePtr.h"

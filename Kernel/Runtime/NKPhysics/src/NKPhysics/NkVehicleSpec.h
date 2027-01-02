@@ -109,7 +109,7 @@ namespace nkentseu {
 				/// écrit en dur dans NkBuildVehicle : juste pour une voiture, mais un
 				/// jouet de 12 cm (cg 2 cm, garde 6 mm) y recevait une caisse de 20 cm
 				/// de haut enfoncée de 8 cm dans le sol. Le défaut garde 0,1 : rien ne
-				/// bouge pour les fiches existantes (NkBancConduite identique au bit).
+				/// bouge pour les fiches existantes (NkDrivingBench identique au bit).
 				float32 chassisMinHalfHeight = 0.1f;
 		};
 

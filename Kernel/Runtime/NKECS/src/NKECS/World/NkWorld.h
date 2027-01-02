@@ -428,7 +428,7 @@ namespace nkentseu {
 				// ── (25/11/2026) Accès SANS GABARIT, par NkComponentId ──
 				// Pour les hôtes de script et le Blueprint (CONCEPTION_SCRIPTS.md, M10) : le
 				// composant peut n'avoir aucun type C++ (NkTypeRegistry::RegisterDynamic).
-				// Corps dans NkWorld.cpp. Banc : tests/test_monde_brut.cpp.
+				// Corps dans NkWorld.cpp. Banc : tests/test_raw_world.cpp.
 				//
 				// AddRaw : ajoute, ou remplace s'il est déjà là ; `valeur` = octets initiaux, ou
 				// nullptr pour le défaut (zéro pour un composant dynamique). Rend l'adresse du
@@ -851,7 +851,7 @@ namespace nkentseu {
 				// (25/11/2026) Un marqueur VIDE (NkInactive, NkTag de type...) n'a pas de stockage
 				// (isZeroSize, NkTypeRegistry.h:256) : GetComponent rend nullptr. Avant, l'assertion
 				// « ptr » criait et `*ptr = value; return *ptr;` rendait une référence NULLE (chaque
-				// SetActive(false) le faisait, banc Engine/Noge/tests/test_cycle_de_vie.cpp, c16). Un
+				// SetActive(false) le faisait, banc Engine/Noge/tests/test_lifecycle.cpp, c16). Un
 				// marqueur vide n'a rien à écrire : on rend un exemplaire partagé, sans état.
 				(void)ptr;
 				(void)value;

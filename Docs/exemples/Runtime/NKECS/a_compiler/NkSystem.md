@@ -48,7 +48,7 @@ de la description : il ne filtre aucune requête, c'est `Without<T>` qui exclut 
 				.Named("MovementSystem");
 			// (25/11/2026) Avant : Reads<Transform>() et Writes<Velocity>(), l'inverse de ce que fait
 			// Execute. Un système qui lit Transform aurait tourné EN PARALLÈLE de celui-ci (aucun
-			// conflit déclaré). Banc : Engine/Noge/tests/test_cycle_de_vie.cpp, c15.
+			// conflit déclaré). Banc : Engine/Noge/tests/test_lifecycle.cpp, c15.
 		}
 
 		void Execute(nkentseu::ecs::NkWorld& world, float32 dt) override {

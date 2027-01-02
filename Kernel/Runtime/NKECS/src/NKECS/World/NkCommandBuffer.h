@@ -14,7 +14,7 @@
  *          désignent ; Playback crée la vraie entité dans l'ordre fusionné (des index DÉTERMINISTES) et la recoud dans les
  *          commandes, ET dans les champs NkEntityId des composants ajoutés (par la réflexion, ForEachEntityRef).
  *          NkWorld en possède un (ParallelCommands()), joué au début de FlushDeferred.
- *          Banc : Engine/Noge/tests/test_tampon_commandes.cpp (tc3, tc4).
+ *          Banc : Engine/Noge/tests/test_command_buffer.cpp (tc3, tc4).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */

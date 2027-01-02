@@ -1,7 +1,7 @@
 /**
  * @file monjeu.h
  * @brief Banc E1b (25/11/2026) : le composant tel que le créateur l'écrit, SANS AUCUNE MACRO.
- * @details Copie de l'exemple Vie/Poison (Engine/Noge/tests/test_cycle_de_vie.cpp:113-124), NK_COMPONENT retiré, plus
+ * @details Copie de l'exemple Vie/Poison (Engine/Noge/tests/test_lifecycle.cpp:113-124), NK_COMPONENT retiré, plus
  * une méthode pour la liaison de classe. monjeu.reflet.gen.inl, à côté, est GÉNÉRÉ depuis ce fichier par « jenga reflet
  * » ; « jenga reflet --verifier » contrôle qu'il est à jour.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech

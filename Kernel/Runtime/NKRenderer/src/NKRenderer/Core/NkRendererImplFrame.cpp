@@ -205,7 +205,7 @@ namespace nkentseu {
 			if (mRender3D.Get() && mRender3D->ConsumeDrawGraphDirty())
 				RebuildRenderGraph();
 			// (24/12/2026, lot 6) le masque « reactif » des particules se decide dans FlushGraphRebuilds,
-			// appele juste plus bas : une vue hors ecran (NogeeVue3D) appelle FlushGraphRebuilds SANS BeginFrame, et
+			// appele juste plus bas : une vue hors ecran (NogeeView3D) appelle FlushGraphRebuilds SANS BeginFrame, et
 			// c'est elle qui porte les particules et le TAA dans Nogee (mesure a 10 h 21 : le renderer de BeginFrame,
 			// celui de l'interface, disait « vfx 0 taa 0 » ; la condition posee ici ne voyait jamais la pluie). if
 			// (!mReactiveMaskSet && mVFX.Get() && mVFX->HasInstancesToDraw() && NkVfxReactiveAllowed() &&
@@ -603,7 +603,7 @@ namespace nkentseu {
 				mPostGraphDirty = true;
 			// (24/12/2026, lot 6) LE MASQUE « REACTIF » DES PARTICULES : la premiere image ou des
 			// particules sont a dessiner sous le TAA v2 pose la cible RGBA16F et la passe VfxReactif (une seule fois :
-			// mReactiveMaskSet est collant). Ici et non dans BeginFrame : une vue hors ecran (NogeeVue3D) n'appelle que
+			// mReactiveMaskSet est collant). Ici et non dans BeginFrame : une vue hors ecran (NogeeView3D) n'appelle que
 			// FlushGraphRebuilds. Les conditions sont celles de BuildDefaultRenderGraph, sans quoi on rebatirait a
 			// chaque image. Le prix : l'historique du TAA repart une fois, a l'apparition du premier effet. L'etat des
 			// six conditions est DIT a chaque changement (une ligne par transition) : un masque qui ne se pose pas dit
