@@ -1,0 +1,13 @@
+nksfx 1
+# Un message arrive : deux reflets de verre, le second un peu plus bas.
+recette nom=notification graine=161 duree=1.1 canaux=2 gain=0
+variation hauteur=0.1 volume=0.3
+couche nom=un type=modes duree=0.7 volume=-12 largeur=0.4
+modes frequence=1046.5 nombre=4 pente=-9 chute=0.12 penteChute=0.7 desaccord=0.03 attaque=0.002 rapports=1,2.01,3.02,5.4
+enveloppe attaque=0 chute=0 soutien=1 relache=0.2
+fin
+couche nom=deux type=modes debut=0.14 duree=0.9 volume=-13 largeur=0.4
+modes frequence=783.99 nombre=4 pente=-9 chute=0.17 penteChute=0.7 desaccord=0.03 attaque=0.002 rapports=1,2.01,3.02,5.4
+enveloppe attaque=0 chute=0 soutien=1 relache=0.3
+fin
+reverberation salle=0.6 etouffement=0.35 avance=0.015 niveau=0.12

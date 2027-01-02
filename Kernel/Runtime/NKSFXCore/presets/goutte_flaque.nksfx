@@ -1,0 +1,28 @@
+nksfx 1
+# Une goutte tombe dans une flaque : le choc est minuscule, la bulle qui chante fait le « ploc ».
+recette nom=goutte_flaque graine=91 duree=0.6 canaux=1 gain=1
+variation hauteur=3 volume=2
+couche nom=choc type=bruit duree=0.012 volume=-22
+bruit couleur=blanc
+enveloppe attaque=0.0006 chute=0 soutien=1 relache=0.008
+filtre type=passe-bande frequence=3800 q=0.9
+fin
+couche nom=bulle type=ton debut=0.014 duree=0.16 volume=-6
+ton forme=sinus frequence=760
+enveloppe attaque=0.003 chute=0 soutien=1 relache=0.02
+hasard hauteur=1 debut=0.006
+courbe cible=hauteur mode=lineaire cles=0:0,0.25:2.5,1:11
+courbe cible=volume cles=0:0,0.3:-8,1:-46
+fin
+couche nom=seconde_bulle type=ton debut=0.085 duree=0.09 volume=-17
+ton forme=sinus frequence=1420
+enveloppe attaque=0.002 chute=0 soutien=1 relache=0.02
+hasard hauteur=3 volume=5 debut=0.05
+courbe cible=hauteur cles=0:0,1:9
+courbe cible=volume cles=0:0,1:-42
+fin
+couche nom=eclaboussure type=grains debut=0.05 duree=0.2 volume=-29
+grains debit=45 frequenceMin=1900 frequenceMax=4600 chuteMin=0.002 chuteMax=0.006 glisse=6 ecart=14
+courbe cible=volume cles=0:0,1:-18
+fin
+reverberation salle=0.62 etouffement=0.35 avance=0.012 niveau=0.12

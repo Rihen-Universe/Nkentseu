@@ -1,0 +1,15 @@
+nksfx 1
+# Le pointeur passe sur un bouton : un frôlement, à peine.
+recette nom=bouton_survole graine=121 duree=0.09 canaux=1 gain=0
+variation hauteur=0.3 volume=0.5
+couche nom=touche type=ton duree=0.07 volume=-15
+ton forme=sinus frequence=1180
+enveloppe attaque=0.003 chute=0 soutien=1 relache=0.02
+courbe cible=hauteur cles=0:0,1:2
+courbe cible=volume cles=0:0,1:-34
+fin
+couche nom=air type=bruit duree=0.03 volume=-31
+bruit couleur=blanc
+enveloppe attaque=0.003 chute=0 soutien=1 relache=0.02
+filtre type=passe-bande frequence=4200 q=0.8
+fin

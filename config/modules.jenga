@@ -174,6 +174,9 @@ _REGISTRY: dict = {
     # NKGui : framework UI nouvelle génération (réécriture de NKUI, immédiat+retenu).
     "NKGui"          : _m("NKENTSEU_NKGUI",         ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKThreading", "NKEvent", "NKFont", "NKImage"]),
     "NKAudio"        : _m("NKENTSEU_AUDIO",        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKLogger", "NKMath", "NKFileSystem", "NKThreading", "NKStream"]),
+    # (02/01/2027) NKSFXCore : le coeur des sons (recettes .nksfx, rendu hors ligne). Il tire NKAudio, jamais
+    # l'inverse ; aucun moteur, aucune sortie de son.
+    "NKSFXCore"      : _m("NKENTSEU_SFXCORE",      ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKAudio"]),
     # (26/11/2026, scripts-9) NKBlueprint, PRIVE (sous-module Kernel/Blueprint) : le format et la machine des
     # Blueprints d'Unkeny et de Noge. Bibliotheque statique sans macro d'export (None : aucun _STATIC_LIB). Sans le
     # depot prive, ses clients sont retires en cascade (Nkentseu.jenga, retirerprojetssansdependances).

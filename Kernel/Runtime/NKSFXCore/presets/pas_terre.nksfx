@@ -1,0 +1,40 @@
+nksfx 1
+# Un pas sur la terre : le talon s'enfonce, la semelle écrase, quelques miettes roulent.
+recette nom=pas_terre graine=101 duree=0.42 canaux=1 gain=1
+variation hauteur=2 volume=2
+parametre nom=force min=0 max=1 defaut=0.5
+couche nom=talon type=bruit duree=0.1 volume=6
+bruit couleur=brun
+enveloppe attaque=0.005 chute=0 soutien=1 relache=0.03
+hasard volume=1.5 filtre=0.3
+filtre type=passe-bas frequence=340 q=0.9
+courbe cible=volume cles=0:0,1:-34
+pilote parametre=force cible=volume cles=0:-8,1:4
+fin
+couche nom=appui type=ton duree=0.11 volume=-14
+ton forme=sinus frequence=72
+enveloppe attaque=0.005 chute=0 soutien=1 relache=0.03
+hasard hauteur=2
+courbe cible=hauteur cles=0:5,1:-4
+courbe cible=volume cles=0:0,1:-34
+pilote parametre=force cible=volume cles=0:-10,1:4
+fin
+couche nom=ecrasement type=grains debut=0.012 duree=0.26 volume=-9
+grains debit=420 frequenceMin=260 frequenceMax=1700 chuteMin=0.0012 chuteMax=0.004 souffle=0.85 ecart=22
+enveloppe attaque=0.02 chute=0 soutien=1 relache=0.08
+hasard volume=2 filtre=0.4
+filtre type=passe-bas frequence=1500
+courbe cible=volume cles=0:-4,0.2:0,0.45:-9,0.6:-5,1:-26
+fin
+couche nom=semelle type=bruit debut=0.11 duree=0.16 volume=-14
+bruit couleur=rose
+enveloppe attaque=0.03 chute=0 soutien=1 relache=0.08
+hasard volume=2 filtre=0.3 debut=0.02
+filtre type=passe-bande frequence=620 q=0.7
+courbe cible=volume cles=0:0,1:-20
+fin
+couche nom=miettes type=grains debut=0.14 duree=0.26 volume=-25
+grains debit=45 frequenceMin=900 frequenceMax=3200 chuteMin=0.0008 chuteMax=0.003 souffle=0.6 ecart=16
+courbe cible=debit cles=0:0,1:-2
+courbe cible=volume cles=0:0,1:-14
+fin

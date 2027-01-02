@@ -1,0 +1,20 @@
+nksfx 1
+# C'est accepté : deux sons brefs qui montent, ronds et clairs.
+recette nom=validation graine=141 duree=0.6 canaux=2 gain=-2
+variation hauteur=0.15 volume=0.3
+couche nom=un type=ton duree=0.2 volume=-12 cote=-0.15
+ton forme=sinus frequence=587.33 rapport=2 indice=0.5
+enveloppe attaque=0.004 chute=0 soutien=1 relache=0.05
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=deux type=ton debut=0.095 duree=0.42 volume=-10 cote=0.15
+ton forme=sinus frequence=880 rapport=2 indice=0.5
+enveloppe attaque=0.004 chute=0 soutien=1 relache=0.1
+courbe cible=volume cles=0:0,1:-42
+fin
+couche nom=eclat type=ton debut=0.095 duree=0.3 volume=-25
+ton forme=sinus frequence=2640
+enveloppe attaque=0.003 chute=0 soutien=1 relache=0.1
+courbe cible=volume cles=0:0,1:-40
+fin
+reverberation salle=0.5 etouffement=0.4 avance=0.008 niveau=0.1

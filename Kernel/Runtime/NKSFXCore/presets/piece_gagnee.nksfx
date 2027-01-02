@@ -1,0 +1,18 @@
+nksfx 1
+# Une pièce tinte deux fois : le métal, puis le même métal plus haut.
+recette nom=piece_gagnee graine=181 duree=0.95 canaux=2 gain=0
+variation hauteur=0.4 volume=0.5
+couche nom=tinte type=modes duree=0.3 volume=-13 largeur=0.3
+modes frequence=1980 nombre=5 pente=-5 chute=0.1 penteChute=0.6 desaccord=0.05 attaque=0.0006 rapports=1,1.52,2.41,3.37,4.6
+enveloppe attaque=0 chute=0 soutien=1 relache=0.1
+fin
+couche nom=retinte type=modes debut=0.075 duree=0.8 volume=-11 largeur=0.3
+modes frequence=2640 nombre=5 pente=-5 chute=0.19 penteChute=0.7 desaccord=0.05 attaque=0.0006 rapports=1,1.52,2.41,3.37,4.6
+enveloppe attaque=0 chute=0 soutien=1 relache=0.3
+fin
+couche nom=choc type=bruit duree=0.008 volume=-22
+bruit couleur=blanc
+enveloppe attaque=0.0005 chute=0 soutien=1 relache=0.006
+filtre type=passe-haut frequence=3500
+fin
+reverberation salle=0.5 etouffement=0.3 avance=0.008 niveau=0.07

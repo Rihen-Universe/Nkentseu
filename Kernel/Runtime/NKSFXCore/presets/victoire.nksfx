@@ -1,0 +1,66 @@
+nksfx 1
+# Gagné : quatre sons qui montent, un accord qui s'ouvre, une pluie d'éclats.
+recette nom=victoire graine=191 duree=2.6 canaux=2 gain=4
+variation hauteur=0.1 volume=0.3
+couche nom=un type=ton debut=0 duree=0.25 volume=-16 cote=-0.3
+ton forme=triangle frequence=523.25 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.08
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-20
+fin
+couche nom=deux type=ton debut=0.11 duree=0.25 volume=-16 cote=0.3
+ton forme=triangle frequence=659.26 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.08
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-20
+fin
+couche nom=trois type=ton debut=0.22 duree=0.25 volume=-15 cote=-0.15
+ton forme=triangle frequence=783.99 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.08
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-20
+fin
+couche nom=quatre type=ton debut=0.35 duree=1.7 volume=-14 cote=0
+ton forme=triangle frequence=1046.5 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.6
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=accord_a type=ton debut=0.35 duree=1.6 volume=-20 cote=-0.4
+ton forme=triangle frequence=783.99 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.6
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=accord_b type=ton debut=0.35 duree=1.6 volume=-20 cote=0.4
+ton forme=triangle frequence=659.26 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.6
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=accord_c type=ton debut=0.35 duree=1.6 volume=-20 cote=0
+ton forme=triangle frequence=523.25 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.6
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=socle type=ton debut=0.35 duree=1.5 volume=-20 cote=0
+ton forme=triangle frequence=261.63 rapport=2 indice=0.4
+enveloppe attaque=0.006 chute=0 soutien=1 relache=0.6
+filtre type=passe-bas frequence=3800
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=eclats type=grains debut=0.35 duree=1.7 volume=-27 largeur=1
+grains debit=26 frequenceMin=3100 frequenceMax=8400 chuteMin=0.02 chuteMax=0.07 attaque=0.001 ecart=14
+enveloppe attaque=0.01 chute=0 soutien=1 relache=0.5
+courbe cible=volume cles=0:0,1:-16
+courbe cible=debit cles=0:0.5,1:-2
+fin
+couche nom=souffle type=bruit debut=0.05 duree=0.9 volume=-24 largeur=1
+bruit couleur=blanc
+enveloppe attaque=0.28 chute=0 soutien=1 relache=0.55
+filtre type=passe-bande frequence=3800 q=0.7
+courbe cible=filtre cles=0:-1,1:1
+fin
+choeur vitesse=0.7 profondeur=0.003 retour=0.1 melange=0.25
+reverberation salle=0.72 etouffement=0.35 avance=0.018 niveau=0.16

@@ -1,0 +1,39 @@
+nksfx 1
+# Un pas sur le bitume : un talon net, la semelle qui se pose, un léger frottement.
+recette nom=pas_bitume graine=111 duree=0.36 canaux=1 gain=3
+variation hauteur=1.5 volume=2
+parametre nom=force min=0 max=1 defaut=0.5
+couche nom=talon type=modes duree=0.09 volume=-4
+modes frequence=185 nombre=9 etendue=3 pente=-5 chute=0.011 penteChute=0.35 desaccord=1.2 attaque=0.0008
+pilote parametre=force cible=volume cles=0:-8,1:4
+fin
+couche nom=claquement type=bruit duree=0.035 volume=-1
+bruit couleur=rose
+enveloppe attaque=0.0008 chute=0 soutien=1 relache=0.015
+hasard volume=2 filtre=0.35
+filtre type=passe-bande frequence=1700 q=0.7
+courbe cible=volume cles=0:0,1:-32
+pilote parametre=force cible=volume cles=0:-10,1:4
+pilote parametre=force cible=filtre cles=0:-0.5,1:0.3
+fin
+couche nom=corps type=bruit duree=0.07 volume=-1
+bruit couleur=brun
+enveloppe attaque=0.002 chute=0 soutien=1 relache=0.02
+filtre type=passe-bas frequence=300
+courbe cible=volume cles=0:0,1:-34
+pilote parametre=force cible=volume cles=0:-8,1:4
+fin
+couche nom=semelle type=bruit debut=0.085 duree=0.06 volume=-11
+bruit couleur=rose
+enveloppe attaque=0.004 chute=0 soutien=1 relache=0.03
+hasard volume=2.5 filtre=0.3 debut=0.02
+filtre type=passe-bande frequence=950 q=0.7
+courbe cible=volume cles=0:0,1:-24
+fin
+couche nom=frottement type=grains debut=0.1 duree=0.2 volume=-25
+grains debit=300 frequenceMin=1600 frequenceMax=5200 chuteMin=0.0006 chuteMax=0.002 souffle=0.9 ecart=20
+enveloppe attaque=0.02 chute=0 soutien=1 relache=0.1
+hasard volume=4 debut=0.02
+courbe cible=volume cles=0:0,1:-16
+fin
+reverberation salle=0.3 etouffement=0.5 avance=0.006 niveau=0.05

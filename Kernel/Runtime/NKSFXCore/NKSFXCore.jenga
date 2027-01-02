@@ -1,0 +1,100 @@
+# -*- coding: utf-8 -*-
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+"""NKSFXCore : le coeur des sons, sans hôte.
+
+Un son est une RECETTE (un texte .nksfx) : des couches, des courbes, des effets, un hasard borné, une graine. Ce module
+la lit, l'écrit et la rend hors ligne dans un NkAudioSample, que NKAudio écrit en WAV.
+
+    NKSFXCore -> NKAudio    (jamais l'inverse) : filtres, effets, contour, lecture et écriture des fichiers
+
+Aucun moteur, aucune scène, aucune fenêtre, aucune sortie de son.
+"""
+from Jenga import *
+from jengaconfig import *
+
+with project("NKSFXCore"):
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+
+    nkentseudependson(
+        ["NKPlatform", "NKCore", "NKMemory", "NKContainers", "NKMath", "NKAudio"],
+        selfexport="NKSFXCore",
+        extra_includes=["src"],
+    )
+
+    files(["src/**.cpp"])
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}")
+
+    with filter("system:Windows && options:windows-runtime=uwp"):
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}-uwp/%{prj.name}")
+        targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}-uwp")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+
+    with filter("system:Linux && options:linux-backend=headless || system:Linux && options:headless"):
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}-headless/%{prj.name}")
+        targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}-headless")
+
+    with filter("system:Linux && options:linux-backend=xcb"):
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}-xcb/%{prj.name}")
+        targetdir("%{wks.location}/Build/Lib/%{cfg.buildcfg}-%{cfg.system}-xcb")
+
+    with filter("system:Linux"):
+        links(["pthread"])
+
+    with filter("system:macOS"):
+        usetoolchain("clang-native")
+
+    with filter("system:Android"):
+        usetoolchain("android-ndk")
+        links(["android", "log"])
+        androidminsdk(24)
+        androidtargetsdk(34)
+        androidcompilesdk(34)
+        androidabis(["armeabi-v7a", "arm64-v8a", "x86", "x86_64"])
+
+    with filter("system:HarmonyOS"):
+        pchheader("")
+        pchsource("")
+        usetoolchain("ohos-ndk")
+        links(["hilog_ndk.z"])
+
+    with filter("system:iOS"):
+        iosminsdk("13.0")
+
+    with filter("system:Web"):
+        usetoolchain("emscripten")
+
+    with filter("system:UWP || system:Windows && options:windows-runtime=uwp"):
+        usetoolchain("xbox-clang")
+        defines(["NKENTSEU_PLATFORM_UWP"])
+        links(["windowsapp"])
+
+    with filter("system:XboxSeries || system:XboxOne"):
+        usetoolchain("xbox-clang")
+        defines(["NKENTSEU_PLATFORM_XBOX"])
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")
+        symbols(False)
+
+    # Le banc (bureau seulement). Les critères et leurs contre-épreuves sont écrits en tête de chaque fichier de tests/.
+    with filter("(system:Linux || system:macOS || (system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne)) && !system:Android && !system:iOS && !system:Web"):
+        with test():
+            testfiles(["tests/**.cpp"])
+            # Ordre de liaison : le module, NKAudio, puis la fermeture de ses dépendances (NKMedia décode l'Opus).
+            links(["NKSFXCore", "NKAudio", "NKMedia", "NKImage", "NKFont", "NKFileSystem", "NKStream", "NKThreading", "NKTime",
+                   "NKLogger", "NKMath", "NKContainers", "NKMemory", "NKCore", "NKPlatform"])
+            with filter("system:Windows"):
+                links(["ole32", "winmm", "avrt"])

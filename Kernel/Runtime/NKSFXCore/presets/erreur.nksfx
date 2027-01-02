@@ -1,0 +1,24 @@
+nksfx 1
+# C'est refusé : deux coups sourds qui descendent, sans agresser.
+recette nom=erreur graine=151 duree=0.5 canaux=1 gain=0
+variation hauteur=0.15 volume=0.3
+couche nom=un type=ton duree=0.13 volume=-10
+ton forme=impulsion frequence=196 largeur=0.35
+enveloppe attaque=0.004 chute=0 soutien=1 relache=0.03
+filtre type=passe-bas frequence=900 q=0.8
+courbe cible=volume cles=0:0,1:-14
+courbe cible=filtre cles=0:0.5,1:-0.8
+fin
+couche nom=deux type=ton debut=0.15 duree=0.26 volume=-9
+ton forme=impulsion frequence=146.83 largeur=0.35
+enveloppe attaque=0.004 chute=0 soutien=1 relache=0.08
+filtre type=passe-bas frequence=800 q=0.8
+courbe cible=hauteur cles=0:0,1:-0.6
+courbe cible=volume cles=0:0,1:-24
+courbe cible=filtre cles=0:0.5,1:-1.2
+fin
+couche nom=sourd type=ton debut=0.15 duree=0.2 volume=-14
+ton forme=sinus frequence=73.4
+enveloppe attaque=0.005 chute=0 soutien=1 relache=0.05
+courbe cible=volume cles=0:0,1:-24
+fin

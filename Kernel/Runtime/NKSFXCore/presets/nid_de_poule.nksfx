@@ -1,0 +1,45 @@
+nksfx 1
+# Une roue tombe dans un trou, la roue arrière suit. « force » : la vitesse de la chute.
+recette nom=nid_de_poule graine=31 duree=0.8 canaux=1 gain=0
+variation hauteur=1.5 volume=1.5
+parametre nom=force min=0 max=1 defaut=0.6
+couche nom=choc_avant type=ton duree=0.3 volume=-8
+ton forme=sinus frequence=58
+enveloppe attaque=0.003 chute=0 soutien=1 relache=0.05
+courbe cible=hauteur mode=lisse cles=0:16,0.25:3,1:0
+courbe cible=volume cles=0:0,0.3:-6,1:-38
+pilote parametre=force cible=volume cles=0:-12,1:2
+fin
+couche nom=coup_avant type=bruit duree=0.12 volume=6
+bruit couleur=brun
+enveloppe attaque=0.0015 chute=0 soutien=1 relache=0.03
+filtre type=passe-bas frequence=760 q=0.9
+courbe cible=volume cles=0:0,1:-42
+courbe cible=filtre cles=0:0.8,1:-1.2
+pilote parametre=force cible=volume cles=0:-12,1:2
+pilote parametre=force cible=filtre cles=0:-0.8,1:0.5
+fin
+couche nom=suspension type=modes debut=0.006 duree=0.5 volume=-13
+modes frequence=168 nombre=18 etendue=4 pente=-3 chute=0.07 penteChute=0.45 desaccord=0.5 attaque=0.0008
+pilote parametre=force cible=volume cles=0:-14,1:3
+fin
+couche nom=choc_arriere type=ton debut=0.17 duree=0.28 volume=-13
+ton forme=sinus frequence=52
+enveloppe attaque=0.004 chute=0 soutien=1 relache=0.05
+hasard hauteur=1 volume=1.5 debut=0.02
+courbe cible=hauteur mode=lisse cles=0:14,0.25:3,1:0
+courbe cible=volume cles=0:0,0.3:-7,1:-38
+pilote parametre=force cible=volume cles=0:-12,1:2
+fin
+couche nom=coup_arriere type=bruit debut=0.17 duree=0.1 volume=1
+bruit couleur=brun
+enveloppe attaque=0.002 chute=0 soutien=1 relache=0.03
+filtre type=passe-bas frequence=600
+courbe cible=volume cles=0:0,1:-42
+fin
+couche nom=debris type=grains debut=0.03 duree=0.5 volume=-17
+grains debit=70 frequenceMin=900 frequenceMax=3800 chuteMin=0.0012 chuteMax=0.005 souffle=0.5 ecart=20
+courbe cible=volume cles=0:0,1:-26
+courbe cible=debit cles=0:0.5,1:-2.5
+pilote parametre=force cible=volume cles=0:-16,1:4
+fin

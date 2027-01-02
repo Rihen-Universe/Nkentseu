@@ -1,0 +1,44 @@
+nksfx 1
+# La foudre tombe : la déchirure, les coups, le roulement qui s'éloigne. « distance » : 0 tout près, 1 au loin.
+recette nom=tonnerre graine=81 duree=7 canaux=2 gain=-10
+variation hauteur=2 volume=1
+parametre nom=distance min=0 max=1 defaut=0.3
+couche nom=dechirure type=grains duree=0.55 volume=10 largeur=0.7
+grains debit=260 frequenceMin=350 frequenceMax=3200 chuteMin=0.002 chuteMax=0.012 souffle=0.75 ecart=20
+saturation type=douce force=2.5 sortie=0.5
+filtre type=passe-bas frequence=5200
+courbe cible=volume cles=0:-8,0.45:0,0.55:0,1:-30
+courbe cible=debit cles=0:-1,0.5:1,1:-2
+courbe cible=filtre cles=0:0,0.5:0,1:-2
+pilote parametre=distance cible=volume cles=0:3,0.5:-12,1:-60
+pilote parametre=distance cible=filtre cles=0:0,1:-3
+fin
+couche nom=coup type=bruit debut=0.24 duree=1.3 volume=3 largeur=0.5
+bruit couleur=brun
+enveloppe attaque=0.008 chute=0 soutien=1 relache=0.3
+hasard debut=0.08
+saturation type=douce force=1.5 sortie=0.7
+filtre type=passe-bas frequence=700 q=0.8
+courbe cible=volume cles=0:0,0.2:-5,1:-32
+courbe cible=filtre cles=0:1.6,0.15:0,1:-1.6
+pilote parametre=distance cible=volume cles=0:2,1:-16
+pilote parametre=distance cible=filtre cles=0:0.4,1:-1.5
+fin
+couche nom=roulement type=bruit debut=0.3 duree=6.6 volume=3 largeur=0.9
+bruit couleur=brun
+enveloppe attaque=0.25 chute=0 soutien=1 relache=2
+filtre type=passe-bas frequence=230 q=0.8
+ondulation cible=volume forme=hasard frequence=3.2 profondeur=7
+ondulation cible=volume forme=hasard frequence=8.5 profondeur=3.5
+ondulation cible=filtre forme=hasard frequence=2 profondeur=0.5
+courbe cible=volume cles=0:-4,0.1:0,0.4:-7,1:-26
+courbe cible=filtre cles=0:0.7,1:-0.9
+pilote parametre=distance cible=volume cles=0:0,1:-4
+fin
+couche nom=coups_lointains type=grains debut=0.6 duree=4.5 volume=-8 largeur=0.8
+grains debit=3.5 frequenceMin=38 frequenceMax=85 chuteMin=0.07 chuteMax=0.22 attaque=0.02 souffle=0.25 ecart=14
+filtre type=passe-bas frequence=230
+courbe cible=volume cles=0:0,1:-16
+courbe cible=debit cles=0:0.8,1:-1.2
+fin
+reverberation salle=0.86 etouffement=0.7 avance=0.04 niveau=0.22

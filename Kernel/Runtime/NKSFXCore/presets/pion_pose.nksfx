@@ -1,0 +1,19 @@
+nksfx 1
+# Un pion de bois se pose sur le plateau : sec, court, avec un rebond presque inaudible.
+recette nom=pion_pose graine=171 duree=0.28 canaux=1 gain=0
+variation hauteur=1 volume=1.5
+couche nom=pion type=modes duree=0.09 volume=-8
+modes frequence=640 nombre=6 pente=-6 chute=0.012 penteChute=0.45 desaccord=0.4 attaque=0.0005 rapports=1,1.47,2.09,2.96,4.2,5.9
+fin
+couche nom=plateau type=modes duree=0.14 volume=-10
+modes frequence=168 nombre=7 etendue=2.2 pente=-5 chute=0.024 penteChute=0.5 desaccord=0.5 attaque=0.001
+fin
+couche nom=contact type=bruit duree=0.01 volume=-14
+bruit couleur=rose
+enveloppe attaque=0.0005 chute=0 soutien=1 relache=0.007
+filtre type=passe-bande frequence=2900 q=0.8
+fin
+couche nom=rebond type=modes debut=0.055 duree=0.07 volume=-24
+modes frequence=700 nombre=5 pente=-6 chute=0.009 penteChute=0.4 desaccord=0.5 attaque=0.0005 rapports=1,1.47,2.09,2.96,4.2
+hasard volume=4 debut=0.015
+fin

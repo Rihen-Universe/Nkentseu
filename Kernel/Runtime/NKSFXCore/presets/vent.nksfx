@@ -1,0 +1,37 @@
+nksfx 1
+# Le vent, par rafales, avec un sifflement dans les arêtes. « force » : de la brise à la tempête. Boucle.
+recette nom=vent graine=71 duree=12 boucle=oui canaux=2 gain=2
+parametre nom=force min=0 max=1 defaut=0.5
+couche nom=masse type=bruit volume=-13 largeur=0.8
+bruit couleur=brun
+filtre type=passe-bas frequence=330 q=0.9
+ondulation cible=volume forme=hasard frequence=0.35 profondeur=5
+ondulation cible=volume forme=hasard frequence=1.9 profondeur=1.8
+ondulation cible=filtre forme=hasard frequence=0.35 profondeur=0.8
+pilote parametre=force cible=volume cles=0:-12,0.5:0,1:6
+pilote parametre=force cible=filtre cles=0:-0.8,1:0.9
+fin
+couche nom=souffle type=bruit volume=-13 largeur=1
+bruit couleur=rose
+filtre type=passe-bande frequence=900 q=0.6
+ondulation cible=volume forme=hasard frequence=0.45 profondeur=6
+ondulation cible=filtre forme=hasard frequence=0.6 profondeur=0.7
+pilote parametre=force cible=volume cles=0:-12,0.5:0,1:9
+fin
+couche nom=sifflement type=bruit volume=-7 largeur=0.5 cote=-0.3
+bruit couleur=rose
+filtre type=passe-bande frequence=560 q=16
+filtre type=passe-bande frequence=700 q=1
+ondulation cible=volume forme=hasard frequence=0.5 profondeur=8
+ondulation cible=filtre forme=hasard frequence=0.55 profondeur=0.45
+pilote parametre=force cible=volume cles=0:-30,0.4:-5,1:9
+pilote parametre=force cible=filtre cles=0:-0.3,1:0.4
+fin
+couche nom=arete type=bruit volume=-10 largeur=0.5 cote=0.4
+bruit couleur=rose
+filtre type=passe-bande frequence=1050 q=22
+ondulation cible=volume forme=hasard frequence=0.7 profondeur=9
+ondulation cible=filtre forme=hasard frequence=0.65 profondeur=0.35
+pilote parametre=force cible=volume cles=0:-36,0.5:-4,1:9
+fin
+reverberation salle=0.6 etouffement=0.6 avance=0.02 niveau=0.06

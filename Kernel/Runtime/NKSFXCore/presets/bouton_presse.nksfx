@@ -1,0 +1,21 @@
+nksfx 1
+# Un bouton s'enfonce puis remonte : deux petits déclics, le second plus clair.
+recette nom=bouton_presse graine=131 duree=0.17 canaux=1 gain=0
+variation hauteur=0.3 volume=0.5
+couche nom=enfonce type=modes duree=0.06 volume=-7
+modes frequence=410 nombre=5 pente=-5 chute=0.01 penteChute=0.3 desaccord=0.15 attaque=0.0006 rapports=1,1.83,2.71,4.3,6.2
+fin
+couche nom=contact type=bruit duree=0.012 volume=-15
+bruit couleur=rose
+enveloppe attaque=0.0006 chute=0 soutien=1 relache=0.008
+filtre type=passe-bande frequence=2600 q=0.8
+fin
+couche nom=corps type=ton duree=0.05 volume=-12
+ton forme=sinus frequence=150
+enveloppe attaque=0.002 chute=0 soutien=1 relache=0.02
+courbe cible=hauteur cles=0:6,1:0
+courbe cible=volume cles=0:0,1:-30
+fin
+couche nom=remonte type=modes debut=0.075 duree=0.06 volume=-15
+modes frequence=690 nombre=4 pente=-4 chute=0.007 penteChute=0.3 desaccord=0.15 attaque=0.0005 rapports=1,1.9,3.1,4.8
+fin

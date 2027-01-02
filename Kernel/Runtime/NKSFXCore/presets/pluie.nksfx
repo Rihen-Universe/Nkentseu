@@ -1,0 +1,26 @@
+nksfx 1
+# Une averse : un fond, des gouttes proches, quelques grosses gouttes. « intensite » : de la bruine au déluge. Boucle.
+recette nom=pluie graine=61 duree=8 boucle=oui canaux=2 gain=6
+parametre nom=intensite min=0 max=1 defaut=0.5
+couche nom=fond type=bruit volume=-20 largeur=1
+bruit couleur=rose
+filtre type=passe-haut frequence=700 q=0.6
+filtre type=etagere-haute frequence=6500 gain=-5
+ondulation cible=volume forme=hasard frequence=0.5 profondeur=1.5
+pilote parametre=intensite cible=volume cles=0:-12,0.5:0,1:7
+fin
+couche nom=lointain type=bruit volume=-29 largeur=1
+bruit couleur=brun
+filtre type=passe-bas frequence=480
+pilote parametre=intensite cible=volume cles=0:-16,0.5:0,1:9
+fin
+couche nom=gouttes type=grains volume=-13 largeur=1
+grains debit=420 frequenceMin=1700 frequenceMax=6800 chuteMin=0.0007 chuteMax=0.0028 attaque=0.0002 souffle=0.35 ecart=34
+ondulation cible=debit forme=hasard frequence=0.7 profondeur=0.3
+pilote parametre=intensite cible=debit cles=0:-3,0.5:0,1:1.6
+fin
+couche nom=grosses type=grains volume=-17 largeur=0.9
+grains debit=20 frequenceMin=520 frequenceMax=1500 chuteMin=0.005 chuteMax=0.014 attaque=0.0006 glisse=7 souffle=0.05 ecart=22
+pilote parametre=intensite cible=debit cles=0:-3,0.5:0,1:1.2
+fin
+reverberation salle=0.5 etouffement=0.4 avance=0.01 niveau=0.05

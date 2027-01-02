@@ -1,0 +1,40 @@
+nksfx 1
+# Des pneus qui glissent sur le bitume. Boucle, pour durer autant que la glissade ; « glisse » la durcit.
+recette nom=derapage graine=21 duree=4 boucle=oui canaux=1 gain=0
+parametre nom=glisse min=0 max=1 defaut=0.6
+couche nom=gomme type=ton volume=-8
+ton forme=scie frequence=760
+enveloppe attaque=0.07 chute=0 soutien=1 relache=0.3
+filtre type=passe-bande frequence=1150 q=1.6
+ondulation cible=hauteur forme=hasard frequence=9 profondeur=0.9
+ondulation cible=hauteur forme=hasard frequence=47 profondeur=0.35
+ondulation cible=volume forme=hasard frequence=24 profondeur=5
+pilote parametre=glisse cible=hauteur cles=0:-4,1:2
+pilote parametre=glisse cible=volume cles=0:-14,0.5:-2,1:2
+fin
+couche nom=gomme_arriere type=ton volume=-11
+ton forme=scie frequence=931
+enveloppe attaque=0.12 chute=0 soutien=1 relache=0.25
+filtre type=passe-bande frequence=1500 q=1.4
+ondulation cible=hauteur forme=hasard frequence=7 profondeur=1.1
+ondulation cible=hauteur forme=hasard frequence=53 profondeur=0.4
+ondulation cible=volume forme=hasard frequence=19 profondeur=6
+pilote parametre=glisse cible=hauteur cles=0:-4,1:2.5
+pilote parametre=glisse cible=volume cles=0:-18,0.5:-3,1:2
+fin
+couche nom=frottement type=bruit volume=-9
+bruit couleur=rose
+enveloppe attaque=0.05 chute=0 soutien=1 relache=0.3
+filtre type=passe-bande frequence=1300 q=0.9
+ondulation cible=volume forme=hasard frequence=33 profondeur=3
+ondulation cible=filtre forme=hasard frequence=5 profondeur=0.3
+fin
+couche nom=gravillons type=grains volume=-22
+grains debit=90 frequenceMin=1500 frequenceMax=5200 chuteMin=0.0008 chuteMax=0.0025 souffle=0.6 ecart=24
+fin
+couche nom=sol type=bruit volume=-20
+bruit couleur=brun
+enveloppe attaque=0.04 chute=0 soutien=1 relache=0.3
+filtre type=passe-bas frequence=220
+ondulation cible=volume forme=hasard frequence=13 profondeur=3
+fin
